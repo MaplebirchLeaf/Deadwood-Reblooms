@@ -32,7 +32,7 @@ export default class CompanyAscension {
       extra: { passage: ['Skyscraper Ascend 3'] }
     });
     core.dynamic.State.add('gate', ':deadwood-reblooms-ascension-fall', {
-      cond: () => this.state.accepted && !V.replayScene && !V.statFreeze,
+      cond: () => V.Finance.company.ascension.accepted && !V.replayScene && !V.statFreeze,
       action: () => this.withdraw(),
       extra: { passage: ['Skyscraper Fall'] }
     });
@@ -41,29 +41,25 @@ export default class CompanyAscension {
       action: () => {
         // 原版随即调用 gwylanNobody，未造访森林商店时也需要格威岚的计时器。
         if (!V.gwylan) core.SugarCube.Wikifier.wikifyEval('<<initnpc "Gwylan">>');
-        T.deadwood_reblooms_ascension = this.state.accepted;
+        T.deadwood_reblooms_ascension = V.Finance.company.ascension.accepted;
       },
       extra: { passage: ['Skyscraper Ascend'] }
     });
     core.dynamic.State.add('append', ':deadwood-reblooms-ascension-grant', {
       cond: () => !!V.Finance?.company && !this.active && this.canAwaken,
       action: () => {
-        this.state.ascended = true;
+        V.Finance.company.ascension.ascended = true;
       },
       extra: { passage: ['Skyscraper Ascend'] }
     });
     core.dynamic.State.add('gate', ':deadwood-reblooms-ascension-recognition', {
-      cond: () => !!V.Finance?.company && this.active && !this.state.recognized && V.avery_fate === 'ascended',
+      cond: () => !!V.Finance?.company && this.active && !V.Finance.company.ascension.recognized && V.avery_fate === 'ascended',
       action: () => {
-        this.state.recognized = true;
+        V.Finance.company.ascension.recognized = true;
       },
       output: 'deadwood-reblooms-ascension-recognition',
       extra: { passage: ['Skyscraper Ascend 2'] }
     });
-  }
-
-  public get state(): CompanyAscensionState {
-    return this.company.state.ascension;
   }
 
   public get active(): boolean {
@@ -76,8 +72,8 @@ export default class CompanyAscension {
   }
 
   public discover(clue: Clue): boolean {
-    if (V.alternateCharacter || V.replayScene || V.statFreeze || V.frozenValues || this.state.clues.includes(clue)) return false;
-    this.state.clues.push(clue);
+    if (V.alternateCharacter || V.replayScene || V.statFreeze || V.frozenValues || V.Finance.company.ascension.clues.includes(clue)) return false;
+    V.Finance.company.ascension.clues.push(clue);
     return true;
   }
 
@@ -87,12 +83,12 @@ export default class CompanyAscension {
       ['paper', 'incense', 'equipment'],
       ['bank', 'salon', 'freight', 'driver']
     ];
-    return groups.filter(group => !group.some(clue => this.state.clues.includes(clue))).map(group => group[0]);
+    return groups.filter(group => !group.some(clue => V.Finance.company.ascension.clues.includes(clue))).map(group => group[0]);
   }
 
   public get backing(): boolean {
     const { board, executive, shareholders } = this.company;
-    return executive && board.candidate.factories >= 3 && shareholders.controller && shareholders.terms.tower_stages.every(stage => shareholders.state.funded_stages.includes(stage.stage));
+    return executive && board.candidate.factories >= 3 && shareholders.controller && shareholders.terms.tower_stages.every(stage => V.Finance.company.shareholders.funded_stages.includes(stage.stage));
   }
 
   public get steady(): boolean {
@@ -100,18 +96,20 @@ export default class CompanyAscension {
   }
 
   public get canPrepare(): boolean {
+    const { company } = V.Finance;
     const avery = this.company.avery;
-    return avery.available && avery.project && this.backing && avery.state.papers_read && avery.state.site_visited && avery.state.invited && this.state.prepared_day < 0;
+    return avery.available && avery.project && this.backing && company.avery.papers_read && company.avery.site_visited && company.avery.invited && company.ascension.prepared_day < 0;
   }
 
   public get canPropose(): boolean {
+    const { ascension } = V.Finance.company;
     return (
-      this.company.avery.ceremony && this.backing && (this.company.finance.debug.inRitual || (this.state.prepared_day >= 0 && Math.floor(Time.days) > this.state.prepared_day)) && !this.state.proposed
+      this.company.avery.ceremony && this.backing && (this.company.finance.debug.inRitual || (ascension.prepared_day >= 0 && Math.floor(Time.days) > ascension.prepared_day)) && !ascension.proposed
     );
   }
 
   public get negotiation(): boolean {
-    return this.company.avery.ceremony && this.state.proposed && !this.state.accepted && V.NPCList?.[1]?.fullDescription === 'Remy';
+    return this.company.avery.ceremony && V.Finance.company.ascension.proposed && !V.Finance.company.ascension.accepted && V.NPCList?.[1]?.fullDescription === 'Remy';
   }
 
   public get canAwaken(): boolean {
@@ -120,25 +118,25 @@ export default class CompanyAscension {
 
   public prepare(): boolean {
     if (!this.canPrepare) return false;
-    this.state.prepared_day = Math.floor(Time.days);
+    V.Finance.company.ascension.prepared_day = Math.floor(Time.days);
     return true;
   }
 
   public propose(): boolean {
     if (!this.canPropose) return false;
-    this.state.proposed = true;
+    V.Finance.company.ascension.proposed = true;
     return true;
   }
 
   public accept(): boolean {
     if (!this.negotiation || !this.backing || !this.steady) return false;
-    this.state.accepted = true;
+    V.Finance.company.ascension.accepted = true;
     return true;
   }
 
   public withdraw(): void {
     if (this.active || V.replayScene || V.statFreeze || V.frozenValues) return;
-    this.state.proposed = false;
-    this.state.accepted = false;
+    V.Finance.company.ascension.proposed = false;
+    V.Finance.company.ascension.accepted = false;
   }
 }

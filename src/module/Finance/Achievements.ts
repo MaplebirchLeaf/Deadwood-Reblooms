@@ -40,7 +40,7 @@ export default function Achievements(core: typeof maplebirch): void {
   // 控股按当前已交割的股份计算。
   award('finance-controlling-stake-feat', 'Deadwood Reblooms Controlling Stake', () => finance.company.shareholders.controller);
   award('finance-one-of-us-feat', 'Deadwood Reblooms One of Us', () => V.Finance.company.ascension.recognized);
-  award('finance-follow-the-money-feat', 'Deadwood Reblooms Follow the Money', () => finance.company.ascension.state.recognized && finance.company.ascension.missing.length === 0);
+  award('finance-follow-the-money-feat', 'Deadwood Reblooms Follow the Money', () => V.Finance.company.ascension.recognized && finance.company.ascension.missing.length === 0);
   award('finance-comeback-feat', 'Deadwood Reblooms Comeback', () => finance.margin.recovered);
   award('finance-right-of-way-feat', 'Deadwood Reblooms Right of Way', () => V.Finance.politics.rural_clash_state.resolution === 'settlement');
   award('finance-on-the-record-feat', 'Deadwood Reblooms On the Record', () => V.Finance.scandal.resolved_tags.some(tag => tag.startsWith('public:')));
@@ -50,7 +50,7 @@ export default function Achievements(core: typeof maplebirch): void {
     () => {
       const banquet = finance.realEstate.banquet;
 
-      const { stage, result, interrupted } = banquet.state;
+      const { stage, result, interrupted } = V.Finance.real_estate.banquet;
       return stage === 'finished' && !interrupted && (result === 'good' || result === 'mixed') && banquet.guests.seated.length >= 3;
     },
     ['Deadwood Reblooms Property Banquet End']

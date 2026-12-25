@@ -35,7 +35,7 @@ export default class Gym {
     this.core.dynamic.Time.add('onDay', ':deadwood-reblooms-gym-membership', {
       exact: true,
       action: () => {
-        const gym = this.state;
+        const gym = V.LifeSimulation.gym;
         gym.ticket_day = -1;
         gym.sessions_today = 0;
         if (gym.membership !== 'none' && gym.membership !== 'lifetime' && gym.expires_at <= Time.date.timeStamp) {
@@ -46,20 +46,16 @@ export default class Gym {
     });
   }
 
-  public get state(): GymState {
-    return V.LifeSimulation.gym;
-  }
-
   public get day(): number {
     return Math.floor(Time.date.timeStamp / TimeConstants.secondsPerDay);
   }
 
   public get hasPass(): boolean {
-    return this.hasMembership || this.state.ticket_day === this.day;
+    return this.hasMembership || V.LifeSimulation.gym.ticket_day === this.day;
   }
 
   public get hasMembership(): boolean {
-    const gym = this.state;
+    const gym = V.LifeSimulation.gym;
     return gym.membership === 'lifetime' || (gym.membership !== 'none' && gym.expires_at > Time.date.timeStamp);
   }
 
@@ -82,7 +78,7 @@ export default class Gym {
     if (entry) return entry;
     if (V.location !== 'deadwood_reblooms_gym' || V.combat === 1 || V.possessed || V.eventforced || V.nextPassage || V.nextPassageCheck || V.statFreeze || V.frozenValues || V.replayScene)
       return lanSwitch('You cannot start a workout here right now.', '你现在不能在这里开始训练。');
-    if (this.state.sessions_today >= 3) return lanSwitch('You have already trained three times today.', '你今天已经练过三次了。');
+    if (V.LifeSimulation.gym.sessions_today >= 3) return lanSwitch('You have already trained three times today.', '你今天已经练过三次了。');
     if (window.pcAreArmsBound('both')) return lanSwitch('You cannot train with both arms bound.', '双臂绑着，没法锻炼。');
     if (V.stress >= V.stressmax) return lanSwitch('You feel too overwhelmed to train right now.', '你压力太大，现在练不下去。');
     if (activity === 'deck-run') {
@@ -96,7 +92,7 @@ export default class Gym {
 
   public get attendance(): number {
     const today = this.day;
-    return this.state.training_days.filter(day => day > today - 14 && day <= today).length;
+    return V.LifeSimulation.gym.training_days.filter(day => day > today - 14 && day <= today).length;
   }
 
   public get regular(): boolean {
@@ -105,7 +101,7 @@ export default class Gym {
 
   public complete(activity: Exclude<GymState['activity'], ''>, end: number): boolean {
     if (Time.date.timeStamp < end || V.nextPassage || V.nextPassageCheck || V.combat || V.possessed || V.statFreeze || V.frozenValues || V.replayScene) return false;
-    const gym = this.state;
+    const gym = V.LifeSimulation.gym;
     gym.sessions_today++;
     if (gym.training_days.at(-1) !== this.day) {
       gym.training_days = [...gym.training_days.filter(day => day > this.day - 14 && day < this.day), this.day];
@@ -117,33 +113,40 @@ export default class Gym {
 
   /** 多伦在工作日放学后、休息日白天才可能来训练。 */
   private get dorenCanVisit(): boolean {
-    return C.npc.Doren?.init === 1 && C.npc.Doren.state === 'active' && Time.hour >= (Time.schoolDay ? 16 : 10) && Time.hour < 20;
+    return C.npc.Doren?.init === 1 && C.npc.Doren.state === 'active' && !isInPark('doren') && ((Time.hour >= 17 && Time.hour < 20) || (!Time.schoolDay && Time.hour >= 10 && Time.hour < 16));
   }
 
   /** 首次在合适时段进入训练区时决定当天是否遇见多伦。 */
   public rollDorenVisit(): void {
-    const gym = this.state;
+    const gym = V.LifeSimulation.gym;
     if (!this.hasPass || !this.dorenCanVisit || gym.doren_checked_day === this.day) return;
     gym.doren_checked_day = this.day;
     gym.doren_present = maplebirch.get('DeadwoodReblooms')!.random.int(0, 1) === 1;
   }
 
-  public get dorenPresent(): boolean {
-    const gym = this.state;
-    return this.hasPass && this.dorenCanVisit && gym.doren_checked_day === this.day && gym.doren_present;
+  /** 16:00 多伦在公寓，晚间只练到 20:00。 */
+  public available(minutes: number): boolean {
+    const gym = V.LifeSimulation.gym;
+    return (
+      this.canConsult &&
+      this.dorenCanVisit &&
+      gym.doren_checked_day === this.day &&
+      gym.doren_present &&
+      gym.doren_interaction_day !== this.day &&
+      Time.secondsSinceMidnight + minutes * TimeConstants.secondsPerMinute <= (Time.hour < 16 ? 16 : 20) * TimeConstants.secondsPerHour
+    );
   }
 
   /** 聊天与陪练共用每日次数，陪练也占用一次正常锻炼额度。 */
-  public meetDoren(train: boolean): boolean {
-    const gym = this.state;
-    if (!this.dorenPresent || gym.doren_interaction_day === this.day || V.exposed > 0) return false;
-    if (train && this.blocked()) return false;
+  public meetDoren(minutes: 10 | 25 | 30): boolean {
+    const gym = V.LifeSimulation.gym;
+    if (!this.available(minutes) || (minutes > 10 && this.blocked())) return false;
     gym.doren_interaction_day = this.day;
     return true;
   }
 
   public activate(plan: GymPlan): void {
-    const gym = this.state;
+    const gym = V.LifeSimulation.gym;
     if (plan === 'visit') {
       gym.ticket_day = this.day;
       return;

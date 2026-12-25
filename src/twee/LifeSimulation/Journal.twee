@@ -29,19 +29,21 @@
 
 <<widget 'deadwood-reblooms-school-journal'>>
   <<set _deadwood_reblooms_school to $LifeSimulation.school>>
-  <<if _deadwood_reblooms_school.role is 'student' and (_deadwood_reblooms_school.attendance_exempt or _deadwood_reblooms_school.leighton_approval_day lt 0)>><<exit>><</if>>
+  <<set _deadwood_reblooms_attendance to maplebirch.get('LifeSimulation').school.attendance>>
+  <<if _deadwood_reblooms_school.role is 'student' and !_deadwood_reblooms_attendance.step>><<exit>><</if>>
   <hr>
   <h1 class='header gold bold'><<lanSwitch 'School affairs' '校园事务'>></h1>
   <ul class='journal'>
     <<if _deadwood_reblooms_school.role isnot 'student'>>
       <li><<deadwood-reblooms-school-next-step>></li>
     <</if>>
-    <<if !_deadwood_reblooms_school.attendance_exempt and _deadwood_reblooms_school.leighton_approval_day gte 0>>
+    <<if _deadwood_reblooms_attendance.step>>
       <li>
-        <<if _deadwood_reblooms_school.bailey_signed>>
-          <<lanSwitch 'Return the signed form to Leighton.' '贝利已经签了字，把免听申请交还给礼顿。'>>
+        <<if _deadwood_reblooms_attendance.step is 'file'>>
+          <<lanSwitch 'Take your exemption form to Leighton’s office.' '去校长办公室找礼顿办免听手续。'>>
         <<else>>
-          <<lanSwitch 'Pay rent on time three weeks running, then ask Bailey to sign your exemption in the office between 7 and 9 am.' '连续按时交租三周后，早上 7 点到 9 点去办公室找贝利给免听申请签字。'>>
+          <<if !_deadwood_reblooms_attendance.canSign>><<lanSwitch 'Pay your rent on time three weeks in a row.' '连续三周按时交租。'>> <</if>>
+          <<lanSwitch 'Ask Bailey to sign your exemption form in the office between 7:00 and 10:00.' '7:00 到 10:00 去办公室找贝利给免听申请签字。'>>
         <</if>>
       </li>
     <</if>>
@@ -74,24 +76,14 @@
 
 <!-- 泳池派对 -->
 <<widget 'deadwood-reblooms-pool-party-journal'>>
-  <<set _pool to maplebirch.get('LifeSimulation').pool_party>>
-  <<if _pool.companions.length gt 0>>
+  <<set _deadwood_reblooms_guests to maplebirch.get('LifeSimulation').pool_party.companions>>
+  <<if _deadwood_reblooms_guests.length>>
     <li>
-      <<lanSwitch 'Coming with you to the pool party: ' '陪你去泳池派对：'>>
-      <span class='green'><<for _index, _name range _pool.companions>>
-      <<if _index gt 0>>
-        <<lanSwitch ', ' '、'>>
-      <</if>>
-      <<print maplebirch.auto(_name)>><</for>></span>
+      <<if $schoolNightPoolParty gte 1>>
+        <<lanSwitch 'Going to the school pool party with you: ' '和你一起去泳池派对的人：'>>
+      <<else>>
+        <<lanSwitch 'Sneaking into school with you tonight: ' '今晚和你一起翻墙进学校的人：'>>
+      <</if>><span class='green'><<for _index, _name range _deadwood_reblooms_guests>><<if _index gt 0>><<lanSwitch ', ' '、'>><</if>><<print maplebirch.auto(_name)>><</for>></span>
     </li>
-    <<if _pool.companions.includes('Kylar')>>
-      <li>
-        <<if _pool.kylarRage gte _pool.kylarRageLimit * 0.75>>
-          <span class='red'><<lanSwitch 'Kylar keeps glaring at the others. One more scene and you’ll have to send everyone home.' '凯拉尔一直瞪着其他人。再闹下去，你就得送客了。'>></span>
-        <<else>>
-          <<lanSwitch 'Kylar wants you all to yourself tonight.' '凯拉尔今晚只想和你独处。'>>
-        <</if>>
-      </li>
-    <</if>>
   <</if>>
 <</widget>>

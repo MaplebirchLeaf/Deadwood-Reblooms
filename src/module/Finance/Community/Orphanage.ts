@@ -10,32 +10,27 @@ export interface OrphanageState {
   agreed: boolean;
   pc_bought_out: boolean;
   robin_bought_out: boolean;
-  robin_told: boolean;
   avery_adoption_refused: boolean;
 }
 
 export default class Orphanage {
   public constructor(private readonly finance: Finance) {}
 
-  public get state(): OrphanageState {
-    return V.Finance.orphanage;
-  }
-
   public get boughtOut(): boolean {
     return this.pcFree && this.robinFree;
   }
 
   public get pcFree(): boolean {
-    return this.state.pc_bought_out;
+    return V.Finance.orphanage.pc_bought_out || V.Romance?.robin?.bailey_defeated === true;
   }
 
   public get robinFree(): boolean {
-    return V.Finance.orphanage.robin_bought_out;
+    return V.Finance.orphanage.robin_bought_out || V.Romance?.robin?.bailey_defeated === true;
   }
 
   public get blocksAdoption(): boolean {
     const state = V.Finance.orphanage;
-    return !V.replayScene && !V.statFreeze && (state.avery_adoption_refused || state.pc_bought_out);
+    return !V.replayScene && !V.statFreeze && (state.avery_adoption_refused || this.pcFree);
   }
 
   private get arrears(): number {
@@ -64,14 +59,14 @@ export default class Orphanage {
         const arrears = (id === 'robin' ? 0 : this.arrears) + (id === 'pc' ? 0 : robinDebt);
         const total = price + arrears;
         const shortfall = Math.max(0, total - funds);
-        const consent = id === 'pc' || (this.state.agreed && C.npc.Robin.init === 1 && V.robin.punishment.current === 'none');
+        const consent = id === 'pc' || (V.Finance.orphanage.agreed && C.npc.Robin.init === 1 && V.robin.punishment.current === 'none');
         return {
           id,
           price,
           arrears,
           total,
           shortfall,
-          payable: this.canNegotiate && (Time.hour < 9 || Time.minute <= 50) && this.state.offer !== null && consent && Number.isSafeInteger(total) && total > 0 && shortfall === 0
+          payable: this.canNegotiate && (Time.hour < 9 || Time.minute <= 50) && V.Finance.orphanage.offer !== null && consent && Number.isSafeInteger(total) && total > 0 && shortfall === 0
         };
       });
   }
@@ -81,10 +76,10 @@ export default class Orphanage {
   }
 
   public get canManageAdoption(): boolean {
-    if (V.replayScene || V.statFreeze || V.combat || V.possessed || Time.hour < 7 || Time.hour >= 10) {
+    if (V.Romance?.robin.bailey_defeated || V.replayScene || V.statFreeze || V.combat || V.possessed || Time.hour < 7 || Time.hour >= 10) {
       return false;
     }
-    if (this.state.avery_adoption_refused) return true;
+    if (V.Finance.orphanage.avery_adoption_refused) return true;
     if (C.npc.Avery?.init !== 1 || C.npc.Avery.state !== 'active' || V.avery_fate !== undefined || V.avery_mansion !== undefined) {
       return false;
     }
@@ -94,7 +89,9 @@ export default class Orphanage {
   }
 
   public get canTalkRobin(): boolean {
-    return C.npc.Robin.init === 1 && V.robin.punishment.current === 'none' && V.robin.hurt.daysLeft === 0 && window.getRobinLocation() === 'orphanage' && !V.replayScene && !V.statFreeze;
+    return (
+      C.npc.Robin.init === 1 && V.robin.punishment.current === 'none' && V.robin.hurt.daysLeft === 0 && maplebirch.npc.Schedule.get('Robin').location === 'orphanage' && !V.replayScene && !V.statFreeze
+    );
   }
 
   public buyout(choice: Buyout | null): boolean {
@@ -108,7 +105,7 @@ export default class Orphanage {
     this.finance.core.SugarCube.Wikifier.wikifyEval(`<<money ${-total} 'baileyRent' \`{recordOnly: true}\`>>`);
     V.bailey.rent.amount = this.weeklyRent + (choice === 'robin' ? this.arrears : 0);
     if (choice !== 'robin') {
-      this.state.pc_bought_out = true;
+      V.Finance.orphanage.pc_bought_out = true;
       if (V.LifeSimulation) V.LifeSimulation.bailey_rent_debt = 0;
       V.bailey.rent.daysUntilDue = Math.max(7, V.bailey.rent.daysUntilDue);
       V.bailey.rent.safehouseRefusals = 0;
@@ -118,7 +115,7 @@ export default class Orphanage {
       if (V.bailey.rent.confiscation) this.finance.core.SugarCube.Wikifier.wikifyEval('<<run baileyConfiscationRestore()>>');
     }
     if (choice !== 'pc') {
-      this.state.robin_bought_out = true;
+      V.Finance.orphanage.robin_bought_out = true;
       V.robin.rent.missedPayments = 0;
       V.robin.rent.pcThinksOfPayingBaileyForRobin = false;
     }

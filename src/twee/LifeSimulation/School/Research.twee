@@ -12,20 +12,18 @@
   <br><br><<lanSwitch '“Look.” Robin puts three books side by side. “Same spelling mistake in all three. I’d get detention for that.”' '“你看。”罗宾把三本书并排摆好。“连错的字都一样。换成我，早就被罚留堂了。”'>>
 <</if>><br><br>
 <<if $historytrait gte 4 or maplebirch.get('LifeSimulation').testing>>
-  <<icon 'investigate.png'>><<lanLink ['Track down the original', '查找原文'] 'Deadwood Reblooms History Project Archive Finish' >><<set $phase to 0>><</lanLink>><<ghistory>><br>
+  <<icon 'investigate.png'>><<lanLink ['Track down the original', '查找原文'] 'Deadwood Reblooms History Project Archive Finish'>><<set $phase to 0>><</lanLink>><<ghistory>><br>
 <</if>>
-<<icon 'history-project/museum-catalogue.png'>><<lanLink ['Trust the museum catalogue', '相信博物馆目录'] 'Deadwood Reblooms History Project Archive Finish' >><<set $phase to 1>><</lanLink>><br>
+<<icon 'history-project/museum-catalogue.png'>><<lanLink ['Trust the museum catalogue', '相信博物馆目录'] 'Deadwood Reblooms History Project Archive Finish'>><<set $phase to 1>><</lanLink>><br>
 <<if currentSkillValue('english') gte 300 or maplebirch.get('LifeSimulation').testing>>
   <<icon 'history-project/compare-sources.png'>><<lanLink ['Compare the two versions', '对照两种说法'] 'Deadwood Reblooms History Project Archive Finish'>><<set $phase to 3>><</lanLink>><br>
 <</if>>
-<<icon 'assignment.png'>><<lanLink ['Write a single version', '拼成一个版本'] 'Deadwood Reblooms History Project Archive Finish' >><<set $phase to 2>><</lanLink>><br>
+<<icon 'assignment.png'>><<lanLink ['Pick the best bits', '挑精彩的抄'] 'Deadwood Reblooms History Project Archive Finish'>><<set $phase to 2>><</lanLink>><br>
 
 :: Deadwood Reblooms History Project Archive Finish
-<<set _deadwood_reblooms_history_archive_new to $LifeSimulation.history_project.archive is 0>>
-<<set $LifeSimulation.history_project.archive to $phase is 0 ? 30 : ($phase is 3 ? 24 : 18)>>
 <<if $phase is 0>>
   <<if $LifeSimulation.history_project.source is 'paintingward'>>
-    <<lanSwitch 'The first review describes the figure lying in the water. You check the date twice. <span class="green">The painting was on public display years before the red moons became a regular occurrence.</span>' '最早的画评只提到水里躺着个人。你又核对了一遍日期。<span class="green">这幅画公开展出好几年后，红月才开始频繁出现。</span>'>>
+    <<lanSwitch 'The first review describes the figure lying in the water. You check the date twice. <span class="green">The painting was on public display years before the red moons became a regular occurrence.</span>' '最早的画评只提到水里躺着个人。你往前翻了一页，没看错。<span class="green">这幅画公开展出好几年后，红月才开始频繁出现。</span>'>>
   <<else>>
     <<lanSwitch 'You find the passage both authors quoted. <span class="green">The gaoler called her a wise woman.</span> Someone has crossed it out and written “witch” above it in a different hand.' '你找到了两本书都引用的那句话。<span class="green">狱卒称她为智者。</span>有人把这两个字划掉，在上面写了“女巫”。两处笔迹不同。'>>
   <</if>>
@@ -36,11 +34,13 @@
 <<else>>
   <<lanSwitch 'You pick the best bits out of each book and put them together. When two authors disagree, you go with the one who tells a better story.' '你从每本书里挑出最精彩的几段拼在一起。两人说法不一样，就听讲得好听的那个。'>>
 <</if>>
-<<if $phase is 2 and _deadwood_reblooms_history_archive_new>>
-  <<delinquency 10>><<gdelinquency>>
-<</if>>
-<<if $phase is 3 and _deadwood_reblooms_history_archive_new>>
-  <<englishskill 1>><<genglish>>
+<<if !$LifeSimulation.history_project.archive>>
+  <<set $LifeSimulation.history_project.archive to $phase is 0 ? 30 : ($phase is 3 ? 24 : 18)>>
+  <<switch $phase>>
+    <<case 0>><<historyskill 1 'no_star'>>
+    <<case 2>><<delinquency 10>><<gdelinquency>>
+    <<case 3>><<englishskill 1>><<genglish>>
+  <</switch>>
 <</if>>
 <br><br>
 <<if maplebirch.get('LifeSimulation').testing>>
@@ -68,15 +68,14 @@
   <<lanSwitch 'The museum staff are making a costume for the exhibition. It still needs a fitting.' '馆员正照着画给展览做戏服，还缺个人试穿。'>><br><br>
 <</if>>
 <<if $historytrait gte 4 or maplebirch.get('LifeSimulation').testing>>
-  <<icon 'investigate.png'>><<lanLink ['Check the catalogue against the painting', '对着原画查目录'] 'Deadwood Reblooms History Project Museum Finish' >><<set $phase to 0>><</lanLink>><<ghistory>><br>
+  <<icon 'investigate.png'>><<lanLink ['Check the catalogue against the painting', '对着原画查目录'] 'Deadwood Reblooms History Project Museum Finish'>><<set $phase to 0>><</lanLink>><<ghistory>><br>
 <</if>>
-<<icon 'history-project/museum-catalogue.png'>><<lanLink ['Trust the catalogue card', '相信目录卡'] 'Deadwood Reblooms History Project Museum Finish' >><<set $phase to 1>><</lanLink>><br>
+<<icon 'history-project/museum-catalogue.png'>><<lanLink ['Copy the label', '抄下展签'] 'Deadwood Reblooms History Project Museum Finish'>><<set $phase to 1>><</lanLink>><br>
 <<if maplebirch.get('LifeSimulation').testing or hasSexStat('exhibitionism', 2)>>
-  <<icon 'history-project/display-costume.png'>><<lanLink ['Try on the display costume', '试穿展览服装'] 'Deadwood Reblooms History Project Museum Finish' >><<set $phase to 2>><</lanLink>><<exhibitionismLabel 2>><br>
+  <<icon 'history-project/display-costume.png'>><<lanLink ['Try on the display costume', '试穿展览服装'] 'Deadwood Reblooms History Project Museum Finish'>><<set $phase to 2>><</lanLink>><<exhibitionismLabel 2>><br>
 <</if>>
 
 :: Deadwood Reblooms History Project Museum Finish
-<<set $LifeSimulation.history_project.museum to $phase is 0 ? 30 : ($phase is 2 ? 22 : 18)>>
 <<if maplebirch.get('LifeSimulation').school.exhibition.withRobin()>>
   <<npc Robin>><<person1>>
 <</if>>
@@ -96,8 +95,11 @@
     <<lanSwitch '“Any suggestions?” a curator asks. You hold the costume together with one hand. “Buttons.”' '“哪儿还得改？”馆员问。你一手攥着快散架的戏服。“缝几颗扣子吧。”'>>
   <</if>>
 <</if>>
-<<if $phase isnot 0 and $phase isnot 1>>
-  <<exhibitionismMessage 1>><<stress 6>><<gstress>>
+<<if !$LifeSimulation.history_project.museum>>
+  <<set $LifeSimulation.history_project.museum to $phase is 0 ? 30 : ($phase is 2 ? 22 : 18)>>
+  <<if $phase is 0>><<historyskill 1 'no_star'>>
+  <<elseif $phase is 2>><<exhibitionismMessage 1>><<stress 6>><<gstress>>
+  <</if>>
 <</if>>
 <br><br><<lanSwitch 'On the facing page of the catalogue, a golden priestess kneels before an empty space. There’s no entry for her, just two words in the margin. <span class="gold">Forest lake.</span>' '目录对页画着一尊跪着的金制女祭司像。该写来历的地方空着，只在页边留了三个字。<span class="gold">森林湖。</span>'>>
 <br><br><<if maplebirch.get('LifeSimulation').testing>>

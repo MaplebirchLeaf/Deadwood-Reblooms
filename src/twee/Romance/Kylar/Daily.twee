@@ -1,0 +1,392 @@
+:: Deadwood Reblooms Kylar Game
+<<set $outside to 0>><<location 'kylarmanor'>><<effects>>
+<<if $nextPassage or $nextPassageCheck or $combat or $replayScene or $statFreeze>><<exit>><</if>>
+<<if !maplebirch.npc.memory('Kylar').has('deadwood-reblooms:stay') or !isLoveInterest('Kylar')
+  or !maplebirch.get('Romance').kylar.awake or pcAreArmsBound('both') or $Romance.kylar.game_day is Time.days>>
+  <<lanSwitch 'You can play together another time.' '这会儿玩不了。'>>
+<<else>>
+  <<set _kylar_played_before to $Romance.kylar.game_day gte 0>>
+  <<pass 20>>
+  <<if $nextPassage or $nextPassageCheck or $combat or $replayScene or $statFreeze or $sublocation isnot 'kylarmanor' or $passage isnot 'Deadwood Reblooms Kylar Game' or C.npc.Kylar.state isnot 'active'>><<exit>><</if>>
+  <<set $Romance.kylar.game_day to Time.days>>
+  <<npc Kylar>><<person1>>
+  <<language>>
+    <<option 'EN'>>
+      <<if _kylar_played_before>>
+        Kylar loads the save you left off on together. "I didn't touch it," <<he>> says, holding out the controller. "I was waiting for you."
+      <<else>>
+        Kylar scoots over to make room at the desk and hands you the controller whose buttons don't stick. On the monitor, your two tiny figures stand side by side in a ruined castle.
+      <</if>>
+      <br><br>
+      <<if !_kylar_played_before>>
+        <<He>> starts to explain every shortcut, then stops when you find one yourself. "You saw that before I did," <<he>> says, looking down at <<his>> controller.
+      <<elseif C.npc.Kylar.rage gte 50>>
+        Your characters reach a door that takes two players to open. Kylar presses the switch before you are ready, then releases it when you stop moving. "I wasn't going to leave you." This time <<he>> waits until your character is beside <<his>>.
+      <<elseif Math.floor(Time.days) % 2 is 0>>
+        You both follow the wrong corridor and end up back at the same broken statue. Kylar checks the map, then looks at you. "I thought you knew." You start laughing. After a moment, <<he>> does too, and turns the map the right way up.
+      <<else>>
+        You hold a gate open while Kylar takes the upper path. "Left. Your other left." <<He>> winces when your character falls, but moves back to the checkpoint instead of running ahead. On the next attempt, you make it through together.
+      <</if>>
+      <<if C.npc.Kylar.rage gte 50>>
+        When the session ends, <<he>> puts the second controller in a drawer. "That's yours. Nobody else gets to use it."
+      <</if>>
+    <<option 'CN'>>
+      <<if _kylar_played_before>>
+        凯拉尔打开上次一起玩的存档。“上次之后我就没再动过。”<<he>>把手柄递给你，“我在等你。”
+      <<else>>
+        凯拉尔往旁边挪了挪，在桌前给你腾出位置，把按键不卡的那只手柄递给你。屏幕上，你们的两个小人并肩站在一座破败的城堡里。
+      <</if>>
+      <br><br>
+      <<if !_kylar_played_before>>
+        <<He>>正要把每条近路都讲给你听，你却先发现了一条。“你先看见了啊。”<<he>>说完便低下头去看手柄。
+      <<elseif C.npc.Kylar.rage gte 50>>
+        你们的角色来到一扇要两人一起开的大门前。你还没准备好，凯拉尔已经按下开关，见你没动，又松开了。“我没想丢下你。”这回，<<he>>等你的角色走到旁边，才重新按下去。
+      <<elseif Math.floor(Time.days) % 2 is 0>>
+        你们一起走错了岔路，又绕回同一座破石像前。凯拉尔看看地图，再看看你。“我以为你认得路。”你先笑了。过了一会儿，<<he>>也笑起来，把地图转了个方向。
+      <<else>>
+        你按住机关，让凯拉尔从高处绕过去。“往左。错了，另一边！”你的角色掉了下去，<<he>>缩了缩肩，却没有继续往前，而是退回存档点。再试一次时，你们一起过了关。
+      <</if>>
+      <<if C.npc.Kylar.rage gte 50>>
+        游戏结束后，<<he>>把另一只手柄收进抽屉。“这只给你。不给别人用。”
+      <</if>>
+  <</language>>
+  <<npcincr Kylar love 1>><<glove>><<stress -3>><<lstress>>
+  <<if isLoveInterest('Kylar') and hasSexStat('promiscuity', 2)>>
+    <br><br><<loveicon 'kiss'>><<lanLink ['Set the controller down and kiss Kylar', '放下手柄吻凯拉尔'] 'Deadwood Reblooms Kylar Game Kiss'>><</lanLink>><<promiscuityLabel 2>><<kissvirginitywarning>><<NPCVirginityWarning 'Kylar' 'kiss'>>
+    <br><<robinicon 'controller'>><<lanLink ['Challenge Kylar to a match with a forfeit (0:15)', '拉凯拉尔开一局带赌注的对战 (0:15)'] 'Deadwood Reblooms Kylar Game Wager'>><<set $phase to 'kylar_wager'>><</lanLink>><<promiscuityLabel 2>>
+  <</if>>
+<</if>>
+<br><br>
+<<getouticon>><<lanLink ["Return to Kylar's room", '返回凯拉尔的房间'] 'Manor Kylar Room'>><</lanLink>>
+
+:: Deadwood Reblooms Kylar Game Kiss
+<<set $outside to 0>><<location 'kylarmanor'>><<effects>>
+<<if $nextPassage or $nextPassageCheck or $combat or $replayScene or $statFreeze>><<exit>><</if>>
+<<if !maplebirch.npc.memory('Kylar').has('deadwood-reblooms:stay') or !isLoveInterest('Kylar') or !maplebirch.get('Romance').kylar.atManor or !hasSexStat('promiscuity', 2)>>
+  <<lanSwitch 'You step back and leave it for another time.' '你退开一步，把这件事留到下次。'>>
+<<else>>
+  <<npc Kylar>><<person1>>
+  <<language>>
+    <<option 'EN'>>
+      You set the controller down on the desk and lean across the narrow gap between the chairs. Kylar stiffens as your lips meet <<his>>, the controller slipping from <<his>> fingers onto <<his>> lap.
+      <br><br>
+      For a second <<he>> only breathes sharply through <<his>> nose; then <<his>> hand catches the front of your shirt, pulling you closer as <<he>> kisses you back with sudden, clumsy heat. "You— you can't just do that out of nowhere," <<he>> murmurs against your mouth, not letting go.
+      <<if C.npc.Kylar.rage gte 50>><<His>> fingers dig into your shoulder blades, almost possessive, before <<he>> buries <<his>> face briefly against your jaw. "You're mine to do that with. Nobody else's."<<elseif C.npc.Kylar.lust gte 60>><<His>> breathing catches raggedly, <<his>> other hand sliding down to the small of your back to press you flush against <<him>>.<<elseif C.npc.Kylar.love gte 50>>Even flustered, <<his>> thumb strokes the side of your neck softly, as if making sure you won't pull away.<</if>>
+    <<option 'CN'>>
+      你把手柄搁回桌上，越过椅子间那点窄窄的空隙倾身吻了上去。嘴唇碰上的瞬间，凯拉尔整个人僵了一下，手里那只手柄滑落到膝上。
+      <br><br>
+      <<He>>先是急促地喘了口气，下一秒便一把攥住你胸前的衣襟，把你往自己怀里拉近，生涩又急切地吻了回来。“你、你不能这样突然就……”<<he>>贴着你的唇含糊低语，手却一点没松开。
+      <<if C.npc.Kylar.rage gte 50>><<His>>手指几乎带着占有欲地扣进你的肩胛，随后把脸抵在你下颌边喘息。“只有我能这样碰你。别人不行。”<<elseif C.npc.Kylar.lust gte 60>><<His>>呼吸骤然乱了拍，另一只手滑到你后腰，把你严严实实地按进怀里。<<elseif C.npc.Kylar.love gte 50>>哪怕慌乱得耳根通红，<<his>>拇指还是摩挲着你颈侧，像是在确认你不会退开。<</if>>
+  <</language>>
+  <<promiscuityMessage 2>><<takeKissVirginity 'Kylar' 'loveInterest'>><<npcincr Kylar lust 4>><<arousal 400>><<glust>><<garousal>>
+<</if>>
+<br><br>
+<<if isLoveInterest('Kylar') and maplebirch.get('Romance').kylar.atManor and hasSexStat('promiscuity', 3)>>
+  <<loveicon 'kiss'>><<lanLink ["Move to Kylar's bed (0:01)", '去凯拉尔的床上继续 (0:01)'] 'Manor Kylar Sex'>>
+    <<pass 1>><<set $sexstart to 1>><<set $enemytrust += 200>><<set $sleephour to 0>><<storeon 'kylar manor bed'>><<loadTempHairStyle>>
+  <</lanLink>><<promiscuityLabel 3>><<kissvirginitywarning>><<NPCVirginityWarning 'Kylar' 'kiss'>><br><br>
+<</if>>
+<<getouticon>><<lanLink ["Return to Kylar's room", '返回凯拉尔的房间'] 'Manor Kylar Room'>><</lanLink>>
+
+:: Deadwood Reblooms Kylar Notes
+<<set $outside to 0>><<location 'kylarmanor'>><<effects>>
+<<if $nextPassage or $nextPassageCheck or $combat or $replayScene or $statFreeze>><<exit>><</if>>
+<<if !maplebirch.npc.memory('Kylar').has('deadwood-reblooms:stay') or !isLoveInterest('Kylar') or !maplebirch.get('Romance').kylar.awake
+  or $Romance.kylar.notes_day is Time.days>>
+  <<lanSwitch 'Kylar has put the books away.' '凯拉尔已经把书收起来了。'>><br><br>
+<<else>>
+  <<pass 20>>
+  <<if $nextPassage or $nextPassageCheck or $combat or $replayScene or $statFreeze or $sublocation isnot 'kylarmanor' or $passage isnot 'Deadwood Reblooms Kylar Notes' or C.npc.Kylar.state isnot 'active'>><<exit>><</if>>
+  <<set $Romance.kylar.notes_day to Time.days>>
+  <<npc Kylar>><<person1>>
+  <<language>>
+    <<option 'EN'>>
+      <<if maplebirch.npc.memory('Kylar').has('deadwood-reblooms:notes')>>
+        The sheet you copied is still tucked neatly inside Kylar's schoolbook. <<He>> smooths it out carefully and sets today's exercise beside it. "I checked this one. Twice. Could you look it over?"
+      <<else>>
+        A schoolbook lies open on Kylar's desk, one corner torn jaggedly off. Kylar slaps a hand flat over the dark ink scrawled across the page. "Someone wrote on it again. I— I wanted to fix it before you saw. I didn't want you to think I—" <<He>> cuts off, <<his>> palm still pressed hard against the paper.
+      <</if>>
+    <<option 'CN'>>
+      <<if maplebirch.npc.memory('Kylar').has('deadwood-reblooms:notes')>>
+        你誊好的那页纸还整整齐齐夹在凯拉尔的课本里。<<He>>小心把它展平，把今天的习题摆在旁边。“这次我检查过了。两遍。你能帮我看看吗？”
+      <<else>>
+        凯拉尔的课本摊在桌上，书页一角被撕得参差不齐。<<He>>伸手按住上面大片难看的涂画。“又有人在上面乱写。我、我本想在你看见之前弄干净。我不想让你觉得我……”<<He>>猛地住了嘴，掌心还紧紧贴在纸上。
+      <</if>>
+  <</language>><br><br>
+  <<if !maplebirch.npc.memory('Kylar').has('deadwood-reblooms:notes') and $LifeSimulation?.school and $LifeSimulation.school.role isnot 'student'>>
+    <<lanSwitch 'Your badge catches the light. Kylar looks at it, then at the ruined page. "Will you write down what they did?"' '你的徽章反着光。凯拉尔看看它，又看看破损的书页。“你会把他们做的事记下来吗？”'>><br><br>
+  <</if>>
+  <<if currentSkillValue('english') gte 400 and !pcAreArmsBound('both')>>
+    <<if !maplebirch.npc.memory('Kylar').has('deadwood-reblooms:notes')>>
+      <<lanSwitch 'You can still read the exercise beneath the ink.' '墨迹下面的习题还看得清。'>><br><br>
+    <</if>>
+    <<schoolicon 'library'>><<lanLink `[maplebirch.npc.memory('Kylar').has('deadwood-reblooms:notes') ? 'Check the exercise' : 'Copy out the exercise', maplebirch.npc.memory('Kylar').has('deadwood-reblooms:notes') ? '一起检查习题' : '一起誊抄习题']` 'Deadwood Reblooms Kylar Notes Answer'>><<set $phase to 'kylar-notes-repair'>><</lanLink>><br>
+  <</if>>
+  <<socialiseicon>><<lanLink ['Listen to Kylar first', '先听凯拉尔说完'] 'Deadwood Reblooms Kylar Notes Answer'>><<set $phase to 'kylar-notes-listen'>><</lanLink>><br>
+<</if>>
+<br><<getouticon>><<lanLink ["Return to Kylar's room", '返回凯拉尔的房间'] 'Manor Kylar Room'>><</lanLink>>
+
+:: Deadwood Reblooms Kylar Notes Answer
+<<set $outside to 0>><<location 'kylarmanor'>><<effects>>
+<<if !(!['kylar-notes-repair', 'kylar-notes-listen'].includes($phase)
+  or !maplebirch.get('Romance').kylar.awake or !isLoveInterest('Kylar')
+  or ($phase is 'kylar-notes-repair' and (currentSkillValue('english') lt 400 or pcAreArmsBound('both'))))>>
+  <<npc Kylar>><<person1>>
+  <<if $phase is 'kylar-notes-repair' and currentSkillValue('english') gte 400>>
+    <<language>>
+      <<option 'EN'>>
+        <<if maplebirch.npc.memory('Kylar').has('deadwood-reblooms:notes')>>
+          You point out a word Kylar missed. <<He>> corrects it, then checks the next line with you. When you finish, <<he>> puts both pages away together. "Same time tomorrow?" <<he>> asks before looking down at the book.
+        <<else>>
+          You copy the exercise onto a clean sheet while Kylar holds the book flat. <<He>> checks each line against yours, then carefully tucks the new page beneath the cover. "Now I can take it back to class."
+        <</if>>
+        <<if C.npc.Kylar.rage gte 50>><<He>> keeps <<his>> elbow brushing yours on the desk, watching your hands closely as if afraid you might get up and leave.<<elseif C.npc.Kylar.love gte 50>><<He>> leans a little closer when checking your handwriting, a quiet smile tugging at <<his>> mouth.<</if>>
+      <<option 'CN'>>
+        <<if maplebirch.npc.memory('Kylar').has('deadwood-reblooms:notes')>>
+          你指出凯拉尔漏掉的一个词。<<He>>改好它，又指向下一行。看完后，<<he>>把两页纸一起收好。“明天也这个时候吗？”<<he>>问完又低头看向课本。
+        <<else>>
+          你把习题誊到一张干净的纸上，凯拉尔按着书页，跟你一行行读过去，最后小心把新纸夹进封皮。“这下我能带它去上课了。”
+        <</if>>
+        <<if C.npc.Kylar.rage gte 50>><<He>>的手肘始终在桌面上蹭着你的胳膊，视线紧盯着你的手，像生怕你下一秒就起身离开。<<elseif C.npc.Kylar.love gte 50>>辨认你的笔迹时，<<he>>悄悄往你这边靠了半寸，嘴角抿出一丝浅浅的笑意。<</if>>
+    <</language>>
+    <<npcRemember 'Kylar' 'deadwood-reblooms:notes'>>
+    <<englishskill 1>><<genglish>><<npcincr Kylar love 2>><<glove>>
+  <<else>>
+    <<language>>
+      <<option 'EN'>>
+        You sit beside Kylar until <<he>> has finished explaining.
+        <<if maplebirch.npc.memory('Kylar').has('deadwood-reblooms:notes')>>
+          <<He>> turns the exercise towards you, pointing to the line that gave <<him>> trouble. After a while, <<he>> stops talking about the book and asks when you will come back.
+        <<else>>
+          <<He>> stops hiding the page from you. The book stays open on the desk while you talk.
+        <</if>>
+        <<if C.npc.Kylar.rage gte 50>><<He>> keeps <<his>> gaze fixed on your face rather than the page, <<his>> fingers tightening around <<his>> pen.<<elseif C.npc.Kylar.lust gte 60>><<His>> knee shifts until it presses against yours under the desk, <<his>> voice dropping a fraction lower.<<elseif C.npc.Kylar.love gte 50>><<His>> shoulders relax beside you, and <<he>> leaves <<his>> hand resting near yours on the desk.<</if>>
+      <<option 'CN'>>
+        你坐在凯拉尔身边，听<<him>>慢慢说完。
+        <<if maplebirch.npc.memory('Kylar').has('deadwood-reblooms:notes')>>
+          <<He>>把习题转向你，指着拿不准的那一行。过了一会儿，<<he>>不再说课本上的事，转而问你什么时候再来。
+        <<else>>
+          <<He>>不再遮住书页，你们说话时，那本书始终摊在桌上。
+        <</if>>
+        <<if C.npc.Kylar.rage gte 50>><<He>>的目光一直黏在你脸上而非书页上，指节捏着笔杆发白。<<elseif C.npc.Kylar.lust gte 60>>桌下<<his>>的膝盖挪过来抵住你的腿，说话的声音也跟着低了几分。<<elseif C.npc.Kylar.love gte 50>><<He>>靠在你身旁慢慢松下肩膀，一只手就这么搁在桌上离你不远的地方。<</if>>
+    <</language>>
+    <<npcincr Kylar love 1>><<glove>>
+  <</if>>
+  <<unset $phase>>
+<</if>>
+<br><br>
+<<getouticon>><<lanLink ["Return to Kylar's room", '返回凯拉尔的房间'] 'Manor Kylar Room'>><</lanLink>>
+
+:: Deadwood Reblooms Kylar Yard
+<<set $outside to 1>><<location 'kylarmanor_outside'>><<effects>>
+<<if $nextPassage or $nextPassageCheck or $combat or $replayScene or $statFreeze>><<exit>><</if>>
+<<if !maplebirch.get('Romance').kylar.canGarden or $exposed gt 0 or pcAreArmsBound('both')
+  or $Romance.kylar.yard_day is Time.days>>
+  <<lanSwitch 'The garden is empty.' '花园里空无一人。'>><br><br>
+<<else>>
+  <<pass 20>>
+  <<if $nextPassage or $nextPassageCheck or $combat or $replayScene or $statFreeze or $sublocation isnot 'kylarmanor_outside' or $passage isnot 'Deadwood Reblooms Kylar Yard' or C.npc.Kylar.state isnot 'active'>><<exit>><</if>>
+  <<set $Romance.kylar.yard_day to Time.days>>
+  <<npc Kylar>><<person1>>
+  <<language>>
+    <<option 'EN'>>
+      Kylar is kneeling at the edge of the lawn with a pair of shears, cutting back the thorns one stem at a time. <<He>> has not noticed you yet. When <<he>> finally looks up, <<he>> drops the shears. "I— how long have you been standing there?"
+    <<option 'CN'>>
+      凯拉尔跪在草坪边缘，拿着修枝剪，一根一根地剪掉那些荆棘。<<He>>还没注意到你。等<<he>>终于抬起头，剪刀掉在了地上。“你、你站那儿多久了？”
+  <</language>>
+  <br><br>
+  <<language>>
+    <<option 'EN'>>
+      You tell <<him>> you only just arrived. Kylar picks the shears back up and turns the blades over in <<his>> hands without starting again. "I was going to have this finished before you woke up. It was supposed to be—" <<He>> stops.
+    <<option 'CN'>>
+      你说你才刚到。凯拉尔把剪刀捡起来，翻来覆去地看着刃口，却没再动手。“我本来想在你醒之前就弄完。本来是想……”<<He>>停住了。
+  <</language>>
+  <br><br>
+  <span class='blue'><<lanSwitch 'Upstairs, something heavy shifts across the floorboards and goes still.' '楼上，有什么沉重的东西在地板上挪了一下，又不动了。'>></span><br><br>
+  <<socialiseicon>><<lanLink ['Ask what Kylar had in mind', '问问凯拉尔的打算'] 'Deadwood Reblooms Kylar Yard Ask'>><<set $phase to 'kylar-yard-ask'>><</lanLink>><br>
+  <<if isLoveInterest('Kylar') and C.npc.Kylar.love gte 40 and $Romance.kylar.yard_intimacy isnot Time.days and hasSexStat('promiscuity', 2)>>
+      <<loveicon>><<lanLink ['Pull Kylar down into the grass with you', '把凯拉尔按倒在草坪上'] 'Deadwood Reblooms Kylar Yard Intimacy'>><</lanLink>><<promiscuityLabel 2>><br>
+  <</if>>
+  <<if C.npc.Kylar.rage gte 50>>
+    <<socialiseicon>><<lanLink ['Ask if Kylar is jealous', '问是不是吃醋了'] 'Deadwood Reblooms Kylar Yard Jealousy'>><<set $phase to 'kylar-yard-jealousy'>><</lanLink>><br>
+  <</if>>
+<</if>>
+<br><br><<getouticon>><<lanLink ['Go back inside', '回到屋内'] 'Manor Hall'>><</lanLink>>
+
+:: Deadwood Reblooms Kylar Yard Intimacy
+<<set $outside to 1>><<location 'kylarmanor_outside'>><<effects>>
+<<if C.npc.Kylar.state isnot 'active' or !isLoveInterest('Kylar') or $Romance.kylar.yard_intimacy is Time.days or pcAreArmsBound('both')>>
+  <<getinicon>><<lanLink ['Go back inside', '回到屋内'] 'Manor Hall'>><</lanLink>>
+<<else>>
+  <<set $Romance.kylar.yard_intimacy to Time.days>>
+  <<npc Kylar>><<person1>>
+  <<language>>
+    <<option 'EN'>>
+      You take the shears out of Kylar's hands and set them on the grass. <<He>> lets you, which is the surprising part. When you push <<him>> back onto the lawn <<he>> catches your wrist, then your shirt, and holds on rather than stopping you.
+      <br><br>
+      <span class='lewd'>The grass is damp through and neither of you cares. <<He>> pulls your hips down onto <<his>> and grinds up against you with <<his>> jaw clenched, watching your face for the moment it works. "You— you came outside for this," <<he>> says. "Not for the hedge." <<He>> gets a hand under your clothes and does not let go of you with the other one.</span>
+      <<if C.npc.Kylar.rage gte 50>><<His>> grip on your wrist borders on bruising, <<his>> eyes dark and unblinking as <<he>> pins you down into the wet grass.<<elseif C.npc.Kylar.lust gte 60>><<His>> hips buck harder against yours, a stifled groan catching in <<his>> throat as <<his>> fingers fumble beneath your clothes.<<elseif C.npc.Kylar.love gte 50>><<He>> presses <<his>> forehead against your collarbone for a second, trembling slightly, before looking back up to watch your expression.<</if>>
+    <<option 'CN'>>
+      你把修枝剪从凯拉尔手里拿走，放到草地上。<<He>>居然由着你，这才是让人意外的地方。你把<<him>>推倒在草坪上时，<<he>>先攥住你的手腕，又攥住你的衣角，攥着，却没有推你。
+      <br><br>
+      <span class='lewd'>草地是湿的，你们谁都不管。<<He>>把你的胯按下来贴住自己，咬着牙往上蹭，眼睛一直盯着你的脸，等着看你什么时候受不住。“你、你出来是为了这个。”<<he>>说，“不是为了树篱。”<<He>>一只手探进你的衣服里，另一只手始终没有松开你。</span>
+      <<if C.npc.Kylar.rage gte 50>><<He>>攥着你手腕的力道几乎要捏出淤痕，眼神沉暗地一眨不眨，把你按在湿草地上。<<elseif C.npc.Kylar.lust gte 60>><<His>>胯部顶得更重了，喉间滚出一声压抑的闷哼，探进衣服里的手指急切地摸索着。<<elseif C.npc.Kylar.love gte 50>><<He>>把额头抵在你锁骨上停了一瞬，发着抖，随后又抬眼小心翼翼地看你的神色。<</if>>
+  <</language>><br><br>
+  <<if hasSexStat('promiscuity', 3)>>
+    <<loveicon 'kiss'>><<lanLink ["Continue in Kylar's room (0:01)", '回凯拉尔的房间继续 (0:01)'] 'Manor Kylar Sex'>>
+      <<pass 1>><<set $outside to 0>><<location 'kylarmanor'>>
+      <<set $sexstart to 1>><<set $enemytrust += 200>><<set $sleephour to 0>><<storeon 'kylar manor bed'>><<loadTempHairStyle>>
+    <</lanLink>><<promiscuityLabel 3>><<kissvirginitywarning>><<NPCVirginityWarning 'Kylar' 'kiss'>><br><br>
+  <</if>>
+  <<getinicon>><<lanLink ['Go back inside', '回到屋内'] 'Manor Hall'>><</lanLink>>
+<</if>>
+
+:: Deadwood Reblooms Kylar Yard Ask
+<<set $outside to 1>><<location 'kylarmanor_outside'>><<effects>>
+<<if $phase is 'kylar-yard-ask' and C.npc.Kylar.state is 'active' and isLoveInterest('Kylar')>>
+  <<npc Kylar>><<person1>>
+  <<language>>
+    <<option 'EN'>>
+      You ask what the hedge is meant to be. "You can’t tell?" Kylar steps back to look. "Oh." <<He>> cuts off a sprig and tries to put it back. "Go inside for a bit, <<kylar_pet_name>>. <<if Weather.precipitation is 'none' and Time.season isnot 'winter'>>You’ll burn.<<else>>You’ll get cold.<</if>>"
+      <<if C.npc.Kylar.rage gte 50>>"D-don’t laugh. I can fix it."<<elseif C.npc.Kylar.love gte 50>><<He>> picks a leaf off your sleeve. "I wanted you to be the first to see it. Just… not yet."<</if>>
+    <<option 'CN'>>
+      你问凯拉尔打算把树篱剪成什么样。“你看不出来吗？”凯拉尔退后两步。“啊。”<<He>>剪掉一小枝，又试着把它插回去。“<<kylar_pet_name>>，你先进屋等我吧。<<if Weather.precipitation is 'none' and Time.season isnot 'winter'>>当心晒伤。<<else>>外头冷。<</if>>”
+      <<if C.npc.Kylar.rage gte 50>>“不、不许笑。我能修好。”<<elseif C.npc.Kylar.love gte 50>><<He>>摘掉你袖子上的叶子。“我是想让你第一个看的。可、可我还没剪好呢。”<</if>>
+  <</language>>
+  <<npcincr Kylar love 1>><<glove>>
+  <<unset $phase>>
+<</if>>
+<br><br>
+<<getinicon>><<lanLink ['Continue', '继续'] 'Manor Hall'>><</lanLink>>
+
+:: Deadwood Reblooms Kylar Yard Jealousy
+<<set $outside to 1>><<location 'kylarmanor_outside'>><<effects>>
+<<if $phase is 'kylar-yard-jealousy' and C.npc.Kylar.state is 'active' and isLoveInterest('Kylar') and !(C.npc.Kylar.rage lt 50)>>
+  <<npc Kylar>><<person1>>
+  <<lanSwitch 'You ask who <<he>> keeps looking out for. "Nobody. You didn’t tell anyone where you were going, did you?" A twig snaps down the path. Kylar turns again.' '你问凯拉尔在等谁。“没、没等谁。你出门的时候，没告诉别人你要去哪儿吧？”小路那头有根树枝响了一声，凯拉尔又转过头去。'>>
+  <<npcincr Kylar rage -2>><<npcincr Kylar love 1>><<lksuspicion>><<glove>>
+  <<unset $phase>>
+<</if>>
+<br><br><<getinicon>><<lanLink ['Go back inside', '返回屋内'] 'Manor Hall'>><</lanLink>>
+
+:: Deadwood Reblooms Kylar Game Wager
+<<set _wager to $phase is 'kylar_wager'>><<if _wager>><<unset $phase>><</if>>
+<<set $outside to 0>><<location 'kylarmanor'>><<effects>>
+<<if $nextPassage or $nextPassageCheck>>
+  <span id='next'><<lanLink ['Continue', '继续'] 'Manor Kylar Room'>><</lanLink>></span><<nexttext>><<exit>>
+<</if>>
+<<if !_wager or $combat or $replayScene or $statFreeze or !maplebirch.npc.memory('Kylar').has('deadwood-reblooms:stay') or !isLoveInterest('Kylar') or !maplebirch.get('Romance').kylar.atManor or pcAreArmsBound('both') or !hasSexStat('promiscuity', 2)>>
+  <<lanSwitch 'You set the controller down and leave it for another time.' '你放下手柄，把这局留到下次。'>>
+<<else>>
+  <<pass 15>>
+  <<if $nextPassage or $nextPassageCheck>>
+    <span id='next'><<lanLink ['Continue', '继续'] 'Manor Kylar Room'>><</lanLink>></span><<nexttext>><<exit>>
+  <</if>>
+  <<if !maplebirch.get('Romance').kylar.atManor>><<getouticon>><<lanLink ["Return to Kylar's room", '返回凯拉尔的房间'] 'Manor Kylar Room'>><</lanLink>><<exit>><</if>>
+  <<npc Kylar>><<person1>>
+  <<set _wager_roll to random(1, 100) + (currentSkillValue('skulduggery') gte 300 ? 15 : 0)>>
+  <<set _won_wager to _wager_roll gte 55>>
+  <<language>>
+    <<option 'EN'>>
+      You switch the monitor to versus mode and nudge Kylar's shoulder. "Best of three. Loser has to let the winner do whatever they want for five minutes." Kylar swallows hard, fingers tightening around <<his>> controller, and nods without looking away from the screen.
+      <br><br>
+      <<if _won_wager>>
+        The final round comes down to one hit, and you catch <<him>> on the rebound. Kylar's character collapses across the screen. Before <<he>> can pull back, you wheel your chair up against <<his>>, loosen <<his>> collar, and lean in to kiss along <<his>> flushed throat. "Y-you said five minutes—" Kylar gasps, gripping the armrests to keep <<his>> hands to <<himself>> as your lips trace <<his>> pulse, though <<his>> knees press tight around yours.
+      <<else>>
+        Kylar plays twice as aggressively once there's a forfeit on the line, cornering your character before the timer hits zero. The screen flashes <i>DEFEAT</i>. Kylar sets <<his>> controller down slowly, ears bright red, and reaches out to pull you straight onto <<his>> lap. "I won," <<he>> whispers unevenly, pressing <<his>> mouth against yours while <<his>> hands slide beneath your shirt. "So you have to stay right here."
+      <</if>>
+    <<option 'CN'>>
+      你把屏幕切到对战模式，用肩膀碰了碰凯拉尔。“三局两胜。输的人要任由赢家摆布五分钟。”凯拉尔咽了口唾沫，手指猛地攥紧手柄，眼睛一眨不眨地盯着屏幕点了点头。
+      <br><br>
+      <<if _won_wager>>
+        最后一局只差一丝血线，你抢先一步卡住身位收掉人头。屏幕弹出败北提示时，不等<<he>>往后缩，你已经滑着椅子抵了上去，扯松<<his>>领口，顺着<<his>>泛红的颈侧细细吻了下去。“你、你刚才说五分钟……”凯拉尔喘着气抓住椅子扶手不敢乱动，双膝却夹紧了你的腿。
+      <<else>>
+        一挂上赌注，凯拉尔打得比平时凶得多，在倒计时归零前把你的角色逼进死角。屏幕上跳出败北的瞬间，<<he>>慢吞吞放下手柄，耳根通红，却伸手一把把你拽坐到自己腿上。“我赢了，”<<he>>呼吸乱着凑近咬住你的唇，掌心直接探进你的衣摆，“所以现在不许躲。”
+      <</if>>
+  <</language>>
+  <<promiscuityMessage 2>><<takeKissVirginity 'Kylar' 'loveInterest'>><<npcincr Kylar love 1>><<npcincr Kylar lust 5>><<arousal 500>><<glove>><<ggslust>><<garousal>>
+  <<if hasSexStat('promiscuity', 3)>>
+    <br><br><<loveicon 'kiss'>><<lanLink ["Take the forfeit to Kylar's bed (0:01)", '把赌注搬到凯拉尔的床上继续 (0:01)'] 'Manor Kylar Sex'>>
+      <<pass 1>><<set $sexstart to 1>><<set $enemytrust += 200>><<set $sleephour to 0>><<storeon 'kylar manor bed'>><<loadTempHairStyle>>
+    <</lanLink>><<promiscuityLabel 3>><<kissvirginitywarning>><<NPCVirginityWarning 'Kylar' 'kiss'>>
+  <</if>>
+<</if>>
+<br><br>
+<<getouticon>><<lanLink ["Return to Kylar's room", '返回凯拉尔的房间'] 'Manor Kylar Room'>><</lanLink>>
+
+:: Deadwood Reblooms Kylar Sketch Model
+<<set $outside to 0>><<location 'kylarmanor'>><<effects>>
+<<if $nextPassage or $nextPassageCheck>>
+  <span id='next'><<lanLink ['Continue', '继续'] 'Manor Kylar Room'>><</lanLink>></span><<nexttext>><<exit>>
+<</if>>
+<<if !maplebirch.npc.memory('Kylar').has('deadwood-reblooms:stay') or !isLoveInterest('Kylar') or !maplebirch.get('Romance').kylar.awake or pcAreArmsBound('both') or $Romance.kylar.sketch_model_day is Time.days>>
+  <<lanSwitch 'Not right now.' '这会儿不太方便。'>><br><br>
+  <<getouticon>><<lanLink ["Return to Kylar's room", '返回凯拉尔的房间'] 'Manor Kylar Room'>><</lanLink>><<exit>>
+<</if>>
+<<npc Kylar>><<person1>>
+<<language>>
+  <<option 'EN'>>
+    Kylar has a fresh pad of thick drawing paper and two sticks of charcoal laid out on the desk. When you pick up one of the sticks, <<he>> blinks in surprise. "You want to— to draw together?"
+  <<option 'CN'>>
+    书桌上铺着一叠厚实的素描纸和两根炭笔。见你拿起其中一根，凯拉尔惊讶地眨了眨眼。“你想……一起画吗？”
+<</language>><br><br>
+<<icon 'kylar/sketchbook.png'>><<lanLink ['Ask Kylar to sit for you (0:20)', '这次换你画凯拉尔 (0:20)'] 'Deadwood Reblooms Kylar Sketch Model Result'>><<set $phase to 'draw_kylar'>><</lanLink>><br>
+<<icon 'kylar/model-chair.png'>><<lanLink ['Sit by the desk and let Kylar sketch you (0:20)', '坐在桌边让凯拉尔给你写生 (0:20)'] 'Deadwood Reblooms Kylar Sketch Model Result'>><<set $phase to 'pose_calm'>><</lanLink>><br>
+<<if hasSexStat('promiscuity', 2) or hasSexStat('exhibitionism', 2)>>
+  <<loveicon>><<lanLink ['Slip a shoulder bare on the bed edge to tease Kylar (0:20)', '坐在床沿故意露出肩膀逗凯拉尔画 (0:20)'] 'Deadwood Reblooms Kylar Sketch Model Result'>><<set $phase to 'pose_tease'>><</lanLink>><<if hasSexStat('exhibitionism', 2)>><<exhibitionismLabel 2>><<else>><<promiscuityLabel 2>><</if>><br>
+<</if>>
+<br>
+<<getouticon>><<lanLink ["Return to Kylar's room", '返回凯拉尔的房间'] 'Manor Kylar Room'>><</lanLink>>
+
+:: Deadwood Reblooms Kylar Sketch Model Result
+<<set _pose to ['draw_kylar', 'pose_calm', 'pose_tease'].includes($phase) ? $phase : null>><<if _pose>><<unset $phase>><</if>>
+<<set $outside to 0>><<location 'kylarmanor'>><<effects>>
+<<if $nextPassage or $nextPassageCheck>>
+  <span id='next'><<lanLink ['Continue', '继续'] 'Manor Kylar Room'>><</lanLink>></span><<nexttext>><<exit>>
+<</if>>
+<<if !_pose or $combat or $replayScene or $statFreeze or pcAreArmsBound('both') or !maplebirch.npc.memory('Kylar').has('deadwood-reblooms:stay') or !isLoveInterest('Kylar') or !maplebirch.get('Romance').kylar.atManor or $Romance.kylar.sketch_model_day is Time.days
+    or (_pose is 'pose_tease' and !hasSexStat('promiscuity', 2) and !hasSexStat('exhibitionism', 2))>>
+  <<lanSwitch 'Not right now.' '这会儿不太方便。'>><br><br>
+  <<getouticon>><<lanLink ["Return to Kylar's room", '返回凯拉尔的房间'] 'Manor Kylar Room'>><</lanLink>><<exit>>
+<</if>>
+<<pass 20>>
+<<if $nextPassage or $nextPassageCheck>>
+  <span id='next'><<lanLink ['Continue', '继续'] 'Manor Kylar Room'>><</lanLink>></span><<nexttext>><<exit>>
+<</if>>
+<<if !maplebirch.get('Romance').kylar.atManor>><<getouticon>><<lanLink ["Return to Kylar's room", '返回凯拉尔的房间'] 'Manor Kylar Room'>><</lanLink>><<exit>><</if>>
+<<set $Romance.kylar.sketch_model_day to Time.days>>
+<<npc Kylar>><<person1>>
+<<language>>
+  <<option 'EN'>>
+    <<if _pose is 'draw_kylar'>>
+      Kylar perches rigidly on the edge of the bed, trying to hold <<his>> chin still while your charcoal scratches across the page. Every time you look up to check the angle of <<his>> jaw, <<his>> ears go redder. When you finally turn the pad around, <<he>> stares at it for a long moment. "I... you didn't make me look weird," <<he>> whispers, tucking the sheet carefully inside <<his>> own folder.
+    <<elseif _pose is 'pose_tease'>>
+      You sit on the edge of Kylar's bed and tug one sleeve down off your shoulder, tilting your head back under the skylight glow. Kylar's charcoal freezes mid-stroke, then snaps cleanly in <<his>> fingers.
+      <br><br>
+      "Y-you're doing that on purpose," <<he>> breathes, abandoning the pad on the desk and crossing the room in three quick steps to kneel between your knees, <<his>> ink-stained hands catching your waist. "How am I supposed to draw you like that?"
+    <<else>>
+      You lean back in the chair with your chin resting on your hand while Kylar works quietly under the skylight. Now and then <<he>> pauses to study your fingers or the line of your collarbone, smiling faintly when you catch <<his>> eye.
+    <</if>>
+  <<option 'CN'>>
+    <<if _pose is 'draw_kylar'>>
+      凯拉尔拘谨地坐在床沿，努力绷着下巴一动不动。每当你抬头端详<<his>>轮廓，<<his>>耳根就更红一分。等你把画纸转过去时，<<he>>盯着看了好久，才小声说：“我……原来在你眼里没有那么怪啊。”说着宝贝似的把那页纸夹进了自己的画夹。
+    <<elseif _pose is 'pose_tease'>>
+      你在床沿坐下，顺手把一侧袖口褪下肩头，仰着脸迎着天窗落下的光看过去。凯拉尔手里的炭笔在半空僵住，下一秒啪地断成了两截。
+      <br><br>
+      “你、你是故意的……”<<he>>喘着气把画本丢回桌上，三步并作两步跨过来跪在你膝间，沾着炭灰的手指一把扶住你的腰，“这样……我怎么还画得下去？”
+    <<else>>
+      你单手支着下巴靠在椅背上，任由凯拉尔在天窗下安静落笔。时不时能感到<<his>>视线停在你的指尖或锁骨上，一旦被你抓个正着，<<he>>便耳尖微红地朝你浅浅笑一下。
+    <</if>>
+<</language>>
+<<switch _pose>>
+  <<case 'draw_kylar'>><<npcincr Kylar love 2>><<glove>><<stress -3>><<lstress>>
+  <<case 'pose_tease'>><<if hasSexStat('exhibitionism', 2)>><<exhibitionismMessage 2>><<else>><<promiscuityMessage 2>><</if>><<npcincr Kylar love 1>><<npcincr Kylar lust 5>><<arousal 500>><<glove>><<ggslust>><<garousal>>
+  <<case 'pose_calm'>><<npcincr Kylar love 2>><<glove>><<stress -2>><<lstress>>
+<</switch>>
+<<if _pose is 'pose_tease' and hasSexStat('promiscuity', 3)>>
+  <br><br><<loveicon 'kiss'>><<lanLink ['Pull Kylar onto the bed (0:01)', '把凯拉尔拉上床 (0:01)'] 'Manor Kylar Sex'>>
+    <<pass 1>><<set $sexstart to 1>><<set $enemytrust += 200>><<set $sleephour to 0>><<storeon 'kylar manor bed'>><<loadTempHairStyle>>
+  <</lanLink>><<promiscuityLabel 3>><<kissvirginitywarning>><<NPCVirginityWarning 'Kylar' 'kiss'>>
+<</if>>
+<br><br>
+<<getouticon>><<lanLink ["Return to Kylar's room", '返回凯拉尔的房间'] 'Manor Kylar Room'>><</lanLink>>

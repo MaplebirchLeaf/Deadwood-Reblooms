@@ -54,12 +54,8 @@ export default class Collection {
     if (recovery) recovery.repaid = false;
   }
 
-  public get advance() {
-    return V.Finance.collection.advance;
-  }
-
   public get canBorrow(): boolean {
-    return !this.advance && V.Finance.collection.amount === 0 && !V.statFreeze && !V.replayScene;
+    return !V.Finance.collection.advance && V.Finance.collection.amount === 0 && !V.statFreeze && !V.replayScene;
   }
 
   public borrow(source: AdvanceSource): boolean {
@@ -73,7 +69,7 @@ export default class Collection {
   }
 
   public mature(day: number): void {
-    const advance = this.advance;
+    const advance = V.Finance.collection.advance;
     if (!advance || day < advance.due_day) return;
     this.add(advance.amount, advance.source, advance.due_day);
     V.Finance.collection.advance = null;
@@ -100,7 +96,7 @@ export default class Collection {
   }
 
   public quote(early = false): { bank: number; cash: number; reserved: number } | null {
-    const amount = early ? (this.advance?.amount ?? 0) : V.Finance.collection.amount;
+    const amount = early ? (V.Finance.collection.advance?.amount ?? 0) : V.Finance.collection.amount;
     if (amount <= 0) return null;
     const free = Math.min(this.finance.availableBank, amount);
     const cash = Math.min(Math.max(0, Math.floor(V.money)), amount - free);

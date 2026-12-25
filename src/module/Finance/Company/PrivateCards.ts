@@ -20,16 +20,12 @@ export default class PrivateCards extends Holdem {
     super(finance.core);
   }
 
-  public get session(): PrivateCardsState {
-    return this.finance.company.avery.state.cards;
-  }
-
   public override get state(): HoldemState {
-    return (this.session.table ??= clone(DEFAULT_HOLDEM_STATE));
+    return (V.Finance.company.avery.cards.table ??= clone(DEFAULT_HOLDEM_STATE));
   }
 
   public override get watching(): boolean {
-    return this.session.mode === 'watch';
+    return V.Finance.company.avery.cards.mode === 'watch';
   }
 
   protected override get names(): string[] {
@@ -65,7 +61,7 @@ export default class PrivateCards extends Holdem {
   }
 
   public override get available(): boolean {
-    return this.present && this.session.active && [privateCardsPassage, 'Avery Cards 6'].includes(this.finance.core.passage.title) && V.exposed <= 0 && V.stress < V.stressmax;
+    return this.present && V.Finance.company.avery.cards.active && [privateCardsPassage, 'Avery Cards 6'].includes(this.finance.core.passage.title) && V.exposed <= 0 && V.stress < V.stressmax;
   }
 
   public override get canAct(): boolean {
@@ -73,14 +69,15 @@ export default class PrivateCards extends Holdem {
   }
 
   public override get canDeal(): boolean {
-    return super.canDeal && this.session.hands < 1 && (this.watching || !window.pcAreArmsBound('any'));
+    return super.canDeal && V.Finance.company.avery.cards.hands < 1 && (this.watching || !window.pcAreArmsBound('any'));
   }
 
   public enter(): boolean {
+    const { cards } = V.Finance.company.avery;
     if (!this.present || this.finance.core.passage.title !== 'Avery Cards 6') return false;
-    if (this.session.active) return true;
-    if (this.session.closed && this.session.day === Math.floor(Time.days)) return false;
-    Object.assign(this.session, clone(defaults.company.avery.cards), { table: clone(DEFAULT_HOLDEM_STATE), active: true, day: Math.floor(Time.days) });
+    if (cards.active) return true;
+    if (cards.closed && cards.day === Math.floor(Time.days)) return false;
+    Object.assign(cards, clone(defaults.company.avery.cards), { table: clone(DEFAULT_HOLDEM_STATE), active: true, day: Math.floor(Time.days) });
     return true;
   }
 
@@ -94,14 +91,14 @@ export default class PrivateCards extends Holdem {
       Object.assign(this.state, clone(DEFAULT_HOLDEM_STATE));
       return false;
     }
-    this.session.bank_payment = bankPayment;
+    V.Finance.company.avery.cards.bank_payment = bankPayment;
     this.finance.core.SugarCube.Wikifier.wikifyEval(`<<money -${amount} 'privateCards' {recordOnly: ${bankPayment}}>>`);
     return true;
   }
 
   public override deal(): boolean {
     if (!super.deal()) return false;
-    this.session.hands++;
+    V.Finance.company.avery.cards.hands++;
     return true;
   }
 
@@ -111,15 +108,16 @@ export default class PrivateCards extends Holdem {
 
   /** 中断与主动离席均只兑回一次，旁观者没有买入，也不会领取桌上的钱。 */
   public close(): boolean {
-    if (!this.session.active || V.replayScene || V.statFreeze || V.frozenValues) return false;
+    const { cards } = V.Finance.company.avery;
+    if (!cards.active || V.replayScene || V.statFreeze || V.frozenValues) return false;
     const amount = this.watching ? 0 : super.cashOut();
     if (amount > 0) {
-      if (this.session.bank_payment) this.finance.creditBankPennies(amount);
-      this.finance.core.SugarCube.Wikifier.wikifyEval(`<<money ${amount} 'privateCards' {recordOnly: ${this.session.bank_payment}}>>`);
+      if (cards.bank_payment) this.finance.creditBankPennies(amount);
+      this.finance.core.SugarCube.Wikifier.wikifyEval(`<<money ${amount} 'privateCards' {recordOnly: ${cards.bank_payment}}>>`);
     }
-    this.session.active = false;
-    this.session.closed = true;
-    this.session.day = Math.floor(Time.days);
+    cards.active = false;
+    cards.closed = true;
+    cards.day = Math.floor(Time.days);
     this.finance.refresh();
     return true;
   }

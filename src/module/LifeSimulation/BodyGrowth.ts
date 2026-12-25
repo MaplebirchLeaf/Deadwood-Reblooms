@@ -27,20 +27,16 @@ export default class BodyGrowth {
 
   public readonly clinicPrice = 500000;
 
-  public get state(): BodyGrowthState {
-    return V.LifeSimulation.body_growth;
-  }
-
   public get active(): boolean {
-    return this.state.mode !== null;
+    return V.LifeSimulation.body_growth.mode !== null;
   }
 
   public get duration(): number {
-    return this.state.mode === 'clinic' ? 14 : 30;
+    return V.LifeSimulation.body_growth.mode === 'clinic' ? 14 : 30;
   }
 
   public get remaining(): number {
-    return Math.max(0, this.duration - this.state.progress);
+    return Math.max(0, this.duration - V.LifeSimulation.body_growth.progress);
   }
 
   public get canVisitClinic(): boolean {
@@ -60,42 +56,45 @@ export default class BodyGrowth {
     if (!this.canStart) return false;
     if (mode === 'gym' ? !this.gym.canConsult : !this.canVisitClinic || !this.canAffordClinic) return false;
     if (mode === 'clinic') this.core.SugarCube.Wikifier.wikifyEval(`<<money -${this.clinicPrice} 'hospitalBodyGrowth'>>`);
-    Object.assign(this.state, { mode, base: V.bodysize, progress: 0, settled_day: this.gym.day, notice: null });
+    Object.assign(V.LifeSimulation.body_growth, { mode, base: V.bodysize, progress: 0, settled_day: this.gym.day, notice: null });
     return true;
   }
 
   public stop(): void {
-    this.state.mode = null;
-    this.state.progress = 0;
+    V.LifeSimulation.body_growth.mode = null;
+    V.LifeSimulation.body_growth.progress = 0;
   }
 
   public train(): void {
-    if (this.state.mode !== 'gym' || this.state.training_day === this.gym.day) return;
-    this.state.training_day = this.gym.day;
+    const growth = V.LifeSimulation.body_growth;
+    if (growth.mode !== 'gym' || growth.training_day === this.gym.day) return;
+    growth.training_day = this.gym.day;
     this.advance(1);
   }
 
   private settle(): void {
-    if (this.state.mode !== 'clinic' || this.gym.day <= this.state.settled_day) return;
-    const days = this.gym.day - this.state.settled_day;
-    this.state.settled_day = this.gym.day;
+    const growth = V.LifeSimulation.body_growth;
+    if (growth.mode !== 'clinic' || this.gym.day <= growth.settled_day) return;
+    const days = this.gym.day - growth.settled_day;
+    growth.settled_day = this.gym.day;
     this.advance(days);
   }
 
   private advance(amount: number): void {
+    const growth = V.LifeSimulation.body_growth;
     // 原版事件或作弊已改变体型时，不把旧疗程的目标强行覆盖回去。
-    if (V.bodysize !== this.state.base) {
+    if (V.bodysize !== growth.base) {
       this.stop();
-      this.state.notice = 'interrupted';
+      growth.notice = 'interrupted';
       return;
     }
-    this.state.progress = Math.min(this.duration, this.state.progress + amount);
-    if (this.state.progress < this.duration) return;
+    growth.progress = Math.min(this.duration, growth.progress + amount);
+    if (growth.progress < this.duration) return;
     const previous = V.physiquesize;
     V.bodysize++;
     V.physiquesize = this.physique[V.bodysize];
     V.physique *= V.physiquesize / previous;
     this.stop();
-    this.state.notice = 'grown';
+    growth.notice = 'grown';
   }
 }

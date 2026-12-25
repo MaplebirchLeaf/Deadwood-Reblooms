@@ -5,6 +5,10 @@ export default function Orphanage(maplebirch: typeof window.maplebirch): void {
   maplebirch.tool.addTo('BeforeLinkZone', { widget: 'deadwood-reblooms-finance-orphanage-office-link', passage: "Bailey's Office" });
   maplebirch.tool.inject({
     widgetPassage: {
+      'Widgets Journal': [
+        { src: '<<if $bailey.rent.daysUntilDue isnot undefined>>', applybefore: '<<if !maplebirch.get("Finance").orphanage.pcFree>>', expected: 1 },
+        { src: '<<if $bailey.rent.confiscation?.items?.length gt 0>>', applybefore: '<</if>>', expected: 1 }
+      ],
       'Widgets Robin': [{ src: '<<widget "robinpay">>\n\t<<if !$robin.rent.pcPaysForRobin', applyafter: ' and !maplebirch.get("Finance").orphanage.robinFree', expected: 1 }]
     },
     locationPassage: {

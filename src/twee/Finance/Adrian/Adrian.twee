@@ -164,14 +164,9 @@
   <<initnpc 'Adrian'>>
 <</if>>
 
-<<set _adrian_conversation to { topic: '', ownsHome: false, responseUsed: false }>>
+<<set _adrian_conversation to { topic: '', responseUsed: false }>>
 <<if _adrian_context.canChat>>
   <<set _adrian_context.state.last_chat to Time.days>>
-  <<for _adrian_property range maplebirch.get('Finance').realEstate.properties>>
-    <<if maplebirch.get('Finance').realEstate.owns(_adrian_property.id)>>
-      <<set _adrian_conversation.ownsHome to true>><<break>>
-    <</if>>
-  <</for>>
   <<if _adrian_context.bank.credit_missed_payments gt 0 or _adrian_context.bank.loan_missed_payments gt 0 or ($Finance.collection.amount gt 0 and $Finance.collection.source isnot 'margin')>>
     <<set _adrian_conversation.topic to 'overdue'>>
   <<elseif $pain gte 50 or $stress gte 600>>
@@ -186,14 +181,14 @@
     <<set _adrian_conversation.topic to 'insurance'>>
   <<elseif _adrian_context.location is 'financial_centre_property' and maplebirch.get('Finance').realEstate.rental.manager>>
     <<set _adrian_conversation.topic to 'management'>>
-  <<elseif (_adrian_context.location is 'financial_centre_property')>>
+  <<elseif _adrian_context.location is 'financial_centre_property'>>
     <<set _adrian_conversation.topic to 'property'>>
-  <<elseif (_adrian_context.location is 'financial_centre_securities')>>
+  <<elseif _adrian_context.location is 'financial_centre_securities'>>
     <<set _adrian_conversation.topic to 'securities'>>
-  <<elseif !_adrian_context.state.home_discussed and _adrian_conversation.ownsHome>>
-    <<set _adrian_conversation.topic to 'home'>><<set _adrian_context.state.home_discussed to true>>
-  <<elseif _adrian_context.bank.opened and !_adrian_context.state.account_discussed>>
-    <<set _adrian_conversation.topic to 'account'>><<set _adrian_context.state.account_discussed to true>>
+  <<elseif !Memories.Adrian.has('discussedHome') and Object.values($Finance.real_estate.owned).includes(true)>>
+    <<set _adrian_conversation.topic to 'home'>><<run Memories.Adrian.add('discussedHome')>>
+  <<elseif _adrian_context.bank.opened and !Memories.Adrian.has('discussedAccount')>>
+    <<set _adrian_conversation.topic to 'account'>><<run Memories.Adrian.add('discussedAccount')>>
   <<else>>
     <<set _adrian_conversation.topic to (_adrian_context.location is 'financial_centre_break') ? 'break' : 'work'>>
   <</if>>
@@ -215,9 +210,9 @@
     <<case 'concern'>>
       <<lanSwitch '“Sit down. I’ll call the next number. You won’t lose your place.”' '“坐会儿吧。我先叫下一位，给你留着号。”'>>
     <<case 'home'>>
-      <<lanSwitch '“How’s the new place? I only ever hear from people when the roof goes.”' '“新家住得怎么样？平常得等房顶塌了，客户才想得起来找我。”'>>
+      <<lanSwitch '“How are you settling in? I nearly took a job showing people round those places.”' '“新家住得惯吗？我差点就去干带人看房的活了。”'>>
     <<case 'account'>>
-      <<lanSwitch '“If someone asks for your PIN, tell them you’ve forgotten it. Even if they work here. Especially if they work here.”' '“有人问你密码，就说忘了。哪怕是我们行里的人。尤其是我们行里的人。”'>>
+      <<lanSwitch '“If anyone from the bank ever asks for your PIN, hang up. Even if it sounds like me.”' '“银行打电话问你要密码，直接挂掉。听着像我也挂。”'>>
     <<case 'property'>>
       <<lanSwitch '“Ask why the last tenant left. Ask the neighbours, mind.”' '“打听打听上一家怎么搬走的。记得问邻居。”'>>
     <<case 'insurance'>>

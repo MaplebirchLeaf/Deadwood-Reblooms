@@ -21,8 +21,8 @@
         <<lanSwitch '“Do they let you keep the extra when you’re fifty up?”' '“要是多出五十，他们让你揣兜里带走吗？”'>>
       <<else>>
         <<lanSwitch '“Who had the till before you?”' '“你接班前谁用的那只钱箱？”'>>
-      <</if>><br><br>
-      <<lanSwitch 'Adrian rings the teller who took over at lunch. Twenty minutes later you get the answer. “Lunch relief. Fifty in the next till, fifty out of mine. They were going to let me pay it.”' '阿德里安给午休时替班的柜员打了个电话。二十分钟后你才等到答复。“午休那会儿替班的。隔壁多了五十，我这儿少了五十。他们还真打算让我赔。”'>><<glove 'Adrian'>>
+      <</if>><br>
+      <<lanSwitch 'Adrian rings the teller who took over at lunch. Twenty minutes later you get the answer. “The next till was fifty over. And they were going to let me pay for it.”' '阿德里安给午休时替班的柜员打了个电话。二十分钟后你才等到答复。“隔壁钱箱里多了五十。他们还真打算让我赔。”'>><<glove 'Adrian'>>
     <<case 'cover'>>
       <<set $Finance.adrian.till to 'covered'>>
       <<money -5000>><<run maplebirch.get('Finance').refresh()>><<pass 5>>
@@ -54,10 +54,14 @@
   <</switch>><<run updateMoment()>><br><br>
   <<if Memories.Adrian.has('romance')>>
     <<if !$worn.face.type.includes('gag')>>
-      <<loveicon>><<linkreplace `lanSwitch('Kiss Adrian', '亲吻阿德里安')`>>
-        <<npcincr 'Adrian' lust 4>><<takeKissVirginity 'Adrian' 'loveInterest'>>
-        <<lanSwitch 'Adrian kisses you back.' '阿德里安回吻了你。'>><<run updateMoment()>>
-      <</linkreplace>><<kissvirginitywarning>><<NPCVirginityWarning 'Adrian' 'kiss'>><br>
+      <span id='deadwood-reblooms-adrian-kiss'>
+        <<loveicon 'kiss'>><<lanLink ['Kiss Adrian', '亲吻阿德里安']>>
+          <<replace '#deadwood-reblooms-adrian-kiss'>>
+            <<npcincr 'Adrian' lust 4>><<takeKissVirginity 'Adrian' 'loveInterest'>>
+            <<lanSwitch 'Adrian kisses you back.' '阿德里安回吻了你。'>><<run updateMoment()>>
+          <</replace>>
+        <</lanLink>><<kissvirginitywarning>><<NPCVirginityWarning 'Adrian' 'kiss'>>
+      </span><br>
       <<if _args[0] is 'flat' and C.npc.Adrian.lust gte 35 and $trauma lt $traumamax and C.npc.Adrian.rage lt 10>>
         <<loveicon>><<lanLink ['Go to bed together', '一起上床'] 'Deadwood Reblooms Adrian Flat'>><<set $sexstart to 1>><</lanLink>><br>
       <</if>>
@@ -126,11 +130,11 @@
   <<if $Finance.adrian.till is 'covered'>>
     <<money 5000>><<run maplebirch.get('Finance').refresh()>>
     <<set $Finance.adrian.till to 'returned'>><<deadwood-reblooms-adrian-unease -3>><<run updateMoment()>>
-    <<lanSwitch 'Adrian pays back the £50. “The next till was fifty over. They only thought to check when I asked for my money back.”' '阿德里安还你五十镑。“隔壁钱箱多了五十。我去讨钱的时候，他们才想起来查。”'>><br><br>
+    <<lanSwitch 'Adrian pays back the <<printmoney 5000>>. “The next till was fifty over. They only thought to check when I asked for my money back.”' '阿德里安还给你<<printmoney 5000>>。“隔壁钱箱多了五十。我去讨钱的时候，他们才想起来查。”'>><br><br>
   <</if>>
   <span id='deadwood-reblooms-adrian-date'>
     <<if !$Finance.adrian.till>>
-      <<lanSwitch '“I’m fifty quid short. If I put it back before they ring head office, I keep my bonus. Fifty quid.”' '“钱箱少了五十镑。趁他们还没报给总行，我自己补上，这个月的奖金就保住了。正好五十镑。”'>><br><br>
+      <<lanSwitch '“My till’s <span class="red">fifty quid short</span>. If I make it up before they ring head office, I keep my bonus.”' '“钱箱里<span class="red">少了五十镑</span>。趁他们还没报给总行，赶紧补上，这个月的奖金就能保住。”'>><br><br>
       <<socialiseicon 'ask'>><<lanLink ['Ask for a recount (0:20)', '让银行重新点钱 (0:20)']>><<replace '#deadwood-reblooms-adrian-date'>><<deadwood-reblooms-adrian-outing 'recount'>><</replace>><</lanLink>><br>
       <<if $money gte 5000>>
         <<icon 'finance/cash-envelope.png'>><<lanLink ['Lend Adrian £50 (0:05)', '借给阿德里安 £50 (0:05)']>><<replace '#deadwood-reblooms-adrian-date'>><<deadwood-reblooms-adrian-outing 'cover'>><</replace>><</lanLink>><br>

@@ -10,6 +10,7 @@ export default function preview(this: LifeSimulation, scene: string): string {
   }
   const original = V.LifeSimulation;
   const history = ['history', 'snake', 'lake', 'opening', 'late'].includes(scene);
+  const memories = history ? clone(V.maplebirch.npc) : null;
   const actors = history ? clone({ Robin: C.npc.Robin, Kylar: C.npc.Kylar, Winter: C.npc.Winter }) : null;
   const stats = history
     ? clone({
@@ -18,10 +19,13 @@ export default function preview(this: LifeSimulation, scene: string): string {
         physiqueSuccess: V.physiqueSuccess,
         skulduggerydifficulty: V.skulduggerydifficulty,
         skulduggerysuccess: V.skulduggerysuccess,
-        history: V.history,
-        english: V.english,
+        history_exam: V.history_exam,
+        english_exam: V.english_exam,
+        english_star: V.english_star,
         delinquency: V.delinquency,
         stress: V.stress,
+        stressgain: V.stressgain,
+        stresssaved: V.stresssaved,
         trauma: V.trauma,
         willpower: V.willpower,
         hallucinogen: V.hallucinogen
@@ -30,16 +34,18 @@ export default function preview(this: LifeSimulation, scene: string): string {
   V.LifeSimulation = structuredClone(original);
   Debug.start('LifeSimulation', /^Deadwood Reblooms (?:Life Simulation |Body Growth |School |History Project )/, () => {
     V.LifeSimulation = original;
+    if (memories) V.maplebirch.npc = memories;
     if (actors) for (const [name, npc] of Object.entries(actors)) Object.assign(C.npc[name], npc);
     if (stats) Object.assign(V, stats);
   });
   if (scene === 'gym') {
     this.gym.activate('week');
-    this.gym.state.training_days = [3, 2, 1].map(days => this.gym.day - days);
-    this.gym.state.sessions_today = 0;
+    V.LifeSimulation.gym.training_days = [3, 2, 1].map(days => this.gym.day - days);
+    V.LifeSimulation.gym.sessions_today = 0;
     return 'Deadwood Reblooms Life Simulation Gym Floor';
   }
   if (history) {
+    maplebirch.npc.memory('Robin').delete('deadwood-reblooms:lakeSignal');
     const project = structuredClone(this.defaults.state.history_project);
     V.LifeSimulation.history_project = project;
     project.source = scene === 'snake' ? 'paintingsnake' : 'paintingward';
@@ -55,7 +61,7 @@ export default function preview(this: LifeSimulation, scene: string): string {
     }
     if (scene === 'opening') {
       this.school.exhibition.begin(true);
-      Object.assign(project, { archive: 30, museum: 30, companion: true, kylar_street: true, lake_route: 'robin', ruin: 2, recovery: 'recorded' });
+      Object.assign(project, { archive: 30, museum: 30, companion: true, kylar_street: true, kylar_prepared: true, lake_route: 'robin', ruin: 2, recovery: 'recorded' });
       return 'Deadwood Reblooms History Project Draft';
     }
     return 'Deadwood Reblooms History Project Lesson';

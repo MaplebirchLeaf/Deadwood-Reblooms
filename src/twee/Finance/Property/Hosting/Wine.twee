@@ -4,22 +4,20 @@
 <<widget 'deadwood-reblooms-home-wine-menu'>>
   <<set _wine_life to maplebirch.get('Finance').realEstate.life>>
   <<if _wine_life.wineRooms.includes($passage)>>
-    <<if _wine_life.scene?.action is 'wine'>><<set $Finance.real_estate.life.scene to null>><</if>>
-    <<set _bottles to _wine_life.wineOptions>>
+    <<if $Finance.real_estate.life.scene?.action is 'wine'>><<set $Finance.real_estate.life.scene to null>><</if>>
+    <<if !_wine_life.wineOptions.length>><<exit>><</if>>
     <<if playerIsPregnant() and playerAwareTheyArePregnant()>>
       <span class='blue'><<lanSwitch 'You cannot bring yourself to drink while you know you are with child.' '知道自己怀孕后，你无法劝服自己喝酒。'>></span><br>
-    <<elseif _bottles.length and _wine_life.ready('wine')>>
+    <<elseif _wine_life.ready('wine')>>
       <<icon 'tending/red-wine.png'>><<lanLink ['Open a bottle (0:20)', '开一瓶酒 (0:20)'] 'Deadwood Reblooms Property Choose Wine'>><</lanLink>><<gdrunk>><<lstress>><br>
     <<elseif $drunk gte 240>>
       <span @class="'blue ' + basicDrunkCss(3)"><<lanSwitch 'You have had enough for now. Leave the next bottle closed.' '你已经喝得够多了。下一瓶还是先别开了。'>></span><br>
-    <<elseif !_bottles.length>>
-      <i class='lblue'><<lanSwitch 'You can buy wine at the supermarket.' '可以去超市买葡萄酒。'>></i><br>
     <</if>>
   <</if>>
 <</widget>>
 
 <<widget 'deadwood-reblooms-home-wine-followups'>>
-  <<set _wine_estate to maplebirch.get('Finance').realEstate, _wine_scene to _wine_estate.life.scene>>
+  <<set _wine_estate to maplebirch.get('Finance').realEstate, _wine_scene to $Finance.real_estate.life.scene>>
   <<set _deadwood_reblooms_choices to ['talk', 'close', 'bedroom'].filter(choice => _wine_estate.life.canContinueWine(choice))>>
   <<for _deadwood_reblooms_choice range _deadwood_reblooms_choices>>
     <<switch _deadwood_reblooms_choice>>
@@ -30,7 +28,7 @@
     <<capture _deadwood_reblooms_choice _wine_scene>>
       <<lanLink _deadwood_reblooms_label>>
         <<set _wine_estate to maplebirch.get('Finance').realEstate>>
-        <<if _wine_scene is _wine_estate.life.scene and _wine_estate.life.canContinueWine(_deadwood_reblooms_choice)>>
+        <<if _wine_scene is $Finance.real_estate.life.scene and _wine_estate.life.canContinueWine(_deadwood_reblooms_choice)>>
           <<if _deadwood_reblooms_choice is 'bedroom'>>
             <<if _wine_estate.requestIntimacy(_wine_scene.partner)>>
               <<set $sexstart to 1, $Finance.real_estate.life.scene to null>>
@@ -55,7 +53,7 @@
 <</widget>>
 
 <<widget 'deadwood-reblooms-home-wine-aftermath'>>
-  <<set _wine_scene to maplebirch.get('Finance').realEstate.life.scene>>
+  <<set _wine_scene to $Finance.real_estate.life.scene>>
   <<npc _wine_scene.partner>><<person1>>
   <<if _wine_scene.followup is 'talk'>>
     <<switch _wine_scene.partner>>

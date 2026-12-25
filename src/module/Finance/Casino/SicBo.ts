@@ -26,25 +26,22 @@ export default class SicBo {
 
   public constructor(private readonly casino: Casino) {}
 
-  public get state(): SicBoState {
-    return this.casino.state.sic_bo;
-  }
-
   public get stake(): number {
-    return Object.values(this.state.bets).reduce((sum, amount) => sum + amount, 0);
+    return Object.values(V.Finance.casino.sic_bo.bets).reduce((sum, amount) => sum + amount, 0);
   }
 
   public get canRoll(): boolean {
-    return this.casino.available && !V.replayScene && !V.statFreeze && !V.possessed && this.stake > 0 && this.stake <= this.limit && this.casino.chips >= this.stake;
+    return this.casino.available && !V.replayScene && !V.statFreeze && !V.possessed && this.stake > 0 && this.stake <= this.limit && V.Finance.casino.chips >= this.stake;
   }
 
   /** 布置赌注时不扣筹码，重复选择同一格撤回，开骰后一次扣付并清空布局。 */
   public place(key: string, amount: number): boolean {
+    const dice = V.Finance.casino.sic_bo;
     if (!this.casino.available || V.replayScene || V.statFreeze || V.possessed || !sicBoBets.some(bet => bet.key === key) || !diceRules.bets.includes(amount)) return false;
-    if (this.state.bets[key] === amount) delete this.state.bets[key];
+    if (dice.bets[key] === amount) delete dice.bets[key];
     else {
-      if (this.stake - (this.state.bets[key] ?? 0) + amount > Math.min(this.limit, this.casino.chips)) return false;
-      this.state.bets[key] = amount;
+      if (this.stake - (dice.bets[key] ?? 0) + amount > Math.min(this.limit, V.Finance.casino.chips)) return false;
+      dice.bets[key] = amount;
     }
     return true;
   }
@@ -69,7 +66,7 @@ export default class SicBo {
     const stake = this.stake;
     let payout = 0;
     for (const { key, odds } of sicBoBets) {
-      const amount = this.state.bets[key] ?? 0;
+      const amount = V.Finance.casino.sic_bo.bets[key] ?? 0;
       const [kind, value] = key.split('_');
       if (kind === 'single') {
         const count = dice.filter(die => die === Number(value)).length;
@@ -85,7 +82,7 @@ export default class SicBo {
       }
     }
     if (!this.casino.adjustChips(payout - stake)) return false;
-    Object.assign(this.state, { bets: {}, dice, stake, payout });
+    Object.assign(V.Finance.casino.sic_bo, { bets: {}, dice, stake, payout });
     this.casino.record('sic_bo', stake, payout);
     this.animateNext = true;
     return true;

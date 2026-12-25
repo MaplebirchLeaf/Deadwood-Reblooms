@@ -37,14 +37,14 @@
     role: $englishPlayRoles[name + 'Known'] ? $englishPlayRoles[name] : '',
     first: $Finance.real_estate.life.days[name + ':rehearse'] !== Time.days}))>>
   <<if !$_estate.life.begin('rehearse', $_role)>><<exit>><</if>>
-  <<set $_scene to $_estate.life.scene, $_chair to $_estate.furniture.get($_estate.current.id, 'chair', 'sitting') ?? $_estate.furniture.get($_estate.current.id, 'chair'), $_scene.cast to $_cast, $_location to $location>>
+  <<set $_scene to $Finance.real_estate.life.scene, $_chair to $_estate.furniture.get($_estate.current.id, 'chair', 'sitting') ?? $_estate.furniture.get($_estate.current.id, 'chair'), $_scene.cast to $_cast, $_location to $location>>
   <<pass 120>>
-  <<if $_estate.life.scene isnot $_scene or $_estate.current?.id isnot $_scene.property_id
+  <<if $Finance.real_estate.life.scene isnot $_scene or $_estate.current?.id isnot $_scene.property_id
     or $passage isnot $_scene.origin or $location isnot $_location
     or $nextPassage or $nextPassageCheck or $combat or $eventforced or $statFreeze or $replayScene or $frozenValues
     or $englishPlay isnot 'ongoing' or $englishPlayRoles?.Player isnot $_role
     or !$_cast.every(actor => $_estate.household.home.some(profile => profile.id === actor.name))>>
-    <<if $_estate.life.scene is $_scene>><<set $Finance.real_estate.life.scene to null>><</if>><<exit>>
+    <<if $Finance.real_estate.life.scene is $_scene>><<set $Finance.real_estate.life.scene to null>><</if>><<exit>>
   <</if>>
   <<set $_actors to $_cast.filter(actor => ['Cass', 'Taylor', 'Sterling'].includes(actor.role))>>
   <<englishskill `$_actors.length ? 18 : 6`>>
@@ -56,7 +56,7 @@
 <</widget>>
 
 :: Deadwood Reblooms Property Rehearsal
-<<set _estate to maplebirch.get('Finance').realEstate, _rehearsal to _estate.life.scene>>
+<<set _estate to maplebirch.get('Finance').realEstate, _rehearsal to $Finance.real_estate.life.scene>>
 <<if _estate.current>><<run _estate.enter()>><<effects>><</if>>
 <<if $nextPassage or $nextPassageCheck>>
   <span id='next'><<lanLink ['Continue', '继续'] 'Deadwood Reblooms Property Rehearsal'>><</lanLink>></span><<nexttext>><<exit>>

@@ -19,10 +19,6 @@ export default class PropertyStaff {
     private readonly finance: Finance
   ) {}
 
-  public get selected(): StaffRole {
-    return V.Finance.real_estate.staff_role;
-  }
-
   public get book(): boolean {
     const property = this.estate.current;
     return !!property && this.estate.canVisit(property.id) && this.estate.managementFor(property.id).auction_day === null && this.finance.company.available;
@@ -81,13 +77,13 @@ export default class PropertyStaff {
   }
 
   public weekly(id: string): number {
-    const contracts = this.estate.state.management[id]?.staff?.contracts;
+    const contracts = V.Finance.real_estate.management[id]?.staff?.contracts;
     return this.roles.reduce((sum, role) => sum + (contracts?.[role]?.employed ? terms[role].weekly_wage : 0), 0);
   }
 
   public canTend(id: string, date: DateTime): boolean {
     if (!V.Finance?.real_estate || !this.estate.canVisit(id) || !Gardens.config[id]) return false;
-    const management = this.estate.state.management[id];
+    const management = V.Finance.real_estate.management[id];
     const contract = management?.staff?.contracts.gardener;
     if (management?.auction_day !== null || !contract?.employed || !V.per_npc?.[`deadwood_reblooms_home_${id}_gardener`]) return false;
     const hour = terms.gardener.shifts[0][0];
@@ -109,7 +105,7 @@ export default class PropertyStaff {
   public advance(day: number): void {
     if (!V.Finance?.real_estate || V.replayScene || V.statFreeze || !Number.isInteger(day) || day < 0) return;
     for (const property of this.estate.properties) {
-      const management = this.estate.state.management[property.id];
+      const management = V.Finance.real_estate.management[property.id];
       if (!management?.staff) continue;
       if (!this.estate.owns(property.id) || management.rented || management.auction_day !== null || this.estate.isFrozen(property.id)) {
         this.clear(property.id);
@@ -134,7 +130,7 @@ export default class PropertyStaff {
   }
 
   public clear(id: string): void {
-    const state = this.estate.state.management[id]?.staff;
+    const state = V.Finance.real_estate.management[id]?.staff;
     if (!state) return;
     for (const role of this.roles) {
       if (state.contracts[role]) state.contracts[role]!.employed = false;

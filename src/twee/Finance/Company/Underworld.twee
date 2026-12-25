@@ -2,7 +2,7 @@
 
 <<widget 'deadwood-reblooms-underworld-pub'>>
   <<set _night_work to maplebirch.get('Finance').underworld>>
-  <<if _night_work?.atPub and (_night_work.sites.length or _night_work.state.active_job or _night_work.state.cash gt 0)>>
+  <<if _night_work?.atPub and (_night_work.sites.length or $Finance.underworld.active_job or $Finance.underworld.cash gt 0)>>
     <<icon 'street/cash-bundle.png'>><<lanLink ['Ask about the night loads', '打听厂区夜运'] 'Deadwood Reblooms Underworld'>><<endevent>><</lanLink>><br>
   <</if>>
 <</widget>>
@@ -10,23 +10,23 @@
 <<widget 'deadwood-reblooms-underworld-ledger'>>
   <<set _night_finance to maplebirch.get('Finance'), _night_work to _night_finance.underworld>>
   <<run _night_work.inspect(_args[0])>>
-  <<if _night_work.state.raid>>
+  <<if $Finance.underworld.raid>>
     <span class='red'><<lanSwitch 'An inspector is asking who opened the gate last night.' '有人在厂门口打听，昨晚是谁开的门。'>></span><br><br>
     <<icon 'industry/orders.png'>><<lanLink ['Talk to the inspector', '去见稽查员'] 'Deadwood Reblooms Factory Inspection'>><<endevent>><</lanLink>><br>
-  <<elseif _args[0] isnot undefined and _night_work.state.stopped_until[_args[0]] gt Math.floor(Time.days)>>
-    <span class='red'><<lanSwitch 'The factory is closed by order until ' '厂房停工至 '>><<deadwood-reblooms-finance-date _night_work.state.stopped_until[_args[0]] 'date'>>.</span><br>
+  <<elseif _args[0] isnot undefined and $Finance.underworld.stopped_until[_args[0]] gt Math.floor(Time.days)>>
+    <span class='red'><<lanSwitch 'The factory is closed by order until ' '厂房停工至 '>><<deadwood-reblooms-finance-date $Finance.underworld.stopped_until[_args[0]] 'date'>>.</span><br>
   <</if>>
-  <<if _night_work.state.active_job and (_args[0] is undefined or _args[0] is _night_work.state.active_job.site)>>
+  <<if $Finance.underworld.active_job and (_args[0] is undefined or _args[0] is $Finance.underworld.active_job.site)>>
     <span class='blue'><<lanSwitch 'A load is booked for tonight. The bay is spoken for until 06:00.' '夜里的货已经订好，装卸位要留到 06:00。'>></span><br>
   <</if>>
-  <<set _night_receipt to _night_work.state.last_job>>
+  <<set _night_receipt to $Finance.underworld.last_job>>
   <<if _night_receipt?.pay gt 0 and (_args[0] is undefined or _args[0] is _night_receipt.site)>>
     <<lanSwitch 'Last delivery' '上次送货所得'>> · <<deadwood-reblooms-finance-date _night_receipt.day 'date'>> · <<printmoney _night_receipt.pay>><br>
   <</if>>
-  <<if _night_work.canAccount and _night_work.state.cash gt 0>>
-    <<set _night_account_limit to Math.min(_night_work.terms.accounting_cap, _night_work.state.cash)>>
+  <<if _night_work.canAccount and $Finance.underworld.cash gt 0>>
+    <<set _night_account_limit to Math.min(_night_work.terms.accounting_cap, $Finance.underworld.cash)>>
     <<deadwood-reblooms-card 'Night runs' '夜里送的货'>>
-      <<lanSwitch 'Held at the pub ' '留在酒馆的款子 '>><<printmoney _night_work.state.cash>><br>
+      <<lanSwitch 'Held at the pub ' '留在酒馆的款子 '>><<printmoney $Finance.underworld.cash>><br>
       <<lanSwitch 'Up to' '最多可取'>><<printmoney _night_account_limit>> · <<lanSwitch 'Handling charge ' '经手费 '>><<= _night_work.terms.accounting_fee_percent>>%<br>
       <label><<lanSwitch 'Amount (£) ' '金额（£） '>><<numberbox '_night_account_amount' `_night_account_limit / 100`>></label><br>
       <<icon 'finance/bank-deposit.png'>><<lanLink ['Send the money to the company', '把钱转给公司'] $passage>>
@@ -40,7 +40,7 @@
 <<effects>><<set _night_finance to maplebirch.get('Finance'), _night_work to _night_finance?.underworld>>
 <<if _night_work?.atPub>>
   <<lanSwitch 'The bartender brings the evening docket. “Landry says the figures are good until four. What matters to him is whether the bay is clear.”' '酒保拿来夜班的单子。“兰德里说，价钱留到四点。他只问你卸货的地方腾没腾出来。”'>><br><br>
-  <<if _night_work.state.active_job>>
+  <<if $Finance.underworld.active_job>>
     <<lanSwitch 'There is already a driver on your list for tonight.' '今晚已经有一辆车排在你的单子上。'>><br><br>
   <</if>>
   <<for _night_factory range _night_work.sites>>
@@ -54,8 +54,8 @@
       <</capture>>
     <</for>><br>
   <</for>>
-  <<if _night_work.state.cash gt 0>>
-    <<lanSwitch 'Cash held for you ' '留给你的现金 '>><<printmoney _night_work.state.cash>><br>
+  <<if $Finance.underworld.cash gt 0>>
+    <<lanSwitch 'Cash held for you ' '留给你的现金 '>><<printmoney $Finance.underworld.cash>><br>
     <<icon 'street/cash-bundle.png'>><<lanLink ['Take the cash', '拿走现金'] $passage>><<run maplebirch.get('Finance').underworld.collect()>><</lanLink>><br><br>
   <</if>>
 <</if>>
@@ -63,7 +63,7 @@
 
 :: Deadwood Reblooms Factory Inspection
 <<effects>><<set _night_finance to maplebirch.get('Finance'), _night_work to _night_finance?.underworld>>
-<<if _night_work?.state.raid and _night_finance.eventAvailable>>
+<<if $Finance.underworld.raid and _night_finance.eventAvailable>>
   <<lanSwitch '“Funny thing,” the inspector says. “Nobody worked last night, but the chap across the road can tell me the colour of the lorry. Do you keep a copy of the gate log?”' '“怪了。你说昨晚厂里没人，对街那位连货车是什么颜色都记得。”稽查员伸出手。“门卫昨晚记的车牌呢？”'>><br><br>
   <<if _night_work.evasion gte _night_work.terms.ledger_skill>>
     <<icon 'industry/orders.png'>><<lanLink ['Hide the gate log (0:45)', '藏起门卫的登记簿 (0:45)'] $passage>><<run maplebirch.get('Finance').underworld.resolve('ledger')>><</lanLink>><<skill_difficulty `_night_work.evasion` `currentSkillValue('maths') >= currentSkillValue('skulduggery') ? lanSwitch('Maths', '数学') : lanSwitch('Skulduggery', '诡术')` 0 1000>><br>
@@ -78,8 +78,8 @@
     <<socialiseicon 'ask'>><<lanLink ['Call in Quinn’s promise', '请奎恩兑现约定'] $passage>><<run maplebirch.get('Finance').underworld.resolve('quinn')>><</lanLink>><br>
   <</if>>
   <<icon 'finance/repayment.png'>><<lanLink ['Accept the fine and shutdown', '接受罚款和停工'] $passage>><<run maplebirch.get('Finance').underworld.resolve('fine')>><</lanLink>> · <<printmoney _night_work.terms.fine>><br><br>
-<<elseif _night_work?.state.last_raid>>
-  <<switch _night_work.state.last_raid.response>>
+<<elseif $Finance.underworld.last_raid>>
+  <<switch $Finance.underworld.last_raid.response>>
     <<case 'fine'>><<lanSwitch 'By lunchtime a notice on the gate says the factory is closed. You still owe the workers their wages.' '厂门贴上了停工通知。工钱还得照付。'>>
     <<case 'avery'>><<lanSwitch 'The inspector takes a call. “Yes. Of course. Sorry to have troubled you.” A moment later Avery sends you a time and a place for lunch.' '稽查员接了个电话。“是。好。打扰了。”人刚走，艾弗里就托人问你，午饭想去哪儿吃。'>>
     <<case 'quinn'>><<lanSwitch 'A call from the town hall cuts the visit short. “We’ll have to leave it there,” the inspector says.' '市政厅来电话催人回去。稽查员收起笔。“今天就到这儿吧。”'>>
@@ -87,5 +87,5 @@
     <<default>><<lanSwitch 'The inspector leaves with the day shift rota. Nobody thinks to look under the seat in the gatehouse.' '稽查员只带走了白班的排班表。没人往门房的椅垫底下看。'>>
   <</switch>><br><br>
 <</if>>
-<<set _night_back to _night_work?.state.raid?.from ?? _night_work?.state.last_raid?.from ?? 'Elk Street'>>
+<<set _night_back to $Finance.underworld.raid?.from ?? $Finance.underworld.last_raid?.from ?? 'Elk Street'>>
 <<getouticon>><<lanLink ['Leave', '离开'] _night_back>><<endevent>><</lanLink>><br>

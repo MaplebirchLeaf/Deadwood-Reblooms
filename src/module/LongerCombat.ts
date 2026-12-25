@@ -13,10 +13,6 @@ export default class LongerCombat implements Module {
     this.dialogue = new Dialogue(core);
   }
 
-  private get options() {
-    return V.options.maplebirch.LongerCombat;
-  }
-
   private get encounter(): Encounter | undefined {
     const train = V.combatTrain;
     if (V.combat !== 1 || V.possessed || V.nextPassage || V.nextPassageCheck || V.stalk || V.finish === 1 || (V.alarm === 1 && V.rescue >= 1) || train?.length > 0 || train?.total_length > 0) return;
@@ -41,14 +37,14 @@ export default class LongerCombat implements Module {
   }
 
   private reset(): void {
-    this.options.rounds = 0;
-    this.options.end = null;
+    V.options.maplebirch.LongerCombat.rounds = 0;
+    V.options.maplebirch.LongerCombat.end = null;
     this.dialogue.lastLines.clear();
     this.continuation = undefined;
   }
 
   private get shouldEnd(): boolean {
-    const options = this.options;
+    const options = V.options.maplebirch.LongerCombat;
     if (options.unlimited) return false;
     return (options.end ??= options.rounds + 1 >= options.max || this.core.get('DeadwoodReblooms')!.random.percent() > options.again);
   }
@@ -78,8 +74,8 @@ export default class LongerCombat implements Module {
       if (encounter.beast) this.beastClimax(write, encounter.short);
       else this.dialogue.render(write, encounter.short);
 
-      this.options.rounds++;
-      this.options.end = null;
+      V.options.maplebirch.LongerCombat.rounds++;
+      V.options.maplebirch.LongerCombat.end = null;
       V.enemyarousal = Math.floor(V.enemyarousalmax * (0.15 + this.core.get('DeadwoodReblooms')!.random.unit() * 0.1));
       if (encounter.beast) V[`enemyarousal${V.active_enemy + 1}`] = V.enemyarousal;
       T.combatend = false;
@@ -106,7 +102,7 @@ export default class LongerCombat implements Module {
       forceExit: () => this.continuing || !this.shouldEnd
     });
 
-    const turnSeconds = () => (!this.core.passage.title.endsWith(' Finish') && this.encounter ? this.options.seconds : 10);
+    const turnSeconds = () => (!this.core.passage.title.endsWith(' Finish') && this.encounter ? V.options.maplebirch.LongerCombat.seconds : 10);
     tool.macro.before('pass', function () {
       if (this.args[0] === 10 && this.args[1] === 'seconds' && this.contextHas(context => context.name === 'effects')) this.args[0] = turnSeconds();
     });

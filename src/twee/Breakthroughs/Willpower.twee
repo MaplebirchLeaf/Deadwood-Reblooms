@@ -1,31 +1,10 @@
 :: Deadwood Reblooms Willpower Unlock 1
 <<set $outside to 0>><<set $location to "lake_ruin">><<set $bus to "lake_ruin_prison">><<underwater>><<effects>><<set $oxygen -= 80>>
-<<language>>
-  <<option 'EN'>>
-    You take a deep breath and dive. It is a long way down.<<loxygen>>
-  <br><br>
-  <<water>><<effectswater "water">>
-  <<waterbr 2>>
-
-  When you finally reach the end again, you see the same glowing rune, cold as a gravestone. You stare at its light.
-  <br><br>
-  <span class="green">You could try holding the rune again.</span>
-  <br><br>
-  <<option 'CN'>>
-    你深吸一口气，潜入水中。下面还有很长一段距离。<<loxygen>>
-  <br><br>
-  <<water>><<effectswater "water">>
-  <<waterbr 2>>
-
-  终于再次游到尽头时，你又看见了那枚发光的符文，冰冷得如同墓碑。你凝视着它的微光。
-  <br><br>
-  <span class="green">你可以再次尝试按住符文。</span>
-  <br><br>
-<</language>>
-<<lanLink ["Swim back", "游回去"] "Lake Ruin Prison">><<wraith_pass 2>><</lanLink>>
-<br>
-<<lanLink ["Hold the rune again", "再次按住符文"] "Deadwood Reblooms Willpower Unlock 2">><<set $oxygen -= 60>><</lanLink>>
-<br>
+<<lanSwitch 'You take a deep breath and dive.' '你深吸一口气，潜入水中。'>><<loxygen>><br><br>
+<<water>><<effectswater "water">><<waterbr 2>>
+<<lanSwitch 'At the foot of the stairs, the rune glows red through the water.' '台阶下方，那枚符文在水里泛着红光。'>><br><br>
+<<lanLink ["Touch the rune", "触碰符文"] "Deadwood Reblooms Willpower Unlock 2">><<set $oxygen -= 60>><</lanLink>><br><br>
+<<lanLink ["Swim back", "游回去"] "Lake Ruin Prison">><<wraith_pass 2>><</lanLink>><br>
 
 :: Deadwood Reblooms Willpower Unlock 2
 <<underwater>><<effects>>
@@ -49,18 +28,20 @@
 
 :: Deadwood Reblooms Willpower Unlock 3
 <<underwater>><<effects>>
-<<language>>
-  <<option 'EN'>>
-    You force your fingers flat against the stone. The slimes fill your thoughts with pale hands spreading and using your helpless body,
-    but the pulse beneath your palm grows stronger.
-  <br><br>
-  The water behind you turns deathly cold. Pale fingers close around your wrist. The pale figure draws close, its voice sounding from inside your
-    skull. "<span class="wraith">You will bend. Or you will break.</span>"
-  <<option 'CN'>>
-    你强迫手指死死贴在石头上。史莱姆往你脑中塞满苍白双手摆弄、占有你无力躯体的画面，但掌下的搏动却愈发强烈。
-  <br><br>
-  身后的湖水变得刺骨。苍白的手指扣住你的手腕，苍白的身影贴近过来，声音直接在你的颅内响起。“<span class="wraith">向我屈服。除非你想就此崩溃。</span>”
-<</language>>
+<<lanSwitch 'You press down harder. Something cold closes around your wrist. A pale face comes between you and the stone.' '你用力按住符文。一只冰凉的手扣住你的手腕，一张苍白的脸挤进你和石壁之间。'>><br><br>
+<span class="wraith">
+  <<if $ivoryWraith.state is 'haunt'>>
+    <<if Memories.IvoryWraith.has('pcFinishedSchismVision')>>
+      <<lanSwitch '“You saw what they did to me. And still you take, thief?”' '“你亲眼见过他们怎么对我。还要偷走什么，小偷？”'>>
+    <<else>>
+      <<lanSwitch '“What else would you steal from the dead?”' '“你还想从死人身上偷走什么？”'>>
+    <</if>>
+  <<elseif $ivoryWraith.state is 'despair'>>
+    <<lanSwitch '“It’s gone. I’ve looked there.”' '“不见了。那儿我找过了。”'>>
+  <<else>>
+    <<lanSwitch '“Must I hold you here myself, ' '“非得让我亲手留住你吗，'>><<pcpetname "Wraith">><<lanSwitch '?”' '？”'>>
+  <</if>>
+</span>
 <<generateWraith 1>><<initWraith "abomination">><<startWraith>>
 <br><br>
 <<lanLink ["Resist", "反抗"] "Deadwood Reblooms Willpower Unlock Fight">><</lanLink>>
@@ -88,12 +69,11 @@
     <<option 'EN'>>
       The pale figure staggers back. Pink mist trails from its wrists. The slimes in your ears pulse hard enough to hurt, but <span class="green">your hand stays on the stone.</span>
     <br><br>
-    The rune flares scarlet beneath your palm. Its pulse travels through your arm and settles behind your eyes. The pale figure's shriek fades into
-      the water, but its presence remains beyond the dark.
+    Red light shines between your fingers. The wraith shrieks. When you open your eyes, you're alone.
     <<option 'CN'>>
       苍白的身影踉跄着退开，腕间拖出两缕粉雾。耳中的史莱姆鼓动得生疼，<span class="green">你的手却始终按在石头上。</span>
     <br><br>
-    符文从你的掌心下亮起猩红的光。那阵搏动沿着手臂上行，最终沉入双眼之后。苍白身影的尖啸消散在水中，但祂的存在仍停留在黑暗彼端。
+    红光从指缝间透了出来。怨灵发出一声尖叫。你再睁眼时，水里只剩下你一个人。
   <</language>>
 <<else>>
   <<language>>
@@ -124,7 +104,7 @@
 <<widget 'deadwood-reblooms-willpower-unlock'>>
   <<set $_rune_choice to document.querySelector('#passage-content a:is([data-passage="Lake Ruin Lichen Eat"], [data-passage^="Lake Ruin Prison "][data-passage$=" Resist"])')>>
   <<if $_rune_choice and maplebirch.get("Breakthroughs").willpower.unlock>>
-    <<lanLink ["Dive towards the rune again", "再次潜向符文"] "Deadwood Reblooms Willpower Unlock 1">><<endevent>><<wraith_pass 2>><</lanLink>>
+    <<lanLink ["Dive towards the rune again", "游向符文"] "Deadwood Reblooms Willpower Unlock 1">><<endevent>><<wraith_pass 2>><</lanLink>>
     <br>
   <</if>>
 <</widget>>

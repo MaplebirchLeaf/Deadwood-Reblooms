@@ -1,0 +1,214 @@
+:: Deadwood Reblooms Robin Rent Widgets [widget]
+<<widget 'deadwood-reblooms-robin-rent-room-links'>>
+  <<if maplebirch.get('Finance').orphanage.robinFree>><<exit>><</if>>
+  <<if maplebirch.get('Romance').robin.rent.canAcceptSelfRent>>
+    <<socialiseicon 'ask'>><<lanLink ["Discuss Robin's own rent", '谈谈罗宾自己的房租'] 'Deadwood Reblooms Robin Self Rent'>><</lanLink>><br>
+  <<elseif $Romance.robin.self_rent and !$Romance.robin.both_rent and maplebirch.get('Romance').robin.income gte maplebirch.get('Romance').robin.rent.bothRequirement and C.npc.Robin.dom gte 80 and C.npc.Robin.love gte 60 and C.npc.Robin.trauma lte 30>>
+    <<socialiseicon 'ask'>><<lanLink ['Discuss paying both rents', '谈谈分担两人的房租'] 'Deadwood Reblooms Robin Both Rent'>><</lanLink>><br>
+  <</if>>
+  <<if !$Romance.robin.rebellion and $Romance.robin.self_rent and maplebirch.get('Romance').robin.income gte 4000 and C.npc.Robin.dom gte 85 and C.npc.Robin.trauma lte 30>>
+    <<socialiseicon 'ask'>><<lanLink ['Ask Robin to resist Bailey together', '说服罗宾一起反抗贝利'] 'Deadwood Reblooms Robin Rebellion'>><</lanLink>><br>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-robin-rent-links'>>
+  <<if !$Romance.robin.bailey_defeated and !maplebirch.get('Finance')?.orphanage.pcFree and $bus is 'home' and C.npc.Robin.init is 1 and $robin.punishment.current is 'none' and $Romance.robin.asylum.status isnot 'admitted'>>
+    <<if maplebirch.get('Romance').robin.rent.canPayPcRent>>
+      <<set _deadwood_reblooms_robin_rent_pay_phase to _args[0] ? 'robin-rent-pay' : 'robin-rent-captive-pay'>>
+      <<capture _deadwood_reblooms_robin_rent_pay_phase>><<lanLink ["Ask Robin to pay", '请罗宾付房租'] 'Deadwood Reblooms Robin Pays Rent'>><<set $phase to _deadwood_reblooms_robin_rent_pay_phase>><</lanLink>><</capture>><br>
+    <</if>>
+    <<if _args[0] and maplebirch.get('Romance').robin.rent.canFight>>
+      <<set _deadwood_reblooms_robin_rent_could_pay to maplebirch.get('Romance').robin.rent.shortfall is 0>>
+      <<capture _deadwood_reblooms_robin_rent_could_pay>><<lanLink ['Fight alongside Robin', '和罗宾一起反抗'] 'Deadwood Reblooms Robin Bailey Fight'>>
+        <<set $fightstart to 1, $phase to 'robin-rent-fight', $bailey.rent.paymentsInARow to 0>>
+        <<if _deadwood_reblooms_robin_rent_could_pay>>
+          <<set $bailey.rent.unpaidRentMoney += $bailey.rent.amount + ($bailey.rent.extraForChildren or 0), $bailey.rent.unpaidRentMoneyLifetime += $bailey.rent.amount + ($bailey.rent.extraForChildren or 0)>>
+          <<run maplebirch.get("LifeSimulation")?.rent.miss()>>
+        <</if>>
+      <</lanLink>><</capture>><br>
+    <</if>>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-robin-rent-aid'>>
+  <<set _rent to maplebirch.get('Romance')?.robin.rent, _aid to _rent?.aid>>
+  <<set _deadwood_reblooms_robin_rent_offered to _aid is 'pay'>>
+  <<switch _aid>>
+    <<case 'pay'>>
+      <<set _offer to { gap: _rent.shortfall, stage: $bailey.rent.timesRaised, seduce: _args[0], used: false }>>
+      <div id='deadwood-reblooms-robin-rent-offer'>
+        <<lanSwitch 'Robin stops in the doorway. "How much are you short?" Bailey holds out a hand. "If you have it, give it here."' '罗宾走到门口。“你还差多少？”贝利伸出手。“有钱就拿过来。”'>><br><br>
+        <<capture _offer _rent>>
+          <<icon 'street/cash-bundle.png'>><<lanLink ['Let Robin cover the difference', '让罗宾补上差额']>>
+            <<if _offer.used>><<exit>><</if>>
+            <<set _offer.used to true>>
+            <<if _rent.coverShortfall(_offer.gap, _offer.stage)>>
+              <<money _offer.gap 'robin'>><<set $phase to 0>><<goto 'Rent Pay'>>
+            <<else>>
+              <<replace '#deadwood-reblooms-robin-rent-offer'>><<rentnopay _offer.seduce true>><</replace>>
+            <</if>>
+          <</lanLink>> · <<printmoney _offer.gap>><br>
+          <<lanLink ['Tell Robin to keep the money', '让罗宾把钱留着']>>
+            <<if _offer.used>><<exit>><</if>>
+            <<set _offer.used to true>>
+            <<replace '#deadwood-reblooms-robin-rent-offer'>><<rentnopay _offer.seduce true>><</replace>>
+          <</lanLink>><br>
+        <</capture>>
+      </div>
+    <<case 'short'>>
+      <<lanSwitch 'Robin stops by the door. "I counted mine again. I don\'t have enough either."' '罗宾在门口停下。“我又数了一遍。我的也不够。”'>><br><br>
+    <<case 'hesitates'>>
+      <<lanSwitch 'Robin calls your name from the doorway. Bailey turns to look, and Robin falls quiet.' '罗宾在门口喊了你一声。贝利一回头，罗宾就没了声音。'>><br><br>
+  <</switch>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-robin-rebellion-hall-link'>>
+  <<set _deadwood_reblooms_robin to maplebirch.get('Romance').robin>>
+  <<if !$Romance.robin.rebellion or maplebirch.get('Finance').orphanage.pcFree or maplebirch.get('Finance').orphanage.robinFree>><<exit>><</if>>
+  <<if !_deadwood_reblooms_robin.available or maplebirch.npc.Schedule.get('Robin').location isnot 'orphanage'>><<exit>><</if>>
+  <<if !$Romance.robin.allies and $Romance.robin.victories gte 2 and $orphan_hope gte 20>>
+    <<socialiseicon>><<lanLink ['Talk to the other orphans', '找其他孤儿谈谈'] 'Deadwood Reblooms Robin Hall Assembly'>><</lanLink>><br>
+  <<elseif $Romance.robin.allies and !$Romance.robin.solidarity and $Romance.robin.victories gte 3>>
+    <<socialiseicon>><<lanLink ['Meet the others downstairs', '下楼找大家'] 'Deadwood Reblooms Robin Hall Assembly'>><</lanLink>><br>
+  <<elseif _deadwood_reblooms_robin.rent.reckoning>>
+    <<lanLink ['Confront Bailey with Robin', '和罗宾去找贝利'] 'Deadwood Reblooms Robin Bailey Reckoning'>><</lanLink>><br>
+  <</if>>
+<</widget>>
+
+:: Deadwood Reblooms Robin Self Rent
+<<set $outside to 0>><<set $location to 'home'>><<effects>><<npc Robin>><<person1>>
+<span id='deadwood-reblooms-robin-self-rent'>
+<<lanSwitch 'Robin lays a stack of notes on the bed. “Go on, count it. I’ve done it three times already.”' '罗宾把一沓钞票放在床上。“你也数数看。我都数过三遍了。”'>>
+<br><span class='blue'>
+  <<lanSwitch 'Robin\'s current rent:' '罗宾当前的房租：'>> <span class='gold'>£<<print maplebirch.get('Romance').robin.rent.due>></span><br>
+  <<lanSwitch 'Outstanding balance:' '旧欠：'>> <span class='gold'>£<<print maplebirch.get('Romance').robin.rent.debt>></span>
+</span>
+<br><br><<lanSwitch '"I want to tell Bailey myself," Robin says. "Could you come with me when I do?"' '“我想自己跟贝利说。”罗宾说。“到时候，你能陪我去吗？”'>>
+<br><br>
+<<if maplebirch.get('Romance').robin.rent.canAcceptSelfRent>>
+  <<socialiseicon 'ask'>>
+  <<lanLink ['Agree to go with Robin', '答应陪罗宾去']>>
+    <<replace '#deadwood-reblooms-robin-self-rent'>>
+      <<if maplebirch.get('Romance').robin.rent.acceptSelfRent()>>
+        <<earnFeat 'Deadwood Reblooms Robin Independent'>>
+        <span class='green'><<lanSwitch 'Robin grins at you. "Next time Bailey asks for my share, send Bailey to me."' '罗宾冲你一笑。“下次贝利来收我那份，你让贝利来找我。”'>></span>
+        <<npcincr Robin dom 5>><<gdom>>
+      <<else>>
+        <<lanSwitch '“Oh. I thought I had enough.”' '“咦？我还以为够了。”'>>
+      <</if>>
+    <</replace>>
+  <</lanLink>>
+<<else>>
+  <<lanSwitch '“Oh. I thought I had enough.”' '“咦？我还以为够了。”'>>
+<</if>>
+</span>
+<br><br><<getouticon>><<lanLink ['Return to Robin\'s room', '返回罗宾的房间'] 'Robin Options'>><<endevent>><</lanLink>>
+
+:: Deadwood Reblooms Robin Both Rent
+<<set $outside to 0>><<set $location to 'home'>><<effects>><<npc Robin>><<person1>>
+<<lanSwitch 'Robin sits down beside you as you count the money. "I did the sums. I could pay yours too if you have a bad week. Just ask me first, all right?"' '你在数零钱，罗宾拉了把椅子坐下。“我算过了。哪周你实在凑不齐，我也能帮你交。到时候先跟我说一声，行吗？”'>>
+<br><br>
+<<if maplebirch.get('Romance').robin.rent.promiseBothRent()>>
+  <<earnFeat 'Deadwood Reblooms Robin Together'>>
+  <<lanSwitch '“Even if it’s the middle of the night. You can always knock.”' '“就算是半夜也没关系。你来敲门就行。”'>>
+  <<npcincr Robin love 3>><<glove>>
+<<else>>
+  <<lanSwitch '“Let me count that again.”' '“等等，让我再数一遍。”'>>
+<</if>>
+<br><br><<getouticon>><<lanLink ['Return to Robin\'s room', '返回罗宾的房间'] 'Robin Options'>><<endevent>><</lanLink>>
+
+:: Deadwood Reblooms Robin Pays Rent
+<<effects>><<npc Robin>><<person1>>
+<<if ['robin-rent-pay', 'robin-rent-captive-pay'].includes($phase)>>
+  <<set _deadwood_reblooms_robin_own_payment to $phase is 'robin-rent-pay'>>
+  <<if maplebirch.get('Romance').robin.rent.payPcRent()>>
+    <<rentpay>><<endevent>><<set $phase to _deadwood_reblooms_robin_own_payment ? 'robin-rent-paid' : 'robin-rent-captive-paid'>>
+  <<else>>
+    <<set $phase to 'robin-rent-unpaid'>>
+  <</if>>
+<</if>>
+<<if ['robin-rent-paid', 'robin-rent-captive-paid'].includes($phase)>>
+  <<if $phase is 'robin-rent-paid'>>
+    <<lanSwitch '“There.” Robin waits for Bailey to leave. “You can stop squeezing my hand now. Ow.”' '“好了。”等贝利走远，罗宾才又开口。“你可以松手了。好疼。”'>>
+  <<else>>
+    <<lanSwitch 'The thug lets go. Robin rubs <<nnpc_his "Robin">> wrist. “I told you I had it,” <<nnpc_he "Robin">> mutters at the retreating thug.' '打手放开了罗宾。“都说了我有钱。”罗宾揉着手腕，冲那人的背影嘀咕。'>>
+  <</if>>
+<<else>>
+  <<lanSwitch 'The reserve no longer covers the full rent. You will have to face Bailey together.' '储备金已经不足以付清房租。你们只能一起面对贝利。'>>
+<</if>>
+<br><br><<getouticon>><<lanLink ["Return to the bedroom", "返回卧室"] 'Bedroom'>><<endevent>><</lanLink>>
+
+:: Deadwood Reblooms Robin Rebellion
+<<set $outside to 0, $location to 'home'>><<effects>><<npc Robin>><<person1>>
+<<if maplebirch.get('Romance').robin.rent.proposeRebellion()>>
+  <<lanSwitch '“Both of us?” Robin glances at the door.' '“咱们两个？”罗宾往门口看了一眼。'>>
+  <br>
+  <<if Memories.Robin.has('baileyUsedRobinAsLeverage')>>
+    <<lanSwitch '“When Bailey dragged me out by the hair, I could hear you struggling. I wanted to help so badly.”' '“那次贝利揪着我的头发把我拖出去，我听见你在挣扎。我当时真想过去帮你。”'>>
+  <<else>>
+    <<lanSwitch '“Every time I hear those footsteps I want to lock my door.” Robin gets up and opens it a crack. “I’ll leave it like this.”' '“每次听见那阵脚步声，我都想把门锁上。”罗宾起身，把门拉开一条缝。“以后就这么留着吧。”'>>
+  <</if>>
+  <br><br>
+  <<lanSwitch 'You ask what you should do if Bailey grabs you. Robin takes hold of your wrist. “Shout for me. Go on, try it.”' '你问，要是贝利抓住你怎么办。罗宾握住你的手腕。“喊我呀。来，你喊一声试试。”'>>
+  <<npcincr Robin dom 3>><<gdom>>
+<<else>>
+  <<lanSwitch '“Can we talk about this later?” Robin asks.' '“晚点再说，好吗？”罗宾问。'>>
+<</if>>
+<br><br><<getouticon>><<lanLink ['Return to Robin’s room', '返回罗宾的房间'] 'Robin Options'>><<endevent>><</lanLink>>
+
+:: Deadwood Reblooms Robin Hall Assembly
+<<set $outside to 0, $location to 'home'>><<effects>><<npc Robin>><<person1>>
+<<if $Romance.robin.rebellion and !$Romance.robin.allies and $Romance.robin.victories gte 2 and $orphan_hope gte 20>>
+  <<lanSwitch '“Does it hurt?” one of the younger orphans asks Robin. “When Bailey hits you?”' '“疼吗？”一个小点的孤儿问罗宾。“贝利打你的时候。”'>>
+  <br>
+  <<lanSwitch '“Yes,” Robin says. “So if you hear a fight, stay upstairs. There is one thing you could do for us, though.”' '“疼。”罗宾说。“所以听见打架就待在楼上，好吗？有件事想请你帮忙。”'>>
+  <br><br>
+  <span id='deadwood-reblooms-robin-lookout'>
+    <<socialiseicon 'ask'>><<lanLink ['Ask the children to keep watch', '请孩子们望风']>>
+      <<replace '#deadwood-reblooms-robin-lookout'>>
+        <<set $Romance.robin.allies to true>>
+        <<lanSwitch '“Knock twice if you see anyone coming up behind us.” A little fist raps on the banister. The sound carries all the way down the hall.' '“看见有人绕到我们背后，就敲两下。”一只小拳头在栏杆上敲了两下。站在走廊尽头都听得清清楚楚。'>>
+        <<hope 3>><<ghope>><<npcincr Robin dom 2>><<gdom>>
+      <</replace>>
+    <</lanLink>>
+  </span>
+<<elseif $Romance.robin.allies and !$Romance.robin.solidarity and $Romance.robin.victories gte 3>>
+  <<lanSwitch 'Two knocks on the banister. You and Robin both turn. One of the older orphans grins. “It works.”' '栏杆响了两声。你和罗宾一齐回头。一个年纪大些的孤儿咧嘴笑了。“还挺管用。”'>>
+  <br>
+  <<lanSwitch '“Here. For that split lip.” A box of plasters lands in Robin’s lap. There’s one left.' '“给。你嘴角还在流血呢。”一盒创可贴落在罗宾腿上。里面就剩一片了。'>>
+  <br>
+  <<lanSwitch 'Robin looks at you. “I could put aside ' '罗宾看向你。“生意好的时候，我每周能拿出'>><<printmoney 1000>><<lanSwitch ' on a good week. Think that’ll cover a few rolls of bandage as well?”' '。你说，够不够再买几卷绷带？”'>>
+  <br><br>
+  <span id='deadwood-reblooms-robin-bandages'>
+    <<lanLink ['Set some money aside for bandages', '留些钱买绷带']>>
+      <<replace '#deadwood-reblooms-robin-bandages'>>
+        <<set $Romance.robin.solidarity to true>>
+        <<lanSwitch '“I’ll get them,” says the older orphan. “You two are hopeless. Look, you’ve got blood on your collar again.”' '“我去买。”那个孤儿说。“真服了你俩。瞧，领子上又蹭了血。”'>>
+        <<hope 5>><<reb 3>><<ghope>><<greb>><<npcincr Robin love 3>><<glove>>
+      <</replace>>
+    <</lanLink>>
+  </span>
+<</if>>
+<br><br><<getouticon>><<lanLink ['Return to the orphanage', '返回孤儿院'] 'Orphanage'>><<endevent>><</lanLink>>
+
+:: Deadwood Reblooms Robin Bailey Reckoning
+<<set $outside to 0, $location to 'home'>><<effects>>
+<<if maplebirch.get('Romance').robin.rent.reckoning>>
+  <<lanSwitch 'Robin knocks. The office door opens a crack and a hand comes out, palm up. “About bloody time. Rent.”' '罗宾敲了敲门。办公室的门开了条缝，贝利伸出手来。“磨蹭什么？房租呢？”'>>
+  <br>
+  <<lanSwitch '“We’re not paying.” Robin keeps both hands in <<nnpc_his "Robin">> pockets.' '“我们不交了。”罗宾的两只手都还揣在兜里。'>>
+  <br>
+  <<if $orphan_hope lt 50>>
+    <<lanSwitch '“What about next week?” someone whispers on the stairs. A bedroom door clicks shut.' '“那下周怎么办？”楼梯上有人小声问。咔哒一声，一扇卧室门关上了。'>>
+  <<elseif $orphan_reb lt 50>>
+    <<lanSwitch 'Several orphans start down the stairs. Bailey looks up. They stop.' '几个孤儿往楼下走。贝利一抬头，他们就都停住了。'>>
+  <<else>>
+    <<lanSwitch '“Neither am I!” someone shouts from the landing. Feet stamp on the floorboards overhead.' '“我也不交！”楼梯口有人喊。头顶的地板被跺得咚咚响。'>>
+  <</if>>
+  <br><br>
+  <<lanSwitch 'Bailey flings the door open. <span class="red">Two thugs</span> step out behind <<nnpc_him "Bailey">>. “Start with that one.”' '贝利一把拉开门，身后跟着<span class="red">两个打手</span>。“先收拾这个。”'>>
+  <br><br>
+  <<lanLink ['Fight alongside Robin', '和罗宾一起迎战'] 'Deadwood Reblooms Robin Bailey Fight'>><<set $phase to 'robin-reckoning-fight', $fightstart to 1>><</lanLink>>
+<<else>>
+  <<getouticon>><<lanLink ['Return to the orphanage', '返回孤儿院'] 'Orphanage'>><<endevent>><</lanLink>>
+<</if>>

@@ -1,12 +1,12 @@
 :: Deadwood Reblooms Finance Casino Widgets [widget]
 <<widget 'deadwood-reblooms-casino-balance'>>
-  <<icon 'casino/chips.png'>><<lanSwitch 'Chips: ' '筹码：'>><<printmoney `maplebirch.get('Finance').casino.chips`>><br>
+  <<icon 'casino/chips.png'>><<lanSwitch 'Chips: ' '筹码：'>><<printmoney $Finance.casino.chips>><br>
 <</widget>>
 
 <<widget 'deadwood-reblooms-casino-cashier'>>
   <<set $_casino to maplebirch.get('Finance').casino>>
   <<deadwood-reblooms-casino-balance>>
-  <<if $_casino.chips gt 0>>
+  <<if $Finance.casino.chips gt 0>>
     <<for $_index, $_stack range $_casino.chipStacks>>
       <<if $_index gt 0>> · <</if>><<printmoney $_stack.value>> × <<= $_stack.count>>
     <</for>><br>
@@ -22,7 +22,7 @@
   <<elseif $_casino.available and maplebirch.get('Finance').collection.canBorrow>>
     <<icon 'casino/chips.png'>><<linkreplace `lanSwitch('Ask to play on credit', '问能不能赊筹码')`>>
       <<set _casino_advance_terms to maplebirch.get('Finance').collection.terms>>
-      <<lanSwitch 'The cashier taps an empty line in the ledger. “We can put it on your name.”' '柜员敲了敲账簿上的空行。“可以记你名下。”'>>
+      <<lanSwitch '“I can let you have this much.” The cashier counts out a stack of chips.' '“最多这么多。”柜员数出一摞筹码。'>><br>
       <<printmoney _casino_advance_terms.casino.principal>> · <<lanSwitch 'Repay ' '应还 '>><<printmoney _casino_advance_terms.casino.repayment>> ·
       <<= _casino_advance_terms.days>> <<lanSwitch 'days' '天'>><br>
       <<icon 'casino/chips.png'>><<lanLink ['Put the chips on my tab', '赊这笔筹码']>>
@@ -31,7 +31,7 @@
           <<replace '#deadwood-reblooms-casino-cashier'>><<deadwood-reblooms-casino-cashier>><</replace>>
           <<replace '#deadwood-reblooms-casino-cashier-result'>><<lanSwitch 'The cashier writes your name down and slides over the chips.' '柜员记下你的名字，把筹码推到你面前。'>><</replace>>
         <<else>>
-          <<replace '#deadwood-reblooms-casino-cashier-result'>><<lanSwitch 'The cashier keeps the ledger closed.' '柜员没再翻开账簿。'>><</replace>>
+          <<replace '#deadwood-reblooms-casino-cashier-result'>><<lanSwitch 'The cashier draws the chips back. “No credit today.”' '柜员把筹码收了回去。“今天不赊。”'>><</replace>>
         <</if>>
       <</lanLink>>
     <</linkreplace>><br>
@@ -71,11 +71,11 @@
         <<spray 5>>
         <<set $Finance.casino.spray_reward_claimed to true>>
         <<replace '#deadwood-reblooms-casino-cashier'>><<deadwood-reblooms-casino-cashier>><</replace>>
-        <<replace '#deadwood-reblooms-casino-cashier-result'>><<gspraymax>><</replace>>
+        <<replace '#deadwood-reblooms-casino-cashier-result'>><<lanSwitch 'The cashier hands you the canister.' '柜员把喷雾递给你。'>><<gspraymax>><</replace>>
       <</if>>
     <</lanLink>><br>
   <</if>>
-  <<if $_casino.chips gt 0 or $_casino.holdem.state.joined>>
+  <<if $Finance.casino.chips gt 0 or $_casino.holdem.state.joined>>
     <<icon 'casino/redeem.png'>><<lanLink ['Redeem all chips', '兑回全部筹码']>>
       <<set _casino_cashout to maplebirch.get('Finance').casino.cashOut(_cashier.method)>>
       <<if _casino_cashout.paid gt 0>><<money _casino_cashout.paid 'deadwoodRebloomsCasino' `{recordOnly: _cashier.method === 'bank'}`>><</if>>
@@ -164,7 +164,7 @@
         Heavy curtains cover the windows inside. The tables are bare, with their covers folded at one end. Traffic from the street below sounds loud in the quiet stairwell.
       <</if>><br><br>
       The board reads: <span class='blue'>"Gambling room: 18:00–04:00."</span>
-      <<if _casino.chips gt 0 or _casino.holdem.state.joined>>A small lamp still burns over the cashier's counter beside the stairs. You can settle your remaining chips there.<</if>>
+      <<if $Finance.casino.chips gt 0 or _casino.holdem.state.joined>>A small lamp still burns over the cashier's counter beside the stairs. You can settle your remaining chips there.<</if>>
     <<option 'CN'>>
       你沿着酒吧旁的楼梯往上走，楼梯越往上越窄。门口横着一道拦绳，上面挂着小小的营业牌。<br><br>
       <<if Time.hour lt 7>>
@@ -175,7 +175,7 @@
         窗前的厚帘拉着，牌桌已经清空，桌罩叠在一头。安静的楼道里，楼下街上的车声听得格外清楚。
       <</if>><br><br>
       牌上写着：<span class='blue'>“赌馆营业时间：18:00–04:00。”</span>
-      <<if _casino.chips gt 0 or _casino.holdem.state.joined>>楼梯旁的筹码柜台还亮着一盏小灯。剩下的筹码，可以在那里结清。<</if>>
+      <<if $Finance.casino.chips gt 0 or _casino.holdem.state.joined>>楼梯旁的筹码柜台还亮着一盏小灯。剩下的筹码，可以在那里结清。<</if>>
   <</language>><br><br>
 <<elseif $id lte 0>>
   <<language>>
@@ -193,7 +193,7 @@
   <</language>><br><br>
   <<if _casino.canTalk>>
     <<socialiseicon>><<lanLink ['Speak to Marlow', '与马洛说话'] 'Deadwood Reblooms Casino Marlow Talk'>><</lanLink>><br><br>
-  <<elseif _casino.canReply and _casino.state.chat_topic and !_casino.state.chat_reply and _casino.state.last_chat_night is _casino.state.guest_night>>
+  <<elseif _casino.canReply and $Finance.casino.chat_topic and !$Finance.casino.chat_reply and $Finance.casino.last_chat_night is $Finance.casino.guest_night>>
     <<socialiseicon>><<lanLink ['Finish talking to Marlow', '继续与马洛说话'] 'Deadwood Reblooms Casino Marlow Conversation'>><</lanLink>><br><br>
   <</if>>
   <<deadwood-reblooms-marlow-bribe>>
@@ -219,7 +219,7 @@
       <<option 'CN'>>
         马洛检查完牌堆，才抬起头。“规矩你已经知道了。<span class='purple'>手只碰自己的牌。</span>”
     <</language>><br><br>
-  <<elseif _casino.state.good_shifts gte 5>>
+  <<elseif $Finance.casino.good_shifts gte 5>>
     <<language>>
       <<option 'EN'>>
         Marlow glances at you, then at the occupied tables. "Playing tonight, or taking a shift?"
@@ -264,10 +264,10 @@
   <<icon 'casino/dealer.png'>><<lanLink ['Talk to Marlow', '与马洛交谈'] 'Deadwood Reblooms Casino Dealer'>><</lanLink>><br>
   <<icon 'casino/lounge.png'>><<lanLink ['Go to the lounge', '前往休息区'] 'Deadwood Reblooms Casino Lounge'>><</lanLink>><br>
 <</if>>
-<<if _casino.available or _casino.chips gt 0 or _casino.holdem.state.joined>>
+<<if _casino.available or $Finance.casino.chips gt 0 or _casino.holdem.state.joined>>
   <<icon 'casino/cashier.png'>><<lanLink ['Visit the cashier', '前往筹码柜台'] 'Deadwood Reblooms Casino Cashier'>><</lanLink>><br><br>
 <</if>>
-<<if _casino.chips gt 0 or _casino.holdem.state.joined>>
+<<if $Finance.casino.chips gt 0 or _casino.holdem.state.joined>>
   <span class='blue'><<language>>
     <<option 'EN'>>
       You can keep your chips when you leave. Take them to the cashier to exchange them for cash or have the money sent to your bank account.

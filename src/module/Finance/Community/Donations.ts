@@ -25,10 +25,6 @@ export default class Donations {
 
   public constructor(public readonly finance: Finance) {}
 
-  public get state(): DonationsState {
-    return V.Finance.donations;
-  }
-
   public get week(): number {
     return Math.floor((new DateTime(Time.year, Time.month, Time.monthDay).timeStamp / 86400 - Time.weekDay + 1) / 7);
   }
@@ -58,7 +54,13 @@ export default class Donations {
       case 'Science Lesson':
         return this.pending('school');
       case 'School Library':
-        return !!this.state.school.classroom && !this.state.school.classroom_note && T.sydney_location === 'library' && C.npc.Sydney.state === 'active' && V.sydneySeen?.includes('library');
+        return (
+          !!V.Finance.donations.school.classroom &&
+          !V.Finance.donations.school.classroom_note &&
+          T.sydney_location === 'library' &&
+          C.npc.Sydney.state === 'active' &&
+          V.sydneySeen?.includes('library')
+        );
       case 'Hospital Foyer':
         return this.aid.canMonitor;
       case 'Orphanage':
@@ -73,11 +75,11 @@ export default class Donations {
   }
 
   public delivery(fund: Fund) {
-    return fund === 'school' ? this.state.school : this.state.aid[fund];
+    return fund === 'school' ? V.Finance.donations.school : V.Finance.donations.aid[fund];
   }
 
   public eligible(fund: Fund): boolean {
-    return this.state.named[fund] >= rules.named_minimum;
+    return V.Finance.donations.named[fund] >= rules.named_minimum;
   }
 
   public due(fund: Fund): number | null {
@@ -97,7 +99,7 @@ export default class Donations {
   public get projects() {
     return funds.map(id => {
       const name = `deadwood-reblooms:donations:${id}`;
-      const donated = this.state.total[id];
+      const donated = V.Finance.donations.total[id];
       return { id, name, project: `${name}:project`, ...projects[id], donated, funded: donated >= projects[id].goal };
     });
   }
@@ -125,27 +127,28 @@ export default class Donations {
   }
 
   public donate(fund: Fund, pounds: number, anonymous: boolean): boolean {
+    const { donations } = V.Finance;
     const amount = Math.round(pounds * 100);
     if (!this.available || !funds.includes(fund) || !Number.isSafeInteger(amount) || amount <= 0 || typeof anonymous !== 'boolean') return false;
-    const before = this.state.total[fund];
+    const before = donations.total[fund];
     if (!Number.isSafeInteger(before + amount) || !this.pay(amount)) return false;
     const { goal } = projects[fund];
-    this.state.total[fund] += amount;
-    if (before < goal && this.state.total[fund] >= goal) {
+    donations.total[fund] += amount;
+    if (before < goal && donations.total[fund] >= goal) {
       this.delivery(fund).ordered_at = Time.date.timeStamp;
-      if (anonymous && !this.state.named[fund]) earn(this.finance.core, 'Deadwood Reblooms Anonymous');
-      if ((fund === 'hospital' || fund === 'orphanage') && this.state.total.hospital >= projects.hospital.goal && this.state.total.orphanage >= projects.orphanage.goal)
+      if (anonymous && !donations.named[fund]) earn(this.finance.core, 'Deadwood Reblooms Anonymous');
+      if ((fund === 'hospital' || fund === 'orphanage') && donations.total.hospital >= projects.hospital.goal && donations.total.orphanage >= projects.orphanage.goal)
         earn(this.finance.core, 'Deadwood Reblooms Deep Pockets');
     }
     if (!anonymous) {
       const tiers = (paid: number) => Math.floor(Math.min(paid, goal) / reputation.step);
-      const previous = tiers(this.state.named[fund]);
-      this.state.named[fund] += amount;
-      const earned = tiers(this.state.named[fund]) - previous;
+      const previous = tiers(donations.named[fund]);
+      donations.named[fund] += amount;
+      const earned = tiers(donations.named[fund]) - previous;
       if (earned) this.finance.recognition.award('good', `donation-${fund}-named`, earned * reputation.points, 0);
     }
-    this.state.receipts.push({ fund, amount, anonymous, day: Math.floor(Time.days) });
-    this.state.receipts = this.state.receipts.slice(-4);
+    donations.receipts.push({ fund, amount, anonymous, day: Math.floor(Time.days) });
+    donations.receipts = donations.receipts.slice(-4);
     return true;
   }
 

@@ -132,37 +132,13 @@
 - comment: '买断罗宾租金后跳过每周扣款，保留收入和玩家代付周数的原版判定。'
   fileName: 'time.js'
   from: "} else {\n\t\tV.robin.money.savings -= 400;"
-  to: "} else if (!maplebirch.get('Finance')?.orphanage.robinFree) {\n\t\tV.robin.money.savings -= 400;"
+  to: "} else if (!maplebirch.get('Finance')?.orphanage.robinFree && V.Romance?.robin.asylum.status !== 'admitted') {\n\t\tmaplebirch.get('Romance')?.robin.rent.cover();\n\t\tV.robin.money.savings -= 400;"
 
 - comment: '艾弗里庄园的来宾仍自行交租。'
   fileName: 'time.js'
   from: 'function isAveryPayingBailey() {'
   after: |
     if (maplebirch.get('Finance') && V.Finance?.company.avery.mansion_guest) return 0;
-
-- comment: '当季摊位有雨棚后，仍按原版检查周末、时段、创伤和特殊日程。'
-  fileName: 'robin-functions.js'
-  from: 'Weather.precipitation !== "rain" && C.npc.Robin.trauma < 80'
-  to: '(Weather.precipitation !== "rain" || maplebirch.get("Romance")?.robin.sheltered) && C.npc.Robin.trauma < 80'
-
-- comment: '原版确认日程后处理同住与外出。'
-  fileName: 'robin-functions.js'
-  from: 'return T.robin_location;'
-  before: |
-    T.robin_location = maplebirch.get('Finance')?.realEstate.residents.location('Robin', T.robin_location) ?? T.robin_location;
-
-- fileName: 'kylar-functions.js'
-  from: 'return location;'
-  before: |
-    const arranged = maplebirch.get('Finance')?.realEstate.residents.location('Kylar', location.area) ?? location.area;
-    if (arranged !== location.area) location = { area: arranged, state: arranged === 'deadwood_reblooms_home' && location.state === 'sleeping' ? 'sleeping' : 'visiting' };
-
-- fileName: 'named-npc.js'
-  from: |
-    }
-    window.sydneySchedule = sydneySchedule;
-  before: |
-    T.sydney_location = maplebirch.get('Finance')?.realEstate.residents.location('Sydney', T.sydney_location) ?? T.sydney_location;
 
 - comment: '原版浇水时由园丁照料任职房产。'
   fileName: 'time.js'
@@ -212,3 +188,13 @@
 - fileName: 'furniture.js'
   from: 'V.bailey.rent.pawnedConfiscation = true;'
   after: ' maplebirch.get("LifeSimulation")?.rent.credit(hold.items);'
+
+- comment: '原版逐小时更新日程时记录实际参加的神殿工作与家教。'
+  fileName: 'time.js'
+  from: "if (C.npc.Sydney.init === 1) {\n\t\t\tsydneySchedule();"
+  before: "maplebirch.get('Romance')?.robin.schedule.hour();\n\t\t"
+
+- comment: '和悉尼一起劳动由行动结算，避免原版又单独给悉尼记一次。'
+  fileName: 'time.js'
+  from: 'if (T.sydney_location === "temple" && V.temple_rank !== undefined && V.temple_rank !== "prospective") {'
+  to: 'if (T.sydney_location === "temple" && V.temple_rank !== undefined && V.temple_rank !== "prospective" && (maplebirch.get("Romance")?.sydney.canMaintain ?? true)) {'

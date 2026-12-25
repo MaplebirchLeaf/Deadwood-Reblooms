@@ -1,28 +1,33 @@
 :: Deadwood Reblooms Pool Party Sex Widgets [widget]
 
 <<widget 'deadwood-reblooms-pool-party-together'>>
-  <<set _pool to maplebirch.get('LifeSimulation').pool_party>>
-  <<if _pool.canInteract>>
-    <<for _name range _pool.companions>>
-      <<if _pool.canTogether(_name) and !_pool.hasScene('with:' + _name)>>
-        <<set _cn to { Robin: '和罗宾去昏暗角落', Whitney: '和惠特尼一起下水', Kylar: '带凯拉尔远离人群', Sydney: '和悉尼避开人群' }[_name]>>
-        <<set _en to { Robin: 'Find a dark corner with Robin', Whitney: 'Get in the water with Whitney', Kylar: 'Take Kylar away from crowd', Sydney: 'Slip away from crowd with Sydney' }[_name]>>
-        <<capture _name>><<loveicon>><<lanLink [_en, _cn] 'Deadwood Reblooms Pool Party Together'>><<set $LifeSimulation.pool_party.selected to _name>><<pass 20>><</lanLink>><</capture>><br>
-      <</if>>
-    <</for>>
-    <<for _mate range _pool.kylarPartners>>
-      <<if !_pool.hasScene('with:Kylar:' + _mate)>>
-        <<set _cn to '要凯拉尔和' + maplebirch.auto(_mate) + '一起'>>
-        <<set _en to 'Have Kylar join you and ' + _mate>>
-        <<capture _mate>>
-          <<loveicon>><<lanLink [_en, _cn] 'Deadwood Reblooms Pool Party Kylar Group'>><<set $LifeSimulation.pool_party.selected to _mate>><<pass 20>><</lanLink>><br>
-        <</capture>>
-      <</if>>
-    <</for>>
-    <<if _pool.canTogether('Whitney') and !_pool.hasScene('with:Whitney:group')>>
-      <<loveicon>><<lanLink ['Stay in pool with Whitney\'s group', '与惠特尼等人留在池中'] 'Deadwood Reblooms Pool Party Group'>><<pass 20>><</lanLink>><br>
+  <<if Time.hour is 5 and Time.minute gte 40>><<exit>><</if>>
+  <<set _deadwood_reblooms_choices to false>>
+  <<for _name range _pool.companions>>
+    <<if _pool.canTogether(_name) and !_pool.hasScene('with:' + _name)>>
+      <<set _deadwood_reblooms_choices to true>>
+      <<set _deadwood_reblooms_choice to {
+        Robin: ['Get close to Robin (0:20)', '和罗宾亲近一会儿 (0:20)'],
+        Whitney: ['Get close to Whitney in the pool (0:20)', '在水里亲近惠特尼 (0:20)'],
+        Kylar: ['Slip away with Kylar (0:20)', '和凯拉尔溜到一边 (0:20)'],
+        Sydney: ['Slip away with Sydney (0:20)', '和悉尼单独待一会儿 (0:20)']
+      }[_name]>>
+      <<capture _name>><<loveicon>><<lanLink _deadwood_reblooms_choice 'Deadwood Reblooms Pool Party Together'>><<set $LifeSimulation.pool_party.selected to _name>><<pass 20>><</lanLink>><</capture>><br>
     <</if>>
+  <</for>>
+  <<for _mate range _pool.kylarPartners>>
+    <<if !_pool.hasScene('with:Kylar:' + _mate)>>
+      <<set _deadwood_reblooms_choices to true>>
+      <<capture _mate>>
+        <<loveicon>><<lanLink `['Join Kylar and ' + _mate + ' (0:20)', '去找凯拉尔和' + maplebirch.auto(_mate) + ' (0:20)']` 'Deadwood Reblooms Pool Party Kylar Group'>><<set $LifeSimulation.pool_party.selected to _mate>><<pass 20>><</lanLink>><br>
+      <</capture>>
+    <</if>>
+  <</for>>
+  <<if _pool.canTogether('Whitney') and !_pool.hasScene('with:Whitney:group')>>
+    <<set _deadwood_reblooms_choices to true>>
+    <<loveicon>><<lanLink ['Join Whitney’s friends (0:20)', '去找惠特尼和那群朋友 (0:20)'] 'Deadwood Reblooms Pool Party Group'>><<pass 20>><</lanLink>><br>
   <</if>>
+  <<if _deadwood_reblooms_choices>><br><</if>>
 <</widget>>
 
 <<widget 'deadwood-reblooms-pool-party-sex-loop'>>
@@ -41,29 +46,16 @@
 
 <<widget 'deadwood-reblooms-pool-party-witness'>>
   <<set _pool to maplebirch.get('LifeSimulation').pool_party>>
-  <<set _scene to _args[0]>>
-  <<set _loop to _args[1]>>
-  <<set $_except to _args.slice(2)>>
-  <<set _key to 'jealous:' + _scene + ':' + $_except.join(',')>>
-  <<if _pool.once(_key)>>
-    <<set $_witnesses to _pool.bystanders($_except)>>
-    <<if $_witnesses.includes('Kylar')>>
-      <span class='blue'><i>
-      <<if _scene is 'group'>>
-        <<lanSwitch 'Kylar watches from the edge of the pool.' '凯拉尔站在池边，盯着你。'>>
-      <<else>>
-        <<lanSwitch 'Kylar watches you leave with someone else.' '凯拉尔盯着你和别人一起离开。'>>
-      <</if>>
-      </i></span><br><br>
-    <</if>>
-    <<run _pool.jealous($_witnesses)>>
-    <<for $_witness range $_witnesses>>
-      <<if ['Robin', 'Sydney', 'Whitney'].includes($_witness)>><<llove $_witness>><</if>>
-      <<if $_witness is 'Robin' and C.npc.Robin.trauma gte 40>><<grtrauma>><</if>>
-      <<if $_witness is 'Kylar'>><<gksuspicion>><</if>>
-    <</for>>
+  <<set $LifeSimulation.pool_party.selected to null>>
+  <<set _deadwood_reblooms_witnesses to _pool.witnesses(_args.slice(1))>>
+  <<if _deadwood_reblooms_witnesses.includes('Kylar')>>
+    <br><span class='pink'><<lanSwitch 'Kylar watches from the poolside.' '凯拉尔站在池边，盯着你。'>></span>
   <</if>>
-  <<deadwood-reblooms-pool-party-sex-loop _loop>>
+  <<for _name range _deadwood_reblooms_witnesses>>
+    <<if _name is 'Kylar'>><<gksuspicion>><<else>><<llove _name>><</if>>
+    <<if _name is 'Robin' and C.npc.Robin.trauma gte 40>><<grtrauma>><</if>>
+  <</for>><br><br>
+  <<deadwood-reblooms-pool-party-sex-loop _args[0]>>
 <</widget>>
 
 :: Deadwood Reblooms Pool Party Together
@@ -76,93 +68,38 @@
   <span class='blue'><i><<lanSwitch 'You have already spent time together tonight.' '今晚已经一起待过了。'>></i></span>
 <<else>>
   <<run statusCheck(_deadwood_reblooms_pool_partner)>>
-  <<set $pronoun to C.npc[_deadwood_reblooms_pool_partner].pronoun>>
   <<switch _deadwood_reblooms_pool_partner>>
     <<case 'Robin'>>
-      <<language>>
-        <<option 'EN'>>
-          You find a corner the pool light does not quite reach. Robin follows without being asked, and only stops when your back meets the tiles. "Here?" Robin asks. "Wouldn't you rather find somewhere quieter?"
-          <br><br>
-          <<if C.npc.Robin.trauma gte 40>>
-            Robin glances back at the pool, then takes your hand. "Stay close, okay? I don't want to be left on my own here."
-          <<else>>
-            Robin's hand finds yours under the water, and the grip is steadier than the voice. "...I want this. I want you."
-          <</if>>
-          <br><br>
-          <span class='lewd'>The water carries the heat off your skin and puts Robin's mouth at your collarbone without either of you deciding it. When you hook a leg around <<his>> and pull, <<he>> lets out a startled, swallowed sound against your throat and presses <<his>> hips forward until you can feel <<him>> pressed hard and twitching through the wet fabric. "Out here," <<he>> whispers, half a protest, and then <<he>> is the one pushing you flat against the tiles.</span>
-        <<option 'CN'>>
-          你找到一个灯光照不到的角落。罗宾没等你开口就跟了上来，一直到你后背抵住瓷砖才停下。“在这里？”<<he>>问，“你不想再找个安静点的地方吗？”
-          <br><br>
-          <<if C.npc.Robin.trauma gte 40>>
-            罗宾回头看了一眼泳池，拉住你的手。“靠近一点，好吗？我不想一个人待在这里。”
-          <<else>>
-            罗宾的手在水下找到你的手，握得比声音稳。“……我想要这个。我想要你。”
-          <</if>>
-          <br><br>
-          <span class='lewd'>水把皮肤上的热带走，不等谁拿主意，罗宾的嘴就已经落在了你的锁骨上。你一条腿勾住<<him>>往回一拉，<<he>>喉咙里挤出一声被自己咽下去的轻响，胯往前顶上来，隔着湿透的布料，你能感觉到<<he>>早就硬得发颤。“在、在外面……”<<he>>小声说了半句，像要拦你，随即却是<<he>>自己把你按在了瓷砖上。</span>
-      <</language>>
       <<if C.npc.Robin.trauma gte 40>>
+        <<lanSwitch 'A bottle smashes behind you. Robin jumps. “Can we go round the other side?” You sit together on the steps, away from the broken glass.' '身后传来酒瓶摔碎的声音。罗宾吓了一跳。“咱们去另一头好吗？”你们绕开碎玻璃，在池边的台阶上坐了下来。'>>
         <<npcincr Robin trauma 1>><<grtrauma>><<npcincr Robin love 1>><<glove 'Robin'>>
       <<else>>
+        <<lanSwitch 'Robin scoots over to make room on the step. “Bet I can hold my breath longer than you.” You start counting. Robin pinches your nose. “You too, silly.”' '罗宾往旁边挪了挪，给你腾出半级台阶。“打赌吗？我比你憋得久。”你刚开始数，罗宾就捏住了你的鼻子。“笨蛋，你也得下水啊。”'>>
         <<npcincr Robin love 2>><<glove 'Robin'>>
       <</if>>
     <<case 'Whitney'>>
-      <<language>>
-        <<option 'EN'>>
-          Whitney is already waist-deep and waiting. "Took you long enough." Whitney takes you by the wrist and pulls. "You're mine tonight. Everybody here already knows it."
-          <br><br>
-          "Kneel," <<he>> says, right there in the water, loud enough for the nearest students to hear. When you hesitate, <<he>> fists a hand in your hair and pushes you down until the surface laps at your chin. "Slut," <<he>> says, sounding pleased about it. "Open your mouth and hold your breath."
-        <<option 'CN'>>
-          惠特尼已经站在齐腰深的水里等着。“磨蹭够了？”<<he>>拽着你的手腕把你拉下来。“今晚你是我的。这里每个人都知道。”
-          <br><br>
-          “跪下。”<<he>>就在水里说，声音大到近处的学生都能听见。你一犹豫，<<he>>一把攥住你的头发把你往下按，按到下巴都泡进水里。“骚货。”<<he>>说，语气里全是满意。“把嘴张开，憋住气。”
-      <</language>>
-      <<npcincr Whitney dom 1>><<npcincr Whitney lust 2>><<glust 'Whitney'>><br><br>
-      <span class='lewd'><<lanSwitch 'Whitney keeps a fistful of your hair the whole way to the deep end, walking you backwards through the water where everyone can see. "You do not leave until I say," <<he>> says, and pushes you under.' '惠特尼一路揪着你的头发，把你倒着拖进深水区，所有人都看得见。“我说了算，我说停你才能走。”<<he>>说完，把你按进水里。'>></span><br><br>
+      <<lanSwitch '“Last one to the other end buys the next round.” Whitney is halfway down the pool before you can object.' '“谁游得慢，下一轮酒钱就归谁。”你还没来得及开口，惠特尼已经游出去半个泳池了。'>>
+      <<npcincr Whitney dom 1>><<npcincr Whitney lust 2>><<glust 'Whitney'>>
     <<case 'Kylar'>>
-      <<language>>
-        <<option 'EN'>>
-          You lead Kylar far enough from the pool that the noise thins. Kylar says nothing until you stop, then takes your face in both hands and turns it so you cannot look anywhere else. "Better," Kylar says. "Now I can't see them either."
-        <<option 'CN'>>
-          你把凯拉尔领到离泳池足够远的地方，喧闹声渐渐远了。<<he>>一直没说话，直到你停下，然后用双手捧住你的脸，让你没法看向别处。“这样好多了，”<<he>>说，“现在我也看不见他们了。”
-      <</language>>
-      <<npcincr Kylar love 2>><<glove 'Kylar'>>
-      <<npcincr Kylar rage -2>><<lksuspicion>>
+      <<lanSwitch 'You duck behind the diving board. “I kept losing sight of you,” Kylar says. A finger hooks through yours. “There. Now I won’t.”' '你和凯拉尔躲到了跳板后面。“刚才老是找不着你。”凯拉尔勾住你的小指。“这下就不会了。”'>>
+      <<npcincr Kylar love 2>><<glove 'Kylar'>><<npcincr Kylar rage -2>><<lksuspicion>>
     <<case 'Sydney'>>
-      <<language>>
-        <<option 'EN'>>
-          Sydney takes your hand first and leads, then stops at the edge of the light. "If we are going to do this, we are going to do it properly," <<he>> says, and presses your palm flat against the clasp at <<his>> waist. "That thing has to come off first. You undo it, or I'll."
-          <<if _sydneyChastity and C.npc.Sydney.chastity.anus.includes('shield')>>
-            A second clasp sits lower still, and <<he>> does not pretend it is not there. "…And that one stays on. Everything but that."
-          <<elseif _sydneyChastity>>
-            <<He>> does not look away while <<his>> own hands shake.
-          <</if>>
-        <<option 'CN'>>
-          悉尼先牵起你的手，由<<he>>带路，走到灯光外侧便停下。“既然要做，就好好做。”<<he>>说，随即把你的掌心按在<<his>>腰侧的锁扣上。“这东西今晚得先解下来。你来解，还是我自己来？”
-          <<if _sydneyChastity and C.npc.Sydney.chastity.anus.includes('shield')>>
-            更下面还有一枚扣子，<<he>>也没打算装作没有。“……那一个留着。别的都可以，就它不行。”
-          <<elseif _sydneyChastity>>
-            <<He>>说这话时没有低头，只有按着你的那只手在抖。
-          <</if>>
-      <</language>>
+      <<lanSwitch 'You find a quiet spot by the floats. “You should have heard me when I saw that fence,” Sydney says. “I was quite sure nobody could climb it.”' '你们在浮板旁找了个清静的角落。“刚才看见那道围栏时，我还想呢。”悉尼说。“这么高，怎么可能有人翻得过去。”'>>
       <<npcincr Sydney purity -5>><<lspurity>>
   <</switch>>
-  <br><br>
-  <<clearnpc>><<npc _deadwood_reblooms_pool_partner -1>><<person1>>
+  <<clearnpc>><<npc _deadwood_reblooms_pool_partner>><<person1>>
   <<consensual>><<set $consensual to 1>><<neutral 1>>
   <<set $enemyno to 1>><<set $enemynomax to 1>><<maninit>><<npcexpose>>
   <<set $enemytrust += 800>><<set $enemyarousalmax to 600>>
-  <<deadwood-reblooms-pool-party-witness together 'Deadwood Reblooms Pool Party Together Sex' _deadwood_reblooms_pool_partner>>
+  <<deadwood-reblooms-pool-party-witness 'Deadwood Reblooms Pool Party Together Sex' _deadwood_reblooms_pool_partner>>
 <</if>>
-<br><br>
 <<if !$combat>>
-  <<getouticon>><<lanLink ['Back to the pool', '回到泳池'] 'School Pool'>><<set $LifeSimulation.pool_party.selected to null>><</lanLink>>
+  <br><br><<getouticon>><<lanLink ['Back to the pool', '回到泳池'] 'School Pool'>><<set $LifeSimulation.pool_party.selected to null>><</lanLink>>
 <</if>>
 
 :: Deadwood Reblooms Pool Party Together Sex
 <<set $outside to 0>><<set $location to 'pool'>><<schooleffects>><<effects>>
 <<if !$combat>>
-  <span class='lewd'><<lanSwitch 'Your thighs are still slick when you step back into the shallow water, and the pool only spreads it thin. Two red marks sit on your waist where hands closed hard enough to keep you there.' '你走回浅水区时腿根还黏着，池水只是把那道痕迹摊薄了。腰上留着两道红印，是刚才有人掐着你不让走时留下的。'>></span><br><br>
   <<getouticon>><<lanLink ['Back to the pool', '回到泳池'] 'School Pool'>><<set $LifeSimulation.pool_party.selected to null>><</lanLink>>
 <<else>>
   <<deadwood-reblooms-pool-party-sex-loop 'Deadwood Reblooms Pool Party Together Sex'>>
@@ -176,24 +113,16 @@
 <<elseif !_pool.once('with:Whitney:group')>>
   <span class='blue'><i><<lanSwitch 'You have already done this tonight.' '今晚已经一起待过了。'>></i></span>
 <<else>>
-  <<set $pronoun to C.npc.Whitney.pronoun>>
-  <<language>>
-    <<option 'EN'>>
-      Whitney does not ask. Whitney hooks a foot around your ankle and drags you into the deep end, where the students who came with Whitney are already waiting. "Watch," Whitney tells them, and they do.
-    <<option 'CN'>>
-      惠特尼根本不问。<<he>>用脚勾住你的脚踝，把你拖进深水区，跟<<he>>一起来的那些学生已经等在那里。“看着，”惠特尼对他们说，他们就看着。
-  <</language>>
-  <br><br>
+  <<lanSwitch 'Whitney’s friends are passing a ball back and forth. “Heads up!” Whitney shouts, just too late. The ball bounces off your forehead. They howl with laughter.' '惠特尼的朋友们在水里传球。“当心！”惠特尼喊晚了一步。球砸在你脑门上，弹了回去。那群人笑成一团。'>>
   <!-- 匿名学生占 0-2，惠特尼占 3，所以传 4。 -->
   <<clearnpc>><<generatey1>><<generatey2>><<generatey3>><<npc Whitney 4>><<person1>>
   <<consensual>><<set $consensual to 1>><<neutral 1>>
   <<set $enemyno to 4>><<set $enemynomax to 4>><<maninit>><<npcexpose>>
   <<set $enemytrust += 600>><<set $enemyarousalmax to 1200>>
-  <<deadwood-reblooms-pool-party-witness group 'Deadwood Reblooms Pool Party Group Sex' Whitney>>
+  <<deadwood-reblooms-pool-party-witness 'Deadwood Reblooms Pool Party Group Sex' Whitney>>
 <</if>>
-<br><br>
 <<if !$combat>>
-  <<getouticon>><<lanLink ['Back to the pool', '回到泳池'] 'School Pool'>><<set $LifeSimulation.pool_party.selected to null>><</lanLink>>
+  <br><br><<getouticon>><<lanLink ['Back to the pool', '回到泳池'] 'School Pool'>><<set $LifeSimulation.pool_party.selected to null>><</lanLink>>
 <</if>>
 
 <!-- 混场回合循环。 -->
@@ -201,7 +130,6 @@
 :: Deadwood Reblooms Pool Party Group Sex
 <<set $outside to 0>><<set $location to 'pool'>><<schooleffects>><<effects>>
 <<if !$combat>>
-  <span class='lewd'><<lanSwitch 'The water around the deep end is cloudy in ways the filter will not fix before morning, and the shallow end is full of students who are not even pretending to swim.' '深水区那片水浑得厉害，过滤一晚上也干净不了。浅水区站着一群学生，装都懒得装出在游泳的样子。'>></span><br><br>
   <<getouticon>><<lanLink ['Back to the pool', '回到泳池'] 'School Pool'>><</lanLink>>
 <<else>>
   <<deadwood-reblooms-pool-party-sex-loop 'Deadwood Reblooms Pool Party Group Sex'>>
@@ -218,27 +146,16 @@
   <span class='blue'><i><<lanSwitch 'You have already spent time together tonight.' '你们三个今晚已经一起待过了。'>></i></span>
 <<else>>
   <<run statusCheck('Kylar')>><<run statusCheck(_mate)>>
-  <<language>>
-    <<option 'EN'>>
-      You take Kylar by the wrist and lead Kylar to where the light thins, and you do not let go until the third set of footsteps follows. Kylar looks past you at the other and then back, and Kylar's grip on your sleeve is the only part of Kylar that has stopped shaking.
-      <br><br>
-      "I can do this," Kylar says, to you rather than to the other. "If it's what you want. Tell me what you want and I'll do it."
-    <<option 'CN'>>
-      你攥住凯拉尔的手腕，把凯拉尔带到灯光稀薄的地方，直到第三个人的脚步声跟上来，你才松手。凯拉尔越过你看向另一个人，又转回来，唯一不再发抖的地方是抓着你的那只手。
-      <br><br>
-      “我可以做到，”凯拉尔说，这句话是对你说的，不是对另一个人。“只要是你想要的。告诉我，你要我做什么。”
-  <</language>>
-  <br><br>
+  <<lanSwitch 'Kylar catches your eye as you approach. “I saved you a place.” There’s barely room between the two of them. Kylar shifts along the edge of the pool, inch by inch.' '你刚走过去，凯拉尔就招呼你。“给你留了位置。”两人之间只剩一条缝。凯拉尔沿着池边挪了一点，又挪了一点。'>>
   <<clearnpc>><<npc Kylar 1>><<npc _mate 2>><<person1>>
   <<consensual>><<set $consensual to 1>><<neutral 1>>
   <<set $enemyno to 2>><<set $enemynomax to 2>><<maninit>><<npcexpose>>
   <<set $enemytrust += 900>><<set $enemyarousalmax to 1100>>
   <<npcincr Kylar dom -1>><<ldom>>
-  <<deadwood-reblooms-pool-party-witness kgroup 'Deadwood Reblooms Pool Party Kylar Group Sex' Kylar _mate>>
+  <<deadwood-reblooms-pool-party-witness 'Deadwood Reblooms Pool Party Kylar Group Sex' Kylar _mate>>
 <</if>>
-<br><br>
 <<if !$combat>>
-  <<getouticon>><<lanLink ['Back to the pool', '回到泳池'] 'School Pool'>><<set $LifeSimulation.pool_party.selected to null>><</lanLink>>
+  <br><br><<getouticon>><<lanLink ['Back to the pool', '回到泳池'] 'School Pool'>><<set $LifeSimulation.pool_party.selected to null>><</lanLink>>
 <</if>>
 
 <!-- 凯拉尔多人场的回合循环。 -->
@@ -246,7 +163,6 @@
 :: Deadwood Reblooms Pool Party Kylar Group Sex
 <<set $outside to 0>><<set $location to 'pool'>><<schooleffects>><<effects>>
 <<if !$combat>>
-  <span class='lewd'><<lanSwitch 'You are still wedged between the two of them when the water settles, and neither of them has let go of you yet.' '水静下来时你还被夹在两个人中间，谁也没松手。'>></span><br><br>
   <<getouticon>><<lanLink ['Back to the pool', '回到泳池'] 'School Pool'>><<set $LifeSimulation.pool_party.selected to null>><</lanLink>>
 <<else>>
   <<deadwood-reblooms-pool-party-sex-loop 'Deadwood Reblooms Pool Party Kylar Group Sex'>>

@@ -138,7 +138,7 @@ class Rental {
     this.finance.advance();
     if (enabled && (!this.estate.properties.some(property => this.estate.owns(property.id)) || !V.Finance.bank.debit_card)) return false;
     npc.property_employed = enabled;
-    if (!enabled) for (const property of Object.values(this.estate.state.management)) property.managed = false;
+    if (!enabled) for (const property of Object.values(V.Finance.real_estate.management)) property.managed = false;
     return true;
   }
 

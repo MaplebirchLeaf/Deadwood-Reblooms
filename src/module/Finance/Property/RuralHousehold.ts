@@ -37,7 +37,7 @@ export default class RuralHousehold {
       case 'Tsukihan':
         return Time.hour >= 7 && Time.hour < 22 && this.core.npc.Schedule.schedules.get('Tsukihan')?.location === 'raven_shrine_house';
       case 'Gwylan':
-        return C.npc.Gwylan.state === 'active' && window.gwylanSchedule() === 'shop' && !V.gwylan?.punishment && !V.robin.outings.inForestShop;
+        return C.npc.Gwylan.state === 'active' && this.core.npc.Schedule.get('Gwylan').location === 'shop' && !V.gwylan.annoyed && !V.robin.outings.inForestShop;
       case 'Black Wolf':
         return V.wolfstate === 'cave';
       default:
@@ -49,7 +49,7 @@ export default class RuralHousehold {
     if ((name === 'Alex' && others.includes('Remy')) || (name === 'Remy' && others.includes('Alex'))) return name;
     if ((name === 'Eden' && others.includes('Gwylan')) || (name === 'Gwylan' && others.includes('Eden'))) {
       // 原版第三次联手救援时，伊甸才肯把玩家托付给格威岚。
-      if ((V.gwylanRescue?.eden ?? 0) < 3 || !this.canVisitEden || V.daily.gwylan?.edenRescueFailed) return name;
+      if ((V.gwylan.rescue.eden ?? 0) < 3 || !this.canVisitEden || V.daily.gwylan?.edenRescueFailed) return name;
     }
     return null;
   }
@@ -88,14 +88,15 @@ export default class RuralHousehold {
         if (this.core.get('MoreTransformations') && C.npc.Tsukihan?.state === 'active' && (hour >= 21 || hour < 7) && before(7)) return day - Number(hour < 7);
         break;
       case 'Gwylan':
-        if (C.npc.Gwylan.state === 'active' && !V.gwylan?.punishment && !V.gwylan?.hunting && !V.gwylan?.taken && window.gwylanSchedule() === 'sleep' && before(5)) return day - Number(hour < 6);
+        if (C.npc.Gwylan.state === 'active' && !V.gwylan.annoyed && !V.gwylan?.hunting && !V.gwylan?.taken && this.core.npc.Schedule.get('Gwylan').location === 'sleep' && before(5))
+          return day - Number(hour < 6);
         break;
       case 'Black Wolf':
         if (
           V.wolfstate === 'cave' &&
           V.huntstate === 'finished' &&
-          !V.blackWolfNotHunting &&
-          !V.wolfcavepatrolchance &&
+          !V.blackWolf.hunt.stayedAtCave &&
+          !V.daily.blackWolf.patrolTonight &&
           Time.dayState === 'night' &&
           new DateTime(Time.date).addMinutes(minutes).dayState === 'night'
         )
@@ -112,7 +113,7 @@ export default class RuralHousehold {
   public get table(): (Table & { dishes: string[] }) | undefined {
     if (V.passage !== 'Deadwood Reblooms Property Reception Room' || this.estate.current?.id !== 'lakeside' || !this.estate.residents.allows('lakeside')) return;
     if (this.interrupted || V.stress >= V.stressmax || V.worn.face.type.includes('gag') || window.pcAreArmsBound('both')) return;
-    if (!this.estate.facilities.some(room => room.id === 'reception') || (this.estate.banquet.active && this.estate.banquet.state.property === 'lakeside')) return;
+    if (!this.estate.facilities.some(room => room.id === 'reception') || (this.estate.banquet.active && V.Finance.real_estate.banquet.property === 'lakeside')) return;
 
     const diners = this.estate.residents.occupants('lakeside').filter(name => this.shift(name) !== undefined);
     if (!diners.length || diners.some(name => this.shift(name, 20) === undefined)) return;
@@ -120,7 +121,7 @@ export default class RuralHousehold {
     // 夜宵跟随住户回家的那一晚。伊甸与木屋共用原版的午饭记录。
     const day = this.shift(diners[0]);
     const sitting = `${day}:${lunch ? 'lunch' : 'supper'}`;
-    const previous = this.estate.state.management.lakeside?.meal?.sitting;
+    const previous = V.Finance.real_estate.management.lakeside?.meal?.sitting;
     if (lunch ? V.daily.eden.lunch === 1 : previous === sitting) return;
     const portions = diners.length + 1;
     const dishes = this.estate.life.dishes(portions).filter(key => setup.foodstuff[key].recipe);

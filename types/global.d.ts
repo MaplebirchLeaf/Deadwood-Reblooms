@@ -1,3 +1,7 @@
+import type { KylarState } from '../src/module/Romance/Kylar';
+import type { WhitneyState } from '../src/module/Romance/Whitney';
+import type { RobinState } from '../src/module/Romance/Robin';
+import type { SydneyState } from '../src/module/Romance/Sydney';
 import type { LifeSimulationState } from '../src/module/LifeSimulation';
 import type { default as Finance, FinanceState } from '../src/module/Finance';
 import type { PlayingCard } from '../src/module/Finance/Casino/Blackjack';
@@ -22,13 +26,13 @@ declare module 'twine-sugarcube/userdata' {
   }
 
   interface SugarCubeStoryVariables {
+    Romance: { kylar: KylarState; whitney: WhitneyState; robin: RobinState; sydney: SydneyState; remy?: { romance: boolean; ended: boolean } };
     Finance: FinanceState;
     LifeSimulation: LifeSimulationState;
     Breakthroughs: {
       attitudes: { iron_will: boolean; sadomasochist: boolean };
       orphan_events: {
         mirror_day: number;
-        mirror_done: boolean;
         mirror_stage: number;
       };
       lock: Record<Attribute, boolean>;
@@ -84,7 +88,13 @@ declare module 'twine-sugarcube/userdata' {
 }
 
 declare global {
+  function whitneyHasFriendsOver(): boolean;
   const TimeConstants: { secondsPerDay: number; secondsPerHour: number; secondsPerMinute: number; minutesPerHour: number };
+  function orphanagePlotsPlanted(): boolean;
+  function orphanagePlotsWatered(): boolean;
+  function isInPark(name: string): boolean;
+  function npcCanHunt(name: string): boolean;
+  function isPregnancyEnding(): boolean;
   function numberOfEarSlime(ignoreHypnoticSilence?: boolean): number;
   function currentSkillValue(skill: string): number;
   function condomState(who: number | 'player'): 'none' | 'worn' | 'defective' | 'sabotaged';
@@ -109,16 +119,11 @@ declare global {
   }
 
   interface Window {
-    orphanagePlotsPlanted(): boolean;
-    orphanagePlotsWatered(): boolean;
     npcIsPregnant(name: string): boolean;
-    npcBellyVisible(name: string): boolean;
-    knowsPregnancy(pregnancyId: number, who: string): boolean;
     edenFreedomStatus(): -1 | 0 | 1 | 2;
     sexShopOnBuyClick(index: number, inSexShop?: boolean, colour?: string, costsMoney?: boolean): void;
     statusCheck(name: string): (typeof C.npc)[string] | undefined;
     averyMansionScore?: () => number;
-    isPregnancyEnding(): boolean | null;
     wearingSchoolOutfit?: () => boolean;
     Furniture: {
       get(id: string, onlySetup: true): { name: string; nameCap: string; cost: number; type: string[]; iconFile: string } | null;

@@ -29,17 +29,13 @@ export default class Politics {
 
   public constructor(private readonly finance: Finance) {}
 
-  public get state(): PoliticsState {
-    return V.Finance.politics;
-  }
-
   private get prominent(): boolean {
     const { company, realEstate } = this.finance;
-    return company.executive || company.shareholders.controller || (realEstate.canVisit('lakeside') && (realEstate.state.management.lakeside?.rest_day ?? -1) >= 0);
+    return company.executive || company.shareholders.controller || (realEstate.canVisit('lakeside') && (V.Finance.real_estate.management.lakeside?.rest_day ?? -1) >= 0);
   }
 
   public get civicOpen(): boolean {
-    return !this.state.quinn_hostile || Time.hour >= 11;
+    return !V.Finance.politics.quinn_hostile || Time.hour >= 11;
   }
 
   public get quinnOpen(): boolean {
@@ -47,13 +43,14 @@ export default class Politics {
   }
 
   public get summons(): boolean {
-    return this.quinnOpen && this.prominent && this.state.quinn_stage !== 'closed' && Finance.day >= this.state.quinn_next_day;
+    return this.quinnOpen && this.prominent && V.Finance.politics.quinn_stage !== 'closed' && Finance.day >= V.Finance.politics.quinn_next_day;
   }
 
   public meet(): boolean {
+    const { politics } = V.Finance;
     if (!this.summons || !['Town Hall Wait', 'High Street'].includes(V.passage)) return false;
-    this.state.quinn_origin = V.passage;
-    if (this.state.quinn_stage === 'idle') this.state.quinn_stage = 'contribution';
+    politics.quinn_origin = V.passage;
+    if (politics.quinn_stage === 'idle') politics.quinn_stage = 'contribution';
     return true;
   }
 
@@ -62,36 +59,38 @@ export default class Politics {
   }
 
   public contribute(choice: 'pay' | 'negotiate' | 'refuse'): boolean {
-    if (V.passage !== townOffice || !this.summons || this.state.quinn_stage !== 'contribution') return false;
+    const { politics } = V.Finance;
+    if (V.passage !== townOffice || !this.summons || politics.quinn_stage !== 'contribution') return false;
     if (choice === 'refuse') {
-      this.state.quinn_hostile = true;
-      this.state.quinn_stage = 'closed';
+      politics.quinn_hostile = true;
+      politics.quinn_stage = 'closed';
       this.changeLove('Quinn', -12);
       return true;
     }
     if (choice === 'negotiate' && !this.negotiates) return false;
     const amount = choice === 'negotiate' ? this.terms.negotiated_contribution : this.terms.contribution;
     if (!this.finance.payCashOrDebit(amount, 'deadwoodRebloomsCivicContribution')) return false;
-    this.state.quinn_stage = 'request';
-    this.state.quinn_next_day = Finance.day + 1;
-    this.state.quinn_favours++;
+    politics.quinn_stage = 'request';
+    politics.quinn_next_day = Finance.day + 1;
+    politics.quinn_favours++;
     this.changeLove('Quinn', 6);
     return true;
   }
 
   public answer(keepCopy: boolean): boolean {
-    if (V.passage !== townOffice || !this.summons || this.state.quinn_stage !== 'request') return false;
-    this.state.quinn_stage = 'closed';
-    if (keepCopy) this.state.quinn_leverage = 'held';
+    const { politics } = V.Finance;
+    if (V.passage !== townOffice || !this.summons || politics.quinn_stage !== 'request') return false;
+    politics.quinn_stage = 'closed';
+    if (keepCopy) politics.quinn_leverage = 'held';
     else {
-      this.state.quinn_favours++;
+      politics.quinn_favours++;
       this.changeLove('Quinn', 10);
     }
     return true;
   }
 
   public get hasPull(): boolean {
-    return this.state.quinn_favours > 0 || this.state.quinn_leverage === 'held';
+    return V.Finance.politics.quinn_favours > 0 || V.Finance.politics.quinn_leverage === 'held';
   }
 
   public get canCover(): boolean {
@@ -99,12 +98,13 @@ export default class Politics {
   }
 
   public cover(): boolean {
+    const { politics } = V.Finance;
     if (!this.canCover) return false;
-    if (this.state.quinn_leverage === 'held') {
-      this.state.quinn_leverage = 'used';
+    if (politics.quinn_leverage === 'held') {
+      politics.quinn_leverage = 'used';
       earn(this.finance.core, 'Deadwood Reblooms Carbon Copy');
       this.changeLove('Quinn', -12);
-    } else this.state.quinn_favours--;
+    } else politics.quinn_favours--;
     return true;
   }
 
@@ -129,7 +129,7 @@ export default class Politics {
   }
 
   public get leverage(): boolean {
-    const { clues } = this.finance.company.ascension.state;
+    const { clues } = V.Finance.company.ascension;
     return clues.includes('bailey') || clues.includes('freight');
   }
 
@@ -138,7 +138,7 @@ export default class Politics {
   }
 
   public settleRural(choice: RuralChoice): boolean {
-    const record = this.state.rural_clash_state;
+    const record = V.Finance.politics.rural_clash_state;
     const terms = this.terms.rural;
     if (V.passage !== ruralTalk || !record.origin || record.resolution) return false;
     if (choice === 'alex') {
@@ -162,18 +162,18 @@ export default class Politics {
   }
 
   public supplyAllowed(customer: string, day = Finance.day): boolean {
-    const record = this.state.rural_clash_state;
+    const record = V.Finance.politics.rural_clash_state;
     if (record.resolution !== 'settlement' || (customer !== 'ALF' && customer !== 'RMY')) return true;
-    return record.cut_off !== customer && day % 2 === Number(customer === 'RMY');
+    return record.cut_off ? record.cut_off !== customer : day % 2 === Number(customer === 'RMY');
   }
 
   public ruralDefault(customer: string): void {
-    const record = this.state.rural_clash_state;
+    const record = V.Finance.politics.rural_clash_state;
     if (record.resolution === 'settlement' && !record.cut_off && (customer === 'ALF' || customer === 'RMY')) record.cut_off = customer;
   }
 
   public advance(day: number): void {
-    const record = this.state.rural_clash_state;
+    const record = V.Finance.politics.rural_clash_state;
     if (!record.bond || day < record.until) return;
     const bond = record.bond;
     record.bond = 0;

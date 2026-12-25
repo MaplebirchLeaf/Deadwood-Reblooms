@@ -10,7 +10,7 @@
 <<widget 'deadwood-reblooms-shareholder-header'>>
   <<deadwood-reblooms-company-header>><<endevent>>
   <<set _shareholders to _company.shareholders>>
-  <<set _board_state to _shareholders.state>>
+  <<set _board_state to $Finance.company.shareholders>>
   <<set _shareholder_access to _shareholders.available and _company.share gte _shareholders.terms.meeting_share>>
   <<deadwood-reblooms-avery-controller-access>>
   <<if !_shareholder_access>>
@@ -72,7 +72,7 @@
 <<deadwood-reblooms-shareholder-result>>
 <<deadwood-reblooms-card 'Share register' '股东登记簿'>>
   <<lanSwitch 'Settled shares: ' '已结算持股：'>><span class='blue'><<= _shareholders.held.toLocaleString()>></span><br>
-  <<lanSwitch 'Current total shares: ' '当前总股本：'>><<= _shareholders.stock.total.toLocaleString()>><br>
+  <<lanSwitch 'Current total shares: ' '当前总股本：'>><<= $Finance.market.shares.AVY.total.toLocaleString()>><br>
   <<lanSwitch 'Voting share: ' '表决权比例：'>><span class='teal'><<= (_company.share * 100).toFixed(2)>>%</span><br>
   <<lanSwitch 'Company funds: ' '公司资金：'>><<deadwood-reblooms-finance-money _board_state.treasury>><br>
   <<language>>
@@ -265,7 +265,7 @@
     职员取出认购表。“这笔钱进公司，不是买走谁手里的股份。总股本会增加，原有持股的比例都会变。”
 <</language>><br><br>
 <<lanSwitch 'Price per new share: ' '每股认购价：'>><<deadwood-reblooms-finance-money _issue_price>><br>
-<<lanSwitch 'Maximum new shares: ' '新股上限：'>><span class='blue'><<= Math.floor(_shareholders.stock.total * _shareholders.terms.placement_limit).toLocaleString()>></span><br>
+<<lanSwitch 'Maximum new shares: ' '新股上限：'>><span class='blue'><<= Math.floor($Finance.market.shares.AVY.total * _shareholders.terms.placement_limit).toLocaleString()>></span><br>
 <label><<lanSwitch 'Maximum subscription £: ' '认购金额上限 £：'>><<numberbox '_subscription_amount' _subscription_amount>></label><br>
 <<language>>
   <<option 'EN'>>
@@ -294,7 +294,7 @@
     “没挂牌的股份，你在市场上买不到。我可以问问谁肯卖。至于开价，那就由不得你了。”
     “表决权写在这儿，签字前把条款看仔细。”
 <</language>><br><br>
-<<if _board_state.offer and Math.floor(Time.days) lte _board_state.offer.expires and _board_state.offer.total is _shareholders.stock.total and _board_state.offer.shares lte _shareholders.stock.total - _shareholders.stock.listed>>
+<<if _board_state.offer and Math.floor(Time.days) lte _board_state.offer.expires and _board_state.offer.total is $Finance.market.shares.AVY.total and _board_state.offer.shares lte $Finance.market.shares.AVY.total - $Finance.market.shares.AVY.listed>>
   <<lanSwitch 'Shares offered: ' '拟转让股份：'>><span class='blue'><<= _board_state.offer.shares.toLocaleString()>></span><br>
   <<lanSwitch 'Agreed price per share: ' '约定每股价格：'>><<deadwood-reblooms-finance-money _board_state.offer.price>><br>
   <<lanSwitch 'Purchase price: ' '转让价款：'>><<deadwood-reblooms-finance-money `_board_state.offer.shares * _board_state.offer.price`>><br>

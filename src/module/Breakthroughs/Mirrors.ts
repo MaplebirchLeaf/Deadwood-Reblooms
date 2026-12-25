@@ -37,7 +37,7 @@ export default class Mirrors {
   }
 
   public get canTouch(): boolean {
-    return this.breakthroughs.canProgress && !V.Breakthroughs.orphan_events.mirror_done && V.settings.tentaclesEnabled && !playerChastity() && V.daily.mirrorTentacles !== 1 && !V.nextPassageCheck;
+    return this.breakthroughs.canProgress && V.Breakthroughs.orphan_events.mirror_stage < 4 && V.settings.tentaclesEnabled && !playerChastity() && V.daily.mirrorTentacles !== 1 && !V.nextPassageCheck;
   }
 
   public open(id: string): boolean {

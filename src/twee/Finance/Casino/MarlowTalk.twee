@@ -2,20 +2,15 @@
 <<run maplebirch.get('Finance').casino.enter()>><<effects>>
 <<npc 'Marlow'>><<person1>>
 <<if maplebirch.get('Finance').casino.canTalk>>
-    <<language>>
-    <<option 'EN'>>
-      Marlow sets a fresh deck beside the chip tray.
-      <<if C.npc.Marlow.rage gt 0>>"A few minutes. Then I need to get back to the table." Marlow keeps the deck within reach.
-      <<else>>"I've got a few minutes before the next deal. What's on your mind?"<</if>>
-    <<option 'CN'>>
-      马洛拆了副新牌，搁在筹码盘边。
-      <<if C.npc.Marlow.rage gt 0>>“有话快说，桌上等着我呢。”马洛没把牌放远。
-      <<else>>“离下把发牌还有几分钟。想聊点什么？”<</if>>
-  <</language>><br><br>
-  <<socialiseicon>><<lanLink ['Ask about the work (0:05)', '聊聊荷官的工作 (0:05)']>><<deadwood-reblooms-marlow-talk 'work'>><</lanLink>><br>
-  <<socialiseicon>><<lanLink ['Ask how Marlow learned to deal (0:05)', '问问马洛是怎么入行的 (0:05)']>><<deadwood-reblooms-marlow-talk 'past'>><</lanLink>><br>
-  <<socialiseicon>><<lanLink ['Talk about gambling (0:05)', '聊聊赌钱的事 (0:05)']>><<deadwood-reblooms-marlow-talk 'gambling'>><</lanLink>><br>
-  <<socialiseicon>><<lanLink ['Ask about life away from the tables (0:05)', '问问下班后做些什么 (0:05)']>><<deadwood-reblooms-marlow-talk 'off_duty'>><</lanLink>><br><br>
+  <<if C.npc.Marlow.rage gt 0>>
+    <<lanSwitch '“You’ve got until I finish shuffling.” Marlow cuts the pack.' '“等这副牌洗好，我可就没空了。”马洛把牌分成两叠。'>>
+  <<else>>
+    <<lanSwitch 'Marlow nods at the vacant stool. “Sit down. I’m on a break.”' '马洛朝空凳子偏了偏头。“坐啊，刚好轮到我歇一会儿。”'>>
+  <</if>><br><br>
+  <<socialiseicon>><<lanLink ['Ask about dealing (0:05)', '聊聊发牌 (0:05)']>><<deadwood-reblooms-marlow-talk 'work'>><</lanLink>><br>
+  <<socialiseicon>><<lanLink ['Ask who taught Marlow (0:05)', '问马洛跟谁学的 (0:05)']>><<deadwood-reblooms-marlow-talk 'past'>><</lanLink>><br>
+  <<socialiseicon>><<lanLink ['Talk about gambling (0:05)', '聊聊赌钱 (0:05)']>><<deadwood-reblooms-marlow-talk 'gambling'>><</lanLink>><br>
+  <<socialiseicon>><<lanLink ['Ask about life after work (0:05)', '聊聊下班后的事 (0:05)']>><<deadwood-reblooms-marlow-talk 'off_duty'>><</lanLink>><br><br>
 <<else>>
   <<language>>
     <<option 'EN'>>
@@ -29,96 +24,56 @@
 :: Deadwood Reblooms Casino Marlow Conversation
 <<run maplebirch.get('Finance').casino.enter()>><<effects>>
 <<npc 'Marlow'>><<person1>>
-<<set _marlow to maplebirch.get('Finance').casino.state>>
+<<set _marlow to $Finance.casino>>
 <<if _marlow.chat_topic and _marlow.last_chat_night is _marlow.guest_night>>
   <<switch _marlow.chat_topic>>
     <<case 'work'>>
-      <<language>>
-        <<option 'EN'>>
-          <<if _marlow.last_work_correct is false>>
-            Marlow puts two stacks of chips on the cloth. "About that last shift. Before you pay anyone, <span class='blue'>check the bets and the winning hand</span>. If you're unsure, stop and ask me. Losing a bonus is one thing. Paying the wrong person is harder to put right."
-          <<elseif _marlow.good_shifts gte 5>>
-            "<span class='teal'>You kept that table in order</span>," Marlow says, squaring the cards. "When someone argues, explain the amount first. If they still won't listen, call me over. You don't have to win a shouting match to do this job."
-          <<elseif _marlow.trained>>
-            Marlow deals three cards onto an empty part of the table. "Don't rush because they're watching. Put the bets where everyone can see them. <span class='teal'>Count them aloud</span>. A quiet table is easier to deal than one full of people asking what you've just done."
-          <<else>>
-            Marlow hands you an unused deck. "Try dealing one at a time. Keep the rest square in your hand." You practise a few times while Marlow watches. "That's the start. You still need to learn to count the bets. <span class='teal'>Come back for training</span> if you want to try a shift."
-          <</if>>
-        <<option 'CN'>>
-          <<if _marlow.last_work_correct is false>>
-            马洛把两摞筹码推到你面前。“上回这两摞，你差点给反了。<span class='blue'>先看谁赢了，再看人家押了多少。</span>拿不准就喊我。钱进了客人口袋，你还想让人掏出来？”
-          <<elseif _marlow.good_shifts gte 5>>
-            “那桌<span class='teal'>你看得挺好</span>。”马洛把牌理齐。“真吵起来，就给人算一遍该赔多少。还不服，叫我。咱们干这行，用不着在嘴上赢人家。”
-          <<elseif _marlow.trained>>
-            马洛在桌上摊开三张牌。“有人盯着也别慌。注码摆在大伙儿眼皮底下，<span class='teal'>边数边报</span>。省得发一张牌，三个人问你刚才干了什么。”
-          <<else>>
-            马洛递来一副新牌。“一张一张发。对，剩下的攥稳了，别撒一桌。”等你试了几回，马洛才接着说，“这才头一步，还得会点筹码。真想干这行，<span class='teal'>下回来跟着学吧</span>。”
-          <</if>>
-      <</language>>
-    <<case 'past'>>
-      <<language>>
-        <<option 'EN'>>
-          <<if C.npc.Marlow.love gte 10>>
-            "One of the dealers used to teach me after closing. Spent most of those first nights picking cards up off the floor." Marlow flexes a hand. "People ask if I play at home. After a whole night of this? Radio on, something to eat. The cards can stay here."
-          <<else>>
-            "A dealer showed me how. I practised keeping the faces hidden, then counting chips. Thought I had it down." Marlow checks the edges of the deck. "Funny how it’s always a customer who spots a misdeal first."
-          <</if>>
-        <<option 'CN'>>
-          <<if C.npc.Marlow.love gte 10>>
-            “以前有个荷官，收工了肯留下来教我。头几晚啊，光顾着蹲地上捡牌了。”马洛屈了屈手指。“老有人问我回家还打不打牌。你站这儿发一宿试试？我回去就想开着收音机弄口吃的。牌嘛，留店里吧。”
-          <<else>>
-            “跟店里的荷官学的。先练怎么藏好牌面，再练点筹码。那会儿我还当自己挺行了。”马洛捋过牌边。“结果发错了牌，回回都是客人先看出来。”
-          <</if>>
-      <</language>>
-    <<case 'off_duty'>>
-      <<language>>
-        <<option 'EN'>>
-          Marlow presses a thumb against the edge of the deck. "By closing time, I've heard enough about cards. I like a quiet breakfast. Something hot, and nobody asking what the odds are." A laugh comes from the next table. Marlow waits for it to pass.<br><br>
-          <<if C.npc.Marlow.love gte 10 and (C.npc.Marlow.rage ?? 0) is 0>>"There's a bakery I stop at on the way home. If I'm early, the bread's still warm." Marlow smiles. "That's a better reason to hurry through clearing up than another game."
-          <<else>>"I leave the uniform here. Gives me somewhere to stop thinking about work." Marlow squares the deck and glances towards the waiting players.<</if>>
-        <<option 'CN'>>
-          “发了一宿牌，早饭总能让我清静会儿吧？吃口热乎的，耳根子底下没人问这把有几成胜算。”隔桌突然笑成一片，马洛等他们笑完才接着说。<br><br>
-          <<if C.npc.Marlow.love gte 10 and (C.npc.Marlow.rage ?? 0) is 0>>“回去路上有家面包店，我常去。手脚麻利点，收完桌赶过去，面包刚出炉。你说我还惦记什么再来一局？”
-          <<else>>“连制服我都搁店里。总得有个地方能把这摊子事忘了吧。”马洛拢好牌，瞧了眼等着的客人。<</if>>
-      <</language>>
-    <<case 'gambling'>>
-      <<if _marlow.statistics.night is _marlow.guest_night and _marlow.statistics.night_profit isnot 0>>
-        <<language>>
-          <<option 'EN'>>
-            <<if _marlow.statistics.night_profit lt 0>>Marlow takes away an empty chip tray. "<span class='blue'>A fresh hand doesn't owe you the last one's money.</span> You can stop here. The stairs are still where they were."
-            <<else>>Marlow counts a payout for the next customer. "You can take those winnings to the cashier, you know." <<He>> looks up. "I won't take it personally if you leave with them."<</if>>
-          <<option 'CN'>>
-            <<if _marlow.statistics.night_profit lt 0>>马洛撤走空筹码盘。“<span class='blue'>上把输的钱，下把可不欠你。</span>想收手就收手，楼梯又没长腿。”
-            <<else>>马洛给下一位客人赔完筹码，抬头看你。“赢了就去柜台兑钱呗。你揣着钱走，我还能生你的气？”<</if>>
-        <</language>><br><br>
+      <<if _marlow.last_work_correct is false>>
+        <<lanSwitch 'Marlow slides a stack of chips towards you. As you reach for it, <<he>> whisks it away. “Sorry. Wrong hand. Imagine trying that once they’re in your pocket.”' '马洛推过来一摞筹码。你刚伸手，<<he>>又把筹码拨了回去。“抱歉，赔错人了。要是等你揣进兜里再说这话呢？”'>>
+      <<elseif _marlow.good_shifts gte 5>>
+        <<lanSwitch '“See the one with the hat? Used to ask for me by name. Last night I went over and got told to bugger off. Apparently I’m keeping your seat warm.”' '“看见那个戴帽子的了吗？以前每回都点名找我。昨晚我一过去，人家叫我滚，说那是你的位置。”'>>
+      <<elseif _marlow.trained>>
+        <<lanSwitch '“Count the chips out loud.” Marlow taps the felt. “If anyone complains, I want the whole bloody table to have heard you.”' '“点筹码的时候大声报数。”马洛敲敲桌子。“有人赖账，我得让一桌子人都能给你作证。”'>>
+      <<else>>
+        <<lanSwitch 'Marlow deals you a card. “What did I give you?” You turn it over. “Too slow. The gentleman on your left already knows.” You catch the man looking.' '马洛给你发了张牌。“几？”你把牌翻过来。“慢了。你左边那位先生比你先看清。”你扭头一看，那人还在往这儿瞟。'>>
       <</if>>
-      <<language>>
-        <<option 'EN'>>
-          Marlow taps the rules card. "Miscount? Call me over. But <span class='red'>peek at someone else's cards, and I'll stop the hand</span>. I won't help you cheat. I get paid to deal, whether you win or lose. I can't tell you the next card." A customer asks for another drink; Marlow waits until the server has passed.<br><br>
-          <<if maplebirch.get('Finance').casino.chips gte 250000>>"You've got plenty of chips there. <span class='blue'>Decide how much you're willing to lose</span> before you sit down. There's nothing wrong with taking the rest back to the cashier."
-          <<else>>"<span class='teal'>Watching doesn't cost you anything</span>. If you do play, use what you can spare. Don't borrow because you think the next hand will make it back."<</if>>
-        <<option 'CN'>>
-          马洛敲了敲桌上的牌子。“筹码点错了，喊我。<span class='red'>偷瞄人家的牌，这局就得停。</span>想拉我一块儿作弊？你输你赢，我都拿这份工钱。下一张是什么，也甭问我。”有人叫了杯酒，马洛等侍者走远才接着说。<br><br>
-          <<if maplebirch.get('Finance').casino.chips gte 250000>>“手上这么多筹码，坐下前先<span class='blue'>想好输多少就走</span>。剩下的先兑回去，丢什么人？”
-          <<else>>“<span class='teal'>站这儿看又不收你钱。</span>真要上桌，挑输得起的数。指望下把翻本就敢借钱，我劝你省省。”<</if>>
-      <</language>>
+    <<case 'past'>>
+      <<lanSwitch '“The old dealer here. Used to give me a penny for every card I picked up after closing.”' '“以前在这儿发牌的那个。收工以后，我帮忙捡牌，捡一张给一便士。”'>>
+      <<if C.npc.Marlow.love gte 10>>
+        <br><<lanSwitch 'Marlow leans in. “One night I found fifty-three. We had to get the manager out of bed.”' '马洛凑了过来。“有天晚上我捡了五十三张。害得我们半夜把经理从床上叫了起来。”'>>
+      <<else>>
+        <<lanSwitch ' Marlow flicks a card across the table. “Learnt to deal so I could stand up for a bit.”' '马洛甩出一张牌。“蹲得腿麻，干脆学着发牌了。”'>>
+      <</if>>
+    <<case 'off_duty'>>
+      <<lanSwitch '“Breakfast.” Someone at the next table bangs a fist on the felt. Marlow waits for the shouting to die down. “Somewhere quiet.”' '“吃早饭。”隔壁桌有人一拳砸在桌上。马洛等那人骂完才接着说。“找个清静的地方。”'>>
+      <<if C.npc.Marlow.love gte 10 and !C.npc.Marlow.rage>>
+        <br><<lanSwitch '“There’s a bakery on my way home. They let me in the back while the shutters are down.”' '“回去路上有家面包店。那会儿还没开门，他们让我走后门进去。”'>>
+      <</if>>
+    <<case 'gambling'>>
+      <<if _marlow.statistics.night is _marlow.guest_night and _marlow.statistics.night_profit lt 0>>
+        <<lanSwitch '“If it’s about what you lost, I remember. You’re the third person tonight to ask me for a bit of luck.”' '“你今晚输了多少，我记得。想让我给你发张好牌？今晚已经有两个人来求过我了。”'>>
+      <<elseif _marlow.statistics.night is _marlow.guest_night and _marlow.statistics.night_profit gt 0>>
+        <<lanSwitch 'Marlow points at the cashier. “That’s where I’d go if I were you. I’m supposed to tell you to stay.”' '马洛指指兑筹码的柜台。“换了我，这会儿就去那儿了。按规矩我该劝你再玩两把的。”'>>
+      <<else>>
+        <<lanSwitch '“I tried playing on my night off once. Won a hand and pushed the money straight back to the house.” Marlow sighs. “Force of habit.”' '“有回我休息，也上桌玩了一把。赢了，顺手就把钱往庄家那边推。”马洛叹了口气。“发牌发惯了。”'>>
+      <</if>>
   <</switch>><br><br>
-  <div id='marlow-reply'>
+  <span id='deadwood-reblooms-marlow-reply'>
     <<if _marlow.chat_reply>>
       <<deadwood-reblooms-marlow-reply-text>>
     <<elseif maplebirch.get('Finance').casino.canReply>>
-      <<socialiseicon>><<lanLink ['Listen and thank Marlow', '认真听完，向马洛道谢']>><<deadwood-reblooms-marlow-reply 'listen'>><</lanLink>><br>
-      <<socialiseicon>><<lanLink ['Make a light-hearted remark', '顺着话题开个玩笑']>><<deadwood-reblooms-marlow-reply 'joke'>><</lanLink>><br>
+      <<socialiseicon>><<lanLink ['Thank Marlow', '道谢']>><<deadwood-reblooms-marlow-reply 'listen'>><</lanLink>><<glove 'Marlow'>>
+      <br><<socialiseicon>><<lanLink ['Joke', '开个玩笑']>><<deadwood-reblooms-marlow-reply 'joke'>><</lanLink>><<glove 'Marlow'>>
       <<if _marlow.chat_topic is 'gambling'>>
-        <<socialiseicon 'ask'>><<lanLink ['Ask Marlow to overlook a little cheating', '请马洛对出千睁只眼闭只眼']>><<deadwood-reblooms-marlow-reply 'pressure'>><</lanLink>><<llove 'Marlow'>><br>
+        <br><<socialiseicon 'ask'>><<lanLink ['Ask for a little help cheating', '请马洛帮你出千']>><<deadwood-reblooms-marlow-reply 'pressure'>><</lanLink>><<llove 'Marlow'>>
       <</if>>
       <<if C.npc.Marlow.rage gt 0>>
-        <<socialiseicon>><<lanLink ['Apologise for your behaviour at the table', '为牌桌上的失礼道歉']>><<deadwood-reblooms-marlow-reply 'apologise'>><</lanLink>><br>
+        <br><<socialiseicon>><<lanLink ['Apologise', '道歉']>><<deadwood-reblooms-marlow-reply 'apologise'>><</lanLink>>
       <</if>>
     <<else>>
       <<lanSwitch "Marlow goes back to the table. You'll have to finish talking another time." "马洛回到牌桌旁。剩下的话，改天再聊吧。">>
     <</if>>
-  </div><br>
+  </span><br><br>
 <<else>>
   <<lanSwitch "Marlow is waiting at the table." "马洛正在牌桌旁等着。">><br><br>
 <</if>>
@@ -126,10 +81,9 @@
 
 :: Deadwood Reblooms Casino Marlow Talk Widgets [widget]
 <<widget 'deadwood-reblooms-marlow-talk'>>
-  <<set $_casino to maplebirch.get('Finance').casino>>
-  <<if $_casino.canTalk and ['work', 'past', 'gambling', 'off_duty'].includes(_args[0])>>
-    <<set $_casino.state.last_chat_night to $_casino.state.guest_night>>
-    <<set $_casino.state.chat_topic to _args[0]>><<set $_casino.state.chat_reply to ''>>
+  <<if maplebirch.get('Finance').casino.canTalk and ['work', 'past', 'gambling', 'off_duty'].includes(_args[0])>>
+    <<set $Finance.casino.last_chat_night to $Finance.casino.guest_night>>
+    <<set $Finance.casino.chat_topic to _args[0]>><<set $Finance.casino.chat_reply to ''>>
     <<pass 5>>
     <<if $passage is 'Deadwood Reblooms Casino Marlow Talk'>>
       <<goto 'Deadwood Reblooms Casino Marlow Conversation'>>
@@ -138,9 +92,8 @@
 <</widget>>
 
 <<widget 'deadwood-reblooms-marlow-reply'>>
-  <<set $_casino to maplebirch.get('Finance').casino>>
-  <<if $_casino.canReply and $_casino.state.last_chat_night is $_casino.state.guest_night and $_casino.state.chat_topic and !$_casino.state.chat_reply and (['listen', 'joke'].includes(_args[0]) or (_args[0] is 'pressure' and $_casino.state.chat_topic is 'gambling') or (_args[0] is 'apologise' and C.npc.Marlow.rage gt 0)) and !$worn.face.type.includes('gag')>>
-    <<set $_casino.state.chat_reply to _args[0]>>
+  <<if maplebirch.get('Finance').casino.canReply and $Finance.casino.last_chat_night is $Finance.casino.guest_night and $Finance.casino.chat_topic and !$Finance.casino.chat_reply and (['listen', 'joke'].includes(_args[0]) or (_args[0] is 'pressure' and $Finance.casino.chat_topic is 'gambling') or (_args[0] is 'apologise' and C.npc.Marlow.rage gt 0))>>
+    <<set $Finance.casino.chat_reply to _args[0]>>
     <<if _args[0] is 'pressure'>>
       <<set C.npc.Marlow.love to Math.max(0, C.npc.Marlow.love - 4)>><<set C.npc.Marlow.rage to Math.min(30, (C.npc.Marlow.rage ?? 0) + 5)>>
     <<elseif _args[0] is 'apologise'>>
@@ -148,57 +101,27 @@
     <<else>>
       <<set C.npc.Marlow.love to Math.min(30, C.npc.Marlow.love + 1)>>
     <</if>>
-    <<replace '#marlow-reply'>><<deadwood-reblooms-marlow-reply-text>>
-      <<if _args[0] is 'pressure'>>
-        <<llove 'Marlow'>>
-      <<elseif _args[0] isnot 'apologise'>>
-        <<glove 'Marlow'>>
-      <</if>>
-    <</replace>>
+    <<replace '#deadwood-reblooms-marlow-reply'>><<deadwood-reblooms-marlow-reply-text>><</replace>>
   <</if>>
 <</widget>>
 
 <<widget 'deadwood-reblooms-marlow-reply-text'>>
-  <<language>>
-    <<option 'EN'>>
-      <<if $Finance.casino.chat_reply is 'pressure'>>
-        Marlow's smile disappears. "<span class='red'>No.</span> The other players paid to sit here too. If you want someone to teach you the rules, ask. If you want someone to help you cheat, find another table."
-      <<elseif $Finance.casino.chat_reply is 'apologise'>>
-        Marlow pauses before answering. "Then <span class='blue'>show me at the table</span>. Keep your hands to your own cards." <span class='teal'>Marlow sounds less guarded.</span>
-        <<if maplebirch.get('Finance').casino.barred>>
-          <span class='red'>You still cannot play again tonight.</span>
-        <</if>>
-      <<elseif $Finance.casino.chat_reply is 'listen'>>
-        You listen and thank Marlow. <<if $Finance.casino.chat_topic is 'work'>>"Ask if you need help. That's what I'm here for." Marlow straightens the deck again.
-        <<elseif $Finance.casino.chat_topic is 'off_duty'>>"A hot breakfast and a walk home. That's usually enough." Marlow nods, keeping the deck to one side.
-        <<elseif $Finance.casino.chat_topic is 'past'>>Marlow smiles. "Next time, you can tell me how you spend your evenings."
-        <<else>>"Your choice," Marlow says. "I'm happy to explain the game either way."<</if>>
-      <<else>>
-        <<if $Finance.casino.chat_topic is 'work'>>"So shouting louder isn't in the training?" you ask. Marlow laughs. "No. And it doesn't pay extra."
-        <<elseif $Finance.casino.chat_topic is 'off_duty'>>"No chips with breakfast, then?" you ask. "Only the kind that comes with eggs," Marlow replies.
-        <<elseif $Finance.casino.chat_topic is 'past'>>"So you weren't born with a deck in your hand?" you ask. Marlow laughs. "No. I had to learn to stop dropping them first."
-        <<else>>"I'll try not to blame you for the next card," you say. "That'll make a change," Marlow replies, smiling.<</if>>
+  <<switch $Finance.casino.chat_reply>>
+    <<case 'pressure'>>
+      <<lanSwitch '“Couldn’t you look away for one hand?” you ask.<br>Marlow turns to the next table. “Do you want me to ask them too?”' '“下把你能不能装没看见？”<br>马洛转向隔壁桌。“要不要我也替你问问他们？”'>><<llove 'Marlow'>>
+    <<case 'apologise'>>
+      <<lanSwitch '“I’m sorry about earlier.”<br>Marlow nods. “All right. Mind where you put your hands next time.”' '“刚才的事，对不起。”<br>马洛点点头。“行。下回管好自己的手。”'>>
+      <<if maplebirch.get('Finance').casino.barred>>
+        <span class='red'><<lanSwitch '“Tomorrow, mind.”' '“我说的下回是明天。”'>></span>
       <</if>>
-       A customer calls from a table. Marlow gives you a nod before returning to the cards.
-    <<option 'CN'>>
-      <<if $Finance.casino.chat_reply is 'pressure'>>
-        马洛收起笑容。“<span class='red'>不行。</span>这桌谁没掏钱？问规矩，我教你。找人帮你出千，上别桌问去。”
-      <<elseif $Finance.casino.chat_reply is 'apologise'>>
-        马洛隔了片刻才开口。“那就<span class='blue'>上桌做给我看</span>，手别往人家的牌上伸。”<span class='teal'>口气倒是软了些。</span>
-        <<if maplebirch.get('Finance').casino.barred>>
-          <span class='red'>今晚仍不能再玩牌。</span>
-        <</if>>
-      <<elseif $Finance.casino.chat_reply is 'listen'>>
-        你听完，认真道了谢。<<if $Finance.casino.chat_topic is 'work'>>马洛拢起牌。“不懂就问，干这行总得有人教。”
-        <<elseif $Finance.casino.chat_topic is 'off_duty'>>马洛点点头，把牌搁到一边。“吃顿热乎的早饭，走回家。这样就挺好。”
-        <<elseif $Finance.casino.chat_topic is 'past'>>“下回换你讲讲，你晚上都忙些什么？”马洛笑了。
-        <<else>>“玩不玩随你。哪条规矩没听懂，尽管问。”<</if>>
-      <<else>>
-        <<if $Finance.casino.chat_topic is 'work'>>“那你们不教怎么吵赢客人？”马洛笑出了声。“不教，嗓门大又不多发工钱。”
-        <<elseif $Finance.casino.chat_topic is 'off_duty'>>“早饭也不配几枚筹码？”马洛接得很快。“配个鸡蛋就行。”
-        <<elseif $Finance.casino.chat_topic is 'past'>>“我还当你打娘胎里就会发牌呢。”马洛大笑。“哪能啊，光练不掉牌就练了好久。”
-        <<else>>“下张牌要是不好，我尽量不赖你。”马洛乐了。“那可真难得。”<</if>>
-      <</if>>
-      桌边有人招呼，马洛朝你点点头，回去发牌了。
-  <</language>>
+    <<case 'listen'>>
+      <<lanSwitch 'You thank Marlow for the company. “Any time.” A punter clears his throat. “Well, almost.”' '你谢马洛陪你聊天。“随时奉陪。”桌边有个赌客清了清嗓子。“等我忙完这把。”'>><<glove 'Marlow'>>
+    <<case 'joke'>>
+      <<switch $Finance.casino.chat_topic>>
+        <<case 'work'>><<lanSwitch '“I’ll have your job soon.”<br>“Good. You can take my Sunday shift.”' '“当心我抢了你的饭碗。”<br>“好啊。周日那班归你了。”'>>
+        <<case 'off_duty'>><<lanSwitch '“No chips with breakfast, then?”<br>“Only with my eggs.”' '“要不要再来一把？”马洛瞪了你一眼。“我是说，再来一把薯条。”'>>
+        <<case 'past'>><<lanSwitch '“I’ll give you tuppence to pick up mine.” Marlow sticks out a hand. “Money first.”' '“给你两便士，帮我也捡一张？”马洛伸出手。“先付钱。”'>>
+        <<default>><<lanSwitch '“If I lose the next hand, I’m blaming you.”<br>“You’ll have to queue.”' '“下把再输可就赖你了。”<br>“后边排队去。”'>>
+      <</switch>><<glove 'Marlow'>>
+  <</switch>>
 <</widget>>

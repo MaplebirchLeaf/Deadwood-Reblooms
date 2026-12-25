@@ -6,18 +6,18 @@
   <<if _outings.cafeWalk>>
     <<deadwood-reblooms-cafe-walk-departure>>
   <<elseif _outings.canWalk>>
-    <<deadwood-reblooms-outing-icon _outings.plan.activity>>
-    <<lanLink `lanSwitch(_outings.plan.activity === 'walk' ? 'Walk with ' : 'Browse the shops with ', '和') + maplebirch.auto(_outings.plan.name) + lanSwitch('', _outings.plan.activity === 'walk' ? '散步' : '逛街') + ' (0:30)'`>>
+    <<deadwood-reblooms-outing-icon $Finance.real_estate.outings.plan.activity>>
+    <<lanLink `lanSwitch($Finance.real_estate.outings.plan.activity === 'walk' ? 'Walk with ' : 'Browse the shops with ', '和') + maplebirch.auto($Finance.real_estate.outings.plan.name) + lanSwitch('', $Finance.real_estate.outings.plan.activity === 'walk' ? '散步' : '逛街') + ' (0:30)'`>>
       <<if maplebirch.get('Finance').realEstate.outings.beginWalk()>>
         <<pass 30>><<if $passage is 'Deadwood Reblooms Property Home'>><<goto 'Deadwood Reblooms Property Outing Evening'>><</if>>
       <</if>>
     <</lanLink>><br>
   <</if>>
-  <<if _outings?.plan?.stage is 'postponed' and _outings.live and _outings.plan.property is maplebirch.get('Finance').realEstate.current?.id>>
+  <<if $Finance.real_estate.outings.plan?.stage is 'postponed' and _outings.live and $Finance.real_estate.outings.plan.property is maplebirch.get('Finance').realEstate.current?.id>>
     <<if _outings.canReschedule>>
       <<icon 'furniture/calendar.png'>><<lanLink ['Pick another evening', '另约一天'] 'Deadwood Reblooms Property Outing Weather'>><</lanLink>><br>
     <<else>><<deadwood-reblooms-outing-postponed>><</if>>
-  <<elseif _outings?.canReschedule and _outings.plan.stage is 'missed'>>
+  <<elseif _outings?.canReschedule and $Finance.real_estate.outings.plan.stage is 'missed'>>
     <<socialiseicon>><<lanLink ['Talk about missing the outing', '聊聊错过的约会'] 'Deadwood Reblooms Property Outing Weather'>><</lanLink>><br>
   <<elseif _outings?.canReschedule>>
     <<icon `_outings.weather ? 'property/outing-weather.png' : 'property/weekend-outing.png'`>><<lanLink ['Talk over your plans', '聊聊出门的安排'] 'Deadwood Reblooms Property Outing Weather'>><</lanLink>><br>
@@ -34,7 +34,7 @@
   <<set _booking_name to _args[0], _booking_change to _args[1]>>
   <<set _booking_outings to maplebirch.get('Finance').realEstate.outings>>
   <<for _booking_day range _booking_outings.days>>
-    <<if _booking_change and _booking_day is _booking_outings.plan.day>><<continue>><</if>>
+    <<if _booking_change and _booking_day is $Finance.real_estate.outings.plan.day>><<continue>><</if>>
     <<set _booking_hour to null>>
     <<for _booking_slot range _booking_outings.slots(_booking_name, _booking_day)>>
       <<if _booking_hour isnot _booking_slot.hour>>
@@ -123,7 +123,7 @@
 <<getouticon>><<lanLink ['Think about it a little longer', '再考虑一下'] 'Deadwood Reblooms Property Home'>><</lanLink>>
 
 :: Deadwood Reblooms Property Outing Weather
-<<set _estate to maplebirch.get('Finance').realEstate>><<set _outings to _estate.outings>><<set _plan to _outings.plan>>
+<<set _estate to maplebirch.get('Finance').realEstate>><<set _outings to _estate.outings>><<set _plan to $Finance.real_estate.outings.plan>>
 <<if !_outings.canReschedule>>
   <<getouticon>><<lanLink ['Return to the sitting room', '返回起居室'] 'Deadwood Reblooms Property Home'>><</lanLink>><<exit>>
 <</if>>
@@ -209,16 +209,16 @@
 :: Deadwood Reblooms Property Outing Evening
 <<set _outings to maplebirch.get('Finance').realEstate.outings>>
 <<if _outings.finishWalk()>>
-  <<set $_name to _outings.plan.name>>
+  <<set $_name to $Finance.real_estate.outings.plan.name>>
   <<npc $_name>><<person1>>
-  <<if _outings.plan.activity is 'walk'>>
+  <<if $Finance.real_estate.outings.plan.activity is 'walk'>>
     <<lanSwitch 'You take the long way along the seafront.' '你们沿海滨绕了个远。'>>
     <<switch $_name>>
       <<case 'Robin'>>
         <<if C.npc.Robin.trauma gte 40>>
           <<lanSwitch 'You leave the crowds on the promenade behind. Down by the water Robin starts talking again.' '走下挤满人的步道，到了水边，罗宾才又打开了话匣子。'>>
         <<else>>
-          <<lanSwitch '“I used to count the people coming down here and work out how many drinks I could sell. Today I got to two.”' '“以前我总数这条路上有多少人，算算能卖几杯。今天数到咱俩就不想数了。”'>>
+          <<lanSwitch 'Robin stoops to pick up a flat stone. It skips three times. “Go on. Beat that.”' '罗宾弯腰捡起一块扁石子，朝海面打了三个水漂。“该你了。看你能打几个。”'>>
         <</if>>
       <<case 'Whitney'>>
         <<lanSwitch 'Whitney dares you to race the tide. You win. Whitney spends the way back complaining about wet socks.' '惠特尼激你跟浪头赛跑。你赢了。回去一路上，惠特尼都在骂那双湿透的袜子。'>>
@@ -231,7 +231,7 @@
       <<case 'Sydney'>>
         <<run statusCheck('Sydney')>>
         <<if _sydneyStatus.includes('corrupt')>>
-          <<lanSwitch 'The bells carry over the water. “Still time to take the long way back.”' '钟声越过水面传来。“回去还能再绕点儿路。”'>>
+          <<lanSwitch 'The bells carry over the water. A gull shrieks in reply. “Still time to take the long way back.”' '水面上传来一阵钟声，海鸥跟着叫了一声。“回去还能再绕点儿路。”'>>
         <<else>>
           <<lanSwitch 'Sydney tries to teach you a hymn. The gulls join in. Neither of you gets through the second verse.' '悉尼教你唱圣歌，海鸥也来凑热闹。第二段没唱完，你俩就笑得唱不下去了。'>>
         <</if>>
@@ -239,7 +239,12 @@
   <<else>>
     <<lanSwitch 'You wander under the covered arcade at the shopping centre.' '你们沿着购物中心的长廊逛了一圈。'>>
     <<switch $_name>>
-      <<case 'Robin'>><<lanSwitch 'Robin spots the price of lemonade. “I’ve been undercharging.”' '罗宾瞥见柠檬水的标价。“我卖便宜了。”'>>
+      <<case 'Robin'>>
+        <<if Memories.Robin.has('firstLemonadeStandVisit')>>
+          <<lanSwitch 'Robin spots the price of lemonade. “For that little cup?”' '罗宾瞥见柠檬水的标价。“这么小一杯就卖这个价？”'>>
+        <<else>>
+          <<lanSwitch 'Robin drags you over to a toy shop. “We had that one! Ours only had three wheels, though.”' '罗宾拉着你走到玩具店的橱窗前。“咱们以前也有一辆！不过咱们那辆只剩三个轮子了。”'>>
+        <</if>>
       <<case 'Whitney'>><<lanSwitch '“That’d look good on you.” Whitney points at the most expensive outfit in the window. “Come back tomorrow and see if it’s still there.”' '“你穿那套肯定好看。”惠特尼指着橱窗里最贵的一身。“明天再来瞧瞧，看它还在不在。”'>>
       <<case 'Kylar'>><<lanSwitch '“That one’s your size.” You ask how Kylar can tell. “I know all your sizes.”' '“那件你穿正好。”你问凯拉尔怎么知道。“你的尺码我全知道。”'>>
       <<case 'Sydney'>>
@@ -260,55 +265,41 @@
 <<if !_memory>>
   <<getouticon>><<lanLink ['Return to the sitting room', '返回起居室'] 'Deadwood Reblooms Property Home'>><</lanLink>><<exit>>
 <</if>>
-<<set _midnight to Time.date.timeStamp - Time.hour * 3600 - Time.minute * 60 - Time.date.second>>
-<<set _yesterday to _memory.at gte _midnight - 86400 and _memory.at lt _midnight>>
 <<run _estate.enter()>><<effects>><<npc _memory.name>><<person1>>
-<<language>>
-  <<option 'EN'>>
-    <<if _memory.short>>
-      You bring up <<if _yesterday>>yesterday's trip<<else>>your last outing<</if>>. <<if _memory.wet and _memory.activity is 'walk'>>The weather sent you back before you could finish your walk.<<else>>You came home sooner than you had planned.<</if>>
+<<switch _memory.name>>
+  <<case 'Robin'>>
+    <<if _memory.activity is 'meal'>>
+      <<if _memory.cafe_result is 'chat'>>
+        <<lanSwitch '“We could sit by that window for hours. D’you think they’d let us?”' '“那天要是再多坐一会儿就好了。你说，他们会不会赶人啊？”'>>
+      <<elseif _memory.cafe_result is 'order'>>
+        <<lanSwitch '“Next time we go to the Ocean Breeze, can I have the window seat?”' '“下回去海风咖啡馆，让我坐窗边好不好？”'>>
+      <<else>>
+        <<lanSwitch '“I still fancy going to the cafe. Just the two of us, like we planned.”' '“我还是想去那家咖啡馆。就咱俩，跟上回说好的一样。”'>>
+      <</if>>
+    <<elseif _memory.activity is 'shopping'>>
+      <<lanSwitch '“I think I know my way round the shopping centre now. Mind you, I was following you most of the way.”' '“这下我该认得购物中心的路了吧。嗯……上回光顾着跟你走了。”'>>
     <<else>>
-      <<switch _memory.activity>>
-        <<case 'meal'>><<if _memory.cafe_chat>>You mention the time you spent talking at the Ocean Breeze Cafe.<<elseif _memory.on_foot>>You bring up the walk to the Ocean Breeze Cafe and the time you spent by the window.<<else>>You bring up the last time you sat together at the Ocean Breeze Cafe.<</if>>
-        <<case 'shopping'>>You bring up the time you spent looking around the shopping centre together.
-        <<case 'walk'>>You bring up <<if _yesterday>>yesterday's<<else>>your last<</if>> walk along the seafront.
-      <</switch>>
+      <<lanSwitch '“Can we go down to the water again? You can hardly hear the people up on the promenade from there.”' '“咱们再去趟海边好不好？走到水边，就快听不见步道上那些人说话了。”'>>
     <</if>>
-    <br><br>
-    <<switch _memory.name>>
-      <<case 'Robin'>>
-        <<if C.npc.Robin.trauma gte 40>>Robin listens, then nods. "I was glad you were with me."<<elseif _memory.short>>"We got a little time together, at least." Robin smiles. "Maybe we can try again."<<else>>"I enjoyed that." Robin looks pleased you mentioned it. "Thanks for taking me."<</if>>
-      <<case 'Whitney'>>
-        <<if C.npc.Whitney.dom gte 10>>"<<if _memory.short>>Next time you owe me a proper night out.<<else>>Not bad. You can do it again.<</if>>" Whitney says it casually, but keeps watching for your answer.<<else>>Whitney shrugs. "<<if _memory.short>>Could've been worse.<<else>>Yeah. It was alright.<</if>>" <<He>> bumps your shoulder as <<he>> passes.<</if>>
-      <<case 'Kylar'>>
-        <<if C.npc.Kylar.rage gte 40>>"Just us." Kylar repeats the words softly. "I liked that part."<<elseif _memory.short>>"I still liked being with you." Kylar rests a hand beside yours. "We can go again, can't we?"<<else>>"I've been thinking about it too." Kylar smiles. "When could we do it again?"<</if>>
-      <<case 'Sydney'>>
-        <<run statusCheck('Sydney')>>
-        <<if _sydneyStatus.includes('corrupt')>>"<<if _memory.short>>We'll have to finish it another time.<<else>>A much better use of my break.<</if>>" Sydney smiles at you. "I'll let you know when I'm free again."<<else>>Sydney puts <<his>> book aside. "<<if _memory.short>>It was good to have a little time together, even if it was brief.<<else>>I was glad we found the time. It's good to get out for a little while.<</if>>"<</if>>
-    <</switch>>
-  <<option 'CN'>>
-    <<if _memory.short>>
-      你提起<<if _yesterday>>昨天<<else>>上次<</if>>一起出门的事。<<if _memory.wet and _memory.activity is 'walk'>>天气变了，你们没走完就回了家。<<else>>你们比原先打算的更早回家了。<</if>>
+  <<case 'Whitney'>>
+    <<if _memory.activity is 'walk'>>
+      <<lanSwitch '“You got a head start, you cheating little shit.” Whitney kicks off a shoe. “Next time you’re the one going home with wet socks.”' '“你他妈抢跑。”惠特尼一脚蹬掉鞋子。“下回让你穿着湿袜子走回家。”'>>
     <<else>>
-      <<switch _memory.activity>>
-        <<case 'meal'>><<if _memory.cafe_chat>>你提起上次在海风咖啡馆坐下来聊天的事。<<elseif _memory.on_foot>>你提起两个人一起走去海风咖啡馆，在窗边坐了会儿的事。<<else>>你提起上次两个人在海风咖啡馆坐在一起的时候。<</if>>
-        <<case 'shopping'>>你提起上次两个人在购物中心慢慢逛的那一趟。
-        <<case 'walk'>>你提起<<if _yesterday>>昨天<<else>>上次<</if>>沿海滨散步的事。
-      <</switch>>
+      <<lanSwitch '“You go back for that outfit?” Whitney grins. “Didn’t think so. I saw the price too.”' '“回去买那身衣服了没？”惠特尼咧嘴一笑。“就知道你没买。我也瞧见标价了。”'>>
     <</if>>
-    <br><br>
-    <<switch _memory.name>>
-      <<case 'Robin'>>
-        <<if C.npc.Robin.trauma gte 40>>罗宾听着，随后点点头。“你陪着我，我挺高兴的。”<<elseif _memory.short>>“至少一起过了一小会儿。”罗宾笑了笑。“也许可以再试一次。”<<else>>“我玩得挺开心的。”罗宾很高兴你提起了这件事。“谢谢你带我出去。”<</if>>
-      <<case 'Whitney'>>
-        <<if C.npc.Whitney.dom gte 10>>“<<if _memory.short>>欠我一回，记着啊。<<else>>还行。可以再来一次。<</if>>”惠特尼说得随意，眼睛却等着你的反应。<<else>>惠特尼耸了耸肩。“<<if _memory.short>>也没糟到哪儿去。<<else>>嗯。还不错。<</if>>”<<He>>经过时碰了碰你的肩。<</if>>
-      <<case 'Kylar'>>
-        <<if C.npc.Kylar.rage gte 40>>“就我们两个。”凯拉尔轻声重复。“这点我很喜欢。”<<elseif _memory.short>>“能和你一起，我还是很高兴。”凯拉尔把手放在你手边。“还能再去的，对吗？”<<else>>“我也一直在想。”凯拉尔笑起来。“什么时候能再去？”<</if>>
-      <<case 'Sydney'>>
-        <<run statusCheck('Sydney')>>
-        <<if _sydneyStatus.includes('corrupt')>>“<<if _memory.short>>剩下的，下回补上。<<else>>这段空闲用得挺值。<</if>>”悉尼朝你笑。“再有空，我会告诉你的。”<<else>>悉尼把书放到一旁。“<<if _memory.short>>虽然时间很短，能一起出去，我还是很开心的。<<else>>能找出时间来，我很高兴。偶尔出去走走，挺好的。<</if>>”<</if>>
-    <</switch>>
-<</language>><br><br>
+  <<case 'Kylar'>>
+    <<if _memory.activity is 'shopping'>>
+      <<lanSwitch '“Y-you didn’t mind, did you? Me knowing your size?” Kylar picks at a loose thread on your sleeve.' '“你、你没介意吧？我知道你的尺码这事。”凯拉尔捻着你袖口的一根线头。'>>
+    <<else>>
+      <<lanSwitch '“Next time we go to the beach, can we take the little path? I don’t like people looking at you.”' '“下回去海滩，能走小路吗？我不喜欢别人盯着你看。”'>>
+    <</if>>
+  <<case 'Sydney'>>
+    <<if _memory.activity is 'walk'>>
+      <<lanSwitch 'You do an impression of a gull. “Oh, don’t.” Sydney covers both ears. “I can still hear them.”' '你学了一声海鸥叫。悉尼捂住耳朵。“饶了我吧。那天的叫声还在我耳朵里响呢。”'>>
+    <<else>>
+      <<lanSwitch '“I’m quite good at putting things back on the shelf. One look at the price tag usually does it.”' '“上回逛街，看什么都喜欢。再看一眼价签，又都给放回去了。”'>>
+    <</if>>
+<</switch>><br><br>
 <<socialiseicon>><<lanLink ['Stay and talk a little longer (0:02)', '留下来再聊一会儿 (0:02)']>>
   <<set _outing_source to $passage>>
   <<if maplebirch.get('Finance').realEstate.outings.recall(_memory.name)>>

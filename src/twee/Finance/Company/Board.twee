@@ -3,7 +3,7 @@
 <<set _listing_finance to maplebirch.get('Finance'), _listing_company to _listing_finance.company, _listing to _listing_company.board>>
 <<if !$nextPassage and !$nextPassageCheck and _listing_finance.open>>
   <<if _listing.listed>>
-    <<= _listing_company.state.name>> (<<= _listing.terms.symbol>>) · <span class='green'><<lanSwitch 'Listed' '已挂牌'>></span><br><br>
+    <<= $Finance.company.name>> (<<= _listing.terms.symbol>>) · <span class='green'><<lanSwitch 'Listed' '已挂牌'>></span><br><br>
     <<lanSwitch '“Keep these receipts. Your shareholders will want to know what you did with their money.”' '“收好认购回执。等股东问起来，你得说清楚他们的钱花哪儿去了。”'>><br><br>
   <<elseif $Finance.industry.factories.some(plant => plant.owned === 'lease')>>
     <<lanSwitch 'End the workshop lease before listing.' '先结清承包产线，再来挂牌。'>><br>
@@ -36,7 +36,7 @@
 <<set _board to _company.board>>
 <<if !_board.listed or !_company.working>><<deadwood-reblooms-company-return>><<exit>><</if>>
 <<deadwood-reblooms-scandal-entry>>
-<<set _share_register to _board.shares, _board_minutes to _board.state.minutes>>
+<<set _share_register to _board.shares, _board_minutes to $Finance.company.board.minutes>>
 <<deadwood-reblooms-card 'Share register' '股东名册'>>
   <div class='deadwood-reblooms-finance-summary'>
     <span><<lanSwitch 'Founding shares' '创始股'>></span><span><<= _share_register.founder.toLocaleString()>></span>
@@ -75,7 +75,7 @@
     <<lanSwitch 'Factories running with wages and bills paid: ' '正常开工的工厂：'>><<= _candidate.factories>> / <<= _candidate.required>>
     <<if !_candidate.employees>><br><<lanSwitch 'The office still needs an accountant and a sales clerk on duty.' '办公室还需要在岗的会计和业务员。'>><</if>>
     <<if !_candidate.credit>><br><<lanSwitch 'The fund will wait until you bring your repayments up to date.' '基金要等你结清逾期款项。'>><</if>>
-    <<if !_board.canMeet>><br><<lanSwitch 'Next meeting: ' '下次会议：'>><<deadwood-reblooms-finance-date _board.state.next_meeting_day 'date'>><</if>>
+    <<if !_board.canMeet>><br><<lanSwitch 'Next meeting: ' '下次会议：'>><<deadwood-reblooms-finance-date $Finance.company.board.next_meeting_day 'date'>><</if>>
   <</deadwood-reblooms-card>>
   <<if _candidate.ready and _board.canMeet>>
     <<icon 'company/minutes.png'>><<lanLink ['Put your appointment to a vote', '表决首席执行官任命'] $passage>>

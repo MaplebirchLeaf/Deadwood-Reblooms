@@ -4,6 +4,14 @@ export default function RealEstate(maplebirch: typeof window.maplebirch): void {
   Locations(maplebirch);
   maplebirch.tool.addTo('CustomLinkZone', { widget: [-1, 'deadwood-reblooms-company-suite-link'], passage: 'Office Lobby' });
   const realEstate = maplebirch.get('Finance')!.realEstate;
+  // 原版用 $passage 作菜谱标题和烹饪后的返回地址。这里只改标题。
+  maplebirch.tool.macro.after(
+    'kitchenDisplay',
+    function () {
+      if (V.passage === 'Deadwood Reblooms Property Kitchen') $(this.output).find('.kitchenJournal > summary .numbered-label-text').text(lanSwitch('Kitchen', '厨房'));
+    },
+    ':storyinit'
+  );
   const mirrors = maplebirch.get('Breakthroughs')?.mirrors;
   for (const property of realEstate.properties) {
     const { id, name, mirror_label } = property;
@@ -58,7 +66,7 @@ export default function RealEstate(maplebirch: typeof window.maplebirch): void {
     // 自然继承过桥、遭遇战和其他特殊事件的排除条件。五个锚点在英中原版各出现一次。
     locationPassage: {
       'Manor Kylar Room': [
-        { src: '<<effects>>', applyafter: '<<set _kylar_away to ["deadwood_reblooms_home", "deadwood_reblooms_outing"].includes(getKylarLocation().area)>>', expected: 1 },
+        { src: '<<effects>>', applyafter: '<<set _kylar_away to ["deadwood_reblooms_home", "deadwood_reblooms_outing"].includes(maplebirch.npc.Schedule.get("Kylar").location)>>', expected: 1 },
         // 床铺和父母的留宿剧情照常开放，只有本人在场才能叫醒或请教。
         { srcmatch: /Time\.hour (?:gte 18|lte 6)/g, to: '(!_kylar_away and $&)', expected: 6 }
       ],

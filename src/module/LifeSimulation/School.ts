@@ -63,6 +63,38 @@ class School {
   public readonly exhibition = new Exhibition();
   public readonly dressCode = new DressCode(this);
 
+  public get canSupplyDrinks(): boolean {
+    const robin = maplebirch.get('Romance')?.robin;
+    const finance = maplebirch.get('Finance');
+    return (
+      V.LifeSimulation.school.role !== 'student' &&
+      V.Romance?.robin?.shop === true &&
+      !!robin &&
+      maplebirch.npc.Schedule.get('Robin').location === 'shop' &&
+      V.Romance.robin.shop_stock > 0 &&
+      V.Romance.robin.school_drinks_day !== Time.days &&
+      V.Romance.robin.investment.agreed &&
+      robin.schedule.shop(new DateTime(Time.date).addMinutes(19)) &&
+      !!finance &&
+      V.Finance.bank.opened &&
+      V.Finance.bank.debit_card &&
+      finance.availableBank >= 2000
+    );
+  }
+
+  public supplyDrinks(): boolean {
+    const finance = maplebirch.get('Finance');
+    if (!this.canSupplyDrinks || finance?.payFromBankPennies(2000) !== 'ok') return false;
+    if (!maplebirch.get('Romance')?.robin.shop.partnership.receive(2000)) {
+      finance.creditBankPennies(2000);
+      return false;
+    }
+    V.Romance.robin.shop_stock -= 1;
+    V.Romance.robin.school_drinks_day = Time.days;
+    this.adjustStanding(3, 1);
+    return true;
+  }
+
   public organiseStudySession(prepared: boolean): boolean {
     const school = V.LifeSimulation.school;
     if (school.role === 'student' || school.study_session_day === Time.days) return false;
@@ -73,7 +105,7 @@ class School {
 
   public appointPrefect(pressure = false): boolean {
     if (!this.canRequestPrefect) return false;
-    if (pressure ? V.headblackmailed !== 1 : C.npc.Leighton.love < 10) return false;
+    if (pressure ? !Memories.Leighton.has('pcBlackmailedWithDarrylPhotos') : C.npc.Leighton.love < 10) return false;
     V.LifeSimulation.school.role = 'prefect';
     if (pressure) this.adjustStanding(-2, -4, 6);
     else this.adjustStanding(2, 4);
@@ -94,21 +126,11 @@ class School {
     return students.length ? students[Time.days % students.length] : null;
   }
 
-  public get canPrivateMeeting(): boolean {
+  public canStay(guest: SchoolStudent | null): boolean {
     const school = V.LifeSimulation.school;
-    const guest = this.guest;
-    if (!guest || school.role === 'student') return false;
-    if (V.combat === 1 || V.statFreeze) return false;
-    if (school.council.private_day === Time.days) return false;
+    if (!guest || school.role === 'student' || school.council.private_day === Time.days || V.combat || V.statFreeze || V.replayScene) return false;
+    if ([8, 12, 16].includes(Time.hour) && Time.minute >= 40) return false;
     return C.npc[guest].love >= 30 && (C.npc[guest].trauma ?? 0) < 60 && window.isLoveInterest(guest);
-  }
-
-  public recordPrivateMeeting(guest: SchoolStudent): boolean {
-    const school = V.LifeSimulation.school;
-    if (!this.canPrivateMeeting || this.guest !== guest) return false;
-    school.council.private_day = Time.days;
-    school.council.private_with = guest;
-    return true;
   }
 
   public get canDelegate(): boolean {
@@ -244,16 +266,18 @@ class School {
     const npc = C.npc?.[student];
     if (npc?.init !== 1 || ['prison', 'pillory', 'dungeon'].includes(npc.state)) return false;
     // 人物出勤由原版日程决定，与侧栏立绘开关无关。
-    if (student === 'Robin') return V.robin.punishment.current === 'none' && V.robin.hurt.daysLeft === 0 && window.getRobinLocation() === 'school';
+    if (student === 'Robin') return V.robin.punishment.current === 'none' && V.robin.hurt.daysLeft === 0 && maplebirch.npc.Schedule.get('Robin').location === 'school';
     if (student === 'Sydney' && (V.daily.sydney?.punish === 1 || (V.sydney_location_override && V.replayScene))) return false;
     switch (student) {
       case 'Kylar':
         if (Time.schoolDay && Time.hour >= 7 && Time.hour < 9) return true;
-        return SCHOOL_CAMPUS_LOCATIONS.Kylar.includes(window.getKylarLocation().area);
-      case 'Sydney':
-        window.sydneySchedule?.();
+        return SCHOOL_CAMPUS_LOCATIONS.Kylar.includes(maplebirch.npc.Schedule.get('Kylar').location);
+      case 'Sydney': {
+        sydneySchedule();
+        const { location } = maplebirch.npc.Schedule.get('Sydney').current;
         // late 只表示晨间尚未到校，原版当天午后仍会正常到校。
-        return T.sydney_location !== 'late' && SCHOOL_CAMPUS_LOCATIONS.Sydney.includes(T.sydney_location ?? '');
+        return location !== 'late' && SCHOOL_CAMPUS_LOCATIONS.Sydney.includes(location);
+      }
       case 'Whitney':
         return this.councilOpen;
     }

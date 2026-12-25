@@ -80,7 +80,7 @@ export default class DressCode {
     const routes: Approval[] = [];
     if (staff_support >= need.staff && C.npc.Leighton.love >= need.love) routes.push('formal');
     if (student_support >= need.students) routes.push('petition');
-    if (V.headdrive === 1 || V.headblackmailed === 1) routes.push('pressure');
+    if (Memories.Leighton.has('pcCopiedDarrylPhotos') || Memories.Leighton.has('pcBlackmailedWithDarrylPhotos')) routes.push('pressure');
     return routes;
   }
 

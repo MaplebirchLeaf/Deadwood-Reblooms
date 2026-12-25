@@ -22,7 +22,7 @@
         <<if ($_dice_group is 'main' and ['small', 'big', 'odd', 'even'].includes($_dice_bet.key)) or ($_dice_group isnot 'main' and $_dice_bet.key.split('_')[0] is $_dice_group)>>
           <<set $_dice_parts to $_dice_bet.key.split('_')>>
           <<set $_dice_label to $_dice_bet.key is 'triple' ? ['Any triple', '任意豹子'] : ($_dice_parts[0] is 'total' ? [$_dice_parts[1], $_dice_parts[1]] : $_dice_parts[0] is 'triple' ? [$_dice_parts[1] + ' × 3', $_dice_parts[1] + ' × 3'] : $_dice_names[$_dice_parts[0]].map(name => name + ($_dice_parts[1] || '')))>>
-          <span @class="'sic-bo-bet' + ($_dice_game.state.bets[$_dice_bet.key] ? ' selected' : '')">
+          <span @class="'sic-bo-bet' + ($Finance.casino.sic_bo.bets[$_dice_bet.key] ? ' selected' : '')">
           <<if ['single', 'triple'].includes($_dice_parts[0]) and $_dice_parts[1]>>
             <<icon ` 'casino/dice/' + $_dice_parts[1] + '.png' `>>
           <</if>>
@@ -34,7 +34,7 @@
           <</capture>>
           <span class='poker-fee'><<if $_dice_bet.key.startsWith('single_')>><<lanSwitch '1 / 2 / 3 to 1' '净赢 1 / 2 / 3 倍'>>
           <<else>><<lanSwitch 'Pays ' '净赢 '>><<= $_dice_bet.odds>><<lanSwitch ' to 1' ' 倍'>><</if>></span>
-          <<if $_dice_game.state.bets[$_dice_bet.key]>><span class='gold'><<printmoney `$_dice_game.state.bets[$_dice_bet.key]`>></span><</if>></span>
+          <<if $Finance.casino.sic_bo.bets[$_dice_bet.key]>><span class='gold'><<printmoney `$Finance.casino.sic_bo.bets[$_dice_bet.key]`>></span><</if>></span>
         <</if>>
       <</for>>
       </div>
@@ -54,9 +54,9 @@
       <<if maplebirch.get('Finance').casino.sicBo.roll($_tell)>>
         <<if $_tell>><<set $Finance.casino.daily.sic_bo_tell to 'used'>><</if>>
         <<pass 1>>
-        <<if $_dice_game.state.payout gt $_dice_game.state.stake>>
+        <<if $Finance.casino.sic_bo.payout gt $Finance.casino.sic_bo.stake>>
           <<set $Finance.casino.daily.sic_bo_streak to ($Finance.casino.daily.sic_bo_streak || 0) + 1>>
-        <<elseif $_dice_game.state.payout lt $_dice_game.state.stake>>
+        <<elseif $Finance.casino.sic_bo.payout lt $Finance.casino.sic_bo.stake>>
           <<set $Finance.casino.daily.sic_bo_streak to 0>>
         <</if>>
       <</if>>
@@ -73,7 +73,6 @@
 
 :: Deadwood Reblooms Casino Sic Bo
 <<run maplebirch.get('Finance').casino.enter()>><<effects>>
-<<set _dice_game to maplebirch.get('Finance').casino.sicBo>>
 <<set _dice_amount to maplebirch.get('Finance').casino.options.sic_bo.bets[0]>><<set _dice_amounts to {}>>
 <<for _dice_value range maplebirch.get('Finance').casino.options.sic_bo.bets>><<set _dice_amounts['£' + _dice_value / 100] to _dice_value>><</for>>
 <<language>>
@@ -85,28 +84,28 @@
 <div id='deadwood-reblooms-sic-bo'>
   <<deadwood-reblooms-sic-bo-stage>>
   <div class='sic-bo-result' role='status'>
-  <<if _dice_game.state.dice.length>>
-  <<lanSwitch 'Last roll: ' '上局点数：'>><<= _dice_game.state.dice.join(' + ')>> = <<= _dice_game.state.dice.reduce((sum, value) => sum + value, 0)>><br>
-  <<lanSwitch 'Staked: ' '投入：'>><<printmoney _dice_game.state.stake>> · <<lanSwitch 'Returned, including stakes: ' '返还（含本金）：'>><<printmoney _dice_game.state.payout>><br>
-  <<if _dice_game.state.payout gt _dice_game.state.stake>>
-    <span class='green'><<lanSwitch 'Net win: ' '净赢：'>><<printmoney `_dice_game.state.payout - _dice_game.state.stake`>></span>
-  <<elseif _dice_game.state.payout lt _dice_game.state.stake>>
-    <span class='red'><<lanSwitch 'Net loss: ' '净亏：'>><<printmoney `_dice_game.state.stake - _dice_game.state.payout`>></span>
+  <<if $Finance.casino.sic_bo.dice.length>>
+  <<lanSwitch 'Last roll: ' '上局点数：'>><<= $Finance.casino.sic_bo.dice.join(' + ')>> = <<= $Finance.casino.sic_bo.dice.reduce((sum, value) => sum + value, 0)>><br>
+  <<lanSwitch 'Staked: ' '投入：'>><<printmoney $Finance.casino.sic_bo.stake>> · <<lanSwitch 'Returned, including stakes: ' '返还（含本金）：'>><<printmoney $Finance.casino.sic_bo.payout>><br>
+  <<if $Finance.casino.sic_bo.payout gt $Finance.casino.sic_bo.stake>>
+    <span class='green'><<lanSwitch 'Net win: ' '净赢：'>><<printmoney `$Finance.casino.sic_bo.payout - $Finance.casino.sic_bo.stake`>></span>
+  <<elseif $Finance.casino.sic_bo.payout lt $Finance.casino.sic_bo.stake>>
+    <span class='red'><<lanSwitch 'Net loss: ' '净亏：'>><<printmoney `$Finance.casino.sic_bo.stake - $Finance.casino.sic_bo.payout`>></span>
   <<else>><span class='blue'><<lanSwitch 'Your stakes came back.' '取回了投入的筹码。'>></span><</if>><br>
   <span class='grey'>
-  <<if _dice_game.state.dice[0] is _dice_game.state.dice[1] and _dice_game.state.dice[1] is _dice_game.state.dice[2]>>
+  <<if $Finance.casino.sic_bo.dice[0] is $Finance.casino.sic_bo.dice[1] and $Finance.casino.sic_bo.dice[1] is $Finance.casino.sic_bo.dice[2]>>
     <<lanSwitch 'A triple! Someone along the rail groans as the dealer sweeps the big-and-small bets clean, eyes flicking straight to the triple boxes.' '开了豹子！桌边有人低声叹气，荷官利落地扫走大小单双的筹码，目光随即落向豹子格。'>>
-  <<elseif _dice_game.state.payout - _dice_game.state.stake gte 10000>>
+  <<elseif $Finance.casino.sic_bo.payout - $Finance.casino.sic_bo.stake gte 10000>>
     <<lanSwitch 'The dealer slides a heavy stack of chips across the felt without blinking. "Clean call. Let us see if you can do it twice."' '荷官眼皮都没眨一下，直接把一叠厚筹码推到你面前。“眼光够准。看看下把还能不能这样。”'>>
-  <<elseif _dice_game.state.stake gte 10000 and _dice_game.state.payout lt _dice_game.state.stake>>
+  <<elseif $Finance.casino.sic_bo.stake gte 10000 and $Finance.casino.sic_bo.payout lt $Finance.casino.sic_bo.stake>>
     <<lanSwitch 'A heavy stake disappears into the rack. The dealer gives a curt nod. "Big bets cut both ways."' '一注大筹码进了台面钱槽。荷官简短地点了下头。“大注从来都是双刃剑。”'>>
-  <<elseif $Finance.casino.daily.sic_bo_streak gte 3 and _dice_game.state.payout gt _dice_game.state.stake>>
+  <<elseif $Finance.casino.daily.sic_bo_streak gte 3 and $Finance.casino.sic_bo.payout gt $Finance.casino.sic_bo.stake>>
     <<lanSwitch 'Three winning rolls in a row. Two bystanders lean over your shoulder to copy your next placement, and the dealer lingers a beat on the cup.' '连赢三把了。旁边两个看客凑过来看你下一把怎么摆，荷官按在骰盅上的手也多停了半拍。'>>
-  <<elseif $Finance.casino.daily.sic_bo_streak is 2 and _dice_game.state.payout gt _dice_game.state.stake>>
+  <<elseif $Finance.casino.daily.sic_bo_streak is 2 and $Finance.casino.sic_bo.payout gt $Finance.casino.sic_bo.stake>>
     <<lanSwitch 'Two straight hits. The dealer raises a brow while paying out. "Hot hand tonight."' '连中两局。荷官一边赔付一边挑了挑眉。“今晚手气不错。”'>>
-  <<elseif _dice_game.state.payout gt _dice_game.state.stake>>
+  <<elseif $Finance.casino.sic_bo.payout gt $Finance.casino.sic_bo.stake>>
     <<lanSwitch 'The dealer rakes the losing chips in one smooth sweep and pushes your winnings forward.' '荷官顺手收走输掉的筹码，把你赢的那份推了过来。'>>
-  <<elseif _dice_game.state.payout lt _dice_game.state.stake>>
+  <<elseif $Finance.casino.sic_bo.payout lt $Finance.casino.sic_bo.stake>>
     <<lanSwitch '"House takes it," the dealer says flatly, already resetting the bowl for the next call.' '“庄家收。”荷官语气平淡，手已经重新扣住了骰盅。'>>
   <</if>>
   </span><br><br>

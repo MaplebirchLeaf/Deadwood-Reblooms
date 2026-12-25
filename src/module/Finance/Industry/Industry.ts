@@ -96,7 +96,7 @@ export default class Industry {
     this.laboratory = new Laboratory(finance, this);
   }
 
-  public get state(): FactoryState {
+  public get current(): FactoryState {
     return V.Finance.industry.factories[V.Finance.industry.selected];
   }
 
@@ -110,7 +110,7 @@ export default class Industry {
   }
 
   public get saleProceeds(): number {
-    const state = this.state;
+    const state = this.current;
     return (
       (state.owned === 'lease' ? terms.lease.deposit : Math.floor(state.purchase_price * terms.risks.resale)) +
       state.cash -
@@ -130,11 +130,11 @@ export default class Industry {
   }
 
   public get ready(): boolean {
-    return !!this.state.owned && Math.floor(Time.days) >= this.state.ready_day;
+    return !!this.current.owned && Math.floor(Time.days) >= this.current.ready_day;
   }
 
   public get dailyCost(): number {
-    return Industry.dailyCost(this.state);
+    return Industry.dailyCost(this.current);
   }
 
   public get dailyCosts(): number[] {
@@ -142,7 +142,7 @@ export default class Industry {
   }
 
   public get capacity(): number {
-    return Industry.capacity(this.state);
+    return Industry.capacity(this.current);
   }
 
   public get reputation(): number {
@@ -192,7 +192,7 @@ export default class Industry {
 
   public estimate(
     order: Pick<Order, 'batches' | 'progress' | 'total' | 'materials' | 'deadline'>,
-    state = this.state,
+    state = this.current,
     start = Math.floor(Time.days) + 1
   ): { days: number; cost: number; total: number; profit: number } | null {
     const capacity = Industry.capacity(state);
@@ -212,7 +212,7 @@ export default class Industry {
 
   public acquire(mode: 'old' | 'new' | 'lease', product: Product, second?: Product, corporate = false): boolean {
     const { board, operations } = this.finance.company;
-    const plant = this.state;
+    const plant = this.current;
     const lines = mode === 'new' ? [product, second] : [product];
     if (
       !this.available ||
@@ -247,14 +247,14 @@ export default class Industry {
 
   public fund(pounds: number, withdraw = false): boolean {
     const amount = Math.round(pounds * 100);
-    if (!this.available || !this.state.owned || !Number.isSafeInteger(amount) || amount <= 0 || !V.Finance.bank.debit_card) return false;
+    if (!this.available || !this.current.owned || !Number.isSafeInteger(amount) || amount <= 0 || !V.Finance.bank.debit_card) return false;
     if (withdraw) {
-      if (this.finance.company.board.listed || this.state.cash - this.finance.bank.loan.restricted(this.state) < amount || !Number.isSafeInteger(V.Finance.bank.balance + amount)) return false;
-      this.state.cash -= amount;
+      if (this.finance.company.board.listed || this.current.cash - this.finance.bank.loan.restricted(this.current) < amount || !Number.isSafeInteger(V.Finance.bank.balance + amount)) return false;
+      this.current.cash -= amount;
       this.finance.creditBankPennies(amount);
     } else {
-      if (!Number.isSafeInteger(this.state.cash + amount) || this.finance.payFromBankPennies(amount) !== 'ok') return false;
-      this.state.cash += amount;
+      if (!Number.isSafeInteger(this.current.cash + amount) || this.finance.payFromBankPennies(amount) !== 'ok') return false;
+      this.current.cash += amount;
     }
     return true;
   }
@@ -300,7 +300,7 @@ export default class Industry {
   }
 
   public configure(workers: number, rush: boolean, automatic: boolean, reserve: number, maximum: number): boolean {
-    const state = this.state;
+    const state = this.current;
     if (
       !this.available ||
       !this.open ||
@@ -323,7 +323,7 @@ export default class Industry {
   }
 
   public upgrade(product: Product | 'space' | 'manager'): boolean {
-    const state = this.state;
+    const state = this.current;
     if (!this.available || !this.open || !this.ready || state.wage_arrears > 0 || state.overhead_arrears > 0 || state.issue || state.order || state.laboratory.job) return false;
     const cost = product === 'space' ? terms.expansion_cost : product === 'manager' ? terms.manager_fee : terms.line_cost;
     if (state.cash < cost || (state.owned === 'lease' && product !== 'manager')) return false;
@@ -345,14 +345,14 @@ export default class Industry {
   }
 
   public take(id: number): boolean {
-    const state = this.state;
+    const state = this.current;
     const order = state.offers.find(item => item.id === id);
     if (
       !this.available ||
       !this.open ||
       !this.ready ||
       state.order ||
-      this.finance.company.operations.state.reservation ||
+      V.Finance.company.operations.reservation ||
       state.laboratory.job ||
       !order ||
       !this.finance.politics.supplyAllowed(order.customer) ||
@@ -374,9 +374,9 @@ export default class Industry {
   }
 
   public deliver(): boolean {
-    const order = this.state.order;
+    const order = this.current.order;
     if (!this.available || !this.open || !order || order.progress < order.batches) return false;
-    this.dispatch(this.state, Math.floor(Time.days));
+    this.dispatch(this.current, Math.floor(Time.days));
     return true;
   }
 
@@ -384,7 +384,7 @@ export default class Industry {
     const order = state.order!;
     order.total = Industry.deliveryValue(order, day);
     this.finance.company.dispatch(state, order, day);
-    const contract = this.finance.company.state.contract;
+    const contract = V.Finance.company.contract;
     const companyInvoice = contract?.site === state.site && contract.id === order.id;
     const payDay = companyInvoice ? contract.pay_day : day + (order.outcome === 'late' ? 7 : 2);
     const insured_day = companyInvoice || order.customer === 'AVY' || order.customer === 'RDS' ? null : day;
@@ -402,18 +402,18 @@ export default class Industry {
   }
 
   public get canAssist(): boolean {
-    return this.state.issue?.type === 'machine' && (this.finance.testing || (!window.pcAreArmsBound('both') && window.currentSkillValue('science') >= terms.risks.repair_science));
+    return this.current.issue?.type === 'machine' && (this.finance.testing || (!window.pcAreArmsBound('both') && window.currentSkillValue('science') >= terms.risks.repair_science));
   }
 
   public bill(assist = false) {
-    const { site, issue } = this.state;
+    const { site, issue } = this.current;
     if (!issue) return;
     const cost = assist ? Math.floor(issue.cost * terms.risks.parts_rate) : issue.cost;
     return this.finance.insurance.quote('factory', String(site), cost, issue.origin === 'routine' ? issue.day : null);
   }
 
   public resolve(choice: 'arrears' | 'repair' | 'compensate' | 'replace' | 'cancel' | 'pay' | 'refuse' | 'haul' | 'decline', assist = false): boolean {
-    const state = this.state;
+    const state = this.current;
     if (!this.available || !this.open || !state.owned) return false;
     const issue = state.issue;
     if (choice === 'pay' || choice === 'refuse' || choice === 'haul' || choice === 'decline') {
@@ -481,7 +481,7 @@ export default class Industry {
   }
 
   public secure(enabled: boolean): boolean {
-    const state = this.state;
+    const state = this.current;
     if (!this.available || !this.open || !this.ready || typeof enabled !== 'boolean' || state.security === enabled) return false;
     if (enabled && (state.wage_arrears > 0 || state.overhead_arrears > 0 || state.cash < terms.security_fee)) return false;
     state.security = enabled;
@@ -489,14 +489,14 @@ export default class Industry {
   }
 
   public liquidate(): boolean {
-    const state = this.state;
+    const state = this.current;
     const { board, operations } = this.finance.company;
     if (
       !this.available ||
       !this.open ||
       !state.owned ||
-      this.finance.underworld.state.active_job?.site === state.site ||
-      this.finance.underworld.state.raid?.site === state.site ||
+      V.Finance.underworld.active_job?.site === state.site ||
+      V.Finance.underworld.raid?.site === state.site ||
       state.issue ||
       state.laboratory.job ||
       state.laboratory.raw.phial > 0 ||
@@ -512,11 +512,11 @@ export default class Industry {
       return false;
     const leased = state.owned === 'lease';
     const proceeds = this.saleProceeds;
-    const balance = board.listed ? operations.state.cash : V.Finance.bank.balance;
+    const balance = board.listed ? V.Finance.company.operations.cash : V.Finance.bank.balance;
     if (!Number.isSafeInteger(balance + proceeds)) return false;
     if (board.listed) board.dividends.start();
     state.spent += state.wage_arrears + state.overhead_arrears + state.workers * terms.wage * 3 + Math.ceil((state.order?.total ?? 0) * terms.risks.cancellation);
-    if (board.listed) operations.state.cash += proceeds;
+    if (board.listed) V.Finance.company.operations.cash += proceeds;
     else this.finance.creditBankPennies(proceeds);
     this.finance.insurance.close('factory', String(state.site));
     Object.assign(state, {
@@ -568,7 +568,7 @@ export default class Industry {
     for (const invoice of state.invoices.filter(item => item.pay_day <= current)) {
       const { order } = invoice;
       if (this.finance.company.settle(state, order, current)) {
-        const contract = this.finance.company.state.contract;
+        const contract = V.Finance.company.contract;
         // 应退预付不足时逐日重试，不能清掉发票，也不能把退款记为客户回款。
         if (contract?.site === state.site && contract.id === order.id && contract.due < 0) invoice.pay_day = contract.pay_day;
         continue;
@@ -630,7 +630,7 @@ export default class Industry {
       }
     }
     const capacity = Securities.tradingDay(current) ? Industry.capacity(state, current) : 0;
-    if (this.finance.company.operations.state.reservation && !state.order && !state.laboratory.job) return;
+    if (V.Finance.company.operations.reservation && !state.order && !state.laboratory.job) return;
     if (this.laboratory.advance(state, current, capacity) || !capacity) return;
     if (state.automatic && state.manager && !state.order) {
       const order = this.quotes(state, current)
@@ -653,8 +653,8 @@ export default class Industry {
     if (state.automatic && state.manager && state.order.progress >= state.order.batches) this.dispatch(state, current);
   }
 
-  public contacts(id: number, site = this.state.site, week = this.state.offer_week): string[] {
-    const state = this.state;
+  public contacts(id: number, site = this.current.site, week = this.current.offer_week): string[] {
+    const state = this.current;
     const order = state.offers.find(item => item.id === id);
     const product = terms.products.find(item => item.id === order?.product);
     if (
@@ -688,7 +688,7 @@ export default class Industry {
 
   public contact(id: number, customer: string, site: number, week: number): boolean {
     if (!this.contacts(id, site, week).includes(customer)) return false;
-    const state = this.state;
+    const state = this.current;
     const index = state.offers.findIndex(item => item.id === id);
     const previous = state.offers[index];
     const product = terms.products.find(item => item.id === previous.product)!;

@@ -14,7 +14,7 @@
 <</widget>>
 
 :: Deadwood Reblooms Rural Invitation
-<<set _estate to maplebirch.get('Finance').realEstate, _reply to _estate.state.household_message>>
+<<set _estate to maplebirch.get('Finance').realEstate, _reply to $Finance.real_estate.household_message>>
 <<set _guest to _estate.residents.config.rural[_reply?.name]>>
 <<if _guest>>
   <<switch _reply.result>>
@@ -35,7 +35,7 @@
         <<case 'Gwylan'>><<lanSwitch '“You’ve given the hunter a key?” Gwylan lets the key drop back into your palm. “I think you’d better visit me here, dear.”' '“你给了猎人一把钥匙？”格威岚松开手，让钥匙落回你掌心。“亲爱的，你还是来店里找我吧。”'>>
       <</switch>>
   <</switch>><br><br>
-  <<getouticon>><<lanLink ['Back', '返回'] _guest.visit.return_passage>><<set _estate.state.household_message to null>><<endevent>><</lanLink>>
+  <<getouticon>><<lanLink ['Back', '返回'] _guest.visit.return_passage>><<set $Finance.real_estate.household_message to null>><<endevent>><</lanLink>>
 <<else>>
   <<getouticon>><<lanLink ['Leave', '离开'] 'Farmland'>><</lanLink>>
 <</if>>
@@ -55,7 +55,7 @@
       <<if _rural_estate.rural.available(_rural_guest.id)>>
         <<socialiseicon>><<lanLink [_rural_guest.activity.label.EN + ' (0:10)', _rural_guest.activity.label.CN + ' (0:10)']>>
           <<if _rural_estate.rural.spend(_rural_guest.id)>>
-            <<set _rural_estate.state.meeting_resident to _rural_guest.id>><<stress -2>><<pass 10>>
+            <<set $Finance.real_estate.meeting_resident to _rural_guest.id>><<stress -2>><<pass 10>>
             <<if !$nextPassage and !$nextPassageCheck>><<goto 'Deadwood Reblooms Rural Evening'>><<else>><<goto $passage>><</if>>
           <</if>>
         <</lanLink>><br>
@@ -78,7 +78,7 @@
     <<capture _rural_name _rural_estate _rural_home>>
       <<set _visit to _rural_estate.residents.config.rural[_rural_name]?.visit, _resident_name to _visit?.name or { EN: _rural_name, CN: maplebirch.auto(_rural_name) }>>
       <<refuseicon>><<lanLink [(_visit?.rest ? 'Remove the resting place for ' : 'End the arrangement with ') + _resident_name.EN, _visit?.rest ? '收起' + _resident_name.CN + '的歇脚处' : '与' + _resident_name.CN + '结束同住']>>
-        <<if _rural_estate.residents.leave(_rural_name, _rural_home)>><<set _rural_estate.state.household_message to null>><<goto 'Deadwood Reblooms Property Home'>><</if>>
+        <<if _rural_estate.residents.leave(_rural_name, _rural_home)>><<set $Finance.real_estate.household_message to null>><<goto 'Deadwood Reblooms Property Home'>><</if>>
       <</lanLink>><br>
     <</capture>>
   <</for>>
@@ -86,7 +86,7 @@
 <br><<getouticon>><<lanLink ['Back to the sitting room', '回起居室'] 'Deadwood Reblooms Property Home'>><</lanLink>>
 
 :: Deadwood Reblooms Rural Evening
-<<set _estate to maplebirch.get('Finance').realEstate, _guest to _estate.residents.config.rural[_estate.state.meeting_resident]>>
+<<set _estate to maplebirch.get('Finance').realEstate, _guest to _estate.residents.config.rural[$Finance.real_estate.meeting_resident]>>
 <<if _guest and _estate.current?.id is _guest.homes[0] and _estate.rural.present(_guest.id)>>
   <<capture $pronoun>>
     <<set $pronoun to C.npc[_guest.id]?.pronoun, _moment to _estate.residents.activity(_guest)>><<= lanSwitch(_moment.EN, _moment.CN)>>

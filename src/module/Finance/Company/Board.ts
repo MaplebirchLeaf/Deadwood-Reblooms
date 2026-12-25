@@ -23,16 +23,12 @@ export default class Board {
     this.dividends = new Dividends(company);
   }
 
-  public get state(): BoardState {
-    return V.Finance.company.board;
-  }
-
   public get terms() {
     return this.company.terms.listing;
   }
 
   public get listed(): boolean {
-    return this.state.listed_day != null;
+    return V.Finance.company.board.listed_day != null;
   }
 
   public get shares() {
@@ -49,14 +45,15 @@ export default class Board {
   }
 
   public get issuePrice(): number {
-    if (this.listed) return this.state.issue_price;
+    const { company } = V.Finance;
+    if (this.listed) return company.board.issue_price;
     const { industry } = this.company.finance;
     const assets = industry.owned.reduce((sum, p) => sum + p.purchase_price * this.terms.asset_rate - p.wage_arrears - p.overhead_arrears - this.company.finance.bank.loan.restricted(p), 0);
-    const weeks = this.company.state.weeks;
+    const weeks = company.weeks;
     const first = weeks[0],
       last = weeks.at(-1);
     const profit = last && last.week > first.week ? (last.net - first.net) / (last.week - first.week) : 0;
-    return Math.max(this.terms.initial_price, Math.floor((assets + profit * this.terms.profit_weeks - this.company.staff.arrears - this.company.state.rent_arrears) / this.shares.total));
+    return Math.max(this.terms.initial_price, Math.floor((assets + profit * this.terms.profit_weeks - this.company.staff.arrears - company.rent_arrears) / this.shares.total));
   }
 
   public get proceeds(): number {
@@ -71,8 +68,8 @@ export default class Board {
   public get eligible(): boolean {
     const { company } = this;
     return (
-      !!company.state.name &&
-      company.state.office &&
+      !!V.Finance.company.name &&
+      V.Finance.company.office &&
       company.staff.accountant &&
       V.Finance.brokerage.opened &&
       !V.Finance.industry.factories.some(plant => plant.owned === 'lease') &&
@@ -81,22 +78,23 @@ export default class Board {
   }
 
   public list(): boolean {
+    const { board } = V.Finance.company;
     const { company } = this;
     if (V.passage !== 'Deadwood Reblooms Company Listing' || this.listed || !this.eligible || !company.working || !company.finance.open) return false;
     const day = Math.floor(Time.days);
     company.finance.market.advance(day);
     if (company.finance.payFromBankPennies(this.terms.fee) !== 'ok') return false;
-    this.state.issue_price = this.issuePrice;
-    this.state.listed_day = day;
-    this.state.capital = this.proceeds;
-    this.state.next_meeting_day = Securities.nextTradingDay(day);
+    board.issue_price = this.issuePrice;
+    board.listed_day = day;
+    board.capital = this.proceeds;
+    board.next_meeting_day = Securities.nextTradingDay(day);
     this.dividends.start();
     company.finance.market.advance(day);
     return true;
   }
 
   public get canMeet(): boolean {
-    return this.listed && this.state.appointment_day === null && this.company.working && Math.floor(Time.days) >= this.state.next_meeting_day;
+    return this.listed && V.Finance.company.board.appointment_day === null && this.company.working && Math.floor(Time.days) >= V.Finance.company.board.next_meeting_day;
   }
 
   public get candidate() {
@@ -112,12 +110,13 @@ export default class Board {
   }
 
   public appoint(): boolean {
+    const { board } = V.Finance.company;
     if (V.passage !== 'Deadwood Reblooms Company Boardroom' || !this.canMeet || !this.candidate.ready) return false;
     const day = Math.floor(Time.days);
-    this.state.minutes = { day, fund: true, trust: true };
-    this.state.next_meeting_day = day + this.terms.meeting_interval;
-    this.state.appointment_day = day;
-    if (this.state.prior_default) earn(this.company.finance.core, 'Deadwood Reblooms Too Big to Fail');
+    board.minutes = { day, fund: true, trust: true };
+    board.next_meeting_day = day + this.terms.meeting_interval;
+    board.appointment_day = day;
+    if (board.prior_default) earn(this.company.finance.core, 'Deadwood Reblooms Too Big to Fail');
     return true;
   }
 }

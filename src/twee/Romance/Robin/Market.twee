@@ -6,17 +6,17 @@
   <<if _deadwood_reblooms_stand is 'lemonade'>>
     <<if $passage isnot "Robin's Lemonade">><<exit>><</if>>
     <<if Weather.precipitation is 'rain'>><<lanSwitch 'Robin shuffles along the cart to make room for you under the awning.' '罗宾往旁边挪了挪，给你让出个躲雨的地方。'>><br><br><</if>>
-    <<deadwood-reblooms-robin-sale 'mintlemonade' 2 'Mint lemonade' '薄荷柠檬水'>>
-    <<if $Romance.robin.lemonade is 2>><<deadwood-reblooms-robin-sale 'chilledfruit' 3 'Chilled fruit' '冰镇水果'>><</if>>
+    <<deadwood-reblooms-robin-counter-sale 'mintlemonade' 2 'Mint lemonade' '薄荷柠檬水'>>
+    <<if $Romance.robin.lemonade is 2>><<deadwood-reblooms-robin-counter-sale 'chilledfruit' 3 'Chilled fruit' '冰镇水果'>><</if>>
   <<else>>
     <<if $passage isnot 'Robin Chocolate'>><<exit>><</if>>
     <<if Weather.precipitation is 'rain'>><<lanSwitch 'Rain drums on the canvas. Robin holds out a hand to check for drips over the milk.' '雨点打在棚布上。罗宾把手伸到奶锅上方，试了试漏不漏雨。'>><br><br><</if>>
-    <<deadwood-reblooms-robin-sale 'spicedcocoa' 3 'Spiced hot chocolate' '香料热巧克力'>>
-    <<if $Romance.robin.chocolate is 2>><<deadwood-reblooms-robin-sale 'cocoabiscuit' 4 'Chocolate biscuits' '可可饼干'>><</if>>
+    <<deadwood-reblooms-robin-counter-sale 'spicedcocoa' 3 'Spiced hot chocolate' '香料热巧克力'>>
+    <<if $Romance.robin.chocolate is 2>><<deadwood-reblooms-robin-counter-sale 'cocoabiscuit' 4 'Chocolate biscuits' '可可饼干'>><</if>>
   <</if>>
 <</widget>>
 
-<<widget 'deadwood-reblooms-robin-sale'>>
+<<widget 'deadwood-reblooms-robin-counter-sale'>>
   <<set _deadwood_reblooms_item to _args[0], _deadwood_reblooms_price to _args[1]>>
   <<if $money lt _deadwood_reblooms_price * 100>><<exit>><</if>>
   <<set _deadwood_reblooms_price_label to ' (0:15 £' + _deadwood_reblooms_price + ')'>>
@@ -32,11 +32,6 @@
       <<stress -6>><<trauma -1>><<pass 15>>
     <</lanLink>><<lstress>><<ltrauma>><br>
   <</capture>>
-<</widget>>
-
-<<widget 'deadwood-reblooms-debug-robin'>>
-  <<deadwood-reblooms-debug-end-scene>>
-  <<set _deadwood_reblooms_destination to maplebirch.get('Romance').preview(_args[0])>><<goto _deadwood_reblooms_destination>>
 <</widget>>
 
 :: Deadwood Reblooms Robin Counter
@@ -56,9 +51,9 @@
   <<case 'cocoabiscuit'>>
     <<lanSwitch '“Try dipping one.” Robin lends you <<his>> mug. The biscuit breaks in half. “That’s why I keep a spoon in there.”' '“蘸一下试试。”罗宾把自己的杯子递给你。饼干当场断成两截。“所以我才在里面放了把勺子。”'>>
 <</switch>><br><br>
-<<if _deadwood_reblooms_beach and getRobinLocation() is 'beach'>>
+<<if _deadwood_reblooms_beach and maplebirch.npc.Schedule.get('Robin').location is 'beach'>>
   <<getouticon>><<lanLink ['Return to the stand', '回到摊前'] "Robin's Lemonade">><<endevent>><</lanLink>>
-<<elseif !_deadwood_reblooms_beach and getRobinLocation() is 'park'>>
+<<elseif !_deadwood_reblooms_beach and maplebirch.npc.Schedule.get('Robin').location is 'park'>>
   <<getouticon>><<lanLink ['Return to the stand', '回到摊前'] 'Robin Chocolate'>><<endevent>><</lanLink>>
 <<else>>
   <<getouticon>><<lanLink ['Leave', '离开'] `_deadwood_reblooms_beach ? 'Beach' : 'Park'`>><<endevent>><</lanLink>>

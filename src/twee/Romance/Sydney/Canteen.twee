@@ -1,0 +1,82 @@
+:: Deadwood Reblooms Sydney Lunch Widgets [widget]
+<<widget 'deadwood-reblooms-sydney-lunch'>>
+  <<set _deadwood_reblooms_sydney to maplebirch.get('Romance').sydney>>
+  <<set _deadwood_reblooms_tease to _deadwood_reblooms_sydney.canteen and _sydneyStatus.includes('corrupt')>>
+  <<set _deadwood_reblooms_lunch_menu to $passage isnot 'Canteen Lunch Sydney' or _deadwood_reblooms_sydney.transfer or _deadwood_reblooms_tease>>
+  <<if _deadwood_reblooms_lunch_menu>>
+    <<if $passage is 'Canteen Lunch Sydney' and $phase2 isnot 1>><br><br><</if>>
+    <<lanLink ['Eat', '吃饭'] 'Deadwood Reblooms Sydney Lunch'>><</lanLink>><br>
+    <<deadwood-reblooms-sydney-science-transfer-link>>
+    <<if _deadwood_reblooms_tease>>
+      <<lanLink ['Play footsie', '在桌下蹭蹭悉尼'] 'Deadwood Reblooms Sydney Canteen Tease'>><<npcincr Sydney lust 1>><</lanLink>><<promiscuityLabel 1>><<glust>>
+    <</if>>
+  <</if>>
+<</widget>>
+
+:: Deadwood Reblooms Sydney Lunch
+<<include 'Canteen Lunch Sydney'>>
+
+:: Deadwood Reblooms Sydney Canteen Tease
+<<run statusCheck('Sydney')>>
+<<lanSwitch 'You brush Sydney’s ankle with your foot. “Remember what you said at the library?”' '你用脚蹭了蹭悉尼的脚踝。“还记得你在图书馆说过什么吗？”'>><br>
+<<set _deadwood_reblooms_offer to maplebirch.get('Romance').sydney.canteen and _sydneyStatus.includes('corrupt') and hasSexStat('promiscuity', 4)>>
+<<if _deadwood_reblooms_offer>>
+  <<lanSwitch '“I say a great many things at the library.” Sydney slides the book bag out from under the table. “Mind your head.”' '“我在图书馆说过的话可多了。”悉尼把书包从桌底下挪了出来。“小心碰头。”'>>
+<<else>>
+  <<lanSwitch '“Shh!” Sydney glances over your shoulder. A foot nudges yours under the table.' '“嘘！”悉尼往你身后瞥了一眼，脚却从桌底下蹭了回来。'>>
+<</if>>
+<br><br>
+<<lanLink ['Keep eating', '继续吃饭'] 'Deadwood Reblooms Sydney Lunch'>><</lanLink>>
+<<if _deadwood_reblooms_offer>>
+  <br><<lanLink ['Slip under the table', '钻到桌下'] 'Deadwood Reblooms Sydney Canteen'>><<set $sexstart to 1>><</lanLink>><<promiscuityLabel 4>><<lspurity>>
+<</if>>
+
+:: Deadwood Reblooms Sydney Canteen
+<<run statusCheck('Sydney')>>
+<<if $sexstart is 1>>
+  <<set $sexstart to 0>>
+  <<if !maplebirch.get('Romance').sydney.canteen or !hasSexStat('promiscuity', 4) or !_sydneyStatus.includes('corrupt')>>
+    <<lanLink ['Stay in the canteen', '留在食堂'] 'Canteen'>><<endevent>><</lanLink>><<exit>>
+  <</if>>
+  <<set $daily.sydney.crawl to true>>
+  <<set $corruptionEvent to 1>>
+  <<set $daily.sydney.sex to ($daily.sydney.sex || 0) + 1>><<set $sydney.sexTotal += 1>>
+  <<npc Sydney>><<person1>><<consensual>><<set $consensual to 1>><<neutral 1>>
+  <<lanSwitch 'Sydney nudges a chair across the gap at the end of the table.' '悉尼用脚把旁边的空椅子勾过来，挡住了过道那一侧。'>>
+  <<npcincr Sydney purity -2>><<lspurity>>
+  <br><br><<promiscuityMessage 4>><br><br>
+  <<maninit>><<npcoral>><<set $NPCList[0].mouth to 'none'>>
+  <<set $enemytrust += 100>><<set $speechDisable to 1>>
+<<elseif $combat isnot 1 or $NPCList[0].fullDescription isnot 'Sydney'>>
+  <<lanLink ['Stay in the canteen', '留在食堂'] 'Canteen'>><</lanLink>><<exit>>
+<</if>>
+<<effects>><<effectsman>><<alarmstate>><<man>><<stateman>>
+<br><br><<actionsman>>
+<<if _combatend or $consensual isnot 1>>
+  <span id="next"><<lanLink ['Next', '继续'] 'Deadwood Reblooms Sydney Canteen End'>><</lanLink>></span><<nexttext>>
+<<else>>
+  <span id="next"><<lanLink ['Next', '继续'] 'Deadwood Reblooms Sydney Canteen'>><</lanLink>></span><<nexttext>>
+<</if>>
+
+:: Deadwood Reblooms Sydney Canteen End
+<<schooleffects>><<effects>>
+<<if $combat is 1 and $NPCList[0].fullDescription is 'Sydney'>>
+  <<run statusCheck('Sydney')>>
+  <<if $enemyarousal gte $enemyarousalmax>>
+    <<ejaculation 'short'>>
+    <<if _sydneyChastity and $sydneyChastityKnown>>
+      <<sydneyChastityMessage>><<npcincr Sydney lust 3>><<ggslust>>
+    <<else>>
+      <<npcincr Sydney lust -20>><<lllslust>>
+    <</if>>
+    <br><br>
+    <<lanSwitch '“Did anyone notice?” you ask as you sit up. “Well, someone wanted to know why I had two lunches.”' '“没人看见吧？”你坐回椅子上。“嗯……刚才有人问我，怎么一个人吃两份午饭。”'>>
+  <<else>>
+    <<lanSwitch 'You tap Sydney’s knee. The chair slides aside at once. “All right?” Sydney waits for you to nod before reaching for the books.' '你拍了拍悉尼的膝盖，椅子立刻挪开了。“还好吗？”见你点头，悉尼才伸手去拿书。'>>
+  <</if>>
+  <<clotheson>><<endcombat>><<endevent>>
+  <br><br>
+  <<historyicon>><<lanLink ['Go to your history lesson (0:01)', '去上历史课 (0:01)'] 'History Classroom'>><<set $justEntered to true>><<pass 1>><</lanLink>><br>
+  <<schoolicon 'library'>><<lanLink ['Follow Sydney to the library (0:02)', '跟悉尼去图书馆 (0:02)'] 'School Library'>><<pass 2>><</lanLink>><br>
+<</if>>
+<<foodicon 'eat'>><<lanLink ['Stay in the canteen', '留在食堂'] 'Canteen'>><</lanLink>>

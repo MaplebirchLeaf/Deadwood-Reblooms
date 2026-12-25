@@ -1,4 +1,3 @@
-import { robinFree } from '../Robin';
 import type { GymPartner } from '../Gym';
 import type Gym from '../Gym';
 
@@ -11,22 +10,24 @@ export default class Partners {
 
   private free(name: GymPartner, end: DateTime): boolean {
     const npc = C.npc[name];
-    if (npc?.init !== 1 || npc.state !== 'active' || npc.love < 15) return false;
+    if (npc?.init !== 1 || (npc.state !== 'active' && !(name === 'Whitney' && npc.state === 'rescued')) || npc.love < 15) return false;
     if (Time.schoolDay && Time.hour < 16) return false;
-    if (name === 'Robin') return npc.trauma < 60 && end.hour < 18 && robinFree(this.minutes, 'away');
+    if (name === 'Robin') return npc.trauma < 60 && end.hour < 18 && this.gym.core.get('Romance')?.robin.schedule.free(this.minutes, 'away') === true;
     const outings = this.gym.core.get('Finance')?.realEstate.outings;
-    const plan = outings?.plan;
+    const plan = V.Finance?.real_estate.outings.plan;
     if (outings?.live && plan?.name === name && (outings.travelling || (plan.stage === 'booked' && plan.at <= end.timeStamp))) return false;
     switch (name) {
       case 'Whitney':
+        if (isInPark('whitney') || whitneyHasFriendsOver() || V.pillory.tenant.special.name === 'Whitney' || V.daily.fishing?.fishingPier?.whitney?.phase === 'bet') return false;
         return Time.hour >= (Time.schoolDay ? 16 : 12) && end.hour < 18;
       case 'Mason':
+        if (!Time.schoolDay && (Weather.precipitation === 'rain' || (Weather.isSnow && Weather.isFrozen('lake')))) return false;
         return Time.hour >= (Time.schoolDay ? 16 : 13) && end.hour < 18 && Time.dayState === 'day' && end.dayState === 'day';
     }
   }
 
   public find(): GymPartner | '' {
-    const state = this.gym.state.partners;
+    const state = V.LifeSimulation.gym.partners;
     const today = this.gym.day;
     if (this.gym.blocked() || state.trained_day === today) return '';
     const end = new DateTime(Time.date).addMinutes(this.minutes);
@@ -41,7 +42,7 @@ export default class Partners {
   }
 
   public train(name: GymPartner, started: number, stretch: boolean): boolean {
-    const state = this.gym.state.partners;
+    const state = V.LifeSimulation.gym.partners;
     const today = this.gym.day;
     if (state.trained_day === today || state.visitor !== name) return false;
     const activity = stretch ? 'stretch' : name === 'Robin' ? 'weights' : 'run';

@@ -18,7 +18,7 @@
       <<if _home_life.ready('wash', 10, _wash_resident.id)>>
         <<capture _wash_resident>>
           <<set _wash_name_cn to maplebirch.services.translator.get(_wash_resident.id)?.CN ?? _wash_resident.id>>
-          <<icon 'broom-dustpan.png'>><<lanLink `['Help ' + _wash_resident.id + ' with the washing-up (0:10)', '帮' + _wash_name_cn + '洗餐具 (0:10)']` 'Deadwood Reblooms Property Life Finish'>>
+          <<choreicon 'clean'>><<lanLink `['Help ' + _wash_resident.id + ' with the washing-up (0:10)', '帮' + _wash_name_cn + '洗餐具 (0:10)']` 'Deadwood Reblooms Property Life Finish'>>
             <<deadwood-reblooms-home-life-act 'wash' null _wash_resident.id>>
           <</lanLink>><<ghousekeeping 600>><br>
         <</capture>>
@@ -27,7 +27,12 @@
     <<deadwood-reblooms-home-company>>
     <<set _home_dishes to _home_life.dishes(2), _home_drinks to _home_life.dishes(2, true)>>
     <<if _home_life.ready('meal') and _home_dishes.length>>
-      <<deadwood-reblooms-home-meal-invitation>>
+      <<set _meal_name to $Finance.real_estate.room_companion>>
+      <<set _meal_invited to _life_estate.residents.config.town[_meal_name] and $Finance.real_estate.life.days[_meal_name + ':meal'] isnot Time.days>>
+      <<if _meal_invited>>
+        <<set _meal_returned to maplebirch.npc.memory(_meal_name).recent('deadwood-reblooms:mealDeclined', 3600)>>
+        <<deadwood-reblooms-home-meal-invitation _meal_name _meal_returned>>
+      <</if>>
       <<set _home_meal_options to {}>>
       <<for _food range _home_dishes>>
         <<set _home_meal_options[_home_life.dishName(_food)] to _food>>
@@ -36,10 +41,10 @@
       <<icon 'property/shared-meal.png'>><<lanLink ['Share a homemade meal (0:20)', '一起吃做好的餐点 (0:20)'] 'Deadwood Reblooms Property Life Finish'>>
         <<deadwood-reblooms-home-life-act 'meal' _home_meal>>
       <</lanLink>><<lstress>><span class='blue'> | <<lanSwitch 'Two portions' '两份餐点'>></span><br>
-      <<if ['Robin', 'Whitney', 'Kylar', 'Sydney', 'Mason', 'Wren', 'Avery'].includes($Finance.real_estate.room_companion)
-          and !($Finance.real_estate.life.recollections[$Finance.real_estate.room_companion]?.day is Math.floor(Time.days)
-            and $Finance.real_estate.life.recollections[$Finance.real_estate.room_companion].property_id is _life_estate.current.id)>>
-        <<refuseicon>><<lanLink ['Not just now', '现在先不吃'] 'Deadwood Reblooms Property Kitchen'>><<deadwood-reblooms-home-meal-decline>><</lanLink>><br>
+      <<if _meal_invited and !_meal_returned>>
+        <<refuseicon>><<lanLink ['Not just now', '等会儿再吃'] 'Deadwood Reblooms Property Kitchen'>>
+          <<run maplebirch.npc.memory(_meal_name).record('deadwood-reblooms:mealDeclined', undefined)>>
+        <</lanLink>><br>
       <</if>>
     <</if>>
     <<if _home_life.ready('tea') and _home_drinks.length>>
@@ -72,7 +77,7 @@
       <</lanLink>><<lstress>><br>
     <</if>>
     <<if _home_life.ready('tidy')>>
-      <<icon 'broom-dustpan.png'>><<lanLink ['Put the room in order (0:20)', '收拾房间 (0:20)'] 'Deadwood Reblooms Property Life Finish'>>
+      <<choreicon 'sweep'>><<lanLink ['Put the room in order (0:20)', '收拾房间 (0:20)'] 'Deadwood Reblooms Property Life Finish'>>
         <<deadwood-reblooms-home-life-act 'tidy'>>
       <</lanLink>><<ghousekeeping 600>><<gtiredness>><br>
     <</if>>
@@ -84,7 +89,7 @@
 <<widget 'deadwood-reblooms-home-life-act'>>
   <<set $_life_estate to maplebirch.get('Finance').realEstate>>
   <<if (_args[0] isnot 'wine' or !(playerIsPregnant() and playerAwareTheyArePregnant())) and $_life_estate.life.begin(_args[0], _args[1], _args[2])>>
-    <<set $_life_scene to $_life_estate.life.scene, $_life_day to Time.days, $_life_origin to $passage, $_life_location to $location>>
+    <<set $_life_scene to $Finance.real_estate.life.scene, $_life_day to Time.days, $_life_origin to $passage, $_life_location to $location>>
     <<set $_life_duration to 20>>
     <<switch $_life_scene.action>>
       <<case 'meal' 'tea'>>
@@ -100,11 +105,11 @@
 
     <</switch>>
     <<pass $_life_duration>>
-    <<if $_life_estate.life.scene isnot $_life_scene or $_life_estate.current?.id isnot $_life_scene.property_id
+    <<if $Finance.real_estate.life.scene isnot $_life_scene or $_life_estate.current?.id isnot $_life_scene.property_id
         or $passage isnot $_life_origin or maplebirch.passage.title isnot $_life_scene.origin or $location isnot $_life_location
         or ($_life_scene.action isnot 'wash' and $Finance.real_estate.room_companion isnot $_life_scene.partner)
         or !$_life_estate.life.ready($_life_scene.action, 0, $_life_scene.partner)>>
-      <<if $_life_estate.life.scene is $_life_scene>><<set $Finance.real_estate.life.scene to null>><</if>>
+      <<if $Finance.real_estate.life.scene is $_life_scene>><<set $Finance.real_estate.life.scene to null>><</if>>
       <<exit>>
     <</if>>
     <<set $Finance.real_estate.life.days[($_life_scene.partner ?? 'pc') + ':' + $_life_scene.action] to $_life_day>>
@@ -143,9 +148,6 @@
         <<npcincr Sydney purity -1>>
       <</if>>
     <</if>>
-    <<if $_life_scene.action is 'meal' and $_life_scene.partner is 'Robin'>>
-      <<deadwood-reblooms-home-meal-memory 'join'>>
-    <</if>>
     <<if $_life_scene.action is 'wine'>>
       <<set $_life_scene.origin to previous()>><<goto 'Deadwood Reblooms Property Life Finish'>>
     <</if>>
@@ -159,29 +161,36 @@
 <</widget>>
 
 <<widget 'deadwood-reblooms-home-life-reaction'>>
-  <<set _life_scene to maplebirch.get('Finance').realEstate.life.scene>>
+  <<set _life_scene to $Finance.real_estate.life.scene>>
   <<if !_life_scene?.partner>><<exit>><</if>>
   <<npc _life_scene.partner>><<person1>>
-  <<if _life_scene.action is 'wine' and knowsAboutPregnancy(_life_scene.partner, 'pc')>>
-    <<if _life_scene.partner is 'Sydney'>><<run statusCheck('Sydney')>><</if>>
-    <<language>>
-      <<option 'EN'>>
-        <<switch _life_scene.partner>>
-          <<case 'Robin'>>Robin takes the water instead. <<if C.npc.Robin.trauma gte 20>>"I'll just stay right here with you." <<He>> gives a relieved nod as you sit down.<<elseif C.npc.Robin.dom gte 40>>"Don't worry about me, I'd rather just sit with you anyway." <<He>> smiles as you sit.<<else>>"I'll keep you company." <<He>> smiles when you sit down.<</if>>
-          <<case 'Whitney'>><<if C.npc.Whitney.dom gte 20 and C.npc.Whitney.love lt 40>>"Your funeral if you drink that whole bottle, <<bitch>>." Whitney grabs the water and leans back with a scoff.<<elseif C.npc.Whitney.love gte 60 and C.npc.Whitney.lust gte 35>>"That bottle's yours, then." Whitney takes the water, eyeing you with a smirk. "Let's see how long it takes to go to your head."<<else>>"That bottle's yours, then." Whitney takes the water and leans back. "Don't finish the whole fucking thing just to impress me."<</if>>
-          <<case 'Kylar'>>Kylar goes for the water. <<if C.npc.Kylar.rage gte 50>>"I'm staying right here." <<He>> watches your face closely. "You wouldn't share this with anyone else, would you?"<<else>>"I'm still staying here with you." <<He>> asks what the drink tastes like.<</if>>
-          <<case 'Sydney'>><<if _sydneyStatus.includes('corrupt')>>“I want to remember what you say after that.”<<else>>“Just water, please. I’m due at the temple.”<</if>>
-        <</switch>>
-      <<option 'CN'>>
-        <<switch _life_scene.partner>>
-          <<case 'Robin'>>罗宾选了水。<<if C.npc.Robin.trauma gte 20>>“我就在这儿陪着你。”你坐下时，<<he>>点点头，紧绷的肩膀松了下来。<<elseif C.npc.Robin.dom gte 40>>“不用管我，我本来就只想陪你坐坐。”你坐下时，<<he>>朝你笑了笑。<<else>>“我陪你就好。”你坐下时，<<he>>朝你笑了笑。<</if>>
-          <<case 'Whitney'>><<if C.npc.Whitney.dom gte 20 and C.npc.Whitney.love lt 40>>“要把整瓶灌下去随你的便，骚货。”惠特尼抓起水，嗤笑一声往椅背上一靠。<<elseif C.npc.Whitney.love gte 60 and C.npc.Whitney.lust gte 35>>“那瓶归你了。”惠特尼拿起水，上下打量着你，“我倒要看看几杯能把你灌醉。”<<else>>“那瓶归你了。”惠特尼往椅背上一靠，“别为了逞能把整瓶都他妈喝了。”<</if>>
-          <<case 'Kylar'>>凯拉尔选了水。<<if C.npc.Kylar.rage gte 50>>“我就坐这儿。”<<He>>盯着你的眼睛，“你不会拿这种酒请别人喝吧？”<<else>>“我还是陪着你。”<<He>>凑过来，问这酒是什么味道。<</if>>
-          <<case 'Sydney'>><<if _sydneyStatus.includes('corrupt')>>“我得清醒着，才记得住你喝完说了什么。”<<else>>“给我水就好。我还得去神殿。”<</if>>
-        <</switch>>
-    <</language>>
-  <<else>>
   <<switch _life_scene.partner>>
+    <<case 'Adrian'>>
+      <<if _life_scene.action is 'meal'>>
+        <<lanSwitch 'Adrian gets halfway to the sitting room, turns round and picks up both plates. “Nearly got away with it.”' '阿德里安往起居室走了两步，又折回来收走两只盘子。“差点就混过去了。”'>>
+      <<elseif _life_scene.action is 'tea' or _life_scene.action is 'wine'>>
+        <<lanSwitch 'Adrian takes a sip and sighs. “If the phone rings, I’m out.”' '阿德里安抿了一口。“要是电话响了，就说我不在。”'>>
+      <<else>>
+        <<lanSwitch 'Adrian catches you looking at the clock. “Oh, let me have five more minutes.”' '阿德里安见你在看钟。“再让我歇五分钟吧。”'>>
+      <</if>>
+    <<case 'Mason'>>
+      <<if _life_scene.action is 'meal'>>
+        <<lanSwitch 'Mason finishes first. “Sorry. I keep expecting the bell.”' '梅森先吃完了。“抱歉，老觉得下一刻就要打铃了。”'>>
+      <<else>>
+        <<lanSwitch 'Mason stretches, nearly knocking you off your seat. “Sorry!”' '梅森伸了个懒腰，险些把你挤下座位。“抱歉！”'>>
+      <</if>>
+    <<case 'Wren'>>
+      <<if _life_scene.action is 'meal'>>
+        <<lanSwitch 'Wren reaches across with a fork. “I’m just making sure yours tastes as good as mine.”' '伦恩把叉子伸了过来。“我尝尝你那份，看有没有我的好吃。”'>>
+      <<else>>
+        <<lanSwitch '“Mind if I stay a bit?” Wren makes <<himself>> comfortable before you can answer.' '“不介意我再待会儿吧？”还没等你开口，伦恩已经找了个舒服的姿势坐好。'>>
+      <</if>>
+    <<case 'Avery'>>
+      <<if _life_scene.action is 'meal'>>
+        <<lanSwitch 'Avery dabs at <<his>> lips. “You’ll have to tell me where you learnt to make that.”' '艾弗里拿餐巾擦了擦嘴。“这道菜你是跟谁学的？”'>>
+      <<else>>
+        <<lanSwitch 'Avery checks <<his>> watch. “They can wait.”' '艾弗里看了眼手表。“让他们等等吧。”'>>
+      <</if>>
     <<case 'Robin'>>
       <<if C.npc.Robin.trauma gte 20>>
         <<language>>
@@ -280,12 +289,11 @@
           <<else>>悉尼认出歌里的一句，跟着哼起下一行。<<if _sydneyStatus.includes('corrupt')>>“被你听见了？”<<He>>笑起来，唱得更响了。<<elseif _sydneyStatus.includes('pure')>>发现你在看，<<he>>避开目光，指尖仍打着拍子。<<else>>被你抓到哼歌，<<he>>不好意思地笑了。<</if>><</if>>
       <</language>>
   <</switch>>
-  <</if>>
 <</widget>>
 
 <!-- 复用本次活动的时间与回应记录，不延长人物在家日程。 -->
 <<widget 'deadwood-reblooms-home-life-followup-ready'>>
-  <<set _home_estate to maplebirch.get('Finance').realEstate, _home_scene to _home_estate.life.scene>>
+  <<set _home_estate to maplebirch.get('Finance').realEstate, _home_scene to $Finance.real_estate.life.scene>>
   <<set $_followup_duration to _args[0] ?? 10>>
   <<set _home_followup_ready to maplebirch.passage.title is 'Deadwood Reblooms Property Life Finish'
     and _home_scene?.action isnot 'wine' and _home_scene?.first and !_home_scene.followup
@@ -338,10 +346,10 @@
           <<elseif $sleeptrouble is 1 and $controlled is 0 and !$hypnosis_traits.slumber>>You talk about lying awake when all you want is to sleep.
           <<elseif currentSkillValue('english') gte 500>>You find the words for something that has been bothering you.<<else>>You pause a few times, trying to explain the part that has stayed with you.<</if>>
           <<switch _home_scene.partner>>
-            <<case 'Robin'>><<if C.npc.Robin.trauma gte 20>>Robin listens with both feet tucked beneath the chair. "I'm glad you told me." <<nnpc_He 'Robin'>> asks you to stay a little longer.<<elseif C.npc.Robin.dom gte 40>>"You could have told me sooner." Robin leans forward and listens until you finish.<<elseif C.npc.Robin.lust gte 30>>Robin listens closely, leaning near enough for <<nnpc_his 'Robin'>> hand to cover yours on the table. "Thank you for telling me."<<else>>Robin listens without interrupting. <<if $Romance?.robin?.shop?.open>>"The shop kept me busy today," <<nnpc_he 'Robin'>> adds, smiling when you nod.<<if maplebirch.get('Countryside')?.orchard.unlocked>> "The orchard fruit arrived fresh this morning, too."<</if>><<else>>"Want to hear about mine?" <<nnpc_He 'Robin'>> smiles when you nod.<</if>><</if>>
+            <<case 'Robin'>><<if C.npc.Robin.trauma gte 20>>Robin listens with both feet tucked beneath the chair. "I'm glad you told me." <<nnpc_He 'Robin'>> asks you to stay a little longer.<<elseif C.npc.Robin.dom gte 40>>"You could have told me sooner." Robin leans forward and listens until you finish.<<elseif C.npc.Robin.lust gte 30>>Robin listens closely, leaning near enough for <<nnpc_his 'Robin'>> hand to cover yours on the table. "Thank you for telling me."<<else>>Robin pulls up a chair. "Do you want me to stay?"<</if>>
             <<case 'Whitney'>><<if C.npc.Whitney.dom gte 20 and C.npc.Whitney.love lt 40>>Whitney scoffs. "Quit whining and deal with it." Still, <<nnpc_he 'Whitney'>> doesn't get up until you're done talking.<<elseif C.npc.Whitney.love gte 60 and C.npc.Whitney.lust gte 35>>"What a fucking day." Whitney drapes an arm over the back of your chair, pulling you closer. "Go on. Who do I need to hit?"<<else>>"What a fucking day." Whitney leans back, then looks at you when you stop talking. "Go on. I'm listening." <<nnpc_He 'Whitney'>> lets you finish before telling you about the walk home.<</if>>
             <<case 'Kylar'>><<if C.npc.Kylar.rage gte 50>>Kylar wants to know who was there. You finish explaining what happened before answering. <<nnpc_He 'Kylar'>> listens, though <<nnpc_his 'Kylar'>> fingers keep turning against the edge of the seat.<<else>>Kylar remembers a detail you mentioned earlier and asks about it. "You can tell me these things." <<nnpc_He 'Kylar'>> sounds pleased that you did.<</if>>
-            <<case 'Sydney'>>Sydney puts the book out of reach. <<if _sydneyStatus.includes('corrupt')>>"Tell me who annoyed you," <<nnpc_he 'Sydney'>> says with a sharp little smile, leaning in to listen.<<elseif _sydneyStatus.includes('pure')>>"Which part is still bothering you?" <<nnpc_He 'Sydney'>> leaves you time to answer gently, then tells you about <<if $sydneyScience is 1>>Sirris keeping <<nnpc_him 'Sydney'>> behind to check notes in science today<<else>>something that went wrong at the library<</if>>.<<else>>"Which part is still bothering you?" <<nnpc_He 'Sydney'>> listens quietly, then shares a small moment from <<nnpc_his 'Sydney'>> own day.<</if>>
+            <<case 'Sydney'>><<if _sydneyStatus.includes('corrupt')>>"Tell me who annoyed you," <<nnpc_he 'Sydney'>> says with a sharp little smile, leaning in to listen.<<elseif _sydneyStatus.includes('pure')>>"Which part is still bothering you?" <<if $daily.school.attended.science and $sydneySeen.includes('science')>>"You were miles away in science."<<else>>Sydney turns the book face down when you start to answer.<</if>><<else>>"Which part is still bothering you?" <<nnpc_He 'Sydney'>> listens quietly, then shares a small moment from <<nnpc_his 'Sydney'>> own day.<</if>>
           <</switch>>
         <<else>>
           <<if $flashbacks gte 1 and $controlled is 0>>You leave the story untold. The seat beneath you and the familiar voice beside you help you keep your attention on this room.
@@ -362,10 +370,10 @@
           <<elseif $sleeptrouble is 1 and $controlled is 0 and !$hypnosis_traits.slumber>>你说起那些睡不着的时候。明明只想睡一觉，却只能睁着眼睛。
           <<elseif currentSkillValue('english') gte 500>>你总算想好该怎么说起那件烦心事。<<else>>你停顿了几次，试着说清憋在心里的那件事。<</if>>
           <<switch _home_scene.partner>>
-            <<case 'Robin'>><<if C.npc.Robin.trauma gte 20>>罗宾缩着脚坐在椅子上，等你说完才抬头。“谢谢你肯告诉我。”<<nnpc_he 'Robin'>>问你能不能再待一会儿。<<elseif C.npc.Robin.dom gte 40>>“早点告诉我就好了。”罗宾倾过身，认真听你说完。<<elseif C.npc.Robin.lust gte 30>>罗宾认真听着，凑近过来把手覆在你手背上。“谢谢你愿意告诉我。”<<else>>罗宾没有打断你。<<if $Romance?.robin?.shop?.open>>“今天店里忙了一阵。”<<nnpc_he 'Robin'>>笑着说。<<if maplebirch.get('Countryside')?.orchard.unlocked>>“今早果园送来的果子也挺新鲜。”<</if>><<else>>“想听听我今天的事吗？”你点头时，<<nnpc_he 'Robin'>>便笑了。<</if>><</if>>
+            <<case 'Robin'>><<if C.npc.Robin.trauma gte 20>>罗宾缩着脚坐在椅子上，等你说完才抬头。“谢谢你肯告诉我。”<<nnpc_he 'Robin'>>问你能不能再待一会儿。<<elseif C.npc.Robin.dom gte 40>>“早点告诉我就好了。”罗宾倾过身，认真听你说完。<<elseif C.npc.Robin.lust gte 30>>罗宾认真听着，凑近过来把手覆在你手背上。“谢谢你愿意告诉我。”<<else>>罗宾一直听你说完。“想听听我今天的事吗？”见你点头，<<nnpc_he 'Robin'>>笑了。<</if>>
             <<case 'Whitney'>><<if C.npc.Whitney.dom gte 20 and C.npc.Whitney.love lt 40>>惠特尼嗤笑一声。“少抱怨，自己扛着。”不过等你说完，<<nnpc_he 'Whitney'>>也没急着起身。<<elseif C.npc.Whitney.love gte 60 and C.npc.Whitney.lust gte 35>>“真他妈够呛。”惠特尼把手臂搭到你椅背上，顺势把你往怀里带了带。“说吧。要我去收拾谁？”<<else>>“真他妈够呛。”惠特尼往后一靠，见你不说了，又望过来。“接着说，我听着呢。”等你说完，<<nnpc_he 'Whitney'>>才讲起回家路上的事。<</if>>
             <<case 'Kylar'>><<if C.npc.Kylar.rage gte 50>>凯拉尔想知道当时还有谁。你先讲清经过才回答，<<nnpc_he 'Kylar'>>听着，手指不住拧着椅边。<<else>>凯拉尔记得你先前提过的细节，又追问了一句。“这些事，你可以告诉我。”听起来<<nnpc_he 'Kylar'>>很高兴你肯开口。<</if>>
-            <<case 'Sydney'>>悉尼合上书。<<if _sydneyStatus.includes('corrupt')>>“跟我说说，是谁惹你不高兴了？”<<nnpc_he 'Sydney'>>坏笑着凑近听你说。<<elseif _sydneyStatus.includes('pure')>>“哪一件事还让你放不下？”<<nnpc_he 'Sydney'>>等你慢慢说完，随后也提起今天<<if $sydneyScience is 1>>在科学课上被西里斯留下来核对笔记的事<<else>>在图书馆犯的一点小错<</if>>。<<else>>“哪一件事还让你放不下？”<<nnpc_he 'Sydney'>>安静听完，也同你说起今天的一点琐事。<</if>>
+            <<case 'Sydney'>><<if _sydneyStatus.includes('corrupt')>>“跟我说说，是谁惹你不高兴了？”<<nnpc_he 'Sydney'>>坏笑着凑近听你说。<<elseif _sydneyStatus.includes('pure')>>“哪一件事还让你放不下？”<<if $daily.school.attended.science and $sydneySeen.includes('science')>>“上科学课的时候，你一直在走神。”<<else>>你一开口，悉尼就把书扣在了桌上。<</if>><<else>>“哪一件事还让你放不下？”<<nnpc_he 'Sydney'>>安静听完，也同你说起今天的一点琐事。<</if>>
           <</switch>>
         <<else>>
           <<if $flashbacks gte 1 and $controlled is 0>>你没说起那些事。身下的椅子和身旁熟悉的声音把你拉回了这间屋子。
@@ -398,7 +406,7 @@
 
 :: Deadwood Reblooms Property Life Finish
 <<set _estate to maplebirch.get('Finance').realEstate>>
-<<set _life_scene to _estate.life.scene>>
+<<set _life_scene to $Finance.real_estate.life.scene>>
 <<if !_estate.current or !_life_scene or _life_scene.property_id isnot _estate.current.id>>
   <<lanSwitch 'You had to stop before you could finish.' '还没来得及做完，你就不得不停了下来。'>><br><br>
   <<getouticon>><<lanLink `_estate.current ? ['Return to the sitting room', '返回起居室'] : ['Return to the agency', '返回房产中介']` `_estate.current ? 'Deadwood Reblooms Property Home' : 'Deadwood Reblooms Property Office'`>><</lanLink>><<exit>>
@@ -414,7 +422,7 @@
 <<language>>
   <<option 'EN'>>
     <<switch _life_scene.action>>
-      <<case 'meal'>>You set two portions of <<recipe_name _life_scene.item>> on the table. <<if Time.hour lt 11>>The meal gives you a little time together before the day's errands.<<elseif Time.hour gte 21>>You sit down for a late supper, keeping your voices low in the quiet house.<<else>>The kitchen smells of the food you prepared. For a while, the conversation follows the small things that happened today.<</if>><<if _life_scene.quality gte 2>> The cook has cleared the worktop and left you space at the table.<</if>>
+      <<case 'meal'>>You set two portions of <<recipe_name _life_scene.item>> on the table. <<if Time.hour gte 21 or Time.hour lt 5>> You keep your voices down over your late supper.<</if>>
       <<case 'tea'>>You bring two servings of <<recipe_name _life_scene.item>> to the table. You leave the washing-up until later and sit down together.
       <<case 'wash'>>
         <<switch _life_scene.partner>>
@@ -424,6 +432,8 @@
             Whitney flicks a little water at you when you reach for a mug. "All yours, then." <<nnpc_He 'Whitney'>> takes the tea towel anyway.
           <<case 'Sydney'>>
             Sydney hands you a plate to dry and fishes a teaspoon out of the suds. "I wondered where that went." You put it away with the others.
+          <<default>>
+            You dry the dishes as fast as <<print _life_scene.partner>> can wash them.
         <</switch>><<ghousekeeping 600>>
       <<case 'tidy'>>You clear the table and straighten the room. <<if currentSkillValue('housekeeping') gte 500>>You work from one side of the room to the other, leaving nothing to move twice.<<else>>You have to clear a place before putting the next pile away.<</if>><<if _life_scene.quality gte 2>> The housekeeper takes the cleared cups through to the kitchen while you finish the last pile.<</if>> The room feels easier to move through when you finish.
       <<case 'music'>>You put on a record. <span class='teal'>You feel a little less tense.</span>
@@ -436,7 +446,7 @@
     <</switch>>
   <<option 'CN'>>
     <<switch _life_scene.action>>
-      <<case 'meal'>>你在桌上摆了两份<<recipe_name _life_scene.item>>。<<if Time.hour lt 11>>这顿饭让你们在各自出门忙碌之前，还能一起坐会儿。<<elseif Time.hour gte 21>>夜已经深了，你们放低声音，安静吃着这顿夜宵。<<else>>厨房里仍留着烹调后的香气。你们边吃边聊，说起今天发生的小事。<</if>><<if _life_scene.quality gte 2>>厨师已经收好操作台，把餐桌旁的地方留给你们。<</if>>
+      <<case 'meal'>>你在桌上摆了两份<<recipe_name _life_scene.item>>。<<if Time.hour gte 21 or Time.hour lt 5>>夜深了，你们吃着夜宵，说话也放轻了些。<</if>>
       <<case 'tea'>>你把两份<<recipe_name _life_scene.item>>端到桌上，将洗餐具的事留到稍后，一起坐了下来。
       <<case 'wash'>>
         <<switch _life_scene.partner>>
@@ -446,6 +456,8 @@
             你伸手去拿杯子，惠特尼朝你弹了几滴水。“那就归你了。”<<nnpc_he 'Whitney'>>嘴上这么说，手里倒是拿起了擦杯布。
           <<case 'Sydney'>>
             悉尼递给你一只盘子让你擦干，又从泡沫里捞出一把小勺。“原来在这儿。”你把它和其他勺子收在一起。
+          <<default>>
+            <<print maplebirch.auto(_life_scene.partner)>>洗好一个，你就接过来擦干一个。
         <</switch>><<ghousekeeping 600>>
       <<case 'tidy'>>你擦净桌子，顺手理好杂物。<<if currentSkillValue('housekeeping') gte 500>>你从屋子这头一路收拾到那头，没白费一步工夫。<<else>>你得先清出一块地方，才放得下下一叠。<</if>><<if _life_scene.quality gte 2>>你收最后一叠时，保洁员顺手把脏杯子端去了厨房。<</if>>收拾完，屋里敞亮多了。
       <<case 'music'>>你放了张唱片。<span class='teal'>心情放松了些。</span>
@@ -475,7 +487,7 @@
 <<if _life_scene.partner and _life_scene.action isnot 'wine' and _life_scene.action isnot 'wash'>><<deadwood-reblooms-home-life-followup>><</if>>
 <<switch _life_scene.action>>
   <<case 'meal' 'tea'>>
-    <<getouticon>><<lanLink ['Clear the table', '收好餐桌'] 'Deadwood Reblooms Property Kitchen'>><</lanLink>><br>
+    <<getouticon>><<lanLink ['Clear the table', '收拾餐桌'] 'Deadwood Reblooms Property Kitchen'>><</lanLink>><br>
   <<case 'wash'>>
     <<getouticon>><<lanLink ['Back to the kitchen', '返回厨房'] 'Deadwood Reblooms Property Kitchen'>><<set $Finance.real_estate.life.scene to null>><</lanLink>><br>
   <<case 'film'>>

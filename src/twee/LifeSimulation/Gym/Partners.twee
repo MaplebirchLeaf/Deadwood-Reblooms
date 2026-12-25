@@ -11,7 +11,11 @@
         <<lanSwitch 'Whitney cuts in front of you on the track. “See that line? Loser carries both bags.”' '惠特尼抄近路挡在你前面。“瞧见那条线没？谁最后到，谁给对方拎包。”'>>
         <<set _deadwood_reblooms_choices to [['Race Whitney', '和惠特尼赛跑'], ['Stretch with Whitney', '和惠特尼一起拉伸']]>>
       <<case 'Mason'>>
-        <<lanSwitch 'Mason is jogging round the track. “Come along if you like. Just don’t expect me to keep count. Last time I ran an extra mile.”' '梅森正在绕场慢跑。“想跑就一起吧。可别指望我数圈，上回我多跑了一英里。”'>>
+        <<if Memories.Mason.has('rescuedPcUnderIce') and Weather.isFrozen('lake')>>
+          <<lanSwitch '“Sticking to dry land today?” Mason slows down beside you. “Good. I’ve only brought one towel.”' '“今天就在岸上练练？”梅森跑到你身旁，放慢了脚步。“那就好。我只带了一条毛巾。”'>>
+        <<else>>
+          <<lanSwitch 'Mason is jogging round the track. “Come along if you like. Just don’t expect me to keep count. Last time I ran an extra mile.”' '梅森正在绕场慢跑。“想跑就一起吧。可别指望我数圈，上回我多跑了一英里。”'>>
+        <</if>>
         <<set _deadwood_reblooms_choices to [['Run with Mason', '陪梅森跑步'], ['Ask Mason to check your stretches', '请梅森帮你纠正拉伸动作']]>>
       <<case 'Robin'>>
         <<if C.npc.Robin.trauma gte 40>>
@@ -25,7 +29,8 @@
     <</switch>><br><br>
     <<for _deadwood_reblooms_stretch, _deadwood_reblooms_choice range _deadwood_reblooms_choices>>
       <<capture _deadwood_reblooms_partner _deadwood_reblooms_stretch _deadwood_reblooms_start>>
-        <<exerciseicon>><<lanLink _deadwood_reblooms_choice>>
+        <<if _deadwood_reblooms_stretch>><<icon 'yoga.png'>><<elseif _deadwood_reblooms_partner is 'Robin'>><<exerciseicon>><<else>><<runicon>><</if>>
+        <<lanLink _deadwood_reblooms_choice>>
           <<set _deadwood_reblooms_partners to maplebirch.get('LifeSimulation').gym.partners>>
           <<set _deadwood_reblooms_test to maplebirch.get('LifeSimulation').testing>>
           <<if $passage is 'Deadwood Reblooms Life Simulation Gym Floor' and maplebirch.passage.title is $passage
@@ -89,4 +94,4 @@
       <</if>>
   <</switch>><<lstress>><br><br>
 <</if>>
-<<endevent>><<getinicon>><<lanLink ['Return to the training floor', '返回训练区'] 'Deadwood Reblooms Life Simulation Gym Floor'>><</lanLink>>
+<<endevent>><<getouticon>><<lanLink ['Return to the training floor', '返回训练区'] 'Deadwood Reblooms Life Simulation Gym Floor'>><</lanLink>>

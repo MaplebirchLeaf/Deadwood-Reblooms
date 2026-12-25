@@ -1,0 +1,249 @@
+:: Deadwood Reblooms Robin Asylum Widgets [widget]
+<!-- 强制遭遇由原版链接跳转接管，退出当前正文前仍须留下可继续的链接。 -->
+<<widget 'deadwood-reblooms-robin-asylum-next'>>
+  <span id='next'><<lanLink ['Next', '继续'] _args[0]>><<endevent>><</lanLink>></span><<nexttext>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-robin-asylum-links'>>
+  <<if $nextPassage or $nextPassageCheck or $combat or $replayScene or $statFreeze>><<exit>><</if>>
+  <<set $_robin_asylum_menu to document.querySelector('#passage-content [data-passage="Asylum Cell"]')>>
+  <<if $_robin_asylum_menu>>
+    <<if $Romance.robin.asylum.status is 'admitted' and $location is 'asylum' and $asylumstate is 'free' and $stress lt $stressmax>>
+      <<socialiseicon>><<lanLink ['Find Robin', '找罗宾'] 'Deadwood Reblooms Robin Asylum Meeting'>><</lanLink>><br>
+    <<elseif $Romance.robin.asylum.status is 'admitted' and $Romance.robin.asylum.met and $Romance.robin.asylum.plan gte 2 and $location is 'asylum' and $asylumstate is 'sleep' and Time.hour isnot 22 and $stress lt $stressmax and $asylumkeycard is 1 and !pcAreArmsBound('any')>>
+      <<getouticon>><<lanLink ['Escape with Robin', '和罗宾一起逃走'] 'Deadwood Reblooms Robin Asylum Escape'>><</lanLink>><br>
+    <</if>>
+  <</if>>
+<</widget>>
+
+:: Deadwood Reblooms Robin Asylum Meeting
+<<set $outside to 0>><<set $location to 'asylum'>><<asylumeffects>><<effects>>
+<<if $nextPassage or $nextPassageCheck or $combat or $replayScene or $statFreeze>><<deadwood-reblooms-robin-asylum-next 'Asylum'>><<exit>><</if>>
+<<npc Robin>><<person1>>
+<<if $Romance.robin.asylum.status isnot 'admitted' or $asylumstate isnot 'free' or $stress gte $stressmax>>
+  <<lanSwitch 'You cannot meet Robin here right now. An orderly points you back down the corridor.' '现在没法在这里与罗宾见面。护工指了指走廊，催你回去。'>>
+<<else>>
+  <<if !$Romance.robin.asylum.met>>
+    <<set $Romance.robin.asylum.met to true>>
+    <<lanSwitch 'You spot Robin by the window in the recreation room. You’re halfway across the room when <<he>> sees you.' '罗宾坐在活动室的窗边。你走到半路，罗宾抬起了头。'>>
+    <br>
+    <<lanSwitch '“You came!” <<He>> gets up so fast <<his>> chair tips over. An orderly shouts at <<him>> to pick it up.' '“你来啦！”<<He>>一下子站起来，碰翻了椅子。护工吼了一声，叫<<him>>把椅子扶起来。'>>
+    <br><br>
+    <<lanSwitch 'You help <<him>> right it. Robin stares at your clothes. “Oh. They got you too.”' '你帮忙扶起椅子。罗宾这才看清你身上穿的衣服。“啊……你也被抓进来了。”'>>
+    <br>
+    <<if C.npc.Robin.trauma lt 80 and C.npc.Robin.dom gte 60>>
+      <<lanSwitch '“Sit here. You can see both doors from here.” <<He>> pulls up a chair for you.' '“坐这儿吧。从这儿能看见两扇门。”<<He>>替你拉了把椅子。'>>
+    <<else>>
+      <<lanSwitch '“Can you stay a bit? They won’t let me sit with anyone at meals.”' '“你能陪我坐一会儿吗？吃饭的时候他们都不让我跟别人坐。”'>>
+    <</if>>
+    <<if Time.days - $Romance.robin.asylum.admitted_day gte 7>>
+      <br><<lanSwitch 'A bell rings. Robin gets to <<his>> feet before the orderlies even reach the door.' '铃一响，罗宾就站了起来。护工还没走到门口。'>>
+    <</if>>
+  <<elseif $Romance.robin.asylum.plan is 0>>
+    <<lanSwitch 'Robin waves you over to the window. <<He>>’s saved you a seat.' '罗宾在窗边朝你招手。<<He>>给你留了个座。'>>
+  <<elseif $Romance.robin.asylum.plan is 1>>
+    <<if C.npc.Robin.trauma lt 80 and C.npc.Robin.dom gte 60>>
+      <<lanSwitch 'Robin slides a scrap of paper under your hand. “That’s the office. See the door just past it? I couldn’t get close enough to see the lock.”' '罗宾往你手底下塞了张纸。“这里是办公室。看见后面那扇门了吗？我没敢走得太近，没看清用的什么锁。”'>>
+    <<else>>
+      <<lanSwitch '“I got as far as the office. Then someone called my name.” Robin smooths out a crumpled scrap of paper. “There’s a door just past it. I’m sorry. That’s all I saw.”' '“我刚走到办公室，就有人喊我。”罗宾把一张揉皱的纸慢慢抹平。“后头有扇门。对不起，我没敢再往前走。”'>>
+    <</if>>
+  <<else>>
+    <<if $asylumkeycard is 1>>
+      <<lanSwitch 'Robin points out the window where the service corridor runs, and says the guards thin out after lights out. You already have what you need. Robin grips your sleeve. "If they catch us... please do not leave me behind. I will not leave you either."' '罗宾指着窗外那条侧廊，说熄灯之后守卫会变少。你需要的东西已经到手了。罗宾攥住你的袖子。“要是被抓到……请别丢下我。我也不会丢下你。”'>>
+    <<else>>
+      <<lanSwitch 'Robin points out the window where the service corridor runs, and says the guards thin out after lights out. It is you who works out that Harper carries the keycard. Robin grips your sleeve. "If they catch us... please do not leave me behind. I will not leave you either."' '罗宾指着窗外那条侧廊，说熄灯之后守卫会变少。是你看出来门禁卡在哈珀身上。罗宾攥住你的袖子。“要是被抓到……请别丢下我。我也不会丢下你。”'>>
+    <</if>>
+  <</if>>
+  <br><br>
+  <<if $Romance.robin.asylum.visit_day isnot Time.days>>
+    <<socialiseicon>><<lanLink ['Spend time with Robin (0:30)', '陪罗宾待一会儿 (0:30)'] 'Deadwood Reblooms Robin Asylum Visit'>><</lanLink>><br>
+    <<if $exposed is 0 or ($exposed is 1 and hasSexStat('exhibitionism', 3)) or ($exposed is 2 and hasSexStat('exhibitionism', 5))>>
+      <<exerciseicon>><<lanLink ['Exercise outside with Robin (0:30)', '和罗宾到外面锻炼 (0:30)'] 'Deadwood Reblooms Robin Asylum Exercise'>><</lanLink>><<gathletics>><<gtiredness>><br>
+    <</if>>
+  <</if>>
+  <<if $Romance.robin.asylum.plan lt 2 and $Romance.robin.asylum.plan_day isnot Time.days>>
+    <<socialiseicon>><<lanLink ['Plan your escape (0:20)', '商量怎么逃出去 (0:20)'] 'Deadwood Reblooms Robin Asylum Plan'>><</lanLink>>
+  <<elseif $Romance.robin.asylum.plan lt 2>>
+    <span class='blue'><<lanSwitch 'You need time to observe another staff shift before planning further.' '要再观察一次换班，才能把计划往下推进。'>></span>
+  <<else>>
+    <<if $asylumkeycard is 1>>
+      <<lanSwitch 'You have the keycard. You must wait until lights out, free your arms and reach the corridor without alerting the orderlies.' '你已经拿到门禁卡。还得等到熄灯、解开双臂的束缚，并在不惊动护工的情况下进入走廊。'>>
+    <<else>>
+      <<lanSwitch 'Harper has a keycard. Taking it will be dangerous; the orderlies punish escape attempts.' '哈珀身上有门禁卡。拿到它并不容易。护工和医生会严厉惩罚企图出逃的人。'>>
+    <</if>>
+  <</if>>
+<</if>>
+<br><br><<getouticon>><<lanLink ['Back into the yard', '回到院内'] 'Asylum'>><<endevent>><</lanLink>>
+
+:: Deadwood Reblooms Robin Asylum Visit
+<<set $outside to 0>><<set $location to 'asylum'>><<asylumeffects>><<effects>>
+<<if $nextPassage or $nextPassageCheck or $combat or $replayScene or $statFreeze>><<deadwood-reblooms-robin-asylum-next 'Asylum'>><<exit>><</if>>
+<<npc Robin>><<person1>>
+<<if $Romance.robin.asylum.status is 'admitted' and $Romance.robin.asylum.met and $Romance.robin.asylum.visit_day isnot Time.days and $asylumstate is 'free' and $stress lt $stressmax>>
+  <<pass 30>>
+  <<if $nextPassage or $nextPassageCheck or $combat or $replayScene or $statFreeze or $location isnot 'asylum' or $passage isnot 'Deadwood Reblooms Robin Asylum Visit' or $Romance.robin.asylum.status isnot 'admitted'>><<deadwood-reblooms-robin-asylum-next 'Asylum'>><<exit>><</if>>
+  <<set $Romance.robin.asylum.visit_day to Time.days>>
+  <<set _robin_visit to maplebirch.get('DeadwoodReblooms').random.int(1, 4)>>
+  <<switch _robin_visit>>
+    <<case 1>>
+      <<lanSwitch 'Robin shows you a map of the town. “There’s the orphanage. And that’s…” <<He>> frowns. “Hang on. Where’s the beach?” You turn the book the right way up.' '罗宾指着书上的地图给你看。“这儿是孤儿院。那边是……咦？海滩呢？”你把书掉了个头。'>>
+    <<case 2>>
+      <<lanSwitch 'A trolley squeaks past. Robin catches your hand under the table. “It’s all right,” <<he>> tells you. “That one’s just laundry.”' '门外传来推车的吱呀声。罗宾在桌底下抓住你的手。“没事。”<<he>>对你说。“这辆是收衣服的。”'>>
+    <<case 3>>
+      <<lanSwitch 'Robin has saved half a biscuit from lunch. "I was not sure they would let us sit together," Robin says. You break it in two before the orderly returns.' '罗宾从午餐里留了半块饼干。“我不知道他们会不会让我们坐在一起。”罗宾说。趁护工回来之前，你把饼干掰成两半。'>>
+    <<case 4>>
+      <<if $Romance.robin.lemonade gt 0 or $Romance.robin.chocolate gt 0>>
+        <<lanSwitch '“I left the cart out.” Robin looks up. “Do you think anyone’s brought it in? The wheels go all funny if they get wet.”' '“我忘了收摊车。”罗宾抬起头。“你说会有人帮我把它推进去吗？那两个轮子一沾水就不好使。”'>>
+      <<else>>
+        <<lanSwitch 'You play noughts and crosses on the back of a leaflet. Robin wins three games before you notice <<he>>’s been taking the first turn every time.' '你们在传单背面玩起了井字棋。罗宾连赢三局，你才发现每回都是<<he>>先下。'>>
+      <</if>>
+  <</switch>>
+  <<if isLoveInterest('Robin')>>
+    <br><br><<lanSwitch 'Robin rests against your shoulder. "I missed this," <<he>> whispers. At the sound of keys, <<he>> sits straight again, but stays beside you.' '罗宾靠在你肩上。“我好想这样。”<<he>>小声说。钥匙声响起时，<<he>>重新坐直了，却没有挪开。'>>
+  <<elseif C.npc.Robin.dom gte 60 and C.npc.Robin.trauma lt 80>>
+    <br><br><<lanSwitch '“What about you?” Robin asks. “You haven’t told me what they did to you.”' '“你呢？”罗宾问。“你还没跟我说，他们把你怎么了？”'>>
+  <</if>>
+  <<npcincr Robin trauma -2>><<npcincr Robin love 1>><<lrtrauma>><<glove>>
+<<else>>
+  <<lanSwitch 'Robin needs some quiet now.' '罗宾现在需要安静一会。'>>
+<</if>>
+<br><br><<getouticon>><<lanLink ['Back into the yard', '回到院内'] 'Asylum'>><<endevent>><</lanLink>>
+
+:: Deadwood Reblooms Robin Asylum Exercise
+<<set $outside to 1>><<set $location to 'asylum'>><<asylumeffects>><<effects>>
+<<if $nextPassage or $nextPassageCheck or $combat or $replayScene or $statFreeze>><<deadwood-reblooms-robin-asylum-next 'Asylum'>><<exit>><</if>>
+<<if $Romance.robin.asylum.status is 'admitted' and $Romance.robin.asylum.met and $Romance.robin.asylum.visit_day isnot Time.days and $asylumstate is 'free' and $stress lt $stressmax and ($exposed is 0 or ($exposed is 1 and hasSexStat('exhibitionism', 3)) or ($exposed is 2 and hasSexStat('exhibitionism', 5)))>>
+  <<pass 30>>
+  <<if $nextPassage or $nextPassageCheck or $combat or $replayScene or $statFreeze or $location isnot 'asylum' or $passage isnot 'Deadwood Reblooms Robin Asylum Exercise' or $Romance.robin.asylum.status isnot 'admitted'>><<deadwood-reblooms-robin-asylum-next 'Asylum'>><<exit>><</if>>
+  <<set $Romance.robin.asylum.visit_day to Time.days>>
+  <<npc Robin>><<person1>>
+  <<lanSwitch 'You join Robin on the path around the grounds. An orderly watches from the door. You start at a walk, then pick up the pace whenever the path turns away from the building.' '你和罗宾走上绕院子的小路。护工站在门口盯着。你们先慢慢走，等小路拐向楼后的时候，再加快脚步。'>>
+  <br><br>
+  <<if C.npc.Robin.trauma gte 80>>
+    <<lanSwitch 'Robin stops when a whistle sounds across the yard. You stop too. It was meant for another patient. You wait until <<he>> looks up, then start the next lap together.' '院子另一头传来哨声，罗宾停住了脚步。你也停下来。那声哨子是在叫别人。你等到<<he>>抬起头，再陪<<him>>走下一圈。'>>
+  <<elseif C.npc.Robin.dom gte 60>>
+    <<lanSwitch 'Robin starts counting laps under <<his>> breath. "One more?" <<he>> asks. <<He>> is breathing hard, but waits for you before starting again.' '罗宾小声数着圈数。“再跑一圈？”<<he>>问，喘得厉害，却还是等着你一起迈步。'>>
+  <<else>>
+    <<lanSwitch 'Robin falls a few paces behind. You slow down until <<he>> catches up. By the last lap, <<he>> is keeping pace without watching your feet.' '罗宾落下了几步。你放慢脚步，等<<he>>追上来。到了最后一圈，<<he>>已经不必盯着你的脚，也能跟上了。'>>
+  <</if>>
+  <br><br><<lanSwitch 'The two of you finish out of breath. When the orderly calls you back inside, Robin asks whether you can do this again.' '你们两个都跑得气喘吁吁。护工叫你们回去时，罗宾问，以后还能不能一起跑。'>>
+  <<if $exposed is 2>><<exhibitionismMessage 5>><<elseif $exposed is 1>><<exhibitionismMessage 3>><</if>>
+  <<athletics 2>><<tiredness 3>><<stress -6>><<npcincr Robin trauma -1>><<gathletics>><<gtiredness>><<lstress>><<lrtrauma>>
+<<else>>
+  <<lanSwitch 'Robin cannot join you outside right now.' '罗宾现在没法陪你到外面去。'>>
+<</if>>
+<br><br><<getouticon>><<lanLink ['Back into the yard', '回到院内'] 'Asylum'>><<endevent>><</lanLink>>
+
+:: Deadwood Reblooms Robin Asylum Plan
+<<set $outside to 0>><<set $location to 'asylum'>><<asylumeffects>><<effects>>
+<<if $nextPassage or $nextPassageCheck or $combat or $replayScene or $statFreeze>><<deadwood-reblooms-robin-asylum-next 'Asylum'>><<exit>><</if>>
+<<npc Robin>><<person1>>
+<div id='deadwood-reblooms-robin-asylum-plan'>
+<<if $Romance.robin.asylum.status is 'admitted' and $Romance.robin.asylum.met and $Romance.robin.asylum.plan lt 2 and $Romance.robin.asylum.plan_day isnot Time.days and $asylumstate is 'free' and $stress lt $stressmax>>
+  <<pass 20>>
+  <<if $nextPassage or $nextPassageCheck or $combat or $replayScene or $statFreeze or $location isnot 'asylum' or $passage isnot 'Deadwood Reblooms Robin Asylum Plan' or $Romance.robin.asylum.status isnot 'admitted'>><<deadwood-reblooms-robin-asylum-next 'Asylum'>><<exit>><</if>>
+  <<set $Romance.robin.asylum.plan_day to Time.days>>
+  <<set $Romance.robin.asylum.plan += 1>>
+  <<if $Romance.robin.asylum.plan is 1>>
+    <<if C.npc.Robin.trauma lt 80 and C.npc.Robin.dom gte 60>>
+      <<lanSwitch 'You go over the times you have both seen the staff move. Robin points at the recreation room window without being asked. "That one looks straight down the corridor. If we watch from there, we will know when it is clear." <<He>> waits for you to agree before writing anything down.' '你和罗宾各自说了个护工换班的时间。还没等你问起来，罗宾就指向活动室的窗户。“那扇窗正对着走廊。从那儿盯着，就知道什么时候没人。”<<He>>等你点头，才把要点记下来。'>>
+    <<else>>
+      <<lanSwitch 'You go over the times you have both seen the staff move. Robin says, in a small voice, that the recreation room window looks straight down the corridor, and then falls silent, waiting for you to decide what to do with that. You set the meeting place and the time yourself, and make Robin repeat it back until you are sure it is remembered.' '你问罗宾上次见到护工换班是几点。罗宾小声说，活动室的窗户正对着走廊，说完就低下头，等你去想这有什么用。碰头的地点和时间由你定下，你再让罗宾复述一遍，确认没有记错。'>>
+    <</if>>
+  <<else>>
+    <<if C.npc.Robin.trauma lt 80 and C.npc.Robin.dom gte 60>>
+      <<lanSwitch 'Robin goes over the service corridor beyond the staff door a second time, keeping <<his>> voice level. "Past the office, then left. I am sure of that part." You work out the route to the fence and where the guards change. Robin follows your finger along it and nods, then hides the scrap of paper before an orderly enters.' '罗宾把员工通道后的侧廊又说了一遍，声音平稳。“过了办公室往左。这一段我确定。”通往围栏的路线和守卫换班的位置由你推出来。罗宾顺着你的手指看过去，点了点头，随后赶在护工进门前把纸片藏好。'>>
+    <<else>>
+      <<lanSwitch 'Robin describes the service corridor beyond the staff door a second time, in the same words, to be sure of it. You work out the route to the fence and where the guards change. Robin follows your finger along it and nods, then hides the scrap of paper before an orderly enters.' '罗宾把员工通道后的侧廊又描述了一遍，用的还是同样的措辞，生怕说错。通往围栏的路线和守卫换班的位置由你推出来。罗宾顺着你的手指看过去，点了点头，随后赶在护工进门前把纸片藏好。'>>
+    <</if>>
+  <</if>>
+  <<npcincr Robin love 1>><<glove>>
+  <br><br>
+  <<socialiseicon>>
+  <<lanLink ['Time the guard shifts', '记下守卫换班的空档']>>
+    <<replace '#deadwood-reblooms-robin-asylum-plan'>>
+      <<set $Romance.robin.asylum.tactic to 'shifts'>>
+      <<lanSwitch 'You and Robin count the seconds between rounds until you know which corridor goes quiet first. <span class="green">Timing the shifts will improve your odds when you make a break for the gate.</span>' '你和罗宾默默数着巡逻之间的秒数，摸清了哪段走廊最先安静下来。<span class="green">记准换班空档能提高你们冲向大门时的成功率。</span>'>>
+    <</replace>>
+  <</lanLink>><br>
+  <<socialiseicon 'ask'>>
+  <<lanLink ['Prep the service door latch', '预先处理员工门门闩']>>
+    <<replace '#deadwood-reblooms-robin-asylum-plan'>>
+      <<set $Romance.robin.asylum.tactic to 'door'>>
+      <<lanSwitch 'Robin keeps watch while you test the loose latch on the service door and leave a thin wedge tucked in the frame. <span class="blue">A prepped door will give you both a cleaner fallback if anything goes wrong.</span>' '罗宾替你望风，你试出员工门松动的门闩，在门框边藏好一块薄木楔。<span class="blue">真要失手时，提前留好的门能让你们少受些折腾。</span>'>>
+    <</replace>>
+  <</lanLink>>
+<<else>>
+  <<lanSwitch 'There is nothing more to plan here.' '这里已经没有更多需要商量的事。'>>
+<</if>>
+</div>
+<br><br><<getouticon>><<lanLink ['Back into the yard', '回到院内'] 'Asylum'>><<endevent>><</lanLink>>
+
+:: Deadwood Reblooms Robin Asylum Escape
+<<set $outside to 0>><<set $location to 'asylum'>><<asylumeffects>><<effects>>
+<<if $nextPassage or $nextPassageCheck or $combat or $replayScene or $statFreeze>><<deadwood-reblooms-robin-asylum-next 'Asylum'>><<exit>><</if>>
+<<npc Robin>><<person1>>
+<<if $Romance.robin.asylum.status is 'admitted' and $Romance.robin.asylum.met and $Romance.robin.asylum.plan gte 2 and $asylumkeycard is 1 and $asylumstate is 'sleep' and Time.hour isnot 22 and $stress lt $stressmax and !pcAreArmsBound('any')>>
+  <<set _escape_bonus to $Romance.robin.asylum.tactic is 'shifts' ? 10 : 0>>
+  <<set _escape_chance to Math.clamp(45 + _escape_bonus + currentSkillValue('skulduggery') / 8 + $asylumstatus / 4 - $suspicion / 3, 20, 90)>>
+  <<lanSwitch 'You open the staff door with Harper\'s keycard. Robin meets you beyond the corner, pale but ready. The sound of a trolley approaching forces you both against the wall. You wait for it to pass, then make for the outer gate.' '你用哈珀的门禁卡打开员工通道。罗宾在转角后与你会合，脸色苍白，却已经准备好了。一辆推车的声音逼得你们贴紧墙面。等车过去，才赶向外门。'>>
+  <br><br>
+  <<if maplebirch.get('DeadwoodReblooms').random.int(1, 100) lte _escape_chance>>
+    <<lanSwitch 'A guard turns just as you reach the gate. Robin pulls you behind the supply trolley; its wheels squeal loudly enough to mask the card reader. You squeeze through, cross the grounds and climb the fence together. Only when the trees hide the asylum do you stop running. Robin is still holding your hand.' '你们刚到大门，一名守卫就转过头来。罗宾把你拉到运货车后，车轮的吱呀声正好盖过读卡器的响动。你们挤过门，穿过院子，一起翻越围栏。直到树林遮住精神病院，你们才敢停下。罗宾还握着你的手。'>>
+    <br><br><span class='green'><<lanSwitch 'You both made it beyond the fence.' '你们两个都翻出了围栏。'>></span>
+    <<asylumescape>><<run maplebirch.get('Romance').robin.asylum.escape()>><<badEndTrackingEnd 'Asylum' { reason: 'asylumSabotage' }>>
+    <<unset $Romance.robin.asylum.tactic>>
+    <<stress -12>><<trauma -6>><<npcincr Robin trauma -15>><<npcincr Robin love 5>><<lstress>><<ltrauma>><<lrtrauma>><<glove>>
+    <br><br><<lanLink ["Continue","继续"] 'Deadwood Reblooms Robin Asylum Reunion'>><</lanLink>>
+  <<else>>
+    <<if $Romance.robin.asylum.tactic is 'door'>>
+      <<lanSwitch 'The guard hears the card reader and shouts. The wedge in the service door buys you both a few seconds, keeping the orderlies from cornering you right away, though they still seize the card and drag you apart. Robin cries out as they take Robin back to the ward.' '守卫听见读卡器的声音，厉声喊人。员工门里预先塞好的木楔替你们多争出几秒，没让护工立刻把路堵死，但他们还是夺走了门禁卡，将你们强行分开。罗宾被带回病区时，喊了你的名字。'>>
+      <<set $asylumkeycard to 0>><<set $Romance.robin.asylum.plan to 1>>
+      <<npcincr Robin trauma 5>><<trauma 8>><<stress 8>><<grtrauma true>><<gtrauma>><<gstress>>
+    <<else>>
+      <<lanSwitch 'The guard hears the card reader and shouts. Robin shoves you toward the nearer exit, but the orderlies block it. You refuse to leave Robin behind. They seize the card and drag you apart. Robin cries out as they take Robin back to the ward.' '守卫听见读卡器的声音，厉声喊人。罗宾推你朝近处的出口跑，护工却堵住了路。你不肯丢下罗宾。他们夺走门禁卡，将你们强行分开。罗宾被带回病区时，喊了你的名字。'>>
+      <<set $asylumkeycard to 0>><<set $Romance.robin.asylum.plan to 1>>
+      <<npcincr Robin trauma 8>><<trauma 12>><<stress 12>><<grtrauma true>><<gtrauma>><<gstress>>
+    <</if>>
+    <br><br><<asylumpunish>>
+  <</if>>
+<<else>>
+  <<lanSwitch 'You and Robin cannot leave this way without a keycard, a complete plan and a chance after lights out.' '没有门禁卡、周全的计划和熄灯后的机会，你和罗宾无法从这里逃走。'>>
+  <br><br><<lanLink ['Back into the yard', '回到院内'] 'Asylum'>><<endevent>><</lanLink>>
+<</if>>
+
+:: Deadwood Reblooms Robin Asylum Reunion
+<<set $outside to 1>><<set $location to 'forest'>><<effects>><<npc Robin>><<person1>>
+<<if $nextPassage or $nextPassageCheck or $combat or $replayScene or $statFreeze or $Romance.robin.asylum.status isnot 'recovering'>><<deadwood-reblooms-robin-asylum-next 'Forest'>><<exit>><</if>>
+<div id='deadwood-reblooms-robin-asylum-reunion'>
+<<lanSwitch '“Wait.” Robin bends over, panting. “I can’t run any more.” You stop to listen. All you can hear is the pair of you gasping for breath.' '“等等。”罗宾弯下腰直喘气。“我跑不动了。”你停下来听了听。只有你们俩的喘气声。'>>
+<br><br>
+<<loveicon 'hug'>>
+<<lanLink ['Hold Robin close', '抱紧罗宾']>>
+  <<replace '#deadwood-reblooms-robin-asylum-reunion'>>
+    <<lanSwitch 'You draw Robin close. For a moment Robin stands rigid, listening for footsteps. Then Robin leans into you and begins to shake. You stay until Robin can breathe evenly again. When you step apart, Robin reaches for your hand.' '你把罗宾拉进怀里。罗宾僵着身子，仍在听身后有没有脚步声。过了一会，罗宾靠向你，浑身发抖。你没有催，直到罗宾的呼吸慢慢平稳。分开时，罗宾重新握住你的手。'>>
+    <br><br><<getouticon>><<lanLink ['Enter the forest', '进入森林'] 'Forest'>><<set $forest to 100>><<endevent>><</lanLink>>
+  <</replace>>
+<</lanLink>><br>
+<<socialiseicon 'ask'>>
+<<lanLink ['Ask Robin what comes next', '问罗宾今后的打算']>>
+  <<replace '#deadwood-reblooms-robin-asylum-reunion'>>
+    <<lanSwitch '“What’s the first thing you’ll do when you get home?” you ask.' '“回去头一件事想干什么？”你问。'>>
+    <<if $Romance.robin.shop>>
+      <<lanSwitch '“Eat a whole tub of ice cream.” Robin grins. “I’ve got one hidden behind the fruit in the shop.”' '“吃掉一整盒冰淇淋。”罗宾笑了。“店里还有一盒，我藏在水果后头了。”'>>
+    <<elseif $Romance.robin.lemonade gt 0 or $Romance.robin.chocolate gt 0>>
+      <<lanSwitch '“Hot chocolate. With all the marshmallows I want.”' '“喝热巧克力。想放多少棉花糖就放多少。”'>>
+    <<else>>
+      <<lanSwitch '“Lock my door.” <<He>> looks at you. “From the inside, I mean.”' '“锁门。”<<He>>抬头看你。“我自己从里面锁。”'>>
+    <</if>>
+    <br><br><<getouticon>><<lanLink ['Enter the forest', '进入森林'] 'Forest'>><<set $forest to 100>><<endevent>><</lanLink>>
+  <</replace>>
+<</lanLink>><br><br>
+<<getouticon>>
+<<lanLink ['Keep moving together', '一起继续赶路']>>
+  <<replace '#deadwood-reblooms-robin-asylum-reunion'>>
+    <<lanSwitch 'You gesture toward the path. Robin nods and follows, keeping close enough that your shoulders brush. Neither of you speaks until the asylum lights are far behind you.' '你指向林间小路。罗宾点点头，紧跟在你身侧，肩膀偶尔碰到一起。直到精神病院的灯光被远远甩在身后，你们才重新开口。'>>
+    <br><br><<getouticon>><<lanLink ['Enter the forest', '进入森林'] 'Forest'>><<set $forest to 100>><<endevent>><</lanLink>>
+  <</replace>>
+<</lanLink>>
+</div>

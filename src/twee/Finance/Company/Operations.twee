@@ -2,7 +2,7 @@
 <<deadwood-reblooms-company-header>>
 <<if !_company.board.listed or !_company.working>><<deadwood-reblooms-company-return>><<exit>><</if>>
 <<set _industry to maplebirch.get('Finance').industry, _operations to _company.operations>>
-<<set _programme to _operations.state.programme, _transfer to _operations.state.transfer>>
+<<set _programme to $Finance.company.operations.programme, _transfer to $Finance.company.operations.transfer>>
 <<set _operations_plans to _operations.orders.plans>>
 <<set _transfer_names to Object.fromEntries(_industry.terms.sites.map(site => [site.id, maplebirch.t(site.name)]))>>
 <<set _transfer_names.company to lanSwitch('Operating account', '企业经营账户')>>
@@ -14,8 +14,8 @@
   <span class='red'><<lanSwitch 'The funds or factories available have changed. Choose again.' '可用的钱或厂房有变，请重新选择。'>></span><br><br>
 <</if>>
 <<if ['operations-clear', 'operations-unavailable'].includes(_company_state.result)>><<set _company_state.result to null>><</if>>
-<<if _company.executive and (_operations.available or _operations.state.automatic)>>
-  <<if _operations.state.automatic>>
+<<if _company.executive and (_operations.available or $Finance.company.operations.automatic)>>
+  <<if $Finance.company.operations.automatic>>
     <<lanSwitch 'Your accountant is managing the office bills and factory reserves.' '办公室账单和各厂的周转金已交给会计打理。'>><br><br>
     <<icon 'company/project-files.png'>><<lanLink ['Take back the accounts', '收回账目'] $passage>><<run maplebirch.get('Finance').company.operations.automate(false)>><</lanLink>><br><br>
   <<else>>
@@ -44,7 +44,7 @@
   <<foldout false "_company_transfer_foldout">>
     <span class='gold'><<lanSwitch 'Transfer working funds' '调拨周转金'>></span>
     <<for _factory_name, _factory_site range _transfer_sites>>
-      <<= _factory_name>> · <<lanSwitch 'Available: ' '可调拨：'>><<printmoney `_factory_site === 'company' ? _operations.state.cash + _company.board.state.capital : _industry.transferable($Finance.industry.factories[_factory_site])`>><br>
+      <<= _factory_name>> · <<lanSwitch 'Available: ' '可调拨：'>><<printmoney `_factory_site === 'company' ? $Finance.company.operations.cash + $Finance.company.board.capital : _industry.transferable($Finance.industry.factories[_factory_site])`>><br>
     <</for>>
     <label><<lanSwitch 'From ' '转出账户 '>><<listbox '_transfer_from' autoselect>><<optionsfrom _transfer_sites>><</listbox>></label><br>
     <label><<lanSwitch 'To ' '转入账户 '>><<listbox '_transfer_to' autoselect>><<optionsfrom _transfer_sites>><</listbox>></label><br>
@@ -63,7 +63,7 @@
   <</for>>
 <</if>>
 <<if !_company.executive>><<deadwood-reblooms-company-return>><<exit>><</if>>
-<<if _operations.state.reservation>>
+<<if $Finance.company.operations.reservation>>
   <<lanSwitch 'Joint order reserved. Idle managers will wait for the remaining lines.' '已预约联合单。空闲产线将等其他厂完工后一起接单。'>><br><br>
   <<refuseicon>><<lanLink ['Cancel reservation', '取消预约'] $passage>><<set $Finance.company.operations.reservation to null>><</lanLink>><br>
 <</if>>
@@ -106,7 +106,7 @@
     <</capture>>
   <</deadwood-reblooms-card>>
 <</for>>
-<<if !_operations.state.reservation and !_operations.orders.active and !_operations_plans.length>>
+<<if !$Finance.company.operations.reservation and !_operations.orders.active and !_operations_plans.length>>
   <<if !_company.staff.accountant or !_company.staff.sales>>
     <<lanSwitch 'Joint contracts need an accountant and a sales clerk on duty.' '联合订单需要在岗的会计和销售。'>><br>
   <<elseif !_programme or Math.floor(Time.days) gte _programme.signed_day + _company.terms.supply_programme.interval>>

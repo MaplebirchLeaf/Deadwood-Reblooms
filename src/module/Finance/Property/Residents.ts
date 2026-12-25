@@ -22,7 +22,7 @@ export default class Residents {
   }
 
   public partner(name: string): boolean {
-    if (Debug.testing('RobinHome') && (name === 'Robin' || name === 'Adrian')) return true;
+    if (Debug.testing('RobinHome') && ['Robin', 'Adrian', 'Whitney'].includes(name)) return true;
     if (name === 'Adrian') return Debug.testing('Adrian') || (this.core.npc.memory('Adrian').has('romance') && window.isLoveInterest(name));
     if (name === 'Remy') return V.Romance?.remy?.romance === true;
     if (name === 'Tsukihan' && !V.MoreTransformations?.shrine?.home_invited) return false;
@@ -36,12 +36,12 @@ export default class Residents {
   }
 
   public allows(id: string, name?: string): boolean {
-    const management = this.estate.state.management[id];
+    const management = V.Finance.real_estate.management[id];
     return this.estate.canVisit(id) && management?.auction_day == null && (!name || this.fits(name, id));
   }
 
   public members(id: string): string[] {
-    const { residents, management } = this.estate.state;
+    const { residents, management } = V.Finance.real_estate;
     if (!this.estate.owns(id) || management[id]?.rented) return [];
     return (residents[id] ?? []).filter(name => this.fits(name, id) && this.partner(name));
   }
@@ -59,7 +59,7 @@ export default class Residents {
     const npc = C.npc[name];
     if (npc?.init !== 1 || !['active', 'rescued'].includes(npc.state)) return false;
     if (name === 'Wren') return npc.state === 'active';
-    if (name === 'Robin') return V.robin.punishment.current === 'none' && V.robin.hurt.daysLeft === 0;
+    if (name === 'Robin') return V.Romance.robin.asylum.status !== 'admitted' && V.robin.punishment.current === 'none' && V.robin.hurt.daysLeft === 0;
     return name !== 'Sydney' || (npc.state === 'active' && V.daily.sydney?.punish !== 1);
   }
 
@@ -74,7 +74,7 @@ export default class Residents {
     if (!V.Finance?.real_estate || V.replayScene) return original;
     const property = this.address(name);
     if (!property || !this.available(name)) return original;
-    if (name === 'Robin' && (V.robin.locationOverride?.during?.includes(Time.hour) || V.christmas_robin_lewd === 1 || (Time.hour === 21 && V.robin.stayedUp))) return original;
+    if (name === 'Robin' && (V.robin.locationOverride?.during?.includes(Time.hour) || V.robin.christmas.invitedPcToUnwrap || (Time.hour === 21 && V.robin.stayedUp))) return original;
     if (name === 'Whitney') {
       const visit = this.estate.outings.home(name, property.id);
       if (visit === false) return 'deadwood_reblooms_outing';
@@ -91,16 +91,17 @@ export default class Residents {
     if (this.estate.isFrozen(id)) return [];
     return (occupants ?? this.town(id)).filter(profile => {
       if (!this.available(profile.id)) return false;
-      if (profile.id === 'Robin') return window.getRobinLocation() === 'deadwood_reblooms_home';
-      if (profile.id === 'Kylar') return window.getKylarLocation().area === 'deadwood_reblooms_home';
+      if (Debug.testing('RobinHome')) return true;
+      if (profile.id === 'Robin') return maplebirch.npc.Schedule.get('Robin').location === 'deadwood_reblooms_home';
+      if (profile.id === 'Kylar') return maplebirch.npc.Schedule.get('Kylar').location === 'deadwood_reblooms_home';
       if (profile.id === 'Whitney') return this.location('Whitney', 'flats') === 'deadwood_reblooms_home';
       const visit = this.estate.outings.home(profile.id, id);
       if (visit !== null) return visit;
       switch (profile.id) {
         case 'Sydney':
-          return this.sydneyNight;
+          return this.sydneyNight && !this.core.get('Romance')!.sydney.estateVisitActive && !this.core.get('Romance')!.sydney.templeStay;
         case 'Adrian':
-          return Debug.testing('RobinHome') || Debug.testing('Adrian') || this.core.npc.Schedule.get('Adrian').location === 'deadwood_reblooms_home';
+          return Debug.testing('Adrian') || this.core.npc.Schedule.get('Adrian').location === 'deadwood_reblooms_home';
         case 'Mason':
           return C.npc.Mason.state === 'active' && (Time.hour >= 21 || Time.hour < 7);
         case 'Wren': {
@@ -126,20 +127,23 @@ export default class Residents {
   }
 
   public prune(): void {
-    for (const [id, names] of Object.entries(this.estate.state.residents)) {
+    for (const [id, names] of Object.entries(V.Finance.real_estate.residents)) {
       const members = this.members(id);
       if (members.length === names.length) continue;
-      this.estate.state.residents[id] = members;
+      V.Finance.real_estate.residents[id] = members;
       this.estate.managementFor(id).sharing = [];
     }
   }
 
   public refusal(names: readonly string[], id?: string): string | null {
     if (names.length < 2) return null;
-    if (names.includes('Whitney')) {
-      for (const name of ['Robin', 'Kylar', 'Mason', 'Avery', 'Adrian']) if (names.includes(name)) return name;
+    if (names.includes('Adrian')) {
+      for (const name of ['Robin', 'Sydney', 'Kylar']) if (names.includes(name)) return name;
+      if (C.npc.Adrian.rage >= 10 || V.Finance.adrian.last_offence) return 'Adrian';
     }
-    if (names.includes('Adrian') && (C.npc.Adrian.rage >= 10 || V.Finance.adrian.last_offence)) return 'Adrian';
+    if (names.includes('Whitney')) {
+      for (const name of ['Robin', 'Kylar', 'Mason', 'Avery']) if (names.includes(name)) return name;
+    }
     if (names.includes('Wren') && names.includes('Kylar')) return 'Kylar';
     if (names.includes('Avery')) {
       if (names.includes('Robin')) return 'Avery';
@@ -147,8 +151,8 @@ export default class Residents {
     }
     if (names.includes('Kylar') && C.npc.Kylar.rage >= 60) return 'Kylar';
     if (id && names.includes('Kylar') && names.includes('Sydney')) {
-      if (!(V.syndromekylar >= 1)) return 'Kylar';
-      const sharing = this.estate.state.management[id]?.sharing ?? [];
+      if (!V.kylar.stockholm) return 'Kylar';
+      const sharing = V.Finance.real_estate.management[id]?.sharing ?? [];
       if (!sharing.includes('Kylar')) return 'Kylar';
       if (!sharing.includes('Sydney')) return 'Sydney';
     }
@@ -156,7 +160,7 @@ export default class Residents {
   }
 
   public canDiscuss(name: string, id: string): boolean {
-    if (!['Kylar', 'Sydney'].includes(name) || !(V.syndromekylar >= 1) || C.npc.Kylar.rage >= 60) return false;
+    if (!['Kylar', 'Sydney'].includes(name) || !V.kylar.stockholm || C.npc.Kylar.rage >= 60) return false;
     if (V.combat || V.possessed || V.eventforced || V.statFreeze || V.replayScene || V.frozenValues || V.nextPassage || V.nextPassageCheck) return false;
     const property = this.estate.config(id);
     if (!property || !this.allows(id, name) || property.resident_capacity < 2 || !property.rooms.guest || !this.estate.furniture.doubleBed(id)) return false;
@@ -190,7 +194,7 @@ export default class Residents {
     this.prune();
     const offer = this.offer(name, id);
     if (!offer) return;
-    const state = this.estate.state;
+    const state = V.Finance.real_estate;
     if (offer.result === 'joined') {
       for (const other of Object.keys(state.residents)) if (other !== id) this.remove(name, other);
       (state.residents[id] ??= []).push(name);
@@ -200,22 +204,23 @@ export default class Residents {
   }
 
   private remove(name: string, id: string): boolean {
-    const names = this.estate.state.residents[id];
+    const names = V.Finance.real_estate.residents[id];
     if (!names?.includes(name)) return false;
-    this.estate.state.residents[id] = names.filter(resident => resident !== name);
+    V.Finance.real_estate.residents[id] = names.filter(resident => resident !== name);
+    this.core.npc.memory(name).delete('deadwood-reblooms:outing');
     this.estate.managementFor(id).sharing = [];
     return true;
   }
 
   public leave(name: string, id: string): boolean {
     if (!this.remove(name, id)) return false;
-    this.estate.state.household_message = this.config.rural[name] ? null : { name, result: 'left', refused_by: null };
+    V.Finance.real_estate.household_message = this.config.rural[name] ? null : { name, result: 'left', refused_by: null };
     return true;
   }
 
   public relocate(id: string): Property | undefined {
     const displaced = this.members(id).filter(name => !this.config.rural[name]);
-    const { residents } = this.estate.state;
+    const { residents } = V.Finance.real_estate;
     residents[id] = [];
     this.estate.managementFor(id).sharing = [];
     if (!displaced.length) return;
@@ -254,10 +259,10 @@ export default class Residents {
     );
   }
 
-  public get robinBath(): 'quiet' | 'late' | 'shy' | 'fractions' | 'close' {
+  public get robinBath(): 'quiet' | 'late' | 'shy' | 'close' {
     if (C.npc.Robin.trauma >= 10) return 'quiet';
     if (Time.hour >= 23 || Time.hour < 6) return 'late';
-    if ((this.estate.state.life.bonds.Robin ?? 0) < 5 || C.npc.Robin.love < 60) return 'shy';
+    if ((V.Finance.real_estate.life.bonds.Robin ?? 0) < 5 || C.npc.Robin.love < 60) return 'shy';
     return 'close';
   }
 
@@ -289,14 +294,14 @@ export default class Residents {
   }
 
   public bond(id: string): void {
-    const { bonds } = this.estate.state.life;
+    const { bonds } = V.Finance.real_estate.life;
     bonds[id] = (bonds[id] ?? 0) + 1;
   }
 
   public stage(id: string): 1 | 2 | 3 {
     const npc = C.npc[id];
     if (!npc) return 1;
-    const count = this.estate.state.life.bonds[id] ?? 0;
+    const count = V.Finance.real_estate.life.bonds[id] ?? 0;
     const affection = (this.config.town[id] ?? this.config.rural[id])?.activity.affection;
     if (count >= 5 && npc.love >= (affection?.close ?? 60) && npc.lust >= 25 && (id === 'Wren' ? false : !this.guarded(id))) return 3;
     if ((count >= 2 || (count === 1 && npc.love >= (affection?.fond ?? 55))) && id !== 'Wren') return 2;
@@ -310,7 +315,7 @@ export default class Residents {
 
   public canAct(id: string, action: Action): boolean {
     if (!this.estate.life.available || !this.here(id) || !this.estate.life.free(id, minutes[action])) return false;
-    const day = this.estate.state.life.days[`${id}:${action}`];
+    const day = V.Finance.real_estate.life.days[`${id}:${action}`];
     if (day === Time.days || window.pcAreArmsBound('both')) return false;
     const stage = this.stage(id);
     if (action === 'daily') return stage >= 2 && !!(this.config.town[id] ?? this.config.rural[id])?.activity.moments?.length;
@@ -323,7 +328,7 @@ export default class Residents {
 
   public act(id: string, action: Action, home: string): boolean {
     if (this.estate.current?.id !== home || !this.canAct(id, action)) return false;
-    this.estate.state.life.days[`${id}:${action}`] = Time.days;
+    V.Finance.real_estate.life.days[`${id}:${action}`] = Time.days;
     return true;
   }
 }

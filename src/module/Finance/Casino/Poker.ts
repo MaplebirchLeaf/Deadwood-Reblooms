@@ -10,7 +10,7 @@ export abstract class PokerTable {
   }
 
   public get funds(): number {
-    return this.core.get('Finance')!.casino.chips;
+    return V.Finance.casino.chips;
   }
 
   public get pot(): number {

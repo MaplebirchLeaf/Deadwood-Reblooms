@@ -56,14 +56,14 @@
 <<for _role range _staff.roles>>
   <<capture _role>>
     <<deadwood-reblooms-card `_role === 'accountant' ? 'Accountant' : 'Sales representative'` `_role === 'accountant' ? '会计' : '业务员'`>>
-      <<if _staff.state[_role].employed>>
+      <<if $Finance.company.staff[_role].employed>>
         <<print $per_npc['deadwood_reblooms_company_' + _role].name>> · <<lanSwitch 'Employed' '已聘用'>><br>
-        <<lanSwitch 'Next payday: ' '下次发薪：'>><<deadwood-reblooms-finance-date _staff.state[_role].pay_day>><br>
+        <<lanSwitch 'Next payday: ' '下次发薪：'>><<deadwood-reblooms-finance-date $Finance.company.staff[_role].pay_day>><br>
       <<else>>
         <<lanSwitch 'Vacant' '空缺'>><br>
       <</if>>
       <<lanSwitch 'Weekly wage: ' '周薪：'>><<deadwood-reblooms-finance-money `_company.terms.staff[_role].weekly_wage`>><br>
-      <<if _staff.state[_role].quit>>
+      <<if $Finance.company.staff[_role].quit>>
         <span class='red'>
           <<language>>
             <<option 'EN'>>
@@ -73,11 +73,11 @@
           <</language>>
         </span><br>
       <</if>>
-      <<if _staff.state[_role].arrears gt 0>>
-        <span class='red'><<lanSwitch 'Unpaid wages: ' '欠薪：'>></span><<deadwood-reblooms-finance-money _staff.state[_role].arrears 'red'>><br>
+      <<if $Finance.company.staff[_role].arrears gt 0>>
+        <span class='red'><<lanSwitch 'Unpaid wages: ' '欠薪：'>></span><<deadwood-reblooms-finance-money $Finance.company.staff[_role].arrears 'red'>><br>
       <</if>>
       <<icon `'company/' + _role + '.png'`>>
-      <<lanLink [`${_staff.state[_role].employed ? 'Talk about the work' : 'Meet the applicant'} (0:05)`, `${_staff.state[_role].employed ? '谈谈工作' : '见见应聘者'} (0:05)`] 'Deadwood Reblooms Company Employee'>>
+      <<lanLink [`${$Finance.company.staff[_role].employed ? 'Talk about the work' : 'Meet the applicant'} (0:05)`, `${$Finance.company.staff[_role].employed ? '谈谈工作' : '见见应聘者'} (0:05)`] 'Deadwood Reblooms Company Employee'>>
         <<set $Finance.company.staff.selected to _role>><<pass 5>>
       <</lanLink>><br>
     <</deadwood-reblooms-card>>
@@ -102,7 +102,7 @@
 :: Deadwood Reblooms Company Employee
 <<deadwood-reblooms-company-header>><<endevent>>
 <<set _staff to _company.staff>>
-<<set _role to _staff.state.selected>>
+<<set _role to $Finance.company.staff.selected>>
 <<if !_company.available or !_company.open or !_company_state.office>><<deadwood-reblooms-company-return>><<exit>><</if>>
 <<set _employee_key to _staff.key>>
 <<if $per_npc[_employee_key]>>
@@ -113,7 +113,7 @@
 <<person1>>
 <span class='gold bold'><<lanSwitch `_role === 'accountant' ? 'Accountant' : 'Sales representative'` `_role === 'accountant' ? '会计' : '业务员'`>></span><br><br>
 <<= $NPCList[0].name>><br>
-<<set _employee to _staff.state[_role]>>
+<<set _employee to $Finance.company.staff[_role]>>
 <<if _employee.arrears gt 0>>
   <<lanSwitch '“Next week? I haven’t been paid for the last one yet.”' '“下周的活？我上周的工钱还没拿到呢。”'>>
 <<elseif _employee.quit>>
@@ -175,7 +175,7 @@
         <</if>><<endevent>>
       <</lanLink>><br>
     <</if>>
-    <<icon 'company/invoice.png'>><<lanLink [`${_staff.state.collection ? 'Handle reminders yourself' : 'Authorise invoice reminders'}`, `${_staff.state.collection ? '自己处理催款' : '授权催收货款'}`] 'Deadwood Reblooms Company Staff'>>
+    <<icon 'company/invoice.png'>><<lanLink [`${$Finance.company.staff.collection ? 'Handle reminders yourself' : 'Authorise invoice reminders'}`, `${$Finance.company.staff.collection ? '自己处理催款' : '授权催收货款'}`] 'Deadwood Reblooms Company Staff'>>
       <<set $Finance.company.result to 'staff-failed'>>
       <<if maplebirch.get('Finance').company.dealing and maplebirch.get('Finance').company.staff.accountant>>
         <<set $Finance.company.staff.collection to !$Finance.company.staff.collection, $Finance.company.result to 'staff-ok'>>
@@ -192,7 +192,7 @@
   <</language>><br>
 <</if>>
 <<capture _role>>
-  <<if _staff.state[_role].employed>>
+  <<if $Finance.company.staff[_role].employed>>
     <<refuseicon>><<lanLink ['End the employment and settle the wages (0:10)', '解雇并结清工资 (0:10)'] 'Deadwood Reblooms Company Staff'>>
       <<set $Finance.company.result to maplebirch.get('Finance').company.staff.employ(_role, false) ? 'staff-ok' : 'staff-failed'>>
       <<if $Finance.company.result is 'staff-ok'>><<pass 10>><</if>><<endevent>>

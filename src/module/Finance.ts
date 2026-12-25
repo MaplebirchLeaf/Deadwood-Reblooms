@@ -134,8 +134,6 @@ export interface FinanceState {
     last_chat: number;
     last_date: number;
     till: '' | 'reported' | 'covered' | 'returned';
-    account_discussed: boolean;
-    home_discussed: boolean;
     career: number;
     career_ready_day: number;
     business_day: number;
@@ -327,7 +325,10 @@ export default class Finance implements Module {
   /** 扣除所有个人金融债务后的银行净存款，用于人物业务资格。 */
   public get netDeposit(): number {
     const bank = V.Finance.bank;
-    return Math.max(0, bank.balance - bank.credit_debt - bank.loan_debt - (V.Finance.real_estate?.mortgage?.outstanding ?? 0) - V.Finance.collection.amount - (this.collection.advance?.amount ?? 0));
+    return Math.max(
+      0,
+      bank.balance - bank.credit_debt - bank.loan_debt - (V.Finance.real_estate?.mortgage?.outstanding ?? 0) - V.Finance.collection.amount - (V.Finance.collection.advance?.amount ?? 0)
+    );
   }
 
   // 房产金额已经以便士储存，此入口不再做英镑换算。
@@ -371,7 +372,7 @@ export default class Finance implements Module {
   public prepareBaileyRent(amount: unknown): void {
     const total = Math.floor(Number(amount));
     const bank = V.Finance.bank;
-    if (!bank.bailey_knows_account || !Number.isSafeInteger(total) || total <= 0) return;
+    if (!bank.bailey_knows_account || this.orphanage.pcFree || !Number.isSafeInteger(total) || total <= 0) return;
     const cash = Finance.cashOnHand;
     if (cash + bank.balance < total) return;
     const withdrawn = Math.min(bank.balance, total);

@@ -5,17 +5,17 @@ export default class Attendance {
 
   public get canApply(): boolean {
     const school = V.LifeSimulation.school;
-    return !school.attendance_exempt && school.leighton_approval_day < 0 && this.meetsAcademicRequirement && (C.npc.Leighton.love >= 10 || V.headblackmailed === 1);
+    return !school.attendance_exempt && school.leighton_approval_day < 0 && this.meetsAcademicRequirement && (C.npc.Leighton.love >= 10 || Memories.Leighton.has('pcBlackmailedWithDarrylPhotos'));
+  }
+
+  public get step(): 'sign' | 'file' | undefined {
+    const school = V.LifeSimulation.school;
+    if (school.attendance_exempt || school.leighton_approval_day < 0) return;
+    return school.bailey_signed || V.Romance?.robin.bailey_defeated ? 'file' : 'sign';
   }
 
   public get canSign(): boolean {
-    const school = V.LifeSimulation.school;
-    return !school.attendance_exempt && !school.bailey_signed && school.leighton_approval_day >= 0 && (V.Finance?.orphanage.pc_bought_out || V.bailey.rent.paymentsInARow >= 3);
-  }
-
-  public get canFile(): boolean {
-    const school = V.LifeSimulation.school;
-    return !school.attendance_exempt && school.leighton_approval_day >= 0 && school.bailey_signed;
+    return this.step === 'sign' && (V.Finance?.orphanage.pc_bought_out || V.bailey.rent.paymentsInARow >= 3);
   }
 
   /** 在原版每次每日学校结算后豁免新增旷课，保留实际出勤消除旧记录的收益。 */

@@ -10,10 +10,6 @@ export default class Guests {
     private readonly estate: RealEstate
   ) {}
 
-  private get state() {
-    return this.estate.state.banquet;
-  }
-
   public get capacity(): number {
     return this.estate.current?.id === 'cliff' ? 3 : 5;
   }
@@ -23,10 +19,11 @@ export default class Guests {
   }
 
   public invite(name: Guest): boolean {
-    if (!this.estate.banquet.valid || this.state.stage !== 'plan' || !this.known(name)) return false;
-    const selected = this.state.invited;
+    const { banquet } = V.Finance.real_estate;
+    if (!this.estate.banquet.valid || banquet.stage !== 'plan' || !this.known(name)) return false;
+    const selected = banquet.invited;
     if (selected.includes(name)) {
-      this.state.invited = selected.filter(guest => guest !== name);
+      banquet.invited = selected.filter(guest => guest !== name);
       return true;
     }
     if (selected.length >= this.capacity || this.estate.residents.refusal([...selected, name])) return false;
@@ -35,14 +32,14 @@ export default class Guests {
   }
 
   public get seated(): Guest[] {
-    return this.state.arrived.filter(name => !this.state.left.includes(name));
+    return V.Finance.real_estate.banquet.arrived.filter(name => !V.Finance.real_estate.banquet.left.includes(name));
   }
 
   /** 已经离席的宾客当天不会重新入席，读档沿用这份名单。 */
   public check(): Guest[] {
-    if (!['reception', 'dinner', 'farewell'].includes(this.state.stage) || V.replayScene || V.statFreeze || V.frozenValues) return [];
+    if (!['reception', 'dinner', 'farewell'].includes(V.Finance.real_estate.banquet.stage) || V.replayScene || V.statFreeze || V.frozenValues) return [];
     const departed = this.seated.filter(name => !this.willing(name));
-    this.state.left.push(...departed);
+    V.Finance.real_estate.banquet.left.push(...departed);
     return departed;
   }
 
@@ -50,7 +47,7 @@ export default class Guests {
     const id = this.estate.current?.id;
     if (id && this.estate.residents.town(id).some(resident => resident.id === name)) return true;
     const company = this.finance.company;
-    const business = !!company.state.name && (company.partner || company.shareholders.director || company.shareholders.controller);
+    const business = !!V.Finance.company.name && (company.partner || company.shareholders.director || company.shareholders.controller);
     switch (name) {
       case 'Robin':
       case 'Sydney':
@@ -58,11 +55,11 @@ export default class Guests {
       case 'Kylar':
         return C.npc[name].init === 1 && (window.isLoveInterest(name) || C.npc[name].love >= 40);
       case 'Avery':
-        return ((V.averydateattended === 1 || (V.dateCount?.Avery ?? 0) > 0) && window.isLoveInterest('Avery')) || (business && company.avery.state.talk_day >= 0);
+        return ((V.averydateattended === 1 || (V.dateCount?.Avery ?? 0) > 0) && window.isLoveInterest('Avery')) || (business && V.Finance.company.avery.talk_day >= 0);
       case 'Remy':
-        return !!V.remySeen?.includes('riding_school') && V.Romance?.remy?.romance === true;
+        return Memories.Remy.has('metAtRidingSchool') && V.Romance?.remy?.romance === true;
       case 'Harper':
-        return !!V.harperSeen?.includes('party') && business;
+        return Memories.Harper.has('metAtAverysParty') && business;
       case 'Leighton':
       case 'Quinn':
         return business && V.avery_cards_intro === 1 && C.npc[name]?.init === 1;
@@ -75,28 +72,24 @@ export default class Guests {
     const npc = C.npc[name];
     if (!npc || npc.init !== 1 || !['active', 'rescued'].includes(npc.state)) return false;
     if (name === 'Avery') return !V.avery_injury && !['away', 'party', 'party_prepare', 'date'].includes(V.avery_mansion?.schedule) && !['fallen', 'kicked'].includes(V.avery_fate);
-    if (name === 'Remy')
-      return (
-        !V.Romance?.remy?.ended &&
-        V.Romance?.remy?.romance === true &&
-        !(V.pregnancies ?? []).some(
-          (record: { carrier: string; deliveredDate: number | null; waterBreaking?: boolean }) => record.carrier === 'Remy' && record.deliveredDate === null && record.waterBreaking
-        )
-      );
+    if (name === 'Remy') return !V.Romance?.remy?.ended && V.Romance?.remy?.romance === true;
     if (name === 'Robin' || name === 'Sydney') return this.estate.residents.available(name);
     if (name === 'Leighton') return V.pillory?.tenant?.special?.name !== 'Leighton';
     return true;
   }
 
   public willing(name: Guest, remaining = 0): boolean {
+    const { plan } = V.Finance.real_estate.outings;
     if (!this.known(name) || !this.present(name)) return false;
     const outings = this.estate.outings;
-    if (outings.live && outings.plan?.name === name && (outings.travelling || (outings.plan.at < Time.date.timeStamp + remaining * 60 && outings.plan.at + 1800 > Time.date.timeStamp))) return false;
+    if (outings.live && plan?.name === name && (outings.travelling || (plan.at < Time.date.timeStamp + remaining * 60 && plan.at + 1800 > Time.date.timeStamp))) return false;
     if (V.englishPlay === 'ongoing' && V.englishPlayDays === 0 && Time.hour >= 17 && Time.hour < 21 && ['Robin', 'Sydney', 'Kylar', 'Avery', 'Leighton'].includes(name)) return false;
     const npc = C.npc[name];
     switch (name) {
       case 'Robin':
-        return ['orphanage', 'sleep', 'deadwood_reblooms_home'].includes(window.getRobinLocation() ?? '') && npc.love >= 40 && npc.trauma < 50 && !(Time.month === 10 && Time.monthDay === 31);
+        return (
+          ['orphanage', 'sleep', 'deadwood_reblooms_home'].includes(maplebirch.npc.Schedule.get('Robin').location) && npc.love >= 40 && npc.trauma < 50 && !(Time.month === 10 && Time.monthDay === 31)
+        );
       case 'Kylar':
         return Time.hour >= 18 && !Time.schoolTime && npc.love >= 40 && npc.rage < 60;
       case 'Whitney':
@@ -118,7 +111,7 @@ export default class Guests {
           npc.rage >= 60 ||
           (V.avery_valentines?.invite && !V.avery_valentines.done) ||
           (V.averydate === 1 && Time.weekDay === 7) ||
-          (this.finance.company.avery.state.date_state === 'scheduled' && this.finance.company.avery.state.date_day === Math.floor(Time.days))
+          (V.Finance.company.avery.date_state === 'scheduled' && V.Finance.company.avery.date_day === Math.floor(Time.days))
         )
           return false;
         if (Time.weekDay === 1) return !['waiting', 'started'].includes(V.avery_mansion?.party_state) && Time.hour >= 18;
@@ -127,7 +120,7 @@ export default class Guests {
       case 'Remy':
         return npc.love >= 40;
       default:
-        return this.state.formal && (!remaining || (Time.hour >= 18 && Time.hour <= 20));
+        return V.Finance.real_estate.banquet.formal && (!remaining || (Time.hour >= 18 && Time.hour <= 20));
     }
   }
 }

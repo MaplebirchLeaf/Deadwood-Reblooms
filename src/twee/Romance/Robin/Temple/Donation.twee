@@ -1,0 +1,60 @@
+:: Deadwood Reblooms Robin Temple Donation
+<<set $outside to 0>><<set $location to 'temple'>><<temple_effects>><<effects>><<npc Robin>><<person1>>
+<<language>>
+  <<option 'EN'>>
+    An initiate carries the collection plate along the benches. Robin checks <<his>> pocket and looks at you.
+    <<if maplebirch.get('Finance')>>A notice by the door asks for food and blankets to be delivered to the soup kitchen next door. The town hall keeps the relief fund’s accounts.<</if>>
+  <<option 'CN'>>
+    一名见习教徒捧着奉献盘走过长椅。罗宾摸了摸口袋，望向你。
+    <<if maplebirch.get('Finance')>>门边的告示请人把食物和毯子送到隔壁施粥所。救济基金的账由市政厅登记。<</if>>
+<</language>>
+<br><br>
+<<if $Romance.robin.temple.donation_day isnot Time.days and maplebirch.get('Romance').robin.temple.canPray>>
+  <<for _plateAmount range [100, 500, 2500]>>
+    <<if $money gte _plateAmount>>
+      <<capture _plateAmount>>
+        <<skinicon 'give'>><<lanLink ['Donate £' + _plateAmount / 100, '捐出 £' + _plateAmount / 100] 'Deadwood Reblooms Robin Temple Donation Result'>>
+          <<set $Romance.robin.temple.donation_amount to 0>>
+          <<if $Romance.robin.temple.donation_day isnot Time.days and $money gte _plateAmount and maplebirch.get('Romance').robin.temple.canPray>>
+            <<set $Romance.robin.temple.donation_day to Time.days>><<set $Romance.robin.temple.donation_amount to _plateAmount>><<money `_plateAmount * -1`>>
+            <<if _plateAmount gte 2500>><<set $soup_kitchen_known to 1>><<grace 3>><<elseif _plateAmount gte 500>><<grace 1>><</if>>
+            <<npcincr Robin love 1>>
+          <</if>>
+        <</lanLink>><br>
+      <</capture>>
+    <</if>>
+  <</for>>
+<</if>>
+<br>
+<<getouticon>><<lanLink ['Withdraw your hand', '收回手'] 'Deadwood Reblooms Robin Temple Prayer'>><</lanLink>><br>
+
+:: Deadwood Reblooms Robin Temple Donation Result
+<<set $outside to 0>><<set $location to 'temple'>><<temple_effects>><<effects>><<npc Robin>><<person1>>
+<<set _donationAmount to $Romance.robin.temple.donation_amount>>
+<<set $Romance.robin.temple.donation_amount to 0>>
+<<if _donationAmount gt 0>>
+  <<language>>
+    <<option 'EN'>>
+      You place your contribution on the plate. The initiate thanks you. Robin helps pass it to the next bench, then sits beside you again.
+    <<option 'CN'>>
+      你把钱放进奉献盘。见习教徒向你道谢。罗宾帮忙把盘子递向下一排长椅，随后又坐到你身边。
+  <</language>>
+  <<if _donationAmount gte 2500>><br><br>
+    <<language>>
+      <<option 'EN'>>
+        The initiate mentions the soup kitchen on Wolf Street. Its kitchen opens in the evening, and extra hands are welcome.
+      <<option 'CN'>>
+        见习教徒提起狼街的施粥所。厨房在晚间开放，很欢迎有人帮忙。
+    <</language>>
+  <</if>>
+  <<if _donationAmount gte 500>><<ggrace>><</if>>
+  <<glove>>
+<<else>>
+  <<language>>
+    <<option 'EN'>>
+      The plate has moved on. Robin waits beside you while the initiate crosses to the next row.
+    <<option 'CN'>>
+      奉献盘已经传了过去。见习教徒走向下一排时，罗宾在你身边等着。
+  <</language>>
+<</if>><br><br>
+<<templeicon 'pew'>><<lanLink ['Return to the bench', '回到长椅'] 'Deadwood Reblooms Robin Temple Prayer'>><</lanLink>><br>

@@ -1,238 +1,141 @@
-export type PoolPartyCompanion = 'Robin' | 'Whitney' | 'Kylar' | 'Sydney';
-
-export const POOL_PARTY_COMPANIONS: readonly PoolPartyCompanion[] = ['Robin', 'Whitney', 'Kylar', 'Sydney'];
+const companions = ['Robin', 'Whitney', 'Kylar', 'Sydney'] as const;
+type PoolPartyCompanion = (typeof companions)[number];
 
 export interface PoolPartyState {
   selected: PoolPartyCompanion | null;
-  reply: 'accept' | 'refuse' | 'decline' | 'unavailable' | null;
-  return_passage: string | null;
+  reply: 'accept' | 'refuse' | 'decline' | null;
   companions: PoolPartyCompanion[];
   scenes: string[];
-  last_day: number;
-  kylar_warned_day: number;
-  kylar_broke_day: number;
 }
 
-const SCHOOL_MEETING_PASSAGES: Record<string, string> = { library: 'School Library', canteen: 'Canteen', rear_courtyard: 'School Rear Courtyard' };
+const meetingPlaces: Record<string, string> = { library: 'School Library', canteen: 'Canteen', rear_courtyard: 'School Rear Courtyard' };
 
-type PoolPartyReply = 'accept' | 'refuse' | 'decline';
-
-class PoolParty {
-  public readonly kylarRageLimit = 60;
-
+export default class PoolParty {
   public constructor(private readonly core: typeof maplebirch) {}
 
-  private get store(): PoolPartyState {
-    return V.LifeSimulation.pool_party;
+  // 原版中午才清除进场标记，实际散场是 6:00。
+  private get active(): boolean {
+    const stage = V.weekly.schoolNightPoolParty;
+    return stage === 'intro' || (Time.dayState === 'night' && ['discover', 'admission', 'changingRoom', 'party'].includes(stage));
   }
 
-  private get stage(): string {
-    return String(V.weekly.schoolNightPoolParty ?? '');
-  }
-
-  public get known(): boolean {
-    return ['intro', 'discover', 'admission'].includes(this.stage);
-  }
-
-  public get tonight(): boolean {
-    return ['changingRoom', 'party', 'rape'].includes(this.stage);
-  }
-
-  public get companions(): readonly PoolPartyCompanion[] {
-    return this.store.companions.filter(name => this.available(name));
-  }
-
-  public has(name: PoolPartyCompanion): boolean {
-    return this.store.companions.includes(name) && this.available(name);
-  }
-
-  /** 原版围堵与换衣阶段不追加自愿互动。 */
-  public get canInteract(): boolean {
-    return this.stage === 'party' && !V.replayScene && !V.statFreeze && !V.combat && V.stress < V.stressmax && !V.worn.face.type.includes('gag') && !this.kylarRaging;
-  }
-
-  public canTogether(name: PoolPartyCompanion): boolean {
-    return this.canInteract && this.has(name) && this.reply(name) === 'accept';
+  public get companions(): PoolPartyCompanion[] {
+    return this.active ? V.LifeSimulation.pool_party.companions.filter(name => this.available(name)) : [];
   }
 
   private available(name: PoolPartyCompanion): boolean {
-    if (C.npc[name]?.init !== 1 || !window.isLoveInterest(name)) return false;
+    const npc = C.npc[name];
+    if (npc.init !== 1 || !window.isLoveInterest(name) || ['prison', 'dungeon', 'pillory'].includes(npc.state)) return false;
     switch (name) {
       case 'Robin':
         return V.robin.punishment.current === 'none' && V.robin.hurt.daysLeft === 0;
-      case 'Whitney':
-        return !['prison', 'dungeon', 'pillory'].includes(C.npc.Whitney.state);
       case 'Kylar':
-        return C.npc.Kylar.state === 'active';
+        return npc.state === 'active';
       case 'Sydney':
-        return !['prison', 'dungeon'].includes(C.npc.Sydney.state) && V.daily.sydney?.punish !== 1;
+        return V.daily.sydney.punish !== 1;
+      case 'Whitney':
+        return true;
     }
   }
 
-  /** 当面邀约跟随原版日程和页面入口，不把整个 school／docks 当成 NPC 在场。 */
+  // 只在原版已显示该人物的分支发出邀请。悉尼的日程由所在段落计算。
   private present(name: PoolPartyCompanion): boolean {
     const passage = this.core.passage.title;
     switch (name) {
       case 'Robin':
         return (
-          (passage === "Robin's Room Entrance" && window.getRobinLocation() === 'orphanage' && T.uniqueoptions === false) ||
-          (passage === 'History Classroom' && window.getRobinLocation() === 'school' && V.schoolstate === 'lunch' && V.robin.school.historyClassStatus === 'nextToPc')
+          (passage === "Robin's Room Entrance" && T.uniqueoptions === false && this.core.npc.Schedule.get('Robin').location === 'orphanage') ||
+          (passage === 'History Classroom' && V.schoolstate === 'lunch' && V.robin.school.historyClassStatus === 'nextToPc')
         );
       case 'Whitney':
-        return (
-          passage === 'School Front Courtyard' &&
-          Time.schoolDay &&
-          V.schoolstate === 'afternoon' &&
-          V.bullytimer >= 1 &&
-          V.bullytimeroutside >= 1 &&
-          V.daily.whitney?.bullyGate !== 1 &&
-          !(V.detention >= 1 && V.daily.school.detentionAttended !== 1 && V.headnodetention !== 1 && V.pillory.tenant.special.name !== 'Leighton')
-        );
+        return passage === 'School Front Courtyard';
       case 'Kylar':
-        return SCHOOL_MEETING_PASSAGES[window.getKylarLocation().area] === passage;
+        return meetingPlaces[this.core.npc.Schedule.get('Kylar').location] === passage;
       case 'Sydney':
-        window.sydneySchedule?.();
-        return (
-          (T.sydney_location === 'library' && passage === 'School Library') ||
-          (T.sydney_location === 'canteen' && passage === 'Canteen') ||
-          (T.sydney_location === 'temple' && passage === 'Temple' && ['pray', 'garden', 'quarters'].includes(V.sydney_templeWork))
-        );
+        return meetingPlaces[T.sydney_location] === passage || (passage === 'Temple' && T.sydney_location === 'temple' && V.sydney_templeWork === 'pray');
     }
   }
 
-  public canInvite(name: PoolPartyCompanion): boolean {
-    return (
-      this.known &&
-      !this.store.companions.includes(name) &&
-      this.available(name) &&
-      !V.combat &&
-      !V.statFreeze &&
-      !V.replayScene &&
-      V.exposed <= 0 &&
-      V.stress < V.stressmax &&
-      !V.worn.face.type.includes('gag') &&
-      this.present(name)
-    );
+  public get reachable(): PoolPartyCompanion[] {
+    if (V.weekly.schoolNightPoolParty !== 'intro' || V.combat || V.statFreeze || V.replayScene || V.exposed > 0 || V.stress >= V.stressmax || V.worn.face.type.includes('gag')) return [];
+    if (Time.hour === 23 && Time.minute >= 50) return [];
+    return companions.filter(name => !this.hasScene('asked:' + name) && this.present(name) && this.available(name));
   }
 
-  private reply(name: PoolPartyCompanion): PoolPartyReply {
+  private reply(name: PoolPartyCompanion): PoolPartyState['reply'] {
     const npc = C.npc[name];
-
     switch (name) {
       case 'Robin':
-        if (npc.trauma >= 60) return 'refuse';
-        return npc.love >= 60 ? 'accept' : 'refuse';
+        return npc.trauma < 60 && npc.love >= 60 ? 'accept' : 'refuse';
       case 'Whitney':
         return npc.love >= 21 ? 'accept' : 'refuse';
       case 'Kylar':
         return npc.love >= 60 ? 'accept' : 'refuse';
-      default:
+      case 'Sydney':
         if (npc.purity >= 50) return 'decline';
         return npc.corruption >= 30 ? 'accept' : 'refuse';
     }
   }
 
-  public invite(name: PoolPartyCompanion): PoolPartyReply | 'unavailable' {
-    if (!this.canInvite(name)) return 'unavailable';
-    const result = this.reply(name);
-    if (result === 'accept') {
-      this.store.companions.push(name);
+  public invite(name: PoolPartyCompanion): boolean {
+    if (!this.reachable.includes(name)) return false;
+    const party = V.LifeSimulation.pool_party;
+    party.scenes.push('asked:' + name);
+    party.selected = name;
+    party.reply = this.reply(name);
+    if (party.reply === 'accept') {
+      party.companions.push(name);
       if (name === 'Robin') this.adjust(name, 'love', 1);
     }
-    return result;
-  }
-
-  public get reachable(): PoolPartyCompanion[] {
-    return POOL_PARTY_COMPANIONS.filter(name => this.canInvite(name));
+    return true;
   }
 
   public once(key: string): boolean {
-    if (this.store.scenes.includes(key)) return false;
-    this.store.scenes.push(key);
+    if (this.hasScene(key)) return false;
+    V.LifeSimulation.pool_party.scenes.push(key);
     return true;
   }
 
   public hasScene(key: string): boolean {
-    return this.store.scenes.includes(key);
+    return V.LifeSimulation.pool_party.scenes.includes(key);
+  }
+
+  public get open(): boolean {
+    return V.weekly.schoolNightPoolParty === 'party' && Time.dayState === 'night' && !V.replayScene && !V.statFreeze && !V.combat && V.stress < V.stressmax && !V.worn.face.type.includes('gag');
   }
 
   public attend(): boolean {
-    if (this.stage !== 'party') return false;
+    if (!this.open || this.hasScene('greeting')) return false;
     const guests = this.companions.filter(name => this.reply(name) === 'accept');
-    this.store.companions = guests;
-    if (!guests.length || !this.once('greeting')) return false;
-    if (POOL_PARTY_COMPANIONS.every(name => guests.includes(name))) this.core.SugarCube.Wikifier.wikifyEval('<<earnFeat "Deadwood Reblooms Pool Party Plus Ones">>');
+    V.LifeSimulation.pool_party.companions = guests;
+    if (!guests.length) return false;
+    this.once('greeting');
+    if (companions.every(name => guests.includes(name))) this.core.SugarCube.Wikifier.wikifyEval('<<earnFeat "Deadwood Reblooms Pool Party Plus Ones">>');
     return true;
-  }
-
-  public get kylarRage(): number {
-    return Math.trunc(Number(C.npc.Kylar?.rage) || 0);
   }
 
   public get kylarRaging(): boolean {
-    return this.has('Kylar') && this.kylarRage >= this.kylarRageLimit;
+    return C.npc.Kylar.rage >= 60 && this.companions.includes('Kylar');
   }
 
-  // 按游戏日去重，散场清空 scenes 后也不会重复提醒或发作。
-  public kylarWarned(): boolean {
-    return this.onceToday('kylar_warned_day');
-  }
-
-  public kylarBroke(): boolean {
-    return this.onceToday('kylar_broke_day');
-  }
-
-  public get kylarSubdued(): boolean {
-    return this.canTogether('Kylar') && this.hasScene('with:Kylar') && C.npc.Kylar.love >= 80 && C.npc.Kylar.lust >= 40 && C.npc.Kylar.dom <= 30;
+  public canTogether(name: PoolPartyCompanion): boolean {
+    return this.open && !this.kylarRaging && this.companions.includes(name) && this.reply(name) === 'accept';
   }
 
   public get kylarPartners(): PoolPartyCompanion[] {
-    if (!this.kylarSubdued) return [];
+    const kylar = C.npc.Kylar;
+    if (!this.hasScene('with:Kylar') || !this.canTogether('Kylar') || kylar.love < 80 || kylar.lust < 40 || kylar.dom > 30) return [];
     return this.companions.filter(name => (name === 'Robin' || name === 'Sydney') && this.canTogether(name) && (name !== 'Robin' || C.npc.Robin.trauma < 40));
   }
 
-  public witnessed(): boolean {
-    if (!this.has('Kylar')) return false;
-    this.adjust('Kylar', 'rage', 10);
-    return this.kylarRaging;
-  }
-
-  public bystanders(except: readonly PoolPartyCompanion[]): PoolPartyCompanion[] {
-    return this.companions.filter(name => !except.includes(name));
-  }
-
-  public jealous(witnesses: readonly PoolPartyCompanion[]): boolean {
-    if (!witnesses.length) return false;
-
-    for (const name of ['Robin', 'Sydney', 'Whitney'] as const) {
-      if (!witnesses.includes(name)) continue;
-      this.adjust(name, 'love', -1);
+  public witnesses(except: readonly PoolPartyCompanion[]): PoolPartyCompanion[] {
+    const witnesses = this.companions.filter(name => !except.includes(name));
+    for (const name of witnesses) {
+      if (name === 'Kylar') this.adjust(name, 'rage', 10);
+      else this.adjust(name, 'love', -1);
       if (name === 'Robin' && C.npc.Robin.trauma >= 40) this.adjust(name, 'trauma', 2);
     }
-    return witnesses.includes('Kylar') ? this.witnessed() : this.kylarRaging;
-  }
-
-  public breakUp(): void {
-    V.weekly.schoolNightPoolParty = false;
-    this.settle();
-  }
-
-  // 散场清空本次同行名单，嫉妒仍由原版 NPC 属性维护。
-  public settle(): void {
-    this.store.selected = null;
-    this.store.reply = null;
-    this.store.return_passage = null;
-    this.store.companions = [];
-    this.store.scenes = [];
-    this.store.last_day = Time.days;
-  }
-
-  // 双誓约只读取归途之书，不另存关系状态。
-  private onceToday(key: 'kylar_warned_day' | 'kylar_broke_day'): boolean {
-    const day = Time.days;
-    if (this.store[key] === day) return false;
-    this.store[key] = day;
-    return true;
+    return witnesses;
   }
 
   private adjust(name: PoolPartyCompanion, stat: 'love' | 'rage' | 'trauma', amount: number): void {
@@ -240,15 +143,19 @@ class PoolParty {
   }
 
   public preInit(): void {
-    // 只在已邀约的派对结束后清场。
-    this.core.dynamic.State.add('gate', 'deadwood-reblooms-pool-party-settle', {
+    // 在原版处理拒绝入场、昏倒、散场后清场。午夜仍是同一场派对。
+    this.core.dynamic.State.add('append', 'deadwood-reblooms-pool-party-settle', {
       cond: () => {
-        if (!V.LifeSimulation?.pool_party?.companions?.length) return false;
-        return !this.known && !this.tonight;
+        const party = V.LifeSimulation?.pool_party;
+        return !!party && !V.replayScene && !V.statFreeze && !!(party.scenes.length || party.companions.length || party.selected) && !this.active;
       },
-      action: () => this.settle()
+      action: () => {
+        const party = V.LifeSimulation.pool_party;
+        party.selected = null;
+        party.reply = null;
+        party.companions = [];
+        party.scenes = [];
+      }
     });
   }
 }
-
-export default PoolParty;

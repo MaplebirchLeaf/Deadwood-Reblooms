@@ -47,7 +47,7 @@ export default class PropertyFurniture {
   public rooms(id: string): (Room & { id: FurnitureRoom })[] {
     const property = this.estate.config(id);
     if (!property) return [];
-    const upgrades = this.estate.state.management[id]?.upgrades ?? [];
+    const upgrades = V.Finance.real_estate.management[id]?.upgrades ?? [];
     const has = (room: string) => property.extensions.some(extension => extension.id === room && (extension.cost === 0 || upgrades.includes(extension.id)));
     const available = { bedroom: true, sitting: true, study: !!property.rooms.desk || has('study'), guest: !!property.rooms.guest, reception: has('reception'), outdoor: true };
     return (Object.keys(rooms) as FurnitureRoom[]).filter(room => available[room]).map(room => ({ id: room, ...rooms[room] }));

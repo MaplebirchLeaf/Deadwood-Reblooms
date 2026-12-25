@@ -36,10 +36,6 @@ export default class Orders {
     private readonly fill: (order: LimitOrder, day: number) => number | null
   ) {}
 
-  public get state(): OrderState {
-    return V.Finance.brokerage.orders;
-  }
-
   public place(side: OrderSide, symbol: string, amount: unknown, pounds: unknown): OrderResult {
     if (!this.canManage) return 'market-closed';
     if (side !== 'buy' && side !== 'sell') return 'invalid-amount';
@@ -73,14 +69,14 @@ export default class Orders {
     if (!this.canManage) return 'market-closed';
     const day = Finance.day;
     this.market.advance(day);
-    const order = this.state.active.find(item => item.id === id);
+    const order = V.Finance.brokerage.orders.active.find(item => item.id === id);
     if (!order) return 'order-unavailable';
     this.close(order, 'cancelled', day);
     return 'ok';
   }
 
   public advance(day: number): void {
-    const state = this.state;
+    const state = V.Finance.brokerage.orders;
     if (V.frozenValues || !state.active.length || day <= state.last_session || !Securities.tradingDay(day)) return;
     const date = new DateTime(Time.startDate).addDays(day);
     const opens = new DateTime(date.year, date.month, date.day, 9);

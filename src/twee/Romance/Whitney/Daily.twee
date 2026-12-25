@@ -1,0 +1,251 @@
+:: Deadwood Reblooms Whitney Aftercare Widgets [widget]
+<!-- 营救后的课前、午休或放学时开放，原版强制事件先行，交谈留足十分钟。 -->
+<<widget 'deadwood-reblooms-whitney-aftercare-ready'>><<silently>>
+  <<set _whitney_aftercare_ready to maplebirch.npc.memory('Whitney').has('deadwood-reblooms:rescued') and $whitneyReunionScene is undefined
+    and ['active', 'rescued'].includes(C.npc.Whitney.state) and Time.schoolDay and !isInPark('whitney')
+    and ['morning', 'lunch', 'afternoon'].includes($schoolstate) and $location is 'school' and $outside is 1
+    and Time.hour * 60 + Time.minute lt ($schoolstate is 'morning' ? 9 * 60 : $schoolstate is 'lunch' ? 13 * 60 : 17 * 60) - (_args[0] ? 0 : 10)
+    and $exposed lte 0 and (_args[0] is 'answer' ? $Romance.whitney.aftercare_day is Time.days : $Romance.whitney.aftercare_day isnot Time.days)
+    and !$nextPassage and !$nextPassageCheck and !$combat and !$statFreeze and !$replayScene and !$frozenValues and !$eventforced>>
+<</silently>><</widget>>
+
+<<widget 'deadwood-reblooms-whitney-aftercare-link'>>
+  <<deadwood-reblooms-whitney-aftercare-ready>>
+  <<if _whitney_aftercare_ready and maplebirch.get('DeadwoodReblooms').link('Hallways')
+    and !maplebirch.get('DeadwoodReblooms').link('School Leave Whitney')>>
+    <<socialiseicon>><<lanLink ['Talk to Whitney (0:10)', '和惠特尼说话 (0:10)'] 'Deadwood Reblooms Whitney Aftercare'>><</lanLink>><br>
+  <</if>>
+<</widget>>
+
+<!-- 白天的码头：原版夜间关门并有保安巡逻，因此只在白天开放。 -->
+<<widget 'deadwood-reblooms-whitney-pier-link'>>
+  <<if maplebirch.get('Romance').whitney.atPier(10)>>
+    <<socialiseicon>><<lanLink ['See what Whitney is doing (0:10)', '看看惠特尼在做什么 (0:10)'] 'Deadwood Reblooms Whitney Pier'>><</lanLink>><br><br>
+  <</if>>
+<</widget>>
+
+:: Deadwood Reblooms Whitney Aftercare
+<<set $outside to 1>><<set $location to 'school'>><<schooleffects>><<effects>>
+<<if $nextPassage or $nextPassageCheck or $combat or $replayScene or $statFreeze>><<exit>><</if>>
+<<deadwood-reblooms-whitney-aftercare-ready>>
+<<if !_whitney_aftercare_ready>>
+  <<lanSwitch 'You cannot stop to talk with Whitney now.' '你现在没法留下来和惠特尼说话。'>><br><br>
+<<else>>
+  <<set _aftercare_returning to $Romance.whitney.aftercare_day gte 0>>
+  <<pass 10>><<schooleffects>>
+  <<deadwood-reblooms-whitney-aftercare-ready true>>
+  <<if $passage isnot 'Deadwood Reblooms Whitney Aftercare'>><<exit>><</if>>
+  <<if !_whitney_aftercare_ready>>
+    <<lanSwitch 'Whitney heads off before you can finish talking.' '还没聊完，惠特尼便走开了。'>><br><br>
+    <<getouticon>><<lanLink ['Return to the front courtyard', '返回前庭'] 'School Front Courtyard'>><</lanLink>><<exit>>
+  <</if>>
+  <<set $Romance.whitney.aftercare_day to Time.days>>
+  <<set $phase to 'whitney-aftercare-open'>>
+  <<npc Whitney>><<person1>>
+  <<language>>
+    <<option 'EN'>>
+      <<if _aftercare_returning>>
+        Whitney and <<his>> friends crowd around a phone by the gate. Someone laughs. Whitney pushes the phone away and looks at you.
+      <<else>>
+        Whitney stands by the gate with <<his>> friends. One of them asks about the days <<he>> disappeared. Whitney's smile vanishes. "Drop it." <<He>> spots you and waves the others away.
+      <</if>>
+      <<if $LifeSimulation?.school.role is 'president'>>
+        <<He>> glances at your badge. "The president, huh? Come to grill me?"
+      <<elseif $LifeSimulation?.school.role is 'prefect'>>
+        <<His>> eyes settle on your badge. "You writing me up, or what?"
+      <<elseif isLoveInterest('Whitney')>>
+        "Come here, <<bitch>>." <<He>> catches your sleeve before you have reached <<him>>.
+      <<elseif C.npc.Whitney.love gte 20>>
+        "You again?" <<He>> folds <<his>> arms, but stays where <<he>> is.
+      <<else>>
+        "What're you staring at?" <<He>> looks you up and down.
+      <</if>>
+      <<if $schoolstate is 'afternoon' and $daily.whitney.deadwood_reblooms_ball is 'play'>>
+        <<He>> nudges your shoe with <<his>>. "You left before the good bit. We won, by the way."
+      <<elseif $schoolstate is 'afternoon' and $daily.whitney.deadwood_reblooms_ball is 'score'>>
+        "There's our fucking referee." Whitney grins. "Still owe me a point."
+      <</if>>
+    <<option 'CN'>>
+      <<if _aftercare_returning>>
+        惠特尼和朋友们站在校门边，挤在一部手机前。有人笑出声，<<he>>把手机推开，看向了你。
+      <<else>>
+        惠特尼和朋友们站在校门边。一人问起<<he>>失踪的几天，<<his>>脸上的笑容立刻没了。“别提了。”<<He>>看见你，挥手让其他人先走。
+      <</if>>
+      <<if $LifeSimulation?.school.role is 'president'>>
+        <<He>>瞥了眼你的徽章。“哟，会长来审我了？”
+      <<elseif $LifeSimulation?.school.role is 'prefect'>>
+        <<His>>目光落在你的徽章上。“要记我的过，还是怎么着？”
+      <<elseif isLoveInterest('Whitney')>>
+        “过来，<<bitch>>。”你还没走到<<him>>面前，<<he>>就拽住了你的袖子。
+      <<elseif C.npc.Whitney.love gte 20>>
+        “又是你？”<<He>>抱起胳膊，倒没有走开。
+      <<else>>
+        “看什么看？”<<He>>把你从头到脚打量了一遍。
+      <</if>>
+      <<if $schoolstate is 'afternoon' and $daily.whitney.deadwood_reblooms_ball is 'play'>>
+        <<He>>用鞋尖碰了碰你的鞋。“走那么早，后面的都没看见。我们赢了。”
+      <<elseif $schoolstate is 'afternoon' and $daily.whitney.deadwood_reblooms_ball is 'score'>>
+        “哟，我们的裁判来了。”惠特尼咧嘴笑了。“还欠我一分呢。”
+      <</if>>
+  <</language>><br><br>
+  <<socialiseicon>><<lanLink ['Ask how things are going', '问问近况'] 'Deadwood Reblooms Whitney Aftercare Answer'>>
+    <<if $passage is 'Deadwood Reblooms Whitney Aftercare' and $phase is 'whitney-aftercare-open'>><<set $phase to 'whitney-aftercare-space'>><</if>>
+  <</lanLink>><br>
+  <<if isLoveInterest('Whitney')>>
+    <<loveicon>><<lanLink ['Walk with Whitney', '陪惠特尼走走'] 'Deadwood Reblooms Whitney Aftercare Answer'>>
+      <<if $passage is 'Deadwood Reblooms Whitney Aftercare' and $phase is 'whitney-aftercare-open'>><<set $phase to 'whitney-aftercare-walk'>><</if>>
+    <</lanLink>><br>
+  <</if>>
+<</if>><br><<getouticon>><<lanLink ['Return to the front courtyard', '返回前庭'] 'School Front Courtyard'>><<endevent>><</lanLink>>
+
+:: Deadwood Reblooms Whitney Aftercare Answer
+<<set $_aftercare_choice to ['whitney-aftercare-space', 'whitney-aftercare-walk'].includes($phase) ? $phase : null>>
+<<if $_aftercare_choice>><<unset $phase>><</if>>
+<<set $outside to 1>><<set $location to 'school'>><<schooleffects>><<effects>>
+<<deadwood-reblooms-whitney-aftercare-ready 'answer'>>
+<<if !(!$_aftercare_choice or !_whitney_aftercare_ready
+  or ($_aftercare_choice is 'whitney-aftercare-walk' and !isLoveInterest('Whitney')))>>
+  <<npc Whitney>><<person1>>
+  <<if $_aftercare_choice is 'whitney-aftercare-walk' and isLoveInterest('Whitney')>>
+    <<language>>
+      <<option 'EN'>>
+        You walk beside Whitney towards the doors. <<He>> hooks an arm around your shoulders, steering you past the other students. "Keep up, <<bitch>>." When someone steps into your path, <<he>> tells them to move.
+        <<if C.npc.Whitney.love gte 25>><<He>> keeps <<his>> arm heavy around you even after the hallway clears, <<his>> thumb absently rubbing the seam of your sleeve.<<elseif C.npc.Whitney.dom gte 15>><<He>> gives your shoulder a possessive squeeze as the crowd parts, making sure everyone sees who you belong with.<</if>>
+      <<option 'CN'>>
+        你陪惠特尼往教学楼走。<<He>>揽住你的肩膀，带着你穿过学生们。“跟上，<<bitch>>。”有人挡在前面，<<he>>便叫那人让路。
+        <<if C.npc.Whitney.love gte 25>>哪怕走廊上的人散开了，<<he>>揽着你的手臂也没松，拇指漫不经心地摩挲着你的袖口。<<elseif C.npc.Whitney.dom gte 15>>人群让开时，<<he>>刻意捏了捏你的肩膀，摆明了要让周围所有人都看清你归谁管。<</if>>
+    <</language>>
+    <<npcincr Whitney love 2>><<glove>><<stress -2>><<lstress>>
+  <<else>>
+    <<language>>
+      <<option 'EN'>>
+        <<if $schoolstate is 'afternoon' and $daily.whitney.deadwood_reblooms_ball is 'play'>>
+          You ask how the game finished. "How d'you think? Guess who scored." Whitney taps <<his>> own chest, grinning. "Next time, try to keep up."
+          <<if isLoveInterest('Whitney')>><<He>> hooks a finger into your sleeve as you turn towards the doors.<</if>>
+        <<elseif $schoolstate is 'afternoon' and $daily.whitney.deadwood_reblooms_ball is 'score'>>
+          You remind Whitney that the ball went outside the bags. "Thought you were on my side." <<He>> laughs when you refuse to change the score. "Fine. I'll make you play next time."
+        <<elseif isLoveInterest('Whitney')>>
+          "Same old shit." Whitney leans against the gate beside you. "You got somewhere to be?" <<He>> catches your sleeve again when you move.
+        <<elseif C.npc.Whitney.love gte 20>>
+          "I'm here, aren't I?" Whitney kicks a stone away from the gate. "Go on. Don't just stand there." <<He>> waits until you start towards the doors before following.
+        <<else>>
+          "None of your business, <<bitch>>." Whitney shoves your shoulder, then heads inside without looking back.
+        <</if>>
+      <<option 'CN'>>
+        <<if $schoolstate is 'afternoon' and $daily.whitney.deadwood_reblooms_ball is 'play'>>
+          你问球局后来怎么样了。“还能怎样？猜猜谁进的球？”惠特尼咧嘴笑着，拍了拍自己的胸口。“下次跟紧点。”
+          <<if isLoveInterest('Whitney')>>你转向教学楼时，<<he>>用手指勾住了你的衣袖。<</if>>
+        <<elseif $schoolstate is 'afternoon' and $daily.whitney.deadwood_reblooms_ball is 'score'>>
+          你提醒惠特尼，那球是从书包外面滚过去的。“还以为你站我这边。”你不肯改分，<<he>>反倒笑了。“行。下次让你上场踢。”
+        <<elseif isLoveInterest('Whitney')>>
+          “还不是那些破事。”惠特尼靠在你身旁的校门上。“你急着去哪儿？”你一动，<<he>>又攥住了你的袖子。
+        <<elseif C.npc.Whitney.love gte 20>>
+          “这不是好好站着吗？”惠特尼踢开校门边的一颗石子。“走啊。站着干吗？”你开始往教学楼走，<<he>>才跟上。
+        <<else>>
+          “关你屁事，<<bitch>>。”惠特尼推了一把你的肩膀，随后头也不回地朝教学楼走去。
+        <</if>>
+    <</language>>
+    <<npcincr Whitney love 1>><<glove>>
+  <</if>>
+<</if>>
+<br><br>
+<<getinicon>><<lanLink ['Enter the school', '进入学校'] 'Hallways'>><<endevent>><</lanLink>>
+
+:: Deadwood Reblooms Whitney Pier
+<<set $outside to 1>><<set $location to 'docks'>><<effects>>
+<<if $nextPassage or $nextPassageCheck or $combat or $replayScene or $statFreeze>><<exit>><</if>>
+<<if !maplebirch.get('Romance').whitney.atPier(10)>>
+  <<lanSwitch 'Whitney is not around.' '惠特尼不在这附近。'>><br><br>
+<<else>>
+  <<pass 10>>
+  <<if $nextPassage or $nextPassageCheck or $combat or $replayScene or $statFreeze or $location isnot 'docks' or $passage isnot 'Deadwood Reblooms Whitney Pier'>><<exit>><</if>>
+  <<if !maplebirch.get('Romance').whitney.atPier()>>
+    <<lanSwitch 'Whitney is no longer around.' '惠特尼已经离开了。'>><br><br>
+  <<else>>
+  <<set $Romance.whitney.pier_day to Time.days>>
+  <<npc Whitney>><<person1>>
+  <<language>>
+    <<option 'EN'>>
+      <<if Weather.precipitation is 'rain'>>
+        Whitney sits on a crate under the warehouse awning, bouncing a pebble off the wall. "Get under here, <<bitch>>. You’re making me cold just looking at you." <<He>> shifts along the crate.
+      <<elseif Time.season is 'winter'>>
+        Whitney’s got <<his>> collar up round <<his>> ears. <<He>> skips a stone across the water and shoves both hands back in <<his>> pockets. "What? You want a go?"
+      <<else>>
+        Whitney sits at the end of the pier, chucking stones into the sea. "Following me now, are you?" <<He>> hasn’t even turned round.
+      <</if>>
+    <<option 'CN'>>
+      <<if Weather.precipitation is 'rain'>>
+        惠特尼坐在仓库的雨棚底下，拿石子往墙上弹。“过来躲雨啊，<<bitch>>。看着你都觉得冷。”<<He>>往木箱那头挪了挪。
+      <<elseif Time.season is 'winter'>>
+        惠特尼把衣领竖到了耳朵边。<<He>>打了个水漂，又把两只手都揣回兜里。“看什么？你也想来一个？”
+      <<else>>
+        惠特尼坐在码头尽头往海里扔石子。“怎么，跟踪我啊？”<<He>>连头都没回。
+      <</if>>
+  <</language>>
+  <br><br>
+  <<language>>
+    <<option 'EN'>>
+      You sit beside <<him>>. A few waves slap against the pilings before <<he>> nudges your shin with <<his>> boot. "Say something or piss off."
+      <<if C.npc.Whitney.love gte 25>><<He>> leaves <<his>> boot against yours.<<elseif C.npc.Whitney.dom gte 15>><<He>> raises an eyebrow. "Well?"<</if>>
+    <<option 'CN'>>
+      你挨着<<him>>坐下。海浪拍了几下木桩，<<he>>用靴尖踢了踢你的小腿。“有话快说，没话就滚。”
+      <<if C.npc.Whitney.love gte 25>><<His>>的靴子还抵着你的鞋。<<elseif C.npc.Whitney.dom gte 15>><<He>>挑了挑眉。“哑巴了？”<</if>>
+  <</language>>
+  <br><br>
+  <<socialiseicon>><<lanLink ['Ask Whitney what they are doing here', '问惠特尼在这儿做什么'] 'Deadwood Reblooms Whitney Pier Talk'>><<set $phase to 'whitney-pier-talk'>><</lanLink>><br>
+  <<if isLoveInterest('Whitney')>>
+    <<loveicon>><<lanLink ['Sit close to Whitney for a while', '靠着惠特尼坐一会儿'] 'Deadwood Reblooms Whitney Pier Lean'>><<set $phase to 'whitney-pier-lean'>><</lanLink>><br>
+  <</if>>
+  <</if>>
+<</if>>
+<br><br><<getouticon>><<lanLink ['Leave the pier', '离开码头'] 'Docks'>><<endevent>><</lanLink>>
+
+:: Deadwood Reblooms Whitney Pier Talk
+<<set $outside to 1>><<set $location to 'docks'>><<effects>>
+<<if $phase is 'whitney-pier-talk' and $whitneyromance is 1
+  and ['active', 'rescued'].includes(C.npc.Whitney.state)>>
+  <<npc Whitney>><<person1>>
+  <<language>>
+    <<option 'EN'>>
+      <<if Weather.precipitation is 'rain'>>
+        "Getting wet. What does it look like?" Whitney watches rain spill from the roof. A worker hurries past with a sack over their head. <<He>> snorts. "At least somebody had a plan." <<He>> flicks the stone out into the rain.
+      <<elseif Time.season is 'winter'>>
+        "Waiting for the sea to freeze so I can walk home." <<He>> gives you a look. "Fuck’s sake, I’m joking."
+      <<else>>
+        "None of your business." Whitney throws another stone. "It’s quiet here. Was, anyway."
+      <</if>>
+      <<if C.npc.Whitney.love gte 25>>You start to get up. "Did I say you had to go?"<<elseif C.npc.Whitney.dom gte 15>><<He>> stares you down, then turns back to the sea.<</if>>
+    <<option 'CN'>>
+      <<if Weather.precipitation is 'rain'>>
+        “淋雨啊，不然呢？”惠特尼看着雨水从棚顶泼下来。一个工人把麻袋顶在头上，匆匆跑过。<<He>>哼笑一声。“好歹有人动了脑子。”说完，<<he>>把石子弹进雨里。
+      <<elseif Time.season is 'winter'>>
+        “等海结冰啊。冻上了好走回去。”<<He>>看了你一眼。“操，你还真信了？”
+      <<else>>
+        “关你屁事。”惠特尼又扔了颗石子。“图个清静。你一来，全他妈白费了。”
+      <</if>>
+      <<if C.npc.Whitney.love gte 25>>你刚要起身。“我叫你走了吗？”<<elseif C.npc.Whitney.dom gte 15>><<He>>瞪着你，直到你先别开脸，才转回去看海。<</if>>
+  <</language>>
+  <<npcincr Whitney love 1>><<glove>><<stress -1>><<lstress>>
+  <<unset $phase>>
+<</if>>
+<br><br>
+<<getinicon>><<lanLink ["Continue","继续"] 'Docks'>><<endevent>><</lanLink>>
+
+:: Deadwood Reblooms Whitney Pier Lean
+<<set $outside to 1>><<set $location to 'docks'>><<effects>>
+<<if $phase is 'whitney-pier-lean' and $whitneyromance is 1
+  and ['active', 'rescued'].includes(C.npc.Whitney.state) and isLoveInterest('Whitney')>>
+  <<npc Whitney>><<person1>>
+  <<language>>
+    <<option 'EN'>>
+      You lean your weight against <<his>> side. Whitney drapes a heavy arm across your shoulders, pulling you in against <<his>> jacket. "Comfortable, <<bitch>>?" <<He>> smirks down at you. <<if C.npc.Whitney.lust gte 60>><<His>> hand slides lower under your jacket, fingers digging briefly into your side before <<he>> lets go.<</if>> A dockworker passing with a coil of rope glances over. "What the fuck are you looking at?" Whitney barks, keeping <<his>> arm locked right where it is. When <<he>> finally gets up, <<he>> catches your wrist and hauls you upright too. "Come on."
+      <<if C.npc.Whitney.love gte 25>><<He>> doesn't let go of your wrist right away, walking a few paces beside you before shaking it loose.<</if>>
+    <<option 'CN'>>
+      你把重心靠过去。惠特尼抬起胳膊沉沉地搭在你肩上，把你往<<his>>外套怀里按了按。“挺舒服啊，<<bitch>>？”<<He>>低头冲你坏笑。<<if C.npc.Whitney.lust gte 60>><<His>>手顺着外套下摆往里探了半寸，指尖在你腰侧用力捏了一下才松开。<</if>>一个扛着缆绳路过的码头工人朝这边瞟了一眼。“看你妈呢看？”惠特尼冲那人吼了一嗓子，手臂却纹丝不动地揽着你。等终于起身时，<<he>>顺手攥住你的手腕，把你一并拉了起来。“走了。”
+      <<if C.npc.Whitney.love gte 25>><<He>>没有立刻松开你的手腕，而是攥着你并肩走了几步，才装作不经意地甩开。<</if>>
+  <</language>>
+  <<npcincr Whitney love 2>><<glove>><<npcincr Whitney dom 1>><<gdom>><<stress -2>><<lstress>>
+  <<unset $phase>>
+<</if>>
+<br><br>
+<<getinicon>><<lanLink ["Continue","继续"] 'Docks'>><<endevent>><</lanLink>>

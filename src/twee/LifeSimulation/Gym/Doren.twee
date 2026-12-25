@@ -1,80 +1,42 @@
 :: Deadwood Reblooms Life Simulation Gym Doren
 <<set $outside to 0>><<set $location to 'deadwood_reblooms_gym'>><<set $bus to 'cliff'>><<effects>>
-<<if maplebirch.get("LifeSimulation").gym.dorenPresent and $LifeSimulation.gym.doren_interaction_day isnot maplebirch.get('LifeSimulation').gym.day and $exposed lte 0>>
+<<set _deadwood_reblooms_gym to maplebirch.get('LifeSimulation').gym>>
+<<if _deadwood_reblooms_gym.available(10)>>
   <<npc Doren>><<person1>>
-  <<language>>
-    <<option 'EN'>>
-      Doren slows the treadmill, then steps aside to make room, wiping <<his>> forehead with the back of a forearm.
-      <<if $LifeSimulation.gym.doren_interaction_day lt 0>>
-        "Didn't expect to see you here, <<lassie>>. Thought I was the only one hiding out from the town rush after hours."
-      <<elseif C.npc.Doren.love gte 30>>
-        "Ah, <<lassie>>, just the face I was hoping to see. Beats staring at a stack of half-marked essays back home."
-      <<elseif C.npc.Doren.love gte 10>>
-        "Back for another session, <<lassie>>? Good to have some company on the floor instead of just the hum of the treadmills."
-      <<else>>
-        "Evening, <<lassie>>. Trying to get a bit of training in too?"
-      <</if>>
-      <<He>> catches <<his>> breath with an easy grin. "I come by after work when I can. Easier to keep it up when you're not training alone."
-    <<option 'CN'>>
-      多伦放慢跑步机，退到一旁让出空位，顺手用小臂擦了擦额头上的汗。
-      <<if $LifeSimulation.gym.doren_interaction_day lt 0>>
-        “没想到在这儿撞见你，<<lassie>>。我还以为只有我会下班后躲到这儿来清静一会儿。”
-      <<elseif C.npc.Doren.love gte 30>>
-        “哎，<<lassie>>，刚想着要是能碰见你呢。可比在家对着一摞没改完的作文强多了。”
-      <<elseif C.npc.Doren.love gte 10>>
-        “今天也来练，<<lassie>>？有熟人在一块儿，总比光听跑步机嗡嗡响有意思。”
-      <<else>>
-        “你好啊，<<lassie>>。你也过来活动活动？”
-      <</if>>
-      <<he>>喘匀了气，笑着补充道，“下班后有空我就过来跑两圈。有人搭个伴，比自己闷头练容易坚持。”
-  <</language>>
+  <<lanSwitch 'Doren slows to a walk and pulls an earphone out.' '多伦把跑步机调慢，摘下一边耳机。'>>
+  <<if $LifeSimulation.gym.doren_interaction_day lt 0>>
+    <<lanSwitch '“Oh, hello, <<lassie>>. You’ve caught me skiving. I’ve a pile of marking waiting for me at home.”' '“哎呀，<<lassie>>，偷懒让你撞见了。家里还有一摞作业等着我改呢。”'>>
+  <<elseif Memories.Doren.has('tookPcToFlat')>>
+    <<lanSwitch '“I tried running with the dog. We got as far as the first lamp post.”' '“我试过带狗一起跑。才跑到第一根灯柱，那小家伙就赖着不走了。”'>>
+  <<else>>
+    <<lanSwitch '“Glad you’re here, <<lassie>>. I’ve just listened to the same song three times.”' '“<<lassie>>，你来得正好。这首歌我都听了三遍了。”'>>
+  <</if>>
   <br><br>
 
-  <<socialiseicon 'ask'>><<lanLink ['Ask Doren about the training plan (0:10)', '问多伦如何安排训练 (0:10)'] 'Deadwood Reblooms Life Simulation Gym Doren Advice'>><</lanLink>><br>
-  <<if !maplebirch.get('LifeSimulation').gym.blocked()>>
-    <<exerciseicon>><<lanLink ['Ask Doren to spot your lifts (0:25)', '请多伦帮你扶杠 (0:25)'] 'Deadwood Reblooms Life Simulation Gym Doren Spot'>><</lanLink>><<gphysique>><<gtiredness>><br>
-  <</if>>
-  <<if C.npc.Doren.love gte 10 and !maplebirch.get('LifeSimulation').gym.blocked()>>
-    <<runicon>><<lanLink ['Run a set with Doren (0:30)', '和多伦一起跑一组 (0:30)'] 'Deadwood Reblooms Life Simulation Gym Doren Run'>><</lanLink>><<gathletics>><<gtiredness>><br>
+  <<socialiseicon 'ask'>><<lanLink ['Ask for advice (0:10)', '向多伦请教 (0:10)'] 'Deadwood Reblooms Life Simulation Gym Doren Advice'>><</lanLink>><br>
+  <<if _deadwood_reblooms_gym.available(25) and !_deadwood_reblooms_gym.blocked()>>
+    <<exerciseicon>><<lanLink ['Ask for a spot (0:25)', '请多伦帮你扶杠 (0:25)'] 'Deadwood Reblooms Life Simulation Gym Doren Spot'>><</lanLink>><<gphysique>><<gtiredness>><br>
+    <<if C.npc.Doren.love gte 10 and _deadwood_reblooms_gym.available(30)>>
+      <<runicon>><<lanLink ['Run with Doren (0:30)', '和多伦一起跑步 (0:30)'] 'Deadwood Reblooms Life Simulation Gym Doren Run'>><</lanLink>><<gathletics>><<gtiredness>><br>
+    <</if>>
   <</if>>
   <<if hasSexStat('promiscuity', 2)>>
     <<icon 'yoga.png'>><<lanLink ['Ask Doren to help you stretch (0:10)', '请多伦帮你做伸展 (0:10)'] 'Deadwood Reblooms Life Simulation Gym Doren Stretch'>><</lanLink>><<promiscuityLabel 2>><br>
   <</if>>
 <<else>>
-  <<language>>
-    <<option 'EN'>>
-      Doren has already returned to <<his>> own training, or has left the gym.
-    <<option 'CN'>>
-      多伦已经回去继续训练，或是离开了健身房。
-  <</language>>
+  <<lanSwitch 'Doren has already left.' '多伦已经走了。'>><br>
 <</if>>
-<br><br><<getouticon>><<lanLink ['Return to the training floor', '返回训练区'] 'Deadwood Reblooms Life Simulation Gym Floor'>><</lanLink>>
+<br><<getouticon>><<lanLink ['Return to the training floor', '返回训练区'] 'Deadwood Reblooms Life Simulation Gym Floor'>><</lanLink>>
 
 :: Deadwood Reblooms Life Simulation Gym Doren Advice
 <<set $outside to 0>><<set $location to 'deadwood_reblooms_gym'>><<set $bus to 'cliff'>><<effects>>
-<<if maplebirch.get("LifeSimulation").gym.meetDoren(false)>>
+<<if maplebirch.get("LifeSimulation").gym.meetDoren(10)>>
   <<npc Doren>><<person1>>
   <<pass 10>>
-  <<language>>
-    <<option 'EN'>>
-      Doren waits until the bench beside you is free, then leans <<his>> elbows on <<his>> knees.
-      <<if C.npc.Doren.love gte 25>>
-        "You know how I nag the class about pacing an essay instead of cramming it all into the last ten minutes? Same thing here, <<lassie>>." <<He>> chuckles, watching you test the movement once. "Leave a little in the tank so you actually want to come back tomorrow."
-      <<elseif C.npc.Doren.love gte 10>>
-        "You don't have to push to failure every day, <<lassie>>. Pick a pace you can come back to, and give your joints time to recover." <<He>> nods approvingly when you slow the rep down.
-      <<else>>
-        "Start steady, <<lassie>>. Half the folks who quit in a week only burned out because they tried to lift the whole rack on day one." <<He>> watches you try one slow set before nodding.
-      <</if>>
-    <<option 'CN'>>
-      多伦等你旁边的长凳空出来，才坐下来把胳膊肘支在膝盖上。
-      <<if C.npc.Doren.love gte 25>>
-        “我在班上老念叨写文章别拖到最后十分钟硬憋，练身体其实一个道理，<<lassie>>。”<<he>>笑着看你试做了一次，“留点余力，明天才愿意接着来。”
-      <<elseif C.npc.Doren.love gte 10>>
-        “不用天天练到力竭，<<lassie>>。挑个你能一直跟上的强度，也得给关节留出恢复的时间。”见你把动作放慢，<<he>>点点头。
-      <<else>>
-        “开头稳一点，<<lassie>>。好多人来一周就放弃，多半是头一天就把架子上的片全扛上去，把自己练废了。”<<he>>看你慢速试完一组，才满意地颔首。
-      <</if>>
-  <</language>><<npcincr Doren love 1>><<stress -2>><<glove>><<lstress>>
+  <<lanSwitch '“What do you fancy doing?” Doren asks. You point out the equipment you’d like to try. <<He>> shows you how to adjust the seat on one of the machines.' '“想练点什么？”你指了指几台没用过的器械。多伦挑了其中一台，教你把座椅调到合适的高度。'>>
+  <<if C.npc.Doren.love gte 10>>
+    <<lanSwitch '“Mind you put it back afterwards. It’s taken me a week to get it just right.”' '“用完记得帮我调回去啊。我试了一个星期才坐得舒服。”'>>
+  <</if>><<npcincr Doren love 1>><<stress -2>><<glove>><<lstress>>
 <<else>>
   <<lanSwitch 'You cannot ask Doren for advice now.' '你现在没法向多伦请教。'>>
 <</if>>
@@ -82,33 +44,17 @@
 
 :: Deadwood Reblooms Life Simulation Gym Doren Spot
 <<set $outside to 0>><<set $location to 'deadwood_reblooms_gym'>><<set $bus to 'cliff'>><<effects>>
-<<if maplebirch.get("LifeSimulation").gym.meetDoren(true)>>
+<<if maplebirch.get("LifeSimulation").gym.meetDoren(25)>>
   <<npc Doren>><<person1>>
   <<set _deadwood_reblooms_gym_doren_end to Time.date.timeStamp + 25 * 60>>
   <<pass 25>>
   <<if !maplebirch.get('LifeSimulation').gym.complete('weights', _deadwood_reblooms_gym_doren_end)>>
     <<getouticon>><<lanLink ['Return to the training floor', '返回训练区'] 'Deadwood Reblooms Life Simulation Gym Floor'>><</lanLink>><<exit>>
   <</if>>
-  <<language>>
-    <<option 'EN'>>
-      Doren steps behind the rack and rests <<his>> hands lightly beneath the bar's path, staying close without crowding you. "Eyes forward, <<lassie>>. I've got it if you stall, so don't rush the bottom."
-      <br><br>
-      With <<him>> calling out the tempo, you grind through a heavier set than you would have tried alone. When your arms start to shake on the final rep, Doren's steady voice talks you through the lockout before <<he>> helps guide the bar back onto the hooks.
-      <<if C.npc.Doren.love gte 25>>
-        "Clean lift," <<he>> says, clapping your shoulder lightly. "Honestly, it's nice helping someone who actually listens the first time. Better than third-period English by a mile."
-      <<else>>
-        "Good work," <<he>> says, stepping back as you catch your breath. "Your form held together right to the rack."
-      <</if>>
-    <<option 'CN'>>
-      多伦站到器械架后方，双手虚虚托在杠铃下方，离得够近却不让你觉得局促。“目视前方，<<lassie>>。真撑不住我接着，下放别急。”
-      <br><br>
-      有<<he>>在后面喊节奏，你咬牙完成了一组比平时更重的试举。最后一下手臂发抖时，多伦沉稳的声音稳住了你的呼吸，随后顺手扶着你把杠铃挂回架上。
-      <<if C.npc.Doren.love gte 25>>
-        “挺稳的，”<<he>>拍了下你的肩膀，“说真的，教一个听得进话的人可太省心了，比上第三节语文课舒坦得多。”
-      <<else>>
-        “练得不错，”<<he>>退开半步让你喘口气，“到最后挂架的时候动作都没散。”
-      <</if>>
-  <</language>><<physique 4>><<tiredness 4>><<stress -3>><<npcincr Doren love 1>><<gphysique>><<gtiredness>><<lstress>><<glove>>
+  <<lanSwitch '“One more, <<lassie>>. I’ve got you.” The bar sticks halfway up. Doren’s fingers brush the underside just as you manage to straighten your arms. You rack it together.' '“再来一下，<<lassie>>。我接着呢。”杠铃推到一半就不动了。多伦的手指刚碰到杠铃杆，你便一口气伸直了胳膊。你们一起把它搁回架上。'>>
+  <<if Memories.Doren.has('firstSoupKitchenMeeting')>>
+    <<lanSwitch '“I should’ve had you help me with those boxes at the soup kitchen,” <<he>> says with a grin.' '“上回我往施粥所搬那几箱东西的时候，怎么没想起来叫你搭把手？”多伦笑道。'>>
+  <</if>><<physique 4>><<tiredness 4>><<stress -3>><<npcincr Doren love 1>><<gphysique>><<gtiredness>><<lstress>><<glove>>
 <<else>>
   <<lanSwitch 'The weight rack is not free for a spotted set right now.' '器械区现在不方便一起做保护训练。'>>
 <</if>>
@@ -116,38 +62,19 @@
 
 :: Deadwood Reblooms Life Simulation Gym Doren Run
 <<set $outside to 0>><<set $location to 'deadwood_reblooms_gym'>><<set $bus to 'cliff'>><<effects>>
-<<if C.npc.Doren.love gte 10 and maplebirch.get("LifeSimulation").gym.meetDoren(true)>>
+<<if C.npc.Doren.love gte 10 and maplebirch.get("LifeSimulation").gym.meetDoren(30)>>
   <<npc Doren>><<person1>>
   <<set _deadwood_reblooms_gym_doren_end to Time.date.timeStamp + 30 * 60>>
   <<pass 30>>
   <<if !maplebirch.get('LifeSimulation').gym.complete('run', _deadwood_reblooms_gym_doren_end)>>
     <<getouticon>><<lanLink ['Return to the training floor', '返回训练区'] 'Deadwood Reblooms Life Simulation Gym Floor'>><</lanLink>><<exit>>
   <</if>>
-  <<set _deadwood_reblooms_doren_banter to maplebirch.get('DeadwoodReblooms').random.int(1, 3)>>
-  <<language>>
-    <<option 'EN'>>
-      Doren starts at a pace you can match. When you speed up, <<he>> keeps alongside you instead of turning it into a race. You finish the set breathing hard. <<He>> hands you your water and reminds you to ease down before stopping.
-      <br><br>
-      <<switch _deadwood_reblooms_doren_banter>>
-        <<case 1>>
-          <<He>> leans against the rail by the window, looking down toward Cliff Street. "Nothing clears out a noisy afternoon in the classroom quite like twenty minutes on the track. Half the town walks past this hill and never thinks to look up."
-        <<case 2>>
-          <<He>> takes a long pull from <<his>> bottle and laughs under <<his>> breath. "Just do me a favour and don't tell the school staffroom how red my face gets by the last lap. I've got a reputation as a dignified teacher to protect."
-        <<default>>
-          "Feels like finishing a stack of essays without a single red pen running dry," Doren says, rolling <<his>> shoulders loose. "Same kind of tired, except my legs actually earn it."
-      <</switch>>
-    <<option 'CN'>>
-      多伦先按你跟得上的速度跑。你加快脚步时，<<he>>仍陪在旁边，没有把训练变成比赛。跑完这一组，你喘得厉害。<<he>>把水递给你，提醒你先慢下来再停。
-      <br><br>
-      <<switch _deadwood_reblooms_doren_banter>>
-        <<case 1>>
-          <<he>>靠在窗边栏杆上，朝峭壁街的方向望了一眼。“下午教室里吵完一通，上跑道跑二十分钟最清脑子了。镇上好多人天天从这坡下走过，大概都没抬头看过这扇窗。”
-        <<case 2>>
-          <<he>>仰头喝了口水，低声笑了起来。“帮个忙，别去教职工休息室说我最后几圈跑得脸通红。好歹还得端着点老师的架子。”
-        <<default>>
-          “跑完这组，感觉跟批完一沓作文还没用干红笔差不多，”多伦活动着肩膀说，“一样累，不过这回是腿脚真出力了。”
-      <</switch>>
-  <</language>><<athletics 3>><<physique 1>><<tiredness 4>><<stress -4>><<npcincr Doren love 1>><<gathletics>><<gphysique>><<gtiredness>><<lstress>><<glove>>
+  <<lanSwitch 'You jog side by side. For the first few laps Doren asks you about school. By the last lap you’re doing all the talking.' '你和多伦并排慢跑。头几圈，多伦还问起你在学校的事。到了最后一圈，只剩你一个人在说话。'>>
+  <<if C.npc.Doren.love gte 25>>
+    <<lanSwitch '“Aye, I’m listening,” <<he>> pants. “Go on. What did you say back?”' '“听着呢。”多伦喘了口气。“接着说。后来你怎么回的？”'>>
+  <<else>>
+    <<lanSwitch 'Doren raises a finger. “Give me a moment, <<lassie>>.”' '多伦竖起一根手指。“让我喘口气，<<lassie>>。”'>>
+  <</if>><<athletics 3>><<physique 1>><<tiredness 4>><<stress -4>><<npcincr Doren love 1>><<gathletics>><<gphysique>><<gtiredness>><<lstress>><<glove>>
 <<else>>
   <<lanSwitch 'The running track is no longer free for a shared set.' '跑步通道现在不方便一起训练。'>>
 <</if>>
@@ -155,15 +82,15 @@
 
 :: Deadwood Reblooms Life Simulation Gym Doren Stretch
 <<set $outside to 0>><<set $location to 'deadwood_reblooms_gym'>><<set $bus to 'cliff'>><<effects>>
-<<if hasSexStat('promiscuity', 2) and maplebirch.get("LifeSimulation").gym.meetDoren(false)>>
+<<if hasSexStat('promiscuity', 2) and maplebirch.get("LifeSimulation").gym.meetDoren(10)>>
   <<npc Doren>><<person1>>
   <<pass 10>>
-  <<language>>
-    <<option 'EN'>>
-      You lead Doren over to the open mats and lean into a slow stretch, letting your hips press back just a fraction closer than necessary. Doren's big hands settle carefully on your waist to steady your posture, then freeze for half a second as <<he>> realizes what you're doing. <<He>> clears <<his>> throat, <<his>> ears reddening, and keeps <<his>> touch gentle while <<his>> grip lingers a beat too long.
-    <<option 'CN'>>
-      你把多伦带到空着的软垫旁，俯身放慢动作做起伸展，故意把重心往后多靠了一点。多伦宽大的手掌小心地扶住你的腰，想帮你稳住姿势，却在察觉到你的用意时顿了半秒。<<He>>轻咳一声，耳根发红，手上的力道依旧克制，却比平时多停了一拍。
-  <</language>><<promiscuityMessage 2>><<npcincr Doren lust 3>><<arousal 350>><<glust 'Doren'>><<ggarousal>>
+  <<lanSwitch 'You pat the mat behind you and ask Doren to give you a hand. <<He>> fetches a second mat and lays it beside yours.' '你拍了拍身后的垫子，请多伦帮你压腿。多伦又拿了张垫子，铺在你旁边。'>>
+  <<if Memories.Doren.has('pcAskedToShowerTogether')>>
+    <<lanSwitch '“First the shower, now this?” <<He>> shakes <<his>> head. “Watch what I do, <<lassie>>.”' '“上回要一起洗澡，这回又来？”多伦摇摇头。“<<lassie>>，跟着我做。”'>>
+  <<else>>
+    <<lanSwitch '“Here, <<lassie>>. Try it like this.” <<He>> loops a towel round one foot and gently pulls on the ends.' '“来，<<lassie>>，试试这样。”多伦用毛巾兜住一只脚，双手轻轻往回拉。'>>
+  <</if>><<promiscuityMessage 2>>
 <<else>>
   <<lanSwitch 'Doren has already returned to <<his>> own routine.' '多伦已经回去继续自己的训练了。'>>
 <</if>>

@@ -1,25 +1,59 @@
+import Kylar from './Romance/Kylar';
+import Whitney from './Romance/Whitney';
+import LostLamb from './Romance/Kylar/LostLamb';
+import Traits from './Romance/Traits';
+import Robin from './Romance/Robin';
+import Sydney from './Romance/Sydney';
+import SharedDream from './Romance/Robin/Temple/SharedDream';
+
 export default function Romance(maplebirch: typeof window.maplebirch): void {
   const { tool } = maplebirch;
+  Traits(maplebirch);
+  SharedDream(maplebirch);
+  Robin(maplebirch);
+  Sydney(maplebirch);
+  Kylar(maplebirch);
+  Whitney(maplebirch);
+  LostLamb(maplebirch);
+  tool.addTo('Journal', 'deadwood-reblooms-romance-journal');
+  tool.macro.before('sydneyOptionsTalk', function () {
+    new maplebirch.SugarCube.Wikifier(
+      this.output,
+      "<<if $passage is 'Library Rental Counter'>><<deadwood-reblooms-sydney-science-transfer-link>><</if>><<deadwood-reblooms-secret-promise-talk 'Sydney'>><<deadwood-reblooms-sydney-visit-followup>><<deadwood-reblooms-lost-lamb-sydney-link>>"
+    );
+  });
   tool.macro.before('robinbully', function () {
-    new maplebirch.SugarCube.Wikifier(this.output, '<<deadwood-reblooms-robin-plans>>');
+    new maplebirch.SugarCube.Wikifier(
+      this.output,
+      "<<deadwood-reblooms-robin-temple-room-link>><<deadwood-reblooms-secret-promise-talk 'Robin'>><<deadwood-reblooms-robin-plans>><<deadwood-reblooms-robin-room-links>>"
+    );
   });
   tool.macro.before('lemonade_stand_options', function () {
-    new maplebirch.SugarCube.Wikifier(this.output, "<<deadwood-reblooms-robin-menu 'lemonade'>>");
+    new maplebirch.SugarCube.Wikifier(this.output, '<<deadwood-reblooms-robin-lemonade-links>>');
   });
   tool.macro.before('robinChocolateOfferHelp', function () {
-    new maplebirch.SugarCube.Wikifier(this.output, "<<deadwood-reblooms-robin-menu 'chocolate'>>");
+    new maplebirch.SugarCube.Wikifier(this.output, '<<deadwood-reblooms-robin-chocolate-links>>');
   });
   tool.addTo('BeforeLinkZone', { widget: 'deadwood-reblooms-robin-savings', passage: "Robin's Room Entrance" });
 
+  const { scenes } = maplebirch.get('Romance')!;
   maplebirch.get('DeadwoodReblooms')!.debug.register('Romance', {
     title: ['Romance', '恋人'],
-    tests: [
-      ['Robin’s lemonade stand', '罗宾的柠檬水摊', "<<deadwood-reblooms-debug-robin 'lemonade'>>"],
-      ['Robin’s hot chocolate stand', '罗宾的热巧克力摊', "<<deadwood-reblooms-debug-robin 'chocolate'>>"],
-      ['Shopping with Robin', '陪罗宾添置设备', "<<deadwood-reblooms-debug-robin 'plans'>>"],
-      ['Robin’s savings', '给罗宾留钱', "<<deadwood-reblooms-debug-robin 'savings'>>"],
-      ['An evening with Robin and Adrian', '与罗宾和阿德里安同住', "<<deadwood-reblooms-debug-robin 'home'>>"],
-      ['Adrian wants to talk alone', '同住时阿德里安要求单独谈', "<<deadwood-reblooms-debug-robin 'unease'>>"]
-    ]
+    tests: Object.entries(scenes).map(([id, [en, cn, target]]) => {
+      const group = id.startsWith('kylar')
+        ? ['Kylar', '凯拉尔']
+        : id.startsWith('lamb')
+          ? ['Lost Lamb', '迷途羔羊']
+          : id.startsWith('whitney') || id === 'unease'
+            ? ['Whitney', '惠特尼']
+            : target.startsWith('Sirris') || id === 'reschedule'
+              ? ['Sirris Estate', '西里斯庄园']
+              : target.startsWith('Robin Temple') || ['vigil', 'folio', 'confess', 'confessVow', 'confessRent'].includes(id)
+                ? ['Robin at the temple', '神殿罗宾']
+                : /Sydney|Science|Canteen/.test(target) || id === 'late' || id === 'transferLibrary'
+                  ? ['Sydney', '悉尼']
+                  : ['Robin', '罗宾'];
+      return [group[0] + ' · ' + en, group[1] + ' · ' + cn, `<<deadwood-reblooms-debug-romance '${id}'>>`];
+    })
   });
 }

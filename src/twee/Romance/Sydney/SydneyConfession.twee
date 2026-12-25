@@ -1,0 +1,162 @@
+:: Deadwood Reblooms Sydney Confession Widgets [widget]
+
+<<widget 'deadwood-reblooms-sydney-confession-cross-over'>>
+  <<language>>
+    <<option 'EN'>>
+      “I'm already <<if $templePromised is 'Sydney'>>promised<<else>>taken<</if>>,” the confessor says. You know that voice now, even through the screen.
+    <<option 'CN'>>
+      “我已经<<if $templePromised is 'Sydney'>>与人立过誓<<else>>有恋人<</if>>了。”隔着木格，你还是听出了悉尼的声音。
+  <</language>><br><br>
+  <<lanLink ['Reveal yourself', '表明身份'] 'Deadwood Reblooms Temple Confess Self Sydney Cross'>><</lanLink>><br><br>
+  <<lanLink ['Continue', '继续'] 'Temple Confess Self End'>><</lanLink>><br>
+<</widget>>
+
+:: Deadwood Reblooms Temple Confess Self Sydney Cross
+<<set $outside to 0>>
+<<set $location to 'temple'>>
+<<temple_effects>>
+<<effects>>
+<<npc Sydney>>
+<<person1>>
+<<run statusCheck('Sydney')>>
+
+<<language>>
+  <<option 'EN'>>
+    “It's me, Sydney.” You lean close to the screen, so the words go no further than the next seat.
+    <br><br>
+    <<if _sydneyStatus.includes('corrupt')>>
+      Sydney gives a little laugh. “I did say thoughts are just thoughts. You've been making that rather hard to believe, beloved.”
+    <<else>>
+      “Oh. It's you.” For a moment, Sydney forgets to disguise <<his>> voice. “I was going to tell you to mind your thoughts. Now I think I'd better mind mine.” <<He>> takes a breath. “Go on. I'm listening.”
+    <</if>>
+  <<option 'CN'>>
+    “是我，悉尼。”你贴近木格低声说，声音刚够传到旁边那张长凳。
+    <br><br>
+    <<if _sydneyStatus.includes('corrupt')>>
+      悉尼轻轻笑了一声。“我刚才还说，念头归念头。亲爱的，你这样一叫我，我自己都快信不过这话了。”
+    <<else>>
+      “啊，是你。”悉尼一时忘了压着嗓子。“我刚才还想劝你管住自己的念头。现在看来，我也得管管自己的。”<<He>>轻轻吸了口气。“接着说吧，我听着。”
+    <</if>>
+<</language>><br><br>
+
+<<if _sydneyStatus.includes('corrupt') and hasSexStat('promiscuity', 3)>>
+  <<lanLink ['Go over to Sydney', '到悉尼那边去'] 'Deadwood Reblooms Temple Confess Self Sydney Sex'>><<set $sexstart to 1>><</lanLink>><<promiscuityLabel 3>><br><br>
+<</if>>
+<<lanLink ['Continue', '继续'] 'Temple Confess Self End'>><</lanLink>><br>
+
+:: Deadwood Reblooms Temple Confess Self Sydney Sex
+<<run statusCheck('Sydney')>>
+<<set $corruptionEvent to 1>>
+<<if $sexstart is 1>>
+  <<language>>
+    <<option 'EN'>>
+      You hear Sydney check the corridor. “Wait until I hold the door for you.” You close the heavy door on your side and follow <<him>> around the booth. Sydney makes room on the bench and lowers <<his>> voice. “All right. What was it you wanted to confess?”
+    <<option 'CN'>>
+      你听见悉尼开门看了看走廊。“等我给你留门。”你合上右边的厚门，绕到另一侧。悉尼往长凳里侧挪了挪，压低声音问：“好了。刚才你想告解什么来着？”
+  <</language>><br><br>
+  <<clearnpc>><<npc Sydney>><<person1>>
+  <<set $daily.sydney.sex = ($daily.sydney.sex || 0) + 1>>
+  <<set $sydney.sexTotal += 1>>
+  <<set $sexstart to 0>>
+  <<consensual>>
+  <<set $consensual to 1>>
+  <<set $speechDisable to 1>>
+  <<neutral 1>>
+  <<maninit>>
+  <<set $enemytrust += 500>>
+  <<set $enemyarousalmax to 600>>
+  <<if _sydneyStatus.includes('corrupt')>>
+    <<set $enemyarousalmax += 100>>
+  <<elseif _sydneyStatus.includes('pure')>>
+    <<set $enemyarousalmax -= 100>>
+  <</if>>
+  <<if _sydneyChastity and C.npc.Sydney.chastity.anus.includes('shield')>>
+    <<set $enemyarousalmax -= 100>>
+  <</if>>
+<</if>>
+
+<<set $enemyanger to -10>>
+<<temple_effects>>
+<<effects>>
+<<effectsman>>
+<<man>>
+<<stateman>>
+<br><br>
+<<actionsman>>
+
+<<if _combatend>>
+  <span id="next"><<lanLink ['Next', '继续'] 'Deadwood Reblooms Temple Confess Self Sydney Sex Finish'>><</lanLink>></span><<nexttext>>
+<<else>>
+  <span id="next"><<lanLink ['Next', '继续'] 'Deadwood Reblooms Temple Confess Self Sydney Sex'>><</lanLink>></span><<nexttext>>
+<</if>>
+
+:: Deadwood Reblooms Temple Confess Self Sydney Sex Finish
+<<temple_effects>>
+<<effects>>
+<<run statusCheck('Sydney')>>
+
+<<if maplebirch.combat.climax>>
+  <<ejaculation>>
+  <<language>>
+    <<option 'EN'>>
+      <<if _sydneyStatus.includes('corrupt')>>
+        Sydney bites into your shoulder to smother <<his>> cry, <span @class="'pink ' + basicJitterCss()">trembling against you as <<he>> climaxes.</span> "We should be quieter," <<he>> whispers
+          against your ear, still shaking. "The screen is thinner than it looks."
+      <<elseif _sydneyStatus.includes('pure')>>
+        Sydney buries <<his>> face against you, <span @class="'pink ' + basicJitterCss()">clinging tight as <<he>> shudders.</span> "I-I was supposed to help you resist temptation," <<he>> whispers.
+          "Now I need to confess too..."
+      <<else>>
+        Sydney covers <<his>> mouth, but a muffled moan escapes as <span @class="'pink ' + basicJitterCss()"><<he>> shakes against you.</span> <<He>> rests <<his>> forehead against yours. "We're
+          both going to need another confession after this."
+      <</if>>
+    <<option 'CN'>>
+      <<if _sydneyStatus.includes('corrupt')>>
+        悉尼咬住你的肩膀，竭力压下高潮时的叫声，<span @class="'pink ' + basicJitterCss()">颤抖着贴紧你。</span>“我们该小声些……”<<he>>贴着你的耳边低语，声音仍在发颤，“这道屏风比看上去要薄。”
+      <<elseif _sydneyStatus.includes('pure')>>
+        悉尼把脸埋在你身上，<span @class="'pink ' + basicJitterCss()">高潮的颤抖中紧紧抱住你。</span>“我、我本来应该帮你抵抗诱惑……”<<he>>低声说道，“现在连我也得去忏悔了……”
+      <<else>>
+        悉尼捂住自己的嘴，<span @class="'pink ' + basicJitterCss()">身体贴着你颤抖</span>，却仍有一声闷哼漏了出来。<<He>>将额头抵住你的。“这下我们两个都得再忏悔一次了。”
+      <</if>>
+  <</language>>
+  <<if _sydneyChastity and $sydneyChastityKnown>>
+    <<sydneyChastityMessage>>
+    <<npcincr Sydney lust 3>><<ggslust>>
+  <<else>>
+    <<npcincr Sydney lust -20>><<lllslust>>
+  <</if>>
+  <<npcincr Sydney purity -2>><<lspurity>>
+  <<sydneyFinish>>
+<<elseif $enemyhealth lte 0>>
+  <<language>>
+    <<option 'EN'>>
+      Sydney lets out a pained moan and pulls away, breathing hard. "N-not so rough. Save the rest for somewhere we can make noise."
+    <<option 'CN'>>
+      悉尼吃痛地呻吟一声，气喘吁吁地退开。“别、别这么粗暴。剩下的留到一个能出声的地方再做。”
+  <</language>>
+  <<npcincr Sydney lust 5>><<ggslust>>
+<<else>>
+  <<language>>
+    <<option 'EN'>>
+      Sydney lets you go. "Someone might come looking for me. We should stop." <<He>> gives your hand a squeeze.
+      "We can talk somewhere else later."
+    <<option 'CN'>>
+      悉尼放开你。“有人可能会找我，我们该停下了。”<<He>>轻轻捏了捏你的手。“晚点找个别的地方说话吧。”
+  <</language>>
+  <<npcincr Sydney lust 5>><<npcincr Sydney purity 2>><<ggslust>><<gspurity>>
+<</if>>
+
+<br><br>
+<<language>>
+  <<option 'EN'>>
+    <<tearful>> you straighten your clothes while Sydney listens at the door.
+    <<He>> wipes the evidence of your shared "confession" from <<his>> lips. When the corridor is quiet, you slip back into your own compartment.
+  <<option 'CN'>>
+    <<tearful>>你整理好衣服，悉尼则贴在门边倾听。
+    <<He>>擦去唇边那场共同“忏悔”留下的痕迹。等走廊恢复安静后，你溜回了自己的隔间。
+<</language>>
+<<clotheson>>
+<<endcombat>>
+<<npc Sydney>>
+<<person1>>
+<br><br>
+<<lanLink ['Finish your confession', '结束告解'] 'Temple Confess Self End Alone'>><</lanLink>><br>

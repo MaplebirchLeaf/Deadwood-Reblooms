@@ -19,7 +19,7 @@ export default function CompanyAvery(maplebirch: typeof window.maplebirch): void
         {
           // 保留原版收养保护。庄园来宾身份本身不提供对贝利的豁免。
           src: '!($avery_mansion and',
-          applyafter: ' !maplebirch.get("Finance")?.company.avery.state.mansion_guest and',
+          applyafter: ' !$Finance.company.avery.mansion_guest and',
           expected: 1
         }
       ],
@@ -27,7 +27,7 @@ export default function CompanyAvery(maplebirch: typeof window.maplebirch): void
         {
           // 来宾没有代付协议，不显示贝利指责艾弗里停付的收养对白。
           src: '<<widget "rent_avery">>\n\t<<if $avery_mansion',
-          applyafter: ' and !maplebirch.get("Finance")?.company.avery.state.mansion_guest',
+          applyafter: ' and !$Finance.company.avery.mansion_guest',
           expected: 1
         }
       ],
@@ -50,14 +50,14 @@ export default function CompanyAvery(maplebirch: typeof window.maplebirch): void
         {
           // 罗宾的告别以被收养搬家为前提，私人拜访不触发。
           src: 'and !$avery_mansion_robin',
-          applyafter: ' and !maplebirch.get("Finance")?.company.avery.state.mansion_guest',
+          applyafter: ' and !$Finance.company.avery.mansion_guest',
           expected: 1
         }
       ],
       'Avery Valentines 11': [
         {
           srcmatch: /(<<case "mansion2">>\s*)<<if \$phase is 1>>/,
-          to: '$1<<if $phase isnot 1 and $phase isnot 2 and maplebirch.get("Finance")?.company.avery.state.mansion_guest>><<deadwood-reblooms-avery-guest-housekeeping>><<elseif $phase is 1>>',
+          to: '$1<<if $phase isnot 1 and $phase isnot 2 and $Finance.company.avery.mansion_guest>><<deadwood-reblooms-avery-guest-housekeeping>><<elseif $phase is 1>>',
           expected: 1
         }
       ],

@@ -1,0 +1,271 @@
+:: Deadwood Reblooms Robin Companion Widgets [widget]
+
+<<widget 'deadwood-reblooms-orphanage-office'>>
+  <<lanSwitch 'Someone has drawn a moustache on Bailey’s photograph. The chair behind the desk is empty.' '有人给贝利的照片添了两撇胡子。办公桌后面的椅子空着。'>><br><br>
+  <<if ($pub_hack_job is 3 and !$hacker_tasks.includes('bailey')) or isPubfameTaskAccepted('bailey')>>
+    <<lanSwitch 'You nudge the mouse. Bailey never logged out.' '你动了动鼠标。贝利的账号还登着。'>><br>
+    <<techicon 'usb'>><<linkreplace `lanSwitch('Use Mickey’s device', '使用米奇给的装置')`>>
+      <<if $pub_hack_job is 3 and !$hacker_tasks.includes('bailey')>>
+        <<set $hacker_tasks.pushUnique('bailey')>>
+        <span class='green'><<lanSwitch 'You fit the device and tuck the cable out of sight.' '你装好设备，把线塞到桌子后面。'>></span>
+        <<if $hacker_tasks.length gte 2>><br><<lanSwitch 'Time to see Landry.' '该去找兰德里了。'>><</if>>
+      <<elseif isPubfameTaskAccepted('bailey')>>
+        <<lanSwitch 'You go through the files at your leisure, then pocket the USB stick.' '你把文件从头翻到尾，拔下U盘收进口袋。'>>
+        <<pubfameComplete 'bailey'>>
+      <</if>>
+    <</linkreplace>><br>
+    <<if $kylar.owlCamera isnot 'givenToOrphan'>><br><</if>>
+  <</if>>
+  <<if $kylar.owlCamera is 'givenToOrphan'>>
+    <<investigateicon>><<lanLink ['Inspect the owl', '检查猫头鹰'] "Bailey's Office Owl">><</lanLink>><br><br>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-orphanage-spring'>>
+  <<if $Romance.robin.bailey_defeated and ($mason_pond is 1 or $mason_pond is 2) and $money gte 500000>>
+    <<watericon 'waterside_wolfcave'>><<lanLink ['Pay for the spring', '出资修建泉池'] 'Garden'>>
+      <<if ($mason_pond is 1 or $mason_pond is 2) and $money gte 500000>>
+        <<money -500000 'orphanageUpgrades'>>
+        <<set $mason_pond to 3, $mason_pond_timer to 7>>
+      <</if>>
+    <</lanLink>> | <<printmoney 500000>><br>
+  <</if>>
+<</widget>>
+
+<!-- 罗宾支援前检查能否开口、双手是否空闲。 -->
+<<widget 'deadwood-reblooms-robin-help-ready'>><<silently>>
+  <<set _deadwood_reblooms_robin_help_target to -1, _deadwood_reblooms_robin_help_member to maplebirch.combat.companions.get(C.npc.Robin)>>
+  <<if $combat is 1 and $enemytype is 'man' and $consensual isnot 1 and $enemyhealth gt 0 and !maplebirch.combat.climax
+      and ['robin-rent-fight', 'robin-reckoning-fight'].includes($phase) and $NPCList[0]?.fullDescription is 'Bailey'
+      and !$nextPassage and !$nextPassageCheck and !$possessed and $finish isnot 1
+      and !($alarm is 1 and $rescue gte 1) and !($orgasmdown gte 1 or $dissociation gte 2 or ($pain gte 100 and $willpowerpain is 0))
+      and $mouthuse is 0 and $underwater lte 0 and !$combat_silenced and !$worn.face.type.includes('gag')
+      and !($neckuse is 'hand' and $oxygen lt $oxygenmax and $settings.asphyxiaLevel gte 2)
+      and !$abomination and !$gloryhole and $position isnot 'wall' and !$robin.rent.inFightWithBaileyOverRobin
+      and maplebirch.get('Romance')?.robin.available and C.npc.Robin.state is 'active' and C.npc.Robin.dom gte 40 and C.npc.Robin.trauma lt 50
+      and _deadwood_reblooms_robin_help_member?.active and _deadwood_reblooms_robin_help_member.health gt 0 and _deadwood_reblooms_robin_help_member.stun is 0
+      and $leftarm is 'grappled' and $rightarm is 'grappled' and $lefttarget is $righttarget
+      and Number.isInteger($lefttarget) and $lefttarget gte 0 and $lefttarget lt $enemynomax
+      and (!$fightTargets or $fightTargets.includes($lefttarget))
+      and $NPCList[$lefttarget]?.active is 'active' and $NPCList[$lefttarget].stance isnot 'defeated' and $NPCList[$lefttarget].health gt 0
+      and ($NPCList[$lefttarget].lefthand is 'arms' or $NPCList[$lefttarget].righthand is 'arms')>>
+    <<set _deadwood_reblooms_robin_help_target to $lefttarget>>
+  <</if>>
+<</silently>><</widget>>
+
+<<widget 'deadwood-reblooms-robin-help'>>
+  <<set $mouthactiondefault to 'rest'>>
+  <<if _deadwood_reblooms_robin_helped>><<exit>><</if>>
+  <<deadwood-reblooms-robin-help-ready>>
+  <<if _deadwood_reblooms_robin_help_target lt 0>><<exit>><</if>>
+  <<set _deadwood_reblooms_robin_helped to true, _sound to 1>>
+  <!-- 帮忙挣脱替代本回合的自动掩护，不另外结算伤害或属性成长。 -->
+  <<set _deadwood_reblooms_robin_help_chance to Math.clamp(30 + C.npc.Robin.dom / 3 - C.npc.Robin.trauma / 2, 20, 60) * _deadwood_reblooms_robin_help_member.health / _deadwood_reblooms_robin_help_member.healthmax>>
+  <<set _deadwood_reblooms_robin_help_chance += 10 * Math.clamp(currentSkillValue('physique') / 32000, 0, 1)>>
+  <<lanSwitch 'You call for Robin. “I’m here!” Robin pulls at the hand holding your arms as you try to twist free.' '你喊了声罗宾。“我在！”罗宾挤过来帮你掰那只手。你趁势往外抽胳膊。'>>
+  <<if maplebirch.get('DeadwoodReblooms').random.int(1, 100) lte _deadwood_reblooms_robin_help_chance>>
+    <<set $leftarm to 0, $rightarm to 0>>
+    <<if $NPCList[_deadwood_reblooms_robin_help_target].lefthand is 'arms'>><<set $NPCList[_deadwood_reblooms_robin_help_target].lefthand to 0>><</if>>
+    <<if $NPCList[_deadwood_reblooms_robin_help_target].righthand is 'arms'>><<set $NPCList[_deadwood_reblooms_robin_help_target].righthand to 0>><</if>>
+    <span class='teal'><<lanSwitch 'The grip loosens, and you pull free.' '钳制一松，你趁机抽出了双臂。'>></span>
+  <<else>>
+    <span class='purple'><<lanSwitch 'The grip holds firm.' '那只手仍死死地抓着你。'>></span>
+  <</if>><br><br>
+<</widget>>
+
+<<widget 'deadwood-reblooms-robin-support'>>
+  <<if _args[0].npc isnot C.npc.Robin or !['robin-rent-fight', 'robin-reckoning-fight'].includes($phase)>><<exit>><</if>>
+  <<switch _args[0].event>>
+    <<case 'effects'>>
+      <<if $mouthaction is 'deadwood-reblooms-robin-help' or _deadwood_reblooms_robin_helped>><<exit>><</if>>
+      <<set _args[0].bonus to 0.1 * Math.clamp(C.npc.Robin.dom / 100, 0, 1) * (1 - C.npc.Robin.trauma / 100) * _args[0].health / _args[0].healthmax>>
+      <<if $Romance.robin.solidarity and $orphan_reb gte 50>><<set _args[0].bonus += 0.05>><</if>>
+    <<case 'assist'>>
+      <<if !maplebirch.get('Romance').robin.available or C.npc.Robin.dom lt 40 or C.npc.Robin.trauma gte 50>>
+        <<companions-leave `C.npc.Robin`>>
+      <<elseif !_deadwood_reblooms_robin_helped and !$finish and $pain lt 100>>
+        <<if $rng lte 30 and $enemyhealth gt 1>>
+          <!-- 罗宾的攻击走原版分目标伤害及击倒处理，不计入玩家的反抗成长。 -->
+          <<set _deadwood_reblooms_robin_target to $NPCList.findIndex((npc, i) => i < $enemynomax && npc.active === 'active' && npc.stance !== 'defeated' && (!$fightTargets || $fightTargets.includes(i)))>>
+          <<if _deadwood_reblooms_robin_target gte 0>>
+            <<set _thedamage to Math.min($enemyhealth - 1, Math.ceil((6 + C.npc.Robin.dom / 10) * _args[0].health / _args[0].healthmax))>>
+            <<if _deadwood_reblooms_robin_target is 0>>
+              <<lanSwitch '“Leave us alone!” Robin kicks Bailey in the shin.' '“别碰我们！”罗宾一脚踹在贝利的小腿上。'>>
+            <<else>>
+              <<lanSwitch 'Robin ducks under an arm and drives an elbow into the thug’s ribs.' '罗宾低头从打手胳膊底下钻过去，一肘顶在那人肋下。'>>
+            <</if>>
+            <<if $enemyno gte 2>><<npcdamage _deadwood_reblooms_robin_target>><</if>>
+            <<set $enemyhealth -= _thedamage>><br>
+          <</if>>
+        <<elseif $rng gte 85>>
+          <<if $Romance.robin.allies and $orphan_hope gte 50 and $enemyno gt 1>>
+            <<lanSwitch 'Two sharp knocks from upstairs. “Behind you!” Robin pulls you sideways.' '楼上传来两声脆响。“身后！”罗宾一把将你拽到一旁。'>>
+          <<elseif $pain gte 60>>
+            <<lanSwitch '“Lean on me. Can you stand?” Robin slips a shoulder under your arm.' '“靠着我。还站得稳吗？”罗宾用肩膀架住你的胳膊。'>>
+          <<else>>
+            <<lanSwitch '“I’m right here!” you hear Robin call over the din.' '一片嘈杂中，你听见罗宾喊道，“我就在这儿！”'>>
+          <</if>><br>
+        <</if>>
+      <</if>>
+    <<case 'update'>>
+      <<if !_deadwood_reblooms_robin_helped and $pain gt _deadwood_reblooms_robin_pain and $enemyhealth gt 0 and !maplebirch.combat.climax>>
+        <!-- 原版 violence 直接改 $pain。按这一轮实际新增的痛苦分担，避免与 pain 的减免重复。 -->
+        <<set _deadwood_reblooms_robin_share to Math.min(C.npc.Robin.dom, 100) / 300 + ($Romance.robin.allies and $orphan_hope gte 50 ? 0.1 : 0)>>
+        <<set _deadwood_reblooms_robin_block to Math.min(_args[0].health, Math.floor(($pain - _deadwood_reblooms_robin_pain) * _deadwood_reblooms_robin_share))>>
+        <<set $pain -= _deadwood_reblooms_robin_block, _args[0].hit to [_deadwood_reblooms_robin_block]>>
+      <</if>>
+    <<case 'hit'>>
+      <<if _args[0].health + _args[0].damage is _args[0].healthmax>>
+        <br><<lanSwitch 'Robin shoves you out of the way and takes a blow meant for you.' '罗宾一把推开你，替你挨了一下。'>>
+      <<elseif _args[0].health lte 50 and _args[0].health + _args[0].damage gt 50>>
+        <br><<lanSwitch 'Robin doubles over, winded. “I’m all right,” <<nnpc_he "Robin">> gasps before you can ask.' '罗宾挨了一下，痛得弯下腰。你还没来得及问，就听见罗宾喘着气说，“我没事。”'>>
+      <</if>>
+    <<case 'defeat' 'leave'>>
+      <br><span class='red'><<lanSwitch 'Robin stumbles against the stairs. Two of the orphans pull <<nnpc_him "Robin">> out of reach.' '罗宾踉跄着撞上楼梯。两个孤儿赶紧把罗宾拉了上去。'>></span>
+  <</switch>>
+<</widget>>
+
+:: Deadwood Reblooms Robin Bailey Fight [DefaultCombat]
+<<if $nextPassage or $nextPassageCheck>>
+  <span id='next'><<lanLink ['Next', '继续'] 'Deadwood Reblooms Robin Bailey Fight'>><</lanLink>></span><<nexttext>><<exit>>
+<</if>>
+<<set _deadwood_reblooms_robin_opening to $fightstart is 1>>
+<<if _deadwood_reblooms_robin_opening>>
+  <<set _deadwood_reblooms_rent to maplebirch.get('Romance').robin.rent>>
+  <<if $phase is 'robin-reckoning-fight' and _deadwood_reblooms_rent.reckoning>>
+    <<endevent>><<set $outside to 0, $location to 'home', $phase to 'robin-reckoning-fight'>>
+    <<npc Bailey>><<generateRole 1 0 'thug'>><<generateRole 2 0 'thug'>>
+    <<lanSwitch 'Bailey lunges for Robin. You shoulder <<nnpc_him "Bailey">> aside. “I said we,” Robin snaps.' '贝利伸手去抓罗宾，被你一肩撞开。“我说的是我们。”罗宾喊道。'>>
+  <<elseif $phase is 'robin-rent-fight' and _deadwood_reblooms_rent.canFight and $NPCList[0]?.fullDescription is 'Bailey'>>
+    <!-- 催租时沿用 rentdue 刚生成的贝利和打手。 -->
+    <<lanSwitch '“Both of you this time?” Bailey asks. Robin steps in front of you. “My turn.”' '“这回两个一起上？”贝利问。罗宾抢先挡在你面前。“该我了。”'>>
+  <<else>>
+    <<set $fightstart to 0>>
+    <<getouticon>><<lanLink ['Return to the hall', '返回大厅'] 'Orphanage'>><<endevent>><</lanLink>><<exit>>
+  <</if>><br><br>
+  <<set $fightstart to 0, $consensual to 0>>
+  <<person1>><<neutral 1>><<maninit>><<npcidlegenitals>><<set $enemyanger += 200>>
+  <<companions-add `C.npc.Robin` 'deadwood-reblooms-robin-support'>>
+<</if>>
+<<if $combat is 1 and ['robin-rent-fight', 'robin-reckoning-fight'].includes($phase) and $NPCList[0]?.fullDescription is 'Bailey'>>
+  <<effects>>
+  <<if !$nextPassage and !$nextPassageCheck>>
+    <<if !_deadwood_reblooms_robin_opening>>
+      <<effectsman>><<alarmstate>>
+      <<if $enemyhealth gt 0 and !maplebirch.combat.climax and $finish isnot 1>>
+        <<set _deadwood_reblooms_robin_pain to $pain>>
+        <<man>>
+      <</if>>
+    <</if>>
+    <<stateman>><br><br><<actionsman>>
+  <</if>>
+  <<if !$nextPassage and !$nextPassageCheck and !$possessed and (_combatend or ($pain gte 100 and $willpowerpain is 0))>>
+    <span id='next'><<lanLink ['Next', '继续'] 'Deadwood Reblooms Robin Bailey Fight Finish'>><</lanLink>></span><<nexttext>>
+  <<else>>
+    <span id='next'><<lanLink ['Next', '继续'] 'Deadwood Reblooms Robin Bailey Fight'>><</lanLink>></span><<nexttext>>
+  <</if>>
+<<else>>
+  <<getouticon>><<lanLink ['Return to the hall', '返回大厅'] 'Orphanage'>><</lanLink>>
+<</if>>
+
+:: Deadwood Reblooms Robin Bailey Fight Finish
+<<if $combat isnot 1 or !['robin-rent-fight', 'robin-reckoning-fight'].includes($phase) or $NPCList[0]?.fullDescription isnot 'Bailey'>>
+  <<getouticon>><<lanLink ['Return to the hall', '返回大厅'] 'Orphanage'>><</lanLink>><<exit>>
+<</if>>
+<<effects>>
+<<if $nextPassage or $nextPassageCheck>>
+  <span id='next'><<lanLink ['Next', '继续'] 'Deadwood Reblooms Robin Bailey Fight Finish'>><</lanLink>></span><<nexttext>><<exit>>
+<</if>>
+<<set _deadwood_reblooms_escape to $alarm is 1 and $rescue gte 1>>
+<<set _deadwood_reblooms_win to $enemyhealth lte 0 or maplebirch.combat.climax>>
+<<if $possessed or !(_deadwood_reblooms_win or _deadwood_reblooms_escape or $finish is 1 or ($pain gte 100 and $willpowerpain is 0))>>
+  <span id='next'><<lanLink ['Next', '继续'] 'Deadwood Reblooms Robin Bailey Fight'>><</lanLink>></span><<nexttext>><<exit>>
+<</if>>
+<<set _deadwood_reblooms_weekly to $phase is 'robin-rent-fight'>>
+<<set _deadwood_reblooms_standing to maplebirch.combat.companions.get(C.npc.Robin)?.active>>
+<<if $statFreeze or $replayScene or $frozenValues>>
+  <<clotheson>><<endcombat>>
+<<elseif _deadwood_reblooms_escape>>
+  <<clotheson>><<endcombat>>
+  <<lanSwitch 'Someone bangs on the front door. Bailey turns. The other orphans pull you and Robin upstairs.' '有人用力拍打大门。趁贝利回头，孤儿们把你和罗宾拉上了楼。'>>
+<<elseif _deadwood_reblooms_win>>
+  <<if maplebirch.combat.climax>>
+    <<ejaculation 'short'>><<set $bailey.fights.timesPcMadeBaileyCum++>><<earnFeat "Bailey's Trouble Maker">>
+  <<else>>
+    <<set $bailey.fights.timesPcWon++>>
+  <</if>>
+  <<set $bailey.fights.pcWinsSinceLastPaid++>>
+  <<clotheson>><<endcombat>>
+  <<if _deadwood_reblooms_weekly>>
+    <<set $Romance.robin.victories++>>
+    <<lanSwitch '“Next week,” Bailey snaps. “And you’d better have it.”' '“下周。”贝利撂下一句。“到时候给我准备好。”'>>
+    <<if _deadwood_reblooms_standing>>
+      <<lanSwitch 'Robin follows <<nnpc_him "Bailey">> to the door and slides the bolt across. “Did you see <<nnpc_his "Bailey">> face?”' '罗宾跟到门口，插上门闩。“你看见贝利刚才的表情了吗？”'>>
+    <<else>>
+      <<lanSwitch 'Robin is sitting halfway up the stairs, holding a sleeve to <<nnpc_his "Robin">> nose. “Has Bailey gone?”' '罗宾坐在楼梯上，用袖口捂着鼻子。“贝利走了吗？”'>>
+    <</if>>
+    <<reb 1>><<hope 1>><<trauma -6>><<stress -12>><<greb>><<ghope>><<ltrauma>><<lstress>><<llthuganger>><<thuganger -2>>
+  <<elseif $orphan_hope lt 50 or $orphan_reb lt 50>>
+    <<lanSwitch 'Bailey staggers back into the office. “Next,” <<nnpc_he "Bailey">> calls.' '贝利跌跌撞撞地退进办公室。“下一个。”'>>
+    <br>
+    <<if $orphan_hope lt 50>>
+      <<lanSwitch 'A child squeezes past you with a handful of change. “You can’t be here every week,” the child whispers.' '一个孩子攥着一把零钱从你身边挤过去。“你们又不能每星期都来。”那孩子小声说。'>>
+    <<else>>
+      <<lanSwitch 'Nobody moves until Bailey calls a name. Then the queue starts to form.' '没人动。贝利点了个名字。那人下了楼，其他人也陆续跟着排起了队。'>>
+    <</if>>
+    <br>
+    <<lanSwitch 'Robin watches the coins change hands. “I thought we’d done it.”' '罗宾望着贝利收下那些钱。“我还以为成了呢。”'>>
+  <<else>>
+    <<lanSwitch 'Bailey reaches for the office door. It slams in <<nnpc_his "Bailey">> face. Two knocks on the banister. The stairs creak under the weight of everyone coming down at once.' '贝利刚要退回办公室，门就砰地一声关上了，差点撞上鼻子。有人敲了两下栏杆。楼上的人一齐往下走，踩得楼梯吱呀直响。'>>
+    <br>
+    <<lanSwitch '“Fine. Keep it this week.” Bailey holds out a hand. “Give me my keys.”' '“行，这周的钱你们留着。”贝利伸出手。“钥匙还我。”'>>
+    <br>
+    <<if _deadwood_reblooms_standing>>
+      <<lanSwitch 'Robin fishes the keys out of <<nnpc_his "Robin">> pocket. “You dropped these.” <<nnpc_He "Robin">> opens the front door for Bailey.' '“刚才你掉的。”罗宾从兜里掏出一串钥匙，打开大门，往旁边让了让。'>>
+    <<else>>
+      <<lanSwitch 'Something cold presses into your palm. Robin’s got Bailey’s keys. You turn the key in the front door and hold it open.' '手心里一凉。罗宾把贝利的钥匙塞给了你。你打开大门，扶着门等贝利出去。'>>
+    <</if>>
+    <br><br>
+    <<lanSwitch 'The two thugs go first. Bailey takes a step towards you. The whole hall steps forward. A moment later, <span class="green">you slide the bolt home with Bailey on the other side.</span>' '两个打手先溜了。贝利朝你迈了一步，你身后的人也跟着往前挤。贝利的后脚跟一过门槛，<span class="green">你就把门闩插上了。</span>'>>
+    <br>
+    <<if _deadwood_reblooms_standing>>
+      <<lanSwitch 'Bailey hammers on the door. Robin jumps at the first knock. By the third, <<nnpc_he "Robin">>’s knocking back.' '贝利在外头砸门。头一声吓得罗宾一哆嗦。等贝利砸到第三下，罗宾也抬起手，隔着门敲了回去。'>>
+    <<else>>
+      <<lanSwitch '“Did you lock it?” Robin asks from the foot of the stairs. Bailey rattles the handle. “Oh, good.” Robin lets you help <<nnpc_him "Robin">> to <<nnpc_his "Robin">> feet.' '“锁好了吗？”罗宾坐在最底下那级台阶上。门把手被贝利拧得咔咔响。“那就好。”罗宾搭着你的胳膊站了起来。'>>
+    <</if>>
+    <<run maplebirch.get('Romance').robin.rent.evict()>>
+    <<thuganger -5>>
+    <<if $bailey.rent.confiscation>>
+      <<run baileyConfiscationRestore()>><br><span class='blue'><<lanSwitch 'You find your confiscated belongings in the office.' '你在办公室里找回了被扣下的东西。'>></span>
+    <</if>>
+    <<earnFeat 'Deadwood Reblooms Orphanage Uprising'>>
+  <</if>>
+<<else>>
+  <<clotheson>><<endcombat>><<set $bailey.fights.pcWinsSinceLastPaid to 0>>
+  <<set _deadwood_reblooms_bandages to $Romance.robin.solidarity and $Romance.robin.care_fund gte 10>>
+  <<if _deadwood_reblooms_bandages>><<set $Romance.robin.care_fund -= 10>><</if>>
+  <<npcincr Robin trauma `_deadwood_reblooms_bandages ? 4 : 8`>>
+  <<if _deadwood_reblooms_weekly>>
+    <<set $bailey.rent.safehouseRefusals to 0>><<unset $bailey.rent.timesPcRefusedBaileyAtFarm>>
+    <<lanSwitch 'You hit the floor. Bailey steps over you, unwinding a length of rope.' '你摔倒在地。贝利从你身上跨过，抖开一截绳子。'>><<reb -1>><<lreb>><<grtrauma true>>
+    <br><br><span id='next'><<lanLink ['Next', '继续'] 'Rent Intro'>><<endevent>><<set $phase to 1>><</lanLink>></span><<nexttext>><<exit>>
+  <<else>>
+    <<set _deadwood_reblooms_rent to $bailey.rent.amount>>
+    <<set $bailey.rent.amount to [10000,30000,50000,70000,100000,150000,200000][Math.clamp($bailey.rent.timesRaised,1,6)]>>
+    <<rentmod>>
+    <<set $bailey.rent.amount to Math.max($bailey.rent.amount, _deadwood_reblooms_rent + 20000), $bailey.rent.timesRaised++>>
+    <<lanSwitch 'Bailey plants a foot on your chest. “Anyone else?”' '贝利一脚踩住你的胸口。“还有谁？”'>><<pain 4>><<gpain>><<grtrauma true>>
+    <br>
+    <<lanSwitch '“Good. Next week I want ' '“很好。下周我要收'>><<printmoney $bailey.rent.amount 'red'>><<lanSwitch '. Let’s see you talk your way out of that.”' '。到时候看你们还嘴不嘴硬。”'>>
+    <<if _deadwood_reblooms_bandages>>
+      <br><br><<lanSwitch 'By the time you reach the landing, someone is already bandaging Robin’s arm.' '你爬上楼梯时，已经有人在给罗宾包扎胳膊了。'>>
+    <</if>>
+  <</if>>
+<</if>>
+<<unset $phase>>
+<br><br>
+<<if _deadwood_reblooms_weekly and _deadwood_reblooms_win and !_deadwood_reblooms_escape>>
+  <<bedicon>><<lanLink ['Return to your bedroom', '返回卧室'] 'Bedroom'>><<endevent>><</lanLink>>
+<<else>>
+  <<getouticon>><<lanLink ['Return to the hall', '返回大厅'] 'Orphanage'>><<endevent>><</lanLink>>
+<</if>>

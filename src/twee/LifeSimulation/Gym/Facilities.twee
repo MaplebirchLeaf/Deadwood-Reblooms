@@ -15,22 +15,17 @@
   <<set _deadwood_reblooms_coach to _deadwood_reblooms_gym.coach>>
   <<if _deadwood_reblooms_coach.canAdvise>>
     <<socialiseicon 'ask'>><<lanLink ['Ask for training advice (0:05)', '向教练请教 (0:05)'] 'Deadwood Reblooms Life Simulation Gym Coach'>><</lanLink>><br><br>
-  <<elseif _deadwood_reblooms_coach.npc?.gym_advice_day is _deadwood_reblooms_gym.day and _deadwood_reblooms_coach.npc.gym_guided_day isnot _deadwood_reblooms_gym.day>>
-    <<= _deadwood_reblooms_coach.npc.name>>
-    <<switch _deadwood_reblooms_coach.npc.gym_plan>>
+  <<elseif $per_npc.deadwood_reblooms_gym_coach?.gym_advice_day is _deadwood_reblooms_gym.day and $per_npc.deadwood_reblooms_gym_coach.gym_guided_day isnot _deadwood_reblooms_gym.day>>
+    <<= $per_npc.deadwood_reblooms_gym_coach.name>>
+    <<switch $per_npc.deadwood_reblooms_gym_coach.gym_plan>>
       <<case 'stretch'>><<lanSwitch 'waves you over to the mats.' '招手叫你去垫子上做伸展。'>>
       <<case 'weights'>><<lanSwitch 'has set a bar aside for you.' '给你留了一根杠铃。'>>
       <<case 'run'>><<lanSwitch 'points you towards the track.' '朝你指了指跑道。'>>
     <</switch>><br><br>
   <</if>>
-  <<run maplebirch.get("LifeSimulation").gym.rollDorenVisit()>>
-  <<if maplebirch.get("LifeSimulation").gym.dorenPresent>>
-    <<if $LifeSimulation.gym.doren_interaction_day is _deadwood_reblooms_gym.day>>
-      <span class='blue'><<lanSwitch 'Doren is finishing <<nnpc_his Doren>> own routine and gives you a quick wave.' '多伦正在做完自己的训练，朝你挥了挥手。'>></span><br><br>
-    <<else>>
-      <span class='blue'><<lanSwitch 'Off duty, Doren is working through a steady run near the windows. <<nnpc_He Doren>> spots you between sets.' '多伦下班后正在窗边匀速跑步，休息时看见了你。'>></span><br><br>
-      <<socialiseicon>><<lanLink ['Say hello to Doren', '和多伦打个招呼'] 'Deadwood Reblooms Life Simulation Gym Doren'>><</lanLink>><br><br>
-    <</if>>
+  <<run _deadwood_reblooms_gym.rollDorenVisit()>>
+  <<if _deadwood_reblooms_gym.available(10)>>
+    <<socialiseicon>><<lanLink ['Say hello to Doren', '和多伦打个招呼'] 'Deadwood Reblooms Life Simulation Gym Doren'>><</lanLink>><br><br>
   <</if>>
   <<deadwood-reblooms-gym-partner>>
   <<set _deadwood_reblooms_gym_block to _deadwood_reblooms_gym.blocked('stretch')>>
@@ -60,7 +55,9 @@
 <<set $outside to 0>><<set $location to 'deadwood_reblooms_gym'>><<set $bus to 'cliff'>><<effects>>
 <<lanSwitch 'You squeeze past the benches to get to your locker. The changing room smells of sweat and cheap deodorant.' '你侧身挤过长凳，找到自己的储物柜。更衣室里一股汗味，混着廉价止汗剂的气味。'>><br><br>
 <<lockericon>><<lanLink ['Your locker', '你的储物柜'] 'Deadwood Reblooms Life Simulation Gym Wardrobe'>><</lanLink>><br>
-<<bathroomicon 'shower'>><<lanLink ['Take a shower (0:10)', '冲个澡 (0:10)'] 'Deadwood Reblooms Life Simulation Gym Shower'>><</lanLink>><br>
+<<if maplebirch.get('LifeSimulation').gym.hasPass and Time.hour gte 6 and Time.secondsSinceMidnight + 600 lte 22 * 3600>>
+  <<bathroomicon 'shower'>><<lanLink ['Take a shower (0:10)', '冲个澡 (0:10)'] 'Deadwood Reblooms Life Simulation Gym Shower'>><</lanLink>><br>
+<</if>>
 <<if $exposed lte 0>>
   <br><<if maplebirch.get("LifeSimulation").gym.hasPass and Time.hour gte 6 and Time.hour lt 22>>
     <<getinicon>><<lanLink ['Return to the training floor', '返回训练区'] 'Deadwood Reblooms Life Simulation Gym Floor'>><</lanLink>><br>
@@ -80,9 +77,9 @@
   <<pass 2>>
   <<language>>
     <<option 'EN'>>
-      You push the changing room door open and step out onto the edge of the training floor just as you are. A couple by the weight rack breaks off mid-sentence, and someone near the mats turns their head a beat too fast. You linger in the doorway long enough to feel every stare before slipping back inside.
+      You push the changing room door open and step out onto the edge of the training floor just as you are. Two people by the weights fall silent. You wait until one of them looks away before slipping back inside.
     <<option 'CN'>>
-      你推开更衣室的门，就这样走到了训练区边缘。器械架旁的两个人话说到一半忽然停住，软垫那边也有人猛地转过头来。你在门边站了一会儿，把那些目光全收在身上，才转身退回更衣室。
+      你推开更衣室的门，就这样走到了训练区边缘。杠铃架旁的两个人说着说着就没声了。你等到其中一人移开视线，才退回更衣室。
   <</language>><<exhibitionismMessage 3>><<arousal 400>><<fameexhibitionism 3>><<ggarousal>>
 <<else>>
   <<lanSwitch 'You step back into the changing room.' '你退回了更衣室。'>>
@@ -98,13 +95,13 @@
   <<option 'CN'>>
     你冲去一身汗，站在花洒下，让热水多冲了一会儿酸痛的肩膀。
 <</language>><<lstress>>
-<<if hasSexStat('exhibitionism', 2) or $exhibitionism gte 200>>
+<<if hasSexStat('exhibitionism', 2)>>
   <br><br>
   <<language>>
     <<option 'EN'>>
-      Footsteps pass along the benches outside the frosted stall door, and a blurred shadow lingers for a beat by the sinks. Knowing how thin the partition is sends a warm prickle down your spine before you shut off the tap and towel dry.
+      A shadow passes across the frosted glass. You wonder how much they can see from the other side.
     <<option 'CN'>>
-      磨砂门外不时有脚步声沿着长凳走过，一道模糊的影子还在洗手池边停了一拍。隔板并不算厚，想到外面的人离得这么近，你脊背发烫，随即关掉水龙头擦干身子。
+      磨砂玻璃上晃过一个人影。你不禁想，从外头能看清多少？
   <</language>><<arousal 150>><<garousal>>
 <</if>><br><br>
 <<changingroomicon>><<lanLink ['Return to the changing room', '返回更衣室'] 'Deadwood Reblooms Life Simulation Gym Changing Room'>><</lanLink>>

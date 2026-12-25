@@ -37,7 +37,7 @@ export default function Gym(maplebirch: typeof window.maplebirch): void {
     locationPassage: {
       'Cliff Street': [
         {
-          src: '<<if $scienceproject is "ongoing" and $scienceprojectdays is 0 and Time.dayState is "day" and $exposed lte 0>>',
+          src: '<<beachicon>>',
           applybefore: '<<deadwood-reblooms-gym-street>>\n\t\t',
           expected: 1
         }

@@ -5,7 +5,8 @@ import Guests, { type Guest } from './Banquet/Guests';
 import type RealEstate from './RealEstate';
 
 export type BanquetTopic = 'conversation' | 'history' | 'business' | 'service' | 'singing';
-export interface BanquetMemory {
+const memoryKey = 'deadwood-reblooms:banquet';
+interface BanquetMemory {
   day: number;
   result: 'good' | 'mixed' | 'poor' | 'early';
 }
@@ -26,7 +27,6 @@ export interface PropertyBanquetState {
   topic: BanquetTopic | null;
   result: 'good' | 'mixed' | 'poor' | null;
   interrupted: boolean;
-  memories: Partial<Record<Guest, BanquetMemory>>;
 }
 
 const passages = ['Plan', 'Preparation', 'Reception', 'Dinner', 'Farewell', 'End'].map(name => `Deadwood Reblooms Property Banquet ${name}`);
@@ -46,17 +46,13 @@ export default class PropertyBanquet {
   public preInit(): void {
     this.core.on(':passagestart', () => {
       if (!V.Finance?.real_estate || V.replayScene || V.statFreeze || V.frozenValues || !this.active || passages.includes(this.core.passage.title)) return;
-      this.state.stage = 'finished';
-      this.state.interrupted = true;
+      V.Finance.real_estate.banquet.stage = 'finished';
+      V.Finance.real_estate.banquet.interrupted = true;
     });
   }
 
-  public get state(): PropertyBanquetState {
-    return V.Finance.real_estate.banquet;
-  }
-
   public recall(name: Guest): BanquetMemory | undefined {
-    const memory = this.state.memories[name];
+    const memory = this.core.npc.memory(name).recall(memoryKey)?.data as BanquetMemory | undefined;
     if (
       !memory ||
       (!window.isLoveInterest(name) && !this.estate.residents.address(name)) ||
@@ -69,13 +65,15 @@ export default class PropertyBanquet {
     )
       return;
     const here =
-      V.passage === 'Deadwood Reblooms Property Banquet Reception' ? this.valid && this.state.stage === 'reception' && this.guests.seated.includes(name) : Array.isArray(V.npc) && V.npc.includes(name);
+      V.passage === 'Deadwood Reblooms Property Banquet Reception'
+        ? this.valid && V.Finance.real_estate.banquet.stage === 'reception' && this.guests.seated.includes(name)
+        : Array.isArray(V.npc) && V.npc.includes(name);
     return here ? memory : undefined;
   }
 
   public take(name: Guest): BanquetMemory | undefined {
     const memory = this.recall(name);
-    if (memory) delete this.state.memories[name];
+    if (memory) this.core.npc.memory(name).delete(memoryKey);
     return memory;
   }
 
@@ -89,40 +87,45 @@ export default class PropertyBanquet {
   }
 
   public get active(): boolean {
-    return ['prepared', 'reception', 'dinner', 'farewell'].includes(this.state.stage);
+    return ['prepared', 'reception', 'dinner', 'farewell'].includes(V.Finance.real_estate.banquet.stage);
   }
 
   public get housewarming(): boolean {
-    const { property, formal, interrupted, result, accepted } = this.state;
+    const { property, formal, interrupted, result, accepted } = V.Finance.real_estate.banquet;
     if (!property || formal || interrupted || result !== 'good' || accepted.length < 3 || this.guests.seated.length !== accepted.length) return false;
     return this.estate.managementFor(property).renovation >= rentals.max_renovation_level && accepted.some(name => this.estate.residents.address(name)?.id === property);
   }
 
   public get canPlan(): boolean {
-    return this.ready && !this.active && Math.floor(Time.days) >= this.state.last_day + 7;
+    return this.ready && !this.active && Math.floor(Time.days) >= V.Finance.real_estate.banquet.last_day + 7;
   }
 
   public get valid(): boolean {
-    return this.ready && this.state.property === this.estate.current?.id && this.estate.facilities.some(room => room.id === this.state.room && room.floor === this.state.floor);
+    return (
+      this.ready &&
+      V.Finance.real_estate.banquet.property === this.estate.current?.id &&
+      this.estate.facilities.some(room => room.id === V.Finance.real_estate.banquet.room && room.floor === V.Finance.real_estate.banquet.floor)
+    );
   }
 
   public get cost(): number {
-    const count = this.state.stage === 'plan' ? this.state.invited.length : this.state.accepted.length;
+    const { banquet } = V.Finance.real_estate;
+    const count = banquet.stage === 'plan' ? banquet.invited.length : banquet.accepted.length;
     return this.price(count);
   }
 
   private price(count: number): number {
-    return this.state.formal ? 45000 + count * 12500 : 15000 + count * 7500;
+    return V.Finance.real_estate.banquet.formal ? 45000 + count * 12500 : 15000 + count * 7500;
   }
 
   public get canStart(): boolean {
     const minute = Time.hour * 60 + Time.minute;
-    return this.canPlan && this.valid && this.state.stage === 'plan' && this.state.invited.length > 0 && minute >= 18 * 60 && minute <= 21 * 60;
+    return this.canPlan && this.valid && V.Finance.real_estate.banquet.stage === 'plan' && V.Finance.real_estate.banquet.invited.length > 0 && minute >= 18 * 60 && minute <= 21 * 60;
   }
 
   public get returnPassage(): string {
-    if (!this.estate.current || this.estate.current.id !== this.state.property) return 'Deadwood Reblooms Property Office';
-    return this.state.room === 'lounge' ? 'Deadwood Reblooms Property Lounge' : 'Deadwood Reblooms Property Reception Room';
+    if (!this.estate.current || this.estate.current.id !== V.Finance.real_estate.banquet.property) return 'Deadwood Reblooms Property Office';
+    return V.Finance.real_estate.banquet.room === 'lounge' ? 'Deadwood Reblooms Property Lounge' : 'Deadwood Reblooms Property Reception Room';
   }
 
   public staff(role: 'cook' | 'housekeeper' | 'steward' | 'guard'): boolean {
@@ -131,7 +134,7 @@ export default class PropertyBanquet {
 
   public plan(): boolean {
     if (!this.canPlan || !this.room) return false;
-    Object.assign(this.state, {
+    Object.assign(V.Finance.real_estate.banquet, {
       property: this.estate.current!.id,
       room: this.room.id,
       floor: this.room.floor,
@@ -150,66 +153,69 @@ export default class PropertyBanquet {
   }
 
   public begin(): boolean {
+    const { banquet } = V.Finance.real_estate;
     if (!this.canStart) return false;
-    const accepted = this.state.invited.filter(name => this.guests.willing(name, 150));
-    this.state.accepted = accepted;
-    this.state.refused = this.state.invited.filter(name => !accepted.includes(name));
+    const accepted = banquet.invited.filter(name => this.guests.willing(name, 150));
+    banquet.accepted = accepted;
+    banquet.refused = banquet.invited.filter(name => !accepted.includes(name));
     if (!accepted.length || this.finance.payFromBankPennies(this.price(accepted.length)) !== 'ok') return false;
-    this.state.last_day = Math.floor(Time.days);
-    this.state.stage = 'prepared';
+    banquet.last_day = Math.floor(Time.days);
+    banquet.stage = 'prepared';
     return true;
   }
 
   public arrive(): boolean {
-    if (!this.valid || this.state.stage !== 'prepared') return false;
-    this.state.arrived = this.state.accepted.filter(name => this.guests.willing(name, 90));
-    this.state.left = this.state.accepted.filter(name => !this.state.arrived.includes(name));
-    this.state.stage = 'reception';
+    if (!this.valid || V.Finance.real_estate.banquet.stage !== 'prepared') return false;
+    V.Finance.real_estate.banquet.arrived = V.Finance.real_estate.banquet.accepted.filter(name => this.guests.willing(name, 90));
+    V.Finance.real_estate.banquet.left = V.Finance.real_estate.banquet.accepted.filter(name => !V.Finance.real_estate.banquet.arrived.includes(name));
+    V.Finance.real_estate.banquet.stage = 'reception';
     return true;
   }
 
   public serve(): boolean {
-    if (!this.valid || this.state.stage !== 'reception') return false;
+    if (!this.valid || V.Finance.real_estate.banquet.stage !== 'reception') return false;
     this.guests.check();
     if (!this.guests.seated.length) return false;
-    this.state.stage = 'dinner';
+    V.Finance.real_estate.banquet.stage = 'dinner';
     return true;
   }
 
   public host(topic: BanquetTopic, skill: number): boolean {
-    if (!this.valid || this.state.stage !== 'dinner' || !['conversation', 'history', 'business', 'service', 'singing'].includes(topic) || !Number.isFinite(skill)) return false;
-    if (topic === 'business' && !this.state.formal) return false;
-    this.state.topic = topic;
+    const { banquet } = V.Finance.real_estate;
+    if (!this.valid || banquet.stage !== 'dinner' || !['conversation', 'history', 'business', 'service', 'singing'].includes(topic) || !Number.isFinite(skill)) return false;
+    if (topic === 'business' && !banquet.formal) return false;
+    banquet.topic = topic;
     const support = this.staff(topic === 'service' ? 'cook' : 'steward') ? 80 : 0;
-    const condition = this.estate.managementFor(this.state.property!).condition;
+    const condition = this.estate.managementFor(banquet.property!).condition;
     const score = Math.max(0, Math.min(1000, skill)) + support - (condition < 50 ? 150 : 0);
-    this.state.result = score >= 600 ? 'good' : score >= 300 ? 'mixed' : 'poor';
-    this.state.stage = 'farewell';
+    banquet.result = score >= 600 ? 'good' : score >= 300 ? 'mixed' : 'poor';
+    banquet.stage = 'farewell';
     return true;
   }
 
   public close(early = false): boolean {
-    if (!this.active || (!early && this.state.stage !== 'farewell')) return false;
+    const estate = V.Finance.real_estate;
+    if (!this.active || (!early && estate.banquet.stage !== 'farewell')) return false;
     // 离场重新检查产权、人物状态与原版安排。缺席者不会获关系收益。
     if (this.valid) this.guests.check();
-    else this.state.left = [...this.state.accepted];
+    else estate.banquet.left = [...estate.banquet.accepted];
     const present = this.guests.seated;
-    this.state.interrupted = early || !present.length;
-    this.state.stage = 'finished';
-    if (!V.replayScene && !V.statFreeze && this.state.property) {
-      for (const name of this.state.arrived) {
+    estate.banquet.interrupted = early || !present.length;
+    estate.banquet.stage = 'finished';
+    if (!V.replayScene && !V.statFreeze && estate.banquet.property) {
+      for (const name of estate.banquet.arrived) {
         if (!['Robin', 'Kylar', 'Whitney', 'Sydney'].includes(name) || (!window.isLoveInterest(name) && !this.estate.residents.address(name))) continue;
-        this.state.memories[name] = {
+        this.core.npc.memory(name).record(memoryKey, {
           day: Math.floor(Time.days),
-          result: this.state.interrupted || !present.includes(name) ? 'early' : (this.state.result ?? 'poor')
-        };
+          result: estate.banquet.interrupted || !present.includes(name) ? 'early' : (estate.banquet.result ?? 'poor')
+        } satisfies BanquetMemory);
       }
     }
-    if (this.state.interrupted || this.state.result === 'poor' || !this.state.result) return true;
+    if (estate.banquet.interrupted || estate.banquet.result === 'poor' || !estate.banquet.result) return true;
     const housewarming = this.housewarming;
     if (housewarming) earn(this.core, 'Deadwood Reblooms Housewarming');
-    this.finance.recognition.award('social', 'private-banquet', housewarming ? 5 : this.state.result === 'good' ? 2 : 1);
-    if (this.state.formal && present.some(name => ['Avery', 'Harper', 'Leighton', 'Quinn'].includes(name))) this.finance.recognition.award('business', 'private-banquet-business', 1);
+    this.finance.recognition.award('social', 'private-banquet', housewarming ? 5 : estate.banquet.result === 'good' ? 2 : 1);
+    if (estate.banquet.formal && present.some(name => ['Avery', 'Harper', 'Leighton', 'Quinn'].includes(name))) this.finance.recognition.award('business', 'private-banquet-business', 1);
     for (const name of present) {
       if (window.isLoveInterest(name)) this.core.SugarCube.Wikifier.wikifyEval(`<<npcincr '${name}' love 1>>`);
     }
@@ -217,10 +223,11 @@ export default class PropertyBanquet {
   }
 
   public cancel(id: string): void {
-    if (this.state.property !== id) return;
+    const { banquet } = V.Finance.real_estate;
+    if (banquet.property !== id) return;
     if (this.active) {
-      this.state.stage = 'finished';
-      this.state.interrupted = true;
-    } else if (this.state.stage === 'plan') this.state.stage = 'none';
+      banquet.stage = 'finished';
+      banquet.interrupted = true;
+    } else if (banquet.stage === 'plan') banquet.stage = 'none';
   }
 }

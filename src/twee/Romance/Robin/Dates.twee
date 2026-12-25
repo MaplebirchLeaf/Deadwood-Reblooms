@@ -1,0 +1,97 @@
+:: Deadwood Reblooms Robin Date Widgets [widget]
+<<widget 'deadwood-reblooms-robin-meteor-link'>>
+  <<if maplebirch.get('Romance').robin.available and maplebirch.npc.Schedule.get('Robin').location is _args[0]
+    and Weather.meteorShower and Time.hour gte 20 and $Romance.robin.meteor_day isnot Time.days
+    and Weather.precipitation isnot 'rain' and C.npc.Robin.trauma lt 80 and C.npc.Robin.love gte 20>>
+    <<icon 'robin/meteor-shower.png'>><<lanLink ['Watch the meteor shower with Robin (0:30)', '和罗宾看流星雨 (0:30)'] 'Deadwood Reblooms Robin Meteor Date'>><</lanLink>><br>
+  <</if>>
+<</widget>>
+
+:: Deadwood Reblooms Robin Meteor Date
+<<set $outside to 1>><<set $location to 'beach'>><<effects>><<npc Robin>><<person1>>
+<<set $Romance.robin.meteor_return to $passagePrev is "Robin's Lemonade" ? 'Beach' : $passagePrev is 'Robin Options' ? 'Robin Options' : 'Orphanage'>>
+<<if maplebirch.get('Romance').robin.available and ['orphanage', 'beach'].includes(maplebirch.npc.Schedule.get('Robin').location)
+  and $Romance.robin.meteor_day isnot Time.days and Weather.meteorShower and Weather.precipitation isnot 'rain'
+  and Time.hour gte 20 and C.npc.Robin.trauma lt 80 and C.npc.Robin.love gte 20>>
+  <<set $Romance.robin.meteor_day to Time.days>>
+  <<lanSwitch 'You and Robin find a quiet patch of sand away from the orange glare of the streetlights. The first meteor streaks overhead while Robin is still shaking out the blanket. "Did you see that?" Robin blurts out, then laughs at the obvious question. More bright trails cut across the dark. Robin gives up trying to count them and leans warmly against your shoulder instead.' '你和罗宾找了一处远离路灯昏黄光晕的安静沙地。罗宾还在抖开毯子，第一颗流星就从头顶划了过去。“你看见了吗？”罗宾脱口而出，随即又为这明知故问笑了起来。越来越多的亮光划破夜空。罗宾干脆不再数了，暖暖地靠在了你的肩上。'>>
+  <br><br>
+  <<if C.npc.Robin.trauma gte 60>>
+    <<lanSwitch 'Robin still checks the path back to the orphanage. You ask whether to leave; Robin shakes their head. "Just one more," Robin says as another streak crosses the sky.' '罗宾还是不时回头看回孤儿院的路。你问要不要走，罗宾摇头。“再看一颗。”话音刚落，又一道亮光划过天际。'>>
+  <<elseif $Romance.robin.rebellion>>
+    <<lanSwitch '"Tomorrow we still have work to do," Robin says. "But I wanted one night where we could look up instead of watching the door." You stay until the shower begins to thin.' '“明天还有事要做。”罗宾说，“但我想有一晚，我们能抬头看天，而不是一直盯着门。”你们待到流星渐渐稀疏。'>>
+  <<else>>
+    <<lanSwitch '"I used to think a wish had to be kept secret," Robin says. "Now I think I would rather tell you mine." Robin takes your hand, and the wish is simple: another evening together.' '“以前我觉得愿望说出来就不灵了，”罗宾说，“现在我更想告诉你。”罗宾握住你的手。愿望很简单：以后还能一起度过这样的夜晚。'>>
+  <</if>>
+  <<pass 30>><<stress -12>><<trauma -6>><<npcincr Robin trauma -3>><<npcincr Robin love 2>><<lstress>><<ltrauma>><<lrtrauma>><<glove>>
+  <<if isLoveInterest('Robin') and C.npc.Robin.trauma lt 50>>
+    <br><br><<loveicon 'hug'>><<lanLink ['Ask Robin to stay a little longer', '问罗宾要不要再待一会儿'] 'Deadwood Reblooms Robin Private Invite'>>
+      <<set $Romance.robin.intimacy_site to 'meteor'>>
+    <</lanLink>><br>
+    <<if hasSexStat('exhibitionism', 2)>>
+      <<loveicon>><<lanLink ['Slip your hand under the blanket to tease Robin', '把手伸进毯子底下逗罗宾'] 'Deadwood Reblooms Robin Meteor Tease'>><</lanLink>><<exhibitionismLabel 2>><br>
+    <</if>>
+  <</if>>
+<<else>>
+  <<lanSwitch 'You cannot watch the meteors together right now.' '现在没法一起看流星。'>>
+<</if>>
+<br><br><<getouticon>><<lanLink ['Leave', '离开'] $Romance.robin.meteor_return>><<endevent>><</lanLink>>
+
+:: Deadwood Reblooms Robin Meteor Tease
+<<set $outside to 1>><<set $location to 'beach'>><<effects>><<npc Robin>><<person1>>
+<<if !isLoveInterest('Robin') or C.npc.Robin.trauma gte 50 or !hasSexStat('exhibitionism', 2)>>
+  <<lanSwitch 'You pull the blanket back around your shoulders and leave it at that.' '你把毯子重新拉回肩上，没有再继续。'>>
+<<else>>
+  <<language>>
+    <<option 'EN'>>
+      Under cover of the wool blanket, your hand slides down to Robin's waist and traces lightly along <<his>> thigh. Robin catches <<his>> breath, glancing towards the dark boardwalk where the faint orange streetlights still glow.
+      <br><br>
+      "Wh-what are you doing?" Robin whispers, cheeks hot even in the cool sea breeze. "Someone could walk past..." Yet <<he>> doesn't push your hand away, only leans closer into your shoulder, shivering as your fingers keep teasing beneath the blanket.
+      <<if C.npc.Robin.trauma gte 30>>At first <<he>> tenses up, breathing fast, until your other hand settles reassuringly over <<his>> shoulder and <<he>> slowly melts back into you.<<elseif C.npc.Robin.lust gte 60>><<His>> own hand finds your knee beneath the wool, fingers squeezing tightly as <<he>> tilts <<his>> face up towards yours in the dark.<<elseif C.npc.Robin.dom gte 60>>Even blushing, <<he>> catches your wrist and guides your palm higher up <<his>> thigh with a quiet, daring smile.<</if>>
+    <<option 'CN'>>
+      借着毛毯的遮掩，你的手滑到罗宾腰侧，指尖隔着衣料轻轻摩挲<<his>>大腿。罗宾倒吸了一口凉气，慌张地朝远处还亮着昏黄路灯的栈道看了一眼。
+      <br><br>
+      “你、你在干嘛呀……”海风明明还凉着，罗宾的耳根却烫得厉害，结结巴巴地压低声音，“万一有人走过来怎么办……”嘴上这么说，<<he>>却没有推开你的手，反而往你肩窝里靠得更紧，任由你的指尖在毯子底下继续撩拨。
+      <<if C.npc.Robin.trauma gte 30>>起初<<he>>浑身绷紧、呼吸急促，直到你另一只手安抚地按住<<his>>肩头，<<he>>才慢慢软下来靠回你怀里。<<elseif C.npc.Robin.lust gte 60>>毯子底下，<<his>>自己的手也摸索着扣住你的膝盖，指尖用力收紧，在暗处仰起脸望向你。<<elseif C.npc.Robin.dom gte 60>>哪怕脸颊发烫，<<he>>还是反手捉住你的手腕，带着几分胆大的笑意把你的掌心往大腿更上方引去。<</if>>
+  <</language>>
+  <<exhibitionismMessage 2>><<npcincr Robin lust 3>><<arousal 400>><<glust>><<garousal>>
+<</if>>
+<br><br><<getouticon>><<lanLink ['Leave', '离开'] $Romance.robin.meteor_return>><<endevent>><</lanLink>>
+
+:: Deadwood Reblooms Robin Swim Date
+<<set $outside to 1>><<set $location to 'beach'>><<effects>><<npc Robin>><<person1>>
+<<if maplebirch.get('Romance').robin.canSwim>>
+  <<set $Romance.robin.swim_day to Time.days>>
+  <<set _buoys to currentSkillValue('swimmingskill') gte 300>>
+  <<lanSwitch 'Robin counts a few coins into another orphan’s hand to mind the stall for an hour.' '罗宾数了几个硬币给另一个孤儿，请对方看一小时摊。'>>
+  <<if $Romance.robin.balloon is 'cooperate'>>
+    <<lanSwitch 'The balloon seller pulls the sign round so the prices are still visible.' '气球摊主顺手挪了挪共用的牌子，好让客人看得见价钱。'>>
+  <<elseif $Romance.robin.shop>>
+    <<lanSwitch 'Robin pencils the orphan’s name onto the rota and tucks it under the till.' '罗宾把代班人的名字添到班表上，压在钱匣底下。'>>
+  <</if>>
+  <br><br><<lanSwitch 'Robin kicks off a shoe, hops on one foot to get the other one off, and follows you in.' '罗宾踢掉一只鞋，单脚蹦了两下才脱掉另一只，跟着你下了水。'>>
+  <<if _buoys>>
+    <<lanSwitch 'You reach the first buoy a stroke ahead. “Best of three!” Robin calls, already halfway to the next one.' '你抢先一个身位摸到浮标。“三局两胜！”罗宾喊完，已经朝下一只游出去好几米。'>>
+  <<else>>
+    <<lanSwitch 'You put your feet down when a wave catches you. Robin wades back. “Try blowing bubbles. Look.” You practise side by side where you can still feel sand under your toes.' '一个浪过来，你赶紧踩住沙底。罗宾蹚回来。“往水里吹气，你看。”你们并排练了一会儿，脚尖一伸就能站稳。'>>
+  <</if>>
+  <<if C.npc.Robin.trauma gte 50>>
+    <<lanSwitch ' Out in the deeper swell, Robin’s smile falters whenever a wave breaks too close, and <<he>> paddles straight back to your side to keep you within arm’s reach.' ' 游到稍深些的地方时，浪头一拍近，罗宾脸上的笑意就绷紧几分，立刻划水贴回你身边，确保一伸手就能碰到你。'>>
+  <<elseif C.npc.Robin.lust gte 60>>
+    <<lanSwitch ' When <<he>> treads water beside you, <<his>> wet shirt clings to <<his>> chest, and <<his>> gaze lingers on the water beading along your collarbones.' ' <<He>>踩水停在你身旁，湿透的衣料贴在胸口，视线顺着水珠滑落的方向停在你锁骨上。'>>
+  <<elseif C.npc.Robin.dom gte 60>>
+    <<lanSwitch ' <<He>> grins as <<he>> splashes you lightly, then swims ahead with confident, even strokes, calling back to make sure you keep up.' ' <<He>>笑着朝你轻轻泼了一捧水，随后动作利落又自信地往前游去，还不忘回头喊你跟上。'>>
+  <</if>>
+  <<physique 1>><<swimmingskilluse>><<pass 60>><<stress -9>><<npcincr Robin trauma -2>><<npcincr Robin love 2>><<lstress>><<lrtrauma>><<glove>>
+  <<if _buoys and $passage is 'Deadwood Reblooms Robin Swim Date' and isLoveInterest('Robin') and C.npc.Robin.trauma lt 50 and maplebirch.npc.Schedule.get('Robin').location is 'beach' and hasSexStat('promiscuity', 2)>>
+    <br><br>
+    <!-- 游完泳后游过最后一个浮标，礁石挡住栈道的视线。复用摊位那套亲密链路。 -->
+    <<loveicon>>
+    <<lanLink ['Swim out past the last marker together', '一起游过最后一个浮标'] 'Deadwood Reblooms Robin Private Invite'>>
+      <<set $Romance.robin.intimacy_site to 'swim'>>
+    <</lanLink>><<promiscuityLabel 2>><br>
+  <</if>>
+<<else>>
+  <<lanSwitch 'Robin cannot swim with you right now.' '罗宾现在没法和你一起游泳。'>>
+<</if>>
+<br><br><<getouticon>><<lanLink ['Return to the beach', '返回海滩'] 'Beach'>><<endevent>><</lanLink>>

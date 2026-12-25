@@ -63,7 +63,7 @@ export default class Laboratory {
       V.combat !== 1 &&
       V.stress < V.stressmax &&
       V.location === 'riding_school' &&
-      V.remySeen?.includes('riding_school') &&
+      Memories.Remy.has('metAtRidingSchool') &&
       Time.dayState !== 'night' &&
       Time.hour !== V.closinghour &&
       V.exposed <= 0 &&
@@ -76,16 +76,8 @@ export default class Laboratory {
     private readonly industry: Industry
   ) {}
 
-  public get state(): LaboratoryState {
-    return this.industry.state.laboratory;
-  }
-
-  public get trade(): DistributionState {
-    return V.Finance.industry.distribution;
-  }
-
   public get unlocked(): boolean {
-    return this.industry.state.owned !== 'lease' && (this.finance.testing || V.alexFarm.stage >= 9);
+    return this.industry.current.owned !== 'lease' && (this.finance.testing || V.alexFarm.stage >= 9);
   }
 
   public get available(): boolean {
@@ -93,23 +85,28 @@ export default class Laboratory {
   }
 
   public get stock(): number {
-    return this.state.batches.reduce((sum, batch) => sum + (batch.expires_day > Math.floor(Time.days) ? batch.units : 0), 0);
+    return this.industry.current.laboratory.batches.reduce((sum, batch) => sum + (batch.expires_day > Math.floor(Time.days) ? batch.units : 0), 0);
   }
 
   public get shopStock(): number {
-    return this.state.batches.reduce((sum, batch) => sum + (batch.expires_day > Math.floor(Time.days) && batch.taint === 0 ? batch.units : 0), 0);
+    return this.industry.current.laboratory.batches.reduce((sum, batch) => sum + (batch.expires_day > Math.floor(Time.days) && batch.taint === 0 ? batch.units : 0), 0);
   }
 
   public get competition(): boolean {
-    return this.trade.pressure_until > Math.floor(Time.days);
+    return V.Finance.industry.distribution.pressure_until > Math.floor(Time.days);
   }
 
   public get harper(): boolean {
-    return this.trade.harper_site === this.industry.state.site && this.trade.harper_until > Math.floor(Time.days) && C.npc.Harper?.state === 'active' && this.state.technician;
+    return (
+      V.Finance.industry.distribution.harper_site === this.industry.current.site &&
+      V.Finance.industry.distribution.harper_until > Math.floor(Time.days) &&
+      C.npc.Harper?.state === 'active' &&
+      this.industry.current.laboratory.technician
+    );
   }
 
   public get harperFee(): number {
-    return this.trade.harper_site === this.industry.state.site ? terms.harper_weekly : terms.harper_fee;
+    return V.Finance.industry.distribution.harper_site === this.industry.current.site ? terms.harper_weekly : terms.harper_fee;
   }
 
   public cost(ingredient: Ingredient, amount: number): number {
@@ -124,7 +121,7 @@ export default class Laboratory {
     let shop = 0;
     let other = 0;
     for (const offer of offers) {
-      if (offer.deadline < day || (offer.buyer !== 'compound' && (this.trade.exclusive || day < this.trade.pressure_until))) continue;
+      if (offer.deadline < day || (offer.buyer !== 'compound' && (V.Finance.industry.distribution.exclusive || day < V.Finance.industry.distribution.pressure_until))) continue;
       if (offer.buyer === 'shop') shop += offer.units;
       else other += offer.units;
     }
@@ -145,8 +142,9 @@ export default class Laboratory {
   }
 
   public act(action: 'install' | 'technician' | 'phial' | 'flower' | 'return_phial' | 'return_flower' | 'produce_phial' | 'produce_flower' | 'take' | 'dispatch', amount = 1): boolean {
-    const factory = this.industry.state;
-    const state = this.state;
+    const { distribution } = V.Finance.industry;
+    const factory = this.industry.current;
+    const state = factory.laboratory;
     state.result = 'failed';
     if (!this.available || !Number.isSafeInteger(amount) || amount < 0) return false;
     if (action === 'install') {
@@ -202,20 +200,20 @@ export default class Laboratory {
           !sale ||
           sale.deadline < Math.floor(Time.days) ||
           sale.units > (sale.buyer === 'shop' ? this.shopStock : this.stock) ||
-          (sale.buyer !== 'compound' && (this.trade.exclusive || this.competition))
+          (sale.buyer !== 'compound' && (distribution.exclusive || this.competition))
         )
           return false;
         this.consume(factory, sale.units, true, sale.buyer === 'shop');
         const total = sale.units * sale.price;
         state.invoices.push({ ...sale, total, pay_day: Math.floor(Time.days) + (sale.outcome === 'late' ? 14 : sale.buyer === 'compound' ? 2 : 5) });
         state.offers = state.offers.filter(offer => offer !== sale);
-        if (sale.buyer === 'compound') this.trade.compound_sales += sale.units;
+        if (sale.buyer === 'compound') distribution.compound_sales += sale.units;
         else {
-          this.trade.independent_sales += sale.units;
-          const level = Math.floor(this.trade.independent_sales / terms.pressure_threshold);
-          if (level > this.trade.pressure_level) {
-            this.trade.pressure_level = level;
-            this.trade.pressure_until = Math.floor(Time.days) + terms.pressure_days;
+          distribution.independent_sales += sale.units;
+          const level = Math.floor(distribution.independent_sales / terms.pressure_threshold);
+          if (level > distribution.pressure_level) {
+            distribution.pressure_level = level;
+            distribution.pressure_until = Math.floor(Time.days) + terms.pressure_days;
           }
         }
         factory.delivered++;
@@ -228,51 +226,63 @@ export default class Laboratory {
   }
 
   public discuss(person: Contact, choice: 'ask' | 'accept' | 'hire' = 'ask'): boolean {
+    const { distribution } = V.Finance.industry;
     const passage = this.finance.core.passage.title;
-    const talk = this.trade.talks[person];
+    const talk = distribution.talks[person];
     const present =
       person === 'remy'
         ? this.remyAvailable && passage === 'Deadwood Reblooms Remy Laboratory'
         : person === 'harper'
-          ? V.location === 'hospital' && passage === 'Deadwood Reblooms Harper Laboratory' && !!V.harperSeen?.includes('hospital') && C.npc.Harper?.state === 'active'
+          ? V.location === 'hospital' && passage === 'Deadwood Reblooms Harper Laboratory' && Memories.Harper.has('metAsDoctor') && C.npc.Harper?.state === 'active'
           : V.location === 'adult_shop' && passage === (person === 'sirris' ? 'Deadwood Reblooms Sirris Laboratory' : 'Deadwood Reblooms Sydney Laboratory');
     if (
       !this.unlocked ||
       !this.industry.available ||
       !present ||
-      !this.industry.state.owned ||
-      !this.state.installed ||
+      !this.industry.current.owned ||
+      !this.industry.current.laboratory.installed ||
       (talk?.day === Math.floor(Time.days) && (choice === 'ask' || talk.choice === choice))
     )
       return false;
     if (choice === 'hire') {
-      if (person !== 'harper' || !this.trade.inspected || this.trade.harper_until > Math.floor(Time.days) || !this.industry.ready) return false;
+      if (person !== 'harper' || !distribution.inspected || distribution.harper_until > Math.floor(Time.days) || !this.industry.ready) return false;
       // 先结清已过去的生产日，再开始顾问合约，不能倒填旧批次的加成。
       this.industry.advance(Math.floor(Time.days));
-      const factory = this.industry.state;
-      if (!this.state.technician || factory.issue || factory.wage_arrears > 0 || factory.overhead_arrears > 0 || factory.cash < this.harperFee) return false;
+      const factory = this.industry.current;
+      if (!factory.laboratory.technician || factory.issue || factory.wage_arrears > 0 || factory.overhead_arrears > 0 || factory.cash < this.harperFee) return false;
       const fee = this.harperFee;
       factory.cash -= fee;
       factory.spent += fee;
-      this.trade.harper_site = factory.site;
-      this.trade.harper_until = Math.floor(Time.days) + terms.harper_days;
+      distribution.harper_site = factory.site;
+      distribution.harper_until = Math.floor(Time.days) + terms.harper_days;
     } else if (choice === 'accept') {
       if (
         !['harper', 'sirris'].includes(person) ||
-        (person === 'harper' ? this.trade.inspected || this.industry.state.cash < terms.inspection_fee || this.stock < 1 : !this.trade.inspected || this.trade.shop_approved || this.shopStock < 1)
+        (person === 'harper'
+          ? distribution.inspected || this.industry.current.cash < terms.inspection_fee || this.stock < 1
+          : !distribution.inspected || distribution.shop_approved || this.shopStock < 1)
       )
         return false;
       if (person === 'harper') {
-        this.industry.state.cash -= terms.inspection_fee;
-        this.industry.state.spent += terms.inspection_fee;
-        this.trade.inspected = true;
+        this.industry.current.cash -= terms.inspection_fee;
+        this.industry.current.spent += terms.inspection_fee;
+        distribution.inspected = true;
       } else {
-        this.trade.shop_approved = true;
-        this.state.offers.push({ id: this.industry.state.next_id++, buyer: 'shop', units: 20, price: terms.shop_price, deadline: Math.floor(Time.days) + 6, pay_day: 0, outcome: 'paid', total: 0 });
+        distribution.shop_approved = true;
+        this.industry.current.laboratory.offers.push({
+          id: this.industry.current.next_id++,
+          buyer: 'shop',
+          units: 20,
+          price: terms.shop_price,
+          deadline: Math.floor(Time.days) + 6,
+          pay_day: 0,
+          outcome: 'paid',
+          total: 0
+        });
       }
-      this.consume(this.industry.state, 1, false, person === 'sirris');
+      this.consume(this.industry.current, 1, false, person === 'sirris');
     }
-    this.trade.talks[person] = { day: Math.floor(Time.days), choice };
+    distribution.talks[person] = { day: Math.floor(Time.days), choice };
     return true;
   }
 
@@ -289,6 +299,7 @@ export default class Laboratory {
   }
 
   private consume(factory: FactoryState, amount: number, sold: boolean, flowersOnly = false): void {
+    const { distribution } = V.Finance.industry;
     const state = factory.laboratory;
     state.batches.sort((a, b) => a.expires_day - b.expires_day);
     let taint = 0;
@@ -303,9 +314,9 @@ export default class Laboratory {
     }
     state.batches = state.batches.filter(batch => batch.units > 0);
     if (sold && taint > 0) {
-      this.trade.corruption_remainder += taint;
-      const corruption = Math.floor(this.trade.corruption_remainder + 1e-9);
-      this.trade.corruption_remainder = Math.max(0, this.trade.corruption_remainder - corruption);
+      distribution.corruption_remainder += taint;
+      const corruption = Math.floor(distribution.corruption_remainder + 1e-9);
+      distribution.corruption_remainder = Math.max(0, distribution.corruption_remainder - corruption);
       if (corruption) {
         V.stat_aphrodisiacs_sold = (V.stat_aphrodisiacs_sold ?? 0) + corruption;
         this.finance.core.SugarCube.Wikifier.wikifyEval(`<<world_corruption "soft" ${corruption}>><<earnFeat "Dealing">>`);
@@ -315,6 +326,7 @@ export default class Laboratory {
 
   /** 返回当天是否实际占用了工人的产能，避免配置了自动加工却未开工时堵住普通订单。 */
   public advance(factory: FactoryState, day: number, capacity: number): boolean {
+    const { distribution } = V.Finance.industry;
     const state = factory.laboratory;
     if (!state.installed) return false;
     for (const invoice of state.invoices.filter(sale => sale.pay_day <= day)) {
@@ -337,12 +349,12 @@ export default class Laboratory {
     state.batches = state.batches.filter(batch => batch.expires_day > day);
     // 截止日当天仍可交货，周刷新保留未到期报价，不因换周撤回首单。
     state.offers = state.offers.filter(sale => sale.deadline >= day);
-    const supervised = this.trade.harper_site === factory.site && day < this.trade.harper_until && C.npc.Harper?.state === 'active';
+    const supervised = distribution.harper_site === factory.site && day < distribution.harper_until && C.npc.Harper?.state === 'active';
     const week = Math.floor(day / 7);
     if (state.offer_week !== week) {
       state.offer_week = week;
-      for (const buyer of ['compound', 'broker', ...(this.trade.shop_approved ? ['shop'] : [])] as Buyer[]) {
-        if ((this.trade.exclusive && buyer !== 'compound') || state.offers.some(sale => sale.buyer === buyer)) continue;
+      for (const buyer of ['compound', 'broker', ...(distribution.shop_approved ? ['shop'] : [])] as Buyer[]) {
+        if ((distribution.exclusive && buyer !== 'compound') || state.offers.some(sale => sale.buyer === buyer)) continue;
         const roll = maplebirch.get('DeadwoodReblooms')!.random.int(1, 100);
         state.offers.push({
           id: factory.next_id++,
@@ -365,7 +377,7 @@ export default class Laboratory {
     state.job.progress += capacity * (supervised ? terms.harper_capacity : 1);
     if (state.job.progress < state.job.work) return true;
     const { ingredient, amount } = state.job;
-    const failed = maplebirch.get('DeadwoodReblooms')!.random.int(1, 100) <= (supervised ? terms.harper_failure : this.trade.inspected ? 5 : factory.rush ? 22 : 12);
+    const failed = maplebirch.get('DeadwoodReblooms')!.random.int(1, 100) <= (supervised ? terms.harper_failure : distribution.inspected ? 5 : factory.rush ? 22 : 12);
     const units = Math.floor(
       amount *
         terms[`${ingredient}_yield`] *

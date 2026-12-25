@@ -10,11 +10,9 @@ export interface CompanyAveryState {
   date_day: number;
   date_state: 'scheduled' | 'native' | 'cancelled' | 'missed' | null;
   dinner_day: number;
-  dinner_topic: 'work' | 'personal' | null;
   papers_read: boolean;
   site_visited: boolean;
   invited: boolean;
-  dream_seen: boolean;
   cards_guest: boolean;
   cards_refused_drinks: boolean;
   mansion_guest: boolean;
@@ -33,22 +31,15 @@ export default class CompanyAvery {
     // 只有 PC 明确阻止人身下注后才改变结算与离场，默认四条原版赢家路线仍照常运行。
     core.dynamic.State.add('gate', ':deadwood-reblooms-private-cards-guest-finish', {
       forceExit: true,
-      cond: () => this.cards.present && !!V.avery_cards && this.state.cards_guest,
+      cond: () => this.cards.present && !!V.avery_cards && V.Finance.company.avery.cards_guest,
       output: 'deadwood-reblooms-private-cards-guest-finish',
       extra: { passage: ['Avery Cards 9'] }
     });
     core.dynamic.State.add('gate', ':deadwood-reblooms-private-cards-bailey-guest', {
       forceExit: true,
-      cond: () => !!V.Finance?.company && !V.replayScene && !V.statFreeze && !V.possessed && !!V.avery_cards && this.state.cards_guest,
+      cond: () => !!V.Finance?.company && !V.replayScene && !V.statFreeze && !V.possessed && !!V.avery_cards && V.Finance.company.avery.cards_guest,
       output: 'deadwood-reblooms-private-cards-bailey-guest',
       extra: { passage: ['Avery Cards Bailey 2'] }
-    });
-    core.dynamic.State.add('append', ':deadwood-reblooms-company-avery-dream', {
-      cond: () => !!V.Finance?.company && !V.replayScene && !V.statFreeze,
-      action: () => {
-        this.state.dream_seen = true;
-      },
-      extra: { passage: ['Skyscraper Dream 4'] }
     });
     core.dynamic.Time.add('onDay', ':deadwood-reblooms-company-avery-date', {
       exact: true,
@@ -57,17 +48,13 @@ export default class CompanyAvery {
     core.on(':passagestart', () => {
       if (!V.Finance?.company) return;
       if (core.passage.title === 'Avery Cards' && !V.replayScene && !V.statFreeze) {
-        this.state.cards_guest = false;
-        this.state.cards_refused_drinks = false;
+        V.Finance.company.avery.cards_guest = false;
+        V.Finance.company.avery.cards_refused_drinks = false;
       }
       this.advanceDate();
       // 原版继续控制酒类、最后一局及离场，支线中断只结清自带的筹码。
-      if (this.cards.session.active && !['Avery Cards 6', 'Deadwood Reblooms Company Cards'].includes(core.passage.title)) this.cards.close();
+      if (V.Finance.company.avery.cards.active && !['Avery Cards 6', 'Deadwood Reblooms Company Cards'].includes(core.passage.title)) this.cards.close();
     });
-  }
-
-  public get state(): CompanyAveryState {
-    return this.company.state.avery;
   }
 
   public get available(): boolean {
@@ -76,7 +63,7 @@ export default class CompanyAvery {
   }
 
   public get canTalk(): boolean {
-    return this.available && this.state.talk_day !== Math.floor(Time.days);
+    return this.available && V.Finance.company.avery.talk_day !== Math.floor(Time.days);
   }
 
   /** 股东以私人来宾身份入场，保留原版古物前置，不要求收养资格。 */
@@ -89,7 +76,7 @@ export default class CompanyAvery {
       this.company.shareholders.director ||
       this.company.shareholders.controller ||
       this.company.partner ||
-      (this.company.state.name !== null && this.company.state.office) ||
+      (V.Finance.company.name !== null && V.Finance.company.office) ||
       this.company.finance.industry.owned.length > 0
     );
   }
@@ -104,25 +91,27 @@ export default class CompanyAvery {
   }
 
   public get canInvite(): boolean {
+    const { avery } = V.Finance.company;
     return (
       this.available &&
       this.dateFree &&
-      this.state.date_state !== 'scheduled' &&
-      !this.state.business_only &&
-      ['work', 'personal'].includes(this.state.topic ?? '') &&
-      this.state.talk_day === Math.floor(Time.days) &&
-      Math.floor(Time.days) >= this.state.invitation_day + 7 &&
+      avery.date_state !== 'scheduled' &&
+      !avery.business_only &&
+      ['work', 'personal'].includes(avery.topic ?? '') &&
+      avery.talk_day === Math.floor(Time.days) &&
+      Math.floor(Time.days) >= avery.invitation_day + 7 &&
       !V.averyseen &&
       !V.avery_mansion?.date_seen
     );
   }
 
   public get canAnswer(): boolean {
-    return this.available && this.dateFree && this.state.date_state !== 'scheduled' && this.state.invitation_day === Math.floor(Time.days) && this.state.invitation_choice === 'pending';
+    const { avery } = V.Finance.company;
+    return this.available && this.dateFree && avery.date_state !== 'scheduled' && avery.invitation_day === Math.floor(Time.days) && avery.invitation_choice === 'pending';
   }
 
   public advanceDate(): void {
-    const state = this.state;
+    const state = V.Finance.company.avery;
     const day = Math.floor(Time.days);
     if (V.replayScene || V.statFreeze || state.date_state !== 'scheduled' || day < state.date_day) return;
     if (C.npc.Avery?.state !== 'active' || V.avery_injury || ['fallen', 'kicked'].includes(V.avery_fate) || !this.dateFree) {
@@ -137,10 +126,11 @@ export default class CompanyAvery {
   }
 
   public advanceRelationship(day: number): void {
-    const { finance, shareholders, state } = this.company;
+    const { finance, shareholders } = this.company;
+    const state = V.Finance.company;
     const avery = C.npc.Avery;
-    const { minutes, last_dom_day } = shareholders.state;
-    const contactDay = Math.max(minutes?.passed ? minutes.day : -1, this.state.talk_day);
+    const { minutes, last_dom_day } = V.Finance.company.shareholders;
+    const contactDay = Math.max(minutes?.passed ? minutes.day : -1, V.Finance.company.avery.talk_day);
     if (
       contactDay < 0 ||
       day <= contactDay ||
@@ -157,9 +147,9 @@ export default class CompanyAvery {
 
     // 补结旧账时只计该日已交割的股票，避免提前享受新身份。
     const held = finance.market.settled('AVY', day);
-    const total = shareholders.stock.total;
+    const total = V.Finance.market.shares.AVY.total;
     const controller = held > total / 2;
-    const director = shareholders.state.board && held / total >= shareholders.terms.board_share;
+    const director = V.Finance.company.shareholders.board && held / total >= shareholders.terms.board_share;
     if (!controller && !director) return;
 
     const { Wikifier } = finance.core.SugarCube;
@@ -167,7 +157,7 @@ export default class CompanyAvery {
     // 两种身份共用七天限额，换身份不会重置计时或抬高已有低值。
     const domChange = Math.min(1, Math.max(0, avery.dom - (controller ? 25 : 50)));
     if (domChange > 0 && (last_dom_day < 0 || day >= last_dom_day + 7)) {
-      shareholders.state.last_dom_day = day;
+      V.Finance.company.shareholders.last_dom_day = day;
       Wikifier.wikifyEval(`<<npcincr Avery dom ${-domChange}>>`);
     }
   }
@@ -180,7 +170,7 @@ export default class CompanyAvery {
       V.averydateattended === 1 &&
       V.averydatedone === 1 &&
       V.NPCList?.[0]?.fullDescription === 'Avery' &&
-      this.state.dinner_day !== Math.floor(Time.days) &&
+      V.Finance.company.avery.dinner_day !== Math.floor(Time.days) &&
       !(V.rng >= 51 && C.npc.Avery.love >= 20 && V.settings.footFetishEnabled)
     );
   }
@@ -194,11 +184,18 @@ export default class CompanyAvery {
   }
 
   public get canVisit(): boolean {
-    return this.company.available && this.project && this.state.papers_read && (this.company.shareholders.director || this.company.shareholders.controller) && !this.state.site_visited;
+    return (
+      this.company.available &&
+      this.project &&
+      V.Finance.company.avery.papers_read &&
+      (this.company.shareholders.director || this.company.shareholders.controller) &&
+      !V.Finance.company.avery.site_visited
+    );
   }
 
   public get canPrepare(): boolean {
-    return this.canTalk && this.project && V.avery_tower.stage >= 2 && this.state.papers_read && this.state.site_visited && !this.state.invited;
+    const { avery } = V.Finance.company;
+    return this.canTalk && this.project && V.avery_tower.stage >= 2 && avery.papers_read && avery.site_visited && !avery.invited;
   }
 
   public get ceremony(): boolean {
@@ -213,7 +210,7 @@ export default class CompanyAvery {
       !V.avery_fate &&
       V.NPCList?.[0]?.fullDescription === 'Avery' &&
       V.NPCList?.[2]?.fullDescription === 'Harper' &&
-      this.state.invited
+      V.Finance.company.avery.invited
     );
   }
 }

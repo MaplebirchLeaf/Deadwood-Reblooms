@@ -2,7 +2,7 @@
 
 <<widget 'deadwood-reblooms-property-staff-chat'>>
   <<set _chat_staff to maplebirch.get('Finance').realEstate.staff>>
-  <<set _chat_role to _chat_staff.selected>>
+  <<set _chat_role to $Finance.real_estate.staff_role>>
   <<if !_chat_staff.book or !_chat_staff.state?.contracts[_chat_role]?.employed or $NPCList[0]?.per isnot _chat_staff.key(_chat_role)>><<exit>><</if>>
   <<if _staff_note>>
     <<language>>
@@ -165,7 +165,7 @@
     <<option 'CN'>>厨师<<print _cook_npc.name>>查看橱柜里的食材。“要多少份，您说。我用这里备好的东西。”
   <</language>><br><br>
   <<set _cook_property to $_cook_property.id, _cook_contract to $_cook_estate.staff.state.contracts.cook>>
-  <<set _cook_token to { used: false, turn: State.turns, floor: $_cook_estate.state.floor }>>
+  <<set _cook_token to { used: false, turn: State.turns, floor: $Finance.real_estate.floor }>>
   <<set $_cook_old_supplied to _ingredientsSupplied, $_cook_old_lewd to _allowLewdIngredients>>
   <<set _ingredientsSupplied to [], _allowLewdIngredients to false>>
   <<set $_cook_available to false>>
@@ -205,7 +205,7 @@
   <<if !$_cook_estate>><<exit>><</if>>
   <<set $_cook_property to _args[0], $_cook_key to _args[1], $_cook_npc to _args[2], $_cook_contract to _args[3], $_cook_recipe to _args[4], $_cook_count to _args[5], $_cook_formula to _args[6], $_cook_plan to _args[7], $_cook_token to _args[8]>>
   <<if $_cook_token.used or State.turns isnot $_cook_token.turn or $passage isnot 'Deadwood Reblooms Property Kitchen' or maplebirch.passage.title isnot $passage
-      or $_cook_estate.current?.id isnot $_cook_property or $_cook_estate.state.floor isnot $_cook_token.floor or $location isnot 'deadwood_reblooms_home'
+      or $_cook_estate.current?.id isnot $_cook_property or $Finance.real_estate.floor isnot $_cook_token.floor or $location isnot 'deadwood_reblooms_home'
       or $_cook_estate.staff.key('cook') isnot $_cook_key or $per_npc[$_cook_key] isnot $_cook_npc or $_cook_estate.staff.state?.contracts.cook isnot $_cook_contract or !$_cook_estate.staff.active('cook')
       or $replayScene or $statFreeze or $frozenValues or $combat or $possessed or $eventforced or $nextPassage or $nextPassageCheck>><<exit>><</if>>
   <<if !['porridge', 'omelette', 'turnip_soup'].includes($_cook_recipe) or ![1, 2].includes($_cook_count)
@@ -218,7 +218,7 @@
     <<pass $_cook_minutes>>
     <<if maplebirch.get('Finance').realEstate isnot $_cook_estate
         or $passage isnot 'Deadwood Reblooms Property Kitchen' or maplebirch.passage.title isnot $passage or State.turns isnot $_cook_token.turn
-        or $_cook_estate.current?.id isnot $_cook_property or $_cook_estate.state.floor isnot $_cook_token.floor or $location isnot $_cook_location
+        or $_cook_estate.current?.id isnot $_cook_property or $Finance.real_estate.floor isnot $_cook_token.floor or $location isnot $_cook_location
         or $replayScene or $statFreeze or $frozenValues or $combat or $possessed or $eventforced or $nextPassage or $nextPassageCheck>>
       <<if $passage is 'Deadwood Reblooms Property Kitchen' and maplebirch.passage.title is $passage
           and maplebirch.get('Finance') and !$replayScene and !$statFreeze and !$frozenValues
@@ -333,7 +333,7 @@
 <<endevent>>
 <<set _estate to maplebirch.get('Finance').realEstate>>
 <<set _staff to _estate.staff>>
-<<set _role to _staff.selected>>
+<<set _role to $Finance.real_estate.staff_role>>
 <<if !_estate.current>>
   <<getouticon>><<lanLink ['Return to property management', '返回物业管理'] 'Deadwood Reblooms Property Management'>><</lanLink>><<exit>>
 <</if>>
@@ -389,7 +389,7 @@
 <<set _staff_result to null, _staff_note to null>>
 <<deadwood-reblooms-dynamicblock 'deadwood-reblooms-property-staff-contract'>>
   <<set _staff to maplebirch.get('Finance').realEstate.staff>>
-  <<set _role to _staff.selected>>
+  <<set _role to $Finance.real_estate.staff_role>>
   <<set _contract to _staff.state?.contracts[_role] ?? { employed: false, paid_until: 0 }>>
   <<set _terms to _staff.terms[_role]>>
   <<deadwood-reblooms-property-staff-chat>>

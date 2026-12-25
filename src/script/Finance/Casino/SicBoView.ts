@@ -6,7 +6,7 @@ export function sicBoView(game: SicBo): HTMLElement {
   const stage = document.createElement('div');
   stage.className = 'sic-bo-stage';
   stage.setAttribute('role', 'img');
-  const dice = [...game.state.dice];
+  const dice = [...V.Finance.casino.sic_bo.dice];
   stage.setAttribute('aria-label', lanSwitch(dice.length ? `Dice: ${dice.join(', ')}` : 'Dice cup: waiting for bets', dice.length ? `骰子：${dice.join('、')}` : '骰盅：等待下注'));
   const animate = game.animateNext && dice.length === 3;
   game.animateNext = false;

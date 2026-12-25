@@ -2,7 +2,7 @@
 
 <<widget 'deadwood-reblooms-laboratory-client'>>
   <<set _lab to maplebirch.get('Finance').industry.laboratory>>
-  <<if !maplebirch.get('Finance').industry.state.owned or !_lab.state.installed>>
+  <<if !maplebirch.get('Finance').industry.current.owned or !maplebirch.get('Finance').industry.current.laboratory.installed>>
     <<set $_lab_factory to maplebirch.get('Finance').industry.owned.find(factory => factory.laboratory.installed)>>
     <<if $_lab_factory>>
       <<set $Finance.industry.selected to $_lab_factory.site>>
@@ -36,7 +36,7 @@
     <<case 'Hospital Foyer'>>
       <<set $_lab_menu to document.querySelector('#passage-content .macro-link[data-passage="Pharmacy"]')>>
       <<set $_lab_appointment to document.querySelector('#passage-content .macro-link:is([data-passage="Doctor Harper Emergency"], [data-passage="Doctor Harper\'s Office"], [data-passage="Doctor Harper\'s Office School"])')>>
-      <<if $_lab_menu and !$_lab_appointment and $harperSeen?.includes('hospital') and C.npc.Harper.state is 'active' and maplebirch.get('Finance').industry.owned.some(factory => factory.laboratory.installed)>>
+      <<if $_lab_menu and !$_lab_appointment and Memories.Harper.has('metAsDoctor') and C.npc.Harper.state is 'active' and maplebirch.get('Finance').industry.owned.some(factory => factory.laboratory.installed)>>
         <<socialiseicon 'ask'>><<lanLink ['Ask Harper about production checks', '向哈珀询问生产检验'] 'Deadwood Reblooms Harper Laboratory'>><</lanLink>><br>
       <</if>>
     <<case 'Adult Shop Approach Sirris'>>
@@ -53,36 +53,36 @@
 <</widget>>
 
 <<widget 'deadwood-reblooms-laboratory-instruction'>>
-  <<set _lab to maplebirch.get('Finance').industry.laboratory>>
-  <<set _lab.state.result to 'failed'>>
-  <<if !_lab.available or !_lab.state.installed>>
+  <<set _deadwood_reblooms_factory to maplebirch.get('Finance').industry.current, _deadwood_reblooms_lab to _deadwood_reblooms_factory.laboratory>>
+  <<set _deadwood_reblooms_lab.result to 'failed'>>
+  <<if !maplebirch.get('Finance').industry.laboratory.available or !_deadwood_reblooms_lab.installed>>
     <<exit>>
   <</if>>
   <<switch _args[0]>>
     <<case 'automatic'>>
-      <<if !maplebirch.get('Finance').industry.state.manager or !_lab.state.technician or ![0, 1, 2].includes(_args[1])>>
+      <<if !_deadwood_reblooms_factory.manager or !_deadwood_reblooms_lab.technician or ![0, 1, 2].includes(_args[1])>>
         <<exit>>
       <</if>>
-      <<set _lab.state.automatic to [null, 'phial', 'flower'][_args[1]]>>
+      <<set _deadwood_reblooms_lab.automatic to [null, 'phial', 'flower'][_args[1]]>>
     <<case 'exclusive' 'independent'>>
-      <<set _lab.trade.exclusive to _args[0] is 'exclusive'>>
-      <<if _lab.trade.exclusive>>
-        <<set _lab.trade.pressure_until to 0>>
+      <<set $Finance.industry.distribution.exclusive to _args[0] is 'exclusive'>>
+      <<if $Finance.industry.distribution.exclusive>>
+        <<set $Finance.industry.distribution.pressure_until to 0>>
       <</if>>
     <<case 'cancel'>>
-      <<if !_lab.state.job>>
+      <<if !_deadwood_reblooms_lab.job>>
         <<exit>>
       <</if>>
-      <<set _lab.state.job to null, _lab.state.automatic to null>>
+      <<set _deadwood_reblooms_lab.job to null, _deadwood_reblooms_lab.automatic to null>>
     <<case 'discard'>>
-      <<if _lab.state.job or _lab.state.invoices.length or _lab.stock is 0>>
+      <<if _deadwood_reblooms_lab.job or _deadwood_reblooms_lab.invoices.length or maplebirch.get('Finance').industry.laboratory.stock is 0>>
         <<exit>>
       <</if>>
-      <<set _lab.state.batches to []>>
+      <<set _deadwood_reblooms_lab.batches to []>>
     <<default>>
       <<exit>>
   <</switch>>
-  <<set _lab.state.result to 'ok'>>
+  <<set _deadwood_reblooms_lab.result to 'ok'>>
 <</widget>>
 
 <<widget 'deadwood-reblooms-laboratory-harper-status'>>
@@ -121,7 +121,8 @@
 <</widget>>
 
 <<widget 'deadwood-reblooms-laboratory-result'>>
-  <<switch _lab.state.result>>
+  <<set _deadwood_reblooms_lab to maplebirch.get('Finance').industry.current.laboratory>>
+  <<switch _deadwood_reblooms_lab.result>>
     <<case 'ok'>>
       <span class='green'>
         <<language>>
@@ -168,14 +169,14 @@
         <</language>>
       </span>
   <</switch>>
-  <<if _lab.state.result>>
-    <br><br><<set _lab.state.result to ''>>
+  <<if _deadwood_reblooms_lab.result>>
+    <br><br><<set _deadwood_reblooms_lab.result to ''>>
   <</if>>
 <</widget>>
 
 :: Deadwood Reblooms Factory Laboratory
 <<deadwood-reblooms-industry-header>>
-<<set _lab to _factory.laboratory>><<set _lab_state to _lab.state>>
+<<set _lab to _factory.laboratory>><<set _lab_state to _factory_state.laboratory>>
 <<if !_lab.unlocked or !_factory_state.owned>>
   <<deadwood-reblooms-industry-return>><<exit>>
 <</if>>
@@ -279,14 +280,14 @@
   <</language>>
   <br><br>
   <span class='blue'>
-    <<if !_lab.trade.inspected>>
+    <<if !$Finance.industry.distribution.inspected>>
       <<language>>
         <<option 'EN'>>
           To supply the adult shop, have Harper inspect your production first. Once you have met at the hospital, ask about production checks in the foyer. Keep one finished pack at this workshop and <<deadwood-reblooms-finance-money _lab.terms.inspection_fee>> in its working funds.
         <<option 'CN'>>
           要向成人商店供货，先请哈珀检验生产。与哈珀在医院见过面后，可在门厅询问生产检验。这间厂房需留有一包成品，周转金中备好<<deadwood-reblooms-finance-money _lab.terms.inspection_fee>>。
       <</language>>
-    <<elseif !_lab.trade.shop_approved>>
+    <<elseif !$Finance.industry.distribution.shop_approved>>
       <<language>>
         <<option 'EN'>>
           The inspection record is ready. Visit Sirris while the adult shop is open to discuss supply and offer one flower-based pack from this workshop as a sample.
@@ -302,7 +303,7 @@
       <</language>>
     <</if>>
   </span><br><br>
-  <<if _lab.trade.harper_site is _factory_state.site>>
+  <<if $Finance.industry.distribution.harper_site is _factory_state.site>>
     <<deadwood-reblooms-laboratory-harper-status _factory_state>><br><br>
   <</if>>
   <<if !_lab_state.technician>>
@@ -458,9 +459,9 @@
       <<option 'CN'>>
         买家的留言被划掉两次。“这周不来取货。”下面的号码也再没人接。<span class='red'>独立渠道暂停取货，恢复日期：</span>
     <</language>>
-    <<deadwood-reblooms-finance-date _lab.trade.pressure_until>><br><br>
+    <<deadwood-reblooms-finance-date $Finance.industry.distribution.pressure_until>><br><br>
   <</if>>
-  <<if _lab.trade.exclusive>>
+  <<if $Finance.industry.distribution.exclusive>>
     <<language>>
       <<option 'EN'>>
         The compound has been promised all new deliveries. The smaller buyers have stopped asking.
@@ -541,7 +542,7 @@
           <</language>>
           <br><br>
           <<if _lab.available>>
-          <<if _lab_offer.units lte (_lab_offer.buyer is 'shop' ? _lab.shopStock : _lab.stock) and (_lab_offer.buyer is 'compound' or (!_lab.trade.exclusive and !_lab.competition))>>
+          <<if _lab_offer.units lte (_lab_offer.buyer is 'shop' ? _lab.shopStock : _lab.stock) and (_lab_offer.buyer is 'compound' or (!$Finance.industry.distribution.exclusive and !_lab.competition))>>
             <<icon 'industry/dispatch.png'>><<lanLink ['Approve collection (0:15)', '批准取货 (0:15)'] 'Deadwood Reblooms Factory Laboratory'>>
               <<if _lab.act('dispatch', _lab_offer.id)>>
                 <<pass 15>>
@@ -600,7 +601,7 @@
     艾利克斯把金属盒转向亮处。“贴自己的标签？”<<he>>笑起来，又回头看了一眼设备。“说不定能卖更多。别把这头的事忘了。它们可不是为了给咱们省钱，才待在里面的。”一只笼子撞上旁边的笼子，<<He>>先去检查锁扣，才走回来。<br><br>“瓶子还是能送去大院。要拿到工厂里用，就记清楚。我可不想一瓶货答应给两家。”
 <</language>>
 <br><br>
-<<if _lab.trade.independent_sales gt 0>>
+<<if $Finance.industry.distribution.independent_sales gt 0>>
   <<language>>
     <<option 'EN'>>
       "Have they paid yet?" <<he>> asks. "A big number on a piece of paper isn't much good when we need equipment."
@@ -631,7 +632,7 @@
     你提起加工间，雷米合上了课簿。“又做起买卖来了？这回卖什么？”
 <</language>>
 <br><br>
-<<if _lab.trade.talks.remy?.day is Math.floor(Time.days) and _lab.trade.talks.remy?.choice is 'ask'>>
+<<if $Finance.industry.distribution.talks.remy?.day is Math.floor(Time.days) and $Finance.industry.distribution.talks.remy?.choice is 'ask'>>
   <<language>>
     <<option 'EN'>>
       "Well, I hope you've found a buyer." <<He>> squares the register with the edge of the desk.
@@ -644,7 +645,7 @@
         <br><br>"Next time, tell me first." Remy straightens your cuff. "If you want to talk prices, make an appointment."
       <</if>>
       <br><br>
-      <<if _lab.trade.independent_sales gt 0>>
+      <<if $Finance.industry.distribution.independent_sales gt 0>>
         "Already making deliveries? To whom?" <<He>> picks up the pencil. "I'd hate to think you were being taken advantage of."
       <<else>>
         "I'd take a few orders before filling the place. You'll have wages to pay."
@@ -660,14 +661,14 @@
         <br><br>“下回有这样的事，先来告诉我。”雷米替你理了理袖口。“要是想谈价钱，另约个时间。”
       <</if>>
       <br><br>
-      <<if _lab.trade.independent_sales gt 0>>
+      <<if $Finance.industry.distribution.independent_sales gt 0>>
         “已经送过货了？送到谁家？”<<He>>拿起铅笔。“我总得问问，免得你叫人占了便宜。”
       <<else>>
         “先接几笔单子，再往仓库里堆货吧。工人可等着你发薪水呢。”
       <</if>>
   <</language>>
   <br><br>
-<<elseif _lab.trade.talks.remy?.day isnot Math.floor(Time.days)>>
+<<elseif $Finance.industry.distribution.talks.remy?.day isnot Math.floor(Time.days)>>
   <<socialiseicon 'ask'>><<lanLink ['Discuss the buyers (0:10)', '谈谈买家 (0:10)'] 'Deadwood Reblooms Remy Laboratory'>>
     <<if _lab.discuss('remy')>>
       <<pass 10>>
@@ -679,13 +680,14 @@
 :: Deadwood Reblooms Harper Laboratory
 <<set $outside to 0>><<set $location to 'hospital'>><<effects>>
 <<deadwood-reblooms-laboratory-client>>
-<<if !_lab.unlocked or (!maplebirch.get('Finance').testing and (!$harperSeen?.includes('hospital') or C.npc.Harper.state isnot 'active'))>>
+<<set _deadwood_reblooms_factory to maplebirch.get('Finance').industry.current>>
+<<if !_lab.unlocked or (!maplebirch.get('Finance').testing and (!Memories.Harper.has('metAsDoctor') or C.npc.Harper.state isnot 'active'))>>
   <<getouticon>><<lanLink ['Leave', '离开'] 'Hospital Foyer'>><</lanLink>><<exit>>
 <</if>>
 <<npc 'Harper'>><<person1>>
 <<lanSwitch 'Harper reads the address on the batch sheet. “Your own factory? Sit down. Let’s start with what goes into these.”' '哈珀看了眼批次单上的地址。“你开的厂？坐吧。先说说这里头掺了些什么。”'>><br><br>
 <<set _deadwood_reblooms_ascension to maplebirch.get('Finance').company.ascension>>
-<<if $harperSeen.includes('livestock') and !$avery_fate and !_deadwood_reblooms_ascension.active and !_deadwood_reblooms_ascension.state.clues.includes('equipment')>>
+<<if Memories.Harper.has('metAtRemysFarm') and !$avery_fate and !_deadwood_reblooms_ascension.active and !$Finance.company.ascension.clues.includes('equipment')>>
   <<socialiseicon 'ask'>><<linkreplace `lanSwitch('Ask about the equipment at Remy’s farm', '问起雷米农场里的设备')`>>
     <<if _deadwood_reblooms_ascension.discover('equipment')>>
       <<lanSwitch '“The same model,” Harper says. “Remy pays for the machines. The hospital supplies the tubing.”' '“同一款。”哈珀答得很快。“雷米付机器的钱，医院出管子。”'>><br><br>
@@ -694,7 +696,7 @@
       <<run updateMoment()>>
     <</if>>
   <</linkreplace>><br>
-<<elseif $harperSeen.includes('party')>>
+<<elseif Memories.Harper.has('metAtAverysParty')>>
   <<language>>
     <<option 'EN'>>
       "A different setting from the party," <<he>> says, noticing your hesitation. "We can keep to your question today."
@@ -702,8 +704,8 @@
       “和聚会上不太一样。”<<He>>察觉到你的迟疑。“今天，可以先谈你问的事。”
   <</language>><br><br>
 <</if>>
-<<if _lab.trade.talks.harper?.day is Math.floor(Time.days)>>
-  <<switch _lab.trade.talks.harper.choice>>
+<<if $Finance.industry.distribution.talks.harper?.day is Math.floor(Time.days)>>
+  <<switch $Finance.industry.distribution.talks.harper.choice>>
     <<case 'accept'>>
       <<language>>
         <<option 'EN'>>
@@ -730,15 +732,15 @@
     <</if>>
   <</lanLink>><br>
 <</if>>
-<<if _lab.trade.talks.harper>>
-  <<if !_lab.trade.inspected>>
+<<if $Finance.industry.distribution.talks.harper>>
+  <<if !$Finance.industry.distribution.inspected>>
     <<language>>
       <<option 'EN'>>
         "One pack as a sample, and <<deadwood-reblooms-finance-money _lab.terms.inspection_fee>>. Bring the batch records as well." <<He>> taps the empty tray. "I'd like to know what you're putting into it."
       <<option 'CN'>>
         “一包样品，加上<<deadwood-reblooms-finance-money _lab.terms.inspection_fee>>。批次记录也带来。”<<He>>敲敲空托盘。“我想知道，你往里面放了些什么。”
     <</language>><br><br>
-    <<if _lab.stock gt 0 and maplebirch.get('Finance').industry.state.cash gte _lab.terms.inspection_fee>>
+    <<if _lab.stock gt 0 and _deadwood_reblooms_factory.cash gte _lab.terms.inspection_fee>>
       <<icon 'industry/sample-pack.png'>><<lanLink ['Submit a sample and pay the inspection fee (0:10)', '提交样品并支付检验费 (0:10)'] 'Deadwood Reblooms Harper Laboratory'>>
         <<if _lab.discuss('harper', 'accept')>>
           <<pass 10>>
@@ -755,7 +757,7 @@
       </span><br>
     <</if>>
   <<else>>
-    <<if !_lab.trade.shop_approved>>
+    <<if !$Finance.industry.distribution.shop_approved>>
       <span class='blue'><<language>>
         <<option 'EN'>>
           Take the inspection record to Sirris at the adult shop. Keep a flower-based pack at the workshop for the shop's sample.
@@ -783,16 +785,16 @@
         <br><br>
         哈珀同时只指导<span class='blue'>一间厂房</span>。厂房停工也照常消耗预付的顾问期，不自动续约，不退款。仍需驻厂技术员。哈珀无法工作时，指导暂停。
     <</language>><br><br>
-    <<if _lab.trade.harper_until gt Math.floor(Time.days)>>
-      <<if _lab.trade.harper_site is maplebirch.get('Finance').industry.state.site>>
-        <<deadwood-reblooms-laboratory-harper-status `maplebirch.get('Finance').industry.state`>><br>
+    <<if $Finance.industry.distribution.harper_until gt Math.floor(Time.days)>>
+      <<if $Finance.industry.distribution.harper_site is _deadwood_reblooms_factory.site>>
+        <<deadwood-reblooms-laboratory-harper-status `_deadwood_reblooms_factory`>><br>
       <<else>>
         <span class='blue'>
           <<language>>
             <<option 'EN'>>
-              Harper is already contracted to another of your workshops until <<deadwood-reblooms-finance-date _lab.trade.harper_until>>.
+              Harper is already contracted to another of your workshops until <<deadwood-reblooms-finance-date $Finance.industry.distribution.harper_until>>.
             <<option 'CN'>>
-              哈珀已与另一间厂房签约，顾问期截至<<deadwood-reblooms-finance-date _lab.trade.harper_until>>。
+              哈珀已与另一间厂房签约，顾问期截至<<deadwood-reblooms-finance-date $Finance.industry.distribution.harper_until>>。
           <</language>>
         </span><br>
       <</if>>
@@ -803,8 +805,8 @@
         <<option 'CN'>>
           本次报价对应
       <</language>>
-      <span class='blue'><<= maplebirch.t(maplebirch.get('Finance').industry.terms.sites[maplebirch.get('Finance').industry.state.site].name)>></span>: <<deadwood-reblooms-finance-money _lab.harperFee>>.<br>
-      <<if _lab.state.technician and maplebirch.get('Finance').industry.ready and !maplebirch.get('Finance').industry.state.issue and maplebirch.get('Finance').industry.state.wage_arrears is 0 and maplebirch.get('Finance').industry.state.overhead_arrears is 0 and maplebirch.get('Finance').industry.state.cash gte _lab.harperFee and (_lab.trade.talks.harper?.day isnot Math.floor(Time.days) or _lab.trade.talks.harper?.choice isnot 'hire')>>
+      <span class='blue'><<= maplebirch.t(maplebirch.get('Finance').industry.terms.sites[_deadwood_reblooms_factory.site].name)>></span>: <<deadwood-reblooms-finance-money _lab.harperFee>>.<br>
+      <<if _deadwood_reblooms_factory.laboratory.technician and maplebirch.get('Finance').industry.ready and !_deadwood_reblooms_factory.issue and _deadwood_reblooms_factory.wage_arrears is 0 and _deadwood_reblooms_factory.overhead_arrears is 0 and _deadwood_reblooms_factory.cash gte _lab.harperFee and ($Finance.industry.distribution.talks.harper?.day isnot Math.floor(Time.days) or $Finance.industry.distribution.talks.harper?.choice isnot 'hire')>>
         <<icon 'industry/technician.png'>><<lanLink ['Hire Harper as technical consultant (0:15)', '聘请哈珀担任技术顾问 (0:15)'] 'Deadwood Reblooms Harper Laboratory'>>
           <<if _lab.discuss('harper', 'hire')>>
             <<pass 15>>
@@ -838,7 +840,7 @@
     西里斯在柜台上腾出一块地方，没有打开收银机。“现在要当供货商了？”<<nnpc_He 'Sirris'>>看向摆着粉色小包装的货架。“那些，我已经在卖。说说，你的货为什么值得摆在旁边。”
 <</language>>
 <br><br>
-<<if _lab.trade.talks.sirris?.day is Math.floor(Time.days) and _lab.trade.talks.sirris?.choice is 'accept'>>
+<<if $Finance.industry.distribution.talks.sirris?.day is Math.floor(Time.days) and $Finance.industry.distribution.talks.sirris?.choice is 'accept'>>
   <<language>>
     <<option 'EN'>>
       Sirris writes your workshop address on the delivery sheet. "Twenty packs to start. Twenty-six pounds a pack, paid five days after collection. Arrange collection at your workshop. If the dates or contents don't match, don't expect another order." <<nnpc_He 'Sirris'>> puts the sample aside. "Keep the purple stuff out of this shipment. I want the flower-based packs we discussed."
@@ -846,7 +848,7 @@
       西里斯把厂房地址写进送货单。“先收二十包。每包二十六镑，取货五天后付款。你回厂房安排取货。日期或者内容对不上，就别指望下一张订单。”<<nnpc_He 'Sirris'>>把样品放到一旁。“这批里别混紫色的东西。我要的是刚谈过的花料成品。”
   <</language>>
   <br><br>
-<<elseif _lab.trade.shop_approved>>
+<<elseif $Finance.industry.distribution.shop_approved>>
   <<language>>
     <<option 'EN'>>
       "The orders go to your workshop," Sirris says. "Check the quantities and dates there before you approve collection. Flower-based packs, just like the sample."
@@ -854,14 +856,14 @@
       西里斯把样品推了回来。“订单送到厂里，你照上面的数量和日子备货，备齐了再通知人来取。花料得加工好，跟这份一样。”
   <</language>><br><br>
 <<else>>
-  <<if _lab.trade.talks.sirris?.day isnot Math.floor(Time.days)>>
+  <<if $Finance.industry.distribution.talks.sirris?.day isnot Math.floor(Time.days)>>
     <<socialiseicon 'ask'>><<lanLink ['Discuss batches and supply (0:10)', '商量批次与供货 (0:10)'] 'Deadwood Reblooms Sirris Laboratory'>>
       <<if _lab.discuss('sirris')>>
         <<pass 10>>
       <</if>>
     <</lanLink>><br>
   <</if>>
-  <<if _lab.trade.talks.sirris>>
+  <<if $Finance.industry.distribution.talks.sirris>>
     <<language>>
       <<option 'EN'>>
         "I need a sample and the production checks. Flower-based stock, labelled and dated. I'm buying goods, not somebody else's unmarked bottle." <<nnpc_He 'Sirris'>> turns a pack over to show you its label. "And I won't buy more just because you've made more."
@@ -869,13 +871,13 @@
         “样品和生产检查记录都要。花料成品，标签和日期都写好。我买的是货，不是别人那瓶什么都没写的东西。”<<nnpc_He 'Sirris'>>翻过一包，给你看背面的标签。“也不会因为你多做了，我就得多买。”
     <</language>>
     <br><br>
-    <<if !_lab.trade.shop_approved and _lab.trade.inspected and _lab.shopStock gt 0 and (_lab.trade.talks.sirris?.day isnot Math.floor(Time.days) or _lab.trade.talks.sirris?.choice is 'ask')>>
+    <<if !$Finance.industry.distribution.shop_approved and $Finance.industry.distribution.inspected and _lab.shopStock gt 0 and ($Finance.industry.distribution.talks.sirris?.day isnot Math.floor(Time.days) or $Finance.industry.distribution.talks.sirris?.choice is 'ask')>>
       <<icon 'industry/sample-pack.png'>><<lanLink ['Offer a flower-based sample (0:10)', '送交花料成品样品 (0:10)'] 'Deadwood Reblooms Sirris Laboratory'>>
         <<if _lab.discuss('sirris', 'accept')>>
           <<pass 10>>
         <</if>>
       <</lanLink>><br>
-    <<elseif !_lab.trade.inspected>>
+    <<elseif !$Finance.industry.distribution.inspected>>
       <span class='blue'>
         <<language>>
           <<option 'EN'>>
@@ -910,7 +912,7 @@
     悉尼正按日期整理那些小包装。听你提起自己的加工间，<<He>>把手里那包放回货架。“你的？”
 <</language>>
 <br><br>
-<<if _lab.trade.talks.sydney?.day is Math.floor(Time.days) and _lab.trade.talks.sydney?.choice is 'ask'>>
+<<if $Finance.industry.distribution.talks.sydney?.day is Math.floor(Time.days) and $Finance.industry.distribution.talks.sydney?.choice is 'ask'>>
   <<language>>
     <<option 'EN'>>
       <<if C.npc.Sydney.corruption gte 10>>
@@ -938,7 +940,7 @@
       <</if>>
   <</language>>
   <br><br>
-<<elseif _lab.trade.talks.sydney?.day isnot Math.floor(Time.days)>>
+<<elseif $Finance.industry.distribution.talks.sydney?.day isnot Math.floor(Time.days)>>
   <<socialiseicon 'ask'>><<lanLink ['Explain your work (0:10)', '解释自己的工作 (0:10)'] 'Deadwood Reblooms Sydney Laboratory'>>
     <<if _lab.discuss('sydney')>>
       <<pass 10>>

@@ -22,7 +22,7 @@
 <<set $outside to 0, $location to 'home'>><<effects>>
 <<set _deadwood_reblooms_show to $LifeSimulation.history_project>>
 <<if _deadwood_reblooms_show.source is 'paintingward'>>
-  <<lanSwitch 'You pin up a photograph of the painting. Beneath it you write the date it first went on display.' '你把画的照片钉在展板上，在下面写上首次展出的日期。'>>
+  <<lanSwitch 'You pin up the newspaper photograph and underline the date.' '你把报上的照片钉在展板上，在日期下面画了条线。'>>
 <<else>>
   <<lanSwitch 'You pin up a photograph of Hopeless Cycle. You’ve room for one caption. So far you’ve written three.' '你把《绝望轮回》的照片钉在展板上。底下只够写一行介绍，光是画中人的称呼你就写了三种。'>>
 <</if>>
@@ -90,8 +90,8 @@
 <</if>>
 <<if maplebirch.get('LifeSimulation').school.exhibition.withRobin()>>
   <<npc Robin>><<person1>><br><br>
-  <<if _deadwood_reblooms_show.lake_teased>>
-    <<lanSwitch 'Robin has drawn two stick figures in the corner of the map, one on top of the other. “That’s where you pulled me over.”' '罗宾在地图一角画了两个叠在一起的小人。“就是在这儿，你把我也拉倒了。”'>>
+  <<if maplebirch.npc.memory('Robin').has('deadwood-reblooms:lakeSignal')>>
+    <<lanSwitch 'Robin slips a hand into yours under the table and tugs twice. “Remember?”' '桌子底下，罗宾牵住你的手，轻轻拉了两下。“还记得吗？”'>>
   <<elseif _deadwood_reblooms_show.lake_route is 'detour'>>
     <<lanSwitch '“We got lost just there,” Robin says, pointing. “I still think I swam past the same fish three times.”' '“我们就是在这儿迷路的。”罗宾指给你看。“我到现在都觉得，碰见的那三条鱼其实是同一条。”'>>
   <<else>>
@@ -101,7 +101,7 @@
 <<if _deadwood_reblooms_show.kylar_street and (C.npc.Kylar.state is 'active' or maplebirch.get('LifeSimulation').testing)>>
   <br><br>
   <<if _deadwood_reblooms_show.kylar is 'help'>>
-    <<if C.npc.Kylar.rage gte 50>>
+    <<if kylarStatus('Rage')>>
       <<lanSwitch '“You can read it from there.” Kylar steps between you and a visitor leaning over your shoulder.' '“站那儿也看得见。”凯拉尔挤到你和那个贴着你肩膀看展的游客中间。'>>
     <<else>>
       <<lanSwitch 'Kylar is in the queue, telling everyone who made the display. Your display, that is.' '凯拉尔混在队伍里，逢人便介绍展板是谁做的。当然，说的是你那块。'>>
@@ -115,8 +115,8 @@
 <<if maplebirch.get('LifeSimulation').school.exhibition.reversed>>
   <br><br><span class='red'><<lanSwitch 'The page numbers on Kylar’s copy jump from one to three. Robin’s name is missing too.' '凯拉尔那份抄本从第一页直接跳到了第三页。罗宾的名字也不见了。'>></span>
 <</if>><br><br>
-<<lanLink ['Check your display', '检查展板'] 'Deadwood Reblooms History Project Judging'>><<set $phase to 'guard'>><</lanLink>><br>
-<<lanLink ['Draw a crowd', '招揽观众'] 'Deadwood Reblooms History Project Judging'>><<set $phase to 'crowd'>><</lanLink>><br>
+<<icon 'history-project/exhibition.png'>><<lanLink ['Check your display', '检查展板'] 'Deadwood Reblooms History Project Judging'>><<set $phase to 'guard'>><</lanLink>><br>
+<<socialiseicon>><<lanLink ['Draw a crowd', '招揽观众'] 'Deadwood Reblooms History Project Judging'>><<set $phase to 'crowd'>><</lanLink>><br>
 <<set $skulduggerydifficulty to 400>>
 <<lanLink ['Jam the gates', '卡住隔壁的模型门'] 'Deadwood Reblooms History Project Judging'>>
   <<skulduggerycheck 'silent'>><<set $phase to $skulduggerysuccess is 1 ? 'sabotage' : 'caught'>>
@@ -156,13 +156,13 @@
   <<lanSwitch '“A witch, was she?” Winter asks. “Is that what the gaoler called her?”' '“女巫？”温特问，“狱卒当时是这么叫她的吗？”'>>
 <</if>><br><br>
 <<if _deadwood_reblooms_show.ruin is 2>>
-  <<lanLink ['Show which way the priestess faced', '指出女祭司像的朝向'] 'Deadwood Reblooms History Project Result'>><<deadwood-reblooms-history-award 'evidence'>><</lanLink>><br>
+  <<icon 'history-project/field-notes.png'>><<lanLink ['Show which way the priestess faced', '指出女祭司像的朝向'] 'Deadwood Reblooms History Project Result'>><<deadwood-reblooms-history-award 'evidence'>><</lanLink>><br>
 <<else>>
-  <<lanLink ['Compare the earliest accounts', '对照最早的记载'] 'Deadwood Reblooms History Project Result'>><<deadwood-reblooms-history-award 'evidence'>><</lanLink>><br>
+  <<icon 'history-project/compare-sources.png'>><<lanLink ['Compare the earliest accounts', '对照最早的记载'] 'Deadwood Reblooms History Project Result'>><<deadwood-reblooms-history-award 'evidence'>><</lanLink>><br>
 <</if>>
-<<lanLink ['Tell the story your way', '临场发挥'] 'Deadwood Reblooms History Project Result'>><<deadwood-reblooms-history-award `$englishSuccess ? 'speech' : 'stumble'`>><</lanLink>><<englishdifficulty 200 1000>><br>
+<<socialiseicon>><<lanLink ['Tell the story your way', '临场发挥'] 'Deadwood Reblooms History Project Result'>><<deadwood-reblooms-history-award `$englishSuccess ? 'speech' : 'stumble'`>><</lanLink>><<englishdifficulty 200 1000>><br>
 <<if maplebirch.get('LifeSimulation').school.exhibition.withRobin()>>
-  <<lanLink ['Let Robin take this one', '请罗宾来讲'] 'Deadwood Reblooms History Project Result'>><<deadwood-reblooms-history-award 'credit'>><</lanLink>>
+  <<socialiseicon 'ask'>><<lanLink ['Let Robin take this one', '请罗宾来讲'] 'Deadwood Reblooms History Project Result'>><<deadwood-reblooms-history-award 'credit'>><</lanLink>>
 <</if>>
 
 :: Deadwood Reblooms History Project Result
@@ -175,14 +175,16 @@
     <<case 'evidence'>>
       <<if _deadwood_reblooms_show.ruin is 2>>
         <<lanSwitch 'You turn the sketch to face the crowd. “She was kneeling here, facing the sealed door.” Winter asks you to sign and date the drawing.' '你把草图转向人群。“她就跪在这里，面朝那扇封死的门。”温特请你在图上签名，注明日期。'>>
-      <<elseif _deadwood_reblooms_show.archive is 30 and _deadwood_reblooms_show.museum is 30>>
+      <<elseif _deadwood_reblooms_show.archive is 30>>
         <<if _deadwood_reblooms_show.source is 'paintingward'>>
           <<lanSwitch 'You show Winter the newspaper photograph and the letter. “The picture was already on display. It was years before anyone complained about the street lights.”' '你把报上的照片和读者来信指给温特看。“这幅画早就展出了。过了好几年，才有人写信来怪街灯。”'>>
         <<else>>
           <<lanSwitch '“The gaoler wrote ‘wise woman’.” You point out the change of handwriting. Winter calls the students at the back over for a closer look.' '“狱卒写的是‘智者’。”你指着两处不同的笔迹。温特招呼站在后面的同学上前细看。'>>
         <</if>>
+      <<elseif _deadwood_reblooms_show.archive is 24>>
+        <<lanSwitch 'You lay the two editions side by side. Winter taps the words missing from the second. “I wonder how many people read the first.”' '你把两版原文并排摊开。温特点了点再版时删去的那两个字。“不知道还有多少人读过初版。”'>>
       <<else>>
-        <<lanSwitch 'The two entries even have the same spelling mistake. “I think we can count those as one,” Winter says.' '两条记录连错别字都一样。“这两份算一份吧。”温特说。'>>
+        <<lanSwitch '“Where did you read that?” Winter asks. You leaf through your notes. You’ve copied out the whole passage and left off the title.' '“在哪儿读到的？”温特问。你翻了翻笔记。整段话都抄下来了，偏偏没抄书名。'>>
       <</if>>
     <<case 'credit'>>
       <<lanSwitch 'Robin takes a breath. “Let me show you how we found out.” By the end, even the student with the gates is listening.' '罗宾吸了口气。“我给大家讲讲，我们是怎么发现的。”讲到最后，连做大门的学生都过来听了。'>>
@@ -223,7 +225,7 @@
   <</lanLink>><<physiquedifficulty 4000 14000>><br>
   <<lanLink ['Smile for the camera', '冲镜头微笑'] 'Deadwood Reblooms History Project Photograph'>><<set $phase to 'smile'>><</lanLink>>
 <<else>>
-  <<lanLink ['Return to the museum', '返回博物馆'] 'Museum'>><<endevent>><</lanLink>>
+  <<museumicon>><<lanLink ['Return to the museum', '返回博物馆'] 'Museum'>><<endevent>><</lanLink>>
 <</if>>
 
 :: Deadwood Reblooms History Project Photograph
@@ -236,4 +238,4 @@
   <<case 'smile'>>
     <<lanSwitch 'You put an arm round your rival. “A little closer,” the photographer says. The grip on the trophy slackens. You take it back.' '你一把搂住对方。“再靠近点。”摄影师喊道。攥着奖杯的手一松，你就把它拿了回来。'>>
 <</switch>><br><br>
-<<lanLink ['Return to the museum', '返回博物馆'] 'Museum'>><<endevent>><</lanLink>>
+<<museumicon>><<lanLink ['Return to the museum', '返回博物馆'] 'Museum'>><<endevent>><</lanLink>>

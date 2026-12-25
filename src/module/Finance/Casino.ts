@@ -75,10 +75,6 @@ class Casino {
     this.threeCard = new ThreeCard(core, options.three_card);
   }
 
-  public get state(): CasinoState {
-    return V.Finance.casino;
-  }
-
   public get open(): boolean {
     return this.finance?.testing || Casino.openAt(Time.hour);
   }
@@ -95,7 +91,7 @@ class Casino {
   }
 
   public get barred(): boolean {
-    return !this.finance?.testing && this.state.banned_night === this.night;
+    return !this.finance?.testing && V.Finance.casino.banned_night === this.night;
   }
 
   public get admission(): boolean {
@@ -111,15 +107,15 @@ class Casino {
   }
 
   public get sprayReward(): boolean {
-    return this.available && !V.replayScene && !V.statFreeze && !V.possessed && !this.state.spray_reward_claimed && this.state.statistics.best_streak >= 5;
+    return this.available && !V.replayScene && !V.statFreeze && !V.possessed && !V.Finance.casino.spray_reward_claimed && V.Finance.casino.statistics.best_streak >= 5;
   }
 
   public get canReply(): boolean {
-    return this.present && this.state.work_scenario === null && !V.worn.face.type.includes('gag');
+    return this.present && V.Finance.casino.work_scenario === null && !V.worn.face.type.includes('gag');
   }
 
   public get practised(): boolean {
-    return this.state.trained && this.state.good_shifts >= 10;
+    return V.Finance.casino.trained && V.Finance.casino.good_shifts >= 10;
   }
 
   public get canWork(): boolean {
@@ -129,7 +125,7 @@ class Casino {
   public get workBlock(): 'unavailable' | 'trust' | 'bribe' | 'late' | 'holdem' | 'three_card' | 'blackjack' | 'bound' | 'gag' | 'tired' | null {
     if (!this.available) return 'unavailable';
     if ((C.npc.Marlow?.rage ?? 0) >= 10) return 'trust';
-    if (this.state.bribe_night === this.night && this.state.bribe_result === 'accepted') return 'bribe';
+    if (V.Finance.casino.bribe_night === this.night && V.Finance.casino.bribe_result === 'accepted') return 'bribe';
     if (Time.hour >= 3 && Time.hour < 18) return 'late';
     if (this.holdem.active) return 'holdem';
     if (this.threeCard.state.phase === 'player') return 'three_card';
@@ -141,42 +137,43 @@ class Casino {
   }
 
   public get canTalk(): boolean {
-    return this.canReply && this.state.last_chat_night !== this.state.guest_night;
+    return this.canReply && V.Finance.casino.last_chat_night !== V.Finance.casino.guest_night;
   }
 
   public get bribeCost(): number {
-    return 10000 + this.state.cheating_caught * 5000;
+    return 10000 + V.Finance.casino.cheating_caught * 5000;
   }
 
   public get canOfferBribe(): boolean {
-    return this.canReply && this.barred && C.npc.Marlow.init === 1 && this.state.bribe_night !== this.night;
+    return this.canReply && this.barred && C.npc.Marlow.init === 1 && V.Finance.casino.bribe_night !== this.night;
   }
 
   public bribe(): boolean {
+    const { casino } = V.Finance;
     if (!this.canOfferBribe || V.money < this.bribeCost) return false;
-    this.state.bribe_night = this.night;
+    casino.bribe_night = this.night;
     const npc = C.npc.Marlow;
-    const familiar = npc && (npc.love >= 10 || this.state.good_shifts >= 3);
-    if (!familiar || npc.rage >= 20 || this.state.cheating_caught > 2) {
-      this.state.bribe_result = 'refused';
+    const familiar = npc && (npc.love >= 10 || casino.good_shifts >= 3);
+    if (!familiar || npc.rage >= 20 || casino.cheating_caught > 2) {
+      casino.bribe_result = 'refused';
       return true;
     }
     V.money -= this.bribeCost;
-    this.state.banned_night = -1;
-    this.state.bribe_result = 'accepted';
-    this.state.suspicion = Math.min(100, this.state.suspicion + 10);
+    casino.banned_night = -1;
+    casino.bribe_result = 'accepted';
+    casino.suspicion = Math.min(100, casino.suspicion + 10);
     return true;
   }
 
   public get wrenExpected(): boolean {
     return (
       V.Finance?.casino?.guest_night === this.night &&
-      this.state.wren_visit &&
+      V.Finance.casino.wren_visit &&
       [3, 5].includes(Time.weekDay) &&
       Time.hour >= 22 &&
       C.npc.Wren?.init === 1 &&
       C.npc.Wren.state === 'active' &&
-      !V.wrenHeist
+      !V.wren.heist.tonight
     );
   }
 
@@ -185,7 +182,7 @@ class Casino {
   }
 
   public get landryPresent(): boolean {
-    return this.available && this.state.landry_visit && [1, 4].includes(Time.weekDay) && Time.hour >= 20 && Time.hour < 22 && C.npc.Landry?.init === 1 && C.npc.Landry.state === 'active';
+    return this.available && V.Finance.casino.landry_visit && [1, 4].includes(Time.weekDay) && Time.hour >= 20 && Time.hour < 22 && C.npc.Landry?.init === 1 && C.npc.Landry.state === 'active';
   }
 
   public get tableGuest(): string | null {
@@ -235,7 +232,7 @@ class Casino {
   }
 
   public get cardsharp(): boolean {
-    return this.state.statistics.successful_peeks >= this.options.cardsharp_peeks;
+    return V.Finance.casino.statistics.successful_peeks >= this.options.cardsharp_peeks;
   }
 
   public get peekSuspicion(): number {
@@ -243,16 +240,17 @@ class Casino {
   }
 
   public get trickDifficulty(): number {
-    return (this.cardsharp ? 300 : 400) + Math.floor(this.state.suspicion / 10) * 100 + (['Wren', 'Marlow'].includes(this.opponent) ? 200 : 0);
+    return (this.cardsharp ? 300 : 400) + Math.floor(V.Finance.casino.suspicion / 10) * 100 + (['Wren', 'Marlow'].includes(this.opponent) ? 200 : 0);
   }
 
   public get distractionDifficulty(): number {
     const name = this.table === this.holdem ? this.holdem.state.seats[this.distractionTarget]?.name : this.opponent;
-    return (name === 'Wren' ? 6000 : 4000) + Math.floor(this.state.suspicion / 20) * 2000;
+    return (name === 'Wren' ? 6000 : 4000) + Math.floor(V.Finance.casino.suspicion / 20) * 2000;
   }
 
   /** 每手牌共用一次机会，线索不改变牌堆，分心只影响对手的下一次行动。 */
   public attempt(action: 'peek' | 'distract', success: boolean): boolean {
+    const { casino } = V.Finance;
     if (action === 'peek' ? !this.canPeek : action !== 'distract' || !this.canDistract) return false;
     const game = this.table!,
       trick = game.state.trick,
@@ -264,12 +262,12 @@ class Casino {
       if (trick.result === 'distract') trick.distracted = target;
       return true;
     }
-    this.state.suspicion = Math.min(100, this.state.suspicion + (success ? this.peekSuspicion : 25));
-    if (this.state.suspicion < 100 && (success || this.state.suspicion < 60)) {
+    casino.suspicion = Math.min(100, casino.suspicion + (success ? this.peekSuspicion : 25));
+    if (casino.suspicion < 100 && (success || casino.suspicion < 60)) {
       trick.result = success ? 'peek' : 'noticed';
       if (success) {
         trick.peeked = target;
-        this.state.statistics.successful_peeks++;
+        casino.statistics.successful_peeks++;
       } else this.displease(1);
       return true;
     }
@@ -280,9 +278,9 @@ class Casino {
     } else if (game === this.threeCard) this.threeCard.act('fold');
     else this.holdem.act('fold');
     trick.result = 'caught';
-    this.state.cheating_caught++;
+    casino.cheating_caught++;
     this.displease(5);
-    if (this.state.cheating_caught >= 2) this.state.banned_night = this.night;
+    if (casino.cheating_caught >= 2) casino.banned_night = this.night;
     return true;
   }
 
@@ -293,12 +291,8 @@ class Casino {
     npc.rage = Math.min(30, (npc.rage ?? 0) + amount);
   }
 
-  public get chips(): number {
-    return this.state.chips;
-  }
-
   public get chipStacks(): { value: number; count: number }[] {
-    let remaining = this.chips;
+    let remaining = V.Finance.casino.chips;
     return this.options.denominations.flatMap(value => {
       const count = Math.floor(remaining / value);
       remaining %= value;
@@ -317,19 +311,20 @@ class Casino {
 
   /** 现金仍由 money 宏扣除，借记卡复用金融模块的便士接口。 */
   public exchange(amount: number, method: 'cash' | 'bank' = 'cash'): boolean {
-    if (!this.available || !this.options.exchanges.includes(amount) || !Number.isSafeInteger(amount) || amount <= 0 || !Number.isSafeInteger(this.chips + amount)) return false;
+    const { casino } = V.Finance;
+    if (!this.available || !this.options.exchanges.includes(amount) || !Number.isSafeInteger(amount) || amount <= 0 || !Number.isSafeInteger(casino.chips + amount)) return false;
     if (method === 'bank') {
       if (this.finance?.payFromBankPennies(amount) !== 'ok') return false;
     } else if (method !== 'cash' || V.money < amount) return false;
     if (!this.adjustChips(amount)) return false;
-    this.state.statistics.exchanged += amount;
-    if (method === 'bank') this.state.statistics.bank_day = Time.days;
+    casino.statistics.exchanged += amount;
+    if (method === 'bank') casino.statistics.bank_day = Time.days;
     return true;
   }
 
   public borrow(): boolean {
     const collection = this.finance?.collection;
-    if (!this.available || !collection || !Number.isSafeInteger(this.chips + collection.terms.casino.principal) || !collection.borrow('casino')) return false;
+    if (!this.available || !collection || !Number.isSafeInteger(V.Finance.casino.chips + collection.terms.casino.principal) || !collection.borrow('casino')) return false;
     this.adjustChips(collection.terms.casino.principal);
     return true;
   }
@@ -341,15 +336,15 @@ class Casino {
 
   /** 下注与领奖共用账户，不允许透支或产生小数便士。 */
   public adjustChips(amount: number): boolean {
-    const balance = this.chips + amount;
+    const balance = V.Finance.casino.chips + amount;
     if (!Number.isSafeInteger(amount) || !Number.isSafeInteger(balance) || balance < 0) return false;
-    this.state.chips = balance;
+    V.Finance.casino.chips = balance;
     return true;
   }
 
   /** 离席结清牌桌，剩余筹码保留在账户中。 */
   public leave(): void {
-    this.state.sic_bo.bets = {};
+    V.Finance.casino.sic_bo.bets = {};
     this.adjustChips(this.holdem.cashOut());
     this.adjustChips(this.threeCard.leave());
     if (this.blackjack.state.venue === 'casino') {
@@ -362,19 +357,19 @@ class Casino {
   public cashOut(method: 'cash' | 'bank'): { paid: number; repaid: number } {
     if (method !== 'cash' && (method !== 'bank' || !this.bankAvailable)) return { paid: 0, repaid: 0 };
     this.leave();
-    const chips = this.chips;
+    const chips = V.Finance.casino.chips;
     const paid = V.Finance?.collection ? Collection.redeemChips(V.Finance, chips) : chips;
     if (method === 'bank') this.finance!.creditBankPennies(paid);
-    this.state.chips = 0;
-    this.state.statistics.redeemed += paid;
-    if (method === 'bank' && paid > 0) this.state.statistics.bank_day = Time.days;
+    V.Finance.casino.chips = 0;
+    V.Finance.casino.statistics.redeemed += paid;
+    if (method === 'bank' && paid > 0) V.Finance.casino.statistics.bank_day = Time.days;
     return { paid, repaid: chips - paid };
   }
 
   /** 只在手牌或转轮真正结算时记账。买入、换筹码和取回本金不是赢利。 */
   public record(game: 'blackjack' | 'holdem' | 'three_card' | 'slots' | 'sic_bo', stake: number, payout: number, opponent = '', venue: 'casino' | 'private' = 'casino'): void {
     if (!Number.isSafeInteger(stake) || !Number.isSafeInteger(payout) || stake < 0 || payout < 0) return;
-    const stats = this.state.statistics;
+    const stats = V.Finance.casino.statistics;
     stats.rounds++;
     stats.staked += stake;
     stats.paid += payout;
@@ -408,33 +403,36 @@ class Casino {
   }
 
   public enter(): void {
+    const { casino } = V.Finance;
     V.location = 'deadwood_reblooms_casino';
     V.outside = 0;
     V.bus = 'connudatus';
     const night = this.night;
-    if (this.state.guest_night !== night) {
-      this.state.guest_night = night;
-      this.state.suspicion = 0;
-      this.state.cheating_caught = 0;
-      this.state.wren_visit = maplebirch.get('DeadwoodReblooms')!.random.int(1, 100) <= 35;
-      this.state.landry_visit = maplebirch.get('DeadwoodReblooms')!.random.int(1, 100) <= 25;
-      this.state.atmosphere = maplebirch.get('DeadwoodReblooms')!.random.int(0, 9);
+    if (casino.guest_night !== night) {
+      casino.guest_night = night;
+      casino.suspicion = 0;
+      casino.cheating_caught = 0;
+      casino.wren_visit = maplebirch.get('DeadwoodReblooms')!.random.int(1, 100) <= 35;
+      casino.landry_visit = maplebirch.get('DeadwoodReblooms')!.random.int(1, 100) <= 25;
+      casino.atmosphere = maplebirch.get('DeadwoodReblooms')!.random.int(0, 9);
     }
   }
 
   public beginWork(): boolean {
-    if (!this.canWork || !this.state.trained || this.state.work_scenario !== null) return false;
-    this.state.work_scenario = maplebirch.get('DeadwoodReblooms')!.random.int(0, 2);
-    this.state.last_work_correct = null;
+    const { casino } = V.Finance;
+    if (!this.canWork || !casino.trained || casino.work_scenario !== null) return false;
+    casino.work_scenario = maplebirch.get('DeadwoodReblooms')!.random.int(0, 2);
+    casino.last_work_correct = null;
     return true;
   }
 
   public finishWork(choice: number): number {
+    const { casino } = V.Finance;
     // 接班条件由点击时检查。完成一小时后即使已停止接新班，也照常结算这班。
     if (
       this.core.passage.title !== 'Deadwood Reblooms Casino Work' ||
-      this.state.work_scenario === null ||
-      ![0, 1, 2].includes(this.state.work_scenario) ||
+      casino.work_scenario === null ||
+      ![0, 1, 2].includes(casino.work_scenario) ||
       ![0, 1].includes(choice) ||
       V.replayScene ||
       V.statFreeze ||
@@ -445,8 +443,8 @@ class Casino {
       V.nextPassageCheck
     )
       return 0;
-    const correct = choice === [0, 1, 0][this.state.work_scenario];
-    Object.assign(this.state, { work_scenario: null, last_work_correct: correct, shifts: this.state.shifts + 1, good_shifts: this.state.good_shifts + (correct ? 1 : 0) });
+    const correct = choice === [0, 1, 0][casino.work_scenario];
+    Object.assign(casino, { work_scenario: null, last_work_correct: correct, shifts: casino.shifts + 1, good_shifts: casino.good_shifts + (correct ? 1 : 0) });
     if (correct && C.npc.Marlow) C.npc.Marlow.rage = Math.max(0, (C.npc.Marlow.rage ?? 0) - 2);
     return correct ? 4000 : 3000;
   }

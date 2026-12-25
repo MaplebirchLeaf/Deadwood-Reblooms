@@ -3,35 +3,35 @@
 <<widget 'deadwood-reblooms-home-daily-link'>>
   <<set _day_life to maplebirch.get('Finance').realEstate.life>>
   <<if _day_life.pending>>
-    <<switch _day_life.daily.kind>>
+    <<switch $Finance.real_estate.life.daily.kind>>
       <<case 'resident'>>
-        <<set _day_name to maplebirch.auto(_day_life.daily.partner)>>
+        <<set _day_name to maplebirch.auto($Finance.real_estate.life.daily.partner)>>
         <<socialiseicon>><<set _day_label to ['See what ' + _day_name + ' wants', '听听' + _day_name + '想说什么']>>
       <<case 'staff'>>
         <<icon 'property/handover.png'>><<set _day_label to ['Speak to your staff', '和雇员说几句话']>>
       <<case 'house'>>
-        <<set _chore to _day_life.events.chore(_day_life.daily.variant)>>
+        <<set _chore to _day_life.events.chore($Finance.real_estate.life.daily.variant)>>
         <<icon _chore.icon>><<set _day_label to [_chore.entry.EN, _chore.entry.CN]>>
     <</switch>>
     <<lanLink _day_label 'Deadwood Reblooms Property Daily'>><</lanLink>><br>
-  <<elseif _day_life.daily?.kind is 'resident' and _day_life.daily.choice is 'leave'
-      and _day_life.daily.day is Math.floor(Time.days) and _day_life.daily.property is maplebirch.get('Finance').realEstate.current?.id
-      and maplebirch.get('Finance').realEstate.household.home.some(resident => resident.id === _day_life.daily.partner)>>
+  <<elseif $Finance.real_estate.life.daily?.kind is 'resident' and $Finance.real_estate.life.daily.choice is 'leave'
+      and $Finance.real_estate.life.daily.day is Math.floor(Time.days) and $Finance.real_estate.life.daily.property is maplebirch.get('Finance').realEstate.current?.id
+      and maplebirch.get('Finance').realEstate.household.home.some(resident => resident.id === $Finance.real_estate.life.daily.partner)>>
     <<socialiseicon 'ask'>><<lanLink ['Ask if the invitation still stands', '问问刚才的邀约还算不算'] 'Deadwood Reblooms Property Daily Recall'>><</lanLink>><br>
   <</if>>
 <</widget>>
 
 <<widget 'deadwood-reblooms-home-daily-act'>>
   <<set $_day_estate to maplebirch.get('Finance').realEstate>>
-  <<set $_day_event to $_day_estate.life.daily, $_day_action to _args[0], $_day_origin to $passage, $_day_location to $location>>
+  <<set $_day_event to $Finance.real_estate.life.daily, $_day_action to _args[0], $_day_origin to $passage, $_day_location to $location>>
   <<if !$_day_estate.life.pending or $passage isnot 'Deadwood Reblooms Property Daily'>><<exit>><</if>>
-  <<if _args[0] is 'read' and $NPCList[0]?.per isnot $_day_estate.staff.key($_day_estate.life.daily?.role)>><<exit>><</if>>
+  <<if _args[0] is 'read' and $NPCList[0]?.per isnot $_day_estate.staff.key($Finance.real_estate.life.daily?.role)>><<exit>><</if>>
   <<if !['join', 'help', 'read', 'leave'].includes($_day_action)
       or ($_day_action isnot 'leave' and $_day_action isnot ({ resident: 'join', staff: 'read', house: 'help' })[$_day_event.kind])
       or ($_day_action is 'help' and pcAreArmsBound('both'))>><<exit>><</if>>
   <!-- 耗时后才登记完成和发放收益。强制转场或日程变化保留已耗时间，不算做完。 -->
   <<if $_day_action isnot 'leave'>><<pass `$_day_action is 'read' ? 5 : 10`>><</if>>
-  <<if $_day_estate.life.daily isnot $_day_event or $passage isnot $_day_origin or $location isnot $_day_location
+  <<if $Finance.real_estate.life.daily isnot $_day_event or $passage isnot $_day_origin or $location isnot $_day_location
       or ($_day_action is 'read' and $NPCList[0]?.per isnot $_day_estate.staff.key($_day_event.role))
       or !$_day_estate.life.finish($_day_action)>><<exit>><</if>>
   <<switch $_day_event.choice>>
@@ -52,7 +52,7 @@
 
 :: Deadwood Reblooms Property Daily
 <<set _estate to maplebirch.get('Finance').realEstate>>
-<<set _day_event to _estate.life.daily>>
+<<set _day_event to $Finance.real_estate.life.daily>>
 <<if !_estate.life.pending>>
   <<getouticon>><<lanLink ['Return to the sitting room', '返回起居室'] 'Deadwood Reblooms Property Home'>><</lanLink>><<exit>>
 <</if>>
@@ -103,7 +103,7 @@
 
 :: Deadwood Reblooms Property Daily Finish
 <<set _estate to maplebirch.get('Finance').realEstate>>
-<<set _day_event to _estate.life.daily>>
+<<set _day_event to $Finance.real_estate.life.daily>>
 <<if !_estate.current or !_day_event?.choice or _day_event.property isnot _estate.current.id>>
   <<lanSwitch 'You were unable to finish before you had to stop.' '你还没处理完，就不得不停了下来。'>><br><br>
   <<getouticon>><<lanLink `_estate.current ? ['Return to the sitting room', '返回起居室'] : ['Return to the agency', '返回房产中介']` `_estate.current ? 'Deadwood Reblooms Property Home' : 'Deadwood Reblooms Property Office'`>><</lanLink>><<exit>>
@@ -143,7 +143,7 @@
 <<getouticon>><<lanLink ['Return to the sitting room', '返回起居室'] 'Deadwood Reblooms Property Home'>><<endevent>><</lanLink>>
 
 :: Deadwood Reblooms Property Daily Recall
-<<set _estate to maplebirch.get('Finance').realEstate, _day_event to _estate.life.daily>>
+<<set _estate to maplebirch.get('Finance').realEstate, _day_event to $Finance.real_estate.life.daily>>
 <<if $location isnot 'deadwood_reblooms_home' or !_estate.current or _day_event?.kind isnot 'resident'
     or _day_event.choice isnot 'leave' or _day_event.day isnot Math.floor(Time.days)
     or _day_event.property isnot _estate.current.id
@@ -160,7 +160,7 @@
     <<capture _estate _day_event>>
       <<socialiseicon 'agree'>><<lanLink ['Accept the invitation', '应邀留下']>>
         <<if $passage is 'Deadwood Reblooms Property Daily Recall' and $location is 'deadwood_reblooms_home'
-            and _estate.life.daily is _day_event and _day_event.choice is 'leave'
+            and $Finance.real_estate.life.daily is _day_event and _day_event.choice is 'leave'
             and _day_event.day is Math.floor(Time.days) and _day_event.property is _estate.current?.id
             and _estate.household.home.some(resident => resident.id is _day_event.partner) and _estate.life.free(_day_event.partner, 10)>>
           <!-- 先复核原入口全部条件，未能重新赴约时保留婉拒，不耗时也不发收益。 -->

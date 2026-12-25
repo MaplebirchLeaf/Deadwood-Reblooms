@@ -1,20 +1,20 @@
 :: Deadwood Reblooms Body Growth Widgets [widget]
 
 <<widget 'deadwood-reblooms-body-growth-status'>>
-  <<if _deadwood_reblooms_growth.state.notice is 'grown'>>
+  <<if $LifeSimulation.body_growth.notice is 'grown'>>
     <span class='green'><<lanSwitch 'You’ve grown a size.' '你的体型增大了一级。'>></span><br><br>
-  <<elseif _deadwood_reblooms_growth.state.notice is 'interrupted'>>
+  <<elseif $LifeSimulation.body_growth.notice is 'interrupted'>>
     <<lanSwitch 'Your size changed before you finished the programme.' '计划还没完成，你的体型就已经变了。'>><br><br>
   <</if>>
   <<if _deadwood_reblooms_growth.active>>
     <<deadwood-reblooms-card 'Body growth' '体型成长'>>
-      <<if _deadwood_reblooms_growth.state.mode is 'gym'>>
+      <<if $LifeSimulation.body_growth.mode is 'gym'>>
         <<lanSwitch 'Training days left: ' '剩余训练天数：'>>
       <<else>>
         <<lanSwitch 'Treatment days left: ' '剩余治疗天数：'>>
       <</if>>
       <span class='gold'><<= _deadwood_reblooms_growth.remaining>></span><br>
-      <<lanSwitch 'Progress: ' '进度：'>><span class='teal'><<= _deadwood_reblooms_growth.state.progress>> / <<= _deadwood_reblooms_growth.duration>></span>
+      <<lanSwitch 'Progress: ' '进度：'>><span class='teal'><<= $LifeSimulation.body_growth.progress>> / <<= _deadwood_reblooms_growth.duration>></span>
     <</deadwood-reblooms-card>>
     <<refuseicon>><<lanLink ['Stop the programme', '停止当前计划'] $passage>>
       <<run maplebirch.get('LifeSimulation').bodyGrowth.stop()>>
@@ -25,19 +25,19 @@
 :: Deadwood Reblooms Body Growth Gym
 <<set $outside to 0>><<set $location to 'deadwood_reblooms_gym'>><<effects>>
 <<set _deadwood_reblooms_growth to maplebirch.get('LifeSimulation').bodyGrowth>>
-<<if _deadwood_reblooms_growth.state.mode is 'gym'>>
-  <<if _deadwood_reblooms_growth.state.training_day is maplebirch.get('LifeSimulation').gym.day>>
+<<if $LifeSimulation.body_growth.mode is 'gym'>>
+  <<if $LifeSimulation.body_growth.training_day is maplebirch.get('LifeSimulation').gym.day>>
     <<lanSwitch '“That’s today done. You can stay if you like, but I’m not counting tomorrow till tomorrow.”' '“今天算你练完了。还想练就练，明天那份可得明天才算。”'>>
   <<else>>
     <<lanSwitch '“Weights or a run today? Bring a friend if you like. It still counts.”' '“今天举重还是跑步？想找个人陪练也行，一样算数。”'>>
   <</if>>
-<<elseif _deadwood_reblooms_growth.state.mode is 'clinic'>>
+<<elseif $LifeSimulation.body_growth.mode is 'clinic'>>
   <<lanSwitch '“Finish your hospital course first. You can still train here.”' '“先把医院那边的疗程做完。平时照样可以来练。”'>>
 <<elseif _deadwood_reblooms_growth.canStart>>
   <<lanSwitch '“Give me thirty days of lifting or running and you’ll go up a size. They don’t have to be in a row.”' '“举重、跑步都行，练满三十天，你就能长大一号。不用连着来。”'>><br>
   <<lanSwitch '“And before you ask, stretching doesn’t count.”' '“先说好，光拉拉筋可不算。”'>>
 <<else>>
-  <<lanSwitch '“That’s as big as you’re going to get. You can still get stronger.”' '“你这身架已经长到头了。力气倒是还能练。”'>>
+  <<lanSwitch '“That’s as big as you’re going to get. You can still get stronger.”' '“你这身架已经长到头了。想练力气，随时来找我。”'>>
 <</if>><br><br>
 <<deadwood-reblooms-body-growth-status>>
 <<if _deadwood_reblooms_growth.canStart>>
@@ -54,9 +54,9 @@
 :: Deadwood Reblooms Body Growth Clinic
 <<set $outside to 0>><<set $location to 'hospital'>><<effects>>
 <<set _deadwood_reblooms_growth to maplebirch.get('LifeSimulation').bodyGrowth>>
-<<if _deadwood_reblooms_growth.state.mode is 'gym'>>
+<<if $LifeSimulation.body_growth.mode is 'gym'>>
   <<lanSwitch '“You’ll have to stop your training programme before we can start treatment.”' '“要做这个疗程，得先停掉健身房的计划。”'>>
-<<elseif _deadwood_reblooms_growth.state.mode is 'clinic'>>
+<<elseif $LifeSimulation.body_growth.mode is 'clinic'>>
   <<lanSwitch '“You might find your sleeves a little short by the end of the fortnight.”' '“两周下来，袖子可能就嫌短了。”'>>
 <<elseif _deadwood_reblooms_growth.canStart>>
   <<lanSwitch '“One size up in a fortnight. Payment in advance. No refunds.”' '“两周长大一号。先交钱，中途不退。”'>>

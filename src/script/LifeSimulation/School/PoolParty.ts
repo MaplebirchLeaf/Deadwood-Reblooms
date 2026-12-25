@@ -1,46 +1,22 @@
 export default function PoolParty(maplebirch: typeof window.maplebirch): void {
-  maplebirch.tool.addTo('BeforeLinkZone', {
-    widget: 'deadwood-reblooms-pool-party-together',
-    passage: ['School Night Pool Party Around', 'School Night Pool Party Socialise']
-  });
-
+  const invite = '<<deadwood-reblooms-pool-party-invite>>';
+  maplebirch.tool.addTo('BeforeLinkZone', { widget: 'deadwood-reblooms-pool-party-invite', passage: "Robin's Room Entrance" });
   maplebirch.tool.inject({
     locationPassage: {
-      // 跟随原版派对交谈菜单，换衣拒绝与白天泳池分支不追加互动。
+      // 仅在原版允许交谈的泳池菜单追加同行者，不打断环顾、交谈和散场。
       'School Pool': [
         {
-          srcmatch: /<<socialiseicon>><<link \[\[[^\]\n]+\|School Night Pool Party Socialise\]\]>>/,
-          applybefore: '<<deadwood-reblooms-pool-party-company>>\n\t\t\t\t<<deadwood-reblooms-pool-party-together>>\n\t\t\t\t',
+          srcmatch: /\|School Night Pool Party Socialise\]\]>><<\/link>>\s*<br><br>/,
+          applyafter: '<<deadwood-reblooms-pool-party-company>>',
           expected: 1
         }
       ],
-      'School Night Pool Party Around': [
-        {
-          // 6:00 散场的 exit 在这个锚点前执行。
-          src: '<<set $phase2 to random(1,4)>>',
-          applybefore: '<<deadwood-reblooms-pool-party-company>>\n',
-          expected: 1
-        }
-      ],
-      'School Night Pool Party Socialise': [
-        {
-          src: '<<generatey1>><<person1>>',
-          applybefore: '<<deadwood-reblooms-pool-party-company>>\n',
-          expected: 1
-        }
-      ],
-      'History Classroom': [
-        {
-          srcmatch: /<<getouticon>><<link \[\[[^\]\n]+\|Hallways]]>><<\/link>>/,
-          applybefore: '<<if $withRobin isnot "hurt">><<deadwood-reblooms-pool-party-invite>><</if>>\n\t',
-          expected: 1
-        }
-      ],
-      Canteen: [{ src: '<<if def $milkshake and $milkshake gt 0', applybefore: '<<deadwood-reblooms-pool-party-invite>>\n\t\t', expected: 1 }],
-      'School Library': [{ src: '<<projectoptions>>', applybefore: '<<deadwood-reblooms-pool-party-invite>>\n\t\t', expected: 1 }],
-      'School Front Courtyard': [{ src: '<<schoolicon "courtyard">>', applybefore: '<<deadwood-reblooms-pool-party-invite>>\n\t\t\t', expected: 1 }],
-      'School Rear Courtyard': [{ src: '<<schoolicon "courtyard">>', applybefore: '<<deadwood-reblooms-pool-party-invite>>\n\t\t\t', expected: 1 }],
-      Temple: [{ src: '<<templeicon "pray">>', applybefore: '<<deadwood-reblooms-pool-party-invite>>', expected: 1 }]
+      'History Classroom': [{ srcmatch: /<<getouticon>>(?=<<link \[\[[^\]\n]+\|Hallways]]>><<\/link>>)/, applybefore: invite, expected: 1 }],
+      Canteen: [{ src: '<<if $daily.school.lunchEaten isnot 1', applybefore: invite, expected: 1 }],
+      'School Library': [{ src: '<<projectoptions>>', applybefore: invite, expected: 1 }],
+      'School Front Courtyard': [{ srcmatch: /<<oxfordicon>>(?=<<link \[\[[^\]\n]+\|School Leave Whitney]])/, applybefore: invite, expected: 1 }],
+      'School Rear Courtyard': [{ src: '<<schoolicon "courtyard">>', applybefore: invite, expected: 1 }],
+      Temple: [{ srcmatch: /<<templeicon "pew">>(?=<<link \[\[[^\]\n]+\|Temple Sydney]])/, applybefore: invite, expected: 1 }]
     }
   });
 }

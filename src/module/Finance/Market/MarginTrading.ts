@@ -37,14 +37,6 @@ export default class MarginTrading {
 
   public constructor(private readonly finance: Finance) {}
 
-  public get positions(): readonly MarginPosition[] {
-    return V.Finance.brokerage.margin.positions;
-  }
-
-  public get history(): readonly MarginState['history'][number][] {
-    return V.Finance.brokerage.margin.history;
-  }
-
   public get recovered(): boolean {
     const { margin, realised } = V.Finance.brokerage;
     const { recovery } = margin;
@@ -52,7 +44,7 @@ export default class MarginTrading {
   }
 
   public get closablePositions(): readonly MarginPosition[] {
-    return this.finance.open ? this.positions.filter(position => Math.floor(Time.days) > position.opened) : [];
+    return this.finance.open ? V.Finance.brokerage.margin.positions.filter(position => Math.floor(Time.days) > position.opened) : [];
   }
 
   public quote(symbol: string): number {
@@ -68,7 +60,7 @@ export default class MarginTrading {
   }
 
   public get equityTotal(): number {
-    return this.positions.reduce((total, position) => total + this.equity(position), 0);
+    return V.Finance.brokerage.margin.positions.reduce((total, position) => total + this.equity(position), 0);
   }
 
   /** 报价只计算本次所需资金，不扣款，下单时再次核对余额和资格。 */
@@ -100,7 +92,7 @@ export default class MarginTrading {
     if (
       !this.finance.open ||
       !finance.brokerage.opened ||
-      this.positions.length >= terms.maximum_positions ||
+      V.Finance.brokerage.margin.positions.length >= terms.maximum_positions ||
       finance.collection.amount > 0 ||
       finance.bank.credit_missed_payments ||
       finance.bank.loan_missed_payments
@@ -142,7 +134,7 @@ export default class MarginTrading {
 
   /** 按当前保证金设定盈亏金额，零值撤销委托，追加资金不会偷偷改动已设的限额。 */
   public limits(id: number, loss: number, profit: number): boolean {
-    const position = this.positions.find(item => item.id === id);
+    const position = V.Finance.brokerage.margin.positions.find(item => item.id === id);
     if (!this.finance.open || !position || !Number.isFinite(loss) || !Number.isFinite(profit) || loss < 0 || loss > 90 || profit < 0 || profit > 1000) return false;
     position.stop_loss = loss > 0 ? Math.ceil((position.margin * loss) / 100) : null;
     position.take_profit = profit > 0 ? Math.ceil((position.margin * profit) / 100) : null;
@@ -152,7 +144,7 @@ export default class MarginTrading {
   /** 追加保证金不改变开仓价或方向，也不会重开一份合约。 */
   public topUp(id: number, pounds: number): boolean {
     const amount = Math.round(pounds * 100);
-    const position = this.positions.find(item => item.id === id);
+    const position = V.Finance.brokerage.margin.positions.find(item => item.id === id);
     const brokerage = V.Finance.brokerage;
     if (!this.finance.open || !position || !Number.isSafeInteger(amount) || amount <= 0 || brokerage.cash < amount || !Number.isSafeInteger(position.margin + amount)) return false;
     brokerage.cash -= amount;
@@ -162,7 +154,7 @@ export default class MarginTrading {
 
   /** 所有仓位从次一交易日起结算，周末仍累计费用，到期顺延至营业日。 */
   public advance(day: number): void {
-    for (const position of this.positions.slice()) {
+    for (const position of V.Finance.brokerage.margin.positions.slice()) {
       if (day < position.opened) continue;
       const elapsed = Math.max(0, day - position.charged_day);
       if (elapsed > 0) {
@@ -202,7 +194,7 @@ export default class MarginTrading {
     state.closed++;
     if (reason === 'liquidated' && profit < 0) {
       if (debt > 0) state.recovery ??= { loss: -profit, profit_base: state.realised + V.Finance.brokerage.realised, repaid: false };
-      if (!this.finance.company.executive) this.finance.company.board.state.prior_default = true;
+      if (!this.finance.company.executive) V.Finance.company.board.prior_default = true;
       earn(this.finance.core, 'Deadwood Reblooms Margin Call');
     }
     state.history.push({ day, symbol: position.symbol, kind: position.kind, side: position.side, reason, profit });

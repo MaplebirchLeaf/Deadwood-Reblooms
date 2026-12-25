@@ -118,9 +118,15 @@ export default class Debug {
   }
 
   private static bind(maplebirch: MaplebirchCore): void {
+    // 原版缓存会重建整个面板，outerHTML 不保留滚动位置。
+    let scroll = 0;
+    $(document).on(':passageinit.deadwood-reblooms-debug', () => {
+      scroll = V.debugMenu?.[0] && V.debugMenu[1] === tab ? ($('#debugOverlay').scrollTop() ?? 0) : 0;
+    });
     const patch = window.patchDebugMenu;
     window.patchDebugMenu = () => {
       patch();
+      if (scroll && V.debugMenu[1] === tab) $('#debugOverlay').scrollTop(scroll);
       const info = document.getElementById('MainDebugInfo');
       if (info && V.danger == null) info.innerHTML = info.innerHTML.replace(/<br>[^<]*(?:undefined|null)(?=<br>)/, '');
     };

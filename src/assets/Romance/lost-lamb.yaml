@@ -1,0 +1,1166 @@
+# 每个节点对应同名的剧情分支。clock 依次为跨过的天数、小时和分钟，仅移动梦中时钟。
+# 同一组约定只保留最后的选择。
+vows:
+  - [stay-vow-bound, stay-vow-broken]
+  - [verdict-vow-sealed, verdict-vow-refused, verdict-vow-broken]
+  - [main-vow-offered, main-vow-refused]
+
+# when 需要全部标记，unless 排除任一标记。test 先判定再结算 change，low 表示不能超过门槛。
+# hours 含起点、不含终点。未设 minutes 的行动耗时十分钟。
+scenes:
+  arrival:
+    part: before
+    choices:
+      - { id: arrival, text: [Go downstairs, 下楼], to: hall }
+  hall:
+    part: before
+    choices:
+      - { id: draw, text: [Draw together, 一起画画], to: drawing, once: true }
+      - { id: garden, text: [Go into the garden, 去花园玩], to: garden, once: true }
+      - { id: kitchen, text: [Look for something to eat, 去找点吃的], to: kitchen, once: true }
+      - { id: before-supper, text: [Stay until supper, 玩到晚饭时], to: supper }
+  drawing:
+    part: before
+    choices:
+      - { id: share, text: [Let Sydney draw the way out, 让悉尼画出去的路], to: drawing-end, mark: shared }
+      - { id: keep, text: [Keep the ending for yourself, 自己画结尾], to: drawing-end, mark: kept }
+  drawing-end:
+    part: before
+    choices:
+      - { id: drawing-back, text: [Put the pencils away, 收好画笔], to: hall }
+  garden:
+    part: before
+    outside: true
+    choices:
+      - { id: shortcut, text: [Take the narrow path, 走窄一些的小路], to: race, mark: shortcut }
+      - { id: wait-friend, text: [Wait for Sydney, 等悉尼跟上], to: race, mark: waited }
+  race:
+    part: before
+    outside: true
+    choices:
+      - { id: flower, text: [Give Sydney the fallen flower, 把掉落的花递给悉尼], to: garden-end, mark: flower }
+      - { id: flowers-leave, text: [Leave it where it fell, 把花留在原处], to: garden-end }
+  garden-end:
+    part: before
+    outside: true
+    choices:
+      - { id: garden-back, text: [Go back inside, 回屋里], to: hall }
+  kitchen:
+    part: before
+    choices:
+      - { id: help, text: [Help set the table, 帮忙摆餐具], to: kitchen-end, mark: helped }
+      - { id: steal-bite, text: [Sneak a taste, 偷偷尝一口], to: kitchen-end, mark: tasted }
+  kitchen-end:
+    part: before
+    choices:
+      - { id: kitchen-back, text: [Carry the cups out, 把杯子拿出去], to: hall }
+  supper:
+    part: before
+    clock: [0, 18, 0]
+    choices:
+      - { id: ask-visit, text: [Ask when Sydney can visit again, 问悉尼什么时候再来], to: departure }
+      - { id: ask-work, text: [Ask what your parents are working on, 问父母最近在忙什么], to: departure, mark: work }
+  departure:
+    part: before
+    outside: true
+    clock: [0, 18, 30]
+    choices:
+      - { id: promise, text: [Promise to save the unfinished drawing, 答应留着没画完的画], to: crossroads, mark: promised }
+      - { id: wave, text: [Wave from the steps, 站在台阶上挥手], to: crossroads }
+  crossroads:
+    part: before
+    outside: true
+    note: ['Sydney has left. There is still a voice in the garden, and quiet talk in the kitchen.', 悉尼已经离开。花园仍有声音，厨房里有人低声说话。]
+    choices:
+      - { id: crossroads-stay, text: [Follow Sydney’s voice into the garden, 跟着悉尼的声音去花园], to: stay-start }
+      - { id: crossroads-verdict, text: [Go closer to the talk in the kitchen, 靠近厨房里的谈话声], to: verdict-start }
+      - { id: crossroads-main, text: [Stay to hear your own voice, 留下来听自己的声音], to: main-start }
+  stay-start:
+    part: stay
+    note: [Sydney has gone home. You want the next visit to begin., 悉尼回家了。你盼着下一次来访。]
+    choices:
+      - { id: stay-clear-shelf, text: [Make room on the shelf, 腾出书架上的位置], to: stay-shelf, change: { fear: -2 } }
+      - { id: stay-run-window, text: [Watch from the window, 去窗边看一会儿], to: stay-shelf, mark: stay-window, change: { fear: 8, notice: 5 } }
+  stay-shelf:
+    part: stay
+    choices:
+      - { id: stay-next-visit, text: [Wait for the next visit, 等下一次来访], to: stay-visit }
+  stay-visit:
+    part: stay
+    clock: [3, 14, 10]
+    choices:
+      - { id: stay-visit-tease, text: [Insist Sydney was late, 坚持说悉尼来晚了], to: stay-rain, mark: stay-teased, change: { fear: 5, notice: 5 } }
+      - { id: stay-visit-bag, text: [Ask what is in the bag, 问袋子里装着什么], to: stay-rain, change: { doubt: 2 } }
+  stay-rain:
+    part: stay
+    weather: lightPrecipitation
+    choices:
+      - { id: stay-games, text: [Choose something to play indoors, 选个能在屋里玩的游戏], to: stay-rain-hub }
+  stay-rain-hub:
+    part: stay
+    weather: lightPrecipitation
+    note: ['The third stair creaks. Two taps, a pause, and one mean the landing is clear.', 第三级台阶会响。敲两下，停一会儿，再敲一下，表示楼梯口没有大人。]
+    choices:
+      - { id: stay-play-cards, text: [Play the card game, 玩纸牌游戏], to: stay-cards, mark: stay-cards, once: true, minutes: 15 }
+      - { id: stay-play-hide, text: [Play hide-and-seek, 玩捉迷藏], to: stay-hide, mark: stay-hidden, once: true, minutes: 15 }
+      - { id: stay-open-book, text: [Check the picture in the book, 翻开书里的图画], to: stay-reading, once: true, minutes: 10, needs: { stat: doubt, min: 8 }, when: [stay-cards] }
+      - { id: stay-finish-games, text: [Hear what is happening downstairs, 听听楼下有什么动静], to: stay-rain-door, when: [stay-cards, stay-hidden] }
+  stay-cards:
+    part: stay
+    weather: lightPrecipitation
+    choices:
+      - { id: stay-cards-fair, text: [Put the cards back in the agreed order, 按说好的顺序重新摆牌], to: stay-cards-end, mark: stay-fair, change: { doubt: 5, fear: -3 } }
+      - { id: stay-cards-win, text: [Try to make the missing card count, 坚持把漏掉的那张也算进去], to: stay-cards-end, change: { fear: 10, notice: 15 } }
+  stay-cards-end:
+    part: stay
+    weather: lightPrecipitation
+    choices:
+      - { id: stay-cards-back, text: [Choose another game, 再选一个游戏], to: stay-rain-hub }
+  stay-hide:
+    part: stay
+    weather: lightPrecipitation
+    choices:
+      - { id: stay-hide-cupboard, text: [Hide behind the wardrobe door, 躲在衣柜门后], to: stay-hide-listen, mark: stay-cupboard, change: { fear: 20, notice: 5 } }
+      - { id: stay-hide-curtain, text: [Hide behind the curtain, 躲在窗帘后], to: stay-hide-listen, change: { fear: 5, notice: 10 } }
+  stay-hide-listen:
+    part: stay
+    weather: lightPrecipitation
+    choices:
+      - { id: stay-hide-count, text: [Wait for the whole signal, 等暗号敲完], to: stay-hide-pass, test: { stat: fear, threshold: 35, low: true, pass: stay-hide-pass, fail: stay-hide-fail } }
+  stay-hide-pass:
+    part: stay
+    weather: lightPrecipitation
+    choices:
+      - { id: stay-hide-pass-back, text: [Come out when Sydney calls, 等悉尼喊你再出去], to: stay-rain-hub, change: { doubt: 4, fear: -5 } }
+  stay-hide-fail:
+    part: stay
+    weather: lightPrecipitation
+    choices:
+      - { id: stay-hide-fail-back, text: [Tell Sydney you heard something else, 告诉悉尼你听见了别的声音], to: stay-rain-hub, change: { doubt: 2, fear: 5, notice: 10 } }
+  stay-reading:
+    part: stay
+    weather: lightPrecipitation
+    choices:
+      - { id: stay-book-page, text: [Turn the page without changing the ending, 不改结局，直接翻页], to: stay-reading-end, change: { doubt: 4 } }
+  stay-reading-end:
+    part: stay
+    weather: lightPrecipitation
+    choices:
+      - { id: stay-reading-back, text: [Leave the book open, 把书摊着放下], to: stay-rain-hub }
+  stay-rain-door:
+    part: stay
+    weather: lightPrecipitation
+    choices:
+      - { id: stay-rain-peep, text: [Look through the gap, 从门缝看一眼], to: stay-coats, mark: stay-peep, change: { doubt: 3, notice: 5 } }
+      - { id: stay-rain-cups, text: [Carry the cups downstairs, 把杯子拿下楼], to: stay-coats, change: { fear: -3 } }
+      - {
+          id: stay-rain-keep-signal,
+          text: [Keep the landing clear for Sydney, 替悉尼留意楼梯口],
+          to: stay-coats,
+          when: [stay-hide-count-pass],
+          mark: stay-held-pause,
+          change: { notice: -5, fear: -3 }
+        }
+  stay-coats:
+    part: stay
+    weather: lightPrecipitation
+    choices:
+      - { id: stay-coat-goodbye, text: [Say what you will play next time, 说好下次要玩什么], to: stay-waiting }
+  stay-waiting:
+    part: stay
+    clock: [6, 15, 0]
+    note: [Sydney was expected today. The second cup has not been used., 今天本来要等到悉尼。第二只杯子一直没用过。]
+    choices:
+      - { id: stay-wait-gate, text: [Go as far as the gate, 去大门那里看看], to: stay-gate, change: { fear: 5 } }
+  stay-gate:
+    part: stay
+    outside: true
+    choices:
+      - { id: stay-gate-return, text: [Go back before the lamps come on, 在路灯亮起前回去], to: stay-note, minutes: 20, change: { fear: -3 } }
+      - { id: stay-gate-late, text: [Stay until the first lamp lights, 等到第一盏路灯亮起], to: stay-note, mark: stay-long-wait, minutes: 90, change: { fear: 10, notice: 5 } }
+  stay-note:
+    part: stay
+    choices:
+      - { id: stay-note-send, text: [Leave the note with the post, 把字条放进待寄的信里], to: stay-questions, icon: lost-lamb/folded-note.png, mark: stay-sent }
+      - { id: stay-note-pocket, text: [Keep the note in your pocket, 把字条留在口袋里], to: stay-questions, icon: lost-lamb/folded-note.png, change: { fear: 3 } }
+  stay-questions:
+    part: stay
+    choices:
+      - { id: stay-ask-family, text: [Ask whether Sydney is forbidden to come, 问是不是不让悉尼来], to: stay-post, mark: stay-asked, change: { doubt: 7, notice: 10 } }
+      - { id: stay-ask-next, text: [Ask when the next visit will be, 问下次什么时候来], to: stay-post, change: { doubt: 3 } }
+  stay-post:
+    part: stay
+    clock: [3, 15, 20]
+    choices:
+      - { id: stay-school-go, text: [Look for Sydney after school, 放学后去找悉尼], to: stay-school, change: { doubt: 4 } }
+  stay-school:
+    part: stay
+    outside: true
+    choices:
+      - { id: stay-school-call, text: [Call before Sydney goes through the gate, 赶在悉尼出校门前喊住], to: stay-parting, mark: stay-school-loud, change: { notice: 10, fear: 3 } }
+      - { id: stay-school-walk, text: [Walk beside Sydney, 走到悉尼旁边], to: stay-parting, change: { notice: -5 } }
+  stay-parting:
+    part: stay
+    outside: true
+    note: [Sydney says the visits are forbidden. The reason is not finished., 悉尼说不被允许来访。原因没有说完。]
+    choices:
+      - { id: stay-parting-accept, text: [Let Sydney go, 让悉尼先走], to: stay-walk, change: { fear: -5 } }
+      - { id: stay-parting-promise, text: [Ask Sydney to remember the next game, 让悉尼记住下次的游戏], to: stay-walk, mark: stay-next-game, change: { fear: 8, doubt: 3 } }
+  stay-walk:
+    part: stay
+    outside: true
+    choices:
+      - { id: stay-walk-count, text: [Watch the shop windows on the way home, 回家时留意沿路的橱窗], to: stay-supper, mark: stay-counted, change: { doubt: 6 } }
+      - { id: stay-walk-rush, text: [Hurry home with the note held tightly, 攥紧字条，赶快回家], to: stay-supper, change: { fear: 5 } }
+  stay-supper:
+    part: stay
+    choices:
+      - { id: stay-second-cup, text: [Leave the second cup out, 把第二只杯子留在桌上], to: stay-lamp, change: { notice: 5 } }
+  stay-lamp:
+    part: stay
+    clock: [0, 20, 10]
+    choices:
+      - { id: stay-lamp-look, text: [See where the light is coming from, 看看光是从哪里来的], to: stay-knock, icon: lost-lamb/paper-tower.png, change: { fear: 8 } }
+  stay-knock:
+    part: stay
+    note: [Sydney’s signal has a pause. The sound below did not wait., 悉尼的暗号中间会停一下。下面的声音没有等。]
+    choices:
+      - { id: stay-knock-test, text: [Listen before opening anything, 先听清，再开门], to: stay-knock-pass, test: { stat: doubt, threshold: 20, pass: stay-knock-pass, fail: stay-knock-fail } }
+  stay-knock-pass:
+    part: stay
+    choices:
+      - { id: stay-knock-pass-move, text: [Keep away from the door that answered, 避开应声的那扇门], to: stay-back-door, change: { doubt: 8, fear: 5 } }
+  stay-knock-fail:
+    part: stay
+    choices:
+      - { id: stay-knock-fail-move, text: [Retreat before the hand can reach you, 赶在那只手碰到前退开], to: stay-back-door, change: { doubt: 12, fear: 15, notice: 15 } }
+  stay-back-door:
+    part: stay
+    choices:
+      - { id: stay-back-room, text: [Return to the room with the picture, 回放着画纸的房间], to: stay-morning-return, change: { notice: -5 } }
+      - {
+          id: stay-back-latch,
+          text: [Check the latch without opening the door, 不开门，只试门扣],
+          to: stay-morning-return,
+          icon: lost-lamb/silver-latch.png,
+          when: [stay-knock-test-pass],
+          needs: { stat: fear, max: 60 },
+          mark: stay-latch-checked,
+          change: { doubt: 6, notice: -8 }
+        }
+      - {
+          id: stay-back-correct,
+          text: [Tap the signal on the wall where you can see it, 在看得见的墙上重新敲暗号],
+          to: stay-morning-return,
+          when: [stay-knock-test-fail],
+          mark: stay-corrected-signal,
+          change: { doubt: 6, fear: -5 }
+        }
+  stay-morning-return:
+    part: stay
+    clock: [1, 14, 10]
+    note: ['Sydney is here again. The afternoon light has returned, but the latch feels wrong.', 悉尼又来了。下午的光回来了，门扣的触感却不对。]
+    choices:
+      - { id: stay-return-friend, text: [Go down to meet Sydney, 下楼迎接悉尼], to: stay-rehearsal }
+  stay-rehearsal:
+    part: stay
+    choices:
+      - { id: stay-rehearse-change, text: [Choose something different this time, 这次换一种玩法], to: stay-repeat-hub, change: { doubt: 4 } }
+  stay-repeat-hub:
+    part: stay
+    note: [The window shadow stays still. Sydney waits for you to choose each movement., 窗前的影子没有移动。悉尼等你决定每一个动作。]
+    choices:
+      - { id: stay-move-cups, text: [Change the places of the cups, 换一下杯子的位置], to: stay-cups, mark: stay-cups, once: true, minutes: 10, change: { doubt: 8 } }
+      - { id: stay-change-rules, text: [Let Sydney choose the rules, 让悉尼决定游戏规则], to: stay-rules, mark: stay-rules, once: true, minutes: 10, change: { doubt: 8, notice: 8 } }
+      - {
+          id: stay-check-drawing,
+          text: [Try the door in the drawing, 试试画里的门],
+          to: stay-drawing-check,
+          once: true,
+          minutes: 10,
+          needs: { stat: doubt, min: 35 },
+          when: [stay-cups],
+          change: { doubt: 5 }
+        }
+      - { id: stay-check-exit, text: [Check the way downstairs, 看看下楼的路], to: stay-stairs, when: [stay-cups, stay-rules] }
+  stay-cups:
+    part: stay
+    choices:
+      - { id: stay-cups-quiet, text: [Move only your own cup, 只移动自己的杯子], to: stay-cups-end, mark: stay-own-cup, change: { notice: -5 } }
+      - { id: stay-cups-drop, text: [Let the spoon fall between them, 让勺子掉到杯子中间], to: stay-cups-end, mark: stay-dropped-spoon, change: { notice: 12, fear: 8 } }
+  stay-cups-end:
+    part: stay
+    choices:
+      - { id: stay-cups-return, text: [Leave the table as it is, 不再动桌上的东西], to: stay-repeat-hub }
+  stay-rules:
+    part: stay
+    choices:
+      - { id: stay-rule-refuse, text: [Say that you do not want to win, 说自己不想赢], to: stay-rules-end, mark: stay-no-win, change: { doubt: 5, fear: 5 } }
+      - { id: stay-rule-wait, text: [Wait for a rule you did not suggest, 等一个不是你提出来的规则], to: stay-rules-end, change: { doubt: 5, notice: -5 } }
+  stay-rules-end:
+    part: stay
+    choices:
+      - { id: stay-rules-return, text: [Put the game away, 把游戏收起来], to: stay-repeat-hub }
+  stay-drawing-check:
+    part: stay
+    choices:
+      - { id: stay-drawing-touch, text: [Keep one hand on the real wall, 留一只手按着真正的墙], to: stay-drawing-end, change: { fear: -3 } }
+  stay-drawing-end:
+    part: stay
+    choices:
+      - { id: stay-drawing-return, text: [Fold the paper before the window changes, 趁窗户还没变，折起画纸], to: stay-repeat-hub }
+  stay-stairs:
+    part: stay
+    note: [The third stair warned you during the game. Making noise now brings the waiting faces closer., 玩游戏时，第三级台阶会提醒你。现在发出声音，等着的脸便会靠近。]
+    choices:
+      - {
+          id: stay-stairs-test,
+          text: [Cross while Sydney looks towards the garden, 趁悉尼看着花园，走过去],
+          to: stay-quiet-pass,
+          test: { stat: notice, threshold: 35, low: true, pass: stay-quiet-pass, fail: stay-quiet-fail }
+        }
+  stay-quiet-pass:
+    part: stay
+    choices:
+      - { id: stay-pass-out, text: [Keep the window between you, 让窗户隔在你们中间], to: stay-street, change: { fear: -5 } }
+  stay-quiet-fail:
+    part: stay
+    choices:
+      - { id: stay-fail-out, text: [Leave before the face turns fully, 赶在那张脸完全转过来前离开], to: stay-street, change: { fear: 12 } }
+  stay-street:
+    part: stay
+    outside: true
+    choices:
+      - { id: stay-street-follow, text: [Follow the sound of the delivery cart, 循着送货车的声音走], to: stay-wall, change: { doubt: 5 } }
+  stay-wall:
+    part: stay
+    outside: true
+    choices:
+      - { id: stay-wall-mark, text: [Keep the old scratch in sight, 盯住原来那道划痕], to: stay-errand, mark: stay-wall-line, change: { doubt: 5 } }
+      - { id: stay-wall-hand, text: [Keep a hand on the bricks, 用手扶着砖墙], to: stay-errand, change: { fear: -3 } }
+  stay-errand:
+    part: stay
+    outside: true
+    choices:
+      - { id: stay-let-fetch, text: [Let Sydney go ahead alone, 让悉尼一个人先过去], to: stay-shadow, mark: stay-friend-alone, change: { doubt: 5 } }
+      - { id: stay-walk-together, text: [Walk beside Sydney without holding on, 不抓着悉尼，并肩走过去], to: stay-shadow, change: { fear: 3 } }
+  stay-shadow:
+    part: stay
+    outside: true
+    note: [The figure can follow a direction. It cannot leave while you are waiting for it to stay., 那身影能照着指示走。你等着它留下时，它却无法离开。]
+    choices:
+      - { id: stay-shadow-shed, text: [Move where the window cannot see you, 去窗户看不到的地方], to: stay-shed, change: { notice: -10 } }
+  stay-shed:
+    part: stay
+    outside: true
+    choices:
+      - {
+          id: stay-shed-listen,
+          text: [Listen to the knocks from both sides, 听清两边的敲击声],
+          to: stay-heard,
+          mark: stay-trusted-pause,
+          needs: { stat: doubt, min: 45 },
+          when: [stay-hide-count-pass],
+          change: { fear: -5 }
+        }
+      - {
+          id: stay-shed-corrected,
+          text: [Use the signal you practised on the wall, 用在墙上重新敲过的暗号],
+          to: stay-heard,
+          when: [stay-corrected-signal],
+          needs: { stat: doubt, min: 45 },
+          mark: stay-trusted-pause,
+          change: { fear: -5 }
+        }
+      - { id: stay-shed-open, text: [Open the side with daylight, 推开透着白昼的那一侧], to: stay-heard, change: { fear: 8 } }
+  stay-heard:
+    part: stay
+    outside: true
+    choices:
+      - { id: stay-heard-call, text: [Say Sydney’s name once, 只喊一声悉尼的名字], to: stay-grip }
+  stay-grip:
+    part: stay
+    outside: true
+    choices:
+      - {
+          id: stay-bind-vow,
+          text: [Promise never to let Sydney leave again, 答应以后不让悉尼走],
+          to: stay-gate-closes,
+          icon: lost-lamb/paper-tower.png,
+          mark: stay-vow-bound,
+          change: { fear: -12, doubt: -10 }
+        }
+      - {
+          id: stay-break-vow,
+          text: ['Make it let go, even if the afternoon ends', 让它松手，哪怕下午结束],
+          to: stay-gate-closes,
+          icon: lost-lamb/torn-tower.png,
+          mark: stay-vow-broken,
+          change: { fear: 15, doubt: 8 }
+        }
+  stay-gate-closes:
+    part: stay
+    outside: true
+    note: [The last knock comes from the window. You remember what you promised at the lock., 最后的敲击来自窗边。你记得自己在锁前作出的约定。]
+    choices:
+      - { id: stay-final-lock, text: [Try to take your hand off the latch, 试着把手从门闩上拿开], to: stay, icon: lost-lamb/silver-latch.png, when: [stay-vow-bound] }
+      - { id: stay-final-leave, text: [Run with the torn paper in your hand, 握着撕破的纸，跑出去], to: stay, icon: lost-lamb/torn-tower.png, when: [stay-vow-broken] }
+  stay:
+    part: stay
+    ending: stay
+    choices: []
+  verdict-start:
+    part: verdict
+    clock: [5, 14, 0]
+    note: [The promised visit has not happened., 说好的来访没有发生。]
+    choices:
+      - { id: verdict-wait-gate, text: [Check the gate, 去大门口看看], to: verdict-coat, change: { fear: 4 } }
+  verdict-coat:
+    part: verdict
+    choices:
+      - { id: verdict-coat-straighten, text: [Straighten the empty sleeves, 理好空着的袖子], to: verdict-table, change: { doubt: 6 } }
+      - { id: verdict-coat-leave, text: [Leave them as they are, 不去动它们], to: verdict-table, change: { fear: 5 } }
+  verdict-table:
+    part: verdict
+    choices:
+      - { id: verdict-table-ask, text: [Ask which day Sydney is coming, 问悉尼哪天来], to: verdict-words, change: { notice: 10, doubt: 10 }, mark: verdict-asked-visit }
+      - { id: verdict-table-listen, text: [Keep eating and listen, 继续吃，留心听], to: verdict-words, change: { doubt: 8 } }
+  verdict-words:
+    part: verdict
+    choices:
+      - { id: verdict-words-follow, text: [Go to the landing, 去楼梯口], to: verdict-landing-entry, minutes: 20, change: { doubt: 6 } }
+  verdict-landing-entry:
+    part: verdict
+    clock: [0, 17, 0]
+    note: [The adults lower their voices near the laboratory., 大人在实验室附近压低了声音。]
+    choices:
+      - { id: verdict-landing-stay, text: [Find somewhere to listen, 找个能听见的地方], to: verdict-landing }
+  verdict-landing:
+    part: verdict
+    choices:
+      - { id: verdict-listen-step, text: [Sit on the cold step, 坐在冰凉的台阶上], to: verdict-step, once: true, minutes: 15, mark: verdict-heard, change: { doubt: 14, fear: 5, notice: 8 } }
+      - {
+          id: verdict-listen-door,
+          text: [Listen through the connecting door, 隔着连通门听],
+          to: verdict-listening-door,
+          once: true,
+          minutes: 15,
+          mark: verdict-heard,
+          hours: [17, 17.5],
+          change: { doubt: 22, fear: 8, notice: 25 }
+        }
+      - {
+          id: verdict-listen-shoes,
+          text: [Bring the shoes from the mat, 把地垫上的鞋拿进去],
+          to: verdict-shoes,
+          once: true,
+          minutes: 15,
+          mark: verdict-heard,
+          change: { doubt: 10, fear: -6, notice: -12 }
+        }
+      - {
+          id: verdict-listen-closer,
+          text: [Listen for the unfinished sentence, 听那句没有说完的话],
+          to: verdict-overheard,
+          when: [verdict-heard],
+          test: { stat: notice, threshold: 30, low: true, pass: verdict-overheard, fail: verdict-noticed },
+          change: { fear: 7 }
+        }
+  verdict-step:
+    part: verdict
+    choices:
+      - { id: verdict-step-return, text: [Move before your foot goes numb, 趁脚还没麻，挪开一点], to: verdict-landing, mark: verdict-landing-return }
+  verdict-listening-door:
+    part: verdict
+    choices:
+      - { id: verdict-door-return, text: [Leave the handle alone, 松开门把手], to: verdict-landing, mark: verdict-landing-return }
+  verdict-shoes:
+    part: verdict
+    choices:
+      - { id: verdict-shoes-return, text: [Put the shoes down, 把鞋放下], to: verdict-landing, mark: verdict-landing-return }
+  verdict-overheard:
+    part: verdict
+    note: ['You heard an agreement, but not who made it.', 你听见了一个约定，却不知道谁定下的。]
+    choices:
+      - { id: verdict-overheard-hide, text: [Step away from the light, 离开那片灯光], to: verdict-watched, mark: verdict-unfinished, change: { doubt: 12, notice: 5 } }
+  verdict-noticed:
+    part: verdict
+    note: [Someone saw you listening., 有人发现你在偷听。]
+    choices:
+      - { id: verdict-noticed-cups, text: [Say you were bringing cups, 说自己是来拿杯子的], to: verdict-watched, mark: verdict-cup-excuse, change: { notice: -12, doubt: 10 } }
+      - { id: verdict-noticed-admit, text: [Say you heard your name, 说自己听见了名字], to: verdict-watched, mark: verdict-admitted, change: { notice: 5, fear: -8, doubt: 16 } }
+  verdict-watched:
+    part: verdict
+    choices:
+      - { id: verdict-watched-sit, text: [Sit where they can see you, 坐到他们能看见的地方], to: verdict-dinner, change: { notice: -15, fear: -6 } }
+      - {
+          id: verdict-watched-match,
+          text: [Match the voices to the supper places, 把声音与晚饭座位对上],
+          to: verdict-dinner,
+          when: [verdict-listen-closer-pass],
+          mark: verdict-matched-voices,
+          change: { notice: -8, doubt: 10 }
+        }
+      - {
+          id: verdict-watched-carry,
+          text: [Carry the cups where everyone can see you, 当着他们的面端杯子],
+          to: verdict-dinner,
+          when: [verdict-listen-closer-fail],
+          mark: verdict-carrying-cups,
+          change: { notice: -20, fear: -12 }
+        }
+  verdict-dinner:
+    part: verdict
+    clock: [0, 19, 0]
+    choices:
+      - { id: verdict-dinner-name, text: [Ask what the visitor is called, 问来客叫什么], to: verdict-visitor, change: { doubt: 10, notice: 10 } }
+      - { id: verdict-dinner-watch, text: [Watch the place set for the visitor, 看着留给来客的位置], to: verdict-visitor, change: { doubt: 12, fear: 5 } }
+  verdict-visitor:
+    part: verdict
+    choices:
+      - { id: verdict-visitor-question, text: [Ask why Sydney cannot come, 问为什么悉尼不能来], to: verdict-question, change: { notice: 12, doubt: 10 } }
+      - { id: verdict-visitor-check, text: [Ask which house they visited, 问他们去过哪一所房子], to: verdict-question, mark: verdict-house-question, change: { doubt: 16 } }
+  verdict-question:
+    part: verdict
+    choices:
+      - { id: verdict-question-room, text: [Go upstairs when told, 按他们说的上楼], to: verdict-night-call, change: { notice: -10 } }
+  verdict-night-call:
+    part: verdict
+    clock: [3, 23, 0]
+    note: [You hear breaking glass from your room., 你在房间里听见碎玻璃的声音。]
+    choices:
+      - { id: verdict-night-still, text: [Stay beneath the covers, 躲在被子下面], to: verdict-cup, change: { fear: 18, doubt: 6 } }
+      - { id: verdict-night-call-name, text: [Call for your parents, 喊父母], to: verdict-cup, mark: verdict-called-parents, change: { fear: 12, notice: 15, doubt: 8 } }
+  verdict-cup:
+    part: verdict
+    clock: [1, 7, 0]
+    choices:
+      - { id: verdict-cup-upstairs, text: [Carry water upstairs, 把水端上楼], to: verdict-upstairs, change: { fear: -6 } }
+  verdict-upstairs:
+    part: verdict
+    choices:
+      - { id: verdict-upstairs-retreat, text: [Put the cup down out of reach, 把杯子放在够不到的地方], to: verdict-linen, change: { fear: 12, doubt: 10 } }
+  verdict-linen:
+    part: verdict
+    choices:
+      - { id: verdict-linen-wrap, text: [Wrap your hand before carrying more, 先包住手，再搬东西], to: verdict-copy, mark: verdict-wrapped, change: { fear: -10, doubt: 5 } }
+      - { id: verdict-linen-leave, text: [Leave the sharp pieces where they are, 先不去碰锋利的碎片], to: verdict-copy, change: { fear: -5, doubt: 8 } }
+  verdict-copy:
+    part: verdict
+    note: [The words seem clearer when nobody is speaking., 没人说话时，那些话反而更清楚。]
+    choices:
+      - {
+          id: verdict-copy-check,
+          text: [Leave a gap for the words you missed, 给没听见的地方留空],
+          to: verdict-gap,
+          icon: lost-lamb/open-note.png,
+          test: { stat: doubt, threshold: 82, pass: verdict-gap, fail: verdict-complete },
+          change: { fear: 4 }
+        }
+  verdict-gap:
+    part: verdict
+    choices:
+      - { id: verdict-gap-turn, text: [Turn the paper over, 把纸翻过来], to: verdict-script, mark: verdict-left-gap, change: { doubt: 8 } }
+  verdict-complete:
+    part: verdict
+    choices:
+      - { id: verdict-complete-cross, text: [Cross out the answer you supplied, 划掉自己补出来的答案], to: verdict-script, mark: verdict-crossed-out, change: { doubt: 16, fear: -4 } }
+  verdict-script:
+    part: verdict
+    choices:
+      - { id: verdict-script-open, text: [Open the window a little, 把窗户推开一点], to: verdict-morning, change: { fear: -8 } }
+  verdict-morning:
+    part: verdict
+    clock: [1, 8, 0]
+    choices:
+      - { id: verdict-morning-out, text: [Go out while it is light, 趁天亮出门], to: verdict-ticket, change: { notice: -15, fear: -8 } }
+  verdict-ticket:
+    part: verdict
+    outside: true
+    choices:
+      - { id: verdict-ticket-count, text: [Count the houses instead of the numbers, 不看号码，数过那些房子], to: verdict-outside, change: { doubt: 10, fear: -4 } }
+  verdict-outside:
+    part: verdict
+    outside: true
+    choices:
+      - { id: verdict-outside-approach, text: [Speak from the other side of the pavement, 隔着人行道说话], to: verdict-sydney, change: { fear: -5, doubt: 6 } }
+  verdict-sydney:
+    part: verdict
+    outside: true
+    note: [Sydney cannot explain the adults’ decision for them., 悉尼不能替大人解释他们的决定。]
+    choices:
+      - { id: verdict-sydney-let, text: [Let Sydney go when called, 有人喊时，让悉尼走], to: verdict-return, change: { fear: 4, doubt: 12 } }
+      - { id: verdict-sydney-demand, text: [Ask for one clear reason first, 先要一个明确的理由], to: verdict-return, mark: verdict-demanded-sydney, change: { notice: 8, doubt: 6, fear: 8 } }
+  verdict-return:
+    part: verdict
+    outside: true
+    choices:
+      - { id: verdict-return-door, text: [Carry the ordinary shopping inside, 把普通的购物袋拿进去], to: verdict-kitchen-entry, change: { fear: -6 } }
+  verdict-kitchen-entry:
+    part: verdict
+    clock: [0, 16, 30]
+    note: [There is company again. You have to prepare supper., 家里又来了客人。你得准备晚饭。]
+    choices:
+      - { id: verdict-kitchen-enter, text: [Keep your hands occupied, 让手上有事做], to: verdict-kitchen }
+  verdict-kitchen:
+    part: verdict
+    choices:
+      - { id: verdict-kitchen-stove, text: [Warm the food slowly, 慢慢把食物热好], to: verdict-stove, once: true, minutes: 25, mark: verdict-meal-ready, change: { fear: -15, notice: -10, doubt: 6 } }
+      - {
+          id: verdict-kitchen-cups,
+          text: [Wash the cups while they speak, 趁他们说话，洗好杯子],
+          to: verdict-cups,
+          once: true,
+          minutes: 20,
+          mark: verdict-meal-ready,
+          hours: [16, 17],
+          change: { notice: 18, doubt: 14, fear: 6 }
+        }
+      - {
+          id: verdict-kitchen-pantry,
+          text: [Move the stool to reach a bowl, 挪凳子，拿一只碗],
+          to: verdict-pantry,
+          once: true,
+          minutes: 20,
+          mark: verdict-meal-ready,
+          change: { fear: -8, doubt: 10, notice: 5 }
+        }
+      - { id: verdict-kitchen-present, text: [Bring supper to the doorway, 把晚饭端到门口], to: verdict-understood, when: [verdict-meal-ready], change: { notice: -8 } }
+  verdict-stove:
+    part: verdict
+    choices:
+      - { id: verdict-stove-return, text: [Turn the heat down, 把火调小], to: verdict-kitchen, mark: verdict-kitchen-return }
+  verdict-cups:
+    part: verdict
+    choices:
+      - { id: verdict-cups-return, text: [Put the last cup upside down, 把最后一只杯子倒扣好], to: verdict-kitchen, mark: verdict-kitchen-return }
+  verdict-pantry:
+    part: verdict
+    choices:
+      - { id: verdict-pantry-return, text: [Get down before answering, 先下来，再回答], to: verdict-kitchen, mark: verdict-kitchen-return }
+  verdict-understood:
+    part: verdict
+    choices:
+      - { id: verdict-understood-listen, text: [Ask them to say it again, 请他们再说一遍], to: verdict-guest-room, change: { doubt: 8, notice: 12 } }
+  verdict-guest-room:
+    part: verdict
+    choices:
+      - { id: verdict-room-name, text: [Ask who was actually there, 问当时谁真的在场], to: verdict-name, change: { doubt: 12 } }
+      - { id: verdict-room-chronology, text: [Ask what happened first, 问哪件事先发生], to: verdict-name, mark: verdict-asked-order, change: { doubt: 10, fear: 5 } }
+  verdict-name:
+    part: verdict
+    choices:
+      - { id: verdict-name-door, text: [Look towards the door behind the chair, 看椅子后面的那扇门], to: verdict-door, change: { fear: 8 } }
+  verdict-door:
+    part: verdict
+    note: [The room offers an answer before you finish asking., 问题还没问完，房间已经给出答案。]
+    choices:
+      - {
+          id: verdict-door-stay,
+          text: [Stay long enough to watch the hands, 留下来，看清那双手],
+          to: verdict-stayed,
+          test: { stat: fear, threshold: 30, low: true, pass: verdict-stayed, fail: verdict-bolted },
+          change: { notice: 8 }
+        }
+  verdict-stayed:
+    part: verdict
+    choices:
+      - { id: verdict-stayed-edge, text: [Keep to the edge of the room, 沿着房间边缘走], to: verdict-corridor, mark: verdict-seen-hands, change: { fear: 6, doubt: 10 } }
+  verdict-bolted:
+    part: verdict
+    choices:
+      - { id: verdict-bolted-breathe, text: [Breathe with your hand against the wall, 扶住墙，慢慢呼吸], to: verdict-corridor, mark: verdict-fled-chair, change: { fear: -18, doubt: 12 } }
+  verdict-corridor:
+    part: verdict
+    choices:
+      - { id: verdict-corridor-move, text: ['Follow the wall, not the voices', 沿着墙走，不跟着声音], to: verdict-map, change: { fear: -10 } }
+      - {
+          id: verdict-corridor-shut,
+          text: [Limit the reach with the door, 借门挡住伸来的手],
+          to: verdict-map,
+          when: [verdict-door-stay-pass],
+          mark: verdict-shut-reaching-door,
+          change: { fear: -12, notice: 5 }
+        }
+      - { id: verdict-corridor-count, text: [Count the floorboards while moving, 数着木板往前走], to: verdict-map, when: [verdict-door-stay-fail], mark: verdict-counted-floor, change: { fear: -16 } }
+  verdict-map:
+    part: verdict
+    choices:
+      - {
+          id: verdict-map-fold,
+          text: [Fold the paper without covering the gap, 折起纸，但不遮住空白],
+          to: verdict-laboratory,
+          icon: lost-lamb/folded-note.png,
+          when: [verdict-copy-check-pass],
+          mark: verdict-preserved-gap,
+          change: { doubt: 8 }
+        }
+      - {
+          id: verdict-map-keep-error,
+          text: [Keep the crossed-out sentence visible, 让划掉的句子仍看得见],
+          to: verdict-laboratory,
+          when: [verdict-copy-check-fail],
+          mark: verdict-kept-contradiction,
+          change: { doubt: 10, fear: -6 }
+        }
+      - { id: verdict-map-pocket, text: [Put the paper away, 把纸收起来], to: verdict-laboratory, icon: lost-lamb/folded-note.png, change: { fear: -4 } }
+  verdict-laboratory:
+    part: verdict
+    choices:
+      - { id: verdict-lab-edge, text: [Watch from the threshold, 站在门槛上看], to: verdict-light, change: { doubt: 10, fear: 8 } }
+      - { id: verdict-lab-shut, text: [Push the door almost closed, 把门推得只剩一条缝], to: verdict-light, mark: verdict-lab-slit, change: { fear: -8 } }
+  verdict-light:
+    part: verdict
+    choices:
+      - { id: verdict-light-answer, text: [Ask the question without choosing a name, 先不指定名字，只问那个问题], to: verdict-answer, change: { doubt: 8 } }
+  verdict-answer:
+    part: verdict
+    choices:
+      - { id: verdict-answer-place, text: [Make room for the person who saw it, 给目击者留一个位置], to: verdict-threshold, mark: verdict-witness-place, change: { doubt: 8, notice: 10 } }
+  verdict-threshold:
+    part: verdict
+    choices:
+      - { id: verdict-threshold-test, text: [Ask why nobody came upstairs, 问为什么没人上楼], to: verdict-hear-again, change: { fear: 10 } }
+  verdict-hear-again:
+    part: verdict
+    note: [The same glass breaks behind every explanation., 每一种解释后面，都是同一阵玻璃碎裂声。]
+    choices:
+      - { id: verdict-hear-continue, text: [Keep asking for a complete account, 继续要求他们讲完整], to: verdict-table-again, change: { notice: 10, doubt: -12 } }
+      - { id: verdict-hear-listen, text: [Listen to where the voice comes from, 听清声音从哪里来], to: verdict-table-again, mark: verdict-listened-child, change: { doubt: 10 } }
+  verdict-table-again:
+    part: verdict
+    choices:
+      - { id: verdict-seal-answer, text: [Promise to keep their words inside the house, 答应把他们的话藏在家里], to: verdict, mark: verdict-vow-sealed, change: { doubt: -18, fear: -12 } }
+      - {
+          id: verdict-find-child,
+          text: [Refuse and look for the child upstairs, 不答应，去找楼上的孩子],
+          to: verdict-final-question,
+          mark: verdict-vow-refused,
+          change: { doubt: 10, fear: 12, notice: 10 }
+        }
+  verdict-final-question:
+    part: verdict
+    choices:
+      - { id: verdict-final-follow, text: [Look for the child who is calling, 去找那个正在喊人的孩子], to: verdict-child-call, change: { fear: -5 } }
+  verdict-child-call:
+    part: verdict
+    choices:
+      - { id: verdict-child-open, text: [Open the door yourself, 自己推开门], to: verdict }
+  verdict:
+    part: verdict
+    ending: verdict
+    note: [The visitor asked for silence. You remember what you answered., 来客要求你保密。你记得自己怎样回答。]
+    choices: []
+  main-start:
+    part: main
+    gate: branches
+    clock: [7, 14, 0]
+    note: [Sydney has not come. You still have the place beside your things., 悉尼没有来。你自己的东西旁边，还留着位置。]
+    choices:
+      - { id: main-wait, text: [Wait where the street is visible, 去能看见街道的地方等], to: main-missed, minutes: 40, change: { doubt: 8, fear: -5 } }
+  main-missed:
+    part: main
+    choices:
+      - { id: main-ask-sydney, text: [Find Sydney where no visit needs arranging, 去一个不用安排来访的地方找悉尼], to: main-school, minutes: 30, change: { doubt: -5 } }
+      - { id: main-show-drawing, text: [Take the drawing along, 带上那张画], to: main-school, when: [draw], mark: drawing-carried, minutes: 30, change: { doubt: -8 } }
+  main-school:
+    part: main
+    outside: true
+    clock: [2, 15, 0]
+    choices:
+      - { id: main-listen-friend, text: [Give Sydney time to answer, 给悉尼一点回答的时间], to: main-return, minutes: 15, change: { doubt: 5 } }
+  main-return:
+    part: main
+    note: [The visits were forbidden. Sydney did not finish saying why., 来访被禁止了。悉尼没能说完原因。]
+    choices:
+      - { id: main-return-supper, text: [Put the coat away, 把外套挂好], to: main-small-help, minutes: 20, change: { fear: -5 } }
+  main-small-help:
+    part: main
+    choices:
+      - { id: main-coat-mended, text: [Put the coat on its hook again, 把外套重新挂好], to: main-evening, minutes: 15, change: { fear: -5 } }
+  main-evening:
+    part: main
+    clock: [4, 18, 0]
+    note: [Your parents are excited tonight. They want you in bed early., 今晚父母很兴奋，想让你早点上床。]
+    choices:
+      - { id: main-eve-ask, text: [Ask why they are so excited, 问他们为什么这么兴奋], to: main-bed, mark: eve-ask, minutes: 10, change: { doubt: 8 } }
+      - { id: main-eve-stay, text: [Ask to stay up a little longer, 想再晚些睡], to: main-bed, minutes: 10, change: { fear: -3 } }
+  main-bed:
+    part: main
+    clock: [0, 20, 0]
+    choices:
+      - { id: main-close-eyes, text: [Lie down and wait for sleep, 躺下，等自己睡着], to: main-noise, minutes: 20, change: { fear: 15 } }
+  main-noise:
+    part: main
+    clock: [0, 23, 0]
+    choices:
+      - { id: main-night-call, text: [Call for your parents, 喊父母], to: main-listen, mark: called, minutes: 2, change: { fear: 15, notice: 18 } }
+      - { id: main-night-watch, text: [Watch the handle without moving, 不动，盯着门把], to: main-listen, minutes: 2, change: { fear: 10, notice: -5 } }
+  main-listen:
+    part: main
+    choices:
+      - {
+          id: main-breathe,
+          text: [Make a little space beneath the covers and breathe, 在被子下面撑出小空隙，呼吸],
+          to: main-count,
+          minutes: 5,
+          test: { stat: fear, threshold: 25, low: true, pass: main-count, fail: main-choke },
+          change: { fear: -8 }
+        }
+  main-count:
+    part: main
+    choices:
+      - { id: main-count-dawn, text: [Keep one finger on the loose stitch, 用一根手指勾着那针松线], to: main-grey, minutes: 15, change: { notice: -8 } }
+  main-choke:
+    part: main
+    choices:
+      - { id: main-choke-dawn, text: [Keep a little space beneath the covers until morning, 守住被子下的小空隙，等天亮], to: main-grey, minutes: 15, change: { fear: -12, notice: 10 } }
+  main-grey:
+    part: main
+    clock: [1, 7, 0]
+    note: [The windows broke. You stayed beneath the covers until morning., 窗户碎了。你藏在被子下面，直到早晨。]
+    choices:
+      - { id: main-downstairs, text: [Put your shoes on and go down, 穿好鞋，下楼], to: main-landing, minutes: 10, change: { fear: 8 } }
+  main-landing:
+    part: main
+    choices:
+      - { id: main-find-parents, text: [Call at your parents’ door, 去父母房门口喊人], to: main-door, minutes: 5, change: { notice: 12 } }
+      - { id: main-find-food, text: [Get behind the kitchen table first, 先到厨房桌子后面], to: main-pantry, minutes: 5, change: { fear: -5 } }
+  main-door:
+    part: main
+    choices:
+      - { id: main-open-parent, text: [Keep a foot outside while opening it, 留一只脚在外面，推开门], to: main-parent, minutes: 3, change: { fear: 10 } }
+  main-parent:
+    part: main
+    note: [A gaunt face and silver nails beneath the bed. You recognise a little movement., 床下有憔悴的脸和银色指甲。你认得一个小动作。]
+    choices:
+      - { id: main-back-parent, text: [Leave the bedroom and go down to the kitchen, 离开卧室，下楼去厨房], to: main-pantry, mark: saw-parent, minutes: 5, change: { fear: 15, doubt: -10 } }
+  main-pantry:
+    part: main
+    choices:
+      - { id: main-eat-first, text: [Eat enough to stop your hands shaking, 先吃一点，让手别抖], to: main-eat, mark: ate-first, minutes: 15, change: { fear: -12, notice: -5 } }
+      - { id: main-share-first, text: [Prepare all three portions first, 先做好三份食物], to: main-share, minutes: 15, change: { fear: 8, notice: 5 } }
+  main-eat:
+    part: main
+    choices:
+      - { id: main-fed-yourself, text: [Carry the other portions out, 把另外几份拿出去], to: main-feed, minutes: 5, change: { notice: 5 } }
+  main-share:
+    part: main
+    choices:
+      - { id: main-serve-first, text: [Carry the first plate out, 把第一盘拿出去], to: main-feed, minutes: 5, change: { notice: 10 } }
+  main-feed:
+    part: main
+    choices:
+      - {
+          id: main-offer,
+          text: [Slide the plate without calling again, 不再喊人，把盘子滑过去],
+          to: main-food-quiet,
+          minutes: 5,
+          test: { stat: notice, threshold: 25, low: true, pass: main-food-quiet, fail: main-food-spill },
+          change: { notice: -8 }
+        }
+  main-food-quiet:
+    part: main
+    choices:
+      - { id: main-feed-step-back, text: [Leave the plate and move away, 留下盘子，退开], to: main-clear, minutes: 5, change: { fear: -8 } }
+  main-food-spill:
+    part: main
+    choices:
+      - { id: main-feed-free, text: [Let go of the plate and free your sleeve, 松开盘子，抽回袖子], to: main-clear, minutes: 5, change: { fear: 12, notice: 10 } }
+  main-clear:
+    part: main
+    choices:
+      - { id: main-sweep-action, text: [Clear a strip beside the wall, 沿墙清出一条窄路], to: main-sweep, once: true, mark: path, minutes: 25, change: { notice: 15, fear: -8 } }
+      - { id: main-water-action, text: [Drink and wash at the sink, 去水槽边喝水、洗手], to: main-wash, once: true, mark: had-water, minutes: 20, change: { fear: -18, notice: -10 } }
+      - { id: main-garden-action, text: [See whether the gate still opens, 看看大门还能不能打开], to: main-garden, once: true, mark: outside-view, minutes: 20, change: { doubt: -10, notice: -5 } }
+      - { id: main-leave-yard, text: [Go outside along the strip you cleared, 沿清出的窄路出去], to: main-street, when: [path], minutes: 10, change: { fear: -5 } }
+      - {
+          id: main-quiet-garden,
+          text: [Use the garden doorway before the breathing moves, 趁呼吸还没换位置，从花园门走],
+          to: main-backgate,
+          when: [main-offer-pass],
+          unless: [path],
+          minutes: 10,
+          change: { doubt: 5, notice: -5 }
+        }
+  main-sweep:
+    part: main
+    choices:
+      - { id: main-sweep-return, text: [Leave the brush within reach, 把刷子放在够得到的位置], to: main-clear, minutes: 5 }
+  main-wash:
+    part: main
+    choices:
+      - { id: main-water-return, text: [Keep the cup on the counter, 把杯子留在柜台上], to: main-clear, minutes: 5 }
+  main-garden:
+    part: main
+    outside: true
+    note: [The gate is not locked. People are passing in the street., 大门没有锁。街上有人经过。]
+    choices:
+      - { id: main-garden-return, text: [Make room to get through the entrance, 留出能经过入口的空处], to: main-clear, minutes: 5 }
+  main-backgate:
+    part: main
+    outside: true
+    choices:
+      - { id: main-backgate-street, text: [Keep the wall between you and the broken windows, 让墙隔在你和碎窗之间], to: main-street, minutes: 10, change: { doubt: -5 } }
+  main-street:
+    part: main
+    outside: true
+    choices:
+      - {
+          id: main-call-help,
+          text: [Say that something happened to your parents, 说父母出事了],
+          to: main-helper,
+          unless: [verdict-vow-sealed],
+          minutes: 20,
+          test: { stat: doubt, threshold: 10, low: true, pass: main-helper, fail: main-silent },
+          change: { doubt: -10 }
+        }
+      - {
+          id: main-help-without-words,
+          text: [Keep the names to yourself and point to the broken window, 不说名字，只指给对方看碎窗],
+          to: main-silent,
+          when: [verdict-vow-sealed],
+          minutes: 20,
+          change: { doubt: 5, fear: 8 }
+        }
+  main-helper:
+    part: main
+    outside: true
+    choices:
+      - { id: main-helper-gate, text: [Let the person walk as far as the gate, 让对方陪到大门边], to: main-entrance, mark: first-help, minutes: 15, change: { fear: -10, doubt: -8 } }
+  main-silent:
+    part: main
+    outside: true
+    choices:
+      - { id: main-silent-gate, text: [Show the broken window instead, 改指给对方看碎窗], to: main-entrance, minutes: 15, change: { fear: 5, doubt: -5 } }
+  main-entrance:
+    part: main
+    choices:
+      - { id: main-let-visitor, text: [Stay beside the entrance while they look, 留在入口旁，让对方看看], to: main-visitor, minutes: 15, change: { notice: 10 } }
+  main-visitor:
+    part: main
+    choices:
+      - { id: main-visitor-step, text: [Ask them to wait outside the bedroom, 请对方别进卧室], to: main-private, minutes: 20, change: { notice: -5, fear: 5 } }
+  main-private:
+    part: main
+    note: [An adult has seen that something is wrong. They cannot explain the things beneath the bed., 有大人看出了不对劲，却解释不了床下的东西。]
+    choices:
+      - {
+          id: main-private-supper,
+          text: [Keep the offered contact where you can find it, 把留下的联系方式放在找得到的地方],
+          to: main-night-food,
+          mark: first-contact,
+          minutes: 20,
+          change: { doubt: -10 }
+        }
+  main-night-food:
+    part: main
+    clock: [0, 18, 0]
+    choices:
+      - { id: main-night-own-share, text: [Eat your own portion sitting down, 坐下来，吃自己那份], to: main-night-room, minutes: 30, change: { fear: -10 } }
+  main-night-room:
+    part: main
+    clock: [0, 21, 0]
+    choices:
+      - { id: main-night-rest, text: [Lie down where the latch is visible, 躺在能看见门闩的位置], to: main-morning, minutes: 30, change: { notice: -15 } }
+  main-morning:
+    part: main
+    clock: [1, 7, 0]
+    choices:
+      - { id: main-breakfast-start, text: [Prepare enough bread for the morning, 准备够早晨吃的面包], to: main-breakfast, minutes: 15, change: { fear: -5 } }
+  main-breakfast:
+    part: main
+    choices:
+      - { id: main-carry-all, text: [Balance all the breakfast on both hands, 用两只手端齐早餐], to: main-kitchen, mark: breakfast-full, minutes: 5, change: { notice: 12 } }
+      - { id: main-carry-one, text: [Leave one hand free, 腾出一只手], to: main-kitchen, mark: free-hand, minutes: 5, change: { fear: -5 } }
+  main-kitchen:
+    part: main
+    note: [The movement reached the kitchen. Yesterday’s safe place is not safe enough., 动静已经来到厨房。昨天安全的位置不够安全了。]
+    choices:
+      - { id: main-wet-cup, text: [Get around the table without picking the cup up, 绕过桌子，不捡杯子], to: main-cup, when: [breakfast-full], minutes: 10, change: { fear: 10 } }
+      - { id: main-hold-chair, text: [Keep the chair in front of you until you reach the garden, 让椅子一直挡在前面，退到花园], to: main-chair, when: [free-hand], minutes: 10, change: { notice: -5 } }
+  main-cup:
+    part: main
+    outside: true
+    choices:
+      - { id: main-cup-shop, text: [Take only what you can carry safely, 只拿能稳稳带走的东西], to: main-shop, minutes: 25, change: { fear: -10 } }
+  main-chair:
+    part: main
+    outside: true
+    choices:
+      - { id: main-chair-shop, text: [Go somewhere with people in it, 去一个有人待着的地方], to: main-shop, minutes: 25, change: { fear: -10 } }
+  main-shop:
+    part: main
+    outside: true
+    choices:
+      - {
+          id: main-errand-help,
+          text: [Admit that something is wrong and ask for company, 承认家里出事，请对方陪一段],
+          to: main-help-home,
+          unless: [verdict-vow-sealed],
+          mark: brought-help,
+          minutes: 30,
+          change: { doubt: -12, fear: -8 }
+        }
+      - {
+          id: main-shop-break-silence,
+          text: [Break your promise and ask for help, 违背保密的约定，开口求助],
+          to: main-help-home,
+          once: true,
+          when: [verdict-vow-sealed],
+          mark: verdict-vow-broken,
+          minutes: 30,
+          change: { doubt: 12, fear: 15, notice: 20 }
+        }
+      - { id: main-errand-hide, text: [Say that somebody is waiting at home, 说家里有人在等], to: main-alone-home, minutes: 30, change: { doubt: 10, fear: 5 } }
+      - {
+          id: main-errand-already,
+          text: [Tell the shopkeeper what you already told the last person, 把刚告诉那人的话，再说给店里的人听],
+          to: main-help-home,
+          when: [first-help],
+          minutes: 20,
+          change: { doubt: -6, fear: -4 }
+        }
+  main-help-home:
+    part: main
+    choices:
+      - { id: main-help-plan, text: [Show them the place you can wait safely, 给对方看能安全等着的位置], to: main-late, minutes: 15, change: { notice: 5 } }
+  main-alone-home:
+    part: main
+    choices:
+      - { id: main-alone-plan, text: [Use the contact left yesterday, 用昨天留下的联系方式], to: main-late, minutes: 15, change: { doubt: -8 } }
+  main-late:
+    part: main
+    choices:
+      - { id: main-watch-window, text: [Look out without standing in the opening, 避开开口，往外看], to: main-window, once: true, mark: window-checked, minutes: 15, change: { fear: -8, notice: -5 } }
+      - {
+          id: main-leave-message,
+          text: [Say exactly where someone should meet you, 说清该到哪里接你],
+          to: main-message,
+          once: true,
+          unless: [verdict-vow-sealed, contact-left],
+          mark: contact-left,
+          minutes: 25,
+          change: { doubt: -12 }
+        }
+      - {
+          id: main-message-break-silence,
+          text: ['Write where to find you, even though you promised silence', 写下接你的地方，哪怕答应过保密],
+          to: main-message,
+          icon: lost-lamb/open-note.png,
+          once: true,
+          when: [verdict-vow-sealed],
+          unless: [contact-left],
+          mark: verdict-vow-broken,
+          minutes: 25,
+          change: { fear: 12, notice: 15 }
+        }
+      - { id: main-make-rest, text: [Arrange somewhere to sit with the way out clear, 留出退路，整理一个能坐的位置], to: main-rest, once: true, mark: rest-space, minutes: 20, change: { fear: -15 } }
+      - {
+          id: main-keep-silence,
+          text: [Put the note away and follow the voice inside, 收起字条，循着屋里的声音走],
+          to: main-attempt,
+          icon: lost-lamb/folded-note.png,
+          when: [verdict-vow-sealed],
+          unless: [contact-left],
+          mark: kept-silence,
+          minutes: 10,
+          change: { doubt: -8, notice: 15 }
+        }
+      - { id: main-last-crossing, text: [Cross the hall while the light lasts, 趁天还亮，经过大厅], to: main-attempt, when: [contact-left], minutes: 10, change: { notice: 10 } }
+  main-window:
+    part: main
+    choices:
+      - { id: main-window-return, text: [Move away before you are called from below, 赶在楼下喊你前退开], to: main-late, minutes: 5 }
+  main-message:
+    part: main
+    note: [The message gives a place to meet. It does not need to explain the silver nails., 消息写清了见面地点，不必先解释银色指甲。]
+    choices:
+      - { id: main-message-return, text: [Leave the message where it can be seen, 把消息留在能被看见的位置], to: main-late, icon: lost-lamb/open-note.png, mark: contact-left, minutes: 5 }
+  main-rest:
+    part: main
+    choices:
+      - { id: main-rest-return, text: [Stand when your legs are steady enough, 等腿稳住再站起来], to: main-late, minutes: 5 }
+  main-attempt:
+    part: main
+    choices:
+      - { id: main-return-noise, text: [Draw the movement towards the garden, 把动静引向花园], to: main-noise-way, mark: garden-noise, minutes: 5, change: { notice: 18, fear: 8 } }
+      - { id: main-return-wall, text: [Keep close to the opposite wall, 贴着对面墙绕过去], to: main-wall-way, minutes: 5, change: { notice: -8, fear: 5 } }
+  main-noise-way:
+    part: main
+    choices:
+      - { id: main-noise-stairs, text: [Keep going up without looking back, 继续往上，不回头], to: main-upstairs, minutes: 3, change: { fear: 8 } }
+  main-wall-way:
+    part: main
+    choices:
+      - { id: main-wall-stairs, text: [Use the turn before it can follow, 赶在它跟来前穿过转角], to: main-upstairs, minutes: 3, change: { fear: 8 } }
+  main-upstairs:
+    part: main
+    choices:
+      - {
+          id: main-close-rug,
+          text: [Pull the rug clear and hold the door steady, 拖开地毯，稳住门],
+          to: main-latch,
+          minutes: 5,
+          test: { stat: fear, threshold: 35, low: true, pass: main-latch, fail: main-brace },
+          change: { notice: -12 }
+        }
+      - {
+          id: main-rest-rug,
+          text: [Use the slower movement you practised while resting, 用休息时练过的慢动作移开地毯],
+          to: main-latch,
+          when: [rest-space],
+          minutes: 10,
+          change: { fear: -8, notice: -10 }
+        }
+      - {
+          id: main-free-rug,
+          text: [Keep one hand on the frame while pulling the rug, 留一只手扶门框，再拖地毯],
+          to: main-latch,
+          when: [free-hand],
+          unless: [rest-space],
+          minutes: 10,
+          change: { fear: -5, notice: -10 }
+        }
+  main-latch:
+    part: main
+    choices:
+      - { id: main-latch-bed, text: [Move to the bed after checking the catch, 检查门闩后，移到床边], to: main-inbed, icon: lost-lamb/silver-latch.png, minutes: 5, change: { fear: -10 } }
+  main-brace:
+    part: main
+    choices:
+      - { id: main-brace-rug, text: [Keep your shoulder against it and pull the corner with your foot, 肩膀抵住，用脚拖开一角], to: main-inbed, minutes: 15, change: { fear: -5, notice: 12 } }
+  main-inbed:
+    part: main
+    choices:
+      - { id: main-listen-outside, text: [Listen for the ordinary voice outside, 听听外面那个普通的声音], to: main-last-call, minutes: 10, change: { doubt: -8, fear: -8 } }
+  main-last-call:
+    part: main
+    note: [One voice offers to keep everyone inside. Another calls from beyond the window., 一个声音许诺把所有人留下。另一个声音从窗外喊你。]
+    choices:
+      - { id: main-offer-vow, text: [Promise to keep everyone inside the door, 答应把门里的人都留下], to: main, icon: lost-lamb/empty-pillow.png, mark: main-vow-offered, minutes: 5 }
+      - {
+          id: main-refuse-vow,
+          text: [Refuse and call to the person outside, 不答应，喊门外的人],
+          to: main,
+          icon: lost-lamb/knocking-window.png,
+          unless: [verdict-vow-sealed],
+          mark: main-vow-refused,
+          minutes: 5,
+          change: { fear: 10 }
+        }
+      - {
+          id: main-break-final-silence,
+          text: [Break your promise and call to the person outside, 违背保密的约定，喊门外的人],
+          to: main,
+          icon: lost-lamb/knocking-window.png,
+          when: [verdict-vow-sealed],
+          mark: [main-vow-refused, verdict-vow-broken],
+          minutes: 5,
+          change: { fear: 10 }
+        }
+  main:
+    part: main
+    gate: branches
+    ending: main
+    choices: []

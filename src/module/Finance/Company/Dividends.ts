@@ -24,29 +24,25 @@ export interface DividendState {
 export default class Dividends {
   public constructor(private readonly company: Company) {}
 
-  public get state(): DividendState {
-    return this.company.board.state.distribution;
-  }
-
   public get cashResult(): number {
     const { industry, company } = V.Finance;
     const contract = company.contract;
     const advance = contract?.stage === 'production' ? contract.advance : Math.max(0, -(contract?.due ?? 0));
-    return industry.factories.reduce((sum, factory) => sum + factory.earned - factory.spent, 0) - this.state.office_paid - advance;
+    return industry.factories.reduce((sum, factory) => sum + factory.earned - factory.spent, 0) - V.Finance.company.board.distribution.office_paid - advance;
   }
 
   public start(): void {
-    this.state.opening_net ??= this.cashResult;
+    V.Finance.company.board.distribution.opening_net ??= this.cashResult;
   }
 
   public office(amount: number): void {
     if (this.company.board.listed) this.start();
-    this.state.office_paid += amount;
+    V.Finance.company.board.distribution.office_paid += amount;
   }
 
   public get next(): number {
     const { board } = this.company;
-    return (this.state.minutes?.day ?? board.state.appointment_day ?? Math.floor(Time.days)) + board.terms.meeting_interval;
+    return (V.Finance.company.board.distribution.minutes?.day ?? V.Finance.company.board.appointment_day ?? Math.floor(Time.days)) + board.terms.meeting_interval;
   }
 
   public get canMeet(): boolean {
@@ -55,16 +51,17 @@ export default class Dividends {
   }
 
   public get quote() {
+    const { distribution } = V.Finance.company.board;
     const { board, finance, operations } = this.company;
     const { factory_arrears, office_arrears, office_week } = operations.ledger;
     const sites = finance.industry.owned.map(factory => {
       const reserve = finance.industry.workingFunds(factory);
       return { factory, reserve, surplus: factory.cash - reserve };
     });
-    const settled = this.state.opening_net === null ? 0 : this.cashResult - this.state.opening_net;
-    const retained = settled - this.state.paid;
+    const settled = distribution.opening_net === null ? 0 : this.cashResult - distribution.opening_net;
+    const retained = settled - distribution.paid;
     const reserve = sites.reduce((sum, site) => sum + site.reserve, office_week);
-    const liquid = sites.reduce((sum, site) => sum + site.surplus, operations.state.cash - office_week);
+    const liquid = sites.reduce((sum, site) => sum + site.surplus, V.Finance.company.operations.cash - office_week);
     const covered = sites.length > 0 && sites.every(site => site.surplus >= 0) && liquid >= 0 && factory_arrears === 0 && office_arrears === 0;
     const shares = board.shares;
     const per_share = covered ? Math.max(0, Math.floor(Math.min(retained, liquid) / shares.total)) : 0;
@@ -72,9 +69,10 @@ export default class Dividends {
   }
 
   public vote(motion: Motion, meeting: number): boolean {
+    const { operations } = V.Finance.company;
+    const { distribution } = V.Finance.company.board;
     if (V.passage !== 'Deadwood Reblooms Company Boardroom' || !this.canMeet || meeting !== this.next || !['retain', 'half', 'dividend'].includes(motion)) return false;
     this.start();
-    const { operations } = this.company;
     const { brokerage } = V.Finance;
     const quote = this.quote;
     const day = Math.floor(Time.days);
@@ -95,11 +93,11 @@ export default class Dividends {
         public: shares.public * per_share
       };
       const player = receipt.founder + receipt.bought;
-      if (!brokerage.opened || ![brokerage.cash + player, brokerage.dividends + player, this.state.paid + total].every(Number.isSafeInteger)) return false;
+      if (!brokerage.opened || ![brokerage.cash + player, brokerage.dividends + player, distribution.paid + total].every(Number.isSafeInteger)) return false;
 
-      const officeShortfall = Math.max(0, quote.office_week - operations.state.cash);
-      const central = Math.min(total, Math.max(0, operations.state.cash - quote.office_week));
-      operations.state.cash += officeShortfall - central;
+      const officeShortfall = Math.max(0, quote.office_week - operations.cash);
+      const central = Math.min(total, Math.max(0, operations.cash - quote.office_week));
+      operations.cash += officeShortfall - central;
       let remaining = total + officeShortfall - central;
       for (const { factory, surplus } of sites) {
         const paid = Math.min(surplus, remaining);
@@ -108,10 +106,10 @@ export default class Dividends {
       }
       brokerage.cash += player;
       brokerage.dividends += player;
-      this.state.paid += total;
-      this.state.last_payment = receipt;
+      distribution.paid += total;
+      distribution.last_payment = receipt;
     }
-    this.state.minutes = { day, motion, fund, trust };
+    distribution.minutes = { day, motion, fund, trust };
     return true;
   }
 }

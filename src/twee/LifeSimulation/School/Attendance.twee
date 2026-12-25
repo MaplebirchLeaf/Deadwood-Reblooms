@@ -53,7 +53,7 @@
   <<case 'sydney_cover'>>
     <<lanSwitch 'You hand the pile in together. “We’d have been here till tea if you’d done both,” Sydney whispers on the way back.' '你们一起把留堂条交上去。“要是全让你一个人干，”悉尼回来时小声说，“晚饭都得在这儿吃了。”'>>
   <<case 'sydney_note'>>
-    <<lanSwitch 'You tell Leighton who spotted the extra slip. “I’d have missed that,” <<he>> admits. Sydney looks pleased.' '你告诉礼顿，是悉尼发现多夹了一张。“我倒是没看出来。”<<he>>承认道。悉尼听了很高兴。'>>
+    <<lanSwitch 'You tell Leighton who spotted the extra slip. “I’d have missed that,” <<he>> admits. Sydney looks pleased.' '你告诉礼顿，是悉尼发现多夹了一张。“我都没看出来。”<<he>>承认道。悉尼听了很高兴。'>>
   <<case 'file'>>
     <<lanSwitch 'You hand Leighton the last slip. <<He>> runs a thumb down the pile. “Good. That’s me done for the day.”' '你把最后一张留堂条递给礼顿。<<He>>用拇指翻了翻那摞纸。“行，我今天的活儿算干完了。”'>>
   <<default>>
@@ -79,47 +79,46 @@
 :: Deadwood Reblooms Life Simulation Attendance Application
 <<set $outside to 0>><<set $location to 'school'>><<schooleffects>><<effects>>
 <<npc Leighton>><<person1>>
-<<lanSwitch 'You ask Leighton to review an application to arrange your own attendance. <<He>> pulls out your marks for all four subjects.' '你请礼顿审核自行安排上课时间的申请。<<He>>抽出四门课的成绩单。'>><br><br>
+<<lanSwitch 'You ask if you can study at home. Leighton pulls out your school report.' '你问礼顿能不能在家自学。礼顿翻出你的成绩单。'>><br>
 <<if maplebirch.get('LifeSimulation').school.attendance.meetsAcademicRequirement>>
-  <<if C.npc.Leighton.love gte 10>>
-    <<lanSwitch '"These marks are hard to argue with," <<he>> says. "You still need your guardian to sign."' '“这样的成绩，倒没什么可反对的。”<<he>>说，“但还要监护人签字。”'>><br><br>
-    <<icon 'school/exemption.png'>><<lanLink ['Ask Leighton to review your marks', '请礼顿审核成绩'] 'Deadwood Reblooms Life Simulation Attendance Application Result'>><</lanLink>><br>
-  <<elseif $headblackmailed is 1>>
-    <<lanSwitch 'Leighton pauses when you mention the matter you both remember. <<He>> agrees to review your marks, but leaves Bailey\'s signature line blank.' '你提起那件彼此都记得的事。礼顿停下笔，答应审核成绩，却把贝利的签名栏留了下来。'>><br><br>
-    <<crimeicon>><<lanLink ['Press Leighton to review the form', '要求礼顿审核申请'] 'Deadwood Reblooms Life Simulation Attendance Application Result'>><</lanLink>><br>
+  <<if Memories.Leighton.has('pcBlackmailedWithDarrylPhotos')>>
+    <<if Memories.Leighton.has('pcDemandedNoDetention')>>
+      <<lanSwitch '“First you get out of detention. Now you want out of lessons as well?” Leighton reaches for a pen.' '“免了留堂还不够，连课也不想上了？”礼顿伸手去拿笔。'>>
+    <<else>>
+      <<lanSwitch '“I suppose you’ve got copies of those photographs at home too.” Leighton reaches for a pen.' '“我猜你家里还留着几张照片吧。”礼顿伸手去拿笔。'>>
+    <</if>><br><br>
+    <<icon 'school/exemption.png'>><<lanLink ['Hand over the form', '递上申请表'] 'Deadwood Reblooms Life Simulation Attendance Application Result'>><</lanLink>><br>
+  <<elseif C.npc.Leighton.love gte 10>>
+    <<lanSwitch '“I wish the rest of your class could manage that much with a teacher in the room.”' '“你们班其他人有老师盯着，能考成这样就好了。”'>><br><br>
+    <<icon 'school/exemption.png'>><<lanLink ['Hand over the form', '递上申请表'] 'Deadwood Reblooms Life Simulation Attendance Application Result'>><</lanLink>><br>
   <<else>>
-    <span class='pink'><<lanSwitch 'Leighton has reviewed your marks, but you still need at least 10 affection with Leighton or to have already blackmailed the headteacher.' '礼顿看过成绩，但个人好感还需达到10，或你已经成功勒索过礼顿，才会受理申请。'>></span><br>
+    <<lanSwitch '“And who’s going to make sure you’re studying?” Leighton shuts the folder.' '“那谁来盯着你念书？”礼顿合上了文件夹。'>><br>
     <<if hasSexStat('promiscuity', 3) and !$LifeSimulation.school.attendance_exempt and $LifeSimulation.school.leighton_approval_day lt 0>>
-      <br><<icon 'school/exemption.png'>><<lanLink ['Offer to discuss the application privately after hours', '提议放学后私下谈谈申请的事'] 'Deadwood Reblooms Life Simulation Attendance Application Private'>><</lanLink>><<promiscuityLabel 3>><br>
+      <br><<icon 'school/exemption.png'>><<lanLink ['Ask to speak in private', '提议私下谈谈'] 'Deadwood Reblooms Life Simulation Attendance Application Private'>><</lanLink>><<promiscuityLabel 3>><br>
     <</if>>
   <</if>>
 <<else>>
-  <span class='pink'><<lanSwitch 'Leighton accepts the Perfect Record feat or at least an A* in all four subjects and overall.' '获得「完美成绩」成就，或目前四科和总评均达到 A*，即可满足礼顿的成绩要求。'>></span><br>
-  <<deadwood-reblooms-card 'School report' '成绩单'>>
-    <<for _marks range [ ['Overall performance', '总体表现', $schooltrait], ['Science', '科学', maplebirch.get('LifeSimulation').school.grades.level('science')], ['Maths', '数学', maplebirch.get('LifeSimulation').school.grades.level('maths')], ['English', '语文', maplebirch.get('LifeSimulation').school.grades.level('english')], ['History', '历史', maplebirch.get('LifeSimulation').school.grades.level('history')] ]>>
-      <<lanSwitch _marks[0] _marks[1]>><<lanSwitch ': ' '：'>><span @class="_marks[2] is 5 ? 'gold' : _marks[2] gte 4 ? 'green' : 'red'"><<if _marks[2] is 5>>S<<elseif _marks[2] gte 4>>A*<<else>><<lanSwitch 'Below A*' '尚未达到A*'>><</if>></span><br>
-    <</for>>
-  <</deadwood-reblooms-card>>
+  <<lanSwitch '“Get your marks up first.” Leighton hands back your report.' '“先把成绩提上去再说。”礼顿把成绩单还给你。'>><br>
 <</if>>
 <br><<getouticon>><<lanLink ['Return to the head teacher’s office', '返回校长办公室'] "Head's Office">><</lanLink>>
 
 :: Deadwood Reblooms Life Simulation Attendance Application Private
 <<set $outside to 0>><<set $location to 'school'>><<schooleffects>><<effects>>
 <<npc Leighton>><<person1>>
-<<if maplebirch.get('LifeSimulation').school.attendance.meetsAcademicRequirement and C.npc.Leighton.love lt 10 and $headblackmailed isnot 1 and !$LifeSimulation.school.attendance_exempt and $LifeSimulation.school.leighton_approval_day lt 0 and hasSexStat('promiscuity', 3)>>
+<<if maplebirch.get('LifeSimulation').school.attendance.meetsAcademicRequirement and C.npc.Leighton.love lt 10 and !Memories.Leighton.has('pcBlackmailedWithDarrylPhotos') and !$LifeSimulation.school.attendance_exempt and $LifeSimulation.school.leighton_approval_day lt 0 and hasSexStat('promiscuity', 3)>>
   <<set $LifeSimulation.school.leighton_approval_day to Time.days>>
   <<pass 20>>
   <<language>>
     <<option 'EN'>>
       You close the office door behind you and lean over the desk, making it clear you aren't here to talk about exam averages. Leighton's pen stills. After a slow look, <<he>> locks the latch and keeps you behind the desk until <<his>> breathing evens out.
       <br><br>
-      When <<he>> finally reaches for the stamp, <<his>> collar is crooked. "Bring it back with Bailey's signature. Until then, lessons are still compulsory."
+      When <<he>> finally signs the form, <<his>> collar is crooked.
     <<option 'CN'>>
       你反手关上办公室的门，俯身撑在桌沿，意思再明白不过：你不是来谈平均分的。礼顿的笔停了下来。<<He>>慢条斯理地打量你一眼，起身反锁上门，把你按在桌后，直到呼吸渐渐平复。
       <br><br>
-      等<<he>>终于伸手去拿印章时，领口还有些乱。“拿到贝利的签名再来。在那之前，你还得照常上课。”
+      <<He>>总算签了字，领口还歪着。
   <</language>><<promiscuityMessage 3>><<npcincr Leighton lust 5>><<arousal 400>><<gglust 'Leighton'>><<ggarousal>><br><br>
-  <span class='gold'><<lanSwitch 'The school review is complete. Bailey\'s permission is still required.' '学校审核已通过，还需贝利许可。'>></span><br>
+  <<deadwood-reblooms-school-file-exemption>>
 <<else>>
   <<lanSwitch 'Leighton sets the form aside. Your application cannot be approved today.' '礼顿放下表格。今天还不能通过申请。'>><br>
 <</if>>
@@ -130,31 +129,28 @@
 <<npc Leighton>><<person1>>
 <<if maplebirch.get('LifeSimulation').school.attendance.canApply>>
   <<set $LifeSimulation.school.leighton_approval_day to Time.days>>
-  <<if $headblackmailed is 1>>
-    <<lanSwitch 'Leighton\'s jaw tightens as <<he>> signs the school half of the form. "Get Bailey\'s signature and stay out of trouble. Do not mistake this for leniency."' '礼顿下颌绷紧，签下了学校那一栏。“拿到贝利的签名，别给我惹事。别把这当成宽容。”'>><br><br>
+  <<if Memories.Leighton.has('pcBlackmailedWithDarrylPhotos')>>
+    <<lanSwitch '“Keep those to yourself.” Leighton signs without looking up.' '“照片你自己收好。”礼顿头也没抬，签了字。'>>
   <<elseif C.npc.Leighton.love gte 20>>
-    <<lanSwitch 'Leighton reads the form and signs the school half with a measured nod. "Bring it back with Bailey\'s signature. I trust you will still keep up with your marks."' '礼顿看过表格，克制地点了点头，签下学校那一栏。“拿去让贝利签字吧。我相信你不会落下功课。”'>><br><br>
-  <<elseif $delinquency gte 200>>
-    <<lanSwitch 'Leighton glances at your disciplinary record before signing the school half with a sharp stroke. "Bring it back with Bailey\'s signature. Until then, you are still expected in class."' '礼顿扫了一眼你的违纪记录，笔锋冷硬地签下学校那一栏。“拿到贝利的签名再来。在那之前，你仍得照常上课。”'>><br><br>
+    <<lanSwitch '“I’ll be looking out for your results on Friday,” Leighton says as <<he>> signs.' '“星期五我可要看你的成绩。”礼顿说着，签上了名字。'>>
+  <<elseif $delinquency gte 200 and $LifeSimulation.school.role is 'student'>>
+    <<lanSwitch 'Leighton signs, then taps the pile of detention slips. “This doesn’t get you out of detention.”' '礼顿签了字，又敲了敲那摞留堂条。“该留堂的时候，你还得来。”'>>
   <<else>>
-    <<lanSwitch 'Leighton signs the school half of the form. "Bring it back with Bailey\'s signature. Until then, lessons are still compulsory."' '礼顿签了学校的那一栏。“拿到贝利的签名再来。在那之前，你还得照常上课。”'>><br><br>
-  <</if>>
-  <span class='gold'><<lanSwitch 'The school review is complete. Bailey\'s permission is still required.' '学校审核已通过，还需贝利许可。'>></span><br>
+    <<lanSwitch 'Leighton signs beneath your name.' '礼顿在你的名字下面签了字。'>>
+  <</if>><br><br>
+  <<deadwood-reblooms-school-file-exemption>>
 <<else>>
-  <<if $delinquency gte 200>>
-    <<lanSwitch 'Leighton sets the form aside without hesitation. "With your disciplinary record, I have no reason to approve an exemption today."' '礼顿毫不犹豫地把表格放到一旁。“以你现在的违纪记录，我今天没理由批这份免听。”'>><br>
-  <<else>>
-    <<lanSwitch 'Leighton sets the form aside. Your application cannot be approved today.' '礼顿放下表格。今天还不能通过申请。'>><br>
-  <</if>>
+  <<lanSwitch 'Leighton puts the form aside.' '礼顿把申请表搁在一边。'>><br>
 <</if>>
 <br><<getouticon>><<lanLink ['Return to the head teacher’s office', '返回校长办公室'] "Head's Office">><</lanLink>>
 
 :: Deadwood Reblooms Life Simulation Attendance Approval
+<<if $Romance?.robin.bailey_defeated>><<main_hall_icon>><<lanLink ['Main hall', '大厅'] 'Orphanage'>><</lanLink>><<exit>><</if>>
 <<set $outside to 0>>
 <<set $location to 'home'>>
 <<effects>>
 <<npc Bailey>><<person1>>
-<<if $LifeSimulation.school.leighton_approval_day gte 0 and !$LifeSimulation.school.attendance_exempt and !$LifeSimulation.school.bailey_signed>>
+<<if maplebirch.get('LifeSimulation').school.attendance.step is 'sign'>>
   <<if maplebirch.get('LifeSimulation').school.attendance.canSign>>
     <<if $Finance?.orphanage.pc_bought_out>>
       <<lanSwitch 'Bailey glances at Leighton’s signature. “You’ve paid up. What you do with your mornings is your business.”' '贝利瞥了一眼礼顿的签名。“钱都付清了。早上爱干什么，随你。”'>>
@@ -180,22 +176,23 @@
 <<getouticon>><<lanLink ['Leave', '离开'] _return>><</lanLink>>
 
 :: Deadwood Reblooms Life Simulation Attendance Approval Lewd
+<<if $Romance?.robin.bailey_defeated>><<main_hall_icon>><<lanLink ['Main hall', '大厅'] 'Orphanage'>><</lanLink>><<exit>><</if>>
 <<set $outside to 0>>
 <<set $location to 'home'>>
 <<effects>>
 <<npc Bailey>><<person1>>
-<<if $LifeSimulation.school.leighton_approval_day gte 0 and !$LifeSimulation.school.attendance_exempt and !$LifeSimulation.school.bailey_signed and !maplebirch.get('LifeSimulation').school.attendance.canSign and hasSexStat('promiscuity', 3)>>
+<<if maplebirch.get('LifeSimulation').school.attendance.step is 'sign' and !maplebirch.get('LifeSimulation').school.attendance.canSign and hasSexStat('promiscuity', 3)>>
   <<set $LifeSimulation.school.bailey_signed to true>>
   <<pass 15>>
   <<language>>
     <<option 'EN'>>
-      Bailey looks up from the ledger, eyes cold as <<he>> weighs the cost. Without a word, <<he>> rises, turns the key in the office door, and forces you down over the edge of the desk. <<He>> takes <<his>> payment with brisk, impersonal roughness, treating your body like just another debt to collect.
+      Bailey turns the key in the lock. The form slips off the desk as <<he>> pushes you down.
       <br><br>
-      When <<he>> is finished, <<he>> straightens <<his>> clothes without looking back at you, uncaps <<his>> pen, and scrawls <<his>> signature across the guardian line. <<He>> drops the form beside your elbow. "That covers the ink. Your rent is still due."
+      Afterwards, Bailey holds out a hand. “Well? Where’s the bloody thing?” You pick the form up off the floor. Bailey signs it against your back. “Rent’s still due.”
     <<option 'CN'>>
-      贝利从账本上抬起眼，目光冷漠地掂量了片刻。<<He>>一言不发地起身反锁上办公室的门，一把将你按在桌沿上。<<He>>粗暴而毫无感情地索取着这笔报酬，动作干脆得像在催收另一笔欠款。
+      贝利反锁了门。<<He>>把你按下去时，表格从桌沿滑到了地上。
       <br><br>
-      事毕，<<he>>看也不看你一眼便理好衣衫，拔开笔帽在监护人一栏草草签下名字，把表格丢在你手边。“这只算抵了签名。房租一分不能少。”
+      事后，贝利朝你伸出手。“愣着干什么？表呢？”你从地上捡起那张纸。贝利垫着你的背签了字。“房租照交。”
   <</language>><<promiscuityMessage 3>><<pain 4>><<arousal 400>><<gpain>><<ggarousal>><br><br>
   <span class='green'><<lanSwitch 'Bailey has signed the guardian section.' '贝利签了监护人的那一栏。'>></span><br>
   <span class='teal'><i><<lanSwitch 'Take the form back to Leighton before skipping any lessons.' '要把表格交回礼顿，上课才能由你自行安排。'>></i></span><br>
@@ -209,20 +206,22 @@
 :: Deadwood Reblooms Life Simulation Attendance Filing
 <<set $outside to 0>><<set $location to 'school'>><<schooleffects>><<effects>>
 <<npc Leighton>><<person1>>
-<<if maplebirch.get('LifeSimulation').school.attendance.canFile>>
+<<if maplebirch.get('LifeSimulation').school.attendance.step is 'file'>>
   <<set $LifeSimulation.school.attendance_exempt to true>>
-  <<if $headblackmailed is 1>>
-    <<lanSwitch 'Leighton checks Bailey\'s signature, stamps the form with barely concealed resentment, and files it away. "Keep out of my sight unless an exam requires you."' '礼顿看了眼贝利的签名，脸色阴沉地在表格上盖章归档。“除了考试，别让我看见你。”'>><br><br>
-  <<elseif C.npc.Leighton.love gte 20>>
-    <<lanSwitch 'Leighton checks Bailey\'s signature, stamps the form neatly, and files it. "You have earned the leeway. Just remember that the exams are not going away."' '礼顿看了眼贝利的签名，工整地盖章归档。“你担得起这份宽限。别忘了考试还在后头。”'>><br><br>
-  <<elseif $delinquency gte 200>>
-    <<lanSwitch 'Leighton verifies Bailey\'s signature, stamps the form with a sharp click, and locks it in the cabinet. "Missing lessons will not excuse any further trouble on school grounds."' '礼顿核验过贝利的签名，重重盖下印章并锁进文件柜。“免听可不代表你在校内惹事能网开一面。”'>><br><br>
-  <<else>>
-    <<lanSwitch 'Leighton checks Bailey\'s signature, stamps the form, and files it. "The choice to attend is yours now. The exams are not going away."' '礼顿看了眼贝利的签名，在表格上盖章并归档。“来不来上课由你决定，考试可不会因此取消。”'>><br><br>
+  <<if !$LifeSimulation.school.bailey_signed>>
+    <<lanSwitch 'Leighton draws a line through the space for your guardian’s signature. “I heard about the orphanage.”' '礼顿划掉了监护人签字那一栏。“孤儿院的事我听说了。”'>><br>
   <</if>>
+  <<if Memories.Leighton.has('pcBlackmailedWithDarrylPhotos')>>
+    <<lanSwitch '“See you at the exams. Preferably no sooner.” Leighton locks the form away.' '“考试见。在那之前，最好别让我看见你。”礼顿把表格锁进了抽屉。'>>
+  <<elseif C.npc.Leighton.love gte 20>>
+    <<lanSwitch '“Do come and see me if you fall behind.” Leighton stamps the form.' '“要是跟不上了，记得来找我。”礼顿在表上盖了章。'>>
+  <<elseif $delinquency gte 200 and $LifeSimulation.school.role is 'student'>>
+    <<lanSwitch '“One less name on the register.” Leighton stamps the form. “With any luck, one less on my detention list.”' '“点名册上少了一个。”礼顿盖了章。“但愿留堂名单上也能少一个。”'>>
+  <<else>>
+    <<lanSwitch 'Leighton stamps the form. “You’ll still have to sit the exams.”' '礼顿盖了章。“考试还是得来。”'>>
+  <</if>><br>
   <span class='green'><<lanSwitch 'Missing lessons will no longer count as truancy.' '缺课不再记作旷课。'>></span><br>
-  <<lanSwitch 'Your exemption remains separate from any student council position.' '免听凭证与学生会职务分别办理。'>><br>
 <<else>>
-  <<lanSwitch 'The form still lacks one of the required signatures.' '表格仍缺少必要的签名。'>><br>
+  <<lanSwitch 'Leighton puts the form aside.' '礼顿把申请表搁在一边。'>><br>
 <</if>>
 <br><<getouticon>><<lanLink ['Return to the head teacher’s office', '返回校长办公室'] "Head's Office">><</lanLink>>

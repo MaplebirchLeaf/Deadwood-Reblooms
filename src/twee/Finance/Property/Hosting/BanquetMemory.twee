@@ -23,6 +23,14 @@
 
 <<widget 'deadwood-reblooms-banquet-memory-reply'>>
   <<set _memory_name to _args[0], _memory to _args[1]>>
+  <<if _memory.result is 'early'>>
+    <<switch _memory_name>>
+      <<case 'Robin'>><<lanSwitch '“I wanted to say goodbye. I couldn’t find you.”' '“走的时候我想跟你说一声的，到处都找不着你。”'>>
+      <<case 'Whitney'>><<lanSwitch '“Did I miss anything good? Any fights?”' '“我走了以后呢？打起来没？”'>>
+      <<case 'Kylar'>><<lanSwitch '“Who stayed the longest? Did you walk them home?”' '“谁最后一个走的？你送人家回家了？”'>>
+      <<case 'Sydney'>><<lanSwitch '“Sorry I had to rush off. I was nearly late for prayers.”' '“那天走得太急了，抱歉。我差点就赶不上晚祷了。”'>>
+    <</switch>><<exit>>
+  <</if>>
   <<switch _memory_name>>
     <<case 'Robin'>>
       <<if _memory.result is 'good'>>
@@ -54,8 +62,7 @@
 
 <<widget 'deadwood-reblooms-banquet-departure'>>
   <<set $_depart_name to _args[0]>>
-  <<set $_depart_memory to maplebirch.get('Finance').realEstate.banquet.state.memories[$_depart_name]>>
-  <<if !$_depart_memory or $_depart_memory.day isnot Math.floor(Time.days)>><<exit>><</if>>
+  <<if $Finance.real_estate.banquet.interrupted or !(isLoveInterest($_depart_name) or maplebirch.get('Finance').realEstate.residents.address($_depart_name))>><<exit>><</if>>
   <<switch $_depart_name>>
     <<case 'Robin'>><<lanSwitch '“Need a hand washing up?” Robin is already halfway to the kitchen.' '“碗要我帮忙洗吗？”罗宾已经往厨房去了。'>>
     <<case 'Whitney'>><<lanSwitch '“Bet you thought I’d do the dishes.” Whitney grins. “Keep dreaming.”' '“还等着我给你洗碗呢？”惠特尼咧嘴一笑。“想得美。”'>>

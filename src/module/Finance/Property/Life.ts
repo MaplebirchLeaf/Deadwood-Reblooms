@@ -42,7 +42,6 @@ export interface PropertyLifeState {
     role: StaffRole | null;
     choice: 'join' | 'help' | 'read' | 'leave' | null;
   } | null;
-  recollections: Partial<Record<string, { property_id: string; day: number; choice: 'join' | 'leave' }>>;
 }
 
 const wineRooms = ['Home', 'Lounge', 'Kitchen', 'Wine Cellar'].map(room => `Deadwood Reblooms Property ${room}`);
@@ -114,12 +113,8 @@ export default class PropertyLife {
     return bath;
   }
 
-  public get daily(): PropertyLifeState['daily'] {
-    return V.Finance.real_estate.life.daily;
-  }
-
   public get pending(): boolean {
-    const daily = this.daily;
+    const daily = V.Finance.real_estate.life.daily;
     const property = this.estate.current;
     if (!daily || daily.choice || !property || daily.property !== property.id || daily.day !== Math.floor(Time.days) || !this.available) return false;
     const outings = this.estate.outings;
@@ -130,11 +125,12 @@ export default class PropertyLife {
   }
 
   public arrive(): void {
+    const estate = V.Finance.real_estate;
     const property = this.estate.current;
     if (!property || !this.available) return;
     const outings = this.estate.outings;
     if (outings.note || outings.memory || outings.offer || outings.waiting || outings.travelling || this.estate.banquet.active || outings.propose()) return;
-    if (V.Finance.real_estate.life.daily_day >= Math.floor(Time.days)) return;
+    if (estate.life.daily_day >= Math.floor(Time.days)) return;
     const residents = this.estate.household.home.filter(resident => (Time.hour >= 17 || Time.hour < 7) && this.free(resident.id, 10));
     const roles = this.estate.staff.roles.filter(role => this.estate.staff.active(role) && V.per_npc?.[this.estate.staff.key(role)]);
     const kinds: Array<'resident' | 'staff' | 'house'> = ['house'];
@@ -142,9 +138,9 @@ export default class PropertyLife {
     if (roles.length) kinds.push('staff');
     const pick = this.core.SugarCube.Scripting.evalJavaScript('random') as (min: number, max: number) => number;
     const kind = kinds[pick(0, kinds.length - 1)];
-    V.Finance.real_estate.life.daily_day = Math.floor(Time.days);
-    V.Finance.real_estate.life.daily = {
-      day: V.Finance.real_estate.life.daily_day,
+    estate.life.daily_day = Math.floor(Time.days);
+    estate.life.daily = {
+      day: estate.life.daily_day,
       property: property.id,
       kind,
       variant: pick(0, (kind === 'house' ? this.events.house.length : kind === 'resident' ? this.events.variants : 3) - 1),
@@ -155,7 +151,7 @@ export default class PropertyLife {
   }
 
   public finish(choice: NonNullable<PropertyLifeState['daily']>['choice']): boolean {
-    const daily = this.daily;
+    const daily = V.Finance.real_estate.life.daily;
     const property = this.estate.current;
     if (!daily || daily.choice || !property || daily.property !== property.id || daily.day !== Math.floor(Time.days) || !this.available) return false;
     const outings = this.estate.outings;
@@ -180,9 +176,9 @@ export default class PropertyLife {
     if (this.estate.residents.config.rural[name]) return this.estate.rural.present(name, duration);
     const until = Time.date.timeStamp + duration * 60;
     const outings = this.estate.outings;
-    const visit = outings.state.visits[name];
+    const visit = V.Finance.real_estate.outings.visits[name];
     if (visit && visit.property === this.estate.current?.id && visit.at === 'deadwood_reblooms_home' && visit.until > Time.date.timeStamp && visit.until <= until) return false;
-    const plan = outings.plan;
+    const plan = V.Finance.real_estate.outings.plan;
     if (outings.live && plan?.name === name && plan.stage === 'booked' && (plan.at > Time.date.timeStamp ? plan.at : plan.at + 1800) <= until) return false;
     const end = name === 'Adrian' ? (Time.isWeekEnd() ? 24 : 9) : ['Sydney', 'Avery'].includes(name) ? 6 : 7;
     const now = Time.hour * 60 + Time.minute;
@@ -197,10 +193,6 @@ export default class PropertyLife {
   public canSit(name: string, property: string): boolean {
     const room = companyRooms[this.core.passage.title];
     return this.available && !!room && this.estate.current?.id === property && this.estate.household[room].some(profile => profile.id === name) && this.free(name, 20);
-  }
-
-  public get scene(): PropertyLifeState['scene'] {
-    return V.Finance.real_estate.life.scene;
   }
 
   public dishes(portions: number, drink = false): string[] {
@@ -232,7 +224,7 @@ export default class PropertyLife {
   }
 
   public canContinueWine(choice: 'talk' | 'close' | 'bedroom'): boolean {
-    const scene = this.scene;
+    const scene = V.Finance.real_estate.life.scene;
     if (this.core.passage.title !== 'Deadwood Reblooms Property Life Finish' || scene?.action !== 'wine' || !scene.partner) return false;
     if (scene.followup !== (choice === 'bedroom' ? 'close' : undefined)) return false;
     if (!this.available || scene.property_id !== this.estate.current?.id || !window.isLoveInterest(scene.partner)) return false;
@@ -279,8 +271,9 @@ export default class PropertyLife {
   }
 
   public begin(action: Activity, item: string | null = null, partner = V.Finance.real_estate.room_companion): boolean {
+    const estate = V.Finance.real_estate;
     // 同一个开酒链接在页面跳转前不能再次消费，返回房间时由酒菜单结束旧场景。
-    if (action === 'wine' && this.scene?.action === 'wine') return false;
+    if (action === 'wine' && V.Finance.real_estate.life.scene?.action === 'wine') return false;
     if (!this.ready(action, minutes[action], partner)) return false;
     if (action === 'wine') {
       const wine = this.wineOptions.find(option => option.key === item);
@@ -290,10 +283,10 @@ export default class PropertyLife {
     } else if ((action === 'meal' || action === 'tea') && (!item || !this.hasPortions(item, 2, action === 'tea'))) return false;
     const property = this.estate.current!;
     const key = `${partner ?? 'pc'}:${action}`;
-    const first = V.Finance.real_estate.life.days[key] !== Time.days;
+    const first = estate.life.days[key] !== Time.days;
     // 活动完成后再由原有日记录占用首次收益，开始时只保留本次场景。
     const supported = this.estate.staff.active(action === 'tidy' ? 'housekeeper' : 'cook') && ['meal', 'tea', 'tidy'].includes(action);
-    V.Finance.real_estate.life.scene = {
+    estate.life.scene = {
       property_id: property.id,
       action,
       partner,
@@ -301,15 +294,16 @@ export default class PropertyLife {
       first,
       item,
       origin: this.core.passage.title,
-      floor: this.estate.state.floor,
+      floor: estate.floor,
       at: Time.date.timeStamp
     };
     return true;
   }
 
   public clear(id: string): void {
-    if (V.Finance.real_estate.life.bath?.property_id === id) V.Finance.real_estate.life.bath = null;
-    if (V.Finance.real_estate.life.scene?.property_id === id) V.Finance.real_estate.life.scene = null;
-    if (V.Finance.real_estate.life.daily?.property === id) V.Finance.real_estate.life.daily = null;
+    const estate = V.Finance.real_estate;
+    if (estate.life.bath?.property_id === id) estate.life.bath = null;
+    if (estate.life.scene?.property_id === id) estate.life.scene = null;
+    if (estate.life.daily?.property === id) estate.life.daily = null;
   }
 }

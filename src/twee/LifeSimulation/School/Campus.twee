@@ -1,12 +1,19 @@
 :: Deadwood Reblooms School Campus [widget]
 
-<!-- 礼顿先审成绩，贝利只签监护人许可。原版连续交租次数作为贝利的条件。 -->
 <<widget 'deadwood-reblooms-school-attendance-link'>>
-  <<if !$LifeSimulation.school.attendance_exempt and !$LifeSimulation.school.bailey_signed and $LifeSimulation.school.leighton_approval_day gte 0 and Time.hour gte 7 and Time.hour lte 9>>
-    <<icon 'school/exemption.png'>><<lanLink ['Ask Bailey for a class exemption', '请贝利批准免听凭证'] 'Deadwood Reblooms Life Simulation Attendance Approval'>><</lanLink>><br>
+  <<set _deadwood_reblooms_attendance to maplebirch.get('LifeSimulation').school.attendance>>
+  <<if _deadwood_reblooms_attendance.step is 'sign' and Time.hour gte 7 and Time.hour lt 10>>
+    <<icon 'school/exemption.png'>><<lanLink ['Ask Bailey to sign the form', '请贝利在免听申请上签字'] 'Deadwood Reblooms Life Simulation Attendance Approval'>><</lanLink>><br>
   <</if>>
 <</widget>>
 
+<<widget 'deadwood-reblooms-school-file-exemption'>>
+  <<if maplebirch.get('LifeSimulation').school.attendance.step is 'file'>>
+    <<icon 'school/exemption.png'>><<lanLink ['File the exemption form', '提交免听申请'] 'Deadwood Reblooms Life Simulation Attendance Filing'>><</lanLink>><br>
+  <<else>>
+    <<lanSwitch '“Get Bailey to sign here and bring it back.”' '“让贝利在这儿签个字，再拿回来。”'>><br>
+  <</if>>
+<</widget>>
 
 <<widget 'deadwood-reblooms-school-feedback'>>
   <<script>>
@@ -90,8 +97,8 @@
   <<if _office.attendance.meetsAcademicRequirement and !$LifeSimulation.school.attendance_exempt and $LifeSimulation.school.leighton_approval_day lt 0>>
     <<icon 'school/exemption.png'>><<lanLink ['Apply for a class exemption', '申请免听'] 'Deadwood Reblooms Life Simulation Attendance Application'>><</lanLink>><br>
   <</if>>
-  <<if _office.attendance.canFile>>
-    <<icon 'school/exemption.png'>><<lanLink ['Return the signed exemption form', '交回签好的免听申请'] 'Deadwood Reblooms Life Simulation Attendance Filing'>><</lanLink>><br>
+  <<if _office.attendance.step is 'file'>>
+    <<deadwood-reblooms-school-file-exemption>>
   <</if>>
   <<if _office.canRequestPrefect>>
     <<icon 'school/prefect.png'>><<lanLink ['Apply to become a prefect', '申请担任风纪委员'] 'Deadwood Reblooms Life Simulation Prefect Appointment'>><</lanLink>><br>

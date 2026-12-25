@@ -25,10 +25,6 @@ export default class Underworld {
 
   public constructor(private readonly finance: Finance) {}
 
-  public get state(): UnderworldState {
-    return V.Finance.underworld;
-  }
-
   private get night(): number {
     return Finance.day - Number(Time.hour < 4);
   }
@@ -46,7 +42,8 @@ export default class Underworld {
   }
 
   public get sites() {
-    if (!this.atPub || !this.contacts || this.state.active_job || this.state.raid || this.night <= this.state.last_night) return [];
+    const { underworld } = V.Finance;
+    if (!this.atPub || !this.contacts || underworld.active_job || underworld.raid || this.night <= underworld.last_night) return [];
     return this.finance.industry.owned.filter(site => Finance.day >= site.ready_day && site.lines.length > Number(!!site.order || !!site.laboratory.job) && Industry.capacity(site) > 0);
   }
 
@@ -54,8 +51,8 @@ export default class Underworld {
     if (V.passage !== pub || !Object.hasOwn(this.terms.jobs, kind) || !this.sites.some(factory => factory.site === site)) return false;
     const now = Time.date;
     const dawn = new DateTime(now.year, now.month, now.day, 6);
-    this.state.last_night = this.night;
-    this.state.active_job = { site, kind, due: (Time.hour >= 22 ? dawn.addDays(1) : dawn).timeStamp };
+    V.Finance.underworld.last_night = this.night;
+    V.Finance.underworld.active_job = { site, kind, due: (Time.hour >= 22 ? dawn.addDays(1) : dawn).timeStamp };
     this.changeHeat(this.terms.jobs[kind].heat);
     return true;
   }
@@ -65,37 +62,39 @@ export default class Underworld {
   }
 
   public changeHeat(amount: number): void {
-    this.state.heat = Math.clamp(this.state.heat + amount, 0, 100);
+    V.Finance.underworld.heat = Math.clamp(V.Finance.underworld.heat + amount, 0, 100);
   }
 
   public settle(): void {
-    const job = this.state.active_job;
+    const { underworld } = V.Finance;
+    const job = underworld.active_job;
     if (!job || Time.date.timeStamp < job.due) return;
-    this.state.active_job = null;
+    underworld.active_job = null;
     const factory = V.Finance.industry.factories[job.site];
     const pay = factory?.owned ? this.terms.jobs[job.kind].pay : 0;
     const secondsPerDay = TimeConstants.secondsPerDay;
     const day = Math.floor(job.due / secondsPerDay) - Math.floor(Time.startDate.timeStamp / secondsPerDay);
-    this.state.last_job = { site: job.site, pay, day };
+    underworld.last_job = { site: job.site, pay, day };
     if (!pay) return;
-    this.state.cash += pay;
+    underworld.cash += pay;
     window.statChange.money(pay, 'deadwoodRebloomsNightFreight', { recordOnly: true });
   }
 
   public get canHold(): boolean {
-    return this.finance.eventAvailable && this.contacts && this.finance.industry.owned.length > 0 && (this.finance.company.state.office || this.finance.company.executive);
+    return this.finance.eventAvailable && this.contacts && this.finance.industry.owned.length > 0 && (V.Finance.company.office || this.finance.company.executive);
   }
 
   public hold(amount: number): boolean {
-    if (!this.canHold || !Number.isSafeInteger(amount) || amount <= 0 || !Number.isSafeInteger(this.state.cash + amount)) return false;
-    this.state.cash += amount;
+    if (!this.canHold || !Number.isSafeInteger(amount) || amount <= 0 || !Number.isSafeInteger(V.Finance.underworld.cash + amount)) return false;
+    V.Finance.underworld.cash += amount;
     return true;
   }
 
   public collect(): boolean {
-    if (!this.atPub || V.passage !== pub || this.state.cash <= 0) return false;
-    V.money = Finance.cashOnHand + this.state.cash;
-    this.state.cash = 0;
+    const { underworld } = V.Finance;
+    if (!this.atPub || V.passage !== pub || underworld.cash <= 0) return false;
+    V.money = Finance.cashOnHand + underworld.cash;
+    underworld.cash = 0;
     return true;
   }
 
@@ -103,26 +102,26 @@ export default class Underworld {
     const { company } = this.finance;
     return (
       this.finance.eventAvailable &&
-      !this.state.raid &&
+      !V.Finance.underworld.raid &&
       company.open &&
-      (company.state.office || company.executive) &&
+      (V.Finance.company.office || company.executive) &&
       ['Deadwood Reblooms Company Office', 'Deadwood Reblooms Company Operations'].includes(V.passage)
     );
   }
 
   public account(pounds: number): boolean {
     const amount = Finance.toPennies(pounds);
-    if (!this.canAccount || !amount || amount > Math.min(this.state.cash, this.terms.accounting_cap)) return false;
+    if (!this.canAccount || !amount || amount > Math.min(V.Finance.underworld.cash, this.terms.accounting_cap)) return false;
     const net = Math.floor((amount * (100 - this.terms.accounting_fee_percent)) / 100);
     if (net <= 0) return false;
-    this.state.cash -= amount;
-    this.finance.company.operations.state.cash += net;
+    V.Finance.underworld.cash -= amount;
+    V.Finance.company.operations.cash += net;
     this.changeHeat(this.terms.accounting_heat);
     return true;
   }
 
   public inspect(site: number | undefined): void {
-    const state = this.state;
+    const state = V.Finance.underworld;
     const today = Finance.day;
     if (!this.finance.eventAvailable || !Time.betweenHours(8, 18) || state.raid || today < state.raid_cooldown_day || today === state.raid_checked_day || state.heat < this.terms.raid_heat) return;
     const factory = site === undefined ? this.finance.industry.owned[0] : V.Finance.industry.factories[site];
@@ -146,7 +145,8 @@ export default class Underworld {
   }
 
   public resolve(response: Response): boolean {
-    const raid = this.state.raid;
+    const { underworld } = V.Finance;
+    const raid = underworld.raid;
     if (!raid || !this.finance.eventAvailable) return false;
     if (response === 'mickey' || V.passage !== inspection) return false;
     if (response === 'ledger') {
@@ -154,7 +154,7 @@ export default class Underworld {
       if (skill < this.terms.ledger_skill) return false;
       const end = Time.date.timeStamp + 45 * 60;
       this.wiki('<<pass 45>>');
-      if (!this.finance.eventAvailable || V.passage !== inspection || this.state.raid !== raid || Time.date.timeStamp < end) return false;
+      if (!this.finance.eventAvailable || V.passage !== inspection || underworld.raid !== raid || Time.date.timeStamp < end) return false;
       if (maplebirch.get('DeadwoodReblooms')!.random.int(0, 999) >= skill) response = 'fine';
     }
     if (response === 'quinn' && !this.finance.politics.cover()) return false;
@@ -164,12 +164,12 @@ export default class Underworld {
     }
     if (response === 'fine') {
       if (!this.finance.payCashOrDebit(this.terms.fine, 'deadwoodRebloomsInspection')) this.finance.collection.add(this.terms.fine, 'inspection', Finance.day);
-      this.state.stopped_until[raid.site] = Finance.day + this.terms.stop_days;
+      underworld.stopped_until[raid.site] = Finance.day + this.terms.stop_days;
       this.finance.recognition.award('business', 'factory-inspection', -80, 0);
-      this.state.heat = 0;
+      underworld.heat = 0;
     } else this.changeHeat(-40);
-    this.state.last_raid = { response, day: Finance.day, from: raid.from };
-    this.state.raid = null;
+    underworld.last_raid = { response, day: Finance.day, from: raid.from };
+    underworld.raid = null;
     return true;
   }
 

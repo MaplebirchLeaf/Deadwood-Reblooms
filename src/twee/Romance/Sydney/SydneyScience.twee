@@ -1,0 +1,321 @@
+:: Deadwood Reblooms Sydney Science Widgets [widget]
+
+<<widget 'deadwood-reblooms-sydney-science-transfer-link'>>
+  <<if maplebirch.get('Romance').sydney.transfer>>
+    <<if $passage is 'Library Rental Counter'>><<scienceicon>><</if>><<lanLink ['Ask Sydney about switching classes', '问悉尼换班的事'] 'Deadwood Reblooms Sydney Science Transfer'>><</lanLink>><br>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-sydney-science-intro'>>
+  <<sydneySchedule>>
+  <<if !Time.schoolDay or $schoolstate isnot 'first' or !maplebirch.get('Romance').sydney.available or $replayScene or $statFreeze>><<exit>><</if>>
+  <<if $sydneyScience isnot 1 and C.npc.Sydney.love gte 10 and !$sydneySeen.includes('deadwood-reblooms:science') and $sydneySeen.length>>
+    <<run $sydneySeen.pushUnique('deadwood-reblooms:science')>>
+    <<lanSwitch '“Is anyone sitting there?” Sirris points to the empty stool beside you. “Good. Sydney’s been asking to switch. Would you let Sydney know there’s a place from next lesson?”' '西里斯指着你旁边的凳子。“这儿空着？”你点点头。“好，正巧悉尼想换班。回头帮我说一声，下节课就能来。”'>>
+    <br><i class='lblue'><<lanSwitch 'You could tell Sydney at lunch.' '午休时可以去找悉尼。'>></i><br><br>
+  <<elseif $sydneyScience is 1 and _sydney_location is 'science' and !$sydneySeen.includes('science')>>
+    <<run $sydneySeen.pushUnique('science')>>
+    <<run statusCheck('Sydney')>>
+    <<if $daily.sydney.wake>>
+      <<lanSwitch 'Sydney catches <<nnpc_his "Sydney">> breath beside you. “Next time I ask for five more minutes, don’t let me have them.”' '悉尼在你旁边坐下，喘了好一会儿才开口。“下回我要是说再睡五分钟，你可别答应。”'>>
+    <<elseif _sydneyStatus.includes('corrupt')>>
+      <<lanSwitch '“Is this seat taken?” Sydney asks. By the time you look up, <<nnpc_his "Sydney">> books are on your desk and <<nnpc_he "Sydney">> is sitting beside you.' '“这儿有人坐吗？”你一抬头，悉尼已经坐下了，课本还占了你半张桌子。'>>
+    <<else>>
+      <<lanSwitch 'Sydney makes straight for the stool beside you. “You saved it!” <<nnpc_He "Sydney">> smiles at you. “Thanks.”' '悉尼径直朝你走过来。“还给我留着呢！”悉尼笑着在你身旁坐下。“谢谢。”'>>
+    <</if>><br><br>
+  <<elseif $sydneyScience is 1 and _sydney_location is 'late'>>
+    <i class='lblue'><<lanSwitch "Sydney's stool is still empty." '悉尼的座位还空着。'>></i><br><br>
+  <</if>>
+<</widget>>
+
+<!-- 课时、成绩和压力由原版课堂结算。 -->
+<<widget 'deadwood-reblooms-sydney-science-focus'>>
+  <<if maplebirch.get('Romance').sydney.classmate and !$daily.sydney.deadwood_reblooms_focus>>
+    <<set $daily.sydney.deadwood_reblooms_focus to true>>
+    <<if $science gte 600>>
+      <<lanSwitch 'Sydney leans across to read your notes. “Oh, I see. I’ve drawn the whole thing backwards.”' '悉尼凑过来看你的笔记。“啊，难怪接不上。我把整张图画反了。”'>>
+    <<else>>
+      <<lanSwitch 'You lose track of which tube goes where. Sydney turns <<nnpc_his "Sydney">> diagram round so you can see.' '你正琢磨着两根管子该往哪儿接，悉尼把画好的图转过来给你看。'>>
+    <</if>><br><br>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-sydney-science-chat'>>
+  <<set $daily.sydney.deadwood_reblooms_chat to true>><<run statusCheck('Sydney')>>
+  <<if _sydneyStatus.includes('corrupt')>>
+    <<lanSwitch '“Watch this,” Sydney whispers. <<nnpc_He "Sydney">> mouths the end of each sentence just before Sirris says it. “I get the whole lesson over dinner.”' '“看好了。”悉尼凑过来，每次西里斯讲到半句，悉尼都能用口型把后半句接上。“每天吃晚饭都得听一遍。”'>>
+  <<elseif _sydneyStatus.includes('pure')>>
+    <<lanSwitch '“Shh. I’m trying to listen.” A moment later Sydney leans over. “Sorry. What were you going to say?”' '“嘘，我想听讲。”没过一会儿，悉尼又凑了过来。“抱歉，你刚才想说什么？”'>>
+  <<else>>
+    <<lanSwitch 'You chat with Sydney until the scratching of chalk stops. You both sit up straight.' '你和悉尼聊了起来。黑板上的粉笔声一停，你俩立刻坐直了。'>>
+  <</if>>
+  <<if isLoveInterest('Sydney')>><<lanSwitch 'Under the desk, <<nnpc_his "Sydney">> fingers slip between yours.' '桌子底下，悉尼悄悄扣住了你的手。'>><</if>>
+  <<npcincr Sydney love 1>><<glove 'Sydney'>>
+<</widget>>
+
+<!-- gate 记录进入课堂时的阶段，原版推进检查后才在 LinkZone 补充离场对白。 -->
+<<widget 'deadwood-reblooms-sydney-science-inspection-leave'>>
+  <<sydneySchedule>>
+  <<if maplebirch.get('Romance').sydney.available and $sydneyScience is 1 and _sydney_location is 'science' and !$replayScene
+    and [0, 1, 2].includes(_deadwood_reblooms_science_event) and $schoolevent is _deadwood_reblooms_science_event + 1>>
+    <<language>>
+      <<option 'EN'>>
+        From the doorway, Sirris calls Sydney. "Come and help me with the books." Sydney gathers <<nnpc_his 'Sydney'>> things,
+        glances back at you, and follows Sirris out. The seat beside you is left empty.
+      <<option 'CN'>>
+        西里斯在门口叫了悉尼一声。“来帮我搬一下课本。”悉尼收好东西，回头看了你一眼，跟着西里斯出去了。你身边的座位空了下来。
+    <</language>>
+    <br><br>
+  <</if>>
+<</widget>>
+
+<!-- 解剖示范沿用原版选项与结算，仅在链接区域追加同桌反应，不替换西里斯和学生的 NPC 槽位。 -->
+<<widget 'deadwood-reblooms-sydney-science-anatomy'>>
+  <<sydneySchedule>>
+  <<if maplebirch.get('Romance').sydney.available and $sydneyScience is 1 and _sydney_location is 'science' and !$replayScene>>
+    <<run statusCheck('Sydney')>>
+    <<if $passage is 'Science Refusal'
+      or ($passage is 'Science Undress' and [1, 2, 5].includes($phase))
+      or ($passage is 'Science Undress Desk' and $phase is 3)
+      or ($passage is 'Science Event3' and (($scienceprogression lt 1 and $delinquency lt 400) or $delinquency lt 10))>>
+      <<language>>
+        <<option 'EN'>>
+          Sydney moves <<nnpc_his 'Sydney'>> books aside as you take your seat.
+          <<if $passage is 'Science Refusal'>>
+            <<if _sydneyStatus.includes('corrupt')>>
+              "They can find someone else to stare at," <<nnpc_he 'Sydney'>> mutters, then opens <<nnpc_his 'Sydney'>> notebook between you.
+            <<elseif _sydneyStatus.includes('pure')>>
+              "Are you all right?" <<nnpc_he 'Sydney'>> whispers. "I wrote down the lesson. You haven't missed much."
+            <<else>>
+              "Here," <<nnpc_he 'Sydney'>> whispers, turning <<nnpc_his 'Sydney'>> notebook towards you. "I've kept up with the notes."
+            <</if>>
+          <<elseif $passage is 'Science Event3'>>
+            "I labelled the diagram while you were up there," <<nnpc_he 'Sydney'>> whispers, showing you the page.
+          <<elseif $passage is 'Science Undress' and $phase is 5>>
+            <<if _sydneyStatus.includes('corrupt') and isLoveInterest('Sydney')>>
+              "You enjoyed that, didn't you?" <<nnpc_he 'Sydney'>> whispers with a grin. "I nearly forgot to take notes."
+            <<else>>
+              Sydney looks down at <<nnpc_his 'Sydney'>> notebook, cheeks still pink. "I think I got everything. The notes, I mean."
+            <</if>>
+          <<else>>
+            <<if _sydneyStatus.includes('corrupt')>>
+              Sydney looks over your face, then glances at the students still watching. "Lesson's over," <<nnpc_he 'Sydney'>> tells them.
+              <<nnpc_He 'Sydney'>> pushes <<nnpc_his 'Sydney'>> notebook towards you. "You can copy mine."
+            <<elseif _sydneyStatus.includes('pure')>>
+              Sydney keeps <<nnpc_his 'Sydney'>> eyes on your face. "I-I took notes," <<nnpc_he 'Sydney'>> whispers. "If you'd like them."
+            <<else>>
+              "You can copy what you missed," Sydney whispers, laying <<nnpc_his 'Sydney'>> notebook between you.
+            <</if>>
+          <</if>>
+        <<option 'CN'>>
+          你回到座位时，悉尼把课本往旁边挪了挪。
+          <<if $passage is 'Science Refusal'>>
+            <<if _sydneyStatus.includes('corrupt')>>
+              “想看就找别人去。”<<nnpc_he 'Sydney'>>小声嘀咕，把笔记本摊在你们中间。
+            <<elseif _sydneyStatus.includes('pure')>>
+              “你还好吗？”<<nnpc_he 'Sydney'>>轻声问，“我记了笔记。你没落下多少。”
+            <<else>>
+              “看这里。”<<nnpc_he 'Sydney'>>压低声音，把笔记本转向你，“我一直在记。”
+            <</if>>
+          <<elseif $passage is 'Science Event3'>>
+            “你在前面的时候，我把图上的标注写好了。”<<nnpc_he 'Sydney'>>轻声说，给你看那一页。
+          <<elseif $passage is 'Science Undress' and $phase is 5>>
+            <<if _sydneyStatus.includes('corrupt') and isLoveInterest('Sydney')>>
+              “刚才挺得意的，对吧？”<<nnpc_he 'Sydney'>>笑着低声说，“我差点忘了记笔记。”
+            <<else>>
+              悉尼低头看着笔记本，脸颊还泛着红。“应该都记下来了。我是说，笔记。”
+            <</if>>
+          <<else>>
+            <<if _sydneyStatus.includes('corrupt')>>
+              悉尼打量了一下你的脸，又看向那些还在张望的学生。“讲完了。”<<nnpc_he 'Sydney'>>对他们说，随后把笔记本推向你。“抄我的吧。”
+            <<elseif _sydneyStatus.includes('pure')>>
+              悉尼只看着你的脸。“我、我记了笔记。”<<nnpc_he 'Sydney'>>轻声说，“你想看的话。”
+            <<else>>
+              “没听到的可以抄我的。”悉尼轻声说，把笔记本摊在你们中间。
+            <</if>>
+          <</if>>
+      <</language>>
+      <br><br>
+      <<deadwood-reblooms-sydney-science-borrow-notes>>
+    <<elseif $passage is 'Science Event3' or ($passage is 'Science Undress' and [3, 4].includes($phase))>>
+      <<language>>
+        <<option 'EN'>>
+          You catch Sydney's eye from the front of the room.
+          <<if _sydneyStatus.includes('corrupt') and isLoveInterest('Sydney') and $uncomfortable.nude is false>>
+            <<nnpc_He 'Sydney'>> gives you a quick wink, then looks back at <<nnpc_his 'Sydney'>> notes as Sirris turns towards the class.
+          <<elseif _sydneyStatus.includes('pure')>>
+            Sydney's fingers tighten round <<nnpc_his 'Sydney'>> pen. <<nnpc_He 'Sydney'>> gives you a small, uncertain smile.
+          <<else>>
+            Sydney glances at Sirris, then back at you. <<nnpc_He 'Sydney'>> keeps the seat beside <<nnpc_him 'Sydney'>> clear.
+          <</if>>
+        <<option 'CN'>>
+          你站在教室前面，与悉尼的目光相遇。
+          <<if _sydneyStatus.includes('corrupt') and isLoveInterest('Sydney') and $uncomfortable.nude is false>>
+            <<nnpc_He 'Sydney'>>飞快地朝你眨了一下眼。西里斯转向全班时，<<nnpc_he 'Sydney'>>又低头看起了笔记。
+          <<elseif _sydneyStatus.includes('pure')>>
+            悉尼握紧了手中的笔，朝你露出一个有些不安的微笑。
+          <<else>>
+            悉尼看了看西里斯，又望向你，身边的座位仍为你空着。
+          <</if>>
+      <</language>>
+      <br><br>
+    <</if>>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-sydney-science-borrow-notes'>>
+  <<if $Romance.sydney.science_notes_day isnot Time.days>>
+    <<linkreplace `lanSwitch("Borrow Sydney's notes", '借悉尼的笔记')`>>
+      <<if $Romance.sydney.science_notes_day isnot Time.days>>
+        <<set $Romance.sydney.science_notes_day to Time.days>>
+        <<scienceskill 1>><<npcincr Sydney love 1>>
+        <<language>>
+          <<option 'EN'>>
+            You thank Sydney and copy the missing notes. <<nnpc_He 'Sydney'>> points out a label you nearly missed, smiling as you add it.
+          <<option 'CN'>>
+            你谢过悉尼，补上没记下的内容。<<nnpc_He 'Sydney'>>指了指你差点漏掉的标注，见你添上后，露出了笑容。
+        <</language>>
+        <<gscience>><<glove 'Sydney'>>
+      <</if>>
+    <</linkreplace>><br><br>
+  <</if>>
+<</widget>>
+
+<!-- 分组沿用原版解剖课，悉尼在场时无需再找搭档。 -->
+<<widget 'deadwood-reblooms-sydney-science-partner'>>
+  <<run statusCheck('Sydney')>>
+  <<if _sydneyStatus.includes('corrupt')>>
+    <<lanSwitch 'Sydney takes a frog from the tray. “You can do the cutting. I’ll tell you when to stop.”' '悉尼从盘子里拿了只青蛙。“你来动刀。我说停你就停。”'>>
+  <<else>>
+    <<lanSwitch 'Sydney carries a tray over to your desk. There’s a frog on it. “Would you mind doing the first cut?”' '悉尼端来一个盘子，里面躺着只青蛙。“第一刀你来，行吗？”'>>
+  <</if>><br><br>
+<</widget>>
+
+<<widget 'deadwood-reblooms-sydney-science-events'>>
+  <<if maplebirch.get('Romance').sydney.classmate>>
+    <<run statusCheck('Sydney')>>
+    <<if _sydneyStatus.includes('corrupt') and C.npc.Sydney.lust gte 20 and ($sydneyromance is 1 or hasSexStat('promiscuity', 2))>>
+      <<addinlineevent 'scienceSydneyTease' 1>>
+        <<npc Sydney>><<person1>>
+        <<language>>
+          <<option 'EN'>>
+            A folded note slides beneath your hand. “I caught you looking,” it reads. Sydney keeps
+            <<his>> eyes on Sirris, but <<his>> foot brushes slowly along your ankle beneath the desk.
+          <<option 'CN'>>
+            一张折好的纸条滑到你的手下，上面写着“我看见你偷看我了”。悉尼仍看着西里斯，桌下的脚却缓缓蹭过你的脚踝。
+        <</language>>
+        <br><br>
+        <<lanLink ['Write back', '回张纸条'] 'Deadwood Reblooms Sydney Science Tease'>>
+          <<set $phase to 1>><<npcincr Sydney lust 1>>
+        <</lanLink>><<garousal>><<gslust>><br>
+        <<lanLink ['Keep studying', '继续学习'] 'Deadwood Reblooms Sydney Science Tease'>><<set $phase to 0>><</lanLink>><<gscience>><br>
+      <</addinlineevent>>
+    <</if>>
+  <</if>>
+<</widget>>
+
+<!-- 课堂保护事件：让 Sydney 按当前状态制止同学骚扰。 -->
+<<widget 'deadwood-reblooms-sydney-science-protect'>>
+  <<run statusCheck('Sydney')>>
+  <<stress -6>><<trauma -3>>
+  <<lanSwitch 'One of the delinquents reaches across the desk for your collar. Sydney grabs the outstretched sleeve.' '一个坏学生隔着桌子伸手来揪你的衣领。悉尼一把抓住了对方的袖口。'>>
+  <br>
+  <<if _sydneyStatus.includes('corrupt') and $sydneyWhitneyBook gte 1>>
+    <<lanSwitch '“Hold still.” Sydney pulls the cap off a red marker with <<nnpc_his "Sydney">> teeth. The delinquent snatches the arm back. You recognise the pen Sydney used on Whitney.' '“别动。”悉尼用牙咬开红笔的笔帽。那人立刻缩回了手。你认得这支笔。上回惠特尼就吃过它的亏。'>>
+  <<else>>
+    <<lanSwitch '“Sirris?” The delinquent freezes. “Could you come over here, please?” By the time Sirris gets to your desk, the whole row is hard at work.' '“西里斯老师？”那人僵住了。“能过来一下吗？”等西里斯走到你桌前，整排人都在埋头做题。'>>
+    <<if _sydneyStatus.includes('pure')>>
+      <br><<lanSwitch '“Um. Could you go over that last bit again?” Sydney points to the diagram. The tip of <<nnpc_his "Sydney">> pencil rattles against the desk.' '“呃，最后这步能再讲一遍吗？”悉尼拿铅笔指着图，手还在抖，笔尖在桌上磕了好几下。'>>
+    <</if>>
+  <</if>>
+  <<lstress>><<ltrauma>>
+  <br><br><<lanLink ['Continue the lesson', '继续上课'] 'Science Lesson'>><<endevent>><</lanLink>>
+<</widget>>
+
+:: Deadwood Reblooms Sydney Science Transfer
+<<if maplebirch.get('Romance').sydney.transfer>>
+  <<set $sydneyScience to 1>>
+  <<run statusCheck('Sydney')>>
+  <<lanSwitch '“There’s a spare seat in my science class,” you say. “If you still want to switch.”' '“我们班科学课空了个座。”你说，“你还想换过来吗？”'>><br>
+  <<if _sydneyStatus.includes('corrupt')>>
+    <<lanSwitch '“Depends. Who’d I be sitting next to?” Sydney waits for you to point at yourself. “Oh, all right then.”' '“看我跟谁坐了。”悉尼等你指了指自己，才笑起来。“那好吧。”'>>
+  <<else>>
+    <<lanSwitch '“Oh, please! Would you save it for me? I have to open the library first thing.”' '“想！能帮我占着吗？早上我得先去给图书馆开门。”'>>
+  <</if>>
+<</if>>
+<br><br>
+<<if previous() is 'Canteen Lunch Sydney'>>
+  <<deadwood-reblooms-sydney-lunch>>
+<<else>>
+  <<getouticon>><<lanLink ['Back to the library', '返回图书馆'] 'School Library'>><<endevent>><</lanLink>>
+<</if>>
+
+:: Deadwood Reblooms Sydney Science Late Wake
+<<set $outside to 0>><<set $location to 'temple'>><<temple_effects>><<effects>>
+<<sydneySchedule>>
+<<if _sydney_location isnot 'late' or Time.hour isnot 9>>
+  <<getouticon>><<lanLink ['Return to the temple', '返回神殿'] 'Temple'>><</lanLink>><<exit>>
+<</if>>
+<<npc Sydney>><<person1>><<unset $sydneyLate>><<set $daily.sydney.wake to true>><<run statusCheck('Sydney')>>
+<<language>>
+  <<option 'EN'>>
+    You shake Sydney's shoulder. <<His>> eyes flutter open, then widen when <<he>> <span class='red'>sees the time</span>.
+    <br><br>
+    <<if _sydneyStatus.includes('corrupt')>>
+      "Oh no—science!" <<He>> snatches up <<his>> clothes and books. "Come on. We can still make it if we run."
+    <<elseif _sydneyStatus.includes('pure')>>
+      "My science lesson! I'm already late!" <<He>> gathers <<his>> clothes and books with trembling hands. "Please, come with me."
+    <<else>>
+      "Science! We're already late!" <<He>> bundles <<his>> clothes and books into <<his>> arms. "Come on!"
+    <</if>>
+    <br><br>
+    Without warning, <<he>> takes your hand and pulls you towards the door.
+  <<option 'CN'>>
+    你摇了摇悉尼的肩膀。<<His>>眼睛缓缓睁开，<span class='red'>看清时间后猛然睁大</span>。
+    <br><br>
+    <<if _sydneyStatus.includes('corrupt')>>
+      “糟了，科学课！”<<He>>一把抓起衣服和书。“快走。跑快点，还能赶上！”
+    <<elseif _sydneyStatus.includes('pure')>>
+      “科学课！我已经迟到了！”<<He>>用发抖的手收起衣服和书。“请和我一起去。”
+    <<else>>
+      “科学课！我们已经迟到了！”<<He>>把衣服和书一股脑抱进怀里。“快走！”
+    <</if>>
+    <br><br>
+    <<He>>不由分说地牵住你的手，把你拉向门口。
+<</language>>
+<br><br>
+<<holdHands 'Sydney' `($sydneyromance is 1 ? 'romantic' : 'consensual')`>>
+<<schoolicon>><<lanLink ['Run to school with Sydney (0:05)', '和悉尼一起跑去学校 (0:05)'] 'Sydney Walk School'>><<set $phase to 2>><</lanLink>>
+<br>
+
+:: Deadwood Reblooms Sydney Science Tease
+<<set $outside to 0>><<set $location to 'school'>><<schooleffects>><<effects>><<npc Sydney>><<person1>><<run statusCheck('Sydney')>>
+<<if $phase is 1>>
+  <<arousal 300>><<npcincr Sydney love 1>>
+  <<lanSwitch 'You write “So you were looking too.” Sydney has just drawn a heart round your answer when Sirris turns round. The note disappears up <<his>> sleeve.' '你写了句“你也在看我啊”，把纸条推回去。悉尼刚在这行字外面画了颗心，西里斯就转过身来。纸条一下子钻进了悉尼的袖口。'>><<garousal>><<glove>>
+  <<if $settings.bodyWritingLevel gte 2>>
+    <<sydneyBodywritingLocation>>
+    <<if _writingFail isnot 1>>
+      <br>
+      <<language>>
+        <<option 'EN'>>
+          When Sirris turns to the board, Sydney uncaps <<his>> pen and adds one more "study note" to your <<bodypart _bodypart>>:
+        <<option 'CN'>>
+          西里斯转向黑板时，悉尼拔开笔帽，在你的<<bodypart _bodypart>>上又添了一条“学习笔记”：
+      <</language>>
+      <<bodywriting_npc_sydney_science _bodypart 'pen'>>
+    <</if>>
+  <</if>>
+<<else>>
+  <<scienceskill 1>>
+  <<language>>
+    <<option 'EN'>>
+      You place your textbook over the note and keep working. Sydney withdraws <<his>> foot and returns to the lesson, though <<he>>
+      looks disappointed.<<gscience>>
+    <<option 'CN'>>
+      你用课本压住纸条，继续学习。悉尼收回脚，重新把注意力放回课堂，虽然<<he>>看起来有些失望。<<gscience>>
+  <</language>>
+<</if>>
+<br><br>
+<<lanLink ["Continue","继续"] 'Science Lesson'>><<endevent>><</lanLink>>
+<br>

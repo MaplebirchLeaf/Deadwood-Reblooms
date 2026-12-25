@@ -2,7 +2,7 @@
 
 <<widget 'deadwood-reblooms-finance-orphanage-office-link'>>
   <<if _options is 1 and maplebirch.get('Finance').orphanage.canNegotiate and (Time.hour lt 9 or Time.minute lt 55)>>
-    <<socialiseicon 'ask'>><<lanLink ['Discuss ending your rent payments (0:05)', '谈谈不再交租的事 (0:05)'] 'Deadwood Reblooms Orphanage Buyout'>>
+    <<socialiseicon 'ask'>><<lanLink ['Ask about buying out the rent (0:05)', '问问能不能买断房租 (0:05)'] 'Deadwood Reblooms Orphanage Buyout'>>
       <<pass 5>>
     <</lanLink>><br>
   <</if>>
@@ -20,11 +20,11 @@
 
 <<widget 'deadwood-reblooms-finance-orphanage-robin-link'>>
   <<if maplebirch.get('Finance').orphanage.canTalkRobin>>
-    <<if $Finance.orphanage.robin_bought_out and !$Finance.orphanage.robin_told>>
+    <<if $Finance.orphanage.robin_bought_out and !maplebirch.npc.memory('Robin').has('deadwood-reblooms:rentPaid')>>
       <<icon 'finance/paid-rent-receipt.png'>><<lanLink ['Show Robin the receipt (0:05)', '把回执给罗宾看 (0:05)'] 'Deadwood Reblooms Orphanage Receipt'>>
         <<pass 5>>
       <</lanLink>><br>
-    <<elseif $Finance.orphanage.offer isnot null and !$Finance.orphanage.agreed and !$Finance.orphanage.robin_bought_out and !$Romance?.robin?.bailey_defeated>>
+    <<elseif $Finance.orphanage.offer isnot null and !$Finance.orphanage.agreed and !maplebirch.get('Finance').orphanage.robinFree>>
       <<socialiseicon 'ask'>><<lanLink ["Discuss Bailey's offer (0:10)", '和罗宾谈谈贝利的报价 (0:10)'] 'Deadwood Reblooms Orphanage Robin'>>
         <<pass 10>>
       <</lanLink>><br>
@@ -127,7 +127,7 @@
 
 :: Deadwood Reblooms Orphanage Robin
 <<set $outside to 0>><<set $location to 'home'>><<effects>><<npc Robin>><<person1>>
-<<if maplebirch.get('Finance').orphanage.canTalkRobin and $Finance.orphanage.offer isnot null and !$Finance.orphanage.agreed and !$Finance.orphanage.robin_bought_out>>
+<<if maplebirch.get('Finance').orphanage.canTalkRobin and $Finance.orphanage.offer isnot null and !$Finance.orphanage.agreed and !maplebirch.get('Finance').orphanage.robinFree>>
   <<language>>
     <<option 'EN'>>
       Robin takes the sheet with <<his>> name on it and reads it twice. "That's a lot of money." <<He>> looks up at you, then back at the figure.
@@ -145,21 +145,21 @@
       “不过，你得付得起。别为了这件事，去向更糟的人借钱。”
   <</language>>
   <br><br>
-  <<socialiseicon>><<lanLink ['Agree to the terms together', '一起同意这份条款'] 'Deadwood Reblooms Orphanage Robin Agree'>><</lanLink>><br><br>
+  <<socialiseicon>><<lanLink ['Hand Robin the pen', '把笔递给罗宾'] 'Deadwood Reblooms Orphanage Robin Agree'>><</lanLink>><br><br>
 <</if>>
 <<getouticon>><<lanLink ["Return to Robin's room", '返回罗宾的房间'] 'Robin Options'>><<endevent>><</lanLink>><br>
 
 :: Deadwood Reblooms Orphanage Robin Agree
 <<set $outside to 0>><<set $location to 'home'>><<effects>><<npc Robin>><<person1>>
-<<if maplebirch.get('Finance').orphanage.canTalkRobin and $Finance.orphanage.offer isnot null and !$Finance.orphanage.agreed and !$Finance.orphanage.robin_bought_out>>
+<<if maplebirch.get('Finance').orphanage.canTalkRobin and $Finance.orphanage.offer isnot null and !$Finance.orphanage.agreed and !maplebirch.get('Finance').orphanage.robinFree>>
   <<set $Finance.orphanage.agreed to true>>
   <<language>>
     <<option 'EN'>>
-      You pass Robin the pen. <<He>> carefully signs the sheet with <<his>> name on it, then folds it along its old crease.
-      "Keep a copy," <<he>> says, handing it back. "I don't want <<nnpc_him 'Bailey'>> changing it."
+      Robin signs beside <<his>> name and hands you the paper.
+      “Can we make a copy first? In case <<nnpc_he 'Bailey'>> changes it.”
     <<option 'CN'>>
-      你把笔递给罗宾。<<He>>在写着自己名字的那张纸上认真签好字，沿旧折痕把纸折起来。
-      “留一份。”<<He>>把纸递回来。“我不想让<<nnpc_him 'Bailey'>>再改。”
+      罗宾签好字，把纸递还给你。
+      “咱们先复印一份吧？万一贝利改了呢。”
   <</language>>
   <<npcincr Robin love 2>><<glove>><br><br>
 <</if>>
@@ -200,20 +200,20 @@
 
 :: Deadwood Reblooms Orphanage Receipt
 <<set $outside to 0>><<set $location to 'home'>><<effects>><<npc Robin>><<person1>>
-<<if maplebirch.get('Finance').orphanage.canTalkRobin and $Finance.orphanage.robin_bought_out and !$Finance.orphanage.robin_told>>
-  <<set $Finance.orphanage.robin_told to true>>
+<<if maplebirch.get('Finance').orphanage.canTalkRobin and $Finance.orphanage.robin_bought_out and !maplebirch.npc.memory('Robin').has('deadwood-reblooms:rentPaid')>>
+  <<npcRemember 'Robin' 'deadwood-reblooms:rentPaid'>>
   <<language>>
     <<option 'EN'>>
       Robin sits on the edge of the bed with the receipt.
       "I don’t have to pay again? Ever?" <<He>> checks Bailey’s signature again.
       <<if $Finance.orphanage.pc_bought_out>>
-        "Both of us. We can stay. Or go."
+        “You too? We can have a lie-in at the weekend!”
       <<else>>
         "What about yours?" You tell <<him>> that your rent is still due each week. Robin lowers the receipt. "Thank you. I wish yours was on here too."
       <</if>>
       <br><br>
       <<if C.npc.Robin.dom gte 60>>
-        <<He>> puts the receipt safely in a drawer. "Let's keep the keys. I want to leave when we decide to."
+        <<He>> puts the receipt safely in a drawer. “If <<nnpc_he 'Bailey'>> comes knocking, I’ll answer.”
       <<else>>
         <<He>> looks around the room. "I'd like to stay tonight." <<His>> hand finds yours. "If that's okay."
       <</if>>
@@ -221,13 +221,13 @@
       罗宾拿着回执坐到床沿上。
       “真的不用再交了？”<<He>>又看了一眼贝利的签名。
       <<if $Finance.orphanage.pc_bought_out>>
-        “我们两个，想住就住，想走就走。”
+        “你也不用交了？那咱们周末能睡个懒觉了。”
       <<else>>
         “你那份呢？”你告诉<<him>>，自己的房租还得按周交。罗宾放低了回执。“谢谢。我真希望你的名字也在上面。”
       <</if>>
       <br><br>
       <<if C.npc.Robin.dom gte 60>>
-        <<He>>把回执收进抽屉。“钥匙留着。等我们自己想走了，再走。”
+        <<He>>把回执收进抽屉。“下回贝利来敲门，我去开。”
       <<else>>
         <<He>>环顾房间。“今晚还是想住这里。”<<He>>握住你的手。“可以吗？”
       <</if>>

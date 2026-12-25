@@ -116,7 +116,7 @@ class RealEstate {
       !V.eventforced &&
       !V.nextPassage &&
       !V.nextPassageCheck &&
-      !window.isPregnancyEnding() &&
+      !isPregnancyEnding() &&
       Weather.dayState !== 'night' &&
       !['storm', 'thunderstorm'].includes(Weather.name)
     );
@@ -145,6 +145,16 @@ class RealEstate {
   }
 
   public preInit(): void {
+    this.core.npc.Schedule.get('Kylar')
+      .bind()
+      .when(
+        ({ original }) => !!original,
+        ({ original }) => {
+          const location = this.residents.location('Kylar', original!.location);
+          if (location === original!.location) return original;
+          return { location, activity: location === 'deadwood_reblooms_home' && original!.activity === 'sleeping' ? 'sleeping' : 'visiting' };
+        }
+      );
     this.life.preInit();
     this.banquet.preInit();
     this.outings.preInit();
@@ -153,12 +163,8 @@ class RealEstate {
     });
   }
 
-  public get state(): RealEstateState {
-    return V.Finance.real_estate as RealEstateState;
-  }
-
   public get current(): Property | undefined {
-    const property = this.config(this.state.visiting);
+    const property = this.config(V.Finance.real_estate.visiting);
     return property && this.canVisit(property.id) ? property : undefined;
   }
 
@@ -172,13 +178,13 @@ class RealEstate {
   }
 
   public get facilities(): Property['extensions'] {
-    return this.state.visiting ? this.facilitiesAt(this.state.visiting) : [];
+    return V.Finance.real_estate.visiting ? this.facilitiesAt(V.Finance.real_estate.visiting) : [];
   }
 
   public facilitiesAt(id: PropertyId): Property['extensions'] {
     const property = this.config(id);
     if (!property || !this.canVisit(id)) return [];
-    const upgrades = this.state.management[id]?.upgrades ?? [];
+    const upgrades = V.Finance.real_estate.management[id]?.upgrades ?? [];
     return property.extensions.filter(extension => extension.cost === 0 || upgrades.includes(extension.id));
   }
 
@@ -205,12 +211,12 @@ class RealEstate {
   public setFloor(floor: number): boolean {
     const property = this.current;
     if (!property || !this.owns(property.id) || !Number.isInteger(floor) || floor < 1 || floor > property.floors.length) return false;
-    this.state.floor = floor;
+    V.Finance.real_estate.floor = floor;
     return true;
   }
 
   public owns(id: PropertyId): boolean {
-    return this.state.owned[id] === true;
+    return V.Finance.real_estate.owned[id] === true;
   }
 
   public get household(): Record<'home' | 'bedroom' | 'guest' | 'common' | 'kitchen', ResidentProfile[]> {
@@ -223,7 +229,7 @@ class RealEstate {
     // 同床后的对白读取 currentCompanion，清晨的房间分配仍按日程走。
     const kitchen = Time.hour >= 5 && Time.hour < 7 ? home.filter(profile => ['Robin', 'Whitney', 'Sydney', 'Mason', 'Wren', 'Avery', 'Adrian'].includes(profile.id)) : [];
     const remaining = home.filter(profile => !kitchen.includes(profile));
-    const meeting = this.state.meeting_resident;
+    const meeting = V.Finance.real_estate.meeting_resident;
     // 选中的同住者离开后保持主卧空置，不把客房里的另一人自动换进来。
     let resident: ResidentProfile | undefined;
     if (meeting) resident = remaining.find(profile => profile.id === meeting);
@@ -235,7 +241,7 @@ class RealEstate {
 
   public meetResident(name: string, id: PropertyId): boolean {
     if (!this.residents.home(id).some(profile => profile.id === name)) return false;
-    this.state.meeting_resident = name;
+    V.Finance.real_estate.meeting_resident = name;
     return true;
   }
 
@@ -249,7 +255,7 @@ class RealEstate {
     return (
       !!id &&
       this.owns(id) &&
-      !this.state.management[id]?.rented &&
+      !V.Finance.real_estate.management[id]?.rented &&
       (place !== 'bedroom' || this.furniture.doubleBed(id)) &&
       (place === 'bath' || id !== this.current?.id || this.life.bathing?.partner !== name) &&
       this.residents.partner(name) &&
@@ -261,7 +267,7 @@ class RealEstate {
   }
 
   public get currentCompanion(): ResidentProfile | undefined {
-    const name = this.state.meeting_resident;
+    const name = V.Finance.real_estate.meeting_resident;
     const property = this.current;
     // 互动开始时已检查夜间日程。对话或遭遇战跨过日程边界后，仍要认得本次选中的同住者。
     return name && property ? this.residents.town(property.id).find(profile => profile.id === name) : undefined;
@@ -283,7 +289,7 @@ class RealEstate {
     return true;
   }
 
-  public intimacy(place = this.state.intimacy_place) {
+  public intimacy(place = V.Finance.real_estate.intimacy_place) {
     const id = Object.hasOwn(intimacyPlaces, place) ? place : 'bedroom';
     return { id, ...intimacyPlaces[id] };
   }
@@ -293,9 +299,9 @@ class RealEstate {
     if (!this.placeOpen(place)) return false;
     if (!this.canIntimate(name, this.current?.id, place)) return false;
     if (!this.meetResident(name, this.current!.id)) return false;
-    this.state.intimacy_place = place;
+    V.Finance.real_estate.intimacy_place = place;
     // 单人邀约作废尚未使用的三人局邀请，避免离开牌桌后又进入三人场景。
-    this.state.pair_request = null;
+    V.Finance.real_estate.pair_request = null;
     return true;
   }
 
@@ -308,13 +314,13 @@ class RealEstate {
   /** 记下已答应三人局的两位恋人及地点，交给亲密场景读取。 */
   public requestPair(names: readonly string[], place: IntimacyPlace): boolean {
     if (!this.pairEligible(names, place) || !this.placeOpen(place)) return false;
-    this.state.pair_request = { names: [...names].sort(), place };
+    V.Finance.real_estate.pair_request = { names: [...names].sort(), place };
     return true;
   }
 
   /** 战斗回合跨段落后仍要认得本次地点，因此整段场景只在结束时清空。 */
   public clearPairRequest(): void {
-    this.state.pair_request = null;
+    V.Finance.real_estate.pair_request = null;
   }
 
   public buy(id: PropertyId): string {
@@ -338,27 +344,29 @@ class RealEstate {
   }
 
   private acquire({ id, restoration_days }: Property): void {
-    const previous = this.state.management[id];
+    const estate = V.Finance.real_estate;
+    const previous = estate.management[id];
     const management = RealEstate.newManagement();
     if (restoration_days) {
       const today = Finance.calendarDay;
-      const ready = this.state.owned[id] === false ? previous?.ready_day : today + restoration_days;
+      const ready = estate.owned[id] === false ? previous?.ready_day : today + restoration_days;
       if (ready !== undefined && ready > today) {
         management.ready_day = ready;
         management.next_settlement_day = ready + 7;
       }
     }
     if (previous?.rental_issue?.type === 'arrears') management.rental_issue = previous.rental_issue;
-    this.state.management[id] = management;
-    this.state.owned[id] = true;
-    if (this.state.last_managed_day < 0) this.state.last_managed_day = Finance.day;
+    estate.management[id] = management;
+    estate.owned[id] = true;
+    if (estate.last_managed_day < 0) estate.last_managed_day = Finance.day;
     earn(this.core, 'Deadwood Reblooms Own Keys');
   }
 
   public occupy(id: PropertyId): boolean {
+    const estate = V.Finance.real_estate;
     const property = this.config(id);
     if (property?.tenure !== 'company' || this.owns(id)) return false;
-    this.state.owned[id] = true;
+    estate.owned[id] = true;
     const management = this.managementFor(id);
     management.condition = 100;
     // 公司交付的房间已配齐家具，再次入住保留住户自行添置的物品。
@@ -366,7 +374,7 @@ class RealEstate {
     management.furnishings.table ??= 'marbletable';
     management.furnishings.chair ??= 'armchair';
     management.furnishings.decoration ??= 'painting';
-    if (this.state.last_managed_day < 0) this.state.last_managed_day = Finance.day;
+    if (estate.last_managed_day < 0) estate.last_managed_day = Finance.day;
     return true;
   }
 
@@ -408,29 +416,30 @@ class RealEstate {
   }
 
   public managementFor(id: PropertyId): PropertyManagement {
-    return (this.state.management[id] ??= RealEstate.newManagement());
+    return (V.Finance.real_estate.management[id] ??= RealEstate.newManagement());
   }
 
   public restoring(id: PropertyId): number | undefined {
-    const day = this.state.management[id]?.ready_day;
+    const day = V.Finance.real_estate.management[id]?.ready_day;
     return day !== undefined && day > Finance.calendarDay ? day : undefined;
   }
 
   public canVisit(id: PropertyId): boolean {
-    return this.owns(id) && (this.finance.testing || (!this.restoring(id) && !this.state.management[id]?.rented && !this.isFrozen(id)));
+    return this.owns(id) && (this.finance.testing || (!this.restoring(id) && !V.Finance.real_estate.management[id]?.rented && !this.isFrozen(id)));
   }
 
   public visit(id: PropertyId): boolean {
+    const estate = V.Finance.real_estate;
     if (!this.config(id) || !this.canVisit(id)) return false;
-    if (this.state.visiting !== id) this.state.meeting_resident = null;
-    this.state.visiting = id;
-    this.state.floor = 1;
+    if (estate.visiting !== id) estate.meeting_resident = null;
+    estate.visiting = id;
+    estate.floor = 1;
     return true;
   }
 
   public enter(room?: PropertyRoom): void {
     const floor = room && this.floorOf(room);
-    if (floor) this.state.floor = floor;
+    if (floor) V.Finance.real_estate.floor = floor;
     V.outside = 0;
     V.location = 'deadwood_reblooms_home';
     V.bus = 'deadwood_reblooms_home';
@@ -439,7 +448,7 @@ class RealEstate {
   public maintenanceCost(id: PropertyId): number {
     const property = this.config(id);
     if (!property) return 0;
-    const upgrades = this.state.management[id]?.upgrades ?? [];
+    const upgrades = V.Finance.real_estate.management[id]?.upgrades ?? [];
     return (
       Math.ceil((property.price * rentalTerms.weekly_maintenance_percent) / 100) +
       property.extensions.reduce((sum, extension) => sum + (extension.cost === 0 || upgrades.includes(extension.id) ? extension.upkeep : 0), 0)
@@ -517,7 +526,7 @@ class RealEstate {
     for (const property of this.properties) {
       if (!this.owns(property.id) || property.tenure) continue;
       this.rental.settle(property.id, day);
-      const auction = this.state.management[property.id].auction_day;
+      const auction = V.Finance.real_estate.management[property.id].auction_day;
       if (auction !== null && day >= auction) this.sellByAuction(property.id, 'voluntary', 0, day);
     }
   }
@@ -533,17 +542,18 @@ class RealEstate {
     const shortfall = Math.max(0, debt - proceeds);
     this.finance.creditBankPennies(surplus);
     this.finance.collection.add(shortfall, 'mortgage', day);
-    this.state.last_auction = { property_id: id, kind, proceeds, debt, surplus, shortfall, day };
+    V.Finance.real_estate.last_auction = { property_id: id, kind, proceeds, debt, surplus, shortfall, day };
     this.vacate(id);
   }
 
   public vacate(id: PropertyId): void {
+    const estate = V.Finance.real_estate;
     if (!this.owns(id)) return;
     this.finance.insurance.close('rental', id);
     this.dismiss(id);
     const management = this.managementFor(id);
     const alternative = this.residents.relocate(id);
-    this.state.owned[id] = false;
+    estate.owned[id] = false;
     // 地块沿用原版 $plots。产权拍卖后清掉这处房屋的作物，避免重新购买时接手旧存档的苗圃。
     if (V.plots) delete V.plots[id];
     this.rental.close(id);
@@ -552,11 +562,11 @@ class RealEstate {
     management.auction_day = null;
     const wardrobe = (V.wardrobes as Record<string, Record<string, unknown>> | undefined)?.[`deadwood_reblooms_${id}`];
     if (wardrobe) wardrobe.unlocked = false;
-    if (this.state.visiting === id) {
+    if (estate.visiting === id) {
       // 公司套房在下一次住宅入口交代搬离，不把 PC 随同恋人瞬移到另一处住所。
-      if (!this.config(id)?.tenure) this.state.visiting = alternative?.id ?? null;
-      this.state.floor = 1;
-      this.state.meeting_resident = null;
+      if (!this.config(id)?.tenure) estate.visiting = alternative?.id ?? null;
+      estate.floor = 1;
+      estate.meeting_resident = null;
     }
   }
 }

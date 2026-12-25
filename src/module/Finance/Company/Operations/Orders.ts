@@ -27,16 +27,16 @@ export default class Orders {
   public constructor(private readonly company: Company) {}
 
   public get active(): boolean {
-    return this.company.state.operations.programme?.legs.some(leg => leg.stage === 'production' || leg.stage === 'invoice') ?? false;
+    return V.Finance.company.operations.programme?.legs.some(leg => leg.stage === 'production' || leg.stage === 'invoice') ?? false;
   }
 
   public get plans() {
-    return this.company.operations.available && !this.company.operations.state.reservation ? this.quotes(Math.floor(Time.days)) : [];
+    return this.company.operations.available && !V.Finance.company.operations.reservation ? this.quotes(Math.floor(Time.days)) : [];
   }
 
   private quotes(day: number, start = day + 1) {
     const { finance, terms, staff } = this.company;
-    const current = this.company.state.operations.programme;
+    const current = V.Finance.company.operations.programme;
     if (!this.company.executive || !staff.accountant || !staff.sales || this.active || (current && day < current.signed_day + terms.supply_programme.interval)) return [];
     const factories = finance.industry.owned;
     return terms.supply_programme.projects.flatMap(project => {
@@ -75,24 +75,23 @@ export default class Orders {
     const plan = this.plans.find(item => item.id === id);
     if (!plan || plan.deadline !== deadline) return false;
     if (plan.busy) {
-      this.company.operations.state.reservation = id;
+      V.Finance.company.operations.reservation = id;
       return true;
     }
     return this.place(plan);
   }
 
   public startReserved(day: number): void {
-    const { operations } = this.company;
-    const plan = this.quotes(day, day).find(p => p.id === operations.state.reservation);
+    const plan = this.quotes(day, day).find(p => p.id === V.Finance.company.operations.reservation);
     if (plan?.busy) return;
-    operations.state.reservation = null;
+    V.Finance.company.operations.reservation = null;
     if (plan) this.place(plan);
-    else this.company.state.result = 'operations-unavailable';
+    else V.Finance.company.result = 'operations-unavailable';
   }
 
   private place(plan: { id: string; deadline: number; jobs: Quote[] }): boolean {
     const industry = this.company.finance.industry;
-    this.company.state.operations.programme = {
+    V.Finance.company.operations.programme = {
       id: plan.id,
       signed_day: plan.deadline - this.company.terms.supply_programme.delivery_days,
       deadline: plan.deadline,
@@ -106,7 +105,7 @@ export default class Orders {
   }
 
   public record(factory: FactoryState, order: Order, stage: Exclude<Stage, 'production'>): void {
-    const programme = this.company.state.operations.programme;
+    const programme = V.Finance.company.operations.programme;
     const leg = programme?.legs.find(item => item.site === factory.site);
     if (!programme || leg?.id !== order.id || leg.stage !== (stage === 'invoice' || stage === 'cancelled' ? 'production' : 'invoice')) return;
     leg.stage = stage;
@@ -115,7 +114,7 @@ export default class Orders {
   }
 
   public leg(site: number): Leg | undefined {
-    return this.company.state.operations.programme?.legs.find(leg => leg.site === site);
+    return V.Finance.company.operations.programme?.legs.find(leg => leg.site === site);
   }
 
   public uses(site: number): boolean {

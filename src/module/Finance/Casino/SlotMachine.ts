@@ -19,17 +19,13 @@ export default class SlotMachine {
   public readonly rules = casino.slots;
   public animateNext = false;
 
-  public get state(): SlotMachineState {
-    return V.Finance.casino.slots;
-  }
-
   public get available(): boolean {
     if (V.location === 'deadwood_reblooms_casino') return maplebirch.get('Finance')!.casino.available;
     return V.location === 'arcade' && (Time.dayState === 'day' || Time.dayState === 'dusk') && Time.hour !== 21 && V.exposed <= 0 && V.stress < V.stressmax && V.combat !== 1;
   }
 
   public get funds(): number {
-    return V.location === 'deadwood_reblooms_casino' ? maplebirch.get('Finance')!.casino.chips : V.money;
+    return V.location === 'deadwood_reblooms_casino' ? V.Finance.casino.chips : V.money;
   }
 
   public get canPlay(): boolean {
@@ -38,16 +34,17 @@ export default class SlotMachine {
 
   /** 这里只确定结果，钱和时间由原版宏结算，动画不接触存档。 */
   public spin(): boolean {
+    const { casino } = V.Finance;
     if (!this.canPlay) return false;
     const reels: SlotMachineState['reels'] = [
       maplebirch.get('DeadwoodReblooms')!.random.int(0, slotSymbols.length - 1),
       maplebirch.get('DeadwoodReblooms')!.random.int(0, slotSymbols.length - 1),
       maplebirch.get('DeadwoodReblooms')!.random.int(0, slotSymbols.length - 1)
     ];
-    this.state.reels = reels;
-    this.state.payout = slotPayout(reels);
-    this.state.played = true;
-    if (V.location === 'deadwood_reblooms_casino') maplebirch.get('Finance')!.casino.record('slots', stake * 100, this.state.payout * 100);
+    casino.slots.reels = reels;
+    casino.slots.payout = slotPayout(reels);
+    casino.slots.played = true;
+    if (V.location === 'deadwood_reblooms_casino') maplebirch.get('Finance')!.casino.record('slots', stake * 100, casino.slots.payout * 100);
     this.animateNext = true;
     return true;
   }

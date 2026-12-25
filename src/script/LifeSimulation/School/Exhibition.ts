@@ -26,8 +26,8 @@ export default function Exhibition(maplebirch: typeof window.maplebirch): void {
       Widgets: [
         {
           // 原版书桌先检查是否有课题选项，历史课题也须通过此开关才能显示入口。
-          src: '<<set _projectOptions to [$scienceproject, $mathsproject].includes("ongoing")>>',
-          applyafter: "<<if $location is 'home' and maplebirch.get('LifeSimulation').school.exhibition.stage is 'draft'>><<set _projectOptions to true>><</if>>",
+          src: '<<set _projectOptions to ',
+          applyafter: "($location is 'home' and maplebirch.get('LifeSimulation').school.exhibition.stage is 'draft') or ",
           expected: 1
         }
       ],

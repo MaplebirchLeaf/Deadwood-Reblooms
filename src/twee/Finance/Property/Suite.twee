@@ -8,7 +8,7 @@
         <<run maplebirch.get('Finance').realEstate.visit('penthouse')>><<pass 2>>
       <</lanLink>><br>
     <</if>>
-    <<if _suite.eligible or _suite.state.signed>>
+    <<if _suite.eligible or $Finance.company.suite.signed>>
       <<icon 'property/concierge.png'>><<lanLink ['Ask about the suite', '询问套房的事'] 'Deadwood Reblooms Company Suite'>><</lanLink>><br>
     <</if>>
   <</if>>
@@ -17,10 +17,10 @@
 <<widget 'deadwood-reblooms-company-suite-home'>>
   <<if maplebirch.get('Finance').realEstate.current?.id is 'penthouse'>>
     <<set _suite to maplebirch.get('Finance').company.suite>>
-    <<if _suite.state.notice_day isnot null>>
+    <<if $Finance.company.suite.notice_day isnot null>>
       <span class='red'>
         <<lanSwitch 'The company has issued a notice to vacate on ' '公司要求你在这一天之前搬离：'>>
-        <<deadwood-reblooms-finance-date `_suite.state.notice_day + 7`>>
+        <<deadwood-reblooms-finance-date `$Finance.company.suite.notice_day + 7`>>
       </span><br>
       <<icon 'company/minutes.png'>><<lanLink ['Read the accommodation notice', '查看住宿通知'] 'Deadwood Reblooms Company Suite'>><</lanLink>><br>
     <</if>>
@@ -73,8 +73,8 @@
     住宿接待处设在电梯厅一侧，与大堂接待台分开。旁边的读卡器控制着住户电梯，隔着大厅，还能听见锦鲤池的水声。
 <</language>><br><br>
 <<deadwood-reblooms-dynamicblock 'deadwood-reblooms-company-suite-desk'>>
-  <<if _company.state.result is 'suite-signed'>>
-    <<set _company.state.result to null>>
+  <<if $Finance.company.result is 'suite-signed'>>
+    <<set $Finance.company.result to null>>
     <<language>>
       <<option 'EN'>>
         The clerk checks your signature, then places a key card on the counter.
@@ -85,8 +85,8 @@
         “住户电梯在左边。访客需要登记。”
         门卡印着你的名字，下面是套房的编号。
     <</language>><br><br>
-  <<elseif _company.state.result is 'suite-failed'>>
-    <<set _company.state.result to null>>
+  <<elseif $Finance.company.result is 'suite-failed'>>
+    <<set $Finance.company.result to null>>
     <span class='red'><<lanSwitch 'You need to meet the share requirement and pay any outstanding bills first.' '持股要够，欠费也得先补齐。'>></span><br><br>
   <<elseif !_company.open>>
     <<language>>
@@ -135,15 +135,15 @@
       到期后门卡失效，留在里面的衣物会装箱，交由大厅接待处保管。
       同住恋人会一起搬到你名下另一处空置且有足够床位的住处，否则各自回到原来的住所。
   <</language>><br><br>
-  <<if _suite.state.notice_day isnot null and _suite.occupied>>
+  <<if $Finance.company.suite.notice_day isnot null and _suite.occupied>>
     <span class='red'>
       <<lanSwitch 'Your current deadline is ' '你目前的搬离期限为'>>
-      <<deadwood-reblooms-finance-date `_suite.state.notice_day + 7`>>
+      <<deadwood-reblooms-finance-date `$Finance.company.suite.notice_day + 7`>>
     </span><br><br>
   <</if>>
-  <<if _suite.state.arrears gt 0>>
-    <span class='red'><<lanSwitch 'Unpaid upkeep: ' '未付维护费：'>><<printmoney _suite.state.arrears>></span><br>
-    <<if _company.available and $Finance.bank.opened and $Finance.bank.debit_card and _company.finance.availableBank gte _suite.state.arrears>>
+  <<if $Finance.company.suite.arrears gt 0>>
+    <span class='red'><<lanSwitch 'Unpaid upkeep: ' '未付维护费：'>><<printmoney $Finance.company.suite.arrears>></span><br>
+    <<if _company.available and $Finance.bank.opened and $Finance.bank.debit_card and _company.finance.availableBank gte $Finance.company.suite.arrears>>
       <<icon 'company/invoice.png'>><<lanLink ['Clear the upkeep bill', '结清维护费']>>
         <<run maplebirch.get('Finance').company.suite.pay()>>
         <<run maplebirch.get('Finance').refresh()>>
@@ -164,7 +164,7 @@
     <<icon 'property/lift.png'>><<lanLink ['Take the lift up (0:02)', '乘电梯上楼 (0:02)'] 'Deadwood Reblooms Property Home'>>
       <<run maplebirch.get('Finance').realEstate.visit('penthouse')>><<pass 2>>
     <</lanLink>><br>
-  <<elseif _suite.state.signed and $wardrobes.deadwood_reblooms_penthouse>>
+  <<elseif $Finance.company.suite.signed and $wardrobes.deadwood_reblooms_penthouse>>
     <<furnitureicon 'wardrobe'>><<lanLink ['Collect your stored clothes', '领取寄存衣物'] 'Deadwood Reblooms Company Suite Storage'>><</lanLink>><br>
   <</if>>
   <br><<getouticon>><<lanLink ['Return to the lobby', '返回大厅'] 'Office Lobby'>><</lanLink>>
@@ -189,8 +189,7 @@
 <</if>>
 
 :: Deadwood Reblooms Company Suite Visit
-<<set _suite to maplebirch.get('Finance').company.suite>>
-<<if maplebirch.get('Finance').realEstate.current?.id isnot 'penthouse' or _suite.state.visit_day isnot Time.days or _suite.state.visit_topic>>
+<<if maplebirch.get('Finance').realEstate.current?.id isnot 'penthouse' or $Finance.company.suite.visit_day isnot Time.days or $Finance.company.suite.visit_topic>>
   <<getouticon>><<lanLink ['Return', '返回'] 'Deadwood Reblooms Property Home'>><</lanLink>><<exit>>
 <</if>>
 <<run maplebirch.get('Finance').realEstate.enter()>><<effects>><<npc Avery>><<person1>>
@@ -227,8 +226,7 @@
 <</lanLink>>
 
 :: Deadwood Reblooms Company Suite Visit End
-<<set _suite to maplebirch.get('Finance').company.suite>>
-<<if maplebirch.get('Finance').realEstate.current?.id isnot 'penthouse' or _suite.state.visit_day isnot Time.days or !_suite.state.visit_topic>>
+<<if maplebirch.get('Finance').realEstate.current?.id isnot 'penthouse' or $Finance.company.suite.visit_day isnot Time.days or !$Finance.company.suite.visit_topic>>
   <<getouticon>><<lanLink ['Return', '返回'] 'Deadwood Reblooms Property Home'>><</lanLink>><<exit>>
 <</if>>
 <<run maplebirch.get('Finance').realEstate.enter()>><<effects>><<npc Avery>><<person1>>

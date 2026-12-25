@@ -33,6 +33,10 @@ class DeadwoodReblooms implements Module {
     return this.generator;
   }
 
+  public link(passage: string): boolean {
+    return !!document.querySelector(`#passage-content a[data-passage="${CSS.escape(passage)}"]`);
+  }
+
   public open(): void {
     this.core.tool.overlay.replace('deadwood-reblooms', { title: true });
   }

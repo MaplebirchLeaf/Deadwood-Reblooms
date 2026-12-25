@@ -6,7 +6,7 @@
   <<if _sit_estate.life.canSit(_sit_name, _sit_home)>>
     <<set _sit_label to _sit_estate.residents.config.town[_sit_name].activity.label>>
     <<capture _sit_home _sit_name _sit_source _sit_used>>
-      <<socialiseicon>><<lanLink [_sit_label.EN + ' (0:20)', _sit_label.CN + ' (0:20)']>>
+      <<if _sit_name is 'Robin'>><<gameicon 'cards'>><<else>><<socialiseicon>><</if>><<lanLink [_sit_label.EN + ' (0:20)', _sit_label.CN + ' (0:20)']>>
         <<set _sit_estate to maplebirch.get('Finance').realEstate>>
         <<if !_sit_used and _sit_estate.life.canSit(_sit_name, _sit_home) and _sit_estate.meetResident(_sit_name, _sit_home)>>
           <<set _sit_used to true>><<pass 20>>
@@ -36,22 +36,8 @@
   <</if>>
 <</widget>>
 
-<!-- 只在接受或明确拒绝后记下事实，暂时离开不作承诺，也不算拒绝。 -->
-<<widget 'deadwood-reblooms-home-meal-memory'>>
-  <<set _moment_estate to maplebirch.get('Finance').realEstate>>
-  <<set _meal_companion to $Finance.real_estate.room_companion>>
-  <<if _moment_estate.current and ['Robin', 'Whitney', 'Kylar', 'Sydney', 'Mason', 'Wren', 'Avery'].includes(_meal_companion)>>
-    <<set $Finance.real_estate.life.recollections[_meal_companion] to { property_id: _moment_estate.current.id, day: Time.days, choice: _args[0] }>>
-  <</if>>
-<</widget>>
-
 <<widget 'deadwood-reblooms-home-meal-invitation'>>
-  <<set _meal_estate to maplebirch.get('Finance').realEstate>>
-  <<set _meal_companion to $Finance.real_estate.room_companion>>
-  <<if !['Robin', 'Whitney', 'Kylar', 'Sydney', 'Mason', 'Wren', 'Avery'].includes(_meal_companion) or !_meal_estate.life.ready('meal')>><<exit>><</if>>
-  <<set _meal_memory to $Finance.real_estate.life.recollections[_meal_companion]>>
-  <<if _meal_memory?.day is Math.floor(Time.days) and _meal_memory.property_id is _meal_estate.current.id and _meal_memory.choice is 'join'>><<exit>><</if>>
-  <<set _meal_returned to _meal_memory?.day is Math.floor(Time.days) and _meal_memory.property_id is _meal_estate.current.id and _meal_memory.choice is 'leave'>>
+  <<set _meal_companion to _args[0], _meal_returned to _args[1]>>
   <<if _meal_companion is 'Sydney'>><<run statusCheck('Sydney')>><</if>>
   <<language>>
     <<option 'EN'>>
@@ -109,7 +95,7 @@
             Wren inspects the two places on the table and raises an eyebrow. "Two portions, two chairs. Seems a waste not to share."
           <</if>>
         <<case 'Adrian'>>
-          Adrian sets two plates down. “You cooked, so I’ll wash up. If you see me heading for the sofa, trip me.”
+          <<if _meal_returned>>“Go on, sit down. I’m still doing the washing-up.”<<else>>Adrian sets two plates down. “You cooked, so I’ll wash up. If you see me heading for the sofa, trip me.”<</if>>
         <<case 'Avery'>>
           <<if _meal_returned>>
             Avery folds <<nnpc_his 'Avery'>> hands beside the table setting. "You've returned. Please, take your seat while the food is still warm."
@@ -174,7 +160,7 @@
             伦恩扫了眼桌上的两副餐具，挑了挑眉。“两份餐点，两把椅子。不一起吃倒显得浪费了。”
           <</if>>
         <<case 'Adrian'>>
-          阿德里安摆好两只盘子。“你做饭，我洗碗。等会儿我要是往沙发那边走，记得绊我一脚。”
+          <<if _meal_returned>>“坐吧，坐吧。说好我洗碗的。”<<else>>阿德里安摆好两只盘子。“你做饭，我洗碗。等会儿我要是往沙发那边走，记得绊我一脚。”<</if>>
         <<case 'Avery'>>
           <<if _meal_returned>>
             艾弗里将双手交叠放在餐桌旁。“回来了。请坐吧，趁热吃才好。”
@@ -185,14 +171,6 @@
           <</if>>
       <</switch>>
   <</language>><br><br>
-<</widget>>
-
-<<widget 'deadwood-reblooms-home-meal-decline'>>
-  <<set _meal_estate to maplebirch.get('Finance').realEstate>>
-  <<if ['Robin', 'Whitney', 'Kylar', 'Sydney', 'Mason', 'Wren', 'Avery'].includes($Finance.real_estate.room_companion) and _meal_estate.life.ready('meal')
-      and Object.keys(setup.foodstuff).some(key => setup.foodstuff[key].category === 'dish' && !setup.foodstuff[key].food?.tags?.some(tag => ['drink', 'tainted'].includes(tag)) && ($foodstuff[key]?.amount ?? 0) >= 2)>>
-    <<deadwood-reblooms-home-meal-memory 'leave'>>
-  <</if>>
 <</widget>>
 
 <<widget 'deadwood-reblooms-home-actions'>>
@@ -210,28 +188,32 @@
     <<if !_estate.residents.canAct(_id, _action)>><<continue>><</if>>
     <<set _minutes to _estate.residents.minutes[_action]>>
     <<capture _id _action _home _source _minutes>>
-      <<switch _action>>
-        <<case 'daily'>><<socialiseicon>>
-        <<case 'kiss'>><<loveicon 'kiss'>>
-        <<default>><<loveicon>>
-      <</switch>>
-      <<linkreplace `lanSwitch(_labels[_action]) + ' ' + printTime(_minutes, true)`>>
-        <<set _estate to maplebirch.get('Finance').realEstate>>
-        <<if $passage is _source and _estate.residents.act(_id, _action, _home)>>
-          <<pass _minutes>>
-          <<if $nextPassage or $nextPassageCheck>>
-            <<goto _source>>
-          <<elseif $passage is _source and _estate.current?.id is _home and _estate.life.available and _estate.residents.here(_id)>>
-            <<deadwood-reblooms-home-action _id _action>>
-            <<run updateMoment()>>
-          <</if>>
-        <</if>>
-      <</linkreplace>>
-      <<switch _action>>
-        <<case 'kiss'>><<NPCVirginityWarning _id 'kiss'>><<promiscuityLabel 2>>
-        <<case 'tease'>><<promiscuityLabel 3>>
-        <<case 'expose'>><<exhibitionismLabel 3>>
-      <</switch>><br>
+      <span @id="'deadwood-reblooms-home-action-' + _action">
+        <<switch _action>>
+          <<case 'daily'>><<socialiseicon>>
+          <<case 'kiss'>><<loveicon 'kiss'>>
+          <<default>><<loveicon>>
+        <</switch>>
+        <<link `lanSwitch(_labels[_action]) + ' ' + printTime(_minutes, true)`>>
+          <<replace `'#deadwood-reblooms-home-action-' + _action`>>
+            <<set _estate to maplebirch.get('Finance').realEstate>>
+            <<if $passage is _source and _estate.residents.act(_id, _action, _home)>>
+              <<pass _minutes>>
+              <<if $nextPassage or $nextPassageCheck>>
+                <<goto _source>>
+              <<elseif $passage is _source and _estate.current?.id is _home and _estate.life.available and _estate.residents.here(_id)>>
+                <<deadwood-reblooms-home-action _id _action>>
+                <<run updateMoment()>>
+              <</if>>
+            <</if>>
+          <</replace>>
+        <</link>>
+        <<switch _action>>
+          <<case 'kiss'>><<NPCVirginityWarning _id 'kiss'>><<promiscuityLabel 2>>
+          <<case 'tease'>><<promiscuityLabel 3>>
+          <<case 'expose'>><<exhibitionismLabel 3>>
+        <</switch>><br>
+      </span>
     <</capture>>
   <</for>>
 <</widget>>

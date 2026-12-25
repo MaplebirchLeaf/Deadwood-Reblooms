@@ -94,7 +94,7 @@
     <</deadwood-reblooms-card>>
   </div>
 <</if>>
-<<if _risk_margin.positions.length>>
+<<if $Finance.brokerage.margin.positions.length>>
   <<deadwood-reblooms-card 'Stop-loss and take-profit orders' '止盈止损委托'>>
     <<set $_margin to maplebirch.get('Finance').margin>>
     <<language>>
@@ -110,8 +110,8 @@
         止盈止损金额按当前保证金的比例设定，不含平仓手续费。填零取消该项，追加保证金不会改变已设金额。
     <</language>><br>
     <<set _closing_positions to {}>>
-    <<for $_position range $_margin.positions>><<set _closing_positions[$_position.id + ': ' + $_position.symbol] to $_position.id>><</for>>
-    <<set _closing_id to $_margin.positions[0].id>>
+    <<for $_position range $Finance.brokerage.margin.positions>><<set _closing_positions[$_position.id + ': ' + $_position.symbol] to $_position.id>><</for>>
+    <<set _closing_id to $Finance.brokerage.margin.positions[0].id>>
     <div class='deadwood-reblooms-finance-form deadwood-reblooms-finance-fields'>
       <label><span><<lanSwitch 'Position' '持仓'>></span><<listbox '_closing_id' autoselect>><<optionsfrom _closing_positions>><</listbox>></label>
       <label><span><<lanSwitch 'Loss trigger (0–90%)' '止损比例（0～90%）'>></span><<numberbox '_closing_loss' 50>></label>
@@ -126,8 +126,8 @@
 <</if>>
 <<deadwood-reblooms-card 'Open positions' '当前持仓'>>
   <<set $_margin to maplebirch.get('Finance').margin>>
-  <<if $_margin.positions.length>>
-    <<for $_position range $_margin.positions>>
+  <<if $Finance.brokerage.margin.positions.length>>
+    <<for $_position range $Finance.brokerage.margin.positions>>
       <<capture $_position>>
         <div class='deadwood-reblooms-finance-record'>
           <strong class='gold'><<= $_position.symbol>></strong> ·
@@ -180,7 +180,7 @@
   <</language>>
 <<elseif $Finance.last_result is 'closed'>>
   <<lanSwitch 'The clerk stamps the slip. The trade is closed and the fees have been paid.' '柜员在平仓单上盖了章，费用也扣清了。'>><br>
-  <<set _risk_settlement to maplebirch.get('Finance').margin.history.at(-1)>>
+  <<set _risk_settlement to $Finance.brokerage.margin.history.at(-1)>>
   <<if _risk_settlement>>
     <<lanSwitch 'Profit / loss after fees: ' '扣费后盈亏：'>><<deadwood-reblooms-finance-money _risk_settlement.profit>><br>
   <</if>>

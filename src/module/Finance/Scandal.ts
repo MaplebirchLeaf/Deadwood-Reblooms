@@ -38,10 +38,6 @@ export default class Scandal {
 
   constructor(private readonly finance: Finance) {}
 
-  public get state(): ScandalState {
-    return V.Finance.scandal;
-  }
-
   private get president(): boolean {
     return !!this.finance.core.get('LifeSimulation') && V.LifeSimulation?.school?.role === 'president';
   }
@@ -55,7 +51,7 @@ export default class Scandal {
     const { company, realEstate } = this.finance;
     switch (V.passage) {
       case office:
-        if (company.state.office) return 'letter';
+        if (V.Finance.company.office) return 'letter';
         break;
       case home: {
         const property = realEstate.current;
@@ -75,18 +71,18 @@ export default class Scandal {
   }
 
   private evidence(source: Source): Evidence | undefined {
-    const { core, underworld } = this.finance;
-    const casino = core.get('Finance')?.casino.state;
+    const { underworld } = this.finance;
+    const casino = V.Finance?.casino;
     const { fame } = V;
     const publicBody = (fame?.exhibitionism ?? 0) >= this.terms.public_fame;
     const evidence: [Evidence, boolean][] = [
-      ['freight', underworld.state.heat >= underworld.terms.raid_heat],
+      ['freight', V.Finance.underworld.heat >= underworld.terms.raid_heat],
       ['casino', (casino?.cheating_caught ?? 0) > 0],
       ['exhibitionism', publicBody],
       ['sex', (fame?.sex ?? 0) >= this.terms.public_fame],
       ['prostitution', (fame?.prostitution ?? 0) >= this.terms.public_fame]
     ];
-    return evidence.find(([key, exposed]) => exposed && (source !== 'old_guard' || ['freight', 'heist', 'casino'].includes(key)) && !this.state.resolved_tags.includes(`public:${key}`))?.[0];
+    return evidence.find(([key, exposed]) => exposed && (source !== 'old_guard' || ['freight', 'heist', 'casino'].includes(key)) && !V.Finance.scandal.resolved_tags.includes(`public:${key}`))?.[0];
   }
 
   private get fee(): number {
@@ -99,12 +95,12 @@ export default class Scandal {
     const debts = state.bank.loan_debt + state.bank.credit_debt + state.collection.amount + (realEstate.mortgage.current?.outstanding ?? 0);
     const assets = Finance.cashOnHand + state.bank.balance + state.brokerage.cash + shares + founder + property + factories - debts;
     const base = Math.max(this.terms.minimum_fee, Math.floor((assets * this.terms.asset_percent) / 100));
-    return Math.min(this.terms.maximum_fee, Math.floor((base * (100 + this.state.paid_count * this.terms.repeat_percent)) / 100));
+    return Math.min(this.terms.maximum_fee, Math.floor((base * (100 + V.Finance.scandal.paid_count * this.terms.repeat_percent)) / 100));
   }
 
   public offer(): Threat | null {
     if (!this.finance.eventAvailable) return null;
-    const state = this.state;
+    const state = V.Finance.scandal;
     if (state.active_threat) {
       const { origin, property } = state.active_threat;
       return V.passage === centre || (V.passage === origin && (!property || this.finance.realEstate.current?.id === property)) ? state.active_threat : null;
@@ -121,29 +117,29 @@ export default class Scandal {
   }
 
   public get streetFee(): number {
-    const base = Math.ceil(((this.state.active_threat?.fee ?? 0) * this.terms.street_percent) / 100);
+    const base = Math.ceil(((V.Finance.scandal.active_threat?.fee ?? 0) * this.terms.street_percent) / 100);
     return base;
   }
 
   public get streetContact(): 'landry' | 'mickey' | null {
-    if (!this.finance.eventAvailable || !this.state.active_threat) return null;
+    if (!this.finance.eventAvailable || !V.Finance.scandal.active_threat) return null;
     if (V.passage === landry && C.npc.Landry.love >= this.terms.landry_favour) return 'landry';
     return null;
   }
 
   public get returnPassage(): string {
-    const threat = this.state.active_threat;
+    const threat = V.Finance.scandal.active_threat;
     if (threat) {
       if (threat.read_at === home && (!threat.property || this.finance.realEstate.current?.id !== threat.property)) return centre;
-      if (threat.read_at === office && !this.finance.company.state.office) return centre;
+      if (threat.read_at === office && !V.Finance.company.office) return centre;
       if (threat.read_at === boardroom && !this.finance.company.working) return centre;
       return threat.read_at;
     }
-    return this.state.last?.return_to ?? centre;
+    return V.Finance.scandal.last?.return_to ?? centre;
   }
 
   public resolve(response: Response): boolean {
-    const state = this.state;
+    const state = V.Finance.scandal;
     const threat = state.active_threat;
     if (!threat || !this.finance.eventAvailable) return false;
     const street = response === 'landry' || response === 'mickey';
@@ -176,7 +172,7 @@ export default class Scandal {
   private publish(threat: Threat): boolean {
     const { company, recognition } = this.finance;
     const state = V.Finance;
-    this.state.resolved_tags.push(`public:${threat.evidence}`);
+    V.Finance.scandal.resolved_tags.push(`public:${threat.evidence}`);
     recognition.award('good', `public-notice-${threat.source}`, -this.terms.fame_loss, 0);
     if (threat.school && C.npc.Leighton?.init === 1 && C.npc.Leighton.state === 'active') {
       this.finance.core.SugarCube.Wikifier.wikifyEval(`<<npcincr Leighton love ${-this.terms.school_trust_loss}>>`);

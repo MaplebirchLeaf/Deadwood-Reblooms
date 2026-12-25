@@ -4,29 +4,34 @@
   <<if !Time.schoolDay or !['morning', 'lunch', 'afternoon'].includes($schoolstate) or $exposed gt 0 or $combat or $statFreeze or $replayScene or $nextPassage or $nextPassageCheck>><<exit>><</if>>
   <<set _deadwood_reblooms_campus to maplebirch.get('LifeSimulation').school>>
   <<if passage() is 'School Rear Courtyard'>>
-    <<if !$daily.school.crossRobinKylar and _deadwood_reblooms_campus.present('Robin') and _deadwood_reblooms_campus.present('Kylar')>>
+    <<if !$daily.school.crossRobinKylar and _deadwood_reblooms_campus.present('Robin') and _kylarLocation.area is 'rear_courtyard' and _deadwood_reblooms_campus.present('Kylar')>>
       <<investigateicon>><<lanLink ['Check on Robin and Kylar (0:05)', '过去看看罗宾和凯拉尔 (0:05)'] 'Deadwood Reblooms School Cross Robin Kylar'>><<set $phase to 1>><<pass 5>><</lanLink>><br>
     <</if>>
     <<exit>>
   <</if>>
   <<set _deadwood_reblooms_lunch to passage() is 'Canteen'>>
-  <<if _deadwood_reblooms_lunch and $schoolstate isnot 'lunch'>><<exit>><</if>>
   <<if $LifeSimulation.school.role isnot 'student' and !$daily.school.crossCouncilAuthority>>
     <<if $LifeSimulation.school.role is 'president'>><<icon 'school/council.png'>><<else>><<icon 'school/prefect.png'>><</if>>
     <<lanLink `_deadwood_reblooms_lunch ? ['Step in at the canteen queue (0:05)', '维持食堂秩序 (0:05)'] : ['Patrol the corridor (0:05)', '巡视走廊 (0:05)']` 'Deadwood Reblooms School Cross Council'>><<set $phase to passage() is 'Canteen' ? 1 : 0>><<pass 5>><</lanLink>><br>
   <</if>>
-  <<if !_deadwood_reblooms_campus.present('Sydney')>><<exit>><</if>>
+  <<if _deadwood_reblooms_lunch>>
+    <<if C.npc.Sydney.init isnot 1 or _sydney_location isnot 'canteen'>><<exit>><</if>>
+    <<set _deadwood_reblooms_robin_free to _robin_location is 'school' and C.npc.Robin.init is 1 and !($robin.crossdressingStory.step is 5 and C.npc.Robin.trauma lte 20)>>
+    <<if _deadwood_reblooms_robin_free and ($rng gte 96 or ($rng gte 91 and C.npc.Whitney.dom gte 16 and C.npc.Whitney.state isnot 'dungeon'))>><<exit>><</if>>
+  <<elseif $schoolstate is 'lunch' or !_deadwood_reblooms_campus.present('Sydney')>>
+    <<exit>>
+  <</if>>
   <<if !$daily.school.crossWhitneySydney and _deadwood_reblooms_campus.present('Whitney')>>
     <<investigateicon>><<lanLink ['Watch Whitney and Sydney (0:05)', '看看惠特尼和悉尼在做什么 (0:05)'] 'Deadwood Reblooms School Cross Whitney Sydney'>><<set $phase to passage() is 'Canteen' ? 1 : 0>><<pass 5>><</lanLink>><br>
   <</if>>
-  <<if _deadwood_reblooms_lunch and !$daily.school.crossRobinSydney and _deadwood_reblooms_campus.present('Robin')>>
+  <<if _deadwood_reblooms_lunch and !$daily.school.crossRobinSydney and _deadwood_reblooms_robin_free and _deadwood_reblooms_campus.present('Robin')>>
     <<socialiseicon>><<lanLink ['Greet Robin and Sydney (0:05)', '去和罗宾、悉尼打个招呼 (0:05)'] 'Deadwood Reblooms School Cross Robin Sydney'>><<pass 5>><</lanLink>><br>
   <</if>>
 <</widget>>
 
 :: Deadwood Reblooms School Cross Whitney Sydney
 <<set $outside to 0, $location to 'school'>><<schooleffects>><<effects>>
-<<set $daily.school ??= {}, $daily.school.crossWhitneySydney to true>>
+<<set $daily.school.crossWhitneySydney to true>>
 <<if !$LifeSimulation.school.subphase>><<npc Whitney>><<npc Sydney 2>><</if>><<person1>>
 <<run statusCheck('Sydney')>>
 <<set _returnPassage to $phase is 1 ? 'Canteen' : 'Hallways'>>
@@ -114,7 +119,6 @@
         <</if>>
       <</if>>
   <</language>>
-  <br><br>
   <<promiscuityMessage 2>><<arousal 200>><<stress -2>>
   <<if $sydneyromance is 1 and $whitneyromance isnot 1>><<npcincr Sydney lust 2>><<glust 'Sydney'>><<else>><<npcincr Whitney lust 2>><<glust 'Whitney'>><</if>>
   <<garousal>><<lstress>><br><br>
@@ -131,7 +135,6 @@
       <br><br>
       “现在是了。”惠特尼身后一片起哄声。<<if _sydneyCorrupt>>“那我就不打扰了。”悉尼趁机挤了过去。<<else>>悉尼趁机抱着书挤了过去。<</if>>
   <</language>>
-  <br><br>
   <<exhibitionismMessage 2>><<arousal 200>><<npcincr Whitney lust 2>><<stress -1>><<glust 'Whitney'>><<garousal>><<lstress>><br><br>
   <<set $LifeSimulation.school.subphase to null>>
   <<lanLink ['Continue', '继续'] _returnPassage>><<endevent>><</lanLink>>
@@ -156,7 +159,6 @@
       <br><br>
       <<if _whitneyDom>>“有本事你试试。”惠特尼几乎跟你鼻尖碰着鼻尖。<<else>>惠特尼往后退了一步。<</if>>悉尼绕过你俩，走了过去。
   <</language>>
-  <br><br>
   <<willpower 1>><<stress -1>><<gwillpower>><<lstress>><br><br>
   <<set $LifeSimulation.school.subphase to null>>
   <<lanLink ['Continue', '继续'] _returnPassage>><<endevent>><</lanLink>>
@@ -216,7 +218,7 @@
       <<if _sydneyCorrupt>>
         “哪本最下流？借我瞧瞧。”惠特尼说。
         <br><br>
-        “借你倒是行，”悉尼说，“没插图的，看得懂吗？”
+        “借你也行，”悉尼说，“没插图的，看得懂吗？”
         <br><br>
         一个跟班笑出了声。惠特尼回过头。“很好笑？”
       <<elseif _sydneyPure>>
@@ -247,7 +249,7 @@
     <<loveicon>><<lanLink `[$sydneyromance is 1 and $whitneyromance isnot 1 ? 'Boldly hook your arm around Sydney' : 'Boldly hook your arm around Whitney', $sydneyromance is 1 and $whitneyromance isnot 1 ? '大胆挽住悉尼的手臂' : '大胆挽住惠特尼的手臂']` 'Deadwood Reblooms School Cross Whitney Sydney'>><<set $LifeSimulation.school.subphase to 'hook_arm'>><</lanLink>><<promiscuityLabel 2>><br>
   <</if>>
   <<if hasSexStat('exhibitionism', 2)>>
-    <<brothelicon>><<lanLink ['Draw attention to yourself', '把注意力引到自己身上'] 'Deadwood Reblooms School Cross Whitney Sydney'>><<set $LifeSimulation.school.subphase to 'tease_show'>><</lanLink>><<exhibitionismLabel 2>><br>
+    <<socialiseicon>><<lanLink ['Draw attention to yourself', '把注意力引到自己身上'] 'Deadwood Reblooms School Cross Whitney Sydney'>><<set $LifeSimulation.school.subphase to 'tease_show'>><</lanLink>><<exhibitionismLabel 2>><br>
   <</if>>
   <<if _isCouncil>>
     <<if _isPresident>><<icon 'school/council.png'>><<else>><<icon 'school/prefect.png'>><</if>><<lanLink ['Use your council standing to clear the way', '亮出学生会身份让他们散开'] 'Deadwood Reblooms School Cross Whitney Sydney'>><<set $LifeSimulation.school.subphase to 'council_rank'>><</lanLink>><br>
@@ -259,13 +261,13 @@
 
 :: Deadwood Reblooms School Cross Robin Kylar
 <<set $outside to ($phase is 1 ? 1 : 0), $location to ($phase is 1 ? 'school_rear_courtyard' : 'school')>><<schooleffects>><<effects>>
-<<set $daily.school ??= {}, $daily.school.crossRobinKylar to true>>
+<<set $daily.school.crossRobinKylar to true>>
 <<if !$LifeSimulation.school.subphase>><<npc Robin>><<npc Kylar 2>><</if>><<person1>>
 <<set _returnPassage to $phase is 1 ? 'School Rear Courtyard' : 'Hallways'>>
 <<set _robinTrauma to (C.npc.Robin.trauma ?? 0) gte 40>>
 <<set _robinConfident to (C.npc.Robin.dom ?? 0) gte 15 and !_robinTrauma>>
 <<set _kylarJealous to (C.npc.Kylar.rage ?? 0) gte 50>>
-<<set _kylarConfessed to $kylarSeen?.includes('saidLove')>>
+<<set _kylarConfessed to Memories.Kylar.has('saidLoveToPc')>>
 <<set _isCouncil to ['prefect', 'president'].includes($LifeSimulation?.school?.role)>>
 <<set _isPresident to $LifeSimulation?.school?.role is 'president'>>
 
@@ -315,7 +317,6 @@
         凯拉尔身子一僵，视线在你和罗宾之间飞快扫了一圈，才闷声挤出一句“以后再说”，把素描本抱得更紧。不过被你这么一岔开，罗宾总算安稳地收拾好了讲义。
       <</if>>
   <</language>>
-  <br><br>
   <<seductionskilluse>>
   <<if _seduceOk>>
     <<npcincr Kylar rage -5>><<npcincr Kylar lust 2>><<arousal 150>><<lksuspicion>><<glust 'Kylar'>><<garousal>>
@@ -332,16 +333,15 @@
     <<option 'CN'>>
       你用鞋尖接住铅笔，往上一挑，稳稳抓在手里。连凯拉尔也多看了你一眼。
   <</language>>
-  <br><br>
   <<skulduggery 2>><<stress -2>><<gskulduggery>><<lstress>><br><br>
   <<set $LifeSimulation.school.subphase to null>>
   <<lanLink ['Continue', '继续'] _returnPassage>><<endevent>><</lanLink>>
 <<elseif $LifeSimulation.school.subphase is 'council_cover'>>
   <<language>>
     <<option 'EN'>>
-      You tap your <<if _isPresident>>council president<<else>>prefect<</if>> schedule and tell Robin you need <<person1>><<him>> for a quick check on the noticeboard. Robin catches the cue immediately and nods, while Kylar watches quietly from the wall without interfering.
+      You point at the noticeboard. "Robin, give me a hand with this?" Robin hurries over. Kylar stays by the wall, watching you both.
     <<option 'CN'>>
-      你借口自己<<if _isPresident>>学生会长<<else>>风纪委员<</if>>的值勤安排，顺势招呼罗宾过去帮忙核对一下告示栏。罗宾立刻会意点头，凯拉尔站在墙边安静看着，没有再出声打扰。
+      你指了指告示栏。“罗宾，来搭把手？”罗宾赶紧走了过来。凯拉尔倚在墙边，盯着你们两个。
   <</language>>
   <<control 2>><<stress -1>><<gcontrol>><<lstress>><br><br>
   <<set $LifeSimulation.school.subphase to null>>
@@ -355,7 +355,7 @@
         Near the end of the locker row, Robin is sorting through a bundle of handouts while Kylar lingers by the corner, clutching a worn sketchbook against <<person2>><<his>> chest.
       <</if>>
       <br><br>
-      <<if $kylarSeen?.includes('sketch') or C.npc.Kylar.love gte 20>>
+      <<if C.npc.Kylar.love gte 20>>
         A pencil drops out of Kylar’s sketchbook. “Is that a drawing of...” Robin begins. Kylar snaps the book shut.
       <<else>>
         A pencil falls from Kylar’s sleeve. “You dropped something.” Robin points. Kylar snaps the sketchbook shut.
@@ -391,7 +391,7 @@
         在储物柜尽头，罗宾正低头整理一叠讲义，凯拉尔则靠在拐角处，把一本有些旧的素描本紧抱在胸口。
       <</if>>
       <br><br>
-      <<if $kylarSeen?.includes('sketch') or C.npc.Kylar.love gte 20>>
+      <<if C.npc.Kylar.love gte 20>>
         一支铅笔从凯拉尔的素描本里掉出来。“你画的是……”罗宾话还没说完，凯拉尔啪地合上了本子。
       <<else>>
         一支铅笔从凯拉尔的袖口滑了出来。“你掉东西了。”罗宾指了指地上。凯拉尔啪地合上素描本。
@@ -422,12 +422,12 @@
       <</if>>
   <</language>>
   <br><br>
-  <<icon 'give-hand.png'>><<lanLink ['Help Robin pack up', '帮罗宾收拾东西'] 'Deadwood Reblooms School Cross Robin Kylar'>><<set $LifeSimulation.school.subphase to 'friendly'>><</lanLink>><br>
+  <<assignmenticon>><<lanLink ['Help Robin pack up', '帮罗宾收拾东西'] 'Deadwood Reblooms School Cross Robin Kylar'>><<set $LifeSimulation.school.subphase to 'friendly'>><</lanLink>><br>
   <<if $robin.romance or _kylarConfessed or currentSkillValue('seduction') gte 200>>
     <<loveicon>><<lanLink ['Lean closer to distract Kylar', '凑近些，岔开凯拉尔的注意'] 'Deadwood Reblooms School Cross Robin Kylar'>><<set $LifeSimulation.school.subphase to 'distract_kylar'>><</lanLink>> | <span class='lewd'><<lanSwitch 'Seduction' '诱惑'>></span><br>
   <</if>>
   <<if currentSkillValue('skulduggery') gte 200>>
-    <<crimeicon>><<lanLink ['Catch the stationery', '接住掉下来的文具'] 'Deadwood Reblooms School Cross Robin Kylar'>><<set $LifeSimulation.school.subphase to 'sleight'>><</lanLink>><<gskulduggery>><br>
+    <<lanLink ['Catch the stationery', '接住文具'] 'Deadwood Reblooms School Cross Robin Kylar'>><<set $LifeSimulation.school.subphase to 'sleight'>><</lanLink>><<gskulduggery>><br>
   <</if>>
   <<if _isCouncil>>
     <<if _isPresident>><<icon 'school/council.png'>><<else>><<icon 'school/prefect.png'>><</if>><<lanLink ['Call Robin away for a quick council errand', '借口学生会事务把罗宾叫走'] 'Deadwood Reblooms School Cross Robin Kylar'>><<set $LifeSimulation.school.subphase to 'council_cover'>><</lanLink>><br>
@@ -436,7 +436,7 @@
 
 :: Deadwood Reblooms School Cross Robin Sydney
 <<set $outside to 0, $location to 'school'>><<schooleffects>><<effects>>
-<<set $daily.school ??= {}, $daily.school.crossRobinSydney to true>>
+<<set $daily.school.crossRobinSydney to true>>
 <<if !$LifeSimulation.school.subphase>><<npc Robin>><<npc Sydney 2>><</if>><<person1>>
 <<run statusCheck('Sydney')>>
 <<set _sydneyCorrupt to _sydneyStatus.includes('corrupt')>>
@@ -460,7 +460,6 @@
         罗宾笑着分享了一个自己整理的记忆小窍门，连悉尼都赞许地点了点头。
       <</if>>
   <</language>>
-  <br><br>
   <<historyskill 1>><<stress -2>><<ghistory>><<lstress>><br><br>
   <<set $LifeSimulation.school.subphase to null>>
   <<lanLink ['Continue', '继续'] 'Canteen'>><<endevent>><</lanLink>>
@@ -503,7 +502,6 @@
         <</if>>
       <</if>>
   <</language>>
-  <br><br>
   <<promiscuityMessage 2>><<arousal 250>>
   <<if $sydneyromance is 1 and !$robin.romance>><<npcincr Sydney lust 1>><<glust 'Sydney'>><<else>><<npcincr Robin lust 1>><<glust 'Robin'>><</if>>
   <<garousal>><br><br>
@@ -512,11 +510,10 @@
 <<elseif $LifeSimulation.school.subphase is 'willpower_focus'>>
   <<language>>
     <<option 'EN'>>
-      You block out the chatter around the lunchroom completely and walk Robin through the trickiest section line by line, keeping your own focus steady until it clicks. Robin lets out a bright, relieved sigh, and Sydney gives you an admiring look across the table.
+      You cover the dates with your hand. Robin gets the first two right. A chair scrapes across the floor and you lose your place. "You’ve missed one," Robin says, tapping your little finger. Sydney laughs. "Go on, then. When was it?"
     <<option 'CN'>>
-      你把食堂周围的嘈杂完全隔绝在外，沉下心逐字逐句陪罗宾梳理最难的那一段，直到<<person1>><<he>>彻底弄明白。罗宾长舒一口气露出亮堂的笑容，对面的悉尼也赞许地朝你点了点头。
+      你用手盖住那一列年份。头两个罗宾都答对了。旁边有人拖椅子，刺啦一声，你念串了行。“漏了一个。”罗宾点了点你的小指。悉尼笑了。“那你说说，哪一年？”
   <</language>>
-  <br><br>
   <<willpower 1>><<npcincr Robin love 1>><<stress -2>><<gwillpower>><<glove 'Robin'>><<lstress>><br><br>
   <<set $LifeSimulation.school.subphase to null>>
   <<lanLink ['Continue', '继续'] 'Canteen'>><<endevent>><</lanLink>>
@@ -527,7 +524,6 @@
     <<option 'CN'>>
       你把整理好的笔记塞到罗宾书底下。罗宾用口型说了句“谢谢”。<<if _sydneyCorrupt>>悉尼从桌子底下伸出手来。“我的那份呢？”<<else>>悉尼等罗宾看完才翻到下一页。<</if>>
   <</language>>
-  <br><br>
   <<skulduggery 2>><<npcincr Robin love 1>><<gskulduggery>><<glove 'Robin'>><br><br>
   <<set $LifeSimulation.school.subphase to null>>
   <<lanLink ['Continue', '继续'] 'Canteen'>><<endevent>><</lanLink>>
@@ -563,72 +559,44 @@
     <<loveicon>><<lanLink `[$sydneyromance is 1 and !$robin.romance ? 'Press close to Sydney under the table' : 'Tease Robin subtly under the table', $sydneyromance is 1 and !$robin.romance ? '在桌下悄悄贴近悉尼撩拨' : '在桌下悄悄贴近罗宾撩拨']` 'Deadwood Reblooms School Cross Robin Sydney'>><<set $LifeSimulation.school.subphase to 'table_tease'>><</lanLink>><<promiscuityLabel 2>><br>
   <</if>>
   <<if currentSkillValue('willpower') gte 250>>
-    <<icon 'school/teaching-practice.png'>><<lanLink ['Focus sharply and walk Robin through the hard part', '沉下心帮罗宾彻底理清难点'] 'Deadwood Reblooms School Cross Robin Sydney'>><<set $LifeSimulation.school.subphase to 'willpower_focus'>><</lanLink>><<gwillpower>><br>
+    <<icon 'school/teaching-practice.png'>><<lanLink ['Quiz Robin on the dates', '考考罗宾那几个年份'] 'Deadwood Reblooms School Cross Robin Sydney'>><<set $LifeSimulation.school.subphase to 'willpower_focus'>><</lanLink>><<gwillpower>><br>
   <</if>>
   <<if currentSkillValue('skulduggery') gte 200>>
-    <<crimeicon>><<lanLink ['Slip Robin your notes', '悄悄把笔记递给罗宾'] 'Deadwood Reblooms School Cross Robin Sydney'>><<set $LifeSimulation.school.subphase to 'skulduggery_notes'>><</lanLink>><<gskulduggery>><br>
+    <<assignmenticon>><<lanLink ['Slip Robin your notes', '悄悄把笔记递给罗宾'] 'Deadwood Reblooms School Cross Robin Sydney'>><<set $LifeSimulation.school.subphase to 'skulduggery_notes'>><</lanLink>><<gskulduggery>><br>
   <</if>>
 <</if>>
 
 :: Deadwood Reblooms School Cross Council
 <<set $outside to 0, $location to 'school'>><<schooleffects>><<effects>>
-<<set $daily.school ??= {}, $daily.school.crossCouncilAuthority to true>>
+<<set $daily.school.crossCouncilAuthority to true>>
 <<set _returnPassage to $phase is 1 ? 'Canteen' : 'Hallways'>>
-<<set _isPresident to $LifeSimulation.school.role is 'president'>>
-
 <<if $LifeSimulation.school.subphase is 1>>
   <<run maplebirch.get('LifeSimulation').school.adjustStanding(1, 0)>>
-  <<language>>
-    <<option 'EN'>>
-      <<if $phase is 1>>
-        You step beside the queue and sort out the tray mix-up calmly, reminding everyone to keep the doorway clear. A few younger students nod in relief, and the line starts moving smoothly again.
-      <<else>>
-        You help the flustered student gather the scattered papers and point the onlookers toward class. A passing teacher notices and offers an approving nod as the corridor clears.
-      <</if>>
-    <<option 'CN'>>
-      <<if $phase is 1>>
-        你走到队伍旁，冷静地帮着理顺了混在一起的餐盘，顺便提醒大家别堵住门口。几个低年级学生松了口气，队伍很快又顺畅地往前动了起来。
-      <<else>>
-        你蹲下来帮手忙脚乱的学生收好散落的纸张，又示意围观的人先去教室。路过的老师看见走廊很快恢复通畅，赞许地朝你点了点头。
-      <</if>>
-  <</language>><<deadwood-reblooms-school-feedback>><<status 1>><<gcool>><<stress -1>><<lstress>><br><br>
+  <<if $phase is 1>>
+    <<lanSwitch 'You ask the cook if there are any more chips. “Only the burnt bits.” Both pupils hold out their plates.' '你问厨房还有没有薯条。“就剩锅底那点焦的了。”两个人都把盘子递了过去。'>>
+  <<else>>
+    <<lanSwitch 'You sit on the floor and start picking up worksheets. A few more hands join in. Someone fishes the last sheet out from under a locker with a ruler.' '你坐到地上捡起了作业纸。旁边几个人也蹲下来帮忙。最后一张钻到了储物柜底下，有人拿尺子把它拨了出来。'>>
+  <</if>><<deadwood-reblooms-school-feedback>><<status 1>><<gcool>><<stress -1>><<lstress>><br><br>
   <<set $LifeSimulation.school.subphase to null>>
   <<lanLink ['Continue', '继续'] _returnPassage>><</lanLink>>
 <<elseif $LifeSimulation.school.subphase is 2>>
-  <<run maplebirch.get('LifeSimulation').school.adjustStanding(_isPresident ? 0 : -1, 1)>>
-  <<language>>
-    <<option 'EN'>>
-      <<if $phase is 1>>
-        You tap the counter and tell the loud group at the front to step back in line. At the sight of your <<if _isPresident>>council president<<else>>prefect<</if>> standing, they exchange a glance and quiet down without arguing.
-      <<else>>
-        You tell the loitering students to move along before names go into the register. Recognizing your <<if _isPresident>>council president<<else>>prefect<</if>> authority, they clear the corridor within seconds.
-      <</if>>
-    <<option 'CN'>>
-      <<if $phase is 1>>
-        你敲了敲台面，让挤在最前面起哄的几个人退回队伍里。看到你身上<<if _isPresident>>学生会长<<else>>风纪委员<</if>>的威信，他们交换了个眼神，没再争辩便乖乖照做了。
-      <<else>>
-        你直接开口让堵在路边的人散开，免得被记进值勤簿。认出你<<if _isPresident>>学生会长<<else>>风纪委员<</if>>的身份后，几个人几秒钟内就让出了整条走廊。
-      <</if>>
-  <</language>><<deadwood-reblooms-school-feedback>><<control 5>><<gcontrol>><br><br>
+  <<run maplebirch.get('LifeSimulation').school.adjustStanding($LifeSimulation.school.role is 'president' ? 0 : -1, 1)>>
+  <<if $phase is 1>>
+    <<lanSwitch '“Both of you, to the back.” They start to protest. The rest of the queue surges past them.' '“你们俩，去后面排。”两人刚要争辩，后面的人已经挤了上来。'>>
+  <<else>>
+    <<lanSwitch '“Pick that up.” The pupil with a foot on the worksheet looks up at you. “What? I was stopping it blowing away.” A teacher waits in the doorway until the floor is clear.' '“捡起来。”踩着作业纸的学生抬头看你。“干吗？我怕它被风吹跑了。”老师站在门口，一直等到地上的纸都捡干净了才走。'>>
+  <</if>><<deadwood-reblooms-school-feedback>><<control 5>><<gcontrol>><br><br>
   <<set $LifeSimulation.school.subphase to null>>
   <<lanLink ['Continue', '继续'] _returnPassage>><</lanLink>>
 <<else>>
-  <<language>>
-    <<option 'EN'>>
-      <<if $phase is 1>>
-        Two students at the front of the canteen queue are arguing over a misplaced tray while the line stalls behind them. Several people glance toward you, clearly recognizing your <<if _isPresident>>position as student council president<<else>>prefect badge<</if>>.
-      <<else>>
-        A small knot of students has stalled near the lockers over a spilled folder, drawing a few curious stares. As you walk up, nearby students step back slightly in deference to your <<if _isPresident>>standing as student council president<<else>>prefect badge<</if>>, and a passing member of staff pauses to see how you handle it.
-      <</if>>
-    <<option 'CN'>>
-      <<if $phase is 1>>
-        食堂队伍最前面有两个学生因为拿错餐盘争执起来，后面排着的长队顿时卡住。好几个人朝你望过来，显然认出了你<<if _isPresident>>学生会长的身份<<else>>胸前的风纪委员徽章<</if>>。
-      <<else>>
-        储物柜旁有几个学生因为弄撒了文件夹堵在过道里，引来不少视线。你刚走近，周围的人便下意识让开半步，显然顾忌着你<<if _isPresident>>学生会长的身份<<else>>胸前的风纪委员徽章<</if>>，路过的教职工也停下脚步看了过来。
-      <</if>>
-  <</language>>
-  <br><br>
-  <<socialiseicon>><<lanLink ['Smooth things over gently', '温和地帮忙调解'] 'Deadwood Reblooms School Cross Council'>><<set $LifeSimulation.school.subphase to 1>><</lanLink>><br>
-  <<icon 'school/council.png'>><<lanLink ['Pull rank and settle it fast', '亮出身份直接压住场面'] 'Deadwood Reblooms School Cross Council'>><<set $LifeSimulation.school.subphase to 2>><</lanLink>><br><br>
-  <<getouticon>><<lanLink ['Leave them to it', '不去插手'] _returnPassage>><</lanLink>>
+  <<if $phase is 1>>
+    <<lanSwitch '“Those are mine. I only went to get a fork!” Two pupils have hold of the last plate of chips. Someone behind you groans.' '“那是我的！我就去拿了把叉子！”两个学生抓着最后一盘薯条，谁也不松手。身后有人不耐烦地哼了一声。'>>
+  <<else>>
+    <<lanSwitch 'A folder splits open by the lockers. Every time its owner reaches for a worksheet, someone puts a foot on it.' '储物柜旁，一个文件夹散了架。失主刚伸手去捡，就有人一脚踩住了那张纸。换一张，又是一脚。'>>
+  <</if>><br><br>
+  <<if $phase is 1>><<foodicon 'eat'>><<else>><<assignmenticon>><</if>>
+  <<lanLink `$phase is 1 ? ['Ask for another portion', '再要一份'] : ['Help pick up the papers', '帮忙捡起来']` 'Deadwood Reblooms School Cross Council'>><<set $LifeSimulation.school.subphase to 1>><</lanLink>><br>
+  <<if $LifeSimulation.school.role is 'president'>><<icon 'school/council.png'>><<else>><<icon 'school/prefect.png'>><</if>>
+  <<lanLink `$phase is 1 ? ['Send both to the back', '让两人重新排队'] : ['Make them pick it up', '让踩纸的人捡起来']` 'Deadwood Reblooms School Cross Council'>><<set $LifeSimulation.school.subphase to 2>><</lanLink>><br><br>
+  <<getouticon>><<lanLink ['Leave them to it', '不插手'] _returnPassage>><</lanLink>>
 <</if>>

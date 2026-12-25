@@ -1,29 +1,37 @@
 import type { Module } from '@scml-dol-maplebirch/types';
 import yaml from '@/assets/State/Romance.yaml';
-import Robin, { type RobinState } from './Romance/Robin';
+import feats from '@/assets/Romance/achievements.json';
+import Robin from './Romance/Robin';
+import Kylar from './Romance/Kylar';
+import Whitney from './Romance/Whitney';
+import Sydney from './Romance/Sydney';
 import preview from './Romance/Debug';
+import previews from '@/assets/Romance/previews.yaml';
 
 class Romance implements Module {
+  public readonly kylar: Kylar;
+  public readonly whitney = new Whitney();
   public readonly robin: Robin;
+  public readonly sydney: Sydney;
   public readonly preview = preview;
-
+  public readonly scenes: Record<string, [string, string, string, number]>;
+  public readonly defaults: { state: typeof V.Romance; equipment: { love: number; cost: number }[]; weekly_profit: number };
   public constructor(private readonly core: typeof maplebirch) {
-    const { state, equipment, weekly_profit } = core.yaml.load(yaml) as {
-      state: { robin: RobinState };
-      equipment: { love: number; cost: number }[];
-      weekly_profit: number;
-    };
-    this.robin = new Robin(equipment, weekly_profit);
-    core.on(':variable', () => core.utils.fill(V, { Romance: state }));
+    this.scenes = core.yaml.load(previews) as typeof this.scenes;
+    this.defaults = core.yaml.load(yaml) as typeof this.defaults;
+    this.robin = new Robin(core, this.defaults.equipment, this.defaults.weekly_profit);
+    this.sydney = new Sydney(core);
+    this.kylar = new Kylar(core);
+    this.core.on(':variable', () => this.core.utils.fill(V, { Romance: this.defaults.state }));
   }
-
+  public loadInit(): void {
+    this.kylar.lostLamb.loadInit();
+  }
   public preInit(): void {
-    this.core.on(':passagestart', () => {
-      const title = this.core.passage.title;
-      if (title === "Robin's Lemonade Help") this.robin.help('lemonade');
-      if (title === 'Robin Chocolate Help') this.robin.help('chocolate');
-    });
-    this.core.dynamic.Time.add('onWeek', ':deadwood-reblooms-stall-income', { exact: true, action: () => this.robin.settle() });
+    for (const { id, ...config } of feats) this.core.tool.patch.feats.add(id, config);
+    this.sydney.preInit();
+    this.robin.preInit();
+    this.core.dynamic.Time.add('onWeek', ':deadwood-reblooms-robin-income', { exact: true, action: () => this.robin.settle() });
   }
 }
 
@@ -32,5 +40,4 @@ declare module '@scml-dol-maplebirch/types' {
     readonly Romance: Romance;
   }
 }
-
 export default Romance;

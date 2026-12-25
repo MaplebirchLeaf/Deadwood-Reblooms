@@ -58,10 +58,6 @@ export default class Company {
     this.avery = new CompanyAvery(this);
   }
 
-  public get state(): CompanyState {
-    return V.Finance.company;
-  }
-
   public get available(): boolean {
     return this.finance.testing || (V.id > 0 && this.canAct);
   }
@@ -83,7 +79,7 @@ export default class Company {
   }
 
   public get executive(): boolean {
-    return this.board.listed && this.board.state.appointment_day != null;
+    return this.board.listed && V.Finance.company.board.appointment_day != null;
   }
 
   public get factories(): FactoryState[] {
@@ -105,11 +101,12 @@ export default class Company {
   }
 
   public get eligible(): boolean {
-    return this.dealing && this.state.completed >= terms.partner_contracts && this.factories.length > 0;
+    return this.dealing && V.Finance.company.completed >= terms.partner_contracts && this.factories.length > 0;
   }
 
   public get partner(): boolean {
-    return this.state.agreement && this.state.office && this.state.rent_arrears === 0 && V.Finance.collection.amount === 0;
+    const { company } = V.Finance;
+    return company.agreement && company.office && company.rent_arrears === 0 && V.Finance.collection.amount === 0;
   }
 
   public get meeting(): boolean {
@@ -125,8 +122,8 @@ export default class Company {
 
   public get quote() {
     const product = this.finance.industry.terms.products.find(item => item.id === 'metalwork')!;
-    const policy = this.partner ? this.state.policy : 'standard';
-    const boardPolicy = this.shareholders.state.policy;
+    const policy = this.partner ? V.Finance.company.policy : 'standard';
+    const boardPolicy = V.Finance.company.shareholders.policy;
     const batches = Math.round(
       (policy === 'price' ? terms.guaranteed_batches : terms.batches) *
         (policy === 'volume' ? terms.volume_multiplier : 1) *
@@ -158,13 +155,13 @@ export default class Company {
       advance: plan(finish + 2, production.total, quote.advance),
       discount: plan(visit, Math.floor(credit * terms.settlement_rate)),
       demand: plan(visit + terms.reminder_days, credit),
-      accountant: this.staff.accountant && this.staff.state.collection ? plan(Securities.nextTradingDay(due) + terms.reminder_days, credit) : null
+      accountant: this.staff.accountant && V.Finance.company.staff.collection ? plan(Securities.nextTradingDay(due) + terms.reminder_days, credit) : null
     };
     return { finish, due, late: finish - deadline, plans };
   }
 
   public get contracts(): Contract[] {
-    const { contract, receivables } = this.state;
+    const { contract, receivables } = V.Finance.company;
     return contract ? [...receivables, contract] : [...receivables];
   }
 
@@ -177,72 +174,78 @@ export default class Company {
   }
 
   private complete(contract: Contract): void {
-    if (contract === this.state.contract) this.state.contract = null;
-    else this.state.receivables.splice(this.state.receivables.indexOf(contract), 1);
-    this.state.completed++;
+    const { company } = V.Finance;
+    if (contract === company.contract) company.contract = null;
+    else company.receivables.splice(company.receivables.indexOf(contract), 1);
+    company.completed++;
   }
 
   public get canOrder(): boolean {
     return (
       this.dealing &&
       !['fallen', 'kicked'].includes(V.avery_fate) &&
-      !this.operations.state.reservation &&
+      !V.Finance.company.operations.reservation &&
       !this.contracts.some(item => item.stage === 'production' || item.due < 0) &&
       this.outstanding + this.quote.total - this.quote.advance <= terms.credit_limit &&
-      Math.floor(Time.days) >= this.state.next_order_day &&
+      Math.floor(Time.days) >= V.Finance.company.next_order_day &&
       this.factories.length > 0
     );
   }
 
   public get cancellationRefund(): number {
-    const factory = this.finance.industry.state;
-    return this.state.contract?.stage === 'production' && this.state.contract.site === factory.site && this.state.contract.id === factory.order?.id ? this.state.contract.advance : 0;
+    const { company } = V.Finance;
+    const factory = this.finance.industry.current;
+    return company.contract?.stage === 'production' && company.contract.site === factory.site && company.contract.id === factory.order?.id ? company.contract.advance : 0;
   }
 
   public register(name: string): boolean {
-    if (!this.available || !this.open || !this.finance.politics.civicOpen || this.state.name || typeof name !== 'string') return false;
+    if (!this.available || !this.open || !this.finance.politics.civicOpen || V.Finance.company.name || typeof name !== 'string') return false;
     name = name.trim();
     if (!/^[\p{L}\p{N}][\p{L}\p{N} '’.-]{1,39}$/u.test(name) || this.finance.payFromBankPennies(terms.registration_fee) !== 'ok') return false;
-    this.state.name = name;
+    V.Finance.company.name = name;
     return true;
   }
 
   public lease(): boolean {
-    if (!this.available || !this.open || !this.state.name || this.state.office || V.Finance.collection.amount > 0) return false;
+    const { company } = V.Finance;
+    if (!this.available || !this.open || !company.name || company.office || V.Finance.collection.amount > 0) return false;
     if (this.finance.payFromBankPennies(terms.office_deposit + terms.weekly_rent) !== 'ok') return false;
     this.board.dividends.office(terms.weekly_rent);
-    Object.assign(this.state, { office: true, rent_day: Math.floor(Time.days) + 7, last_day: Math.floor(Time.days), rent_arrears: 0 });
+    Object.assign(company, { office: true, rent_day: Math.floor(Time.days) + 7, last_day: Math.floor(Time.days), rent_arrears: 0 });
     return true;
   }
 
   public payRent(): boolean {
-    if (!this.available || !this.open || this.state.rent_arrears <= 0 || this.finance.payFromBankPennies(this.state.rent_arrears) !== 'ok') return false;
-    this.board.dividends.office(this.state.rent_arrears);
-    this.state.rent_arrears = 0;
+    const { company } = V.Finance;
+    if (!this.available || !this.open || company.rent_arrears <= 0 || this.finance.payFromBankPennies(company.rent_arrears) !== 'ok') return false;
+    this.board.dividends.office(company.rent_arrears);
+    company.rent_arrears = 0;
     return true;
   }
 
   public close(): boolean {
+    const { company } = V.Finance;
     if (
       !this.available ||
       !this.open ||
-      !this.state.office ||
+      !company.office ||
       this.contracts.length ||
       this.operations.orders.active ||
       this.staff.employed ||
       this.staff.arrears > 0 ||
-      this.state.rent_arrears > terms.office_deposit
+      company.rent_arrears > terms.office_deposit
     )
       return false;
-    const refund = terms.office_deposit - this.state.rent_arrears;
+    const refund = terms.office_deposit - company.rent_arrears;
     if (!Number.isSafeInteger(V.Finance.bank.balance + refund)) return false;
     this.finance.creditBankPennies(refund);
-    this.board.dividends.office(this.state.rent_arrears);
-    Object.assign(this.state, { office: false, rent_day: -1, rent_arrears: 0, agreement: false, policy: 'standard' });
+    this.board.dividends.office(company.rent_arrears);
+    Object.assign(company, { office: false, rent_day: -1, rent_arrears: 0, agreement: false, policy: 'standard' });
     return true;
   }
 
   public take(site: number, credit: boolean): boolean {
+    const { company } = V.Finance;
     const factory = this.factories.find(item => item.site === site);
     if (!this.canOrder || !factory || typeof credit !== 'boolean') return false;
     const quote = this.quote;
@@ -251,19 +254,19 @@ export default class Company {
     if (factory.cash + advance < quote.materials || !Number.isSafeInteger(factory.cash + advance)) return false;
     const day = Math.floor(Time.days);
     if (this.outstanding + total - advance > terms.credit_limit) return false;
-    if (this.state.contract) this.state.receivables.push(this.state.contract);
+    if (company.contract) company.receivables.push(company.contract);
     const id = factory.next_id++;
     factory.cash += advance - quote.materials;
     factory.earned += advance;
     factory.spent += quote.materials;
     factory.order = { id, product: 'metalwork', customer: 'AVY', batches: quote.batches, materials: quote.materials, total, deadline: day + terms.delivery_days, outcome: 'paid', progress: 0 };
-    this.state.contract = { site, id, advance, due: total - advance, pay_day: -1, credit, stage: 'production' };
-    this.state.next_order_day = day + (this.staff.sales ? terms.sales_cooldown : terms.order_cooldown);
+    company.contract = { site, id, advance, due: total - advance, pay_day: -1, credit, stage: 'production' };
+    company.next_order_day = day + (this.staff.sales ? terms.sales_cooldown : terms.order_cooldown);
     return true;
   }
 
   public dispatch(factory: FactoryState, order: Order, day: number): void {
-    const contract = this.state.contract;
+    const contract = V.Finance.company.contract;
     if (!contract || contract.site !== factory.site || contract.id !== order.id || contract.stage !== 'production') return;
     contract.due = order.total - contract.advance;
     contract.pay_day = day + (contract.credit ? terms.credit_days : 2);
@@ -298,9 +301,10 @@ export default class Company {
   }
 
   public cancel(factory: FactoryState, order: Order): void {
-    if (this.state.contract?.site === factory.site && this.state.contract.id === order.id) {
-      factory.earned -= this.state.contract.advance;
-      this.state.contract = null;
+    const { company } = V.Finance;
+    if (company.contract?.site === factory.site && company.contract.id === order.id) {
+      factory.earned -= company.contract.advance;
+      company.contract = null;
     }
   }
 
@@ -325,21 +329,23 @@ export default class Company {
   }
 
   public agree(): boolean {
-    if (!this.eligible || this.state.agreement || !this.meeting) return false;
-    this.state.agreement = true;
-    this.state.review_day = Math.floor(Time.days);
+    const { company } = V.Finance;
+    if (!this.eligible || company.agreement || !this.meeting) return false;
+    company.agreement = true;
+    company.review_day = Math.floor(Time.days);
     return true;
   }
 
   public review(policy: CompanyState['policy']): boolean {
-    if (!this.partner || !this.meeting || this.contracts.length || Math.floor(Time.days) < this.state.review_day || !['standard', 'volume', 'price'].includes(policy)) return false;
-    this.state.policy = policy;
-    this.state.review_day = Math.floor(Time.days) + 7;
+    const { company } = V.Finance;
+    if (!this.partner || !this.meeting || this.contracts.length || Math.floor(Time.days) < company.review_day || !['standard', 'volume', 'price'].includes(policy)) return false;
+    company.policy = policy;
+    company.review_day = Math.floor(Time.days) + 7;
     return true;
   }
 
   public advance(day: number): void {
-    const state = this.state;
+    const state = V.Finance.company;
     if (V.replayScene || V.statFreeze || !Number.isInteger(day) || day > Math.floor(Time.days) || day <= state.last_day) return;
     const { dividends } = this.board;
     if (this.board.listed) dividends.start();

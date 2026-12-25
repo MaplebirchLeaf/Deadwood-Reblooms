@@ -13,10 +13,6 @@ export interface SchoolDonationState {
 export default class SchoolDonations {
   public constructor(private readonly donations: Donations) {}
 
-  public get state(): SchoolDonationState {
-    return this.donations.state.school;
-  }
-
   private get available(): boolean {
     return (
       Time.schoolDay &&
@@ -34,7 +30,7 @@ export default class SchoolDonations {
       !V.nextPassageCheck &&
       !V.replayScene &&
       !V.statFreeze &&
-      !window.isPregnancyEnding()
+      !isPregnancyEnding()
     );
   }
 
@@ -45,11 +41,11 @@ export default class SchoolDonations {
   public get canFavour(): boolean {
     return (
       this.donations.sponsor('school') &&
-      !this.state.favour_used &&
+      !V.Finance.donations.school.favour_used &&
       V.detention > 0 &&
       V.detention <= 10 &&
       V.daily.school.detentionAttended !== 1 &&
-      V.headnodetention !== 1 &&
+      !Memories.Leighton.has('pcDemandedNoDetention') &&
       C.npc.Leighton?.init === 1 &&
       C.npc.Leighton.state === 'active' &&
       V.pillory?.tenant?.special?.name !== 'Leighton' &&
@@ -60,14 +56,14 @@ export default class SchoolDonations {
 
   public favour(): boolean {
     if (V.passage !== 'Deadwood Reblooms School Donation Review' || !this.canFavour) return false;
-    this.state.favour_used = true;
+    V.Finance.donations.school.favour_used = true;
     V.detention = 0;
     return true;
   }
 
   public practice(): boolean {
-    if (![1, 2].includes(V.phase) || !this.donations.sponsor('school') || this.state.practice_day === Math.floor(Time.days) || Time.hour < 15 || !this.available) return false;
-    this.state.practice_day = Math.floor(Time.days);
+    if (![1, 2].includes(V.phase) || !this.donations.sponsor('school') || V.Finance.donations.school.practice_day === Math.floor(Time.days) || Time.hour < 15 || !this.available) return false;
+    V.Finance.donations.school.practice_day = Math.floor(Time.days);
     return true;
   }
 }

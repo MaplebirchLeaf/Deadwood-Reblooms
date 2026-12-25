@@ -5,8 +5,8 @@ export default function OrphanEvents(maplebirch: typeof window.maplebirch): void
     widgetPassage: {
       'Widgets Home Events': [
         {
-          src: '<<switch random(1, 15)>>',
-          to: `<<switch random(1, ${15 + events.length})>>${cases.join('')}`,
+          src: 'random(1, 15)>>',
+          to: `random(1, ${15 + events.length})>>${cases.join('')}`,
           expected: 1
         }
       ]

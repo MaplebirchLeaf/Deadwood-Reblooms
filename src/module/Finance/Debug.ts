@@ -101,7 +101,7 @@ export default class FinanceDebug {
       });
       V.Finance.donations = structuredClone(defaults.donations);
       const project = donations.rules.projects[fund];
-      donations.state.total[fund] = donations.state.named[fund] = project.goal;
+      V.Finance.donations.total[fund] = V.Finance.donations.named[fund] = project.goal;
       donations.delivery(fund).ordered_at = Time.date.timeStamp - project.days * TimeConstants.secondsPerDay;
       return 'Deadwood Reblooms Donation Visit';
     }
@@ -109,13 +109,15 @@ export default class FinanceDebug {
     const { realEstate, industry, company, insurance } = this.finance;
     const homes = test === 'purchase' || test === 'management' ? realEstate.properties.filter(house => !house.tenure) : [];
     if (test.startsWith('company-') || test.startsWith('factory-')) {
-      const { Finance, avery_tower, avery_mansion, avery_fate, harperSeen, id } = V;
+      const { Finance, avery_tower, avery_mansion, avery_fate, id } = V;
+      const harper = V.npcMemories.Harper;
+      if (test === 'factory-lab') V.npcMemories.Harper = [...harper];
       const tower = test === 'company-tower';
       V.Finance = structuredClone(defaults);
       Debug.start('Finance', /^Deadwood Reblooms (?:Company |Factory(?: |$)|Harper Laboratory$|Shareholder |Financial Centre Securities)/, () => {
         Object.assign(V, { Finance, id, avery_fate });
         if (tower) Object.assign(V, { avery_tower, avery_mansion });
-        if (test === 'factory-lab') V.harperSeen = harperSeen;
+        if (test === 'factory-lab') V.npcMemories.Harper = harper;
       });
       if (test.startsWith('company-')) V.avery_fate = '';
       if (tower) Object.assign(V, { avery_tower: { stage: 0, progress: 24, intro: 1, effects: [] }, avery_mansion: {} });
@@ -134,18 +136,18 @@ export default class FinanceDebug {
     V.id = Math.max(1, V.id);
     if (test === 'traits') {
       const { board, shareholders } = company;
-      company.state.name ||= lanSwitch('Riverside Supply', '河畔商行');
-      company.state.office = true;
-      company.state.rent_day = Math.max(day + 7, company.state.rent_day);
-      company.state.rent_arrears = 0;
+      V.Finance.company.name ||= lanSwitch('Riverside Supply', '河畔商行');
+      V.Finance.company.office = true;
+      V.Finance.company.rent_day = Math.max(day + 7, V.Finance.company.rent_day);
+      V.Finance.company.rent_arrears = 0;
       V.Finance.collection.amount = 0;
-      board.state.listed_day ??= day;
-      board.state.appointment_day ??= day;
+      V.Finance.company.board.listed_day ??= day;
+      V.Finance.company.board.appointment_day ??= day;
       board.dividends.start();
-      company.state.ascension.ascended = company.state.ascension.recognized = true;
-      shareholders.state.board = true;
+      V.Finance.company.ascension.ascended = V.Finance.company.ascension.recognized = true;
+      V.Finance.company.shareholders.board = true;
       brokerage.opened = bank.opened = true;
-      brokerage.holdings.AVY = (brokerage.holdings.AVY ?? 0) + Math.max(0, Math.floor(shareholders.stock.total / 2) + 1 - shareholders.held);
+      brokerage.holdings.AVY = (brokerage.holdings.AVY ?? 0) + Math.max(0, Math.floor(V.Finance.market.shares.AVY.total / 2) + 1 - shareholders.held);
       orphanage.pc_bought_out = true;
       casino.statistics.successful_peeks = Math.max(casino.statistics.successful_peeks, this.finance.casino.options.cardsharp_peeks);
       casino.trained = true;
@@ -155,8 +157,8 @@ export default class FinanceDebug {
       const { donations } = this.finance;
       if (!donations.customers.length) {
         const { goal, days } = donations.rules.projects.school;
-        donations.state.total.school = Math.max(goal, donations.state.total.school);
-        donations.state.named.school = Math.max(donations.rules.named_minimum, donations.state.named.school);
+        V.Finance.donations.total.school = Math.max(goal, V.Finance.donations.total.school);
+        V.Finance.donations.named.school = Math.max(donations.rules.named_minimum, V.Finance.donations.named.school);
         Object.assign(donations.delivery('school'), { ordered_at: Time.date.timeStamp - days * TimeConstants.secondsPerDay, followed: true });
       }
       return;
@@ -185,9 +187,9 @@ export default class FinanceDebug {
         V.Finance.real_estate = original;
       });
       V.Finance.real_estate = structuredClone(defaults.real_estate);
-      realEstate.state.owned.high = true;
-      realEstate.state.residents.high = ['Adrian'];
-      realEstate.state.life.days['bath-finished:high:Adrian'] = day;
+      V.Finance.real_estate.owned.high = true;
+      V.Finance.real_estate.residents.high = ['Adrian'];
+      V.Finance.real_estate.life.days['bath-finished:high:Adrian'] = day;
       realEstate.visit('high');
       realEstate.meetResident('Adrian', 'high');
       return 'Deadwood Reblooms Property Evening Together';
@@ -246,7 +248,7 @@ export default class FinanceDebug {
         return 'Deadwood Reblooms Factory Purchase';
       case 'factory-orders':
       case 'factory-lab': {
-        const plant = industry.state;
+        const plant = industry.current;
         Object.assign(plant, {
           owned: 'new',
           purchase_price: industry.purchasePrice.new,
@@ -260,7 +262,8 @@ export default class FinanceDebug {
         });
         if (test === 'factory-lab') {
           V.avery_fate = '';
-          V.harperSeen = ['hospital', 'livestock'];
+          Memories.Harper.add('metAsDoctor');
+          Memories.Harper.add('metAtRemysFarm');
           Object.assign(plant.laboratory, {
             installed: true,
             technician: true,
@@ -289,7 +292,7 @@ export default class FinanceDebug {
       case 'factory-work':
       case 'factory-repair':
       case 'factory-payroll': {
-        const factory = industry.state;
+        const factory = industry.current;
         factory.owned = 'old';
         factory.lines = ['packaging'];
         factory.purchase_price = industry.purchasePrice.old;
@@ -345,7 +348,8 @@ export default class FinanceDebug {
     const day = Math.floor(Time.days);
     this.finance.market.advance(day);
     this.company('company-tower', day);
-    const { state, shareholders } = this.finance.company;
+    const { shareholders } = this.finance.company;
+    const state = V.Finance.company;
     state.board.appointment_day = day;
     state.avery.invited = true;
     state.shareholders.funded_stages = shareholders.terms.tower_stages.map(part => part.stage);
@@ -360,7 +364,8 @@ export default class FinanceDebug {
 
   private company(test: string, day: number): string {
     const { company, industry } = this.finance;
-    const { board, state } = company;
+    const { board } = company;
+    const state = V.Finance.company;
     state.name ||= lanSwitch('Riverside Supply', '河畔商行');
     state.office = V.Finance.brokerage.opened = true;
     state.rent_day = Math.max(state.rent_day, day + 7);
@@ -392,23 +397,23 @@ export default class FinanceDebug {
     }
     if (test === 'company-listing') return 'Deadwood Reblooms Company Listing';
     const last = day - board.terms.meeting_interval;
-    board.state.issue_price = board.issuePrice;
-    board.state.listed_day = last;
+    V.Finance.company.board.issue_price = board.issuePrice;
+    V.Finance.company.board.listed_day = last;
     this.finance.market.advance(day);
     if (test === 'company-expansion') {
-      board.state.capital = industry.terms.purchase.new * 2;
+      V.Finance.company.board.capital = industry.terms.purchase.new * 2;
       return 'Deadwood Reblooms Company Operations';
     }
     if (test === 'company-appointment') {
-      board.state.next_meeting_day = day;
+      V.Finance.company.board.next_meeting_day = day;
       return 'Deadwood Reblooms Company Boardroom';
     }
     if (test === 'company-tower') {
-      V.Finance.brokerage.holdings.AVY = Math.floor(company.shareholders.stock.total / 2) + 1;
-      company.shareholders.state.treasury = company.shareholders.terms.tower_stages[0].budget * 2;
+      V.Finance.brokerage.holdings.AVY = Math.floor(V.Finance.market.shares.AVY.total / 2) + 1;
+      V.Finance.company.shareholders.treasury = company.shareholders.terms.tower_stages[0].budget * 2;
       return 'Deadwood Reblooms Shareholder Skyscraper';
     }
-    board.state.appointment_day = last;
+    V.Finance.company.board.appointment_day = last;
     state.operations.cash = Math.max(10000000, state.operations.cash);
     board.dividends.start();
     if (test === 'company-supply' || test === 'company-reserve') {

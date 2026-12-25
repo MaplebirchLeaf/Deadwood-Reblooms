@@ -166,8 +166,9 @@ export default function School(maplebirch: typeof window.maplebirch): void {
       ],
       Canteen: [
         {
-          srcmatch: /<<getouticon>><<link \[\[[^\]\n]+\|Hallways]]>><<pass 1>><<\/link>>/,
-          applybefore: '<<deadwood-reblooms-school-encounters>>\n\t\t',
+          // 原版午餐选项结束处，避开重逢等独占场景，保留离开前的空行。
+          src: '<<if $daily.school.lunchEaten isnot 1',
+          applybefore: '<<deadwood-reblooms-school-encounters>>',
           expected: 1
         },
         {

@@ -29,7 +29,6 @@
           <</if>>
       <</language>>
       <br><br><span class='blue'><<lanSwitch 'With a debit card, end each day with at least ' '办好借记卡，连续七天的日终净存款不少于 '>><<printmoney 500000>><<lanSwitch ' in net deposits for seven days in a row, with no overdue repayments.' '，且没有逾期还款。'>></span>
-      <<note `lanSwitch("Adrian's other customers also count towards the internal assessment.", '内部考核也会计入阿德里安服务的其他客户。')` 'blue'>>
     <<case 2>>
       <<language>>
         <<option 'EN'>>
@@ -46,7 +45,6 @@
           <</if>>
       <</language>>
       <br><br><span class='blue'><<lanSwitch 'With a debit card, end each day with at least ' '办好借记卡，连续十四天的日终净存款不少于 '>><<printmoney 2500000>><<lanSwitch ' in net deposits for fourteen days in a row, with no overdue repayments.' '，且没有逾期还款。'>></span>
-      <<note `lanSwitch("You don't need to take out a loan to help.", '不用为此特地贷款。')` 'blue'>>
     <<case 3>>
       <<language>>
         <<option 'EN'>>
@@ -58,19 +56,20 @@
       <<language>>
         <<option 'EN'>>
           <<if _adrian_context.businessReady and Time.days gte _adrian_context.state.career_ready_day>>
-            “They’ve picked a manager. Want to know who gets to break the bad news to the rest of us?”
+            “They’ve picked a manager. Guess who has to tell the other applicants?”
           <<else>>
             “The interview’s booked. Don’t move money in for my sake. What am I supposed to tell them when it’s gone the next day?”
           <</if>>
         <<option 'CN'>>
           <<if _adrian_context.businessReady and Time.days gte _adrian_context.state.career_ready_day>>
-            “经理人选定了。你猜这回轮到谁去得罪那帮没选上的？”
+            “经理定下来了。你猜谁得去通知那几个落选的？”
           <<else>>
             “面试定了。钱别为了我转进转出。他们要是问起来，昨天还在的存款，今天怎么就没了，我怎么答？”
           <</if>>
       <</language>>
-      <br><br><span class='blue'><<lanSwitch 'The review takes one week. Keep your debit card, at least ' '审核为期一周。期间需持有借记卡，净存款不少于 '>><<printmoney 2500000>><<lanSwitch ' in net deposits and no overdue repayments throughout.' '，且没有逾期还款。'>></span><br>
-      <<lanSwitch 'Ask again on ' '等到 '>><<deadwood-reblooms-finance-date _adrian_context.state.career_ready_day 'date'>><<lanSwitch '.' ' 再来问吧。'>>
+      <<if Time.days lt _adrian_context.state.career_ready_day>>
+        <br><span class='blue'><<lanSwitch 'Ask again on ' '最早可以在 '>><<deadwood-reblooms-finance-date _adrian_context.state.career_ready_day 'date'>><<lanSwitch '.' ' 来问结果。'>></span>
+      <</if>>
     <<case 5>>
       <<language>>
         <<option 'EN'>>
@@ -80,72 +79,74 @@
       <</language>>
       <<note `lanSwitch('Existing contracts, late charges and mortgage terms are unchanged.', '已有合同、逾期费用和房贷条款仍按原来的规定执行。')` 'blue'>>
   <</switch>>
-  <br><br>
-  <div id='adrian-career-actions'>
+  <br>
+  <span id='deadwood-reblooms-adrian-career-actions'>
     <<if (_adrian_context.location is 'financial_centre') and _adrian_context.state.career is 0>>
+      <br>
       <<icon 'finance/account-contact.png'>><<lanLink ['Assign Adrian as contact (0:05)', '请阿德里安经办 (0:05)']>>
         <<if _adrian_context.state.career is 0>>
           <<set _adrian_context.state.career to 1>><<set _adrian_context.state.business_day to Time.days>><<set _adrian_context.state.business_days to 0>>
           <<pass 5>>
-          <<replace '#adrian-career-actions'>>
+          <<replace '#deadwood-reblooms-adrian-career-actions'>>
             <<language>>
               <<option 'EN'>>
                 “Ask for me next time. They count how many people do.”
               <<option 'CN'>>
                 “下回来，记得说找我。他们连这个也算。”
-            <</language>>
+            <</language>><br>
           <</replace>>
         <</if>>
       <</lanLink>><br>
     <<elseif (_adrian_context.location is 'financial_centre') and _adrian_context.state.career is 3 and _adrian_context.businessReady>>
+      <br>
       <<if !C.npc.Adrian.rage and ($Finance.company.shareholders.board or _adrian_context.netDeposit gte 10000000)>>
         <<socialiseicon 'ask'>><<lanLink ['Threaten to take your business elsewhere', '拿转走存款要挟经理']>>
-          <<replace '#adrian-career-actions'>>
+          <<replace '#deadwood-reblooms-adrian-career-actions'>>
             <<deadwood-reblooms-adrian-unease 5 'pressure'>><<npcincr 'Adrian' love -4>>
-            <<lanSwitch 'Adrian catches your sleeve before you reach the office. “And when you do move your money, what do you reckon happens to me? Please. Let me do the interview.”' '还没走到经理室，阿德里安就拉住了你的袖口。“等哪天你真把钱转走了，你猜头一个卷铺盖的是谁？让我自己去面试，成吗？”'>><<llove 'Adrian'>>
+            <<lanSwitch 'Adrian catches your sleeve before you reach the office. “And when you do move your money, what do you reckon happens to me? Please. Let me do the interview.”' '还没走到经理室，阿德里安就拉住了你的袖口。“等哪天你真把钱转走了，你猜头一个卷铺盖的是谁？让我自己去面试，成吗？”'>><<llove 'Adrian'>><br>
           <</replace>>
         <</lanLink>><br>
       <</if>>
-      <<icon 'company/agreement.png'>><<lanLink ['Approve the paperwork (0:05)', '同意列入材料 (0:05)']>>
+      <<icon 'company/agreement.png'>><<lanLink ['Let Adrian use your account as an example (0:05)', '同意拿你的账户举例 (0:05)']>>
         <<if _adrian_context.state.career is 3>>
           <<set _adrian_context.state.career to 4>><<set _adrian_context.state.career_ready_day to Time.days + 7>>
           <<deadwood-reblooms-adrian-unease -3>><<pass 5>>
-          <<replace '#adrian-career-actions'>>
+          <<replace '#deadwood-reblooms-adrian-career-actions'>>
             <<language>>
               <<option 'EN'>>
                 “Thanks. I’ll tell them why you stayed. They can ask you if they don’t believe me.”
               <<option 'CN'>>
                 “谢了。我会告诉他们你为什么肯留下来。不信的话，让他们自己来问你。”
-            <</language>>
+            <</language>><br>
           <</replace>>
         <</if>>
       <</lanLink>><br>
     <<elseif (_adrian_context.location is 'financial_centre') and _adrian_context.state.career is 4 and _adrian_context.businessReady and Time.days gte _adrian_context.state.career_ready_day>>
+      <br>
       <<socialiseicon 'ask'>><<lanLink ['Ask how the interview went (0:05)', '问面试结果 (0:05)']>>
         <<if _adrian_context.state.career is 4>>
           <<set _adrian_context.state.career to 5>>
           <<set C.npc.Adrian.title to 'bank manager'>><<set C.npc.Adrian.description to 'bank manager'>>
           <<pass 5>>
-          <<replace '#adrian-career-actions'>>
+          <<replace '#deadwood-reblooms-adrian-career-actions'>>
             <<language>>
               <<option 'EN'>>
-                “Got it. <span class="gold">Branch manager.</span> They approved the lower loan rate for you too.”
+                Adrian turns the new nameplate round so you can read it. <span class="gold">Branch Manager.</span> “Do you think they’ll notice if I take it home tonight?”
               <<option 'CN'>>
-                “成了，<span class="gold">分行经理</span>。你的贷款利率也能往下调了。”
-            <</language>>
+                阿德里安把桌上的新名牌转过来给你看。<span class="gold">分行经理</span>。“我今晚把它带回家，应该没人会发现吧？”
+            <</language>><br>
           <</replace>>
         <</if>>
       <</lanLink>><br>
     <<elseif _adrian_context.state.career is 3 or _adrian_context.state.career is 4>>
       <<language>>
         <<option 'EN'>>
-          Keep the qualifying deposit and payment record. Confirm the paperwork or collect the result during counter hours. If you fall short on any day under review, the week starts again.
+          Keep your debit card and at least <<printmoney 2500000>> in net deposits. Late repayments or a lower balance restart the review.
         <<option 'CN'>>
-          保持符合条件的存款与还款记录，在柜台办公时确认材料或领取结果。审核期间有一天没达标，就得重新等一周。
+          保留借记卡，净存款不少于 <<printmoney 2500000>>。逾期还款或存款不足，审核期就得重新算起。
       <</language>><br>
     <</if>>
-  </div>
-  <br>
+  </span>
 <<else>>
   <<language>>
     <<option 'EN'>>
@@ -155,4 +156,4 @@
   <</language>><br>
 <</if>>
 <br>
-<<icon 'finance/bank-counter.png'>><<lanLink ['Return to banking', '返回银行'] 'Deadwood Reblooms Financial Centre Bank'>><</lanLink>><br>
+<<getouticon>><<lanLink ['Back', '返回'] `previous()`>><</lanLink>><br>

@@ -64,7 +64,7 @@ class Blackjack {
   }
 
   public get funds(): number {
-    return this.state.venue === 'casino' ? this.core.get('Finance')!.casino.chips : V.money;
+    return this.state.venue === 'casino' ? V.Finance.casino.chips : V.money;
   }
 
   private get estate() {

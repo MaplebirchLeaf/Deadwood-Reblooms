@@ -21,7 +21,7 @@ export default class DonationAid {
   public constructor(private readonly donations: Donations) {}
 
   public state(fund: AidFund): AidState {
-    return this.donations.state.aid[fund];
+    return V.Finance.donations.aid[fund];
   }
 
   public available(fund: AidFund): boolean {
@@ -39,10 +39,10 @@ export default class DonationAid {
       V.nextPassageCheck ||
       V.replayScene ||
       V.statFreeze ||
-      window.isPregnancyEnding()
+      isPregnancyEnding()
     )
       return false;
-    if (fund === 'temple') return Time.dayState !== 'night' && !V.daily.jordanMissing && !(Time.weekDay === 1 && [11, 12].includes(Time.hour) && V.daily.massAttended !== 1);
+    if (fund === 'temple') return Time.dayState !== 'night' && !V.daily.jordan.leftAfterRitualReport && !(Time.weekDay === 1 && [11, 12].includes(Time.hour) && V.daily.massAttended !== 1);
     if (fund === 'hospital') return !Time.isWeekEnd() && V.trauma < V.traumamax * 0.9;
     return !V.Romance?.robin?.bailey_defeated;
   }

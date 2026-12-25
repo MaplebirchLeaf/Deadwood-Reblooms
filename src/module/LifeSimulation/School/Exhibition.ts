@@ -1,5 +1,3 @@
-import { robinFree } from '../Robin';
-
 export interface HistoryProjectState {
   status: 'none' | 'ongoing' | 'done' | 'won';
   source: 'none' | 'paintingward' | 'paintingsnake';
@@ -13,7 +11,6 @@ export interface HistoryProjectState {
   archive: number;
   museum: number;
   lake_route: 'solo' | 'robin' | 'detour' | null;
-  lake_teased: boolean;
   recovery: 'none' | 'recorded' | 'rushed';
   ruin: number;
   draft: 'records' | 'legend' | null;
@@ -40,6 +37,7 @@ export default class Exhibition {
 
   public begin(assistant: boolean): void {
     const project = V.LifeSimulation.history_project;
+    if (project.status !== 'none') return;
     project.status = 'ongoing';
     project.deadline = Time.days + 25;
     project.assistant = assistant;
@@ -60,7 +58,7 @@ export default class Exhibition {
     const legend = project.draft === 'legend';
     const display = project.archive + project.museum + (legend ? 18 : 25) + (project.ruin === 2 ? 12 : 0);
     const turnout = { guard: 0, sabotage: 10, caught: -10, crowd: legend ? 10 : 5 };
-    const judging = { evidence: project.ruin === 2 || (project.archive === 30 && project.museum === 30) ? 12 : 4, speech: 15, stumble: -20, credit: 8 };
+    const judging = { evidence: project.ruin === 2 || project.archive === 30 ? 12 : 4, speech: 15, stumble: -20, credit: 8 };
     const penalty = this.reversed ? (action === 'guard' ? 6 : 12) : 0;
     project.final = Math.max(0, Math.min(100, display + turnout[action] + judging[answer]) - penalty);
     if (project.final >= 90) project.status = 'won';
@@ -78,7 +76,7 @@ export default class Exhibition {
       !V.combat &&
       !V.possessed &&
       !V.eventforced &&
-      robinFree(minutes, place)
+      maplebirch.get('Romance')?.robin.schedule.free(minutes, place) === true
     );
   }
 

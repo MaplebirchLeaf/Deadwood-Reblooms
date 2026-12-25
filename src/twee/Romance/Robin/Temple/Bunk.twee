@@ -1,0 +1,447 @@
+:: Deadwood Reblooms Robin Temple Bunk
+<<set $outside to 0>><<set $location to 'temple'>><<set $wardrobe_location to 'temple'>>
+<<if !maplebirch.get('Romance').robin.temple.bunk>>
+  <<getouticon>><<lanLink ['Return to the quarters', '返回神殿宿舍'] 'Temple Quarters'>><</lanLink>><br>
+  <<exit>>
+<</if>>
+<<if setup.clothingLayer.all.some(slot => $store[slot]?.some(item => item.location is 'Deadwood Reblooms Robin Temple Bed'))>>
+  <<storeon 'Deadwood Reblooms Robin Temple Bed'>><<loadTempHairStyle>>
+  <<set $wear_outfit to 'none'>>
+<</if>>
+<<temple_effects>><<effects>><<npc Robin>><<person1>>
+<<set _robinPresent to maplebirch.get('Romance').robin.temple.duty.present>>
+<<set _robinHere to _robinPresent and (Time.weekDay is 7 and Time.hour gte 21 or Time.weekDay is 1 and Time.hour lt 7)>>
+<<set _robinAfternoon to maplebirch.get('Romance').robin.temple.duty.shift is 'quarters'>>
+<<language>>
+  <<option 'EN'>>
+    Robin's bunk stands near the end of a row. A folded blanket lies beneath a schoolbook, and a clean shirt hangs from the bedpost.
+  <<option 'CN'>>
+    罗宾的床铺靠近这一排的尽头。叠好的毯子上放着一本课本，床柱上挂着干净的衬衫。
+<</language>>
+<br><br>
+<<if _robinHere>>
+  <<language>>
+    <<option 'EN'>>
+      After the Saturday shift, Robin stays here until morning. <<He>> shifts aside when you approach, leaving room on the mattress.
+    <<option 'CN'>>
+      星期六的值班结束后，罗宾会在这里待到天亮。见你走近，<<he>>往旁边挪了挪，在床垫上给你留出位置。
+  <</language>>
+  <<if $robin.romance>>
+    <br><br>
+    <<loveicon 'hug'>><<lanLink ['Sit with Robin by the bunk (0:15)', '在床边陪罗宾坐会儿 (0:15)'] 'Deadwood Reblooms Robin Temple Bunk Talk'>>
+      <<deadwood-reblooms-robin-temple-bunk-ready>>
+      <<if _robinBunkReady>>
+        <<pass 15>>
+        <<deadwood-reblooms-robin-temple-bunk-ready>>
+        <<if _robinBunkReady>><<stress -3>><<npcincr Robin love 1>><</if>>
+      <</if>>
+    <</lanLink>><<lstress>><<glove 'Robin'>><br>
+  <</if>>
+  <<if maplebirch.get('Romance').robin.temple.canPractiseChoir and !$worn.face.type.includes('gag') and $stress lt $stressmax>>
+    <<if !$robin.romance>><br><br><</if>>
+    <<icon 'temple/choir.png'>><<lanLink ['Practise choir hymns with Robin (0:30)', '和罗宾练习唱诗班圣歌 (0:30)'] 'Deadwood Reblooms Robin Temple Choir Practice'>><<set $phase to 'bunk'>><</lanLink>><<glove 'Robin'>><<gconviction 'Robin'>><<lstress>><br>
+  <</if>>
+<<elseif _robinAfternoon>>
+  <<language>>
+    <<option 'EN'>>
+      Robin shakes out a sheet at the end of the row. <<He>> catches your eye over the top of it.
+    <<option 'CN'>>
+      罗宾在这排床铺的尽头抖开一条床单。床单落下来，<<he>>正好和你对上了眼。
+  <</language>>
+  <<if $Romance.robin.temple.temple_promised is 'Robin' and $robin.romance
+    and !$Romance.robin.temple.punish and C.npc.Robin.trauma lt 80
+    and $robin.hurt.daysLeft is 0
+    and (Time.hour lt 15 or Time.hour is 15 and Time.minute lt 45)>>
+    <br><br>
+    <<bedicon>><<lanLink ['Ask Robin to sit by the bunk (0:10)', '请罗宾到床边坐坐 (0:10)'] 'Deadwood Reblooms Robin Temple Bed Afternoon'>><<pass 10>><</lanLink>><br>
+  <</if>>
+<<elseif _robinPresent>>
+  <<lanSwitch 'Robin is elsewhere in the temple.' '罗宾在神殿的别处。'>>
+<<else>>
+  <<language>>
+    <<option 'EN'>>
+      Robin is away. The bed has been made, and the space beside it is quiet.
+    <<option 'CN'>>
+      罗宾不在。床铺已经整理好，旁边一片安静。
+  <</language>>
+<</if>>
+<br><br>
+<<if $earSlime.event and $earSlime.noSleep>>
+  <<language>>
+    <<option 'EN'>>
+      <span class='red'>The slime will not let you sleep yet.</span>
+    <<option 'CN'>>
+      <span class='red'>史莱姆现在不肯让你睡。</span>
+  <</language>><br>
+<<else>>
+  <<bedicon>><<lanLink ['Strip and get under the blanket', '脱衣钻进被窝'] 'Deadwood Reblooms Robin Temple Bed'>><<undressSleep 'Deadwood Reblooms Robin Temple Bed'>><</lanLink>><br>
+  <<if !$earSlime.alwaysSleepNaked or $hypnosis_traits.silence>>
+    <<set $storeLocation to 'Deadwood Reblooms Robin Temple Bed'>>
+    <<wardrobeSelection true>>
+    <<for _index, _outfit range $outfit>>
+      <<if _outfit.type.includes('sleep')>>
+        <<capture _index _outfit>>
+          <<bedicon>>
+          <<set _outfitname to _outfit.name + (_outfit.colors is false ? '' : ' [C]')>>
+          <<lanLink `['Wear ' + _outfitname + ' and climb into bed', '穿上' + _outfitname + '并上床']` 'Deadwood Reblooms Robin Temple Bed'>>
+            <<set $wear_outfit to _index>><<saveTempHairStyle>>
+          <</lanLink>><br>
+        <</capture>>
+      <</if>>
+    <</for>>
+  <</if>>
+<</if>>
+<br>
+<<if ['monk', 'priest'].includes($temple_rank)>>
+  <<bedicon>><<lanLink ['Your bunk', '你的床铺'] 'Temple Bunk'>><</lanLink>><br>
+<</if>>
+<<wardrobeicon>><<lanLink ['Wardrobe', '衣柜'] 'Temple Wardrobe'>><</lanLink>><br>
+<<icon 'mirror.png'>><<lanLink ['Mirror', '镜子'] 'Temple Mirror'>><<preMirror>><<endevent>><</lanLink>><br>
+<<if !_robinPresent>>
+  <<socialiseicon 'ask'>><<lanLink ['Ask the attendant where Robin went', '打听罗宾的去向'] 'Deadwood Reblooms Robin Temple Whereabouts'>><</lanLink>><br>
+<</if>>
+<br>
+<<getouticon>><<lanLink ['Return to the quarters', '返回神殿宿舍'] 'Temple Quarters'>><</lanLink>><br>
+
+:: Deadwood Reblooms Robin Temple Bunk Talk
+<<set $outside to 0>><<set $location to 'temple'>><<temple_effects>><<effects>><<npc Robin>><<person1>>
+<<deadwood-reblooms-robin-temple-bunk-ready>>
+<<if _robinBunkReady>>
+  <<language>>
+    <<option 'EN'>>
+      <<if C.npc.Robin.trauma gte 40>>
+        Robin holds the book open without turning the page. "Can you stay? I don't feel like talking yet."
+      <<else>>
+        "I kept watching the door during my shift," Robin admits. <<He>> lowers <<his>> voice when someone turns over in the next bunk. "I'm glad you came."
+      <</if>>
+    <<option 'CN'>>
+      <<if C.npc.Robin.trauma gte 40>>
+        罗宾捧着书，好一会儿没翻页。“你能留下吗？我现在还不想说话。”
+      <<else>>
+        “我值班时老往门口看。”隔壁床铺有人翻了个身，罗宾压低声音。“还好你来了。”
+      <</if>>
+  <</language>>
+  <<lstress>><<glove 'Robin'>>
+<<else>>
+  <<language>>
+    <<option 'EN'>>
+      Robin has already left for the day.
+    <<option 'CN'>>
+      罗宾已经离开了。
+  <</language>>
+<</if>>
+<br><br>
+<<bedicon>><<lanLink ['Return to the bunk', '回到床边'] 'Deadwood Reblooms Robin Temple Bunk'>><</lanLink>><br>
+
+:: Deadwood Reblooms Robin Temple Bed
+<<set $outside to 0>><<set $location to 'temple'>><<effects>><<wearoutfit>><<npc Robin>><<person1>>
+<<set _robinHere to $robin.punishment.current is 'none' and maplebirch.npc.Schedule.get('Robin').location is 'temple'
+  and C.npc.Robin.trauma lt 80
+  and (Time.weekDay is 7 and Time.hour gte 21 or Time.weekDay is 1 and Time.hour lt 7)>>
+<<if _robinHere>>
+  <<language>>
+    <<option 'EN'>>
+      You settle beside Robin beneath the blanket. <<He>> waits for you to get comfortable before drawing it over both of you.
+    <<option 'CN'>>
+      你在毯子下挨着罗宾躺好。<<He>>等你安顿下来，才把毯子拉过你们两人。
+  <</language>>
+<<else>>
+  <<language>>
+    <<option 'EN'>>
+      Robin's side of the bed is empty. You pull the blanket over yourself while the other initiates settle down.
+    <<option 'CN'>>
+      罗宾那侧空着。你盖上毯子，听着其他见习教徒渐渐安静下来。
+  <</language>>
+<</if>>
+<br><br>
+<<nightmareCheck 'Deadwood Reblooms Robin Temple Sleep'>>
+<<generateSleepLinks 'Deadwood Reblooms Robin Temple Sleep'>>
+<<if _robinHere and $robin.romance>>
+  <<loveicon 'kiss'>><<lanLink ['Kiss Robin under the blanket', '在毯子下吻罗宾'] 'Deadwood Reblooms Robin Temple Bed Kiss'>>
+    <<deadwood-reblooms-robin-temple-bunk-ready>>
+    <<if _robinBunkReady>><<takeKissVirginity 'Robin' 'loveInterest'>><<npcincr Robin love 1>><<npcincr Robin lust 1>><</if>>
+  <</lanLink>><<kissvirginitywarning>><<NPCVirginityWarning 'Robin' 'kiss'>><br>
+  <<loveicon 'hug'>><<lanLink ['Ask Robin to hold you', '请罗宾抱着你'] 'Deadwood Reblooms Robin Temple Bed Invite'>><</lanLink>><br>
+<</if>>
+<br>
+<<bedicon>><<lanLink ['Get up', '起床'] 'Deadwood Reblooms Robin Temple Bunk'>><<storeon 'Deadwood Reblooms Robin Temple Bed'>><<loadTempHairStyle>><</lanLink>><br>
+
+:: Deadwood Reblooms Robin Temple Bed Kiss
+<<set $outside to 0>><<set $location to 'temple'>><<temple_effects>><<effects>><<npc Robin>><<person1>>
+<<deadwood-reblooms-robin-temple-bunk-ready>>
+<<if _robinBunkReady>>
+  <<language>>
+    <<option 'EN'>>
+      You lean in close beneath the rough wool blanket and kiss Robin in the dark. <<He>> catches <<his>> breath against your mouth, warm beneath the chill of the temple dormitory.
+      <<if C.npc.Robin.trauma gte 40>>
+        Robin kisses you back with a desperate, trembling need. When a nearby bunk creaks, <<he>> gasps and freezes, clutching your fingers in a white-knuckled grip, <<his>> racing heart thumping through <<his>> thin tunic until <<he>> realizes nobody woke up.
+      <<elseif C.npc.Robin.dom gte 60>>
+        Robin pulls you close against <<his>> chest with a quiet gasp, deepening the kiss. When a bunk creaks, <<he>> pauses with a low, breathless chuckle, pressing <<his>> lips to your jaw before kissing you again.
+      <<else>>
+        Robin kisses you back shyly, leaning into you as <<his>> cheeks flush bright red beneath the covers. <<His>> fingers slide into yours, squeezing tightly, a small shiver running through <<him>> every time your lips part and touch again.
+      <</if>>
+    <<option 'CN'>>
+      你在粗糙的羊毛毯下凑近，摸黑吻住了罗宾。神殿通铺的寒意似乎都散了些，<<his>>呼吸一顿，温热的气息轻轻拂过你的嘴边。
+      <<if C.npc.Robin.trauma gte 40>>
+        罗宾有些发抖，却还是紧紧贴着你回吻。旁边床铺的木板突然吱呀响了一声，<<he>>吓得一下子屏住呼吸，死死攥紧你的手，心跳得隔着单薄的见习袍都能感觉到，直到确认没人醒来，才长长松了口气。
+      <<elseif C.npc.Robin.dom gte 60>>
+        罗宾轻轻哼了一声，揽住你的腰把你拉进怀里，加深了这个吻。旁边的床铺一响，<<he>>才带着低低的笑意稍稍停顿，嘴唇贴着你的下颌轻蹭了一下，又重新吻了上来。
+      <<else>>
+        罗宾顺从地轻轻回吻，贴在你的怀里，被窝下的脸颊红得发烫。<<His>>手指慢慢扣进你的指缝，指尖有些发颤，每一次嘴唇相贴都让呼吸更乱了几分。
+      <</if>>
+  <</language>>
+  <br><br>
+  <<language>>
+    <<option 'EN'>>
+      A neighbouring initiate turns over. You both wait until the room is quiet again.
+    <<option 'CN'>>
+      旁边的见习教徒翻了个身。你们等到屋里重新安静下来。
+  <</language>>
+  <<glove 'Robin'>><<glust 'Robin'>>
+<<else>>
+  <<language>>
+    <<option 'EN'>>
+      Robin is not beside you.
+    <<option 'CN'>>
+      罗宾不在你身边。
+  <</language>>
+<</if>>
+<br><br>
+<<bedicon>><<lanLink ['Lie back down', '躺回床上'] 'Deadwood Reblooms Robin Temple Bed'>><</lanLink>><br>
+
+:: Deadwood Reblooms Robin Temple Bed Invite
+<<set $outside to 0>><<set $location to 'temple'>><<temple_effects>><<effects>><<npc Robin>><<person1>>
+<<deadwood-reblooms-robin-temple-bunk-ready>>
+<<if _robinBunkReady>>
+  <<language>>
+    <<option 'EN'>>
+      <<if C.npc.Robin.trauma gte 40>>Robin looks at you, then nods. <<He>> takes your hand beneath the blanket. "Just for a while?"<<elseif C.npc.Robin.dom gte 60>>Robin lifts <<his>> arm. "Come here," <<he>> whispers, smiling at you.<<else>>Robin's cheeks turn pink. "I'd like that," <<he>> whispers, lifting <<his>> arm a little.<</if>>
+    <<option 'CN'>>
+      <<if C.npc.Robin.trauma gte 40>>罗宾看看你，点了点头，在毯子下握住你的手。“就抱一会儿，好吗？”<<elseif C.npc.Robin.dom gte 60>>罗宾抬起手臂，朝你笑了笑。“过来。”<<he>>轻声说。<<else>>罗宾红了脸。“好啊。”<<he>>轻声说，稍稍抬起手臂。<</if>>
+  <</language>>
+  <br><br>
+  <<loveicon 'hug'>><<lanLink ['Cuddle up to Robin', '偎进罗宾怀里'] 'Deadwood Reblooms Robin Temple Bed Close'>>
+    <<deadwood-reblooms-robin-temple-bunk-ready>>
+    <<if _robinBunkReady>><<stress -2>><<npcincr Robin love 1>><</if>>
+  <</lanLink>><<lstress>><<glove 'Robin'>><br>
+  <<bedicon>><<lanLink ['Stay where you are', '还是这样躺着'] 'Deadwood Reblooms Robin Temple Bed'>><</lanLink>><br>
+<<else>>
+  <<language>>
+    <<option 'EN'>>
+      Robin is not here now. You settle back beneath the blanket.
+    <<option 'CN'>>
+      罗宾现在不在。你重新躺回毯子下。
+  <</language>>
+  <br><br>
+  <<bedicon>><<lanLink ['Lie back down', '躺回床上'] 'Deadwood Reblooms Robin Temple Bed'>><</lanLink>><br>
+<</if>>
+
+:: Deadwood Reblooms Robin Temple Bed Close
+<<set $outside to 0>><<set $location to 'temple'>><<temple_effects>><<effects>><<npc Robin>><<person1>>
+<<deadwood-reblooms-robin-temple-bunk-ready>>
+<<if _robinBunkReady>>
+  <<language>>
+    <<option 'EN'>>
+      You slide closer beneath the heavy blanket, tucking your head securely against the crook of Robin's neck. The scent of clean soap and temple incense clings to <<his>> skin.
+      <<if C.npc.Robin.trauma gte 40>>
+        Robin wraps both arms tightly around you, burying <<his>> nose in your hair as another initiate stirs in the dark. After a few quiet minutes, <<his>> shoulders gradually loosen, and <<his>> fast heartbeat slows down against you.
+      <<else>>
+        Robin pulls the wool blanket up over your ears, wrapping <<his>> arms around your back and drawing you into <<his>> warmth. Surrounded by the quiet breathing of the dormitory, the lingering weight in your chest dissolves, and your shoulders fully relax against <<his>> steady heartbeat.
+      <</if>>
+    <<option 'CN'>>
+      你在沉重的毯子下紧紧依偎过去，把头埋进罗宾温暖的颈窝。<<His>>发间散发着神殿熏香与干净皂角的清淡香气。
+      <<if C.npc.Robin.trauma gte 40>>
+        有其他见习教徒在暗处翻身时，罗宾下意识把手臂收紧，将鼻尖埋进你的头发里。在安静的黑暗里待了一会儿，<<his>>紧绷的肩膀慢慢松了下来，急促的心跳也渐渐平复。
+      <<else>>
+        罗宾把羊毛毯往上拉了拉，盖住你的耳朵和后颈，手臂环过你的背，把你揽进怀里。听着通铺里周围均匀的呼吸声，你胸口闷着的那口气慢慢散了，在<<his>>沉稳的心跳声里彻底放松下来。
+      <</if>>
+  <</language>>
+  <<lstress>><<glove 'Robin'>><br><br>
+<<else>>
+  <<lanSwitch 'Robin is not beside you now.' '罗宾现在不在你身边。'>><br><br>
+<</if>>
+<<bedicon>><<lanLink ['Go back to sleep', '继续睡觉'] 'Deadwood Reblooms Robin Temple Bed'>><</lanLink>><br>
+
+:: Deadwood Reblooms Robin Temple Sleep
+<<set $outside to 0>><<set $location to 'temple'>>
+<<set _requestedHours to $sleephour>>
+<<set _robinHere to $robin.punishment.current is 'none' and maplebirch.npc.Schedule.get('Robin').location is 'temple'
+  and C.npc.Robin.trauma lt 80
+  and (Time.weekDay is 7 and Time.hour gte 21 or Time.weekDay is 1 and Time.hour lt 7)>>
+<<set _nightWake to _robinHere and $robin.romance and _requestedHours gte 3
+  and (Time.hour gte 21 or Time.hour lt 3)
+  and $Romance.robin.temple.night_day isnot Time.days
+  and $nightmares lte 0 and random(1, 6) is 1>>
+<<if _nightWake>>
+  <!-- 睡前选定并保存场景，避免读档后重新抽取同一次夜醒事件。 -->
+  <<set $Romance.robin.temple.night_scene to Weather.precipitation is 'rain' ? 'rain'
+    : $Romance.robin.temple.vigil_result is 'passed' and random(1, 3) is 1 ? 'embers'
+    : random(1, 3) is 1 ? 'overslept'
+    : random(1, 2) is 1 ? 'voice' : 'blanket'>>
+  <<set $sleephour to random(1, Math.min(2, _requestedHours - 1))>>
+<</if>>
+<<set $bedGuest to _robinHere ? 'Robin' : ''>>
+<<set _autosavehere to true>><<sleep>>
+<<if !_dreaming>>
+  <<effects>><<wakingEffects $sleepHoursTotal>>
+  <<set _nightWake to _nightWake and $robin.punishment.current is 'none'
+    and !_wakingEffect and $sleepHoursTotal gte 1
+    and (Time.hour gte 22 or Time.hour lt 6)>>
+  <<if _nightWake>>
+    <<set $Romance.robin.temple.night_day to Time.days>>
+    <<set $sleephour to Math.max(1, _requestedHours - $sleepHoursTotal)>>
+    <<sleepeffects>>
+    <<switch $Romance.robin.temple.night_scene>>
+      <<case 'rain'>>
+        <<language>>
+          <<option 'EN'>>
+            Rain taps the high window. Robin is awake beside you, watching the water run down the glass.
+          <<option 'CN'>>
+            雨点敲着高处的窗。罗宾在你身边醒着，望着水痕顺玻璃流下。
+        <</language>>
+      <<case 'voice'>>
+        <<language>>
+          <<option 'EN'>>
+            A voice from the next bunk wakes you. Robin has already pulled the fallen blanket back over the younger initiate.
+          <<option 'CN'>>
+            隔壁床传来的声音惊醒了你。罗宾已经替那名年幼的见习教徒盖好滑落的毯子。
+        <</language>>
+      <<case 'embers'>>
+        <<language>>
+          <<option 'EN'>>
+            Robin wakes with a start. <<He>> stares at the dark ceiling as if the fire were still there.
+          <<option 'CN'>>
+            罗宾猛地醒来，盯着黑暗中的天花板，仿佛那堆火还在眼前。
+        <</language>>
+      <<case 'overslept'>>
+        <<language>>
+          <<option 'EN'>>
+            Robin sits up beside you. <<He>> looks at the dark window, then at the shoes <<he>> left beneath the bunk.
+          <<option 'CN'>>
+            罗宾在你身旁坐了起来。<<He>>先看看漆黑的窗外，又低头去看床底那双鞋。
+        <</language>>
+      <<default>>
+        <<language>>
+          <<option 'EN'>>
+            You wake when Robin tucks the blanket around your shoulder. <<He>> withdraws <<his>> hand, then notices your eyes are open.
+          <<option 'CN'>>
+            罗宾替你掖好肩上的毯子时，你醒了。<<He>>收回手，随后发现你正望着<<him>>。
+        <</language>>
+    <</switch>>
+    <br><br>
+    <<bedicon>><<lanLink ['Open your eyes', '睁开眼'] 'Deadwood Reblooms Robin Temple Night Wake'>><</lanLink>><br>
+  <<elseif $nightmares gte 1 and $controlled is 0>>
+    <<nightmareWake>>
+  <<elseif !_wakingEffect>>
+    <<language>>
+      <<option 'EN'>>
+        You sleep beneath the temple's quiet roof.
+      <<option 'CN'>>
+        你在神殿安静的屋檐下睡了一觉。
+    <</language>>
+  <</if>>
+  <<if !_nightWake>>
+    <<sleepeffects>>
+    <<set $wardrobe_location to 'temple'>><<wardrobeSelection true>><<radiooutfits>>
+    <br><br>
+    <<bedicon>><<lanLink ['Get up', '起床'] 'Deadwood Reblooms Robin Temple Bunk'>><</lanLink>><br>
+  <</if>>
+  <<set $phase to 0>>
+<</if>>
+
+:: Deadwood Reblooms Robin Temple Night Wake
+<<set $outside to 0>><<set $location to 'temple'>><<temple_effects>><<effects>><<npc Robin>><<person1>>
+<<switch $Romance.robin.temple.night_scene>>
+  <<case 'rain'>>
+    <<language>>
+      <<option 'EN'>>
+        Robin listens to the rain with you. "The roof at the orphanage leaks in weather like this," <<he>> says. "It's strange to lie still and not fetch a bucket."
+      <<option 'CN'>>
+        罗宾陪你听雨。“孤儿院的屋顶遇到这种天气会漏水，”<<he>>说，“躺着不去拿水桶，真有点不习惯。”
+    <</language>>
+  <<case 'voice'>>
+    <<language>>
+      <<option 'EN'>>
+        Robin settles back beside you. "The child was dreaming about home," <<he>> whispers. "Jordan says the first nights can be difficult."
+      <<option 'CN'>>
+        罗宾重新在你身边躺下。“那孩子梦见家了，”<<he>>低声说，“约旦说，刚来的几晚会很难熬。”
+    <</language>>
+  <<case 'embers'>>
+    <<language>>
+      <<option 'EN'>>
+        You remind Robin of the route out of the cloister. <<He>> names each door with you. When <<he>> reaches the last one, <<he>> lies back down.
+      <<option 'CN'>>
+        你陪罗宾回忆离开回廊的路。<<He>>和你一起说出每扇门的位置。数到最后一扇，<<he>>重新躺了下来。
+    <</language>>
+  <<case 'overslept'>>
+    <<language>>
+      <<option 'EN'>>
+        "I keep thinking I've overslept and there'll be somebody waiting for me," Robin says. <<He>> listens to the quiet for a moment. "Nothing's open this early, is it?"
+      <<option 'CN'>>
+        “我老觉得睡过头了，有人在等我。”罗宾侧耳听了片刻。“这么早，街上还没开门吧？”
+    <</language>>
+  <<default>>
+    <<language>>
+      <<option 'EN'>>
+        "I thought you were cold," Robin whispers. <<He>> draws the blanket over both of you and waits for your breathing to slow.
+      <<option 'CN'>>
+        “我以为你冷，”罗宾轻声说。<<He>>把毯子盖在你们身上，等你的呼吸渐渐平稳。
+    <</language>>
+<</switch>>
+<br><br>
+<<loveicon 'hug'>><<lanLink ["Hold Robin's hand", '握住罗宾的手'] 'Deadwood Reblooms Robin Temple Night Wake Hand'>>
+  <<deadwood-reblooms-robin-temple-bunk-ready>>
+  <<if _robinBunkReady and $Romance.robin.temple.night_scene isnot '' and $Romance.robin.temple.night_day is Time.days>>
+    <<set $phase to 'deadwood-reblooms-robin-temple-night-' + $Romance.robin.temple.night_scene>>
+    <<set $Romance.robin.temple.night_scene to ''>>
+    <<npcincr Robin love 1>><<stress -2>>
+  <</if>>
+<</lanLink>><<glove 'Robin'>><<lstress>><br>
+<<bedicon>><<lanLink ['Go back to sleep', '继续睡觉'] 'Deadwood Reblooms Robin Temple Sleep'>><</lanLink>><br><br>
+<<getouticon>><<lanLink ['Get up', '起床'] 'Deadwood Reblooms Robin Temple Bunk'>><<set $sleephour to 0>><<storeon 'Deadwood Reblooms Robin Temple Bed'>><<loadTempHairStyle>><</lanLink>><br>
+
+:: Deadwood Reblooms Robin Temple Night Wake Hand
+<<set $outside to 0>><<set $location to 'temple'>><<temple_effects>><<effects>><<npc Robin>><<person1>>
+<<set _nightPrefix to 'deadwood-reblooms-robin-temple-night-'>>
+<<set _nightHand to typeof $phase is 'string' and $phase.startsWith(_nightPrefix) ? $phase.slice(_nightPrefix.length) : ''>>
+<<if _nightHand>><<unset $phase>><</if>>
+<<if !_nightHand>>
+  <<lanSwitch 'You settle back beneath the blanket.' '你重新躺回毯子下。'>><br><br>
+  <<bedicon>><<lanLink ['Lie back down', '躺回床上'] 'Deadwood Reblooms Robin Temple Bed'>><</lanLink>><br>
+  <<exit>>
+<</if>>
+<<if _nightHand is 'embers'>>
+  <<language>>
+    <<option 'EN'>>
+      You find Robin's hand beneath the blanket. <<He>> holds on while you name the familiar sounds of the quarters, one by one.
+    <<option 'CN'>>
+      你在毯子下握住罗宾的手。你一件件说起宿舍里熟悉的声音，<<he>>一直牵着你。
+  <</language>>
+<<elseif _nightHand is 'overslept'>>
+  <<language>>
+    <<option 'EN'>>
+      You reach for Robin's hand. "We've still got time," you say. <<He>> leaves <<his>> shoes where they are and lies down beside you.
+    <<option 'CN'>>
+      你握住罗宾的手。“还早呢。”<<He>>没再去够那双鞋，挨着你躺了下来。
+  <</language>>
+<<else>>
+  <<language>>
+    <<option 'EN'>>
+      You find Robin's hand beneath the blanket. <<He>> holds yours until the quarters are quiet again.
+    <<option 'CN'>>
+      你在毯子下握住罗宾的手。<<He>>一直牵着你，直到宿舍再次安静下来。
+  <</language>>
+<</if>>
+<<glove 'Robin'>><<lstress>><br><br>
+<<bedicon>><<lanLink ['Go back to sleep', '继续睡觉'] 'Deadwood Reblooms Robin Temple Sleep'>><</lanLink>><br><br>
+<<getouticon>><<lanLink ['Get up', '起床'] 'Deadwood Reblooms Robin Temple Bunk'>><<set $sleephour to 0>><<storeon 'Deadwood Reblooms Robin Temple Bed'>><<loadTempHairStyle>><</lanLink>><br>
+
+:: Deadwood Reblooms Robin Temple Bunk Widgets [widget]
+<<widget 'deadwood-reblooms-robin-temple-bunk-ready'>>
+  <<set _robinBunkReady to maplebirch.get('Romance')?.robin.temple?.bunk and maplebirch.get('Romance').robin.temple.available
+    and C.npc.Robin.state is 'active' and $robin.romance and !$Romance.robin.temple.punish
+    and $location is 'temple' and maplebirch.npc.Schedule.get('Robin').location is 'temple'
+    and (Time.weekDay is 7 and Time.hour gte 21 or Time.weekDay is 1 and Time.hour lt 7)
+    and !$combat and !$possessed and !$nextPassage and !$nextPassageCheck and !$eventforced
+    and !$replayScene and !$statFreeze>>
+<</widget>>

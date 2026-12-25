@@ -36,7 +36,7 @@ export default function SlotMachine(maplebirch: typeof window.maplebirch): void 
     const images = Promise.all([...slotSymbols.map(symbol => `img/misc/icon/casino/slots/${symbol.image}.png`), 'img/misc/icon/casino/slots/panel.png'].map(path => loadImage(path)));
 
     const startAnimations: (() => Animation)[] = [];
-    slots.state.reels.forEach((index, axis) => {
+    V.Finance.casino.slots.reels.forEach((index, axis) => {
       const reel = document.createElement('div');
       reel.className = 'slot-reel';
       const strip = document.createElement('div');
