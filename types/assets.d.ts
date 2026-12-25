@@ -1,6 +1,6 @@
 /**
  * Declare type for bundled text assets.
- * For example: import xxx from "@/twee/DeadwoodReblooms/Main.twee" to import files as raw strings.
+ * For example: import xxx from "@/twee/DeadwoodReblooms/Options.twee" to import files as raw strings.
  */
 declare module '*.css' {
   const content: string;

@@ -77,7 +77,7 @@ export default class Underworld {
     underworld.last_job = { site: job.site, pay, day };
     if (!pay) return;
     underworld.cash += pay;
-    window.statChange.money(pay, 'deadwoodRebloomsNightFreight', { recordOnly: true });
+    window.statChange.money(pay, 'nightFreight', { recordOnly: true });
   }
 
   public get canHold(): boolean {
@@ -163,7 +163,7 @@ export default class Underworld {
       this.wiki(`<<npcincr Avery love ${-this.terms.avery_favour}>>`);
     }
     if (response === 'fine') {
-      if (!this.finance.payCashOrDebit(this.terms.fine, 'deadwoodRebloomsInspection')) this.finance.collection.add(this.terms.fine, 'inspection', Finance.day);
+      if (!this.finance.payCashOrDebit(this.terms.fine, 'inspection')) this.finance.collection.add(this.terms.fine, 'inspection', Finance.day);
       underworld.stopped_until[raid.site] = Finance.day + this.terms.stop_days;
       this.finance.recognition.award('business', 'factory-inspection', -80, 0);
       underworld.heat = 0;

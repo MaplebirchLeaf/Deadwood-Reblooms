@@ -69,7 +69,7 @@ export default class Politics {
     }
     if (choice === 'negotiate' && !this.negotiates) return false;
     const amount = choice === 'negotiate' ? this.terms.negotiated_contribution : this.terms.contribution;
-    if (!this.finance.payCashOrDebit(amount, 'deadwoodRebloomsCivicContribution')) return false;
+    if (!this.finance.payCashOrDebit(amount, 'civicContribution')) return false;
     politics.quinn_stage = 'request';
     politics.quinn_next_day = Finance.day + 1;
     politics.quinn_favours++;
@@ -150,7 +150,7 @@ export default class Politics {
       if (!this.canMediate) return false;
       if (this.leverage) earn(this.finance.core, 'Deadwood Reblooms Off the Books');
       else {
-        if (!this.finance.payCashOrDebit(terms.bond, 'deadwoodRebloomsRuralBond')) return false;
+        if (!this.finance.payCashOrDebit(terms.bond, 'ruralBond')) return false;
         record.bond = terms.bond;
       }
     } else this.finance.industry.owned[0].cash += terms.remy_advance;
@@ -178,7 +178,7 @@ export default class Politics {
     const bond = record.bond;
     record.bond = 0;
     if (V.Finance.bank.opened) this.finance.creditBankPennies(bond);
-    else this.finance.core.SugarCube.Wikifier.wikifyEval(`<<money ${bond} 'deadwoodRebloomsRuralBond'>>`);
+    else this.finance.core.SugarCube.Wikifier.wikifyEval(`<<money ${bond} 'ruralBond'>>`);
   }
 
   private changeLove(npc: 'Quinn' | 'Alex' | 'Remy', amount: number): void {

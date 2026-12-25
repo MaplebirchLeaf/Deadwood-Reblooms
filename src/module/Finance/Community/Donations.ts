@@ -157,7 +157,7 @@ export default class Donations {
     const bank = amount - cash;
     if (bank > 0 && this.finance.payFromBankPennies(bank) !== 'ok') return false;
     V.money -= cash;
-    this.finance.core.SugarCube.Wikifier.wikifyEval(`<<money ${-amount} 'deadwoodRebloomsDonation' \`{recordOnly: true}\`>>`);
+    this.finance.core.SugarCube.Wikifier.wikifyEval(`<<money ${-amount} 'donation' \`{recordOnly: true}\`>>`);
     return true;
   }
 }

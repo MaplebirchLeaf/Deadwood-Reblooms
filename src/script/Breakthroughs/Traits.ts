@@ -18,12 +18,12 @@ export default function Traits(maplebirch: MaplebirchCore): void {
       Traits: [
         {
           srcmatch: /has: (?=[^\r\n]*\$(?:transformationParts|wolfgirl|cat|cow|harpy|fox|heterochromia|fallenangel|angel|demon)\b)/g,
-          applybefore: '"_deadwood_reblooms_transformation": true, ',
+          applybefore: 'transformation: true, ',
           expected: 21
         },
         {
           srcmatch: /has: \$(?:wolfgirl|cat|cow|harpy|fox|demon) gte 6,/g,
-          applybefore: '"_deadwood_reblooms_form": true, ',
+          applybefore: 'form: true, ',
           expected: 6
         },
         {

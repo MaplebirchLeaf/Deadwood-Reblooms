@@ -147,10 +147,10 @@ export default class Scandal {
 
     const returns = street ? V.passage : this.returnPassage;
     if (response === 'pay') {
-      if (!this.finance.payCashOrDebit(threat.fee, 'deadwoodRebloomsPrivateNotice')) return false;
+      if (!this.finance.payCashOrDebit(threat.fee, 'privateNotice')) return false;
       state.paid_count++;
     } else if (street) {
-      if (!this.finance.payCashOrDebit(this.streetFee, 'deadwoodRebloomsPrivateNotice')) return false;
+      if (!this.finance.payCashOrDebit(this.streetFee, 'privateNotice')) return false;
       this.finance.core.SugarCube.Wikifier.wikifyEval(`<<npcincr Landry love ${-this.terms.landry_favour}>>`);
       this.finance.underworld.changeHeat(this.terms.street_heat);
     } else if (response === 'quinn') {

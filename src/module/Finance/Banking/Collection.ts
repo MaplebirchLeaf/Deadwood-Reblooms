@@ -109,7 +109,7 @@ export default class Collection {
     if (!payment || payment.reserved > maxReserved) return false;
     const { bank, cash } = payment;
     V.Finance.bank.balance -= bank;
-    if (cash > 0) this.finance.core.SugarCube.Wikifier.wikifyEval(`<<money ${-cash} 'deadwoodRebloomsDebt'>>`);
+    if (cash > 0) this.finance.core.SugarCube.Wikifier.wikifyEval(`<<money ${-cash} 'debt'>>`);
     if (early) V.Finance.collection.advance = null;
     else Collection.clear(V.Finance);
     return true;
