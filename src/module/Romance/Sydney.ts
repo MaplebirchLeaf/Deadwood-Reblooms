@@ -105,7 +105,7 @@ class Sydney {
 
   /** 原版小时劳动共用此条件。共同清扫期间已由该行动结算本人贡献。 */
   public get canMaintain(): boolean {
-    if (!this.available || V.replayScene || V.statFreeze || T.deadwood_reblooms_sydney_work_together || V.Romance?.robin?.temple?.punish?.joint) return false;
+    if (!this.available || V.replayScene || V.statFreeze || T.sydney_work_together || V.Romance?.robin?.temple?.punish?.joint) return false;
     const { activity } = this.core.npc.Schedule.get('Sydney').current;
     const value = activity === 'garden' ? V.temple_garden : activity === 'quarters' ? V.temple_quarters : undefined;
     return Number.isFinite(value) && value < 100;
@@ -149,16 +149,16 @@ class Sydney {
       } else if (this.estateVisitActive && ['temple', 'home'].includes(location)) location = 'home';
       else location = this.core.get('Finance')!.realEstate.residents.location('Sydney', location);
     }
-    T.deadwood_reblooms_sydney_available = active && location === 'temple';
-    T.deadwood_reblooms_festival_night = stay === 'halloween';
-    T.deadwood_reblooms_sirris_morning = stay === 'morning';
-    T.deadwood_reblooms_dorm_access = active && ['monk', 'priest'].includes(V.temple_rank) && ['monk', 'priest'].includes(V.sydney?.rank) && V.sydneyromance === 1;
-    T.deadwood_reblooms_christmas_rest = stay === 'christmas';
+    T.sydney_available = active && location === 'temple';
+    T.festival_night = stay === 'halloween';
+    T.sirris_morning = stay === 'morning';
+    T.dorm_access = active && ['monk', 'priest'].includes(V.temple_rank) && ['monk', 'priest'].includes(V.sydney?.rank) && V.sydneyromance === 1;
+    T.christmas_rest = stay === 'christmas';
     // quarters 是宿舍杂务，不能据此认定悉尼就在床铺旁。
-    T.deadwood_reblooms_sydney_working = T.deadwood_reblooms_sydney_available && activity === 'quarters';
-    T.deadwood_reblooms_sydney_resting = T.deadwood_reblooms_sydney_available && activity === 'sleep';
-    T.deadwood_reblooms_share_sydney_bed = T.deadwood_reblooms_dorm_access && T.deadwood_reblooms_sydney_resting;
-    T.deadwood_reblooms_minutes_until_sirris = Time.month === 10 ? 31 * 60 - (Time.hour * 60 + Time.minute) : Math.max(1, 7 * 60 - (Time.hour * 60 + Time.minute));
+    T.sydney_working = T.sydney_available && activity === 'quarters';
+    T.sydney_resting = T.sydney_available && activity === 'sleep';
+    T.share_sydney_bed = T.dorm_access && T.sydney_resting;
+    T.minutes_until_sirris = Time.month === 10 ? 31 * 60 - (Time.hour * 60 + Time.minute) : Math.max(1, 7 * 60 - (Time.hour * 60 + Time.minute));
     return { location, activity: location === 'temple' ? activity : undefined };
   }
 
@@ -181,7 +181,7 @@ class Sydney {
     this.core.dynamic.State.add('gate', 'deadwood-reblooms-sydney-science-inspection', {
       extra: { passage: ['Science Lesson'] },
       action: () => {
-        T.deadwood_reblooms_science_event = V.schoolevent;
+        T.science_event = V.schoolevent;
       }
     });
   }

@@ -1,9 +1,9 @@
 :: Deadwood Reblooms Robin Market Widgets [widget]
 
 <<widget 'deadwood-reblooms-robin-menu'>>
-  <<set _deadwood_reblooms_stand to _args[0]>>
-  <<if !$Romance.robin[_deadwood_reblooms_stand] or !maplebirch.get('Romance').robin.serving>><<exit>><</if>>
-  <<if _deadwood_reblooms_stand is 'lemonade'>>
+  <<set _drink_stand to _args[0]>>
+  <<if !$Romance.robin[_drink_stand] or !maplebirch.get('Romance').robin.serving>><<exit>><</if>>
+  <<if _drink_stand is 'lemonade'>>
     <<if $passage isnot "Robin's Lemonade">><<exit>><</if>>
     <<if Weather.precipitation is 'rain'>><<lanSwitch 'Robin shuffles along the cart to make room for you under the awning.' '罗宾往旁边挪了挪，给你让出个躲雨的地方。'>><br><br><</if>>
     <<deadwood-reblooms-robin-counter-sale 'mintlemonade' 2 'Mint lemonade' '薄荷柠檬水'>>
@@ -17,17 +17,17 @@
 <</widget>>
 
 <<widget 'deadwood-reblooms-robin-counter-sale'>>
-  <<set _deadwood_reblooms_item to _args[0], _deadwood_reblooms_price to _args[1]>>
-  <<if $money lt _deadwood_reblooms_price * 100>><<exit>><</if>>
-  <<set _deadwood_reblooms_price_label to ' (0:15 £' + _deadwood_reblooms_price + ')'>>
-  <<capture _deadwood_reblooms_item _deadwood_reblooms_price>>
-    <<icon `'food/' + _deadwood_reblooms_item + '.png'`>>
-    <<lanLink ['Buy ' + _args[2].toLowerCase() + _deadwood_reblooms_price_label, '买' + _args[3] + _deadwood_reblooms_price_label] 'Deadwood Reblooms Robin Counter'>>
-      <<endevent>><<set $phase to _deadwood_reblooms_item>>
+  <<set _stand_item to _args[0], _stand_price to _args[1]>>
+  <<if $money lt _stand_price * 100>><<exit>><</if>>
+  <<set _price_label to ' (0:15 £' + _stand_price + ')'>>
+  <<capture _stand_item _stand_price>>
+    <<icon `'food/' + _stand_item + '.png'`>>
+    <<lanLink ['Buy ' + _args[2].toLowerCase() + _price_label, '买' + _args[3] + _price_label] 'Deadwood Reblooms Robin Counter'>>
+      <<endevent>><<set $phase to _stand_item>>
       <<if $robin.rent.pcPaysForRobin and !$daily.robin.gavePcFreeDrink and ['mintlemonade', 'spicedcocoa'].includes($phase)>>
         <<set $daily.robin.gavePcFreeDrink to true, $phase2 to 'free'>>
       <<else>>
-        <<money `-_deadwood_reblooms_price * 100` 'robin'>><<set $robin.money.savings += _deadwood_reblooms_price>>
+        <<money `-_stand_price * 100` 'robin'>><<set $robin.money.savings += _stand_price>>
       <</if>>
       <<stress -6>><<trauma -1>><<pass 15>>
     <</lanLink>><<lstress>><<ltrauma>><br>
@@ -35,8 +35,8 @@
 <</widget>>
 
 :: Deadwood Reblooms Robin Counter
-<<set _deadwood_reblooms_beach to ['mintlemonade','chilledfruit'].includes($phase)>>
-<<set $location to _deadwood_reblooms_beach ? 'beach' : 'park', $outside to _deadwood_reblooms_beach ? 1 : 0>><<effects>>
+<<set _beach to ['mintlemonade','chilledfruit'].includes($phase)>>
+<<set $location to _beach ? 'beach' : 'park', $outside to _beach ? 1 : 0>><<effects>>
 <<npc Robin>><<person1>>
 <<if $phase2 is 'free'>>
   <<lanSwitch 'Robin pushes your money back. “You’re paying my rent. I can afford to buy you a drink.”' '罗宾把钱推了回来。“你都替我交房租了，请你喝一杯我还是请得起的。”'>><br><br>
@@ -51,10 +51,10 @@
   <<case 'cocoabiscuit'>>
     <<lanSwitch '“Try dipping one.” Robin lends you <<his>> mug. The biscuit breaks in half. “That’s why I keep a spoon in there.”' '“蘸一下试试。”罗宾把自己的杯子递给你。饼干当场断成两截。“所以我才在里面放了把勺子。”'>>
 <</switch>><br><br>
-<<if _deadwood_reblooms_beach and maplebirch.npc.Schedule.get('Robin').location is 'beach'>>
+<<if _beach and maplebirch.npc.Schedule.get('Robin').location is 'beach'>>
   <<getouticon>><<lanLink ['Return to the stand', '回到摊前'] "Robin's Lemonade">><<endevent>><</lanLink>>
-<<elseif !_deadwood_reblooms_beach and maplebirch.npc.Schedule.get('Robin').location is 'park'>>
+<<elseif !_beach and maplebirch.npc.Schedule.get('Robin').location is 'park'>>
   <<getouticon>><<lanLink ['Return to the stand', '回到摊前'] 'Robin Chocolate'>><<endevent>><</lanLink>>
 <<else>>
-  <<getouticon>><<lanLink ['Leave', '离开'] `_deadwood_reblooms_beach ? 'Beach' : 'Park'`>><<endevent>><</lanLink>>
+  <<getouticon>><<lanLink ['Leave', '离开'] `_beach ? 'Beach' : 'Park'`>><<endevent>><</lanLink>>
 <</if>>

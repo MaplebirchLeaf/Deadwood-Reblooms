@@ -25,25 +25,25 @@
         V.Finance.bank.balance = value;
       }
     }>>
-    <<for _deadwood_reblooms_card range [
+    <<for _card range [
       {id:'debit_card', name:['Debit card', '借记卡']},
       {id:'credit_card', name:['Credit card', '信用卡']}
     ]>>
-      <<capture _deadwood_reblooms_card>>
-        <<= lanSwitch(_deadwood_reblooms_card.name[0], _deadwood_reblooms_card.name[1])>>:
-        <<if $Finance.bank[_deadwood_reblooms_card.id]>>
+      <<capture _card>>
+        <<= lanSwitch(_card.name[0], _card.name[1])>>:
+        <<if $Finance.bank[_card.id]>>
           <span class='green'><<lanSwitch 'Unlocked' '已解锁'>></span>
-        <<elseif _deadwood_reblooms_card.id is 'credit_card' and $Finance.collection.amount gt 0>>
+        <<elseif _card.id is 'credit_card' and $Finance.collection.amount gt 0>>
           <span class='grey'><<lanSwitch 'Collection debt must be settled first' '须先结清追偿欠款'>></span>
         <<else>>
           <<lanLink ['Unlock', '解锁']>>
-            <<if maplebirch.get('Finance') and $Finance?.bank?.opened and !$Finance.bank[_deadwood_reblooms_card.id]>>
-              <<run _deadwood_reblooms_card.id is 'debit_card' ? maplebirch.get('Finance').bank.debit() : maplebirch.get('Finance').bank.credit.issue()>>
+            <<if maplebirch.get('Finance') and $Finance?.bank?.opened and !$Finance.bank[_card.id]>>
+              <<run _card.id is 'debit_card' ? maplebirch.get('Finance').bank.debit() : maplebirch.get('Finance').bank.credit.issue()>>
             <</if>>
             <<replace '#deadwood-reblooms-bank-cheats'>><<deadwood-reblooms-finance-cheats-content>><</replace>>
           <</lanLink>>
         <</if>>
-        <<if _deadwood_reblooms_card.id is 'debit_card'>> | <<else>><br><</if>>
+        <<if _card.id is 'debit_card'>> | <<else>><br><</if>>
       <</capture>>
     <</for>>
   <</if>>
@@ -61,11 +61,11 @@
   <</if>>
   <<if maplebirch.get('Finance').industry.owned.length>>
     <br><span class='gold'><<lanSwitch 'Factories' '工厂'>></span><br>
-    <<for _deadwood_reblooms_factory range maplebirch.get('Finance').industry.owned>>
-      <span class='gold'><<= maplebirch.t(maplebirch.get('Finance').industry.terms.sites[_deadwood_reblooms_factory.site].name)>></span><br>
-      <<numberStepper `lanSwitch('Working capital', '周转金')` _deadwood_reblooms_factory.cash {
+    <<for _site_factory range maplebirch.get('Finance').industry.owned>>
+      <span class='gold'><<= maplebirch.t(maplebirch.get('Finance').industry.terms.sites[_site_factory.site].name)>></span><br>
+      <<numberStepper `lanSwitch('Working capital', '周转金')` _site_factory.cash {
         activeButtons:['single', 'double', 'triple'], step:1000, min:0, max:10000000000,
-        colorArr:['--yellow'], percentage:false, values:[_deadwood_reblooms_factory.site],
+        colorArr:['--yellow'], percentage:false, values:[_site_factory.site],
         valueFormat:value => `<b class='gold'>${formatMoney(value)}</b>`,
         callback:(value, arr) => {
           const industry = maplebirch.get('Finance').industry;
@@ -76,8 +76,8 @@
           factory.cash = value;
         }
       }>>
-      <<numberStepper `lanSwitch('Morale', '士气')` _deadwood_reblooms_factory.morale {
-        min:0, max:100, step:1, values:[_deadwood_reblooms_factory.site],
+      <<numberStepper `lanSwitch('Morale', '士气')` _site_factory.morale {
+        min:0, max:100, step:1, values:[_site_factory.site],
         callback:(value, arr) => {
           const factory = maplebirch.get('Finance').industry.owned.find(item => item.site === arr[0]);
           if (factory && Number.isFinite(value)) factory.morale = Math.clamp(value, 0, 100);

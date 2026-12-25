@@ -1,34 +1,34 @@
 :: Deadwood Reblooms Robin Stall Widgets [widget]
 
 <<widget 'deadwood-reblooms-robin-plans'>>
-  <<set _deadwood_reblooms_robin to maplebirch.get('Romance').robin>>
-  <<if !_deadwood_reblooms_robin.together>><<exit>><</if>>
-  <<if _deadwood_reblooms_robin.plan('lemonade')>>
+  <<set _robin_info to maplebirch.get('Romance').robin>>
+  <<if !_robin_info.together>><<exit>><</if>>
+  <<if _robin_info.plan('lemonade')>>
     <<robinicon 'lemonade'>><<lanLink ['Ask about the lemonade stand', '聊聊柠檬水摊'] 'Deadwood Reblooms Robin Lemonade Cart'>><</lanLink>><br>
   <</if>>
-  <<if _deadwood_reblooms_robin.plan('chocolate')>>
+  <<if _robin_info.plan('chocolate')>>
     <<robinicon 'cocoa'>><<lanLink ['Ask about the hot chocolate stand', '聊聊热巧克力摊'] 'Deadwood Reblooms Robin Cocoa Cart'>><</lanLink>><br>
   <</if>>
-  <<if $Romance.robin.loan and _deadwood_reblooms_robin.spare gte $Romance.robin.loan>>
+  <<if $Romance.robin.loan and _robin_info.spare gte $Romance.robin.loan>>
     <<highicon>><<linkreplace `lanSwitch('Let Robin pay you back', '收下罗宾还的钱')`>>
-      <<set _deadwood_reblooms_paid to maplebirch.get('Romance').robin.repay()>>
-      <<if _deadwood_reblooms_paid>>
-        <<money `_deadwood_reblooms_paid * 100` 'robin'>>
-        <<lanSwitch '“Count it. You always tell me to.” Robin hands you' '“你也数数。每次轮到我，你都要我数一遍。”罗宾还给你'>> <<printmoney `_deadwood_reblooms_paid * 100`>> <<updatesidebarmoney>><<run updateMoment()>>
+      <<set _paid to maplebirch.get('Romance').robin.repay()>>
+      <<if _paid>>
+        <<money `_paid * 100` 'robin'>>
+        <<lanSwitch '“Count it. You always tell me to.” Robin hands you' '“你也数数。每次轮到我，你都要我数一遍。”罗宾还给你'>> <<printmoney `_paid * 100`>> <<updatesidebarmoney>><<run updateMoment()>>
       <</if>>
     <</linkreplace>><br>
   <</if>>
 <</widget>>
 
 <<widget 'deadwood-reblooms-robin-cart'>>
-  <<set _deadwood_reblooms_stand to _args[0], _deadwood_reblooms_robin to maplebirch.get('Romance').robin>>
-  <<set _deadwood_reblooms_cost to _deadwood_reblooms_robin.plan(_deadwood_reblooms_stand), _deadwood_reblooms_home to $location is 'deadwood_reblooms_home'>>
-  <<if _deadwood_reblooms_cost>>
+  <<set _drink_stand to _args[0], _robin_info to maplebirch.get('Romance').robin>>
+  <<set _stall_cost to _robin_info.plan(_drink_stand), _home to $location is 'deadwood_reblooms_home'>>
+  <<if _stall_cost>>
     <<npc Robin>><<person1>>
-    <<if !$Romance.robin.helped.includes(_deadwood_reblooms_stand)>>
+    <<if !$Romance.robin.helped.includes(_drink_stand)>>
       <<lanSwitch '“It was sunny when I got up,” Robin says. “I’d already packed everything.”' '“我起床那会儿还出太阳呢。”罗宾说，“东西都装好了才开始下雨。”'>><br><br>
     <</if>>
-    <<if _deadwood_reblooms_stand is 'lemonade'>>
+    <<if _drink_stand is 'lemonade'>>
       <<if !$Romance.robin.lemonade>>
         <<lanSwitch '“Look at the wheels on this one. I could push it over the sand by myself. And if it rains we can both get under the awning.”' '“你看这辆车的轮子。这么宽，走沙地我一个人就推得动。要是下雨，棚底下还站得下咱们俩。”'>>
       <<else>>
@@ -39,28 +39,28 @@
     <<else>>
       <<lanSwitch '“Last Saturday I lost half the queue waiting for the milk to boil. With a second burner I could have the next lot ready in time.”' '“上周六，等牛奶一烧开，排队的人都走了一半。再添个炉子，我就能提前煮好下一锅了。”'>>
     <</if>><br><br>
-    <<lanSwitch 'It costs' '要花'>> <<printmoney `_deadwood_reblooms_cost * 100`>><<lanSwitch '.' '。'>>
-    <<set _deadwood_reblooms_loan to _deadwood_reblooms_cost gt _deadwood_reblooms_robin.spare>>
-    <<if _deadwood_reblooms_loan>>
-      <<if $robin.money.savings gte _deadwood_reblooms_cost>>
+    <<lanSwitch 'It costs' '要花'>> <<printmoney `_stall_cost * 100`>><<lanSwitch '.' '。'>>
+    <<set _loan to _stall_cost gt _robin_info.spare>>
+    <<if _loan>>
+      <<if $robin.money.savings gte _stall_cost>>
         <<lanSwitch '“I’ve saved up enough. I’m just worried Bailey’ll come round again this week.”' '“钱其实攒够了，就是不知道贝利这周会不会又要来收租。”'>>
       <<else>>
-        <<lanSwitch '“I’m still short. At least I know what I’m saving for.”' '“还差点儿。好歹攒钱有个盼头了。”'>>
+        <<lanSwitch '“I’m still short. At least I know what I’m saving for.”' '“还差点儿，不过总算知道要攒多少了。”'>>
       <</if>>
     <</if>><br><br>
-    <<if !_deadwood_reblooms_loan or $money gte _deadwood_reblooms_cost * 100>>
-      <<capture _deadwood_reblooms_stand _deadwood_reblooms_loan _deadwood_reblooms_cost>>
-        <<icon `_deadwood_reblooms_stand is 'lemonade' ? 'robin/lemonade-equipment.png' : 'robin/cocoa-equipment.png'`>>
-        <<linkreplace `_deadwood_reblooms_loan ? lanSwitch('Lend Robin the money', '先借钱给罗宾') : lanSwitch('Use Robin’s savings', '用罗宾的积蓄买下')`>>
-          <<if maplebirch.get('Romance').robin.upgrade(_deadwood_reblooms_stand, _deadwood_reblooms_loan)>>
-            <<if _deadwood_reblooms_loan>>
-              <<money `-_deadwood_reblooms_cost * 100` 'robin'>><<updatesidebarmoney>><<lanSwitch '“I’ll pay you back out of the takings. Here, write down how much I owe you.”' '“等卖了钱我就还你。来，欠你多少，咱们记一下。”'>> <<printmoney `$Romance.robin.loan * 100`>>
+    <<if !_loan or $money gte _stall_cost * 100>>
+      <<capture _drink_stand _loan _stall_cost>>
+        <<icon `_drink_stand is 'lemonade' ? 'robin/lemonade-equipment.png' : 'robin/cocoa-equipment.png'`>>
+        <<linkreplace `_loan ? lanSwitch('Lend Robin the money', '先借钱给罗宾') : lanSwitch('Use Robin’s savings', '用罗宾的积蓄买下')`>>
+          <<if maplebirch.get('Romance').robin.upgrade(_drink_stand, _loan)>>
+            <<if _loan>>
+              <<money `-_stall_cost * 100` 'robin'>><<updatesidebarmoney>><<lanSwitch '“I’ll pay you back out of the takings. Here, write down how much I owe you.”' '“等卖了钱我就还你。来，欠你多少，咱们记一下。”'>> <<printmoney `$Romance.robin.loan * 100`>>
             <<elseif C.npc.Robin.dom gte 50>>
               <<lanSwitch '“I’ll go and get it. You can try the first batch.”' '“我去买。头一份留给你尝。”'>>
             <<else>>
               <<lanSwitch 'Robin counts the money twice. “Will you come with me to pick it up?” You agree.' '罗宾把钱数了两遍。“取货时能陪我去吗？”你点点头。'>>
             <</if>>
-            <<if $Romance.robin[_deadwood_reblooms_stand] is 1>>
+            <<if $Romance.robin[_drink_stand] is 1>>
               <br><br><<lanSwitch 'Robin can now open the stand even when it rains.' '以后下雨，罗宾也能照常出摊了。'>>
             <</if>><<run updateMoment()>>
           <</if>>
@@ -68,7 +68,7 @@
       <</capture>>
     <</if>>
   <</if>>
-  <<if _deadwood_reblooms_home>>
+  <<if _home>>
     <<getouticon>><<lanLink ['Return to the sitting room', '返回起居室'] 'Deadwood Reblooms Property Home'>><</lanLink>>
   <<else>>
     <<getouticon>><<lanLink ['Return to Robin’s room', '返回罗宾的房间'] 'Robin Options'>><</lanLink>>
@@ -79,14 +79,14 @@
   <<if !maplebirch.get('Romance').robin.canLeaveMoney>><<exit>><</if>>
   <span id='deadwood-reblooms-robin-gift'>
     <<icon 'robin/savings-note.png'>><<linkreplace `lanSwitch('Slip some money under Robin’s door', '从门缝底下给罗宾塞点钱')`>>
-      <<for _deadwood_reblooms_gift range [20, 50, 100]>>
-        <<if $money gte _deadwood_reblooms_gift * 100 and $robin.money.savings + _deadwood_reblooms_gift lte 4000>>
-          <<capture _deadwood_reblooms_gift>>
-            <<link `'£' + _deadwood_reblooms_gift`>>
-              <<if maplebirch.get('Romance').robin.canLeaveMoney and $money gte _deadwood_reblooms_gift * 100>>
-                <<money `-_deadwood_reblooms_gift * 100` 'robin'>><<set $robin.money.savings += _deadwood_reblooms_gift>>
+      <<for _stall_gift range [20, 50, 100]>>
+        <<if $money gte _stall_gift * 100 and $robin.money.savings + _stall_gift lte 4000>>
+          <<capture _stall_gift>>
+            <<link `'£' + _stall_gift`>>
+              <<if maplebirch.get('Romance').robin.canLeaveMoney and $money gte _stall_gift * 100>>
+                <<money `-_stall_gift * 100` 'robin'>><<set $robin.money.savings += _stall_gift>>
                 <<replace '#deadwood-reblooms-robin-gift'>>
-                  <<lanSwitch 'You push' '你把'>> <<printmoney `_deadwood_reblooms_gift * 100`>> <<lanSwitch 'under the door and leave before anyone sees you.' '塞进门缝，趁没人看见走开了。'>>
+                  <<lanSwitch 'You push' '你把'>> <<printmoney `_stall_gift * 100`>> <<lanSwitch 'under the door and leave before anyone sees you.' '塞进门缝，趁没人看见走开了。'>>
                 <</replace>><<updatesidebarmoney>><<run updateMoment()>>
               <</if>>
             <</link>>

@@ -3,7 +3,7 @@
 <<widget 'deadwood-reblooms-sydney-work-check'>>
   <<sydneySchedule>>
   <<set _work_day to $Romance?.sydney[_args[0] + '_day']>>
-  <<set _work_together to maplebirch.get('Romance')?.sydney.available and _deadwood_reblooms_sydney_available
+  <<set _work_together to maplebirch.get('Romance')?.sydney.available and _sydney_available
     and $location is 'temple' and $sydney_templeWork is _args[0]
     and $exposed lt 1 and !pcAreArmsBound('both') and $stress lt $stressmax
     and !$combat and !$possessed and !$replayScene and !$statFreeze
@@ -24,9 +24,9 @@
     <<deadwood-reblooms-sydney-work-check 'garden'>>
     <<if _work_together>>
       <<set _sydney_cleaning_source to $passage, _sydney_cleaning_day to Time.days>>
-      <<set _deadwood_reblooms_sydney_work_together to true>>
+      <<set _sydney_work_together to true>>
       <<pass 60>>
-      <<unset _deadwood_reblooms_sydney_work_together>>
+      <<unset _sydney_work_together>>
       <<deadwood-reblooms-sydney-work-check 'garden' true>>
       <<if _work_together and $passage is _sydney_cleaning_source and Time.days is _sydney_cleaning_day>>
         <<set $Romance.sydney.garden_day to Time.days>>
@@ -47,9 +47,9 @@
     <<deadwood-reblooms-sydney-work-check 'quarters'>>
     <<if _work_together>>
       <<set _sydney_cleaning_source to $passage, _sydney_cleaning_day to Time.days>>
-      <<set _deadwood_reblooms_sydney_work_together to true>>
+      <<set _sydney_work_together to true>>
       <<pass 60>>
-      <<unset _deadwood_reblooms_sydney_work_together>>
+      <<unset _sydney_work_together>>
       <<deadwood-reblooms-sydney-work-check 'quarters' true>>
       <<if _work_together and $passage is _sydney_cleaning_source and Time.days is _sydney_cleaning_day>>
         <<set $Romance.sydney.quarters_day to Time.days>>
@@ -69,7 +69,7 @@
     <<if Time.hour is 9>><<lanSwitch 'Science has already started.' '科学课已经开始了。'>><</if>><br>
     <<set _wake_scene to Time.hour is 9 ? 'Deadwood Reblooms Sydney Science Late Wake' : 'Temple Sydney Wakeup'>>
     <<templeicon 'pew'>><<lanLink ['Wake Sydney', '叫醒悉尼'] _wake_scene>><<endevent>><<npcincr Sydney love 1>><</lanLink>><<glove 'Sydney'>><br><br>
-  <<elseif _deadwood_reblooms_sydney_available>>
+  <<elseif _sydney_available>>
     <<if $sydney_templeWork is 'anguish' and Time.hour gte 17 and Time.hour * 60 + Time.minute lte 1190 and !$weekly.trialFailed and $exposed lte 0 and $Romance.sydney.trial_talk_day isnot Time.days>>
       <<templeicon 'pew'>><<lanLink ['Sit with Sydney (0:10)', '陪悉尼坐一会儿 (0:10)'] 'Deadwood Reblooms Sydney Trial Talk'>>
         <<set $Romance.sydney.trial_talk_day to Time.days, $phase to 'sydney-trial-talk'>><<pass 10>>
@@ -181,7 +181,7 @@
 
 :: Deadwood Reblooms Sydney Quarters Work
 <<set $outside to 0>><<set $location to 'temple'>>
-<<if _deadwood_reblooms_sydney_available is undefined>>
+<<if _sydney_available is undefined>>
   <<sydneySchedule>>
 <</if>>
 <<temple_effects>><<effects>><<deadwood-reblooms-sydney-work-check 'quarters' 'followup'>>
@@ -212,7 +212,7 @@
   <</language>>
   <br><br>
 
-  <<if _deadwood_reblooms_dorm_access>>
+  <<if _dorm_access>>
     <<wardrobeicon>><<lanLink ['Help Sydney put away the robes', '帮悉尼收好修道袍'] 'Deadwood Reblooms Sydney Dorm Wardrobe'>><</lanLink>><br>
   <<else>>
     <<icon 'temple/folded-laundry.png'>><<lanLink ['Help Sydney put away the laundry (0:10)', '帮悉尼收好衣物 (0:10)'] 'Deadwood Reblooms Sydney Quarters Help'>><<set $phase to 'sydney-quarters-help'>><<pass 10>><</lanLink>><br>

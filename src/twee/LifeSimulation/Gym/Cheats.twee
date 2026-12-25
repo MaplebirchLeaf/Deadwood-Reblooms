@@ -1,14 +1,14 @@
 :: Deadwood Reblooms Body Growth Cheat Widgets [widget]
 
 <<widget 'deadwood-reblooms-body-growth-cheats'>>
-  <<set _deadwood_reblooms_growth_plan to maplebirch.get('LifeSimulation')?.bodyGrowth>>
-  <<if !$LifeSimulation?.body_growth or !_deadwood_reblooms_growth_plan?.active or !_deadwood_reblooms_growth_plan.remaining>><<exit>><</if>>
-  <<set _deadwood_reblooms_growth_mode to $LifeSimulation.body_growth.mode>>
+  <<set _growth_plan to maplebirch.get('LifeSimulation')?.bodyGrowth>>
+  <<if !$LifeSimulation?.body_growth or !_growth_plan?.active or !_growth_plan.remaining>><<exit>><</if>>
+  <<set _growth_mode to $LifeSimulation.body_growth.mode>>
   <div class='settingsToggleItem'>
     <span class='gold'><<lanSwitch 'Body growth programme' '体型成长计划'>></span><br>
-    <<numberStepper `_deadwood_reblooms_growth_mode is 'gym' ? lanSwitch('Training days completed', '训练已完成天数') : lanSwitch('Treatment days completed', '疗程已完成天数')` $LifeSimulation.body_growth.progress {
-      min:0, max:$LifeSimulation.body_growth.progress + _deadwood_reblooms_growth_plan.remaining - 1, step:1, percentage:false,
-      values:[_deadwood_reblooms_growth_mode, $LifeSimulation.body_growth.base],
+    <<numberStepper `_growth_mode is 'gym' ? lanSwitch('Training days completed', '训练已完成天数') : lanSwitch('Treatment days completed', '疗程已完成天数')` $LifeSimulation.body_growth.progress {
+      min:0, max:$LifeSimulation.body_growth.progress + _growth_plan.remaining - 1, step:1, percentage:false,
+      values:[_growth_mode, $LifeSimulation.body_growth.base],
       callback:(value, plan) => {
         const growth = maplebirch.get('LifeSimulation')?.bodyGrowth;
         if (!growth?.active || V.LifeSimulation.body_growth.mode !== plan[0] || V.LifeSimulation.body_growth.base !== plan[1] || V.bodysize !== plan[1]) return;

@@ -107,7 +107,7 @@ export default function Finance(maplebirch: typeof window.maplebirch): void {
       .filter(street => street.endsWith(' Street'))
   ];
   maplebirch.tool.macro.before('map', () => {
-    if (streets.includes(maplebirch.passage.title)) T.deadwood_reblooms_finance_street = true;
+    if (streets.includes(maplebirch.passage.title)) T.finance_street = true;
   });
   maplebirch.tool.addTo('BeforeLinkZone', { widget: 'deadwood-reblooms-finance-street', passage: streets });
   Payments(maplebirch);

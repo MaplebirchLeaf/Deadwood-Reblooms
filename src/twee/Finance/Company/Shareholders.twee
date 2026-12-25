@@ -326,7 +326,7 @@
 <<if !_shareholder_access>><<exit>><</if>>
 <<deadwood-reblooms-shareholder-result>>
 <<if !_shareholders.director and !_shareholders.controller>><<deadwood-reblooms-shareholder-return>><<exit>><</if>>
-<<set _deadwood_reblooms_debt to _shareholders.outstanding>>
+<<set _debt to _shareholders.outstanding>>
 <<if $avery_tower>>
   <<lanSwitch 'The plans for the skyscraper on Elk Street take up the whole desk.' '麋鹿街那栋摩天大楼的图纸铺满了整张桌子。'>>
 <<else>>
@@ -337,14 +337,14 @@
 <<if $avery_tower>>
   <<lanSwitch 'Construction progress: ' '施工进度：'>><span class='blue'><<= $avery_tower.progress>>%</span><br>
 <</if>>
-<<if _deadwood_reblooms_debt>>
-  <br><<lanSwitch 'A lender advanced the money for stage ' '有人垫付了第 '>><<= _deadwood_reblooms_debt.stage + 1>><<lanSwitch '. The fee is ' ' 期工程款，接手要多付 '>><<= Math.round(_shareholders.terms.bridge_rate * 100)>>%<<lanSwitch '.' ' 的手续费。'>><br><br>
-  <<icon 'company/tower-budget.png'>><<if _board_state.treasury gte _deadwood_reblooms_debt.price>>
+<<if _debt>>
+  <br><<lanSwitch 'A lender advanced the money for stage ' '有人垫付了第 '>><<= _debt.stage + 1>><<lanSwitch '. The fee is ' ' 期工程款，接手要多付 '>><<= Math.round(_shareholders.terms.bridge_rate * 100)>>%<<lanSwitch '.' ' 的手续费。'>><br><br>
+  <<icon 'company/tower-budget.png'>><<if _board_state.treasury gte _debt.price>>
     <<lanLink ['Pay off the advance (0:20)', '偿还垫款 (0:20)'] 'Deadwood Reblooms Shareholder Skyscraper'>>
       <<set $Finance.company.result to maplebirch.get('Finance').company.shareholders.cover() ? 'corporate-ok' : 'corporate-failed'>>
       <<if $Finance.company.result is 'corporate-ok'>><<pass 20>><</if>>
     <</lanLink>>
-  <<else>><<lanSwitch 'Amount due' '应付金额'>><</if>> | <<printmoney _deadwood_reblooms_debt.price>><br><br>
+  <<else>><<lanSwitch 'Amount due' '应付金额'>><</if>> | <<printmoney _debt.price>><br><br>
 <</if>>
 <<if _board_state.project>>
   <<lanSwitch 'Overtime budget remaining: ' '赶工费余额：'>><<printmoney _board_state.project.remaining>><br>
@@ -357,12 +357,12 @@
       <<set $Finance.company.result to maplebirch.get('Finance').company.shareholders.fund() ? 'corporate-ok' : 'corporate-failed'>>
       <<if $Finance.company.result is 'corporate-ok'>><<pass 20>><</if>>
     <</lanLink>><br>
-    <<set _deadwood_reblooms_rush to Math.round(_tower_stage.budget * _shareholders.terms.rush_rate)>>
-    <<if _board_state.treasury gte _tower_stage.budget + _deadwood_reblooms_rush>>
+    <<set _rush to Math.round(_tower_stage.budget * _shareholders.terms.rush_rate)>>
+    <<if _board_state.treasury gte _tower_stage.budget + _rush>>
       <<icon 'company/tower-budget.png'>><<lanLink ['Fund construction and overtime (0:20)', '拨款并安排赶工 (0:20)'] 'Deadwood Reblooms Shareholder Skyscraper'>>
         <<set $Finance.company.result to maplebirch.get('Finance').company.shareholders.fund(true) ? 'corporate-ok' : 'corporate-failed'>>
         <<if $Finance.company.result is 'corporate-ok'>><<pass 20>><</if>>
-      <</lanLink>> · + <<printmoney _deadwood_reblooms_rush>><br>
+      <</lanLink>> · + <<printmoney _rush>><br>
     <</if>>
   <<elseif _board_state.funded_stages.includes(_tower_stage.stage)>>
     <span class='blue'><<lanSwitch 'You’ve already paid for this stage.' '这一期已经拨过款了。'>></span><br>
@@ -370,7 +370,7 @@
     <span class='red'><<lanSwitch 'Company funds are short by ' '公司资金还差 '>><<deadwood-reblooms-finance-money `_tower_stage.budget - _board_state.treasury`>></span><br>
   <</if>>
 <<else>>
-  <<if !_deadwood_reblooms_debt>><<lanSwitch 'No payments are due.' '目前没有待付的工程款。'>><br><</if>>
+  <<if !_debt>><<lanSwitch 'No payments are due.' '目前没有待付的工程款。'>><br><</if>>
 <</if>>
 <br>
 <<if _shareholders.towerStage>>

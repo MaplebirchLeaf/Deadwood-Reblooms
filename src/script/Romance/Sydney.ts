@@ -25,7 +25,7 @@ export default function (maplebirch: typeof window.maplebirch): void {
         { src: '<<if $phase2 is 1>>', applybefore: "<<if $passage is 'Canteen Lunch Sydney'>>", expected: 1 },
         {
           srcmatch: /<<if C\.npc\.Sydney\.love gte 10>>(?=\s*<<if !\$daily\.sydney\.writing)/,
-          applybefore: '<<deadwood-reblooms-sydney-lunch>><<if _deadwood_reblooms_lunch_menu>><<exit>><</if>><</if>>',
+          applybefore: '<<deadwood-reblooms-sydney-lunch>><<if _lunch_menu>><<exit>><</if>><</if>>',
           expected: 1
         }
       ]

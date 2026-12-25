@@ -55,36 +55,36 @@
 <<set $outside to 0>><<set $location to 'deadwood_reblooms_gym'>><<set $bus to 'cliff'>><<effects>>
 <<lanSwitch 'Membership covers the training floor, changing room and seafront deck.' '会员可以使用训练区、更衣室和临海平台。'>>
 <<deadwood-reblooms-dynamicblock 'deadwood-reblooms-gym-membership'>>
-  <<set _deadwood_reblooms_gym to maplebirch.get('LifeSimulation').gym>>
+  <<set _gym to maplebirch.get('LifeSimulation').gym>>
   <<if $LifeSimulation.gym.membership is 'lifetime'>>
     <br><br><span class='green'><<lanSwitch 'You have a lifetime membership.' '你是终身会员。'>></span><br><br>
   <<else>>
-    <<if _deadwood_reblooms_gym.hasMembership>>
+    <<if _gym.hasMembership>>
       <br><br><<lanSwitch 'Days left on your membership: ' '会员卡剩余天数：'>><span class='gold'><<= Math.ceil(($LifeSimulation.gym.expires_at - Time.date.timeStamp) / 86400)>></span>
-    <<elseif $LifeSimulation.gym.ticket_day is _deadwood_reblooms_gym.day>>
+    <<elseif $LifeSimulation.gym.ticket_day is _gym.day>>
       <br><br><span class='green'><<lanSwitch 'Your single ticket is valid until you leave.' '离开前，你的单次票仍然有效。'>></span>
     <</if>>
     <<deadwood-reblooms-card 'Membership rates' '会员价目表' 'table'>>
       <tbody>
-        <<for _deadwood_reblooms_plan, _deadwood_reblooms_fee range _deadwood_reblooms_gym.fees>>
-          <<if _deadwood_reblooms_gym.hasMembership and _deadwood_reblooms_plan isnot 'lifetime'>><<continue>><</if>>
+        <<for _plan, _gym_fee range _gym.fees>>
+          <<if _gym.hasMembership and _plan isnot 'lifetime'>><<continue>><</if>>
           <tr>
             <td>
               <<icon 'gym/membership.png'>>
-              <<if $money gte _deadwood_reblooms_fee.price or maplebirch.get('Finance')?.payment.canPay(_deadwood_reblooms_fee.price, 'shopping')>>
-                <<capture _deadwood_reblooms_plan _deadwood_reblooms_fee>>
-                  <<lanLink `[ 'Buy ' + _deadwood_reblooms_fee.name[0], '购买' + _deadwood_reblooms_fee.name[1] ]`>>
-                    <<money `-_deadwood_reblooms_fee.price` 'shopping'>>
-                    <<run maplebirch.get('LifeSimulation').gym.activate(_deadwood_reblooms_plan)>>
+              <<if $money gte _gym_fee.price or maplebirch.get('Finance')?.payment.canPay(_gym_fee.price, 'shopping')>>
+                <<capture _plan _gym_fee>>
+                  <<lanLink `[ 'Buy ' + _gym_fee.name[0], '购买' + _gym_fee.name[1] ]`>>
+                    <<money `-_gym_fee.price` 'shopping'>>
+                    <<run maplebirch.get('LifeSimulation').gym.activate(_plan)>>
                     <<updatesidebarmoney>>
                     <<run Dynamic.render('deadwood-reblooms-gym-membership')>>
                   <</lanLink>>
                 <</capture>>
               <<else>>
-                <<= lanSwitch(..._deadwood_reblooms_fee.name)>>
+                <<= lanSwitch(..._gym_fee.name)>>
               <</if>>
             </td>
-            <td><<printmoney _deadwood_reblooms_fee.price>></td>
+            <td><<printmoney _gym_fee.price>></td>
           </tr>
         <</for>>
       </tbody>

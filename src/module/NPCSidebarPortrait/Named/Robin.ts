@@ -56,11 +56,11 @@ export default class Robin {
   public static register(wardrobe: Wardrobe): void {
     void Robin.puffer(wardrobe);
     maplebirch.tool.macro.before('robinroom', () => {
-      if (V.halloween && !V.robin.halloween.firstRoomVisit && !(Time.monthDay === 31 && Time.hour >= 20)) T.deadwood_reblooms_robin_ghost_preview = true;
+      if (V.halloween && !V.robin.halloween.firstRoomVisit && !(Time.monthDay === 31 && Time.hour >= 20)) T.robin_ghost_preview = true;
     });
     wardrobe.wear('Robin', '*', 'deadwood-reblooms:robin-ghost', {
       temporary: true,
-      when: () => V.robin.halloween.costumeWorn === 'ghost' && (maplebirch.passage.title === 'Robin Trick Hall' || (T.deadwood_reblooms_robin_ghost_preview && V.robin.halloween.firstRoomVisit))
+      when: () => V.robin.halloween.costumeWorn === 'ghost' && (maplebirch.passage.title === 'Robin Trick Hall' || (T.robin_ghost_preview && V.robin.halloween.firstRoomVisit))
     });
     wardrobe.wear('Robin', 'englishPlay', 'deadwood-reblooms:robin-tree', {
       temporary: true,

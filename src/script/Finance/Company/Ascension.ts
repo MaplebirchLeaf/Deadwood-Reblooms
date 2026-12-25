@@ -52,7 +52,7 @@ export default function CompanyAscension(maplebirch: typeof window.maplebirch): 
   macro.wrap(
     'tentacleadv',
     function (next) {
-      if (!T.deadwood_reblooms_rebuke || T.tentacle.tentaclehealth <= 0 || T.tentacle.shaft === 'finished') return next();
+      if (!T.rebuke || T.tentacle.tentaclehealth <= 0 || T.tentacle.shaft === 'finished') return next();
       $(this.output).wiki('<<tentacleadvdisable _tentacle>>');
     },
     ':storyinit'

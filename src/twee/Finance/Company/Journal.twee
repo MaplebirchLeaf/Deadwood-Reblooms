@@ -19,9 +19,9 @@
         <</language>>
       <</if>>
     </li>
-    <<for _deadwood_reblooms_contract range maplebirch.get('Finance').company.contracts>>
+    <<for _contract range maplebirch.get('Finance').company.contracts>>
       <li>
-        <<switch _deadwood_reblooms_contract.stage>>
+        <<switch _contract.stage>>
           <<case 'production'>>
             <<language>>
               <<option 'EN'>>
@@ -39,8 +39,8 @@
               <</language>>
             </span>
           <<default>>
-            <<lanSwitch `_deadwood_reblooms_contract.due < 0 ? 'Advance to return: ' : 'Outstanding invoice: '` `_deadwood_reblooms_contract.due < 0 ? '应退预付款：' : '待收货款：'`>><<deadwood-reblooms-finance-money `Math.abs(_deadwood_reblooms_contract.due)` `_deadwood_reblooms_contract.due < 0 ? 'red' : 'gold'`>>
-            · <<deadwood-reblooms-finance-date _deadwood_reblooms_contract.pay_day>>
+            <<lanSwitch `_contract.due < 0 ? 'Advance to return: ' : 'Outstanding invoice: '` `_contract.due < 0 ? '应退预付款：' : '待收货款：'`>><<deadwood-reblooms-finance-money `Math.abs(_contract.due)` `_contract.due < 0 ? 'red' : 'gold'`>>
+            · <<deadwood-reblooms-finance-date _contract.pay_day>>
         <</switch>>
       </li>
     <</for>>
@@ -105,20 +105,20 @@
     </li>
   <</if>>
   <<if $avery_mansion and $avery_tower and !$avery_fate>>
-    <<set _deadwood_reblooms_shares to maplebirch.get('Finance').company.shareholders, _deadwood_reblooms_stage to _deadwood_reblooms_shares.towerStage, _deadwood_reblooms_debt to _deadwood_reblooms_shares.outstanding>>
-    <<if _deadwood_reblooms_stage and !$Finance.company.shareholders.funded_stages.includes(_deadwood_reblooms_stage.stage)>>
-      <li><<lanSwitch 'Fund the skyscraper before construction reaches ' '在摩天大楼施工进度达到 '>><<= _deadwood_reblooms_stage.limit>>%<<lanSwitch '. ' ' 前拨款。'>>
-        <<if $Finance.company.shareholders.treasury lt _deadwood_reblooms_stage.budget>>
-          <<lanSwitch 'Avery’s company needs another ' '艾弗里的公司还差 '>><<printmoney `_deadwood_reblooms_stage.budget - $Finance.company.shareholders.treasury`>><<lanSwitch '. Subscribe to new shares or retain profits.' '。可认购新股或留存利润。'>>
-        <<elseif _deadwood_reblooms_shares.director or _deadwood_reblooms_shares.controller>>
+    <<set _shares to maplebirch.get('Finance').company.shareholders, _cur_stage to _shares.towerStage, _debt to _shares.outstanding>>
+    <<if _cur_stage and !$Finance.company.shareholders.funded_stages.includes(_cur_stage.stage)>>
+      <li><<lanSwitch 'Fund the skyscraper before construction reaches ' '在摩天大楼施工进度达到 '>><<= _cur_stage.limit>>%<<lanSwitch '. ' ' 前拨款。'>>
+        <<if $Finance.company.shareholders.treasury lt _cur_stage.budget>>
+          <<lanSwitch 'Avery’s company needs another ' '艾弗里的公司还差 '>><<printmoney `_cur_stage.budget - $Finance.company.shareholders.treasury`>><<lanSwitch '. Subscribe to new shares or retain profits.' '。可认购新股或留存利润。'>>
+        <<elseif _shares.director or _shares.controller>>
           <<lanSwitch 'The money is there. Approve the payment at shareholder reception.' '资金已备齐。去股东接待处签署拨款。'>>
         <<else>>
           <<lanSwitch 'Only a director or the controlling shareholder can approve payment.' '只有董事或控股股东能签署拨款。'>>
         <</if>>
       </li>
     <</if>>
-    <<if _deadwood_reblooms_debt>>
-      <li><<lanSwitch 'A lender covered one stage of the skyscraper. Pay them back at the shareholder reception desk. You owe ' '有人替你垫了一期摩天大楼的工程款。去股东接待处还清需付 '>><<printmoney _deadwood_reblooms_debt.price>><<lanSwitch ', including the fee.' '，含手续费。'>></li>
+    <<if _debt>>
+      <li><<lanSwitch 'A lender covered one stage of the skyscraper. Pay them back at the shareholder reception desk. You owe ' '有人替你垫了一期摩天大楼的工程款。去股东接待处还清需付 '>><<printmoney _debt.price>><<lanSwitch ', including the fee.' '，含手续费。'>></li>
     <</if>>
   <</if>>
   <<if !$avery_fate and $Finance.company.avery.invited and $avery_tower and !_ascension_state.ascended and _ascension_state.prepared_day lt 0>>

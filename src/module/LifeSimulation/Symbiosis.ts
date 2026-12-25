@@ -24,7 +24,7 @@ export default class Symbiosis {
     core.tool.macro.before(
       'effectsman',
       () => {
-        delete T.deadwood_reblooms_symbiosis;
+        delete T.symbiosis;
       },
       ':storyinit'
     );
@@ -35,7 +35,7 @@ export default class Symbiosis {
           {
             src: '<<set _thedamage to (2 * _defiance * ($physique / 4000))>>',
             applyafter:
-              '\n\t\t<<if _thedamage gt 0 and _args[2] isnot "passive">><<set _deadwood_reblooms_symbiosis_bonus to maplebirch.get("LifeSimulation")?.symbiosis.strike() ?? 0>><<set _thedamage *= 1 + _deadwood_reblooms_symbiosis_bonus>><<if _deadwood_reblooms_symbiosis_bonus gt 0 and !_deadwood_reblooms_symbiosis>><<set _deadwood_reblooms_symbiosis to true>><span class="def"><<lanSwitch "You feel something move as you strike. It lashes out with you." "你出手时，触手跟着抽了过去。">></span><br><</if>><</if>>',
+              '\n\t\t<<if _thedamage gt 0 and _args[2] isnot "passive">><<set _symbiosis_bonus to maplebirch.get("LifeSimulation")?.symbiosis.strike() ?? 0>><<set _thedamage *= 1 + _symbiosis_bonus>><<if _symbiosis_bonus gt 0 and !_symbiosis>><<set _symbiosis to true>><span class="def"><<lanSwitch "You feel something move as you strike. It lashes out with you." "你出手时，触手跟着抽了过去。">></span><br><</if>><</if>>',
             expected: 1
           }
         ]

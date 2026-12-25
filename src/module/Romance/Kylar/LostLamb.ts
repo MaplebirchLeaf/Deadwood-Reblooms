@@ -70,7 +70,7 @@ export function restore(core: typeof maplebirch): void {
   const firstEnding = progress.ending && !kylar.lost_lamb?.endings.includes(progress.ending);
   progress.active = false;
   kylar.lost_lamb = progress;
-  T.deadwood_reblooms_lost_lamb_scar = Boolean(firstEnding && progress.ending === 'main');
+  T.lost_lamb_scar = Boolean(firstEnding && progress.ending === 'main');
 }
 
 /** 使用原版演绎冻结机制，进度在恢复真实存档后单独保留。 */

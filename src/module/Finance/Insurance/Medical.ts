@@ -36,11 +36,11 @@ export default class Medical {
 
   public pay(): boolean {
     const { due: amount, settle } = this.quote;
-    if (T.deadwood_reblooms_medical_paid || V.replayScene || V.statFreeze || V.frozenValues || !this.canAfford(amount)) return false;
+    if (T.medical_paid || V.replayScene || V.statFreeze || V.frozenValues || !this.canAfford(amount)) return false;
     const spent = V.moneyStats[source]?.spentCount ?? 0;
     this.finance.core.SugarCube.Wikifier.wikifyEval(`<<money ${-amount} '${source}'>>`);
     if ((V.moneyStats[source]?.spentCount ?? 0) <= spent) return false;
-    T.deadwood_reblooms_medical_paid = true;
+    T.medical_paid = true;
     settle?.();
     return true;
   }

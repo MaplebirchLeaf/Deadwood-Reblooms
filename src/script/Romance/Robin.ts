@@ -52,7 +52,7 @@ export default function (maplebirch: typeof window.maplebirch): void {
     actionType: 'mouthaction',
     cond: () => {
       maplebirch.SugarCube.Wikifier.wikifyEval('<<deadwood-reblooms-robin-help-ready>>');
-      return T.deadwood_reblooms_robin_help_target >= 0;
+      return T.robin_help_target >= 0;
     },
     display: () => lanSwitch('Call for Robin', '喊罗宾帮忙'),
     value: () => 'deadwood-reblooms-robin-help',
@@ -85,7 +85,7 @@ export default function (maplebirch: typeof window.maplebirch): void {
     function (next) {
       if (this.args[1] || V.passage === 'Rent Refuse' || V.robin.rent.collectedInRobinsRoom) return next();
       new maplebirch.SugarCube.Wikifier(this.output, `<<deadwood-reblooms-robin-rent-aid ${Boolean(this.args[0])}>>`);
-      if (!T.deadwood_reblooms_robin_rent_offered) return next();
+      if (!T.robin_rent_offered) return next();
     },
     'storyinit'
   );

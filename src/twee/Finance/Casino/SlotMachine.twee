@@ -7,12 +7,12 @@
 
 <<widget 'deadwood-reblooms-slot-spin'>>
   <<if maplebirch.get('Finance').casino.slots.spin()>>
-    <<set _deadwood_reblooms_stake to maplebirch.get('Finance').casino.slots.rules.stake * 100>>
+    <<set _stake to maplebirch.get('Finance').casino.slots.rules.stake * 100>>
     <<set $_slot_award to $Finance.casino.slots.payout * 100>>
     <<if $location is 'deadwood_reblooms_casino'>>
-      <<run maplebirch.get('Finance').casino.adjustChips($_slot_award - _deadwood_reblooms_stake)>>
-    <<else>><<money `-_deadwood_reblooms_stake`>><<money $_slot_award>><</if>>
-    <<if $_slot_award gt _deadwood_reblooms_stake>>
+      <<run maplebirch.get('Finance').casino.adjustChips($_slot_award - _stake)>>
+    <<else>><<money `-_stake`>><<money $_slot_award>><</if>>
+    <<if $_slot_award gt _stake>>
       <<set $Finance.casino.daily.slot_streak to ($Finance.casino.daily.slot_streak || 0) + 1>>
     <<elseif $_slot_award is 0>>
       <<set $Finance.casino.daily.slot_streak to 0>>
@@ -23,7 +23,7 @@
 
 <<widget 'deadwood-reblooms-slot-result'>>
   <<set $_slot_result to $Finance.casino.slots>>
-  <<set _deadwood_reblooms_slots to maplebirch.get('Finance').casino.slots.rules>>
+  <<set _slot_state to maplebirch.get('Finance').casino.slots.rules>>
   <<if !$_slot_result.played>>
     <<lanSwitch 'The three reels wait behind the glass.' '三条转轮静静地停在玻璃后。'>>
   <<else>>
@@ -31,22 +31,22 @@
     <<if $_slot_axis gt 0>>
       /
     <</if>>
-    <<lanSwitch `_deadwood_reblooms_slots.symbols[$_slot_symbol].name[0]` `_deadwood_reblooms_slots.symbols[$_slot_symbol].name[1]`>><</for>> —
-    <span @class="$_slot_result.payout === 0 ? 'red' : $_slot_result.payout === _deadwood_reblooms_slots.stake ? 'blue' : 'gold'">
+    <<lanSwitch `_slot_state.symbols[$_slot_symbol].name[0]` `_slot_state.symbols[$_slot_symbol].name[1]`>><</for>> —
+    <span @class="$_slot_result.payout === 0 ? 'red' : $_slot_result.payout === _slot_state.stake ? 'blue' : 'gold'">
       <<if $_slot_result.payout is 0>><<lanSwitch 'No win' '未中奖'>>
-      <<else>><<lanSwitch `$_slot_result.payout === _deadwood_reblooms_slots.stake ? 'Stake returned' : 'Won'` `$_slot_result.payout === _deadwood_reblooms_slots.stake ? '收回本金' : '赢得'`>> £<<print $_slot_result.payout>><</if>>
+      <<else>><<lanSwitch `$_slot_result.payout === _slot_state.stake ? 'Stake returned' : 'Won'` `$_slot_result.payout === _slot_state.stake ? '收回本金' : '赢得'`>> £<<print $_slot_result.payout>><</if>>
     </span>
-    <<if $_slot_result.payout gt _deadwood_reblooms_slots.stake>><span class='green'> (<<lanSwitch 'Net win' '净赢'>> £<<print $_slot_result.payout - _deadwood_reblooms_slots.stake>>)</span>
-    <<elseif $_slot_result.payout is 0>><span class='red'> (<<lanSwitch 'Lost' '损失'>> £<<= _deadwood_reblooms_slots.stake>>)</span><</if>>
+    <<if $_slot_result.payout gt _slot_state.stake>><span class='green'> (<<lanSwitch 'Net win' '净赢'>> £<<print $_slot_result.payout - _slot_state.stake>>)</span>
+    <<elseif $_slot_result.payout is 0>><span class='red'> (<<lanSwitch 'Lost' '损失'>> £<<= _slot_state.stake>>)</span><</if>>
     <<set $_r0 to $_slot_result.reels[0]>><<set $_r1 to $_slot_result.reels[1]>><<set $_r2 to $_slot_result.reels[2]>>
     <br><span class='grey'>
-    <<if $_slot_result.payout gte _deadwood_reblooms_slots.big_win>>
+    <<if $_slot_result.payout gte _slot_state.big_win>>
       <<if $location is 'deadwood_reblooms_casino'>>
         <<lanSwitch 'Coins clatter into the tray loud enough to turn heads. Someone at the nearest card table leans back to look, and Marlow pauses mid-shuffle to glance across the room.' '硬币哗啦啦砸进托盘，响得半个厅都听见了。最近那张牌桌有人仰头看过来，马洛洗牌的手也顿了一下，朝这边扫了一眼。'>>
       <<else>>
         <<lanSwitch 'The tray rattles for several seconds straight. A couple of kids by the cabinets stop mid-game to stare.' '托盘连着响了好几秒。旁边街机前两个孩子停下手里的活，直勾勾地看过来。'>>
       <</if>>
-    <<elseif $_slot_result.payout gt _deadwood_reblooms_slots.stake>>
+    <<elseif $_slot_result.payout gt _slot_state.stake>>
       <<if $Finance.casino.daily.slot_streak gte 3 and $location is 'deadwood_reblooms_casino'>>
         <<lanSwitch 'Three wins in a row. A regular nursing a drink nearby whistles softly, and a floor attendant drifts closer to watch the next pull.' '连中三把。旁边端着酒杯的熟客轻吹了声口哨，楼面工作人员也慢步靠了过来。'>>
       <<elseif $Finance.casino.daily.slot_streak gte 2>>
@@ -56,7 +56,7 @@
       <<else>>
         <<lanSwitch 'A cheerful chime rings out as coins drop into the cup.' '机器发出一声轻快的响铃，硬币叮当落进托盘。'>>
       <</if>>
-    <<elseif $_slot_result.payout is _deadwood_reblooms_slots.stake>>
+    <<elseif $_slot_result.payout is _slot_state.stake>>
       <<lanSwitch 'Two cherries lock in and spit your stake back out, just enough to keep your hand near the button.' '两颗樱桃卡住位置，把本金原样吐了出来，刚好够你把手继续留在按钮上。'>>
     <<elseif $_r0 is $_r1 and $_r0 gte 4>>
       <<lanSwitch 'The first two reels snap into place and hold your breath, only for the third to click one notch past. Someone watching over your shoulder winces.' '前两条转轮稳稳停住，心刚提到嗓子眼，第三条却偏偏多滑了一格。身后看热闹的人跟着嘶了一声。'>>
@@ -81,12 +81,12 @@
 <</widget>>
 
 <<widget 'deadwood-reblooms-slot-rules'>>
-  <<set _deadwood_reblooms_slots to maplebirch.get('Finance').casino.slots.rules>>
-  <<lanSwitch 'Per spin' '每次'>> £<<= _deadwood_reblooms_slots.stake>> · <<lanSwitch 'Three of a kind pays the prize shown. Two cherries return your stake.' '三个相同图案按下表给奖。任意位置出现两个樱桃，退还本金。'>>
+  <<set _slot_state to maplebirch.get('Finance').casino.slots.rules>>
+  <<lanSwitch 'Per spin' '每次'>> £<<= _slot_state.stake>> · <<lanSwitch 'Three of a kind pays the prize shown. Two cherries return your stake.' '三个相同图案按下表给奖。任意位置出现两个樱桃，退还本金。'>>
   <<deadwood-reblooms-card 'Payouts' '奖金表' 'table'>>
     <tbody>
-      <<for _deadwood_reblooms_symbol range _deadwood_reblooms_slots.symbols>>
-        <tr><td><<icon `'casino/slots/' + _deadwood_reblooms_symbol.image + '.png'`>><<lanSwitch `_deadwood_reblooms_symbol.name[0]` `_deadwood_reblooms_symbol.name[1]`>> × 3</td><td><span class='gold'>£<<= _deadwood_reblooms_symbol.payout>></span></td></tr>
+      <<for _reel_symbol range _slot_state.symbols>>
+        <tr><td><<icon `'casino/slots/' + _reel_symbol.image + '.png'`>><<lanSwitch `_reel_symbol.name[0]` `_reel_symbol.name[1]`>> × 3</td><td><span class='gold'>£<<= _reel_symbol.payout>></span></td></tr>
       <</for>>
     </tbody>
   <</deadwood-reblooms-card>>

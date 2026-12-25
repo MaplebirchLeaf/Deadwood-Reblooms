@@ -207,12 +207,12 @@
       <<set $Finance.company.result to _company.payRent() ? 'rent' : 'failed'>>
     <</lanLink>><br>
   <</if>>
-  <<for _deadwood_reblooms_contract range _company.contracts>>
-    <<if _deadwood_reblooms_contract.stage is 'production'>>
-      <<set _company_factory to $Finance.industry.factories[_deadwood_reblooms_contract.site]>>
+  <<for _contract range _company.contracts>>
+    <<if _contract.stage is 'production'>>
+      <<set _company_factory to $Finance.industry.factories[_contract.site]>>
       <<set _company_order to _company_factory.order>>
       <<lanSwitch 'Factory responsible: ' '承接厂房：'>><<print maplebirch.t(maplebirch.get('Finance').industry.terms.sites[_company_factory.site].name)>><br>
-      <<if _company_order and _company_order.id is _deadwood_reblooms_contract.id>>
+      <<if _company_order and _company_order.id is _contract.id>>
         <<lanSwitch 'Production: ' '生产进度：'>><span class='teal'><<= _company_order.progress>> / <<= _company_order.batches>></span> <<lanSwitch 'batches completed' '批已完成'>><br>
         <<lanSwitch 'Delivery deadline: ' '交货期限：'>><<deadwood-reblooms-finance-date _company_order.deadline>><br>
       <</if>>
@@ -239,20 +239,20 @@
           <</if>>
       <</language>>
       <br>
-    <<elseif _deadwood_reblooms_contract.stage is 'invoice' and _deadwood_reblooms_contract.due lt 0>>
-      <span class='red'><<lanSwitch 'Advance still to return: ' '尚需退还预付款：'>><<deadwood-reblooms-finance-money `-_deadwood_reblooms_contract.due` 'red'>></span><br>
+    <<elseif _contract.stage is 'invoice' and _contract.due lt 0>>
+      <span class='red'><<lanSwitch 'Advance still to return: ' '尚需退还预付款：'>><<deadwood-reblooms-finance-money `-_contract.due` 'red'>></span><br>
       <<language>>
         <<option 'EN'>>
           Accounts has returned the delivery statement. The deduction exceeds the balance: part of the advance must go back. Returns come from the factory before its daily payroll; leave enough for wages too. Any unpaid refund remains owed.
         <<option 'CN'>>
           财务处退回了送货结算单。扣款超过尾款，多收的预付款也得还。这笔钱从承接工厂的周转金退回，先于当天发薪，记得另留工资。不够退的部分仍记在账上。
       <</language>><br>
-      <<lanSwitch 'Next refund date: ' '下次退款结算：'>><<deadwood-reblooms-finance-date _deadwood_reblooms_contract.pay_day>><br>
-      <<lanSwitch 'Factory responsible: ' '承接厂房：'>><<print maplebirch.t(maplebirch.get('Finance').industry.terms.sites[_deadwood_reblooms_contract.site].name)>><br>
-    <<elseif _deadwood_reblooms_contract.stage is 'disputed'>>
-      <span class='red'><<lanSwitch 'Overdue: ' '逾期货款：'>><<printmoney _deadwood_reblooms_contract.due>></span><br>
+      <<lanSwitch 'Next refund date: ' '下次退款结算：'>><<deadwood-reblooms-finance-date _contract.pay_day>><br>
+      <<lanSwitch 'Factory responsible: ' '承接厂房：'>><<print maplebirch.t(maplebirch.get('Finance').industry.terms.sites[_contract.site].name)>><br>
+    <<elseif _contract.stage is 'disputed'>>
+      <span class='red'><<lanSwitch 'Overdue: ' '逾期货款：'>><<printmoney _contract.due>></span><br>
     <<else>>
-      <<lanSwitch 'Expected payment: ' '预计回款：'>><<deadwood-reblooms-finance-date _deadwood_reblooms_contract.pay_day>><br>
+      <<lanSwitch 'Expected payment: ' '预计回款：'>><<deadwood-reblooms-finance-date _contract.pay_day>><br>
     <</if>>
   <</for>>
   <<if _company.disputed>>
@@ -329,8 +329,8 @@
   <span class='red'><<lanSwitch 'Each day late costs you 5% of the price, up to 50%. You’ll have to pay back any excess advance.' '每迟交 1 天扣总价的 5%，最多扣 50%。尾款不够扣，还得退钱。'>></span><br>
   <<lanSwitch 'If you cancel, you owe a fee and must return the advance. You can’t get a refund on materials.' '取消订单得退还预付款，另付违约金。买原料的钱也拿不回来。'>>
 <</deadwood-reblooms-card>>
-<<set _deadwood_reblooms_estimate to currentSkillValue('maths') gte 400 or _company.staff.accountant>>
-<<if _deadwood_reblooms_estimate>>
+<<set _estimate to currentSkillValue('maths') gte 400 or _company.staff.accountant>>
+<<if _estimate>>
   <<if currentSkillValue('maths') gte 400>>
     <<lanSwitch 'You work out what you’d have left after paying for materials and keeping the factory running until payday.' '你扣掉原料费，再把收到货款前的工资和厂房开支算进去，看看这单能赚多少。'>>
   <<else>>
@@ -345,7 +345,7 @@
 <<for _company_factory range _company.factories>>
   <<capture _company_factory>>
     <<deadwood-reblooms-card `maplebirch.t(_company.finance.industry.terms.sites[_company_factory.site].name)`>>
-      <<if _deadwood_reblooms_estimate>><<deadwood-reblooms-company-estimate _company_factory>><</if>>
+      <<if _estimate>><<deadwood-reblooms-company-estimate _company_factory>><</if>>
       <<icon 'finance/bank-deposit.png'>><<lanLink ['Take an advance (0:10)', '先收预付款 (0:10)'] 'Deadwood Reblooms Company Result'>>
         <<set $Finance.company.result to _company.take(_company_factory.site, false) ? 'advance' : 'failed'>>
         <<if $Finance.company.result is 'advance'>><<pass 10>><</if>>
@@ -516,7 +516,7 @@
   <<case 'demand'>>
     <<lanSwitch '“Three days,” the clerk promises. “You can hold me to that.”' '“三天内付清。要是钱没到，你来找我。”'>>
   <<case 'discount'>>
-    <<lanSwitch 'You take the 85%. The clerk stamps the invoice “PAID IN FULL”.' '你只拿到了 85% 的货款。对方倒是痛快，往单子上盖了个“已付清”。'>><<gstress>>
+    <<lanSwitch 'You take the 85%. The clerk stamps the invoice “PAID IN FULL”.' '你只拿到了 85% 的货款。对方二话不说，往单子上盖了个“已付清”。'>><<gstress>>
   <<case 'agreed'>>
     <<language>>
       <<option 'EN'>>

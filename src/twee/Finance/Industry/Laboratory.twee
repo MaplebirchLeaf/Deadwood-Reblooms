@@ -53,36 +53,36 @@
 <</widget>>
 
 <<widget 'deadwood-reblooms-laboratory-instruction'>>
-  <<set _deadwood_reblooms_factory to maplebirch.get('Finance').industry.current, _deadwood_reblooms_lab to _deadwood_reblooms_factory.laboratory>>
-  <<set _deadwood_reblooms_lab.result to 'failed'>>
-  <<if !maplebirch.get('Finance').industry.laboratory.available or !_deadwood_reblooms_lab.installed>>
+  <<set _site_factory to maplebirch.get('Finance').industry.current, _site_lab to _site_factory.laboratory>>
+  <<set _site_lab.result to 'failed'>>
+  <<if !maplebirch.get('Finance').industry.laboratory.available or !_site_lab.installed>>
     <<exit>>
   <</if>>
   <<switch _args[0]>>
     <<case 'automatic'>>
-      <<if !_deadwood_reblooms_factory.manager or !_deadwood_reblooms_lab.technician or ![0, 1, 2].includes(_args[1])>>
+      <<if !_site_factory.manager or !_site_lab.technician or ![0, 1, 2].includes(_args[1])>>
         <<exit>>
       <</if>>
-      <<set _deadwood_reblooms_lab.automatic to [null, 'phial', 'flower'][_args[1]]>>
+      <<set _site_lab.automatic to [null, 'phial', 'flower'][_args[1]]>>
     <<case 'exclusive' 'independent'>>
       <<set $Finance.industry.distribution.exclusive to _args[0] is 'exclusive'>>
       <<if $Finance.industry.distribution.exclusive>>
         <<set $Finance.industry.distribution.pressure_until to 0>>
       <</if>>
     <<case 'cancel'>>
-      <<if !_deadwood_reblooms_lab.job>>
+      <<if !_site_lab.job>>
         <<exit>>
       <</if>>
-      <<set _deadwood_reblooms_lab.job to null, _deadwood_reblooms_lab.automatic to null>>
+      <<set _site_lab.job to null, _site_lab.automatic to null>>
     <<case 'discard'>>
-      <<if _deadwood_reblooms_lab.job or _deadwood_reblooms_lab.invoices.length or maplebirch.get('Finance').industry.laboratory.stock is 0>>
+      <<if _site_lab.job or _site_lab.invoices.length or maplebirch.get('Finance').industry.laboratory.stock is 0>>
         <<exit>>
       <</if>>
-      <<set _deadwood_reblooms_lab.batches to []>>
+      <<set _site_lab.batches to []>>
     <<default>>
       <<exit>>
   <</switch>>
-  <<set _deadwood_reblooms_lab.result to 'ok'>>
+  <<set _site_lab.result to 'ok'>>
 <</widget>>
 
 <<widget 'deadwood-reblooms-laboratory-harper-status'>>
@@ -121,8 +121,8 @@
 <</widget>>
 
 <<widget 'deadwood-reblooms-laboratory-result'>>
-  <<set _deadwood_reblooms_lab to maplebirch.get('Finance').industry.current.laboratory>>
-  <<switch _deadwood_reblooms_lab.result>>
+  <<set _site_lab to maplebirch.get('Finance').industry.current.laboratory>>
+  <<switch _site_lab.result>>
     <<case 'ok'>>
       <span class='green'>
         <<language>>
@@ -169,8 +169,8 @@
         <</language>>
       </span>
   <</switch>>
-  <<if _deadwood_reblooms_lab.result>>
-    <br><br><<set _deadwood_reblooms_lab.result to ''>>
+  <<if _site_lab.result>>
+    <br><br><<set _site_lab.result to ''>>
   <</if>>
 <</widget>>
 
@@ -680,16 +680,16 @@
 :: Deadwood Reblooms Harper Laboratory
 <<set $outside to 0>><<set $location to 'hospital'>><<effects>>
 <<deadwood-reblooms-laboratory-client>>
-<<set _deadwood_reblooms_factory to maplebirch.get('Finance').industry.current>>
+<<set _site_factory to maplebirch.get('Finance').industry.current>>
 <<if !_lab.unlocked or (!maplebirch.get('Finance').testing and (!Memories.Harper.has('metAsDoctor') or C.npc.Harper.state isnot 'active'))>>
   <<getouticon>><<lanLink ['Leave', '离开'] 'Hospital Foyer'>><</lanLink>><<exit>>
 <</if>>
 <<npc 'Harper'>><<person1>>
 <<lanSwitch 'Harper reads the address on the batch sheet. “Your own factory? Sit down. Let’s start with what goes into these.”' '哈珀看了眼批次单上的地址。“你开的厂？坐吧。先说说这里头掺了些什么。”'>><br><br>
-<<set _deadwood_reblooms_ascension to maplebirch.get('Finance').company.ascension>>
-<<if Memories.Harper.has('metAtRemysFarm') and !$avery_fate and !_deadwood_reblooms_ascension.active and !$Finance.company.ascension.clues.includes('equipment')>>
+<<set _ascension to maplebirch.get('Finance').company.ascension>>
+<<if Memories.Harper.has('metAtRemysFarm') and !$avery_fate and !_ascension.active and !$Finance.company.ascension.clues.includes('equipment')>>
   <<socialiseicon 'ask'>><<linkreplace `lanSwitch('Ask about the equipment at Remy’s farm', '问起雷米农场里的设备')`>>
-    <<if _deadwood_reblooms_ascension.discover('equipment')>>
+    <<if _ascension.discover('equipment')>>
       <<lanSwitch '“The same model,” Harper says. “Remy pays for the machines. The hospital supplies the tubing.”' '“同一款。”哈珀答得很快。“雷米付机器的钱，医院出管子。”'>><br><br>
       <<lanSwitch '“Who pays for the tubing?”' '“管子的钱谁出？”'>><br><br>
       <<lanSwitch '“You do. It’s on your hospital bill under disposables.”' '“你。住院单上那项一次性耗材。”'>>
@@ -740,7 +740,7 @@
       <<option 'CN'>>
         “一包样品，加上<<deadwood-reblooms-finance-money _lab.terms.inspection_fee>>。批次记录也带来。”<<He>>敲敲空托盘。“我想知道，你往里面放了些什么。”
     <</language>><br><br>
-    <<if _lab.stock gt 0 and _deadwood_reblooms_factory.cash gte _lab.terms.inspection_fee>>
+    <<if _lab.stock gt 0 and _site_factory.cash gte _lab.terms.inspection_fee>>
       <<icon 'industry/sample-pack.png'>><<lanLink ['Submit a sample and pay the inspection fee (0:10)', '提交样品并支付检验费 (0:10)'] 'Deadwood Reblooms Harper Laboratory'>>
         <<if _lab.discuss('harper', 'accept')>>
           <<pass 10>>
@@ -786,8 +786,8 @@
         哈珀同时只指导<span class='blue'>一间厂房</span>。厂房停工也照常消耗预付的顾问期，不自动续约，不退款。仍需驻厂技术员。哈珀无法工作时，指导暂停。
     <</language>><br><br>
     <<if $Finance.industry.distribution.harper_until gt Math.floor(Time.days)>>
-      <<if $Finance.industry.distribution.harper_site is _deadwood_reblooms_factory.site>>
-        <<deadwood-reblooms-laboratory-harper-status `_deadwood_reblooms_factory`>><br>
+      <<if $Finance.industry.distribution.harper_site is _site_factory.site>>
+        <<deadwood-reblooms-laboratory-harper-status `_site_factory`>><br>
       <<else>>
         <span class='blue'>
           <<language>>
@@ -805,8 +805,8 @@
         <<option 'CN'>>
           本次报价对应
       <</language>>
-      <span class='blue'><<= maplebirch.t(maplebirch.get('Finance').industry.terms.sites[_deadwood_reblooms_factory.site].name)>></span>: <<deadwood-reblooms-finance-money _lab.harperFee>>.<br>
-      <<if _deadwood_reblooms_factory.laboratory.technician and maplebirch.get('Finance').industry.ready and !_deadwood_reblooms_factory.issue and _deadwood_reblooms_factory.wage_arrears is 0 and _deadwood_reblooms_factory.overhead_arrears is 0 and _deadwood_reblooms_factory.cash gte _lab.harperFee and ($Finance.industry.distribution.talks.harper?.day isnot Math.floor(Time.days) or $Finance.industry.distribution.talks.harper?.choice isnot 'hire')>>
+      <span class='blue'><<= maplebirch.t(maplebirch.get('Finance').industry.terms.sites[_site_factory.site].name)>></span>: <<deadwood-reblooms-finance-money _lab.harperFee>>.<br>
+      <<if _site_factory.laboratory.technician and maplebirch.get('Finance').industry.ready and !_site_factory.issue and _site_factory.wage_arrears is 0 and _site_factory.overhead_arrears is 0 and _site_factory.cash gte _lab.harperFee and ($Finance.industry.distribution.talks.harper?.day isnot Math.floor(Time.days) or $Finance.industry.distribution.talks.harper?.choice isnot 'hire')>>
         <<icon 'industry/technician.png'>><<lanLink ['Hire Harper as technical consultant (0:15)', '聘请哈珀担任技术顾问 (0:15)'] 'Deadwood Reblooms Harper Laboratory'>>
           <<if _lab.discuss('harper', 'hire')>>
             <<pass 15>>

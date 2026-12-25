@@ -182,7 +182,7 @@ export default class SecretPromise {
       const estate = this.temple.core.get('Finance')?.realEstate;
       return Boolean(estate?.current && estate.household.common.some(resident => resident.id === 'Sydney') && estate.life.free('Sydney', 0));
     }
-    if (V.location === 'sirris_estate') return T.deadwood_reblooms_sydney_at_estate === true;
+    if (V.location === 'sirris_estate') return T.sydney_at_estate === true;
     const { location, activity } = this.temple.core.npc.Schedule.get('Sydney').current;
     if (V.location === 'temple') return location === 'temple' && !['sleep', 'mass', 'anguish'].includes(activity ?? '');
     return (V.location === 'school' && V.bus === 'schoollibrary' && location === 'library') || (V.location === 'adult_shop' && location === 'shop');

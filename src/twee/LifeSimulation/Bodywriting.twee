@@ -2,8 +2,8 @@
 
 <<widget 'deadwood-reblooms-bodywriting'>>
   <<if !$options.maplebirch.LifeSimulation.bodywriting>><<exit>><</if>>
-  <<set _deadwood_reblooms_bodywriting to { custom: '#ffffff', arrow: 0, lewd: 0 }>>
-  <<set _deadwood_reblooms_colours to Object.fromEntries([
+  <<set _bodywriting to { custom: '#ffffff', arrow: 0, lewd: 0 }>>
+  <<set _ink_colours to Object.fromEntries([
     ['red', 'Red', '红色'], ['pink', 'Pink', '粉色'], ['light-pink', 'Light Pink', '浅粉色'],
     ['rose-gold', 'Rose Gold', '玫瑰金'], ['hospital-pink', 'Hospital Pink', '医院粉'], ['purple', 'Purple', '紫色'],
     ['lilac', 'Lilac', '淡紫色'], ['blue', 'Blue', '蓝色'], ['lblue', 'Light Blue', '浅蓝色'],
@@ -31,7 +31,7 @@
     ['lustful', 'Lustful', '欲望色'], ['wraith', 'Wraith', '幽灵色'], ['witch', 'Witch', '巫女色'],
     ['custom', 'Custom', '自选']
   ].map(([value, en, cn]) => [lanSwitch(en, cn), value]))>>
-  <<set _deadwood_reblooms_categories to {
+  <<set _categories to {
     none: ['None', '无'], rape: ['Rape', '强奸'], slave: ['Slave', '奴隶'],
     violence: ['Violence', '暴力'], sex: ['Sex', '性爱'], bestiality: ['Bestiality', '兽交'],
     prostitution: ['Prostitution', '卖淫'], exhibitionism: ['Exhibitionism', '暴露癖'], combat: ['Combat', '战斗'],
@@ -39,42 +39,42 @@
     pregnancy: ['Pregnancy', '怀孕'], impreg: ['Impregnation', '受孕'], islander: ['Islander', '岛民'],
     esoteric: ['Esoteric', '隐秘']
   }>>
-  <<set _deadwood_reblooms_specials to new Set(Object.values(setup.bodywriting).map(item => item.special))>>
-  <<set _deadwood_reblooms_labels to Object.fromEntries(Object.entries(_deadwood_reblooms_categories)
-    .filter(([key]) => key === 'none' || _deadwood_reblooms_specials.has(key))
+  <<set _specials to new Set(Object.values(setup.bodywriting).map(item => item.special))>>
+  <<set _labels to Object.fromEntries(Object.entries(_categories)
+    .filter(([key]) => key === 'none' || _specials.has(key))
     .map(([key, label]) => [lanSwitch(...label), key]))>>
-  <<for _deadwood_reblooms_name range setup.loveInterestNpc.filter(name => isPossibleLoveInterest(name))>>
-    <<set _deadwood_reblooms_labels[lanSwitch('Love interest', '恋爱对象') + ' · ' + maplebirch.auto(_deadwood_reblooms_name)] to _deadwood_reblooms_name>>
+  <<for _item_name range setup.loveInterestNpc.filter(name => isPossibleLoveInterest(name))>>
+    <<set _labels[lanSwitch('Love interest', '恋爱对象') + ' · ' + maplebirch.auto(_item_name)] to _item_name>>
   <</for>>
 
   <div>
-    <label><<lanSwitch 'Custom bodywriting ' '定制涂鸦 '>><<textbox '_deadwood_reblooms_bodywriting.text' ''>></label><br>
-    <label><<lanSwitch 'Location ' '部位 '>><<listbox '_deadwood_reblooms_bodywriting.bodyPart'>><<optionsfrom _bodyPartOptions>><</listbox>></label>
-    <label><<lanSwitch 'Tool ' '工具 '>><<lanListbox '_deadwood_reblooms_bodywriting.pen'>>
+    <label><<lanSwitch 'Custom bodywriting ' '定制涂鸦 '>><<textbox '_bodywriting.text' ''>></label><br>
+    <label><<lanSwitch 'Location ' '部位 '>><<listbox '_bodywriting.bodyPart'>><<optionsfrom _bodyPartOptions>><</listbox>></label>
+    <label><<lanSwitch 'Tool ' '工具 '>><<lanListbox '_bodywriting.pen'>>
       <<option `['Pen', '普通笔']` 'pen'>><<option `['Marker', '记号笔']` 'marker'>>
       <<option `['Lipstick', '口红']` 'lipstick'>><<option `['Mud', '泥巴']` 'mud'>>
     <</lanListbox>></label><br>
-    <label><<lanSwitch 'Colour ' '颜色 '>><<listbox '_deadwood_reblooms_bodywriting.color'>><<optionsfrom _deadwood_reblooms_colours>><</listbox>></label>
-    <input type='color' value='#ffffff' @aria-label="lanSwitch('Custom colour', '自选颜色')" onchange="T.deadwood_reblooms_bodywriting.custom = this.value; const menu = this.previousElementSibling.querySelector('select'); menu.selectedIndex = menu.options.length - 1; menu.dispatchEvent(new Event('change'))"><br>
-    <label><<lanSwitch 'Gender ' '性别 '>><<lanListbox '_deadwood_reblooms_bodywriting.gender'>>
+    <label><<lanSwitch 'Colour ' '颜色 '>><<listbox '_bodywriting.color'>><<optionsfrom _ink_colours>><</listbox>></label>
+    <input type='color' value='#ffffff' @aria-label="lanSwitch('Custom colour', '自选颜色')" onchange="T.bodywriting.custom = this.value; const menu = this.previousElementSibling.querySelector('select'); menu.selectedIndex = menu.options.length - 1; menu.dispatchEvent(new Event('change'))"><br>
+    <label><<lanSwitch 'Gender ' '性别 '>><<lanListbox '_bodywriting.gender'>>
       <<option `['Any', '不限']` 'n'>><<option `['Male', '男性']` 'm'>>
       <<option `['Female', '女性']` 'f'>><<option `['Hermaphrodite', '双性']` 'h'>>
     <</lanListbox>></label>
-    <label><<lanSwitch 'Category ' '类别 '>><<listbox '_deadwood_reblooms_bodywriting.special'>><<optionsfrom _deadwood_reblooms_labels>><</listbox>></label><br>
-    <label><<checkbox '_deadwood_reblooms_bodywriting.arrow' 0 1>> <<lanSwitch 'Add an arrow' '加箭头'>></label>
-    <label><<checkbox '_deadwood_reblooms_bodywriting.lewd' 0 1>> <<lanSwitch 'Lewd' '淫秽'>></label>
+    <label><<lanSwitch 'Category ' '类别 '>><<listbox '_bodywriting.special'>><<optionsfrom _labels>><</listbox>></label><br>
+    <label><<checkbox '_bodywriting.arrow' 0 1>> <<lanSwitch 'Add an arrow' '加箭头'>></label>
+    <label><<checkbox '_bodywriting.lewd' 0 1>> <<lanSwitch 'Lewd' '淫秽'>></label>
     <<lanLink ['Confirm', '确认']>>
-      <<set _deadwood_reblooms_mark to _deadwood_reblooms_bodywriting>>
-      <<if !_deadwood_reblooms_mark.text.trim() or Object.keys($skin[_deadwood_reblooms_mark.bodyPart]).length>><<exit>><</if>>
-      <<set _deadwood_reblooms_text to Util.escape(_deadwood_reblooms_mark.text.trim()).replaceAll('[','&#91;').replaceAll(']','&#93;')>>
-      <<set _deadwood_reblooms_style to _deadwood_reblooms_mark.color is 'custom' ? 'style="color:' + _deadwood_reblooms_mark.custom + '"' : 'class="' + _deadwood_reblooms_mark.color + '"'>>
-      <<set _deadwood_reblooms_writing to '<span ' + _deadwood_reblooms_style + '>' + _deadwood_reblooms_text + '</span>'>>
-      <<set _deadwood_reblooms_skin to {
-        writing: _deadwood_reblooms_writing, writ_cn: _deadwood_reblooms_writing, type: 'text', degree: 0,
-        arrow: _deadwood_reblooms_mark.arrow, lewd: _deadwood_reblooms_mark.lewd, special: _deadwood_reblooms_mark.special, gender: _deadwood_reblooms_mark.gender
+      <<set _mark to _bodywriting>>
+      <<if !_mark.text.trim() or Object.keys($skin[_mark.bodyPart]).length>><<exit>><</if>>
+      <<set _ink_text to Util.escape(_mark.text.trim()).replaceAll('[','&#91;').replaceAll(']','&#93;')>>
+      <<set _ink_style to _mark.color is 'custom' ? 'style="color:' + _mark.custom + '"' : 'class="' + _mark.color + '"'>>
+      <<set _ink_writing to '<span ' + _ink_style + '>' + _ink_text + '</span>'>>
+      <<set _skin to {
+        writing: _ink_writing, writ_cn: _ink_writing, type: 'text', degree: 0,
+        arrow: _mark.arrow, lewd: _mark.lewd, special: _mark.special, gender: _mark.gender
       }>>
-      <<add_bodywriting _deadwood_reblooms_mark.bodyPart _deadwood_reblooms_skin _deadwood_reblooms_mark.pen>>
-      <<set $mirrorMenu to 'skin', $bodyWritingSelected to _deadwood_reblooms_text, $bodyPartSelected to _deadwood_reblooms_mark.bodyPart>>
+      <<add_bodywriting _mark.bodyPart _skin _mark.pen>>
+      <<set $mirrorMenu to 'skin', $bodyWritingSelected to _ink_text, $bodyPartSelected to _mark.bodyPart>>
       <<goto $passage>>
     <</lanLink>>
   </div>

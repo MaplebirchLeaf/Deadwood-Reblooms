@@ -40,7 +40,7 @@ export default function School(maplebirch: typeof window.maplebirch): void {
   // 更衣提示结束当前页面，不跨过原版课时分支包裹后续内容。
   const classroomChoice = {
     srcmatch: /<<classRoomEarSlime "[^"]+">>(?=\s*<<if \$worn\.upper\.type\.includes\("naked"\))/,
-    applyafter: '<<deadwood-reblooms-school-classroom-dress>><<if _deadwood_reblooms_school_dress_rejected>><<exit>><</if>>',
+    applyafter: '<<deadwood-reblooms-school-classroom-dress>><<if _school_dress_rejected>><<exit>><</if>>',
     expected: 1
   };
 
@@ -97,7 +97,7 @@ export default function School(maplebirch: typeof window.maplebirch): void {
           applyafter: '<<deadwood-reblooms-school-classroom-dress>>',
           expected: 1
         },
-        { src: '<<if $poolroomstate is "own">>', applybefore: '<<if _deadwood_reblooms_school_dress_rejected isnot true>>', expected: 1 },
+        { src: '<<if $poolroomstate is "own">>', applybefore: '<<if _school_dress_rejected isnot true>>', expected: 1 },
         { srcmatch: /<<\/if>>\s*$/, applyafter: '<</if>>', expected: 1 }
       ],
       'School Swimming Late': swimmingDress.map(rule => ({ ...rule })),
@@ -127,7 +127,7 @@ export default function School(maplebirch: typeof window.maplebirch): void {
         // 仅接管通往 Hallways 的原版一分钟入口，保留中庭其余事件与离校选项。
         {
           srcmatch: /<<entranceicon>><<link \[\[[^\]\n]+\|Hallways]]>><<pass 1>><<\/link>>/,
-          to: '<<deadwood-reblooms-school-entry>><<if !_deadwood_reblooms_change_required>>$&<</if>>',
+          to: '<<deadwood-reblooms-school-entry>><<if !_change_required>>$&<</if>>',
           expected: 1
         }
       ],

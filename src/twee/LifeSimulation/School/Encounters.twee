@@ -2,29 +2,29 @@
 
 <<widget 'deadwood-reblooms-school-encounters'>>
   <<if !Time.schoolDay or !['morning', 'lunch', 'afternoon'].includes($schoolstate) or $exposed gt 0 or $combat or $statFreeze or $replayScene or $nextPassage or $nextPassageCheck>><<exit>><</if>>
-  <<set _deadwood_reblooms_campus to maplebirch.get('LifeSimulation').school>>
+  <<set _campus to maplebirch.get('LifeSimulation').school>>
   <<if passage() is 'School Rear Courtyard'>>
-    <<if !$daily.school.crossRobinKylar and _deadwood_reblooms_campus.present('Robin') and _kylarLocation.area is 'rear_courtyard' and _deadwood_reblooms_campus.present('Kylar')>>
+    <<if !$daily.school.crossRobinKylar and _campus.present('Robin') and _kylarLocation.area is 'rear_courtyard' and _campus.present('Kylar')>>
       <<investigateicon>><<lanLink ['Check on Robin and Kylar (0:05)', '过去看看罗宾和凯拉尔 (0:05)'] 'Deadwood Reblooms School Cross Robin Kylar'>><<set $phase to 1>><<pass 5>><</lanLink>><br>
     <</if>>
     <<exit>>
   <</if>>
-  <<set _deadwood_reblooms_lunch to passage() is 'Canteen'>>
+  <<set _lunch to passage() is 'Canteen'>>
   <<if $LifeSimulation.school.role isnot 'student' and !$daily.school.crossCouncilAuthority>>
     <<if $LifeSimulation.school.role is 'president'>><<icon 'school/council.png'>><<else>><<icon 'school/prefect.png'>><</if>>
-    <<lanLink `_deadwood_reblooms_lunch ? ['Step in at the canteen queue (0:05)', '维持食堂秩序 (0:05)'] : ['Patrol the corridor (0:05)', '巡视走廊 (0:05)']` 'Deadwood Reblooms School Cross Council'>><<set $phase to passage() is 'Canteen' ? 1 : 0>><<pass 5>><</lanLink>><br>
+    <<lanLink `_lunch ? ['Step in at the canteen queue (0:05)', '维持食堂秩序 (0:05)'] : ['Patrol the corridor (0:05)', '巡视走廊 (0:05)']` 'Deadwood Reblooms School Cross Council'>><<set $phase to passage() is 'Canteen' ? 1 : 0>><<pass 5>><</lanLink>><br>
   <</if>>
-  <<if _deadwood_reblooms_lunch>>
+  <<if _lunch>>
     <<if C.npc.Sydney.init isnot 1 or _sydney_location isnot 'canteen'>><<exit>><</if>>
-    <<set _deadwood_reblooms_robin_free to _robin_location is 'school' and C.npc.Robin.init is 1 and !($robin.crossdressingStory.step is 5 and C.npc.Robin.trauma lte 20)>>
-    <<if _deadwood_reblooms_robin_free and ($rng gte 96 or ($rng gte 91 and C.npc.Whitney.dom gte 16 and C.npc.Whitney.state isnot 'dungeon'))>><<exit>><</if>>
-  <<elseif $schoolstate is 'lunch' or !_deadwood_reblooms_campus.present('Sydney')>>
+    <<set _robin_free to _robin_location is 'school' and C.npc.Robin.init is 1 and !($robin.crossdressingStory.step is 5 and C.npc.Robin.trauma lte 20)>>
+    <<if _robin_free and ($rng gte 96 or ($rng gte 91 and C.npc.Whitney.dom gte 16 and C.npc.Whitney.state isnot 'dungeon'))>><<exit>><</if>>
+  <<elseif $schoolstate is 'lunch' or !_campus.present('Sydney')>>
     <<exit>>
   <</if>>
-  <<if !$daily.school.crossWhitneySydney and _deadwood_reblooms_campus.present('Whitney')>>
+  <<if !$daily.school.crossWhitneySydney and _campus.present('Whitney')>>
     <<investigateicon>><<lanLink ['Watch Whitney and Sydney (0:05)', '看看惠特尼和悉尼在做什么 (0:05)'] 'Deadwood Reblooms School Cross Whitney Sydney'>><<set $phase to passage() is 'Canteen' ? 1 : 0>><<pass 5>><</lanLink>><br>
   <</if>>
-  <<if _deadwood_reblooms_lunch and !$daily.school.crossRobinSydney and _deadwood_reblooms_robin_free and _deadwood_reblooms_campus.present('Robin')>>
+  <<if _lunch and !$daily.school.crossRobinSydney and _robin_free and _campus.present('Robin')>>
     <<socialiseicon>><<lanLink ['Greet Robin and Sydney (0:05)', '去和罗宾、悉尼打个招呼 (0:05)'] 'Deadwood Reblooms School Cross Robin Sydney'>><<pass 5>><</lanLink>><br>
   <</if>>
 <</widget>>

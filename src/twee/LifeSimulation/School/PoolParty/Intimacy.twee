@@ -2,32 +2,32 @@
 
 <<widget 'deadwood-reblooms-pool-party-together'>>
   <<if Time.hour is 5 and Time.minute gte 40>><<exit>><</if>>
-  <<set _deadwood_reblooms_choices to false>>
+  <<set _choices to false>>
   <<for _name range _pool.companions>>
     <<if _pool.canTogether(_name) and !_pool.hasScene('with:' + _name)>>
-      <<set _deadwood_reblooms_choices to true>>
-      <<set _deadwood_reblooms_choice to {
+      <<set _choices to true>>
+      <<set _scene_choice to {
         Robin: ['Get close to Robin (0:20)', '和罗宾亲近一会儿 (0:20)'],
         Whitney: ['Get close to Whitney in the pool (0:20)', '在水里亲近惠特尼 (0:20)'],
         Kylar: ['Slip away with Kylar (0:20)', '和凯拉尔溜到一边 (0:20)'],
         Sydney: ['Slip away with Sydney (0:20)', '和悉尼单独待一会儿 (0:20)']
       }[_name]>>
-      <<capture _name>><<loveicon>><<lanLink _deadwood_reblooms_choice 'Deadwood Reblooms Pool Party Together'>><<set $LifeSimulation.pool_party.selected to _name>><<pass 20>><</lanLink>><</capture>><br>
+      <<capture _name>><<loveicon>><<lanLink _scene_choice 'Deadwood Reblooms Pool Party Together'>><<set $LifeSimulation.pool_party.selected to _name>><<pass 20>><</lanLink>><</capture>><br>
     <</if>>
   <</for>>
   <<for _mate range _pool.kylarPartners>>
     <<if !_pool.hasScene('with:Kylar:' + _mate)>>
-      <<set _deadwood_reblooms_choices to true>>
+      <<set _choices to true>>
       <<capture _mate>>
         <<loveicon>><<lanLink `['Join Kylar and ' + _mate + ' (0:20)', '去找凯拉尔和' + maplebirch.auto(_mate) + ' (0:20)']` 'Deadwood Reblooms Pool Party Kylar Group'>><<set $LifeSimulation.pool_party.selected to _mate>><<pass 20>><</lanLink>><br>
       <</capture>>
     <</if>>
   <</for>>
   <<if _pool.canTogether('Whitney') and !_pool.hasScene('with:Whitney:group')>>
-    <<set _deadwood_reblooms_choices to true>>
+    <<set _choices to true>>
     <<loveicon>><<lanLink ['Join Whitney’s friends (0:20)', '去找惠特尼和那群朋友 (0:20)'] 'Deadwood Reblooms Pool Party Group'>><<pass 20>><</lanLink>><br>
   <</if>>
-  <<if _deadwood_reblooms_choices>><br><</if>>
+  <<if _choices>><br><</if>>
 <</widget>>
 
 <<widget 'deadwood-reblooms-pool-party-sex-loop'>>
@@ -47,11 +47,11 @@
 <<widget 'deadwood-reblooms-pool-party-witness'>>
   <<set _pool to maplebirch.get('LifeSimulation').pool_party>>
   <<set $LifeSimulation.pool_party.selected to null>>
-  <<set _deadwood_reblooms_witnesses to _pool.witnesses(_args.slice(1))>>
-  <<if _deadwood_reblooms_witnesses.includes('Kylar')>>
+  <<set _witnesses to _pool.witnesses(_args.slice(1))>>
+  <<if _witnesses.includes('Kylar')>>
     <br><span class='pink'><<lanSwitch 'Kylar watches from the poolside.' '凯拉尔站在池边，盯着你。'>></span>
   <</if>>
-  <<for _name range _deadwood_reblooms_witnesses>>
+  <<for _name range _witnesses>>
     <<if _name is 'Kylar'>><<gksuspicion>><<else>><<llove _name>><</if>>
     <<if _name is 'Robin' and C.npc.Robin.trauma gte 40>><<grtrauma>><</if>>
   <</for>><br><br>
@@ -61,14 +61,14 @@
 :: Deadwood Reblooms Pool Party Together
 <<set $outside to 0>><<set $location to 'pool'>><<schooleffects>><<effects>>
 <<set _pool to maplebirch.get('LifeSimulation').pool_party>>
-<<set _deadwood_reblooms_pool_partner to $LifeSimulation.pool_party.selected>>
-<<if !_deadwood_reblooms_pool_partner or !_pool.canTogether(_deadwood_reblooms_pool_partner)>>
+<<set _pool_partner to $LifeSimulation.pool_party.selected>>
+<<if !_pool_partner or !_pool.canTogether(_pool_partner)>>
   <span class='blue'><i><<lanSwitch 'There is no one here with you.' '这里没有人和你在一起。'>></i></span>
-<<elseif !_pool.once('with:' + _deadwood_reblooms_pool_partner)>>
+<<elseif !_pool.once('with:' + _pool_partner)>>
   <span class='blue'><i><<lanSwitch 'You have already spent time together tonight.' '今晚已经一起待过了。'>></i></span>
 <<else>>
-  <<run statusCheck(_deadwood_reblooms_pool_partner)>>
-  <<switch _deadwood_reblooms_pool_partner>>
+  <<run statusCheck(_pool_partner)>>
+  <<switch _pool_partner>>
     <<case 'Robin'>>
       <<if C.npc.Robin.trauma gte 40>>
         <<lanSwitch 'A bottle smashes behind you. Robin jumps. “Can we go round the other side?” You sit together on the steps, away from the broken glass.' '身后传来酒瓶摔碎的声音。罗宾吓了一跳。“咱们去另一头好吗？”你们绕开碎玻璃，在池边的台阶上坐了下来。'>>
@@ -87,11 +87,11 @@
       <<lanSwitch 'You find a quiet spot by the floats. “You should have heard me when I saw that fence,” Sydney says. “I was quite sure nobody could climb it.”' '你们在浮板旁找了个清静的角落。“刚才看见那道围栏时，我还想呢。”悉尼说。“这么高，怎么可能有人翻得过去。”'>>
       <<npcincr Sydney purity -5>><<lspurity>>
   <</switch>>
-  <<clearnpc>><<npc _deadwood_reblooms_pool_partner>><<person1>>
+  <<clearnpc>><<npc _pool_partner>><<person1>>
   <<consensual>><<set $consensual to 1>><<neutral 1>>
   <<set $enemyno to 1>><<set $enemynomax to 1>><<maninit>><<npcexpose>>
   <<set $enemytrust += 800>><<set $enemyarousalmax to 600>>
-  <<deadwood-reblooms-pool-party-witness 'Deadwood Reblooms Pool Party Together Sex' _deadwood_reblooms_pool_partner>>
+  <<deadwood-reblooms-pool-party-witness 'Deadwood Reblooms Pool Party Together Sex' _pool_partner>>
 <</if>>
 <<if !$combat>>
   <br><br><<getouticon>><<lanLink ['Back to the pool', '回到泳池'] 'School Pool'>><<set $LifeSimulation.pool_party.selected to null>><</lanLink>>

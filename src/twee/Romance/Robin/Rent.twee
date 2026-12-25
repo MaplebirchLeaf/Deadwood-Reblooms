@@ -14,14 +14,14 @@
 <<widget 'deadwood-reblooms-robin-rent-links'>>
   <<if !$Romance.robin.bailey_defeated and !maplebirch.get('Finance')?.orphanage.pcFree and $bus is 'home' and C.npc.Robin.init is 1 and $robin.punishment.current is 'none' and $Romance.robin.asylum.status isnot 'admitted'>>
     <<if maplebirch.get('Romance').robin.rent.canPayPcRent>>
-      <<set _deadwood_reblooms_robin_rent_pay_phase to _args[0] ? 'robin-rent-pay' : 'robin-rent-captive-pay'>>
-      <<capture _deadwood_reblooms_robin_rent_pay_phase>><<lanLink ["Ask Robin to pay", '请罗宾付房租'] 'Deadwood Reblooms Robin Pays Rent'>><<set $phase to _deadwood_reblooms_robin_rent_pay_phase>><</lanLink>><</capture>><br>
+      <<set _robin_rent_pay_phase to _args[0] ? 'robin-rent-pay' : 'robin-rent-captive-pay'>>
+      <<capture _robin_rent_pay_phase>><<lanLink ["Ask Robin to pay", '请罗宾付房租'] 'Deadwood Reblooms Robin Pays Rent'>><<set $phase to _robin_rent_pay_phase>><</lanLink>><</capture>><br>
     <</if>>
     <<if _args[0] and maplebirch.get('Romance').robin.rent.canFight>>
-      <<set _deadwood_reblooms_robin_rent_could_pay to maplebirch.get('Romance').robin.rent.shortfall is 0>>
-      <<capture _deadwood_reblooms_robin_rent_could_pay>><<lanLink ['Fight alongside Robin', '和罗宾一起反抗'] 'Deadwood Reblooms Robin Bailey Fight'>>
+      <<set _robin_rent_could_pay to maplebirch.get('Romance').robin.rent.shortfall is 0>>
+      <<capture _robin_rent_could_pay>><<lanLink ['Fight alongside Robin', '和罗宾一起反抗'] 'Deadwood Reblooms Robin Bailey Fight'>>
         <<set $fightstart to 1, $phase to 'robin-rent-fight', $bailey.rent.paymentsInARow to 0>>
-        <<if _deadwood_reblooms_robin_rent_could_pay>>
+        <<if _robin_rent_could_pay>>
           <<set $bailey.rent.unpaidRentMoney += $bailey.rent.amount + ($bailey.rent.extraForChildren or 0), $bailey.rent.unpaidRentMoneyLifetime += $bailey.rent.amount + ($bailey.rent.extraForChildren or 0)>>
           <<run maplebirch.get("LifeSimulation")?.rent.miss()>>
         <</if>>
@@ -32,7 +32,7 @@
 
 <<widget 'deadwood-reblooms-robin-rent-aid'>>
   <<set _rent to maplebirch.get('Romance')?.robin.rent, _aid to _rent?.aid>>
-  <<set _deadwood_reblooms_robin_rent_offered to _aid is 'pay'>>
+  <<set _robin_rent_offered to _aid is 'pay'>>
   <<switch _aid>>
     <<case 'pay'>>
       <<set _offer to { gap: _rent.shortfall, stage: $bailey.rent.timesRaised, seduce: _args[0], used: false }>>
@@ -63,14 +63,14 @@
 <</widget>>
 
 <<widget 'deadwood-reblooms-robin-rebellion-hall-link'>>
-  <<set _deadwood_reblooms_robin to maplebirch.get('Romance').robin>>
+  <<set _robin_info to maplebirch.get('Romance').robin>>
   <<if !$Romance.robin.rebellion or maplebirch.get('Finance').orphanage.pcFree or maplebirch.get('Finance').orphanage.robinFree>><<exit>><</if>>
-  <<if !_deadwood_reblooms_robin.available or maplebirch.npc.Schedule.get('Robin').location isnot 'orphanage'>><<exit>><</if>>
+  <<if !_robin_info.available or maplebirch.npc.Schedule.get('Robin').location isnot 'orphanage'>><<exit>><</if>>
   <<if !$Romance.robin.allies and $Romance.robin.victories gte 2 and $orphan_hope gte 20>>
     <<socialiseicon>><<lanLink ['Talk to the other orphans', '找其他孤儿谈谈'] 'Deadwood Reblooms Robin Hall Assembly'>><</lanLink>><br>
   <<elseif $Romance.robin.allies and !$Romance.robin.solidarity and $Romance.robin.victories gte 3>>
     <<socialiseicon>><<lanLink ['Meet the others downstairs', '下楼找大家'] 'Deadwood Reblooms Robin Hall Assembly'>><</lanLink>><br>
-  <<elseif _deadwood_reblooms_robin.rent.reckoning>>
+  <<elseif _robin_info.rent.reckoning>>
     <<lanLink ['Confront Bailey with Robin', '和罗宾去找贝利'] 'Deadwood Reblooms Robin Bailey Reckoning'>><</lanLink>><br>
   <</if>>
 <</widget>>
@@ -120,9 +120,9 @@
 :: Deadwood Reblooms Robin Pays Rent
 <<effects>><<npc Robin>><<person1>>
 <<if ['robin-rent-pay', 'robin-rent-captive-pay'].includes($phase)>>
-  <<set _deadwood_reblooms_robin_own_payment to $phase is 'robin-rent-pay'>>
+  <<set _robin_own_payment to $phase is 'robin-rent-pay'>>
   <<if maplebirch.get('Romance').robin.rent.payPcRent()>>
-    <<rentpay>><<endevent>><<set $phase to _deadwood_reblooms_robin_own_payment ? 'robin-rent-paid' : 'robin-rent-captive-paid'>>
+    <<rentpay>><<endevent>><<set $phase to _robin_own_payment ? 'robin-rent-paid' : 'robin-rent-captive-paid'>>
   <<else>>
     <<set $phase to 'robin-rent-unpaid'>>
   <</if>>

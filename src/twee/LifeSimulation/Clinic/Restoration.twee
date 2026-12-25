@@ -1,8 +1,8 @@
 :: Deadwood Reblooms Hospital Restoration Widgets [widget]
 
 <<widget 'deadwood-reblooms-clinic-links'>>
-  <<set _deadwood_reblooms_pharmacy to document.querySelector('#passage-content a[data-passage="Pharmacy"]')>>
-  <<if !_deadwood_reblooms_pharmacy or !maplebirch.get('LifeSimulation').bodyGrowth.canVisitClinic>><<exit>><</if>>
+  <<set _pharmacy to document.querySelector('#passage-content a[data-passage="Pharmacy"]')>>
+  <<if !_pharmacy or !maplebirch.get('LifeSimulation').bodyGrowth.canVisitClinic>><<exit>><</if>>
   <<icon 'gym/growth-plan.png'>><<lanLink ['Enquire about a growth programme', '咨询体型成长计划'] 'Deadwood Reblooms Body Growth Clinic'>><</lanLink>><br>
   <<if ($player.vaginaExist and $player.virginity.vaginal isnot true) or ($player.penisExist and $player.virginity.penile isnot true)>>
     <<icon 'vanilla-plus/virginity-restoration.png'>><<lanLink ['Enquire about virginity restoration (0:10)', '咨询童贞修复手术 (0:10)'] 'Deadwood Reblooms Virginity Restoration'>><<pass 10>><</lanLink>><br>
@@ -34,10 +34,10 @@
     <<lanSwitch '“It’ll take an hour.” Harper circles a figure on the form. “<<printmoney 100000>>, in advance.”' '“手术要一个小时。”哈珀在表上圈了个数。“<<printmoney 100000>>，先付钱。”'>><br><br>
     <<if maplebirch.get('Finance')?.payment.canPay(100000, 'hospitalVirginityRestoration') ?? ($money gte 100000)>>
       <<ind>><<lanLink ['Accept (1:00)', '接受 (1:00)']>>
-        <<set _deadwood_reblooms_end to Time.date.timeStamp + 3600, _deadwood_reblooms_part to $phase>>
+        <<set _clinic_end to Time.date.timeStamp + 3600, _clinic_part to $phase>>
         <<pass 1 hours>>
-        <<if Time.date.timeStamp gte _deadwood_reblooms_end and !$nextPassage and !$nextPassageCheck and !$statFreeze and !$replayScene and !$frozenValues
-            and $passage is 'Deadwood Reblooms Virginity Restoration Confirm' and $phase is _deadwood_reblooms_part and $player.virginity[$phase] isnot true
+        <<if Time.date.timeStamp gte _clinic_end and !$nextPassage and !$nextPassageCheck and !$statFreeze and !$replayScene and !$frozenValues
+            and $passage is 'Deadwood Reblooms Virginity Restoration Confirm' and $phase is _clinic_part and $player.virginity[$phase] isnot true
             and (maplebirch.get('Finance')?.payment.canPay(100000, 'hospitalVirginityRestoration') ?? ($money gte 100000))>>
           <<money -100000 'hospitalVirginityRestoration'>>
           <<upperstrip>><<lowerstrip>><<underlowerstrip>><<underupperstrip>>

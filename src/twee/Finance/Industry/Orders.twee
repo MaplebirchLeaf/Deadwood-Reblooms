@@ -33,10 +33,10 @@
 <<elseif $Finance.company.operations.reservation>>
   <<lanSwitch 'The next shift is reserved for the joint order. Cancel the reservation at the office to accept other work.' '下一轮排了联合供货。要接别的活，先去办公室取消预约。'>><br>
 <<else>>
-  <<set _deadwood_reblooms_batches to _factory.quotes(_factory_state).reduce((sum, quote) => sum + quote.order.batches, 0)>>
-  <<lanSwitch 'Within the order limit this week: ' '本周限额内可接批次：'>><<= _deadwood_reblooms_batches>>
+  <<set _batches to _factory.quotes(_factory_state).reduce((sum, quote) => sum + quote.order.batches, 0)>>
+  <<lanSwitch 'Within the order limit this week: ' '本周限额内可接批次：'>><<= _batches>>
   <<if _factory.capacity>>
-    · <<lanSwitch 'Idle shifts out of five: ' '按五个工作日估计闲置天数：'>><<= Math.max(0, 5 - Math.ceil(_deadwood_reblooms_batches / _factory.capacity))>>
+    · <<lanSwitch 'Idle shifts out of five: ' '按五个工作日估计闲置天数：'>><<= Math.max(0, 5 - Math.ceil(_batches / _factory.capacity))>>
   <</if>><br><br>
   <<for _factory_order range _factory_state.offers>>
     <<capture _factory_order>>

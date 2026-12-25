@@ -3,19 +3,19 @@
 <<widget 'deadwood-reblooms-finance-notes'>>
   <<set _journal_finance to maplebirch.get('Finance'), _journal_bank to $Finance.bank, _journal_company to $Finance.company, _journal_adrian to $Finance.adrian>>
   <<set _finance_offer to $Finance.orphanage.offer isnot null and !_journal_finance.orphanage.boughtOut>>
-  <<set _deadwood_reblooms_homes to _journal_finance.realEstate.properties.filter(house => !house.tenure && _journal_finance.realEstate.owns(house.id))>>
-  <<set _deadwood_reblooms_due to _journal_finance.billsDue>>
+  <<set _homes to _journal_finance.realEstate.properties.filter(house => !house.tenure && _journal_finance.realEstate.owns(house.id))>>
+  <<set _due to _journal_finance.billsDue>>
   <<if _finance_offer or _journal_bank.loan_debt or _journal_bank.credit_debt or $Finance.collection.advance or $Finance.collection.amount
     or _journal_company.name or _journal_company.avery.invited or _journal_company.avery.date_state or _journal_company.ascension.recognized
-    or (_journal_adrian.career gt 0 and _journal_adrian.career lt 5) or _journal_adrian.till or C.npc.Adrian.love gte 10 or _deadwood_reblooms_due gt 0>>
+    or (_journal_adrian.career gt 0 and _journal_adrian.career lt 5) or _journal_adrian.till or C.npc.Adrian.love gte 10 or _due gt 0>>
     <hr>
     <h1 class='header gold bold'><<lanSwitch 'Finances' '财务'>></h1>
     <ul class='journal'>
-      <<if _deadwood_reblooms_due gt 0>>
+      <<if _due gt 0>>
         <li>
-          <<lanSwitch 'Due in the next seven days ' '未来七天应还 ' >><<deadwood-reblooms-finance-money _deadwood_reblooms_due>>
-          <<if _deadwood_reblooms_due gt $Finance.bank.balance>>
-            · <span class='red'><<lanSwitch 'Short by ' '存款还差 ' >><<deadwood-reblooms-finance-money `_deadwood_reblooms_due - $Finance.bank.balance`>></span>
+          <<lanSwitch 'Due in the next seven days ' '未来七天应还 ' >><<deadwood-reblooms-finance-money _due>>
+          <<if _due gt $Finance.bank.balance>>
+            · <span class='red'><<lanSwitch 'Short by ' '存款还差 ' >><<deadwood-reblooms-finance-money `_due - $Finance.bank.balance`>></span>
           <<elseif $Finance.bank.reserve_bills>>
             · <span class='green'><<lanSwitch 'Set aside' '已预留'>></span>
           <</if>>
@@ -100,10 +100,10 @@
       <<deadwood-reblooms-company-journal>>
     </ul>
   <</if>>
-  <<if _deadwood_reblooms_homes.length or _journal_company.suite.signed>>
+  <<if _homes.length or _journal_company.suite.signed>>
     <hr>
     <h1 class='header gold bold'><<lanSwitch 'Homes' '房屋'>></h1>
-    <<if _deadwood_reblooms_homes.length>>
+    <<if _homes.length>>
       <div class='deadwood-reblooms-card-grid'><<deadwood-reblooms-property-cards>></div>
     <</if>>
     <ul class='journal'><<deadwood-reblooms-property-journal>></ul>

@@ -1,27 +1,27 @@
 :: Deadwood Reblooms School Locker [widget]
 
 <<widget 'deadwood-reblooms-school-entry'>>
-  <<set _deadwood_reblooms_school to maplebirch.get('LifeSimulation').school>>
-  <<set _deadwood_reblooms_change_required to _deadwood_reblooms_school.dressCode.requiresNudity and !wearingSchoolOutfit()>>
-  <<if _deadwood_reblooms_change_required>>
+  <<set _school to maplebirch.get('LifeSimulation').school>>
+  <<set _change_required to _school.dressCode.requiresNudity and !wearingSchoolOutfit()>>
+  <<if _change_required>>
     <<lanSwitch 'You have to undress before entering school today.' '按今天的校规，你得先脱衣才能入校。'>><br><br>
   <</if>>
-  <<if _deadwood_reblooms_school.canPerformDuty>>
+  <<if _school.canPerformDuty>>
     <<icon 'school/duty.png'>><<lanLink ['Perform morning duty', '校门值勤'] 'Deadwood Reblooms Life Simulation Morning Duty'>><</lanLink>><br>
   <</if>>
-  <<if (_deadwood_reblooms_change_required or _deadwood_reblooms_school.dressCode.allowsNudity and ['upper', 'lower', 'under_upper', 'under_lower'].some(slot => $worn[slot].name isnot 'naked'))
+  <<if (_change_required or _school.dressCode.allowsNudity and ['upper', 'lower', 'under_upper', 'under_lower'].some(slot => $worn[slot].name isnot 'naked'))
     and !$combat and !$statFreeze and !$replayScene and !$possessed and !pcAreArmsBound('both')>>
     <<lockericon>><<lanLink ['Undress and enter school (0:01)', '脱衣入校 (0:01)'] 'Hallways'>>
       <<deadwood-reblooms-school-store-clothes>><<pass 1>>
-    <</lanLink>><<if !_deadwood_reblooms_change_required>><br><</if>>
+    <</lanLink>><<if !_change_required>><br><</if>>
   <</if>>
 <</widget>>
 
 <!-- 原版课堂时段与耳部史莱姆事件先执行，保留衣物时不授予上课入口。 -->
 <<widget 'deadwood-reblooms-school-classroom-dress'>>
-  <<set _deadwood_reblooms_school_dress_rejected to maplebirch.get('LifeSimulation').school.dressCode.requiresNudity and !wearingSchoolOutfit()
+  <<set _school_dress_rejected to maplebirch.get('LifeSimulation').school.dressCode.requiresNudity and !wearingSchoolOutfit()
     and !pcAreArmsBound('any') and $feetuse isnot 'bound' and !$nextPassage and !$nextPassageCheck>>
-  <<if _deadwood_reblooms_school_dress_rejected>>
+  <<if _school_dress_rejected>>
     <<lanSwitch 'The current school rule requires you to attend without clothing. You can change to take part, or keep your clothes and return to the hallways.' '现行校规要求不穿衣服上课。你可以先脱下衣服再进去，也可以留着衣服返回走廊。'>><br><br>
     <<if $combat isnot 1 and !$statFreeze and !$replayScene and !$possessed>>
       <<lockericon>><<lanLink ['Undress and continue', '脱衣后继续'] $passage>>

@@ -60,7 +60,7 @@ export default function Grades(maplebirch: typeof window.maplebirch): void {
       'Widgets Forest': [
         {
           srcmatch: /<<link \[\[([^|\n]+?)0:10([^|\n]*)\|Forest\]\]>>(\s*<<set \$forestmod to )1\.5(>><<set \$forest [+-]= 50>><<set \$forestmove to "secret(?:in|out)">>)<<pass 10>>/g,
-          to: '<<set _deadwood_reblooms_trail to maplebirch.get("LifeSimulation").school.grades.level("history") is 5 ? 7 : 10>><<link [[$1<<print getTimeString(_deadwood_reblooms_trail)>>$2|Forest]]>>$3_deadwood_reblooms_trail is 7 ? 1 : 1.5$4<<pass _deadwood_reblooms_trail>>',
+          to: '<<set _trail to maplebirch.get("LifeSimulation").school.grades.level("history") is 5 ? 7 : 10>><<link [[$1<<print getTimeString(_trail)>>$2|Forest]]>>$3_trail is 7 ? 1 : 1.5$4<<pass _trail>>',
           expected: 2
         }
       ],
@@ -82,10 +82,10 @@ export default function Grades(maplebirch: typeof window.maplebirch): void {
         {
           src: '<<characteristic-box _scienceConfig>>',
           applybefore: `<<run _schoolGradeStates.push({requiredValue:5, level:'S', color:'gold'})>>
-            <<for _deadwood_reblooms_subject, _deadwood_reblooms_grade range {science:_scienceConfig, maths:_mathsConfig, english:_englishConfig, history:_historyConfig}>>
-              <<if _deadwood_reblooms_grade.currentValue is 4>>
-                <<set _deadwood_reblooms_grade.currentValue to maplebirch.get('LifeSimulation').school.grades.level(_deadwood_reblooms_subject)>>
-                <<set _deadwood_reblooms_grade.percent to _deadwood_reblooms_grade.currentValue is 5 ? 100 : Math.max(0, _deadwood_reblooms_grade.percent / 2)>>
+            <<for _grade_subject, _grade range {science:_scienceConfig, maths:_mathsConfig, english:_englishConfig, history:_historyConfig}>>
+              <<if _grade.currentValue is 4>>
+                <<set _grade.currentValue to maplebirch.get('LifeSimulation').school.grades.level(_grade_subject)>>
+                <<set _grade.percent to _grade.currentValue is 5 ? 100 : Math.max(0, _grade.percent / 2)>>
               <</if>>
             <</for>>`,
           expected: 1

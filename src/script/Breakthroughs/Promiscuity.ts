@@ -14,7 +14,7 @@ export default function (maplebirch: typeof window.maplebirch) {
 
   const direct = (part: 'vagina' | 'anus', changePosition = false) =>
     `<<if maplebirch.get("Breakthroughs").promiscuity.${changePosition ? 'switchTo' : 'canPress'}("${part}")>>
-       <<set _deadwood_reblooms_direct_target to $penistarget, $penisaction to "penisto${part}">>
+       <<set _direct_target to $penistarget, $penisaction to "penisto${part}">>
      <</if>>`;
   const distinctDoubleTargets = (first: number, second: number) => first !== second && !!activeNPC(first) && !!activeNPC(second);
   const handTarget = (hand: GuideHand) => V[`${hand}target`];
@@ -36,9 +36,9 @@ export default function (maplebirch: typeof window.maplebirch) {
     maplebirch.tool.macro.wrap(
       `effectspenisto${part}`,
       function (next) {
-        const target = T.deadwood_reblooms_direct_target;
+        const target = T.direct_target;
         if (target == null || V.penisaction !== `penisto${part}`) return next();
-        delete T.deadwood_reblooms_direct_target;
+        delete T.direct_target;
         if (target !== V.penistarget) {
           V.penisaction = 'rest';
           return;

@@ -22,19 +22,19 @@
 <<set $outside to 0, $location to 'lake_ruin'>>
 <<if !maplebirch.get('LifeSimulation').testing>><<underwater>><</if>>
 <<effects>><<lakeeffects>>
-<<set _deadwood_reblooms_history_robin_dived to maplebirch.get('LifeSimulation').school.exhibition.descend() isnot 'solo'>>
-<<set _deadwood_reblooms_rubbing to $LifeSimulation.history_project.kylar is 'help' and $LifeSimulation.history_project.kylar_street>>
-<<if _deadwood_reblooms_history_robin_dived>>
+<<set _history_robin_dived to maplebirch.get('LifeSimulation').school.exhibition.descend() isnot 'solo'>>
+<<set _rubbing to $LifeSimulation.history_project.kylar is 'help' and $LifeSimulation.history_project.kylar_street>>
+<<if _history_robin_dived>>
   <<npc Robin>><<person1>>
 <</if>>
 <<lanSwitch 'You follow the rope down. Your light picks out a hand, then another. All six belong to the same stone figure. There’s a whole row of them, either side of a sealed door.' '你顺着绳子下潜。灯光照出一只手，接着又是一只。六只手，全长在同一尊石像上。封死的石门两旁，密密麻麻排了两列这样的石像。'>><br>
 <<if $LifeSimulation.history_project.lake_route is 'detour'>>
   <<lanSwitch 'Robin shakes your arm and points to the map. The arrow on Kylar’s copy points straight into a wall. By the time you double back, you’ve stirred up a thick cloud of silt.' '罗宾晃了晃你的胳膊，指向地图。照凯拉尔画的箭头走，正好一头撞在墙上。等你们折回来，脚下的泥沙早已搅成一团。'>><br>
-<<elseif _deadwood_reblooms_history_robin_dived>>
+<<elseif _history_robin_dived>>
   <<lanSwitch 'You feel a single tug. Robin is pointing into a recess in the wall.' '绳子动了一下。罗宾正指着墙上的一处凹槽。'>><br>
 <</if>>
 <<lanSwitch 'Something glints beneath a broken tile. A little golden figure kneels there, hands outstretched. Letters run round the base.' '碎瓦下闪过一点金光。一尊小小的金像跪在那里，双手前伸。底座上刻着一圈字。'>>
-<<if _deadwood_reblooms_rubbing>>
+<<if _rubbing>>
   <<lanSwitch 'One of the letters has the same crooked tail as the one on Kylar’s rubbing.' '其中一个字的末笔拐了个弯，跟凯拉尔那张拓片上的一模一样。'>>
 <</if>><br><br>
 <<icon 'history-project/field-notes.png'>><<lanLink ['Record the find', '记录发现位置'] 'Deadwood Reblooms History Project Lake Statuette'>><<set $LifeSimulation.history_project.recovery to 'recorded'>><<historyskill 1 'no_star'>><</lanLink>><<ghistory>><br>
@@ -49,9 +49,9 @@
   <<museumAntiqueStatus 'antiquegoldpriestess' 'found'>>
 <</if>>
 <<if !maplebirch.get('LifeSimulation').testing>><<wearProp 'antique golden priestess'>><</if>>
-<<set _deadwood_reblooms_history_exhibition to maplebirch.get('LifeSimulation').school.exhibition>>
-<<set _deadwood_reblooms_history_robin_at_find to ['robin', 'detour'].includes($LifeSimulation.history_project.lake_route) and _deadwood_reblooms_history_exhibition.withRobin()>>
-<<if _deadwood_reblooms_history_robin_at_find>>
+<<set _history_exhibition to maplebirch.get('LifeSimulation').school.exhibition>>
+<<set _history_robin_at_find to ['robin', 'detour'].includes($LifeSimulation.history_project.lake_route) and _history_exhibition.withRobin()>>
+<<if _history_robin_at_find>>
   <<npc Robin>><<person1>>
 <</if>>
 <<if $LifeSimulation.history_project.recovery is 'recorded'>>
@@ -59,12 +59,12 @@
 <</if>>
 <<lanSwitch 'The <span class="gold">golden priestess</span> fits in the palm of your hand. A cloud of purple spores rises from the hollow she’s left behind.' '<span class="gold">金制女祭司像</span>刚好托在掌心里。原先摆着小像的地方涌出一团紫色的孢子。'>><br>
 <<lanSwitch 'You blink. The bars of a cage run from floor to ceiling. A pale hand reaches through. You kick away, but the rope has turned to gold. <span class="purple">It’s chained to your ankle.</span>' '你眨了眨眼。一排铁栏杆从地面直抵屋顶。一只苍白的手从栏杆间伸出来。你蹬腿想躲，绳子却变成了金链。<span class="purple">另一头锁在你的脚踝上。</span>'>>
-<<if _deadwood_reblooms_history_robin_at_find>>
+<<if _history_robin_at_find>>
   <br><<lanSwitch 'Robin takes your hand and closes your fingers round a knot. Then another.' '罗宾抓起你的手，让你摸到一个绳结，又一个。'>>
 <</if>>
 <<hallucinogen 120>><<gghallucinogens>>
 <br><br>
-<<if _deadwood_reblooms_history_robin_at_find>>
+<<if _history_robin_at_find>>
   <<icon 'history-project/rope.png'>><<lanLink ['Follow Robin', '跟着罗宾游'] 'Deadwood Reblooms History Project Lake Robin'>><</lanLink>><br>
   <<if $robin.romance and hasSexStat('promiscuity', 2)>>
     <<loveicon>><<lanLink ['Kiss Robin in the air pocket', '在气穴里吻罗宾'] 'Deadwood Reblooms History Project Lake Robin Hallucination'>><</lanLink>><<promiscuityLabel 2>><<kissvirginitywarning>><<NPCVirginityWarning 'Robin' 'kiss'>><br>
@@ -289,16 +289,16 @@
 
 :: Deadwood Reblooms History Project Lake Return
 <<set $outside to 1>><<set $location to 'lake'>><<effects>><<lakeeffects>>
-<<set _deadwood_reblooms_survey to $LifeSimulation.history_project>>
-<<set _deadwood_reblooms_survey.ruin to _deadwood_reblooms_survey.recovery is 'recorded' and _deadwood_reblooms_survey.lake_route isnot 'detour' ? 2 : 1>>
-<<if _deadwood_reblooms_survey.ruin is 2>>
+<<set _survey to $LifeSimulation.history_project>>
+<<set _survey.ruin to _survey.recovery is 'recorded' and _survey.lake_route isnot 'detour' ? 2 : 1>>
+<<if _survey.ruin is 2>>
   <<lanSwitch 'Back on shore, you compare the marks on the base with your sketch. The priestess knelt facing the sealed doorway.' '回到岸上，你对照草图，认出了底座上的刻痕。女祭司跪着，面朝那扇封死的门。'>>
-<<elseif _deadwood_reblooms_survey.lake_route is 'detour'>>
+<<elseif _survey.lake_route is 'detour'>>
   <<lanSwitch 'Robin found the way back, but by then the silt had covered the base. You can’t tell which way the priestess faced.' '罗宾找回了原路，可那时淤泥已经盖住底座。你们没能看清女祭司原本面朝哪边。'>>
 <<else>>
   <<lanSwitch 'You turn the statuette over in your hands. Which way had she been facing? You should have looked before you moved her.' '你把小像翻来覆去地看。她原本面朝哪边？早知道就该在动手前看一眼。'>>
 <</if>><br><br>
-<<if _deadwood_reblooms_survey.lake_route isnot 'solo' and maplebirch.get('LifeSimulation').school.exhibition.withRobin()>>
+<<if _survey.lake_route isnot 'solo' and maplebirch.get('LifeSimulation').school.exhibition.withRobin()>>
   <<npc Robin>><<person1>>
   <<if C.npc.Robin.trauma gte 40 and !maplebirch.get('LifeSimulation').testing>>
     <<lanSwitch 'Robin is still counting the knots. You sit together until <<he>> lets go of the rope.' '罗宾还在数绳结。你在一旁坐下，直到罗宾松开手。'>><br><br>
@@ -306,13 +306,13 @@
     <<lanSwitch 'Robin offers you a hand. Your foot slips on the wet stone and you pull <<him>> down on top of you. For a moment you’re nose to nose.' '罗宾伸手来拉你。你脚下一滑，罗宾也跟着扑倒在你身上。你们鼻尖碰着鼻尖，谁也没动。'>><br><br>
     <<lanSwitch '“You’re meant to pull the rope,” Robin whispers.' '“说好拉绳子的。”罗宾小声说。'>><br><br>
     <<loveicon>><<linkreplace `lanSwitch('Tug twice on Robin’s hand', '拉两下罗宾的手')`>>
-      <<set _deadwood_reblooms_new_signal to maplebirch.npc.memory('Robin').add('deadwood-reblooms:lakeSignal')>>
+      <<set _new_signal to maplebirch.npc.memory('Robin').add('deadwood-reblooms:lakeSignal')>>
       <<if C.npc.Robin.dom gte 50>>
         <<lanSwitch '“You want me to get up?” Robin grins. “Better let go of me, then.” Neither of you does.' '“想让我起来呀？”罗宾笑了。“你得先松手呀。”结果谁也没松。'>>
       <<else>>
         <<lanSwitch '“Oh. Right. Sorry.” Robin starts to get up. Then you feel two little tugs in return.' '“啊，对、对不起。”罗宾刚撑起身，又悄悄拉了两下你的手。'>>
       <</if>>
-      <<if _deadwood_reblooms_new_signal and !maplebirch.get('LifeSimulation').testing>><<npcincr Robin love 1>><<glove 'Robin'>><</if>>
+      <<if _new_signal and !maplebirch.get('LifeSimulation').testing>><<npcincr Robin love 1>><<glove 'Robin'>><</if>>
     <</linkreplace>><br><<if !maplebirch.get('LifeSimulation').testing>><br><</if>>
   <<else>>
     <<lanSwitch 'Robin tugs the rope twice. “Just checking you remember the signal.” You’re both sitting on dry land.' '罗宾拉了两下绳子。“看看你还记不记得暗号。”你俩早就坐在岸上了。'>><br><br>

@@ -1,13 +1,13 @@
 :: Deadwood Reblooms Partner Medicine Widgets [widget]
 
 <<widget 'deadwood-reblooms-partner-medicine-links'>>
-  <<set _deadwood_reblooms_partner to _args[0]>>
-  <<set _deadwood_reblooms_meds to maplebirch.get('LifeSimulation')?.partner_medicine>>
-  <<if _deadwood_reblooms_meds?.present(_deadwood_reblooms_partner) and $LifeSimulation.partner_medicine.doses[_deadwood_reblooms_partner]?.day isnot Time.days and _deadwood_reblooms_meds.stock.some(pill => _deadwood_reblooms_meds.fits(_deadwood_reblooms_partner, pill))>>
-    <div @id="'deadwood-reblooms-medicine-' + setup.NPCNameList.indexOf(_deadwood_reblooms_partner)">
-      <<capture _deadwood_reblooms_partner>>
-        <<icon 'medicine/tablet-information.png'>><<lanLink `['Show the tablets to ' + _deadwood_reblooms_partner, '给' + maplebirch.auto(_deadwood_reblooms_partner) + '看看药盒']`>>
-          <<replace `'#deadwood-reblooms-medicine-' + setup.NPCNameList.indexOf(_deadwood_reblooms_partner)`>><<deadwood-reblooms-partner-medicine-menu _deadwood_reblooms_partner>><</replace>>
+  <<set _sydney_partner to _args[0]>>
+  <<set _meds to maplebirch.get('LifeSimulation')?.partner_medicine>>
+  <<if _meds?.present(_sydney_partner) and $LifeSimulation.partner_medicine.doses[_sydney_partner]?.day isnot Time.days and _meds.stock.some(pill => _meds.fits(_sydney_partner, pill))>>
+    <div @id="'deadwood-reblooms-medicine-' + setup.NPCNameList.indexOf(_sydney_partner)">
+      <<capture _sydney_partner>>
+        <<icon 'medicine/tablet-information.png'>><<lanLink `['Show the tablets to ' + _sydney_partner, '给' + maplebirch.auto(_sydney_partner) + '看看药盒']`>>
+          <<replace `'#deadwood-reblooms-medicine-' + setup.NPCNameList.indexOf(_sydney_partner)`>><<deadwood-reblooms-partner-medicine-menu _sydney_partner>><</replace>>
         <</lanLink>>
       <</capture>>
     </div>
@@ -15,23 +15,23 @@
 <</widget>>
 
 <<widget 'deadwood-reblooms-partner-medicine-menu'>>
-  <<set _deadwood_reblooms_partner to _args[0]>>
-  <<set _deadwood_reblooms_meds to maplebirch.get('LifeSimulation')?.partner_medicine>>
-  <<if !_deadwood_reblooms_meds>><<exit>><</if>>
-  <<switch _deadwood_reblooms_meds.response(_deadwood_reblooms_partner)>>
+  <<set _sydney_partner to _args[0]>>
+  <<set _meds to maplebirch.get('LifeSimulation')?.partner_medicine>>
+  <<if !_meds>><<exit>><</if>>
+  <<switch _meds.response(_sydney_partner)>>
     <<case 'today'>>
       <span class='blue'><<lanSwitch 'Already taken today.' '今天已经吃过了。'>></span><<exit>>
     <<case 'refused'>>
-      <<deadwood-reblooms-partner-medicine-reply _deadwood_reblooms_partner false>><<exit>>
+      <<deadwood-reblooms-partner-medicine-reply _sydney_partner false>><<exit>>
   <</switch>>
-  <<set _deadwood_reblooms_medicine_options to _deadwood_reblooms_meds.stock.filter(pill => _deadwood_reblooms_meds.fits(_deadwood_reblooms_partner, pill))>>
-  <<if !_deadwood_reblooms_medicine_options.length>>
+  <<set _medicine_options to _meds.stock.filter(pill => _meds.fits(_sydney_partner, pill))>>
+  <<if !_medicine_options.length>>
     <<lanSwitch 'You have no suitable tablets left.' '你手里没有合适的药片了。'>><<exit>>
   <</if>>
-  <<if !$LifeSimulation.partner_medicine.doses[_deadwood_reblooms_partner]>>
-    <<deadwood-reblooms-partner-medicine-reply _deadwood_reblooms_partner true>>
+  <<if !$LifeSimulation.partner_medicine.doses[_sydney_partner]>>
+    <<deadwood-reblooms-partner-medicine-reply _sydney_partner true>>
   <</if>>
-  <<set _deadwood_reblooms_medicine_labels to {
+  <<set _medicine_labels to {
     'breast growth': ['Offer a breast growth tablet', '递上丰胸药'],
     'breast reduction': ['Offer a breast reduction tablet', '递上缩胸药'],
     'penis growth': ['Offer a penis growth tablet', '递上阴茎增长药'],
@@ -39,31 +39,31 @@
     'bottom growth': ['Offer a bottom growth tablet', '递上丰臀药'],
     'bottom reduction': ['Offer a bottom reduction tablet', '递上缩臀药']
   }>>
-  <<set _deadwood_reblooms_medicine_source to $passage, _deadwood_reblooms_medicine_opened to Time.date.timeStamp>>
-  <<for _deadwood_reblooms_i, _deadwood_reblooms_pill range _deadwood_reblooms_medicine_options>>
-    <<if _deadwood_reblooms_i>><br><</if>>
-    <<capture _deadwood_reblooms_partner _deadwood_reblooms_pill _deadwood_reblooms_medicine_source _deadwood_reblooms_medicine_opened>>
-      <<pillicon `_deadwood_reblooms_pill.type + (_deadwood_reblooms_pill.subtype === 'growth' ? 'Enlarge' : 'Reduce')`>><<lanLink _deadwood_reblooms_medicine_labels[_deadwood_reblooms_pill.name]>>
-        <<set _deadwood_reblooms_meds to maplebirch.get('LifeSimulation')?.partner_medicine>>
-        <<if $passage is _deadwood_reblooms_medicine_source and maplebirch.passage.title is _deadwood_reblooms_medicine_source and _deadwood_reblooms_meds?.present(_deadwood_reblooms_partner)>>
-          <<set _deadwood_reblooms_medicine_result to 'refused'>>
-          <<if Time.date.timeStamp is _deadwood_reblooms_medicine_opened and _deadwood_reblooms_meds.canTake(_deadwood_reblooms_partner, _deadwood_reblooms_pill)>>
+  <<set _medicine_source to $passage, _medicine_opened to Time.date.timeStamp>>
+  <<for _med_idx, _pill range _medicine_options>>
+    <<if _med_idx>><br><</if>>
+    <<capture _sydney_partner _pill _medicine_source _medicine_opened>>
+      <<pillicon `_pill.type + (_pill.subtype === 'growth' ? 'Enlarge' : 'Reduce')`>><<lanLink _medicine_labels[_pill.name]>>
+        <<set _meds to maplebirch.get('LifeSimulation')?.partner_medicine>>
+        <<if $passage is _medicine_source and maplebirch.passage.title is _medicine_source and _meds?.present(_sydney_partner)>>
+          <<set _medicine_result to 'refused'>>
+          <<if Time.date.timeStamp is _medicine_opened and _meds.canTake(_sydney_partner, _pill)>>
             <<pass 5>>
-            <<if $passage isnot _deadwood_reblooms_medicine_source or $nextPassage or $nextPassageCheck or $combat or Time.date.timeStamp lt _deadwood_reblooms_medicine_opened + 300>>
-              <<deadwood-reblooms-passage-after-action _deadwood_reblooms_medicine_source>><<exit>>
+            <<if $passage isnot _medicine_source or $nextPassage or $nextPassageCheck or $combat or Time.date.timeStamp lt _medicine_opened + 300>>
+              <<deadwood-reblooms-passage-after-action _medicine_source>><<exit>>
             <</if>>
-            <<set _deadwood_reblooms_medicine_result to _deadwood_reblooms_meds.give(_deadwood_reblooms_partner, _deadwood_reblooms_pill)>>
+            <<set _medicine_result to _meds.give(_sydney_partner, _pill)>>
           <</if>>
-          <<replace `'#deadwood-reblooms-medicine-' + setup.NPCNameList.indexOf(_deadwood_reblooms_partner)`>>
-            <<if _deadwood_reblooms_medicine_result is 'refused'>>
-              <<deadwood-reblooms-partner-medicine-menu _deadwood_reblooms_partner>>
+          <<replace `'#deadwood-reblooms-medicine-' + setup.NPCNameList.indexOf(_sydney_partner)`>>
+            <<if _medicine_result is 'refused'>>
+              <<deadwood-reblooms-partner-medicine-menu _sydney_partner>>
             <<else>>
-              <<deadwood-reblooms-partner-medicine-taken _deadwood_reblooms_partner _deadwood_reblooms_medicine_result>>
+              <<deadwood-reblooms-partner-medicine-taken _sydney_partner _medicine_result>>
             <</if>>
           <</replace>>
-          <<if _deadwood_reblooms_medicine_result isnot 'refused'>><<run updateMoment()>><<updatesidebarimg>><</if>>
+          <<if _medicine_result isnot 'refused'>><<run updateMoment()>><<updatesidebarimg>><</if>>
         <</if>>
-      <</lanLink>> <<printTime 5 true>> | <span class='gold'>× <<= _deadwood_reblooms_pill.owned()>></span>
+      <</lanLink>> <<printTime 5 true>> | <span class='gold'>× <<= _pill.owned()>></span>
     <</capture>>
   <</for>>
 <</widget>>

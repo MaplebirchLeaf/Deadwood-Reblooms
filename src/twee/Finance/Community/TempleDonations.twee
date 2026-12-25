@@ -1,17 +1,17 @@
 :: Deadwood Reblooms Temple Donation Widgets [widget]
 
 <<widget 'deadwood-reblooms-temple-donation-links'>>
-  <<set _deadwood_reblooms_relief to maplebirch.get('Finance').donations>>
+  <<set _relief to maplebirch.get('Finance').donations>>
   <<set $_menu to document.querySelector('#passage-content a[data-passage="Temple Chastity"]')>>
-  <<if !_deadwood_reblooms_relief.ready('temple') or !_deadwood_reblooms_relief.aid.available('temple') or !$_menu>><<exit>><</if>>
+  <<if !_relief.ready('temple') or !_relief.aid.available('temple') or !$_menu>><<exit>><</if>>
   <<if !$soup_kitchen_known>>
     <<socialiseicon 'ask'>><<linkreplace `lanSwitch('Ask about the soup kitchen', '打听施粥所的位置')`>>
   <<set $soup_kitchen_known to 1>><<lanSwitch '"The grey building on Wolf Street. River serves supper from six. They shut at nine."' '“狼街那栋灰楼。傍晚六点开饭，瑞沃在那儿。九点一过就关门了。”'>>
     <</linkreplace>><br>
   <</if>>
-  <<if _deadwood_reblooms_relief.aid.canRest>>
+  <<if _relief.aid.canRest>>
     <<icon 'temple/quiet-room.png'>><<linkreplace `lanSwitch('Rest in the quiet room (0:30)', '去静室休息 (0:30)')`>>
-      <<if _deadwood_reblooms_relief.aid.canRest>>
+      <<if _relief.aid.canRest>>
         <<set $Finance.donations.aid.temple.rest_day to Math.floor(Time.days)>>
         <<pass 30>><<stress -6>><<tiredness -12>>
         <<lanSwitch 'You wake to the bells. For half an hour nobody has asked anything of you.' '钟声把你叫醒。这半个钟头，谁也没来找你要东西。'>><<lstress>><<ltiredness>>
@@ -19,20 +19,20 @@
       <</if>>
     <</linkreplace>><br>
   <</if>>
-  <<if _deadwood_reblooms_relief.aid.canVisit('temple')>>
+  <<if _relief.aid.canVisit('temple')>>
     <<templeicon 'pray'>><<linkreplace `lanSwitch('Pray with Jordan', '和约旦一同祈祷')`>>
       <<lanSwitch '“There’s a little left over. What did they need most?”' '“还剩下一点钱。你看他们最缺什么？”'>><br><br>
       <span id='deadwood-reblooms-temple-gift'>
-        <<for _deadwood_reblooms_priority range ['food', 'blankets']>>
-          <<capture _deadwood_reblooms_priority>>
-            <<if _deadwood_reblooms_priority is 'food'>><<icon 'property/shared-meal.png'>><<else>><<icon 'finance/bedding-supplies.png'>><</if>>
-            <<lanLink `_deadwood_reblooms_priority === 'food' ? ['Food (0:20)', '吃的 (0:20)'] : ['Blankets (0:20)', '毯子 (0:20)']`>>
+        <<for _priority range ['food', 'blankets']>>
+          <<capture _priority>>
+            <<if _priority is 'food'>><<icon 'property/shared-meal.png'>><<else>><<icon 'finance/bedding-supplies.png'>><</if>>
+            <<lanLink `_priority === 'food' ? ['Food (0:20)', '吃的 (0:20)'] : ['Blankets (0:20)', '毯子 (0:20)']`>>
               <<if maplebirch.get('Finance').donations.aid.canVisit('temple')>>
-                <<set $Finance.donations.aid.temple.priority to _deadwood_reblooms_priority, $Finance.donations.aid.temple.visit_week to maplebirch.get('Finance').donations.week>>
+                <<set $Finance.donations.aid.temple.priority to _priority, $Finance.donations.aid.temple.visit_week to maplebirch.get('Finance').donations.week>>
                 <<pass 20>><<stress -12>><<trauma -6>>
                 <<if ['initiate', 'monk', 'priest'].includes($temple_rank)>><<grace 1>><</if>>
                 <<replace '#deadwood-reblooms-temple-gift'>>
-                  <<if _deadwood_reblooms_priority is 'food'>>
+                  <<if _priority is 'food'>>
                     <<lanSwitch '“I’ll tell River to cook enough for the late shift.”' '“我去告诉瑞沃，晚班那份也煮上。”'>>
                   <<else>>
                     <<lanSwitch '“Then we’ll take them to the kitchen. Some won’t come to the temple.”' '“那就送去施粥所吧。有些人不肯进神殿。”'>>
@@ -49,12 +49,12 @@
 <</widget>>
 
 <<widget 'deadwood-reblooms-temple-kitchen-pool'>>
-  <<set _deadwood_reblooms_gifts to maplebirch.get('Finance').donations>>
-  <<if !_deadwood_reblooms_gifts.onSite or !_deadwood_reblooms_gifts.ready('temple')>><<exit>><</if>>
-  <<set _deadwood_reblooms_shift to $Finance.donations.aid.temple>>
-  <<if !_deadwood_reblooms_shift.followed>>
+  <<set _gifts to maplebirch.get('Finance').donations>>
+  <<if !_gifts.onSite or !_gifts.ready('temple')>><<exit>><</if>>
+  <<set _shift to $Finance.donations.aid.temple>>
+  <<if !_shift.followed>>
     <<addevent 'deadwood-reblooms-temple-service' 4>>
-  <<elseif _deadwood_reblooms_shift.service_day gte 0 and _deadwood_reblooms_shift.service_day lt Math.floor(Time.days)>>
+  <<elseif _shift.service_day gte 0 and _shift.service_day lt Math.floor(Time.days)>>
     <<addevent 'deadwood-reblooms-temple-shift' 4>>
   <</if>>
 <</widget>>
@@ -96,18 +96,18 @@
 <</widget>>
 
 <<widget 'deadwood-reblooms-temple-shift'>>
-  <<set _deadwood_reblooms_shift to $Finance.donations.aid.temple>>
-  <<if _deadwood_reblooms_shift.service_day lt 0>><<exit>><</if>>
-  <<set _deadwood_reblooms_shift.service_day to -1>><<grace 1>>
+  <<set _shift to $Finance.donations.aid.temple>>
+  <<if _shift.service_day lt 0>><<exit>><</if>>
+  <<set _shift.service_day to -1>><<grace 1>>
   <<npc River>><<person1>>
-  <<if _deadwood_reblooms_shift.service is 'steps'>>
+  <<if _shift.service is 'steps'>>
     <<lanSwitch 'The woman from the laundry hands you a clean bowl. "Do you need my name?" River shakes <<his>> head. "Just the bowl. We’re one short."' '洗衣房的女人递给你一只洗干净的碗。“要记我的名字吗？”瑞沃摇摇头。“碗给我就行，正好少一只。”'>>
   <<else>>
     <<lanSwitch 'You start stacking chairs. "Leave that one," River says. The bell rings at the laundry. You have a bowl ready by the time the woman gets in.' '你正把椅子摞起来，瑞沃叫住了你。“那把留着。”洗衣房的铃响了。等那女人赶来，你已经给她盛好了汤。'>>
   <</if>>
-  <<if _deadwood_reblooms_shift.priority is 'blankets'>>
+  <<if _shift.priority is 'blankets'>>
     <<lanSwitch ' You hand out the new blankets as people leave.' '你把新毯子分给吃完饭要走的人。'>>
-  <<elseif _deadwood_reblooms_shift.priority is 'food'>>
+  <<elseif _shift.priority is 'food'>>
     <<lanSwitch ' There’s enough for seconds.' '锅里的汤还够每人再添一碗。'>>
   <</if>><<ggrace>><br>
   <<if !maplebirch.get('Finance').donations.testing>><br><<lanLink ['Next', '继续'] 'Soup Kitchen'>><<endevent>><</lanLink>><</if>>

@@ -9,7 +9,7 @@ export default class Duty {
   }
 
   public get shift(): 'garden' | 'quarters' | '' {
-    if (Time.schoolDay || Time.isWeekEnd() || T.deadwood_reblooms_robin_temple_work) return '';
+    if (Time.schoolDay || Time.isWeekEnd() || T.robin_temple_work) return '';
     const shift = Time.hour >= 9 && Time.hour < 11 ? 'garden' : Time.hour >= 13 && Time.hour < 16 ? 'quarters' : '';
     return shift && this.present ? shift : '';
   }

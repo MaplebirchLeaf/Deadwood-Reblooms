@@ -18,34 +18,34 @@
 
 <<widget 'deadwood-reblooms-home-wine-followups'>>
   <<set _wine_estate to maplebirch.get('Finance').realEstate, _wine_scene to $Finance.real_estate.life.scene>>
-  <<set _deadwood_reblooms_choices to ['talk', 'close', 'bedroom'].filter(choice => _wine_estate.life.canContinueWine(choice))>>
-  <<for _deadwood_reblooms_choice range _deadwood_reblooms_choices>>
-    <<switch _deadwood_reblooms_choice>>
-      <<case 'talk'>><<socialiseicon>><<set _deadwood_reblooms_label to ['Keep talking (0:15)', '再聊一会儿 (0:15)']>>
-      <<case 'close'>><<loveicon>><<set _deadwood_reblooms_label to ['Ask to sit closer (0:30)', '问能不能坐近些 (0:30)']>>
-      <<case 'bedroom'>><<bedicon>><<set _deadwood_reblooms_label to ['Go to the bedroom together', '一起回卧室']>>
+  <<set _choices to ['talk', 'close', 'bedroom'].filter(choice => _wine_estate.life.canContinueWine(choice))>>
+  <<for _scene_choice range _choices>>
+    <<switch _scene_choice>>
+      <<case 'talk'>><<socialiseicon>><<set _opt_label to ['Keep talking (0:15)', '再聊一会儿 (0:15)']>>
+      <<case 'close'>><<loveicon>><<set _opt_label to ['Ask to sit closer (0:30)', '问能不能坐近些 (0:30)']>>
+      <<case 'bedroom'>><<bedicon>><<set _opt_label to ['Go to the bedroom together', '一起回卧室']>>
     <</switch>>
-    <<capture _deadwood_reblooms_choice _wine_scene>>
-      <<lanLink _deadwood_reblooms_label>>
+    <<capture _scene_choice _wine_scene>>
+      <<lanLink _opt_label>>
         <<set _wine_estate to maplebirch.get('Finance').realEstate>>
-        <<if _wine_scene is $Finance.real_estate.life.scene and _wine_estate.life.canContinueWine(_deadwood_reblooms_choice)>>
-          <<if _deadwood_reblooms_choice is 'bedroom'>>
+        <<if _wine_scene is $Finance.real_estate.life.scene and _wine_estate.life.canContinueWine(_scene_choice)>>
+          <<if _scene_choice is 'bedroom'>>
             <<if _wine_estate.requestIntimacy(_wine_scene.partner)>>
               <<set $sexstart to 1, $Finance.real_estate.life.scene to null>>
               <<goto 'Deadwood Reblooms Property Intimacy'>>
             <</if>>
           <<else>>
-            <<set _wine_scene.followup to _deadwood_reblooms_choice>>
-            <<if _deadwood_reblooms_choice is 'talk'>><<stress -2>><<pass 15>><<else>><<stress -3>><<pass 30>><</if>>
+            <<set _wine_scene.followup to _scene_choice>>
+            <<if _scene_choice is 'talk'>><<stress -2>><<pass 15>><<else>><<stress -3>><<pass 30>><</if>>
             <<if $passage is 'Deadwood Reblooms Property Life Finish' and !$nextPassage and !$nextPassageCheck>>
               <<goto 'Deadwood Reblooms Property Life Finish'>>
             <</if>>
           <</if>>
         <</if>>
-      <</lanLink>><<if _deadwood_reblooms_choice is 'bedroom'>><<promiscuityLabel 3>><<else>><<lstress>><</if>><br>
+      <</lanLink>><<if _scene_choice is 'bedroom'>><<promiscuityLabel 3>><<else>><<lstress>><</if>><br>
     <</capture>>
   <</for>>
-  <<if _deadwood_reblooms_choices.length>><br><</if>>
+  <<if _choices.length>><br><</if>>
   <<getouticon>><<lanLink ['Put the glasses away', '收好酒杯'] _wine_scene.origin>>
     <<run _wine_estate.setFloor(_wine_scene.floor)>>
     <<set $Finance.real_estate.life.scene to null>>
@@ -124,12 +124,12 @@
 
 :: Deadwood Reblooms Property Choose Wine
 <<set $outside to 0>><<effects>>
-<<set _deadwood_reblooms_bottles to maplebirch.get('Finance').realEstate.life.wineOptions>>
-<<if _deadwood_reblooms_bottles.length>>
+<<set _bottles to maplebirch.get('Finance').realEstate.life.wineOptions>>
+<<if _bottles.length>>
   <<lanSwitch 'Which bottle will you open?' '想开哪瓶酒？'>><br><br>
-  <<for _deadwood_reblooms_bottle range _deadwood_reblooms_bottles>>
-    <<capture _deadwood_reblooms_bottle>>
-      <<icon _deadwood_reblooms_bottle.icon>><<lanLink _deadwood_reblooms_bottle.name>><<deadwood-reblooms-home-life-act 'wine' _deadwood_reblooms_bottle.key>><</lanLink>> × <<= $foodstuff[_deadwood_reblooms_bottle.key].amount>><br>
+  <<for _bottle range _bottles>>
+    <<capture _bottle>>
+      <<icon _bottle.icon>><<lanLink _bottle.name>><<deadwood-reblooms-home-life-act 'wine' _bottle.key>><</lanLink>> × <<= $foodstuff[_bottle.key].amount>><br>
     <</capture>>
   <</for>>
   <span id='deadwood-reblooms-home-wine-message'></span>

@@ -24,12 +24,12 @@ export default function (maplebirch: typeof window.maplebirch) {
         { src: '<<scienceicon>>', applybefore: '<<deadwood-reblooms-sydney-science-intro>>', expected: 1 },
         {
           srcmatch: /<<link \[\[[^|\]\r\n]+\|Science Lesson Socialise\]\]>><<\/link>>/,
-          to: '<<set _deadwood_reblooms_chat to maplebirch.get("Romance").sydney.chat>><<if _deadwood_reblooms_chat>><<lanLink ["Chat with Sydney", "和悉尼聊天"] "Science Lesson Socialise">><</lanLink>><<else>>$&<</if>>',
+          to: '<<set _sydney_chat to maplebirch.get("Romance").sydney.chat>><<if _sydney_chat>><<lanLink ["Chat with Sydney", "和悉尼聊天"] "Science Lesson Socialise">><</lanLink>><<else>>$&<</if>>',
           expected: 1
         },
         {
           src: '<<gharass>>',
-          applybefore: '<<if _deadwood_reblooms_chat>><<glove "Sydney">><</if>>',
+          applybefore: '<<if _sydney_chat>><<glove "Sydney">><</if>>',
           expected: 1
         }
       ],
@@ -51,7 +51,7 @@ export default function (maplebirch: typeof window.maplebirch) {
         },
         {
           src: '<<if $cool gte 80>>',
-          to: '<<set _deadwood_reblooms_partner to maplebirch.get("Romance").sydney.classmate>><<if _deadwood_reblooms_partner or $cool gte 80>><<if _deadwood_reblooms_partner>><<deadwood-reblooms-sydney-science-partner>><<else>>',
+          to: '<<set _sydney_partner to maplebirch.get("Romance").sydney.classmate>><<if _sydney_partner or $cool gte 80>><<if _sydney_partner>><<deadwood-reblooms-sydney-science-partner>><<else>>',
           expected: 1
         },
         {

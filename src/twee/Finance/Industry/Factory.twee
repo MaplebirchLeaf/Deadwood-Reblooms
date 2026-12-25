@@ -194,9 +194,9 @@
 <<set _factory to maplebirch.get('Finance').industry>><<set _factory_state to _factory.current>>
 <<if !_factory.available or !_factory.open or _factory_state.owned>><<deadwood-reblooms-industry-return>><<exit>><</if>>
 <h3><<= maplebirch.t(_factory.terms.sites[$Finance.industry.selected].name)>></h3>
-<<set _deadwood_reblooms_company to maplebirch.get('Finance').company, _deadwood_reblooms_corporate to false>>
-<<if _deadwood_reblooms_company.board.listed and _deadwood_reblooms_company.staff.accountant>>
-  <label><<checkbox '_deadwood_reblooms_corporate' false true>><<lanSwitch 'Use company funds' '使用企业资金'>> · <<printmoney _deadwood_reblooms_company.operations.budget>></label>
+<<set _company to maplebirch.get('Finance').company, _corporate to false>>
+<<if _company.board.listed and _company.staff.accountant>>
+  <label><<checkbox '_corporate' false true>><<lanSwitch 'Use company funds' '使用企业资金'>> · <<printmoney _company.operations.budget>></label>
   <br><<lanSwitch 'Subscription money first, then operating cash and workshop surpluses.' '先用募集款，再用经营账户和各厂留足周转金后的余款。'>><br>
 <<else>>
   <<lanSwitch 'Pay by debit card. Keep some money back for materials and wages.' '购厂用借记卡付款。记得留些钱买料、发工资。'>><br>
@@ -213,7 +213,7 @@
 <<set _factory_options to {}>>
 <<for _factory_product range _factory.terms.products>><<set _factory_options[maplebirch.t(_factory_product.name)] to _factory_product.id>><</for>>
 <label><<lanSwitch "Line for an existing workshop: " "现有厂房的生产线：">><<listbox '_factory_line' autoselect>><<optionsfrom _factory_options>><</listbox>></label><br><br>
-<<if _factory_state.site is 0 and $Finance.industry.worked and !_deadwood_reblooms_company.board.listed>>
+<<if _factory_state.site is 0 and $Finance.industry.worked and !_company.board.listed>>
   <<deadwood-reblooms-card 'Lease a line' '承包产线'>>
     <<lanSwitch 'Deposit ' '押金 '>><<printmoney _factory.terms.lease.deposit>> · <<lanSwitch 'Owner’s cut ' '厂主抽成 '>><<= Math.round(_factory.terms.lease.commission * 100)>>%<br>
     <<lanSwitch 'Three workers can start today. You pay wages and materials. Quotes show your cut. Finish all orders and collect payment before returning the line.' '三个工人当天开工，工资和原料由你出。报价已扣除抽成。交货收款后可退租，拿回扣除欠款和遣散费后的押金。'>><br><br>
@@ -231,7 +231,7 @@
   <</language>><br>
   <<deadwood-reblooms-finance-money _factory.purchasePrice.old>><br>
   <<icon 'industry/workshop.png'>><<lanLink ['Buy the old workshop (0:30)', '收购旧厂 (0:30)'] 'Deadwood Reblooms Factory'>>
-    <<set $Finance.industry.result to maplebirch.get('Finance').industry.acquire('old', _factory_line, undefined, _deadwood_reblooms_corporate) ? 'ok' : 'failed'>><<if $Finance.industry.result is 'ok'>><<pass 30>><</if>>
+    <<set $Finance.industry.result to maplebirch.get('Finance').industry.acquire('old', _factory_line, undefined, _corporate) ? 'ok' : 'failed'>><<if $Finance.industry.result is 'ok'>><<pass 30>><</if>>
   <</lanLink>>
 <</deadwood-reblooms-card>>
 <<deadwood-reblooms-card 'New building' '购地建厂'>>
@@ -242,20 +242,20 @@
       十四天后交付三个工位和两条不同的产线。工人要自己招，正常班的事故率减半。
   <</language>><br>
   <<deadwood-reblooms-finance-money _factory.purchasePrice.new>><br>
-  <<set _deadwood_reblooms_pairs to {}>>
+  <<set _pairs to {}>>
   <<for _index, _first range _factory.terms.products>>
     <<for _second range _factory.terms.products.slice(_index + 1)>>
-      <<set _deadwood_reblooms_pairs[maplebirch.t(_first.name) + ' + ' + maplebirch.t(_second.name)] to _first.id + '/' + _second.id>>
+      <<set _pairs[maplebirch.t(_first.name) + ' + ' + maplebirch.t(_second.name)] to _first.id + '/' + _second.id>>
     <</for>>
   <</for>>
-  <<set _deadwood_reblooms_pair to Object.values(_deadwood_reblooms_pairs).find(pair => pair.split('/').includes(_factory_line))>>
-  <label><<lanSwitch 'New lines: ' '新厂产线：'>><<listbox '_deadwood_reblooms_pair' autoselect>><<optionsfrom _deadwood_reblooms_pairs>><</listbox>></label><br>
+  <<set _pair_ids to Object.values(_pairs).find(pair => pair.split('/').includes(_factory_line))>>
+  <label><<lanSwitch 'New lines: ' '新厂产线：'>><<listbox '_pair_ids' autoselect>><<optionsfrom _pairs>><</listbox>></label><br>
   <<icon 'industry/construction.png'>><<lanLink ['Commission the new factory (0:30)', '签约建造新厂 (0:30)'] 'Deadwood Reblooms Factory'>>
-    <<set _deadwood_reblooms_lines to _deadwood_reblooms_pair.split('/')>>
-    <<set $Finance.industry.result to maplebirch.get('Finance').industry.acquire('new', _deadwood_reblooms_lines[0], _deadwood_reblooms_lines[1], _deadwood_reblooms_corporate) ? 'ok' : 'failed'>><<if $Finance.industry.result is 'ok'>><<pass 30>><</if>>
+    <<set _plant_lines to _pair_ids.split('/')>>
+    <<set $Finance.industry.result to maplebirch.get('Finance').industry.acquire('new', _plant_lines[0], _plant_lines[1], _corporate) ? 'ok' : 'failed'>><<if $Finance.industry.result is 'ok'>><<pass 30>><</if>>
   <</lanLink>>
 <</deadwood-reblooms-card>>
-<<if !$Finance.bank.debit_card and !_deadwood_reblooms_company.board.listed>><span class='blue'><<lanSwitch "You need a debit card and sufficient bank funds." "需要借记卡与足够的银行存款。">></span><br><</if>>
+<<if !$Finance.bank.debit_card and !_company.board.listed>><span class='blue'><<lanSwitch "You need a debit card and sufficient bank funds." "需要借记卡与足够的银行存款。">></span><br><</if>>
 <<deadwood-reblooms-industry-return>>
 
 :: Deadwood Reblooms Factory Funds

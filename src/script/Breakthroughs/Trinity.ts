@@ -37,9 +37,7 @@ export default function Trinity(maplebirch: typeof window.maplebirch) {
         {
           // 重复使用原版整张形态卡，保留每种部件的样式、颜色与隐藏选项。
           srcmatch: /<<if _divine>>(?=\s*<div @class="_animal)/,
-          applybefore:
-            '<<set _deadwood_reblooms_trinity_divine to _divine>>' +
-            '<<for _divine range ($Breakthroughs.trinity.unlocked ? ["angel", "fallenangel", "demon"].filter(name => V[name] > 1) : [_divine])>>',
+          applybefore: '<<set _trinity_divine to _divine>>' + '<<for _divine range ($Breakthroughs.trinity.unlocked ? ["angel", "fallenangel", "demon"].filter(name => V[name] > 1) : [_divine])>>',
           expected: 1
         },
         {
@@ -49,7 +47,7 @@ export default function Trinity(maplebirch: typeof window.maplebirch) {
         },
         {
           src: '<<if _animal>>',
-          applybefore: '<</for>><<set _divine to _deadwood_reblooms_trinity_divine>>',
+          applybefore: '<</for>><<set _divine to _trinity_divine>>',
           expected: 1
         }
       ],

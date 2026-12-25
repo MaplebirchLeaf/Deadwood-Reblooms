@@ -41,7 +41,7 @@ export default class CompanyAscension {
       action: () => {
         // 原版随即调用 gwylanNobody，未造访森林商店时也需要格威岚的计时器。
         if (!V.gwylan) core.SugarCube.Wikifier.wikifyEval('<<initnpc "Gwylan">>');
-        T.deadwood_reblooms_ascension = V.Finance.company.ascension.accepted;
+        T.ascension = V.Finance.company.ascension.accepted;
       },
       extra: { passage: ['Skyscraper Ascend'] }
     });
@@ -113,7 +113,7 @@ export default class CompanyAscension {
   }
 
   public get canAwaken(): boolean {
-    return !!T.deadwood_reblooms_ascension && !V.replayScene && !V.statFreeze && !V.frozenValues && V.avery_fate === 'ascended' && V.fake_artefact !== 'Avery';
+    return !!T.ascension && !V.replayScene && !V.statFreeze && !V.frozenValues && V.avery_fate === 'ascended' && V.fake_artefact !== 'Avery';
   }
 
   public prepare(): boolean {

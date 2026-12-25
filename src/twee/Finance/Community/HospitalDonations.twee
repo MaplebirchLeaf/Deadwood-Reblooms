@@ -2,14 +2,14 @@
 
 <<widget 'deadwood-reblooms-hospital-donation-link'>><<silently>>
   <<set _hospital_aid to maplebirch.get('Finance').donations.aid>>
-  <<set _deadwood_reblooms_gifts to maplebirch.get('Finance').donations>>
+  <<set _gifts to maplebirch.get('Finance').donations>>
 <</silently>>
   <<set $_menu to document.querySelector('#passage-content a[data-passage="Pharmacy"]')>>
-  <<if !_deadwood_reblooms_gifts.onSite or !$_menu>><<exit>><</if>>
+  <<if !_gifts.onSite or !$_menu>><<exit>><</if>>
   <<if _hospital_aid.canVisit('hospital')>>
     <<icon 'medicine/routine-consultation.png'>><<linkreplace `lanSwitch('Ask for a cold pack (0:20)', '找护士冷敷 (0:20)')`>>
       <<if _hospital_aid.canVisit('hospital')>>
-        <<set $Finance.donations.aid.hospital.visit_week to _deadwood_reblooms_gifts.week>>
+        <<set $Finance.donations.aid.hospital.visit_week to _gifts.week>>
         <<pass 20>><<pain -12>><<stress -6>>
         <<lanSwitch '“Twenty minutes. If I catch you giving up your seat again I’ll be treating you on the floor.”' '“敷二十分钟。你要是再把座位让给别人，待会儿我可就得蹲地上给你看病了。”'>><<lpain>><<lstress>>
         <<run updateMoment()>>
@@ -19,14 +19,14 @@
 <</widget>>
 
 <<widget 'deadwood-reblooms-hospital-monitor'>>
-  <<set _deadwood_reblooms_gifts to maplebirch.get('Finance').donations>>
-  <<if !_deadwood_reblooms_gifts.onSite or !_deadwood_reblooms_gifts.ready('hospital')>><<exit>><</if>>
+  <<set _gifts to maplebirch.get('Finance').donations>>
+  <<if !_gifts.onSite or !_gifts.ready('hospital')>><<exit>><</if>>
   <<if $passage is 'Hospital Bed'>>
     <<lanSwitch 'The bed number covers half the donor sticker on the monitor. Today it’s your bed.' '监护仪上的捐赠标签让床号盖住了一半。今天轮到你睡这张床。'>><br><br>
-  <<elseif _deadwood_reblooms_gifts.pending('hospital')>>
+  <<elseif _gifts.pending('hospital')>>
     <<lanSwitch 'A nurse holds out a clip. "Got five minutes? I’ve tried this on three nurses and apparently we all need to lie down."' '护士朝你递来个指夹。“有五分钟吗？试了三个护士，这机器说我们都该躺下歇歇。”'>><br><br>
     <<linkreplace `lanSwitch('Help the nurse test the monitor (0:05)', '帮护士试试监护仪 (0:05)')`>>
-      <<if _deadwood_reblooms_gifts.follow('hospital')>>
+      <<if _gifts.follow('hospital')>>
         <<famegood 1>><<pass 5>>
         <<if $pain gt 0>>
           <<lanSwitch '“Does that hurt?” You nod. The nurse takes the clip off your sore hand. “Other one, then. I’m testing the machine, not you.”' '“疼？”你点头。护士把夹子换到了另一只手上。“早说嘛，我这儿测的是机器，可没想折腾你。”'>>

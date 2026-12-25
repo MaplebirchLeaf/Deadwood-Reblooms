@@ -1,7 +1,7 @@
 :: Deadwood Reblooms Robin Accounts
 <<set $outside to 0>><<effects>><<endevent>>
-<<set _deadwood_reblooms_robin to maplebirch.get('Romance').robin>>
-<<if $location is 'home' and _deadwood_reblooms_robin.shop.present>>
+<<set _robin_info to maplebirch.get('Romance').robin>>
+<<if $location is 'home' and _robin_info.shop.present>>
   <<npc Robin>><<person1>>
   <<if $Romance.robin.shop>>
     <<lanSwitch '“Someone asked for the usual,” Robin says. “I knew what they meant!”' '“有人来买饮料，跟我说，照旧。”罗宾笑了起来。“我还真知道该做哪杯！”'>>
@@ -17,29 +17,29 @@
   <br><br>
 <</if>>
 <<deadwood-reblooms-dynamicblock 'deadwood-reblooms-robin-accounts'>>
-  <<lanSwitch 'Expected this week: ' '本周预计收入：'>><<printmoney `_deadwood_reblooms_robin.income * 100`>><br>
+  <<lanSwitch 'Expected this week: ' '本周预计收入：'>><<printmoney `_robin_info.income * 100`>><br>
   <<lanSwitch 'Last week: ' '上周收入：'>><<printmoney `$Romance.robin.weekly_income * 100`>><br>
-  <<lanSwitch 'Savings: ' '积蓄：'>><<printmoney `_deadwood_reblooms_robin.funds * 100`>>
-  <<if _deadwood_reblooms_robin.rent.due gt 0>>
-    <br><<lanSwitch 'Rent: ' '房租：'>><<printmoney `_deadwood_reblooms_robin.rent.due * 100`>>
+  <<lanSwitch 'Savings: ' '积蓄：'>><<printmoney `_robin_info.funds * 100`>>
+  <<if _robin_info.rent.due gt 0>>
+    <br><<lanSwitch 'Rent: ' '房租：'>><<printmoney `_robin_info.rent.due * 100`>>
     <<if $robin.rent.pcPaysForRobin and !$Romance.robin.self_rent>><<lanSwitch ' (paid by you)' '（由你代付）'>><</if>>
   <</if>>
-  <<if _deadwood_reblooms_robin.rent.debt gt 0>>
-    <br><<lanSwitch 'Rent arrears: ' '欠租：'>><<printmoney `_deadwood_reblooms_robin.rent.debt * 100`>>
+  <<if _robin_info.rent.debt gt 0>>
+    <br><<lanSwitch 'Rent arrears: ' '欠租：'>><<printmoney `_robin_info.rent.debt * 100`>>
   <</if>>
   <<if $Romance.robin.solidarity>>
     <br><<lanSwitch 'Orphanage fund: ' '孤儿院基金：'>><<printmoney `$Romance.robin.care_fund * 100`>>
   <</if>>
   <<if $Romance.robin.loan gt 0>>
     <br><<lanSwitch 'Owed to you: ' '未还借款：'>><<printmoney `$Romance.robin.loan * 100`>>
-    <<if _deadwood_reblooms_robin.shop.present and _deadwood_reblooms_robin.affords($Romance.robin.loan)>>
+    <<if _robin_info.shop.present and _robin_info.affords($Romance.robin.loan)>>
       <br><<icon 'finance/repayment.png'>><<lanLink ["Accept repayment", '收下还款'] 'Deadwood Reblooms Robin Loan Repayment'>><</lanLink>>
     <</if>>
   <</if>>
   <<if $Romance.robin.shop_staff gt 0>><br><br>
     <span class='blue'><<lanSwitch 'Permanent staff: ' '正式店员：'>><<print $Romance.robin.shop_staff>></span><br>
-    <<if _deadwood_reblooms_robin.shop.employees.length gt 0>>
-      <<for _robin_employee_key range _deadwood_reblooms_robin.shop.employeeKeys>>
+    <<if _robin_info.shop.employees.length gt 0>>
+      <<for _robin_employee_key range _robin_info.shop.employeeKeys>>
         <<if $per_npc[_robin_employee_key]>>
           <<= $per_npc[_robin_employee_key].name>> ·
           <<if $per_npc[_robin_employee_key].shop_orphan>>
@@ -50,61 +50,61 @@
         <</if>>
       <</for>>
     <</if>>
-    <<lanSwitch 'Extra shop sales from staff:' '店员带来的额外销售：'>> <<printmoney `_deadwood_reblooms_robin.shop.staffSales * 100`>><br>
-    <<lanSwitch 'Weekly wages:' '每周工资：'>> <<printmoney `_deadwood_reblooms_robin.shop.staffWages * 100`>>
+    <<lanSwitch 'Extra shop sales from staff:' '店员带来的额外销售：'>> <<printmoney `_robin_info.shop.staffSales * 100`>><br>
+    <<lanSwitch 'Weekly wages:' '每周工资：'>> <<printmoney `_robin_info.shop.staffWages * 100`>>
   <</if>>
   <<if $Romance.robin.tutor_lessons gt 0>>
-    <br><<lanSwitch 'Tutoring this week: ' '本周家教收入：'>><<printmoney `_deadwood_reblooms_robin.tutoring.income * 100`>>
+    <br><<lanSwitch 'Tutoring this week: ' '本周家教收入：'>><<printmoney `_robin_info.tutoring.income * 100`>>
   <</if>>
-  <<if _deadwood_reblooms_robin.balloon.income gt 0>>
-    <br><<lanSwitch 'Balloon stall referrals: ' '气球摊提成：'>><<printmoney `_deadwood_reblooms_robin.balloon.income * 100`>>
+  <<if _robin_info.balloon.income gt 0>>
+    <br><<lanSwitch 'Balloon stall referrals: ' '气球摊提成：'>><<printmoney `_robin_info.balloon.income * 100`>>
   <</if>>
   <<if $Romance.robin.fish_sold_day is Time.days and $Romance.robin.fish_earnings_today gt 0>>
     <br><<lanSwitch 'Today’s fish special: ' '今日烤鱼收入：'>><<printmoney `$Romance.robin.fish_earnings_today * 100`>>
   <</if>>
   <<if $Romance.robin.shop>>
     <br><br><<lanSwitch 'Shop working money: ' '店铺周转金：'>><<printmoney $Romance.robin.investment.treasury>><br>
-    <<lanSwitch 'Weekly profit: ' '每周净利润：'>><<printmoney `_deadwood_reblooms_robin.shop.weeklyProfit * 100`>>
+    <<lanSwitch 'Weekly profit: ' '每周净利润：'>><<printmoney `_robin_info.shop.weeklyProfit * 100`>>
     <br><<lanSwitch 'Crates of ingredients: ' '原料箱：'>><<print $Romance.robin.shop_stock>>
-    <<set _deadwood_reblooms_fund to $Romance.robin.investment>>
-    <<if $location is 'deadwood_reblooms_robin_shop' and _deadwood_reblooms_fund.agreed>>
-      <<if _deadwood_reblooms_fund.restricted gt 0>><br><<lanSwitch 'Reserved for the shop: ' '银行专款：'>><<printmoney _deadwood_reblooms_fund.restricted>><</if>>
-      <br><<lanSwitch 'Owed to you by the shop: ' '店里欠你的钱：'>><<printmoney _deadwood_reblooms_fund.loans.pc>>
-      <<if _deadwood_reblooms_fund.loans.partner gt 0>><br><<lanSwitch 'Owed to Robin: ' '欠罗宾的钱：'>><<printmoney _deadwood_reblooms_fund.loans.partner>><</if>>
-      <br><<lanSwitch 'Your dividends to date: ' '已领分红：'>><<printmoney _deadwood_reblooms_fund.dividends>>
+    <<set _fund to $Romance.robin.investment>>
+    <<if $location is 'deadwood_reblooms_robin_shop' and _fund.agreed>>
+      <<if _fund.restricted gt 0>><br><<lanSwitch 'Reserved for the shop: ' '银行专款：'>><<printmoney _fund.restricted>><</if>>
+      <br><<lanSwitch 'Owed to you by the shop: ' '店里欠你的钱：'>><<printmoney _fund.loans.pc>>
+      <<if _fund.loans.partner gt 0>><br><<lanSwitch 'Owed to Robin: ' '欠罗宾的钱：'>><<printmoney _fund.loans.partner>><</if>>
+      <br><<lanSwitch 'Your dividends to date: ' '已领分红：'>><<printmoney _fund.dividends>>
       <br><<lanSwitch 'Each week you and Robin split what’s left after setting aside the reserve and any money the shop owes.' '每周留足周转金和要还的钱，剩下的你和罗宾平分。'>>
       <<if !$statFreeze and !$replayScene and !$frozenValues and !$combat and !$nextPassage and !$nextPassageCheck>>
-        <<set _deadwood_reblooms_reserve to _deadwood_reblooms_fund.reserve / 100>>
-        <<set _deadwood_reblooms_shop to _deadwood_reblooms_robin.shop>>
+        <<set _reserve to _fund.reserve / 100>>
+        <<set _shop to _robin_info.shop>>
         <br><br>
-        <label><<lanSwitch 'Keep in reserve (£) ' '预留周转金 (£) '>><<numberbox '_deadwood_reblooms_reserve' _deadwood_reblooms_reserve>></label>
+        <label><<lanSwitch 'Keep in reserve (£) ' '预留周转金 (£) '>><<numberbox '_reserve' _reserve>></label>
         <<lanLink ['Save', '保存']>>
-          <<run _deadwood_reblooms_shop.partnership.hold(Number(_deadwood_reblooms_reserve))>>
+          <<run _shop.partnership.hold(Number(_reserve))>>
           <<run updateMoment('Romance'); Dynamic.render('deadwood-reblooms-robin-accounts')>>
         <</lanLink>>
         <<if $money gte 10000>>
           <br><<icon 'finance/working-reserve.png'>><<lanLink ['Lend the shop £100', '垫付 £100']>>
-            <<run _deadwood_reblooms_shop.partnership.contribute(100)>>
+            <<run _shop.partnership.contribute(100)>>
             <<run updateMoment('Romance', 'money'); Dynamic.render('deadwood-reblooms-robin-accounts')>>
           <</lanLink>>
         <</if>>
-        <<if _deadwood_reblooms_fund.loans.pc gt _deadwood_reblooms_fund.restricted and _deadwood_reblooms_fund.treasury gt _deadwood_reblooms_fund.restricted>>
+        <<if _fund.loans.pc gt _fund.restricted and _fund.treasury gt _fund.restricted>>
           <br><<icon 'finance/repayment.png'>><<lanLink ['Take your money back', '收回垫款']>>
-            <<run _deadwood_reblooms_shop.partnership.repay()>>
+            <<run _shop.partnership.repay()>>
             <<run updateMoment('Romance', 'money', 'Finance'); Dynamic.render('deadwood-reblooms-robin-accounts')>>
           <</lanLink>>
         <</if>>
-        <<if _deadwood_reblooms_shop.present>>
-          <<if _deadwood_reblooms_robin.affords(100)>>
+        <<if _shop.present>>
+          <<if _robin_info.affords(100)>>
             <br><<icon 'finance/working-reserve.png'>><<lanLink ['Ask Robin to put in £100', '请罗宾垫付 £100']>>
-              <<run _deadwood_reblooms_shop.fundFromRobin(100)>>
+              <<run _shop.fundFromRobin(100)>>
               <<run updateMoment('Romance', 'robin'); Dynamic.render('deadwood-reblooms-robin-accounts')>>
             <</lanLink>>
           <</if>>
-          <<if _deadwood_reblooms_fund.loans.partner gt 0 and _deadwood_reblooms_fund.treasury gt _deadwood_reblooms_fund.restricted>>
+          <<if _fund.loans.partner gt 0 and _fund.treasury gt _fund.restricted>>
             <br><<icon 'finance/repayment.png'>><<lanLink ['Repay Robin', '还钱给罗宾']>>
-              <<if _deadwood_reblooms_shop.present and _deadwood_reblooms_shop.partnership.repay(true)>>
-                <<run _deadwood_reblooms_shop.partnership.collect()>>
+              <<if _shop.present and _shop.partnership.repay(true)>>
+                <<run _shop.partnership.collect()>>
               <</if>>
               <<run updateMoment('Romance', 'robin'); Dynamic.render('deadwood-reblooms-robin-accounts')>>
             <</lanLink>>
@@ -113,7 +113,7 @@
       <</if>>
     <</if>>
   <</if>>
-  <<if _deadwood_reblooms_robin.shop.canBorrowLoan>>
+  <<if _robin_info.shop.canBorrowLoan>>
     <br><<icon 'finance/bank-withdraw.png'>><<lanLink ['Lend Robin £2,000 from your account', '从账户借给罗宾 £2,000'] 'Deadwood Reblooms Robin Bank Support'>><</lanLink>>
   <</if>>
 <</deadwood-reblooms-dynamicblock>>
