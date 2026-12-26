@@ -103,7 +103,8 @@ export default class NPCSidebarPortrait implements Module {
         const hawk = C.npc[name];
         hawk.hair_side_type = 'french bob';
         hawk.hair_fringe_type = 'sweep';
-        hawk.hair_sides_length = hawk.hair_fringe_length = 400;
+        hawk.hair_sides_length = 800;
+        hawk.hair_fringe_length = 400;
         return;
       }
       const portrait = named[name];
