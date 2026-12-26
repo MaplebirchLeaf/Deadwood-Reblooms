@@ -13,6 +13,7 @@ import Symbiosis from './LifeSimulation/Symbiosis';
 import type { HistoryProjectState } from './LifeSimulation/School/Exhibition';
 
 export interface LifeSimulationState {
+  symbiosis_granted: boolean;
   bailey_rent_debt: number;
   body_growth: BodyGrowthState;
   history_project: HistoryProjectState;

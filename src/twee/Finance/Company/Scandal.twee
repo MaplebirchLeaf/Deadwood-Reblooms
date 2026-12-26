@@ -1,6 +1,9 @@
 :: Deadwood Reblooms Scandal Widgets [widget]
 
 <<widget 'deadwood-reblooms-scandal-entry'>>
+  <<if !$Finance.scandal.active_threat and $Finance.scandal.last?.return_to is $passage and previous(1) is 'Deadwood Reblooms Private Notice'>>
+    <<deadwood-reblooms-scandal-reply>><<exit>>
+  <</if>>
   <<set _scandal_offer to maplebirch.get('Finance').scandal.offer()>>
   <<if !_scandal_offer>><<exit>><</if>>
   <<if $passage is 'Deadwood Reblooms Financial Centre'>>
@@ -12,7 +15,25 @@
       <<case 'shareholder'>><<lanSwitch 'Someone has slipped a second set of papers under your copy of the agenda.' '有人在你的那份议程底下塞了另一叠纸。'>>
     <</switch>>
   <</if>><br><br>
-  <<icon 'industry/orders.png'>><<lanLink ['See what they want', '看看对方想要什么'] 'Deadwood Reblooms Private Notice'>><<set $Finance.scandal.active_threat.read_at to $passage>><<endevent>><</lanLink>><br><br>
+  <<investigateicon>><<lanLink `_scandal_offer.source is 'letter' ? ['Open the letter', '拆开信封'] : ['See what they want', '看看对方想要什么']` 'Deadwood Reblooms Private Notice'>><<set $Finance.scandal.active_threat.read_at to $passage>><<endevent>><</lanLink>><br><br>
+<</widget>>
+
+<<widget 'deadwood-reblooms-scandal-reply'>>
+  <<switch $Finance.scandal.last.response>>
+    <<case 'pay'>><<lanSwitch 'You pay up. When you ask for the originals, they send you another copy.' '你付了钱，开口要原件。对方又送来一份复印件。'>>
+    <<case 'landry'>><<lanSwitch '“You were right about the paper,” Landry tells you later. “You were wrong about who sent it. <span class="green">It’s dealt with.</span> Now leave it alone.”' '后来兰德里给你带了话。“纸上的事你猜对了。送信的人你猜错了。<span class="green">收拾好了</span>，别再去碰。”'>>
+    <<case 'mickey'>><<lanSwitch 'Mickey shows you two copies with the same mistake. “Only one person could have sent both.” The demand is withdrawn before you see another copy.' '米奇给你看两份复印件，上面错的是同一个地方。“两份都能送出去的，只有一个人。”你没再收到第三份，对方撤回了要求。'>>
+    <<case 'quinn'>><<lanSwitch 'Quinn’s office calls it a misunderstanding. By the afternoon, even the people who asked for money are repeating it.' '奎恩办公室说这是一场误会。到了下午，连伸手要钱的人也改口说是误会。'>>
+    <<case 'avery'>><<lanSwitch '“I’ve made it clear whose time they’re wasting,” Avery tells you. “I’d rather not have to explain it a second time.”' '“我已经告诉他们，耽误的是谁的时间。”艾弗里说，“我希望用不着再解释第二遍。”'>>
+    <<case 'public'>>
+      <<lanSwitch 'By evening the whole town knows someone tried to blackmail you. <span class="purple">They’ve seen the evidence, too.</span>' '没过多久，全镇都知道有人勒索你了。<span class="purple">连你被人抓住什么把柄，他们都知道了。</span>'>>
+      <<if $Finance.scandal.last.market>>
+        <br><span class='red'><<lanSwitch 'The share price will feel it when the market next opens.' '下次开市，股价恐怕要跌了。'>></span>
+      <</if>>
+      <<if $Finance.scandal.last.school>>
+        <br><<lanSwitch 'The head asks the school office to keep copies of any further complaints.' '校长让办公室把后续收到的投诉都留一份。'>>
+      <</if>>
+  <</switch>><br><br>
 <</widget>>
 
 <<widget 'deadwood-reblooms-scandal-contact'>>
@@ -20,14 +41,16 @@
   <<set _scandal_contact to _scandal_contacts?.streetContact>>
   <<if !_scandal_contact>><<exit>><</if>>
   <<if maplebirch.get('Finance').spendingMoney gte _scandal_contacts.streetFee>>
-    <<socialiseicon 'ask'>>
     <<capture _scandal_contact>>
-      <<investigateicon>><<lanLink ['Ask who is behind the demand', '托人查查是谁在勒索'] 'Deadwood Reblooms Private Notice'>>
-        <<run maplebirch.get('Finance').scandal.resolve(_scandal_contact)>>
-        <<endevent>>
-      <</lanLink>>
+      <span id='deadwood-reblooms-scandal-contact'>
+        <<investigateicon>><<lanLink ['Ask who is behind the demand', '托人查查是谁在勒索']>>
+          <<if _scandal_contacts.resolve(_scandal_contact)>>
+            <<run updateMoment()>>
+            <<replace '#deadwood-reblooms-scandal-contact'>><<deadwood-reblooms-scandal-reply>><</replace>>
+          <</if>>
+        <</lanLink>> · <<deadwood-reblooms-finance-money _scandal_contacts.streetFee>><<lllove>><br>
+      </span>
     <</capture>>
-    · <<deadwood-reblooms-finance-money _scandal_contacts.streetFee>><br>
   <</if>>
 <</widget>>
 
@@ -36,7 +59,7 @@
 <<if !_scandal>><<exit>><</if>>
 <<if _notice>>
   <<switch _notice.source>>
-    <<case 'letter'>><<lanSwitch 'The first sheet names the people the other sheets are going to. <span class="red">Your name is the only one on the envelope.</span>' '信封只写了你的名字。<span class="red">信里第一张纸上，还列着下一批收信人。</span>'>>
+    <<case 'letter'>><<lanSwitch 'The envelope is addressed to you. Inside is a list of <span class="red">everyone else who’ll get a copy</span>.' '信封只写了你的名字。<span class="red">信里第一张纸上，还列着下一批收信人。</span>'>>
     <<case 'old_guard'>><<lanSwitch '“Bailey likes to know what people are worth.” They hold out a copy. “I thought I’d ask you first.”' '“贝利喜欢弄清楚一个人值多少钱。”对方递过一张复印件。“我想先问问你。”'>>
     <<case 'shareholder'>><<lanSwitch '“I can circulate this with the minutes,” a shareholder tells you. “It just depends what you want the meeting to cost.”' '“我可以把这份也附在会议纪要里。”一位股东说，“这得看你打算在这场会上花多少钱了。”'>>
   <</switch>><br><br>
@@ -50,33 +73,16 @@
   <</switch>><br><br>
   <<lanSwitch 'They want ' '对方开价 '>> <<deadwood-reblooms-finance-money _notice.fee>><br>
   <<if _scandal_finance.spendingMoney gte _notice.fee>>
-    <<icon 'finance/cash-envelope.png'>><<lanLink ['Pay for their silence', '付钱封口'] $passage>><<run maplebirch.get('Finance').scandal.resolve('pay')>><</lanLink>><br>
-  <</if>>
-  <<if maplebirch.get('StreetLife')>>
-    <span class='lblue'><i><<lanSwitch 'You could take this to Landry at the pub, or ask Mickey if you’ve already been introduced.' '可以拿去酒馆给兰德里看。如果已经有人引见，也可以去问米奇。'>></i></span><br>
+    <<icon 'finance/cash-envelope.png'>><<lanLink ['Pay for their silence', '付钱封口'] _scandal.returnPassage>><<run _scandal.resolve('pay')>><</lanLink>><br>
   <</if>>
   <<if _scandal_finance.politics.canCover>>
-    <<socialiseicon 'ask'>><<lanLink ['Call in Quinn’s help', '请奎恩出面'] $passage>><<run maplebirch.get('Finance').scandal.resolve('quinn')>><</lanLink>><br>
+    <<socialiseicon 'ask'>><<lanLink ['Call in Quinn’s help', '请奎恩出面'] _scandal.returnPassage>><<run _scandal.resolve('quinn')>><</lanLink>><br>
   <</if>>
   <<if _scandal_finance.underworld.avery>>
-    <<socialiseicon 'ask'>><<lanLink ['Ask Avery to intervene', '请艾弗里出面'] $passage>><<run maplebirch.get('Finance').scandal.resolve('avery')>><</lanLink>><br>
+    <<socialiseicon 'ask'>><<lanLink ['Ask Avery to intervene', '请艾弗里出面'] _scandal.returnPassage>><<run _scandal.resolve('avery')>><</lanLink>><<lllove>><br>
   <</if>>
-  <<refuseicon>><<lanLink ['Refuse and put the demand on record', '拒绝并公开勒索信'] $passage>><<run maplebirch.get('Finance').scandal.resolve('public')>><</lanLink>><br>
-<<elseif $Finance.scandal.last>>
-  <<switch $Finance.scandal.last.response>>
-    <<case 'pay'>><<lanSwitch 'The papers stay where they are. Whoever comes next will know what the last person got.' '那些材料没有传出去。下一个上门的人会知道，这一回对方拿了多少钱。'>>
-    <<case 'landry'>><<lanSwitch '“You were right about the paper,” Landry tells you later. “You were wrong about who sent it. <span class="green">It’s dealt with.</span> Now leave it alone.”' '后来兰德里给你带了话。“纸上的事你猜对了。送信的人你猜错了。<span class="green">收拾好了</span>，别再去碰。”'>>
-    <<case 'mickey'>><<lanSwitch 'Mickey shows you two copies with the same mistake. “Only one person could have sent both.” The demand is withdrawn before you see another copy.' '米奇给你看两份复印件，上面错的是同一个地方。“两份都能送出去的，只有一个人。”你没再收到第三份，对方撤回了要求。'>>
-    <<case 'quinn'>><<lanSwitch 'Quinn’s office calls it a misunderstanding. By the afternoon, even the people who asked for money are repeating it.' '奎恩办公室说这是一场误会。到了下午，连伸手要钱的人也改口说是误会。'>>
-    <<case 'avery'>><<lanSwitch '“I’ve made it clear whose time they’re wasting,” Avery tells you. “I’d rather not have to explain it a second time.”' '“我已经告诉他们，耽误的是谁的时间。”艾弗里说，“我希望用不着再解释第二遍。”'>>
-    <<case 'public'>>
-      <<lanSwitch 'You put the demand on record. People read the attachments too. At least nobody can sell you silence over these papers again.' '你公开了勒索信。大家也看了附在后面的材料。至少以后没人能再拿这些纸来向你要封口费。'>>
-      <<if $Finance.scandal.last.market>>
-        <br><span class='red'><<lanSwitch 'The share price will feel it when the market next opens.' '下一次开市时，股价会承压。'>></span>
-      <</if>>
-      <<if $Finance.scandal.last.school>>
-        <br><<lanSwitch 'The head asks the school office to keep copies of any further complaints.' '校长让办公室把后续收到的投诉都留一份。'>>
-      <</if>>
-  <</switch>><br><br>
+  <<icon 'company/project-files.png'>><<lanLink `_notice.source is 'letter' ? ['Publish the letter', '公开勒索信'] : ['Make the papers public', '公开这份材料']` _scandal.returnPassage>><<if _scandal.resolve('public')>><<def 1>><<famesocial 15>><</if>><</lanLink>><<gdef>><br><br>
+  <<lanLink ['Decide later', '以后再说'] _scandal.returnPassage>><</lanLink>><br>
+<<else>>
+  <<lanLink ['Next', '继续'] _scandal.returnPassage>><</lanLink>><br>
 <</if>>
-<<getouticon>><<lanLink `_notice ? ['Leave it for now', '先离开'] : ['Leave', '离开']` _scandal.returnPassage>><</lanLink>><br>

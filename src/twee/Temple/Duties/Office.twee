@@ -12,9 +12,10 @@
       and !(Time.weekDay is 1 and Time.hour gte 11 and Time.hour lt 13 and !$daily.massAttended)>>
     <<set _dutyToday to _dutySafe and $Temple.duties.enrolled
       and $Temple.duties.duty_day isnot Math.floor(Time.days)>>
-    <<set _dutyReport to _dutyOffice and $Temple.duties.case
+    <<set _caseReadyToFile to $Temple.duties.case
       and ($Temple.duties.case.stage is 'report'
       or ($Temple.duties.case.stage is 'combat' and !$combat))>>
+    <<set _dutyReport to _dutyOffice and _caseReadyToFile>>
     <<set _field_outing_expired to ['crate', 'ritual'].includes($Temple.duties.case?.id) and $Temple.duties.case.stage is 'field'
       and $Temple.duties.case.clues.includes('departed')
       and !$Temple.duties.case.clues.includes('party-day:' + Math.floor(Time.days))>>
@@ -145,7 +146,7 @@
 <<widget 'deadwood-reblooms-temple-duty-book-body'>>
   <<if !$Temple.duties.enrolled>>
     <<socialiseicon 'ask'>>
-    <<deadwood-reblooms-temple-duty-action `['Offer to help (0:10)', '提供帮助 (0:10)']` 10 'Deadwood Reblooms Temple Task Done'>>
+    <<deadwood-reblooms-temple-duty-action `['Offer to help (0:10)', '提供帮助 (0:10)']` 10>>
       <<if !$Temple.duties.enrolled>>
         <<set $Temple.duties.enrolled to true>>
         <<set $Temple.duties.note to 'joined'>>
@@ -154,74 +155,64 @@
     <br>
   <<else>>
     <<deadwood-reblooms-temple-priest-rota-link>>
-    <<if _dutyToday and Time.hour * 60 + Time.minute lte 17 * 60>>
-      <<icon 'temple/duties-book.png'>>
-      <<lanLink ['Read today\'s rota', '看今天的轮值表'] 'Deadwood Reblooms Temple Shift'>>
-      <</lanLink>>
-      <br>
+    <<if _lamps>>
+      <<icon 'temple/candle-lantern.png'>>
+      <<deadwood-reblooms-temple-duty-action `['Tend the lamps (0:35)', '擦灯添油 (0:35)']` 35>>
+        <<deadwood-reblooms-temple-duty-finish 'lamps' 3>>
+        <<if _shift_complete>><<housekeeping 1>><</if>>
+      <</deadwood-reblooms-temple-duty-action>><<ghousekeeping>><<ggggrace>><br>
     <</if>>
     <<if _dutyReport>>
       <<socialiseicon 'ask'>>
       <<lanLink ['Report to Jordan', '向约旦汇报'] 'Deadwood Reblooms Temple Report'>>
       <</lanLink>>
-      <<if $Temple.duties.case?.id>>
-        — <<deadwood-reblooms-temple-case-title $Temple.duties.case.id>>
-      <</if>>
-      <br>
+      — <<deadwood-reblooms-temple-case-title $Temple.duties.case.id>><br>
     <<elseif $Temple.duties.case?.stage is 'field'>>
-      <<icon 'temple/duties-book.png'>>
-      <<lanLink ['Read the instructions', '查看委托'] 'Deadwood Reblooms Temple Case Brief'>>
-      <</lanLink>>
-      <<if $Temple.duties.case?.id>>
-        — <<deadwood-reblooms-temple-case-title $Temple.duties.case.id>>
-      <</if>>
-      <br>
-    <<elseif !$Temple.duties.case and _dutyNext and !$Temple.duties.reports[_dutyNext]>>
-      <<if _duty_case_ready>>
-        <<socialiseicon 'ask'>>
-        <<lanLink ['Ask what needs investigating', '询问需要调查的事情'] 'Deadwood Reblooms Temple Case Brief'>>
-        <</lanLink>>
-        — <<deadwood-reblooms-temple-case-title _dutyNext>>
-        <br>
+      <<icon 'temple/duties-book.png'>><<lanLink ['Read the instructions', '查看委托'] 'Deadwood Reblooms Temple Case Brief'>><</lanLink>>
+      — <<deadwood-reblooms-temple-case-title $Temple.duties.case.id>><br>
+    <<elseif !$Temple.duties.case and _dutyNext>>
+      <<if !_duty_case_ready>>
+        <span class='lblue'><<lanSwitch 'Jordan will have more work for you after the vigil.' '通过守夜试炼后，约旦还有事要托你办。'>></span><br>
       <<else>>
-        <span class='lblue'>
-          <<lanSwitch 'Jordan will entrust this investigation to you after you have passed the vigil.' '通过守夜试炼后，约旦会把这件外勤托付给你。'>>
-          <br>
-          <<deadwood-reblooms-temple-case-title _dutyNext>>
-        </span><br>
+        <<socialiseicon 'ask'>>
+        <<if $Temple.duties.reports[_dutyNext]>>
+          <<capture _dutyNext>>
+            <<deadwood-reblooms-temple-duty-action `['Ask to try again (0:05)', '再接一次委托 (0:05)']` 5 'Deadwood Reblooms Temple Case Brief'>>
+              <<deadwood-reblooms-temple-case-take _dutyNext>>
+            <</deadwood-reblooms-temple-duty-action>>
+          <</capture>>
+        <<else>>
+          <<lanLink ['Ask about the investigation', '询问调查的事'] 'Deadwood Reblooms Temple Case Brief'>><</lanLink>>
+        <</if>>
+        — <<deadwood-reblooms-temple-case-title _dutyNext>><br>
       <</if>>
     <</if>>
-    <<for _retryId range ['echo', 'roots', 'crate', 'ritual']>>
-      <<deadwood-reblooms-temple-case-availability _retryId true>>
-      <<if _case_available>>
-        <<capture _retryId>>
-          <<socialiseicon>>
-          <<deadwood-reblooms-temple-duty-action `['Retry the assignment (0:05)', '重新接取委托 (0:05)']` 5 'Deadwood Reblooms Temple Case Brief'>>
-            <<deadwood-reblooms-temple-case-take _retryId true>>
-          <</deadwood-reblooms-temple-duty-action>>
-          — <<deadwood-reblooms-temple-case-title _retryId>><br>
-        <</capture>>
-      <</if>>
-    <</for>>
   <</if>>
 <</widget>>
 
 <<widget 'deadwood-reblooms-temple-case-title'>>
   <<switch _args[0]>>
     <<case 'echo'>>
-      <<set _caseTitle to ['The Cellar', '地下储藏室']>>
+      <<lanSwitch 'The Cellar' '地下储藏室'>>
     <<case 'roots'>>
-      <<set _caseTitle to ['Old Docks Storehouse', '码头旧仓库']>>
+      <<lanSwitch 'Old Docks Storehouse' '码头旧仓库'>>
     <<case 'crate'>>
-      <<set _caseTitle to ['The Returned Crate', '退回的货箱']>>
+      <<lanSwitch 'The Returned Crate' '退回的货箱'>>
     <<case 'ritual'>>
-      <<set _caseTitle to ['The Forest Lime Kiln', '林间废弃石灰窑']>>
+      <<if $Temple.duties.case?.clues.includes('den-lead')>>
+        <<lanSwitch 'The Old Lime Kiln' '旧石灰窑'>>
+      <<else>>
+        <<lanSwitch 'The Missing Friend' '失踪的朋友'>>
+      <</if>>
   <</switch>>
-  <<if !_args[1]>><<lanSwitch _caseTitle>><</if>>
 <</widget>>
 
 :: Deadwood Reblooms Temple Office
 <<deadwood-reblooms-temple-duty-place>>
+<<set _shift_feedback to $Temple.duties.feedback is $passage and ['joined', 'lamps'].includes($Temple.duties.note)>>
+<<if _shift_feedback>>
+  <<deadwood-reblooms-temple-duty-feedback>><<deadwood-reblooms-temple-duty-task-note>><</deadwood-reblooms-temple-duty-feedback>>
+<</if>>
 <<if !_dutyOffice>>
   <<if !_dutyAccess>>
     <<lanSwitch 'The attendant points upstairs. "Have you seen the state of the bunks?"' '侍从指指楼上。“你上去瞧过那些床铺了吗？”'>>
@@ -231,14 +222,23 @@
   <<deadwood-reblooms-temple-duty-hall-back>>
   <<exit>>
 <</if>>
+<<set _lamps to _dutyToday and Time.hour * 60 + Time.minute lte 17 * 60>>
 <<if !$Temple.duties.enrolled>>
-  <<lanSwitch '“Can you spare an hour now and then, <<sister>>?” Jordan dips a pen in the ink and waits.' '“偶尔能抽出一个钟头吗，<<sister>>？”约旦蘸了蘸墨水，等你答话。'>>
-<<elseif _dutyToday and Time.hour * 60 + Time.minute lte 17 * 60>>
-  <<lanSwitch 'Jordan turns the book round for you. There are still a few gaps on today’s rota.' '约旦把职务簿转过来。今天的轮值表上还有几处空着。'>>
-<<else>>
-  <<lanSwitch 'Jordan turns the book round for you.' '约旦把职务簿转过来给你看。'>>
+  <<lanSwitch '“Can you spare an hour now and then, <<sister>>?” Jordan dips a pen in the ink and waits.' '“偶尔能抽出一个钟头吗，<<sister>>？”约旦蘸了蘸墨水，等你答话。'>><br><br>
+<<elseif _lamps>>
+  <<if !_shift_feedback>>
+    <<lanSwitch 'Jordan wipes a thumb on the edge of the page, leaving a black streak. “Oh dear. I’d better let you see to the lamps.”' '约旦用拇指抹了一下纸边，留下一道黑印。“哎呀。灯还是交给你擦吧。”'>><br>
+  <</if>>
+  <<if $temple_quarters lt 100>>
+    <<lanSwitch '“They could use a hand upstairs before 18:00, too.”' '“18:00 前，楼上收拾床铺也缺人手。”'>><br>
+  <</if>>
+  <<if _duties.kitchen>>
+    <<lanSwitch '“If you’d rather work this evening, River needs help at the soup kitchen from 18:00 to 20:00.”' '“想晚上来，就去施粥所帮瑞沃，18:00 到 20:00。”'>><br>
+  <</if>>
+  <<if !_shift_feedback or $temple_quarters lt 100 or _duties.kitchen>><br><</if>>
+<<elseif !_shift_feedback>>
+  <<lanSwitch 'Jordan turns the book round for you.' '约旦把职务簿转过来给你看。'>><br><br>
 <</if>>
-<br><br>
 <<deadwood-reblooms-temple-duty-book-body>>
 <<deadwood-reblooms-temple-spear-account>>
 <<deadwood-reblooms-temple-ordination-desk>>
@@ -246,29 +246,7 @@
 <br>
 <<getouticon>><<lanLink ['Back to Jordan', '回到约旦身边'] 'Temple Jordan'>><<endevent>><</lanLink>><br>
 
-:: Deadwood Reblooms Temple Shift
-<<deadwood-reblooms-temple-duty-place>>
-<<deadwood-reblooms-temple-duty-feedback>><<deadwood-reblooms-temple-duty-task-note>><</deadwood-reblooms-temple-duty-feedback>>
-<<if !_dutyOffice or !_dutyToday or Time.hour * 60 + Time.minute gt 17 * 60>>
-  <<deadwood-reblooms-temple-duty-back>>
-  <<exit>>
-<</if>>
-<<lanSwitch 'Jordan wipes a thumb on the edge of the page, leaving a black streak. “Oh dear. I’d better let you see to the lamps.”' '约旦用拇指抹了一下纸边，留下一道黑印。“哎呀。灯还是交给你擦吧。”'>>
-<<if $temple_quarters lt 100 and Time.dayState isnot 'night'>>
-  <br><<lanSwitch '“Or you could give them a hand upstairs before 18:00.”' '“要不就去楼上帮忙收拾床铺，18:00 前去就行。”'>>
-<</if>>
-<<if _duties.kitchen>>
-  <br><<lanSwitch '“River’s short of help this evening, too. Drop by the soup kitchen between 18:00 and 20:00.”' '“瑞沃今晚也缺人手。想去施粥所的话，18:00 到 20:00 之间过去。”'>>
-<</if>>
-<br><br>
-<<templeicon 'altar'>>
-<<deadwood-reblooms-temple-duty-action `['Tend the lamps (0:35)', '擦灯添油 (0:35)']` 35>>
-  <<deadwood-reblooms-temple-duty-finish 'lamps' 3>>
-  <<if _shift_complete>><<housekeeping 1>><</if>>
-<</deadwood-reblooms-temple-duty-action>><<ghousekeeping>><<ggggrace>><br><br>
-<<deadwood-reblooms-temple-duty-back>>
-
-:: Deadwood Reblooms Temple Task Done Widgets [widget]
+:: Deadwood Reblooms Temple Shift Widgets [widget]
 <<widget 'deadwood-reblooms-temple-duty-shift'>>
   <<deadwood-reblooms-temple-duty-check>>
   <<if !_dutyToday>><<exit>><</if>>
@@ -304,20 +282,14 @@
           你剪短灯芯，擦净玻璃上的烟灰。约旦把灯举到眼前。“怪不得昨晚看不清书上的字。”约旦把工钱递给你。
       <</switch>>
   <</language>>
+  <<if $Temple.duties.note is 'lamps'>> <<printmoney _duties.wages.lamps>><</if>>
   <<if $Temple.duties.note is 'lamps' and $Temple.duties.duties is 1 and !$Temple.duties.reports.echo>>
     <br><br>
     <<language>>
       <<option 'EN'>>
-        An attendant catches you on the way out. "There’s a knocking downstairs at the temple every night. If you’re willing to take a look, speak to Jordan."
+        An attendant leans over your shoulder. "Did you hear that knocking downstairs? Kept us up half the night."
       <<option 'CN'>>
-        临走时，一名侍从叫住你。“最近一到晚上，神殿楼下就有东西在敲。你要是愿意去看看，就跟约旦说一声。”
+        一名侍从从你肩头探过身来。“你擦灯的时候，听见楼下有东西敲了吗？昨晚闹了我们半宿。”
     <</language>>
   <</if>>
 <</widget>>
-
-:: Deadwood Reblooms Temple Task Done
-<<deadwood-reblooms-temple-duty-place>>
-<<deadwood-reblooms-temple-duty-task-note>>
-
-<br><br>
-<<deadwood-reblooms-temple-duty-back>>

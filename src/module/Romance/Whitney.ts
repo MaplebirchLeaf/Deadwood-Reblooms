@@ -41,10 +41,9 @@ class Whitney {
   }
 
   public reunite(): void {
+    if (V.Romance.whitney.aftercare_day < 0) return;
     const memory = maplebirch.npc.memory('Whitney');
-    if (V.Romance.whitney.aftercare_day >= 0 && memory.has('deadwood-reblooms:rescued') && memory.add('deadwood-reblooms:reunited')) {
-      maplebirch.SugarCube.Wikifier.wikifyEval("<<earnFeat 'Deadwood Reblooms Whitney Even Now'>>");
-    }
+    if (memory.has('deadwood-reblooms:rescued')) memory.add('deadwood-reblooms:reunited');
   }
 }
 export default Whitney;

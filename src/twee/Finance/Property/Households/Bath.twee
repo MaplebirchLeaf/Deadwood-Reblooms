@@ -69,6 +69,7 @@
         <<npcincr _bath.partner love 1>><<stress -2>>
       <</if>>
       <<if _action is 'join'>>
+        <<if $speech_attitude is 'bratty'>><<def 1>><<elseif $speech_attitude is 'meek'>><<sub 1>><</if>>
         <<strip>><<water>><<wash>><<stress -3>><<set $hygiene to 0>>
         <<set $Finance.real_estate.life.days['bath-finished:' + _bath.property_id + ':' + _bath.partner] to Math.floor(Time.days)>>
       <</if>>
@@ -92,44 +93,40 @@
 <<else>>
   <<run _estate.enter('bathroom')>><<effects>>
   <<npc _bath.partner>><<person1>>
+  <<set _bath_name to maplebirch.auto(_bath.partner)>>
   <<capture _bath>>
   <<if ['barge', 'sneak'].includes(_bath.action)>>
     <<if _bath.action is 'barge'>>
-      <<lanSwitch 'You push the bathroom door open without knocking. <<person>> turns sharply and reaches for a towel.' '你没敲门，直接推门走了进去。<<person>>猛地转过头，伸手扯过浴巾裹住身子。'>>
+      <<lanSwitch 'You push the bathroom door open without knocking. <<= _bath_name>> turns sharply and reaches for a towel.' '你没敲门，直接推门走了进去。<<= _bath_name>>猛地转过头，伸手扯过浴巾裹住身子。'>>
     <<else>>
-      <<lanSwitch 'Your foot catches the edge of the bath mat. At the sound, <<person>> turns off the water and pulls a towel around <<himself>>.' '你的脚勾到了浴垫边缘。听见动静，<<person>>关掉水，扯过浴巾裹住身子。'>>
+      <<lanSwitch 'Your foot catches the edge of the bath mat. At the sound, <<= _bath_name>> turns off the water and pulls a towel around <<himself>>.' '你的脚勾到了浴垫边缘。听见动静，<<= _bath_name>>关掉水，扯过浴巾裹住身子。'>>
     <</if>>
   <<elseif _bath.action is 'apologise'>>
-    <<lanSwitch 'You step back to the door and apologise for coming in uninvited. <<person>> keeps the towel around <<himself>> while you speak.' '你退回门边，为没打招呼就进来道歉。<<person>>听着，仍把浴巾裹在身上。'>>
+    <<lanSwitch 'You step back to the door and apologise for coming in uninvited. <<= _bath_name>> keeps the towel around <<himself>> while you speak.' '你退回门边，为没打招呼就进来道歉。<<= _bath_name>>听着，仍把浴巾裹在身上。'>>
   <<elseif _bath.action is 'greet'>>
-    <<lanSwitch 'You call out from the doorway. The water stops. A moment later, <<person>> draws the curtain aside, wrapped in a towel.' '你站在门边招呼了一声。水声停了，过了一会儿，<<person>>裹着浴巾拉开帘子。'>>
+    <<lanSwitch 'You call out from the doorway. The water stops. A moment later, <<= _bath_name>> draws the curtain aside, wrapped in a towel.' '你站在门边招呼了一声。水声停了，过了一会儿，<<= _bath_name>>裹着浴巾拉开帘子。'>>
   <<elseif _bath.action is 'wait'>>
     <<language>>
       <<option 'EN'>>
-        You wait until the water stops. A little later, <<person>> opens the door, wrapped in a towel.
+        You wait until the water stops. A little later, <<= _bath_name>> opens the door, wrapped in a towel.
       <<option 'CN'>>
-        你在门外等了一会儿。水声停下后，<<person>>裹着浴巾走了出来。
+        你在门外等了一会儿。水声停下后，<<= _bath_name>>裹着浴巾走了出来。
     <</language>>
   <<elseif _bath.action is 'towel'>>
     <<language>>
       <<option 'EN'>>
-        You knock and offer a clean towel. <<person>> opens the door a crack, keeping the old towel wrapped around <<himself>>, and takes it.
+        You knock and offer a clean towel. <<= _bath_name>> opens the door a crack, keeping the old towel wrapped around <<himself>>, and takes it.
       <<option 'CN'>>
-        你敲了敲门，说自己送来了干净浴巾。<<person>>把门打开一道缝，裹紧身上的旧浴巾，伸手接了过去。
+        你敲了敲门，说自己送来了干净浴巾。<<= _bath_name>>把门打开一道缝，裹紧身上的旧浴巾，伸手接了过去。
     <</language>>
   <<elseif _bath.action is 'ask'>>
     <<lanSwitch 'You ask whether there is room for you, too.' '你问能不能一起洗。'>>
   <<else>>
-    <<language>>
-      <<option 'EN'>>
-        You knock. The water stops, and <<person>> opens the door, holding a towel around <<himself>>.
-      <<option 'CN'>>
-        你敲了敲门。水声停了，<<person>>裹着浴巾把门打开。
-    <</language>>
+    <<lanSwitch 'You knock. The water stops.' '你敲了敲门。水声停了。'>>
   <</if>><br><br>
   <<if (_bath.intruded || ['barge', 'sneak'].includes(_bath.action)) && _bath.action isnot 'ask'>>
     <<if !['barge', 'sneak', 'apologise'].includes(_bath.action)>>
-      <<lanSwitch '<<person>> keeps the towel close. <<He>> has not forgotten your sudden entrance.' '<<person>>仍把浴巾攥在身前，显然没忘记你刚才突然进门的事。'>>
+      <<lanSwitch '<<= _bath_name>> keeps the towel close. <<He>> has not forgotten your sudden entrance.' '<<= _bath_name>>仍把浴巾攥在身前，显然没忘记你刚才突然进门的事。'>>
     <<else>>
     <<switch _bath.partner>>
       <<case 'Robin'>>
@@ -281,9 +278,9 @@
           <<lanSwitch '"Thank you." Avery takes the fresh towel cleanly. "Leave the bathroom clear for five more minutes."' '“谢谢。”艾弗里利落地接过干净浴巾。“再给我五分钟。”'>>
         <</if>>
       <<elseif C.npc.Avery.love >= 50 and C.npc.Avery.lust >= 40>>
-        <<lanSwitch 'Avery opens the door a fraction, hair damp and eyes warm. "I\'ll be out shortly. Wait for me."' '艾弗里把门开出一条缝，发梢还滴着水，眼神却温和了许多。“我很快就好，等我一下。”'>>
+        <<lanSwitch 'Avery opens the door a fraction. "I\'ll be out shortly. Wait for me."' '艾弗里把门开了条缝。“我很快就好，等我一下。”'>>
       <<else>>
-        <<lanSwitch 'Avery opens the door just enough to look out, hair still damp. "I\'ll be done shortly. You\'re up early."' '艾弗里把门开出一条缝，头发还湿着。“我很快就好。今天起得挺早。”'>>
+        <<lanSwitch 'Avery opens the door just enough to look out, hair still damp. "I\'ll be done shortly. Do you need something?"' '艾弗里把门开出一条缝，头发还湿着。“我很快就好。找我有事？”'>>
       <</if>>
   <</switch>>
   <<if _bath.first>><<glove _bath.partner>><<lstress>><</if>><br><br>
@@ -338,7 +335,7 @@
             <<lanSwitch '"I suppose there\'s room enough." Avery glances at the tub. "Don\'t splash."' '“地方倒也勉强够。”艾弗里看了眼浴缸。“别把水溅得到处都是。”'>>
           <</if>>
       <</switch>><br><br>
-      <<bathroomicon 'bath'>><<lanLink ['Join <<him>> (0:10)', '一起洗澡 (0:10)'] 'Deadwood Reblooms Property Resident Bath Join'>><<deadwood-reblooms-home-bath-act 'join' _bath.partner>><</lanLink>><<lstress>><br>
+      <<bathroomicon 'bath'>><<lanLink ['Join <<him>> (0:10)', '一起洗澡 (0:10)'] 'Deadwood Reblooms Property Resident Bath Join'>><<deadwood-reblooms-home-bath-act 'join' _bath.partner>><</lanLink>><<if $Finance.real_estate.life.days['bath-help:' + _bath.property_id + ':' + _bath.partner] isnot Math.floor(Time.days)>><<glove _bath.partner>><</if>><<lstress>><br><br>
     <<elseif _estate.life.bathing?.partner is _bath.partner and _estate.residents.reserved(_bath.partner)>>
       <<lanSwitch 'They hesitate with a hand on the door—you have only moved in recently, and sharing a bath still feels a bit too soon.' '对方手扶着门沿犹豫了一下，你们才同住没多久，现在一起洗还是有些局促。'>><br><br>
     <<else>>
@@ -346,15 +343,15 @@
     <</if>>
   <<elseif _estate.life.bathing?.partner is _bath.partner && !['wait', 'join'].includes(_bath.action)>>
     <<if _bath.intruded && _bath.action isnot 'apologise'>>
-      <<socialiseicon>><<lanLink ['Step back and apologise', '退到门边道歉'] 'Deadwood Reblooms Property Resident Bath'>><<deadwood-reblooms-home-bath-act 'apologise' _bath.partner>><</lanLink>><br>
+      <<socialiseicon>><<lanLink ['Step back and apologise', '退到门边道歉'] 'Deadwood Reblooms Property Resident Bath'>><<deadwood-reblooms-home-bath-act 'apologise' _bath.partner>><</lanLink>><br><br>
     <<else>>
-      <<socialiseicon 'ask'>><<lanLink ['Ask to join <<him>>', '问能不能一起洗'] 'Deadwood Reblooms Property Resident Bath'>><<deadwood-reblooms-home-bath-act 'ask' _bath.partner>><</lanLink>><br>
+      <<socialiseicon 'ask'>><<lanLink ['Ask to join <<him>>', '问能不能一起洗'] 'Deadwood Reblooms Property Resident Bath'>><<deadwood-reblooms-home-bath-act 'ask' _bath.partner>><</lanLink>><br><br>
     <</if>>
   <</if>>
   <<if _estate.life.bathing?.partner is _bath.partner>>
     <<getouticon>><<lanLink ['Leave <<him>> to it', '让<<him>>继续洗'] 'Deadwood Reblooms Property Bathroom'>><</lanLink>>
   <<else>>
-    <<getouticon>><<lanLink ['Use the bathroom', '去用浴室'] 'Deadwood Reblooms Property Bathroom'>><</lanLink>>
+    <<bathroomicon>><<lanLink ['Use the bathroom', '去用浴室'] 'Deadwood Reblooms Property Bathroom'>><</lanLink>>
   <</if>>
   <</capture>>
 <</if>>
@@ -376,25 +373,28 @@
   <<switch _bath.partner>>
     <<case 'Robin'>>
       <<if C.npc.Robin.trauma >= 50>>
-        <<lanSwitch 'Robin keeps close to your side, shoulders slowly relaxing in the warm water. "Thanks for staying with me," <<he>> murmurs.' '罗宾紧挨着你坐下，在温水里慢慢放松了肩膀。“谢谢你陪着我。”<<he>>轻声说。'>>
+        <<lanSwitch 'Robin keeps close to your side, shoulders slowly relaxing in the warm water. "<span class="teal">Thanks for staying with me,</span>" <<he>> murmurs.' '罗宾紧挨着你坐下，在温水里慢慢放松了肩膀。“<span class="teal">谢谢你陪着我。</span>”<<he>>轻声说。'>>
       <<elseif C.npc.Robin.lust >= 60 and C.npc.Robin.love >= 50>>
+        <<wearProp 'soap'>>
         <<lanSwitch 'Robin passes you the soap, fingers lingering against yours for a moment. <<His>> face is flushed from more than just the steam as <<he>> leans against your shoulder.' '罗宾把肥皂递给你，手指在你手心里多停了一会儿。<span class="teal"><<His>>脸红得不只是因为水汽</span>，说话时也靠上你的肩头。'>>
       <<else>>
+        <<wearProp 'soap'>>
         <<lanSwitch 'Robin passes you the soap. "No queue," <<he>> says, smiling. "And no one banging on the door." You take turns washing, talking over the sound of the water.' '罗宾把肥皂递给你。“不用排队，也没人催着敲门。”<<He>>笑着说。你们轮流冲洗，隔着水声说了会儿话。'>>
       <</if>>
     <<case 'Sydney'>>
       <<if C.npc.Sydney.corruption < 10>>
         <<lanSwitch 'Sydney folds a towel and puts it out of reach of the water before joining you. "We should hang these up when we\'re done." <<He>> catches a bottle before your elbow can knock it over, and laughs.' '悉尼把浴巾叠好，放到水溅不到的地方，才挪到你身边。“洗完得把这些挂起来。”你差点用手肘碰倒瓶子，<<he>>赶忙接住，笑出了声。'>>
       <<elseif C.npc.Sydney.lust >= 60>>
-        <<lanSwitch 'Sydney slides close in the narrow tub, resting a hand on your knee beneath the water. "I\'m glad you came in," <<he>> murmurs, eyes bright through the steam.' '悉尼在窄窄的浴缸里贴近过来，一只手在水下搭上你的膝盖。“真高兴你进来了。”<<he>>隔着水汽低声说着，眼神发亮。'>>
+        <<lanSwitch 'Sydney slides close in the narrow tub, resting a hand on your knee beneath the water. "<span class="lewd">I\'m glad you came in,</span>" <<he>> murmurs, eyes bright through the steam.' '悉尼在窄窄的浴缸里贴近过来，一只手在水下搭上你的膝盖。“<span class="lewd">真高兴你进来了。</span>”<<he>>隔着水汽低声说着，眼神发亮。'>>
       <<else>>
+        <<wearProp 'soap'>>
         <<lanSwitch 'Sydney steals the soap from your hand, then gives it back when you hold your palm out. "I was using that." <<He>> grins, and moves so you can reach the water.' '悉尼从你手里拿走肥皂，见你摊开手，又放了回来。“刚才是我在用呢。”<<He>>笑着挪开身子，让你也能冲到水。'>>
       <</if>>
     <<case 'Kylar'>>
       <<if C.npc.Kylar.rage >= 50>>
-        <<lanSwitch 'Kylar leans over your shoulder. “If someone knocks, don’t answer. They’ll think we’re out.”' '凯拉尔把下巴搁在你肩上。“有人敲门也别应。他们会以为我们出去了。”'>>
+        <<lanSwitch 'Kylar leans over your shoulder. “<span class="purple">If someone knocks, don’t answer.</span> They’ll think we’re out.”' '凯拉尔把下巴搁在你肩上。“<span class="purple">有人敲门也别应。</span>他们会以为我们出去了。”'>>
       <<elseif C.npc.Kylar.love >= 60 and C.npc.Kylar.lust >= 50>>
-        <<lanSwitch 'Kylar presses flush against you, tracing slow circles on your hip beneath the surface. "I like having you this close," <<he>> breathes against your neck.' '凯拉尔整个人贴上来，手指在水面下顺着你的腰侧慢慢摩挲。“好喜欢离你这么近。”<<he>>贴着你的颈侧轻喘。'>>
+        <<lanSwitch 'Kylar presses flush against you, tracing slow circles on your hip beneath the surface. "<span class="lewd">I like having you this close,</span>" <<he>> breathes against your neck.' '凯拉尔整个人贴上来，手指在水面下顺着你的腰侧慢慢摩挲。“<span class="lewd">好喜欢离你这么近。</span>”<<he>>贴着你的颈侧轻喘。'>>
       <<else>>
         <<lanSwitch 'Kylar keeps close, even when there is room to move. "We can do this again, can\'t we?" <<He>> watches you nod, then finally remembers to rinse the soap from <<his>> hair.' '明明还有些空处，凯拉尔却一直挨着你。“以后也能这样吧？”见你点头，<<he>>才想起把头发上的泡沫冲干净。'>>
       <</if>>
@@ -427,6 +427,17 @@
         <<lanSwitch 'Avery keeps a composed posture even in the narrow tub, rinsing <<his>> hair cleanly. "Make sure you dry off properly afterwards."' '即便在窄小的浴缸里，艾弗里也保持着端正的坐姿，利落地冲净头发上的泡沫。“洗完记得擦干，别着凉了。”'>>
       <</if>>
   <</switch>>
+  <<if $speech_attitude is 'bratty'>>
+    <br><br><<lanSwitch 'You splash a little warm water across <<his>> chest and grin.' '你笑着朝<<his>>胸口拨了点温水。'>>
+  <<elseif $speech_attitude is 'meek'>>
+    <br><br><<lanSwitch 'You keep to the edge of the tub until <<he>> pulls you closer.' '你先靠着缸沿坐着，等<<he>>拉你过来。'>>
+  <</if>>
+  <<if playerChastity()>>
+    <br><br><span class='purple'><<lanSwitch 'Warm water slips around the cold lock at your waist.' '热水漫过腰间冰凉的锁扣。'>></span>
+  <</if>>
+  <<if playerBellyVisible()>>
+    <br><br><span class='teal'><<lanSwitch 'The water takes the weight off your back, and <<he>> leaves you the roomier end of the tub.' '温水托住了腰背的酸沉，<<he>>把更宽敞的那头让给了你。'>></span>
+  <</if>>
   <<if _bath.first>><<glove _bath.partner>><</if>><<lstress>><br><br>
-  <<towelicon>><<lanLink ['Get out and dry off', '起身擦干'] 'Deadwood Reblooms Property Bath Finish'>><</lanLink>>
+  <<deadwood-reblooms-home-after-bath>>
 <</if>>

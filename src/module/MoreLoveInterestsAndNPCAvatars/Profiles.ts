@@ -102,7 +102,11 @@ const rules: Record<string, Pick<AvatarProfile, 'stateResolver' | 'layers' | 'mi
     }
   },
   Robin: {
-    accessory: state => (['friend', 'protective', 'love', 'cherishes'].includes(state) ? `${avatarBasePath}/robin/flowers.png` : undefined),
+    accessory: (npc, state) => {
+      const habit = maplebirch.get('Romance')?.robin.temple.habit;
+      if (habit) return `${avatarBasePath}/robin/${habit}-${npc.pronoun === 'm' ? 'm' : 'f'}.png`;
+      if (['friend', 'protective', 'love', 'cherishes'].includes(state)) return `${avatarBasePath}/robin/flowers.png`;
+    },
     stateResolver: npc => {
       if (window.isRobinTooHurtToSeePc()) return 'betrayed';
       if (V.robin.hurt.daysLeft >= 1) return 'conflicted';

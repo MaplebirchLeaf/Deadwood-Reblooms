@@ -12,6 +12,8 @@ const camo: Look = ['Camouflage', '迷彩装', 'forest-camo'];
 const teacher: Look = ['Teaching', '授课', 'teacher'];
 const schoolSwim: Look = ['School swimwear', '学校泳装', 'swim-school-shorts', 'swim-school-suit'];
 const schoolSwimShirt: Look = ['School swimwear', '学校泳装', 'swim-school-shirt', 'swim-school-suit'];
+const initiate: Look = ['Initiate', '见习教徒', 'initiate-robe', 'novice-habit'];
+const monk: Look = ['Monk or nun', '修士与修女', 'monk-habit', 'long-nun-habit'];
 const track: Look = ['Jogging', '慢跑', 'tracksuit'];
 const towel: Look = ['Towel', '浴巾', 'towel'];
 
@@ -110,6 +112,8 @@ export const looks: Record<string, [chinese: string, ...outfits: Look[]]> = {
     ['Shirt', '衬衫', 'robin-trousers', 'robin-skirt'],
     ['School', '校服', robinUniform],
     ['Long uniform', '长款校服', robinLongUniform],
+    initiate,
+    monk,
     schoolSwimShirt,
     ['Winter', '冬装', 'robin-puffer'],
     ['Hoodie', '连帽衫', 'robin-hoodie'],
@@ -128,8 +132,9 @@ export const looks: Record<string, [chinese: string, ...outfits: Look[]]> = {
     '悉尼',
     ['School', '校服', uniform, undefined, 'sydney-school'],
     ['Everyday', '日常', 'sydney-vest', 'sydney-skirt'],
-    ['Initiate', '见习教徒', 'initiate-robe', 'novice-habit'],
-    ['Monk or nun', '修士与修女', 'monk-habit', 'long-nun-habit'],
+    initiate,
+    monk,
+    ['Priest', '司祭', 'jordan'],
     ['Winter', '冬装', 'sydney-coat'],
     schoolSwimShirt,
     ['Beach swimwear', '海滩泳装', 'swim-board-shorts', 'swim-bikini'],

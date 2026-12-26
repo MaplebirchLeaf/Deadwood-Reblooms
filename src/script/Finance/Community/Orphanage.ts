@@ -28,9 +28,9 @@ export default function Orphanage(maplebirch: typeof window.maplebirch): void {
       ],
       "Bailey's Office": [
         {
-          src: '<<if !$robin.rent.pcPaysForRobin',
-          applyafter: ' and !maplebirch.get("Finance").orphanage.pcFree and !maplebirch.get("Finance").orphanage.robinFree',
-          expected: 1
+          srcmatchgroup: /!\$robin\.rent\.pcPaysForRobin/g,
+          applyafter: ' and !$Romance?.robin.self_rent and !maplebirch.get("Finance").orphanage.pcFree and !maplebirch.get("Finance").orphanage.robinFree',
+          expected: 2
         }
       ]
     }

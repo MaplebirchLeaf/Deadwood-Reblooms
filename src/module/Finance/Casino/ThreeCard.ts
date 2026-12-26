@@ -200,17 +200,6 @@ class ThreeCard extends PokerTable {
     if (state.phase !== 'done' || state.paid) return 0;
     state.paid = true;
     this.core.get('Finance')!.casino.record('three_card', state.seats[0].total, state.payout);
-    const rank = threeCardRank(state.seats[0].cards);
-    if (
-      state.winners.includes(0) &&
-      rank[0] === 0 &&
-      state.seats.some((seat, index) => {
-        if (index === 0 || (!state.compared.includes(index) && !(state.showdown && !seat.folded))) return false;
-        const other = threeCardRank(seat.cards);
-        return other[0] === 5 && compareThreeCardHands(rank, other) > 0;
-      })
-    )
-      this.core.SugarCube.Wikifier.wikifyEval('<<earnFeat "Deadwood Reblooms Giant Killer">>');
     return state.payout;
   }
 

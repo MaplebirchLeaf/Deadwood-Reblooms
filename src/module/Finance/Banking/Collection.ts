@@ -48,7 +48,6 @@ export default class Collection {
     } else if (!debt.extended) debt.due_day = Math.min(debt.due_day, dueDay);
     debt.source = debt.amount > 0 && debt.source !== source ? 'mixed' : source;
     debt.amount += amount;
-    if (finance.company.board.appointment_day == null) finance.company.board.prior_default = true;
     if (source === 'casino') debt.casino_amount += amount;
     const recovery = finance.brokerage.margin.recovery;
     if (recovery) recovery.repaid = false;

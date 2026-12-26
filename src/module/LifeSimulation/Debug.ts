@@ -19,6 +19,7 @@ export default function preview(this: LifeSimulation, scene: string): string | u
   }
   Debug.stop();
   if (scene === 'traits') {
+    V.LifeSimulation.symbiosis_granted = true;
     const { school, history_project } = V.LifeSimulation;
     if (school.role === 'student') {
       school.role = 'president';

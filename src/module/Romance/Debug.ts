@@ -70,7 +70,7 @@ function temple(scene: string) {
     }
   }
   const event = ['bowls', 'linen', 'shelter', 'visitor'].indexOf(scene);
-  if (scene === 'bowls') V.soup_kitchen_known = 1;
+  if (scene === 'bowls' || scene === 'donate') V.soup_kitchen_known = 1;
   if (event >= 0) Object.assign(t, { prayer_event_day: Time.days, prayer_event: event + 1, prayer_event_resolved: false });
   if (scene === 'hospital') t.rest_day = Time.days;
   if (scene.startsWith('confess')) {
@@ -82,6 +82,7 @@ function temple(scene: string) {
     V.eventPoolOverride = 'confession_robin_' + (scene === 'confessRent' ? 'things' : scene === 'confessVow' ? 'promised_2' : 'romance');
   }
   if (scene === 'faith') {
+    t.faith_band = 'doubt';
     t.faith_transition = 'doubt';
     C.npc.Robin.conviction = 10;
     C.npc.Robin.doubt = 80;
@@ -157,7 +158,11 @@ function sydney(scene: string, target: string) {
     V.phase = 'sydney-quarters-work';
     s.quarters_day = Time.days;
   }
-  if (scene === 'strial') V.phase = 'sydney-trial-talk';
+  if (scene === 'strial') {
+    s.trial_talk_day = Time.days;
+    V.phase = 'sydney-trial-talk';
+    V.sydney.rank = 'initiate';
+  }
   if (scene === 'sirris') {
     V.adultshopclerk = 1;
     C.npc.Sirris.love = 70;
@@ -181,7 +186,6 @@ function sydney(scene: string, target: string) {
   }
 
   V.sydneyLate = scene === 'late' ? 1 : 0;
-  if (scene === 'strial') V.sydney.rank = 'initiate';
   if (scene === 'halloween' || scene === 'morning') {
     s.robin_halloween_year = s.whitney_halloween_year = s.kylar_halloween_year = Time.year;
     if (scene === 'morning') s.halloween_year = s.halloween_rest_year = Time.year;
@@ -217,6 +221,21 @@ function robin(scene: string, target: string) {
       Object.assign(V.Finance.bank, { opened: true, debit_card: true, balance: 500000 });
     }
     if (scene === 'proposal') r.shop_stage = 'planning';
+  }
+  if (scene === 'pay' || scene === 'buyout') {
+    const buyout = scene === 'buyout';
+    V.bus = 'home';
+    V.money = buyout ? 60000000 : 0;
+    V.Finance.bank.bailey_knows_account = false;
+    V.childRecords = [];
+    delete V.babyIntros?.Bailey;
+    Object.assign(V.Finance.orphanage, { offer: null, agreed: buyout, pc_bought_out: false, robin_bought_out: false });
+    Object.assign(V.bailey.rent, { amount: 50000, daysUntilDue: buyout ? 3 : 0, timesRaised: 3, paymentsInARow: 2, confiscation: null });
+    V.bailey.fights.pcWinsSinceLastPaid = 0;
+    delete V.robin.rent.collectedInRobinsRoom;
+    if (V.LifeSimulation) V.LifeSimulation.bailey_rent_debt = 0;
+    Memories.Robin.add('pcKnowsRobinPaysBailey');
+    r.self_rent = r.both_rent = !buyout;
   }
   if (['self', 'both', 'rebel', 'hall', 'allies', 'uprising', 'hope', 'defiance'].includes(scene)) {
     V.Finance.orphanage.robin_bought_out = V.Finance.orphanage.pc_bought_out = false;
@@ -373,6 +392,7 @@ export default function preview(scene: string): string | undefined {
   const bully = scene.startsWith('whitney');
   const home = scene === 'home' || scene === 'unease';
   const uprising = target === 'Robin Bailey Reckoning';
+  const rent = scene === 'pay' || scene === 'buyout';
   const date = new DateTime(Time.date);
   const day = Time.days;
   const exported = V.saveDetails.exported.days;
@@ -439,6 +459,7 @@ export default function preview(scene: string): string | undefined {
   if (scene === 'canteen') keys.push('sexstart', 'consensual', 'speechDisable', 'corruptionEvent', 'worn', 'arousal', 'trackedArousal', 'sexStats', 'fame');
   if (kylar || bully)
     keys.push('kylar', 'whitney', 'whitneyromance', 'prison', 'undergroundbrothel', 'whitneyReunionScene', 'skulduggery', 'wardrobes', 'wardrobe_location', 'worn', 'per_npc', 'schoolday');
+  if (rent) keys.push('Finance', 'moneyStats', 'home_event_count', 'home_event_timer', 'feats', 'hoursGoneFromHome', 'childRecords', 'babyIntros', 'pregnancyStats');
   if (uprising) {
     keys.push(
       'home_event_count',
@@ -484,11 +505,13 @@ export default function preview(scene: string): string | undefined {
   const meteor = V.options.maplebirch.CelestialAnomalies.MeteorShower;
   Debug.start(
     scene.startsWith('lamb') ? 'LostLamb' : kylar ? 'Kylar' : bully ? 'Whitney' : home ? 'RobinHome' : scene === 'dream' ? 'RobinDream' : 'Robin',
-    uprising
-      ? /^(?:Deadwood Reblooms Robin Bailey (?:Reckoning|Fight(?: Finish)?)|Orphanage)$/
-      : kylar || bully
-        ? /^(?:Deadwood Reblooms (?:Kylar |Whitney |Lost Lamb |Deviancy Mirror Kylar)|Manor |Kylar |Whitney |Underground Cell Lock|Underground Robin Escape Orphanage|Prison Kylar|Street Kylar Stalk|School Rear Courtyard|School Front Courtyard)/
-        : /^(?:Deadwood Reblooms (?:Robin |Sydney |Sirris |Temple Confess |Shop Investment|Property )|Temple|Robin |Robin's|Sydney |Science |Canteen|School Library|Library Rental Counter|Balloon Stand|Lake|Asylum)/,
+    rent
+      ? /^(?:Orphanage|Rent Pay|Deadwood Reblooms (?:Robin Pays Rent|Orphanage Buyout(?: Finish)?))$/
+      : uprising
+        ? /^(?:Deadwood Reblooms Robin Bailey (?:Reckoning|Fight(?: Finish)?)|Orphanage)$/
+        : kylar || bully
+          ? /^(?:Deadwood Reblooms (?:Kylar |Whitney |Lost Lamb |Deviancy Mirror Kylar)|Manor |Kylar |Whitney |Underground Cell Lock|Underground Robin Escape Orphanage|Prison Kylar|Street Kylar Stalk|School Rear Courtyard|School Front Courtyard)/
+          : /^(?:Deadwood Reblooms (?:Robin |Sydney |Sirris |Temple Confess |Shop Investment|Property )|Temple|Robin |Robin's|Sydney |Science |Canteen|School Library|Library Rental Counter|Balloon Stand|Lake|Asylum)/,
     () => {
       if (scene === 'canteen' && V.combat === 1 && V.NPCList[0]?.fullDescription === 'Sydney') maplebirch.SugarCube.Wikifier.wikifyEval('<<endcombat>>');
       if (uprising && V.combat === 1 && V.phase === 'robin-reckoning-fight') maplebirch.SugarCube.Wikifier.wikifyEval('<<endcombat>>');

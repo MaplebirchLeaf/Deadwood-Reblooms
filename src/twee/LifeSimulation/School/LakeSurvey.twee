@@ -16,7 +16,7 @@
 <<else>>
   <<lanSwitch 'You tie the rope to a rock and tug hard. It holds. You knot the line at regular intervals so you can find your way back by touch.' '你把绳子拴在岩石上，用力拽了拽。很牢。你沿绳打了几个等距的结，回程时摸着就能找到路。'>>
 <</if>><br><br>
-<<getinicon>><<lanLink ['Enter the water', '进入湖水'] 'Deadwood Reblooms History Project Lake Descent'>><</lanLink>><br>
+<<swimicon>><<lanLink ['Enter the water', '进入湖水'] 'Deadwood Reblooms History Project Lake Descent'>><</lanLink>><br>
 
 :: Deadwood Reblooms History Project Lake Descent
 <<set $outside to 0, $location to 'lake_ruin'>>
@@ -65,13 +65,13 @@
 <<hallucinogen 120>><<gghallucinogens>>
 <br><br>
 <<if _history_robin_at_find>>
-  <<icon 'history-project/rope.png'>><<lanLink ['Follow Robin', '跟着罗宾游'] 'Deadwood Reblooms History Project Lake Robin'>><</lanLink>><<gglove 'Robin'>><<llstress>><br>
+  <<swimicon>><<lanLink ['Follow Robin', '跟着罗宾游'] 'Deadwood Reblooms History Project Lake Robin'>><</lanLink>><<gglove 'Robin'>><<llstress>><br>
   <<if $robin.romance and hasSexStat('promiscuity', 2)>>
-    <<loveicon>><<lanLink ['Kiss Robin in the air pocket', '在气穴里吻罗宾'] 'Deadwood Reblooms History Project Lake Robin Hallucination'>><</lanLink>><<promiscuityLabel 2>><<kissvirginitywarning>><<NPCVirginityWarning 'Robin' 'kiss'>><br>
+    <<loveicon 'kiss'>><<lanLink ['Kiss Robin in the air pocket', '在气穴里吻罗宾'] 'Deadwood Reblooms History Project Lake Robin Hallucination'>><</lanLink>><<promiscuityLabel 2>><<kissvirginitywarning>><<NPCVirginityWarning 'Robin' 'kiss'>><br>
   <</if>>
 <<else>>
   <<icon 'history-project/rope.png'>><<lanLink ['Follow the knots upward', '沿绳结上浮'] 'Deadwood Reblooms History Project Lake Solo'>><<set $phase to 'rope'>><<willpower 1>><</lanLink>><<gwillpower>><br>
-  <<lanLink ['Kick at the bars', '踹开栏杆'] 'Deadwood Reblooms History Project Lake Solo'>><<set $phase to 'bars'>><<trauma 12>><</lanLink>><<ggtrauma>><br>
+  <<prisonicon 'cell'>><<lanLink ['Kick at the bars', '踹开栏杆'] 'Deadwood Reblooms History Project Lake Solo'>><<set $phase to 'bars'>><<trauma 12>><</lanLink>><<ggtrauma>><br>
 <</if>>
 
 :: Deadwood Reblooms History Project Lake Robin
@@ -86,7 +86,7 @@
 <</if>>
 <<npcincr Robin love 2>><<gglove 'Robin'>><<stress -12>><<llstress>>
 <br><br>
-<<swimicon 'up'>><<lanLink ['Swim ashore', '游回岸边'] 'Deadwood Reblooms History Project Lake Return'>><</lanLink>><br>
+<<swimicon 'back'>><<lanLink ['Swim ashore', '游回岸边'] 'Deadwood Reblooms History Project Lake Return'>><</lanLink>><br>
 
 :: Deadwood Reblooms History Project Lake Robin Hallucination
 <<set $outside to 0>><<set $location to 'lake_ruin'>><<effects>><<lakeeffects>><<npc Robin>><<person1>>
@@ -292,6 +292,9 @@
 <<set _survey to $LifeSimulation.history_project>>
 <<set _survey.ruin to _survey.recovery is 'recorded' and _survey.lake_route isnot 'detour' ? 2 : 1>>
 <<if _survey.ruin is 2>>
+  <<if _survey.status is 'ongoing' and !maplebirch.get('LifeSimulation').testing and !$replayScene and !$statFreeze and !$frozenValues>>
+    <<earnFeat 'Deadwood Reblooms Deep Dive'>>
+  <</if>>
   <<lanSwitch 'Back on shore, you compare the marks on the base with your sketch. The priestess knelt facing the sealed doorway.' '回到岸上，你对照草图，认出了底座上的刻痕。女祭司跪着，面朝那扇封死的门。'>>
 <<elseif _survey.lake_route is 'detour'>>
   <<lanSwitch 'Robin found the way back, but by then the silt had covered the base. You can’t tell which way the priestess faced.' '罗宾找回了原路，可那时淤泥已经盖住底座。你们没能看清女祭司原本面朝哪边。'>>
@@ -302,17 +305,20 @@
   <<npc Robin>><<person1>>
   <<if C.npc.Robin.trauma gte 40 and !maplebirch.get('LifeSimulation').testing>>
     <<lanSwitch 'Robin is still counting the knots. You sit together until <<he>> lets go of the rope.' '罗宾还在数绳结。你在一旁坐下，直到罗宾松开手。'>><br><br>
-  <<elseif $robin.romance or maplebirch.get('LifeSimulation').testing>>
+  <<elseif ($robin.romance or maplebirch.get('LifeSimulation').testing) and !pcAreArmsBound('both')>>
     <<lanSwitch 'Robin offers you a hand. Your foot slips on the wet stone and you pull <<him>> down on top of you. For a moment you’re nose to nose.' '罗宾伸手来拉你。你脚下一滑，罗宾也跟着扑倒在你身上。你们鼻尖碰着鼻尖，谁也没动。'>><br><br>
     <<lanSwitch '“You’re meant to pull the rope,” Robin whispers.' '“说好拉绳子的。”罗宾小声说。'>><br><br>
-    <<loveicon>><<linkreplace `lanSwitch('Tug twice on Robin’s hand', '拉两下罗宾的手')`>>
+    <<linkreplace `lanSwitch('Tug twice on Robin’s hand', '拉两下罗宾的手')`>>
       <<set _new_signal to maplebirch.npc.memory('Robin').add('deadwood-reblooms:lakeSignal')>>
       <<if C.npc.Robin.dom gte 50>>
         <<lanSwitch '“You want me to get up?” Robin grins. “Better let go of me, then.” Neither of you does.' '“想让我起来呀？”罗宾笑了。“你得先松手呀。”结果谁也没松。'>>
       <<else>>
         <<lanSwitch '“Oh. Right. Sorry.” Robin starts to get up. Then you feel two little tugs in return.' '“啊，对、对不起。”罗宾刚撑起身，又悄悄拉了两下你的手。'>>
       <</if>>
-      <<if _new_signal and !maplebirch.get('LifeSimulation').testing>><<npcincr Robin love 1>><<glove 'Robin'>><</if>>
+      <<if !maplebirch.get('LifeSimulation').testing>>
+        <<holdHands 'Robin' 'romantic'>>
+        <<if _new_signal>><<npcincr Robin love 1>><<glove 'Robin'>><</if>>
+      <</if>>
     <</linkreplace>><br><<if !maplebirch.get('LifeSimulation').testing>><br><</if>>
   <<else>>
     <<lanSwitch 'Robin tugs the rope twice. “Just checking you remember the signal.” You’re both sitting on dry land.' '罗宾拉了两下绳子。“看看你还记不记得暗号。”你俩早就坐在岸上了。'>><br><br>

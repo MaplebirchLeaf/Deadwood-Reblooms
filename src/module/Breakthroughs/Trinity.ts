@@ -16,6 +16,10 @@ interface Tentacle {
 export default class Trinity {
   public constructor(private readonly breakthroughs: Breakthroughs) {}
 
+  public get active(): boolean {
+    return V.settings.transformDivineEnabled && V.Breakthroughs.trinity.unlocked;
+  }
+
   public get arousalLimit(): number {
     return V.fallenangel >= 4 && V.Breakthroughs.attitudes.iron_will && V.combat !== 1 && !V.masturbating && !V.sexRitual ? V.arousalmax - 1 : V.arousalmax;
   }

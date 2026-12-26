@@ -3,15 +3,15 @@ import Combat from './Trinity/Combat';
 export default function Trinity(maplebirch: typeof window.maplebirch) {
   Combat(maplebirch);
   const transformation = maplebirch.char.transformation;
-  const active = () => V.settings.transformDivineEnabled && V.Breakthroughs.trinity.unlocked;
+  const { trinity } = maplebirch.get('Breakthroughs')!;
 
   transformation.hooks.change.add('deadwood-reblooms-trinity', context => {
-    if (active() && ['angel', 'fallen', 'demon'].includes(context.name) && context.change < 0) context.change = 0;
+    if (trinity.active && ['angel', 'fallen', 'demon'].includes(context.name) && context.change < 0) context.change = 0;
   });
   transformation.hooks.divine.add(
     'deadwood-reblooms-trinity',
     context => {
-      if (!active()) return;
+      if (!trinity.active) return;
       context.widget = undefined;
       if (V.angel > 0 || V.angelbuild >= 25) transformation.wikifier('angelTransform', V.angel);
       if (V.demon > 0 || V.demonbuild >= 5) transformation.wikifier('demonTransform', V.demon);
@@ -25,7 +25,7 @@ export default function Trinity(maplebirch: typeof window.maplebirch) {
     maplebirch.tool.wrap(
       widget,
       next => {
-        if (!active()) return next();
+        if (!trinity.active) return next();
       },
       ':storyinit'
     );
@@ -37,7 +37,8 @@ export default function Trinity(maplebirch: typeof window.maplebirch) {
         {
           // 重复使用原版整张形态卡，保留每种部件的样式、颜色与隐藏选项。
           srcmatch: /<<if _divine>>(?=\s*<div @class="_animal)/,
-          applybefore: '<<set _trinity_divine to _divine>>' + '<<for _divine range ($Breakthroughs.trinity.unlocked ? ["angel", "fallenangel", "demon"].filter(name => V[name] > 1) : [_divine])>>',
+          applybefore:
+            '<<set _trinity_divine to _divine>>' + '<<for _divine range (maplebirch.get("Breakthroughs").trinity.active ? ["angel", "fallenangel", "demon"].filter(name => V[name] > 1) : [_divine])>>',
           expected: 1
         },
         {
@@ -54,7 +55,7 @@ export default function Trinity(maplebirch: typeof window.maplebirch) {
       'Transformation Widgets': [
         {
           src: '$specialTransform isnot 1>>',
-          to: '($specialTransform isnot 1 or $Breakthroughs.trinity.unlocked)>>',
+          to: '($specialTransform isnot 1 or maplebirch.get("Breakthroughs").trinity.active)>>',
           expected: 1
         }
       ]

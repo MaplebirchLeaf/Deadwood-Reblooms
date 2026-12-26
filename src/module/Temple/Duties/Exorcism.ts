@@ -9,10 +9,12 @@ const tentacleTypes = ['tentacle', 'vine', 'root', 'shoot', 'tendril'];
 const nonhumanSpecies = ['bull', 'centaur', 'harpy', 'plant'];
 
 export default class Exorcism {
+  public get trained(): boolean {
+    return V.Temple.duties.rewards.includes('roots');
+  }
+
   public get active(): boolean {
-    if (V.combat !== 1 || V.possessed || V.statFreeze || V.frozenValues || V.replayScene) return false;
-    const { field_training_day, rewards } = V.Temple.duties;
-    return field_training_day >= 0 || rewards.includes('roots');
+    return V.combat === 1 && !V.possessed && !V.statFreeze && !V.frozenValues && !V.replayScene && this.trained;
   }
 
   public damage(target: Target, amount: number): number {

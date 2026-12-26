@@ -1,5 +1,5 @@
 import { robinLongUniform, robinUniform } from '../School';
-import type { Clothes, Wardrobe } from '../Wardrobe';
+import { temporary, type Clothes, type Wardrobe } from '../Wardrobe';
 
 const shorts = 'deadwood-reblooms:robin-shorts';
 const sundress = 'deadwood-reblooms:robin-sundress';
@@ -55,6 +55,9 @@ export default class Robin {
 
   public static register(wardrobe: Wardrobe): void {
     void Robin.puffer(wardrobe);
+    const habit = () => maplebirch.get('Romance')?.robin.temple.habit;
+    temporary(wardrobe, 'Robin', () => habit() === 'initiate', 'deadwood-reblooms:initiate-robe', 'deadwood-reblooms:novice-habit');
+    temporary(wardrobe, 'Robin', () => habit() === 'monk', 'deadwood-reblooms:monk-habit', 'deadwood-reblooms:long-nun-habit');
     maplebirch.tool.macro.before('robinroom', () => {
       if (V.halloween && !V.robin.halloween.firstRoomVisit && !(Time.monthDay === 31 && Time.hour >= 20)) T.robin_ghost_preview = true;
     });
@@ -90,7 +93,8 @@ export default class Robin {
     wardrobe.set(key, jacket);
   }
 
-  public static dress(_wardrobe: Wardrobe, clothes: Clothes): void {
+  public static dress(wardrobe: Wardrobe, clothes: Clothes): void {
+    if (['initiate', 'nunnovice'].includes(clothes.upper!.variable!)) wardrobe.put(clothes, 'deadwood-reblooms:school-footwear');
     if (clothes.upper!.variable !== 'buttondown') clothes.upper!.notuck = 1;
   }
 }

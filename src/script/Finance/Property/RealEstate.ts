@@ -111,7 +111,7 @@ export default function RealEstate(maplebirch: typeof window.maplebirch): void {
           applybefore:
             '<<elseif maplebirch.get("Finance").realEstate.residents.location("Whitney", "flats") isnot "flats">><<set _whitney_away to true>>\n' +
             '\t<<lanSwitch "You knock again. Still no answer." "你又敲了两下。里面还是没动静。">><br><br>\n' +
-            '\t<<getouticon>><<lanLink ["Leave (0:02)", "离开 (0:02)"] "Barb Street">><<pass 2>><</lanLink>><br>\n',
+            '\t<<lanLink ["Leave (0:02)", "离开 (0:02)"] "Barb Street">><<pass 2>><</lanLink>><br>\n',
           expected: 1
         }
       ]

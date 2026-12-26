@@ -6,7 +6,7 @@ export interface CompanyAveryState {
   topic: 'work' | 'boundary' | 'personal' | 'competition' | 'invitation' | 'dream' | null;
   business_only: boolean;
   invitation_day: number;
-  invitation_choice: 'pending' | 'accepted' | 'declined' | 'business' | null;
+  invitation_choice: 'accepted' | 'declined' | 'business' | null;
   date_day: number;
   date_state: 'scheduled' | 'native' | 'cancelled' | 'missed' | null;
   dinner_day: number;
@@ -105,9 +105,18 @@ export default class CompanyAvery {
     );
   }
 
-  public get canAnswer(): boolean {
+  public answer(choice: NonNullable<CompanyAveryState['invitation_choice']>): boolean {
+    if (!this.canInvite) return false;
     const { avery } = V.Finance.company;
-    return this.available && this.dateFree && avery.date_state !== 'scheduled' && avery.invitation_day === Math.floor(Time.days) && avery.invitation_choice === 'pending';
+    avery.invitation_day = Math.floor(Time.days);
+    avery.invitation_choice = choice;
+    if (choice === 'accepted') {
+      avery.date_day = avery.invitation_day + 7 - Time.weekDay;
+      avery.date_state = 'scheduled';
+    } else if (choice === 'business') {
+      avery.business_only = true;
+    }
+    return true;
   }
 
   public advanceDate(): void {

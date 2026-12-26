@@ -41,7 +41,7 @@ export default function LifeSimulation(maplebirch: typeof window.maplebirch): vo
     trait('school:trait:attendancePass', () => V.LifeSimulation.school.attendance_exempt),
     trait('school:trait:prefect', () => V.LifeSimulation.school.role === 'prefect'),
     trait('school:trait:president', () => V.LifeSimulation.school.role === 'president'),
-    trait('symbiosis', () => life.symbiosis.count > 0, 'Special Traits', 'def')
+    trait('symbiosis', () => life.symbiosis.unlocked, 'Special Traits', 'lewd')
   );
   const antique = () => {
     const t = (key: string) => maplebirch.t('deadwood-reblooms:LifeSimulation:history:antique:' + key);
@@ -65,6 +65,7 @@ export default function LifeSimulation(maplebirch: typeof window.maplebirch): vo
   };
   tool.inject({
     locationPassage: {
+      "Bailey's Office Robin 2": [{ src: '<<set $bailey.rent.amount *= 2>>', to: '<<set $bailey.rent.amount += $bailey.rent.amount - $LifeSimulation.bailey_rent_debt>>', expected: 1 }],
       'Rent Refuse Robin': [missedRent],
       'Temple Bailey Refuse': [missedRent],
       'Farm Cottage Bailey Refuse 2': [missedRent],

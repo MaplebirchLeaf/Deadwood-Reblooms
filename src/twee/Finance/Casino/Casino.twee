@@ -3,6 +3,14 @@
   <<icon 'casino/chips.png'>><<lanSwitch 'Chips: ' '筹码：'>><<printmoney $Finance.casino.chips>><br>
 <</widget>>
 
+<<widget 'deadwood-reblooms-casino-exit'>>
+  <<set _casino to maplebirch.get('Finance').casino>>
+  <<if $passage isnot 'Deadwood Reblooms Casino Cashier' and (_casino.available or $Finance.casino.chips gt 0 or _casino.holdem.state.joined)>>
+    <<icon 'casino/cashier.png'>><<lanLink ['Visit the cashier', '前往筹码柜台'] 'Deadwood Reblooms Casino Cashier'>><<endevent>><</lanLink>><br><br>
+  <</if>>
+  <<connudatusicon>><<lanLink ['Leave (0:02)', '离开 (0:02)'] 'Connudatus Street'>><<run maplebirch.get('Finance').casino.leave()>><<endevent>><<pass 2>><</lanLink>><br>
+<</widget>>
+
 <<widget 'deadwood-reblooms-casino-cashier'>>
   <<set $_casino to maplebirch.get('Finance').casino>>
   <<deadwood-reblooms-casino-balance>>
@@ -191,11 +199,7 @@
     <<option 'CN'>>
       马洛指了指筹码柜台。“<span class='red'>今晚不准再玩了。</span>剩下的筹码，你仍然可以兑回。”
   <</language>><br><br>
-  <<if _casino.canTalk>>
-    <<socialiseicon>><<lanLink ['Speak to Marlow', '与马洛说话'] 'Deadwood Reblooms Casino Marlow Talk'>><</lanLink>><br><br>
-  <<elseif _casino.canReply and $Finance.casino.chat_topic and !$Finance.casino.chat_reply and $Finance.casino.last_chat_night is $Finance.casino.guest_night>>
-    <<socialiseicon>><<lanLink ['Finish talking to Marlow', '继续与马洛说话'] 'Deadwood Reblooms Casino Marlow Conversation'>><</lanLink>><br><br>
-  <</if>>
+  <<deadwood-reblooms-marlow-topics>>
   <<deadwood-reblooms-marlow-bribe>>
 <<elseif !_casino.available>>
   <span class='blue'><<language>>
@@ -254,10 +258,7 @@
   <<icon 'casino/dealer.png'>><<lanLink ['Talk to Marlow', '与马洛交谈'] 'Deadwood Reblooms Casino Dealer'>><</lanLink>><br>
   <<icon 'casino/lounge.png'>><<lanLink ['Go to the lounge', '前往休息区'] 'Deadwood Reblooms Casino Lounge'>><</lanLink>><br>
 <</if>>
-<<if _casino.available or $Finance.casino.chips gt 0 or _casino.holdem.state.joined>>
-  <<icon 'casino/cashier.png'>><<lanLink ['Visit the cashier', '前往筹码柜台'] 'Deadwood Reblooms Casino Cashier'>><</lanLink>><br><br>
-<</if>>
-<<connudatusicon>><<lanLink ['Leave (0:02)', '离开 (0:02)'] 'Connudatus Street'>><<run maplebirch.get('Finance').casino.leave()>><<endevent>><<pass 2>><</lanLink>><br>
+<<deadwood-reblooms-casino-exit>>
 <</deadwood-reblooms-dynamicblock>>
 
 :: Deadwood Reblooms Casino Cashier
@@ -277,7 +278,11 @@
 <<if maplebirch.get('Finance') and (Object.values($Finance.real_estate.owned).includes(true) or Object.values($Finance.brokerage.holdings).some(count => count > 0))>>
   <<socialiseicon 'ask'>><<linkreplace `lanSwitch('Ask about putting up an asset', '问能不能用资产换筹码')`>><<lanSwitch '“Deeds and shares? Take the paperwork to the financial centre. I can take a debit card here.”' '“房契、股票？带上凭证去金融中心办。我这儿能刷借记卡。”'>><</linkreplace>><br><br>
 <</if>>
-<<getouticon>><<lanLink ['Return to the room', '返回赌馆'] 'Deadwood Reblooms Finance Casino'>><</lanLink>><br>
+<<if maplebirch.get('Finance').casino.open>>
+  <<getouticon>><<lanLink ['Return to the room', '返回赌馆'] 'Deadwood Reblooms Finance Casino'>><</lanLink>>
+<<else>>
+  <<deadwood-reblooms-casino-exit>>
+<</if>>
 
 :: Deadwood Reblooms Finance Holdem
 <<run maplebirch.get('Finance').casino.enter()>><<effects>>

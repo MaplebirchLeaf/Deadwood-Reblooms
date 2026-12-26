@@ -84,9 +84,9 @@ export default class DressCode {
     return routes;
   }
 
-  public approve(route: Approval): void {
+  public approve(route: Approval): boolean {
     const { dress } = V.LifeSimulation.school;
-    if (!dress.proposal || !this.routes.includes(route)) return;
+    if (!dress.proposal || !this.routes.includes(route)) return false;
     dress.previous = dress.active;
     dress.active = dress.proposal;
     dress.proposal = null;
@@ -94,6 +94,7 @@ export default class DressCode {
     if (route === 'formal') this.school.adjustStanding(0, 1, -1);
     if (route === 'petition') this.school.adjustStanding(2, -1);
     if (route === 'pressure') this.school.adjustStanding(-2, -2, 5);
+    return true;
   }
 
   public get canReview(): boolean {

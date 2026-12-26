@@ -15,10 +15,6 @@ export interface OrphanageState {
 export default class Orphanage {
   public constructor(private readonly finance: Finance) {}
 
-  public get boughtOut(): boolean {
-    return this.pcFree && this.robinFree;
-  }
-
   public get pcFree(): boolean {
     return V.Finance.orphanage.pc_bought_out || V.Romance?.robin?.bailey_defeated === true;
   }
@@ -53,7 +49,9 @@ export default class Orphanage {
 
   public get offers() {
     const quote = this.prices;
-    const robinDebt = Math.max(0, V.robin.rent.missedPayments ?? 0) * 40000;
+    const asylum = V.Romance?.robin.asylum;
+    const missed = asylum?.status === 'admitted' ? asylum.saved_debt : V.robin.rent.missedPayments;
+    const robinDebt = Math.max(0, missed ?? 0) * 40000;
     const funds = this.finance.spendingMoney;
     const { offer, agreed } = V.Finance.orphanage;
     const open = this.canNegotiate && (Time.hour < 9 || Time.minute <= 50);
@@ -100,39 +98,58 @@ export default class Orphanage {
 
   public get canTalkRobin(): boolean {
     return (
-      C.npc.Robin.init === 1 && V.robin.punishment.current === 'none' && V.robin.hurt.daysLeft === 0 && maplebirch.npc.Schedule.get('Robin').location === 'orphanage' && !V.replayScene && !V.statFreeze
+      V.Romance?.robin.asylum.status !== 'admitted' &&
+      C.npc.Robin.init === 1 &&
+      V.robin.punishment.current === 'none' &&
+      V.robin.hurt.daysLeft === 0 &&
+      maplebirch.npc.Schedule.get('Robin').location === 'orphanage' &&
+      !V.replayScene &&
+      !V.statFreeze
     );
   }
 
-  public buyout(choice: Buyout): boolean {
+  // 原版合租只翻倍当周租金，已经记在玩家名下的欠款不平分。
+  public separate(): void {
+    if (!V.robin.rent.pcPaysForRobin) return;
+    V.bailey.rent.amount = this.weeklyRent + this.arrears;
+    V.robin.rent.pcPaysForRobin = false;
+  }
+
+  public settle(): void {
+    this.separate();
+    const { bailey, robin, Romance, LifeSimulation } = V;
+    if (this.pcFree) {
+      bailey.rent.amount = this.weeklyRent;
+      if (LifeSimulation) LifeSimulation.bailey_rent_debt = 0;
+      bailey.rent.daysUntilDue = 7;
+      bailey.rent.safehouseRefusals = bailey.rent.unpaidRentMoney = 0;
+      bailey.fights.pcWinsSinceLastPaid = 0;
+      delete bailey.rent.timesPcRefusedBaileyAtFarm;
+      delete bailey.rent.labourInterruption;
+      delete bailey.rent.soldPcWhileAsleep;
+    }
+    if (this.robinFree) {
+      robin.rent.missedPayments = 0;
+      robin.rent.willRevealDebtToPcTonight = robin.rent.pcThinksOfPayingBaileyForRobin = false;
+      if (Romance) Romance.robin.asylum.saved_debt = 0;
+      V.Finance.orphanage.agreed = false;
+    }
+    if (this.pcFree && this.robinFree) V.Finance.orphanage.offer = null;
+    if (Romance) Romance.robin.rebellion = false;
+  }
+
+  public buyout(choice: Buyout, total: number): boolean {
     const offer = this.offers.find(offer => offer.id === choice);
-    if (!offer?.payable) return false;
-    const total = offer.total;
-    const cash = Math.clamp(V.money, 0, total);
-    const bank = total - cash;
-    if (bank > 0 && this.finance.payFromBankPennies(bank) !== 'ok') return false;
-    V.money -= cash;
-    this.finance.core.SugarCube.Wikifier.wikifyEval(`<<money ${-total} 'baileyRent' \`{recordOnly: true}\`>>`);
-    V.bailey.rent.amount = this.weeklyRent + (choice === 'robin' ? this.arrears : 0);
+    if (!offer?.payable || offer.total !== total || !this.finance.payCashOrDebit(total, 'baileyRent')) return false;
+    const state = V.Finance.orphanage;
+    if (choice !== 'pc') state.robin_bought_out = true;
+    if (choice !== 'robin') state.pc_bought_out = true;
+    this.settle();
     if (choice !== 'robin') {
-      V.Finance.orphanage.pc_bought_out = true;
-      if (V.LifeSimulation) V.LifeSimulation.bailey_rent_debt = 0;
-      V.bailey.rent.daysUntilDue = Math.max(7, V.bailey.rent.daysUntilDue);
-      V.bailey.rent.safehouseRefusals = 0;
-      V.bailey.rent.unpaidRentMoney = 0;
-      V.bailey.rent.timesPcRefusedBaileyAtFarm = 0;
       this.finance.core.SugarCube.Wikifier.wikifyEval('<<thuganger -5>>');
       if (V.bailey.rent.confiscation) this.finance.core.SugarCube.Wikifier.wikifyEval('<<run baileyConfiscationRestore()>>');
     }
-    if (choice !== 'pc') {
-      V.Finance.orphanage.robin_bought_out = true;
-      V.robin.rent.missedPayments = 0;
-      V.robin.rent.willRevealDebtToPcTonight = V.robin.rent.pcThinksOfPayingBaileyForRobin = false;
-    }
-    // 单人买断后，剩余的一份分别结算，不再由原版“两人一起交租”标记倍增。
-    V.robin.rent.pcPaysForRobin = this.boughtOut;
-    if (choice !== 'robin') earn(this.finance.core, 'Deadwood Reblooms Rent Free');
-    if (choice !== 'pc') earn(this.finance.core, 'Deadwood Reblooms Robin Free');
+    if (state.pc_bought_out && state.robin_bought_out) earn(this.finance.core, 'Deadwood Reblooms Rent Free');
     return true;
   }
 }

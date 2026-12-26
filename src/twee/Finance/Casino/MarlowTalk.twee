@@ -1,33 +1,18 @@
-:: Deadwood Reblooms Casino Marlow Talk
-<<run maplebirch.get('Finance').casino.enter()>><<effects>>
-<<npc 'Marlow'>><<person1>>
-<<if maplebirch.get('Finance').casino.canTalk>>
-  <<if C.npc.Marlow.rage gt 0>>
-    <<lanSwitch '“You’ve got until I finish shuffling.” Marlow cuts the pack.' '“等这副牌洗好，我可就没空了。”马洛把牌分成两叠。'>>
-  <<else>>
-    <<lanSwitch 'Marlow nods at the vacant stool. “Sit down. I’m on a break.”' '马洛朝空凳子偏了偏头。“坐啊，刚好轮到我歇一会儿。”'>>
-  <</if>><br><br>
-  <<socialiseicon>><<lanLink ['Dealing (0:05)', '发牌 (0:05)']>><<deadwood-reblooms-marlow-talk 'work'>><</lanLink>><br>
-  <<socialiseicon>><<lanLink ['Who taught you (0:05)', '跟谁学的 (0:05)']>><<deadwood-reblooms-marlow-talk 'past'>><</lanLink>><br>
-  <<socialiseicon>><<lanLink ['Gambling (0:05)', '赌钱 (0:05)']>><<deadwood-reblooms-marlow-talk 'gambling'>><</lanLink>><br>
-  <<socialiseicon>><<lanLink ['After work (0:05)', '下班后 (0:05)']>><<deadwood-reblooms-marlow-talk 'off_duty'>><</lanLink>><br><br>
-<<else>>
-  <<language>>
-    <<option 'EN'>>
-      Marlow is busy with the table. "Another time. I need to count these."
-    <<option 'CN'>>
-      “改天吧，先让我点完这盘筹码。”马洛正忙着照看牌桌。
-  <</language>><br><br>
-<</if>>
-<<getouticon>><<lanLink ['Return to Marlow', '返回马洛身旁'] 'Deadwood Reblooms Casino Dealer'>><</lanLink>><br>
-
 :: Deadwood Reblooms Casino Marlow Conversation
-<<run maplebirch.get('Finance').casino.enter()>><<effects>>
+<<set _casino to maplebirch.get('Finance').casino>>
+<<run _casino.enter()>><<effects>>
+<<if !_casino.open>>
+  <<lanSwitch 'Marlow taps the clock. “You’ll have to catch me tomorrow.”' '马洛指了指钟。“明天再找我吧。”'>><br><br>
+  <<deadwood-reblooms-casino-exit>><<exit>>
+<</if>>
 <<npc 'Marlow'>><<person1>>
 <<set _marlow to $Finance.casino>>
 <<if _marlow.chat_topic and _marlow.last_chat_night is _marlow.guest_night>>
   <<switch _marlow.chat_topic>>
     <<case 'work'>>
+      <<if _marlow.trained>>
+        <<wearProp 'cards' `$cardcover.colour.replace('-', ' ')`>>
+      <</if>>
       <<if _marlow.last_work_correct is false>>
         <<lanSwitch 'Marlow slides a stack of chips towards you. As you reach for it, <<he>> whisks it away. “<span class="red">Sorry. Wrong hand.</span> Imagine trying that once they’re in your pocket.”' '马洛推过来一摞筹码。你刚伸手，<<he>>又把筹码拨了回去。“<span class="red">抱歉，赔错人了。</span>要是等你揣进兜里再说这话呢？”'>>
       <<elseif _marlow.good_shifts gte 5>>
@@ -62,13 +47,13 @@
     <<if _marlow.chat_reply>>
       <<deadwood-reblooms-marlow-reply-text>>
     <<elseif maplebirch.get('Finance').casino.canReply>>
-      <<socialiseicon>><<lanLink ['Thank Marlow', '道谢']>><<deadwood-reblooms-marlow-reply 'listen'>><</lanLink>><<glove 'Marlow'>>
-      <br><<socialiseicon>><<lanLink ['Joke', '开个玩笑']>><<deadwood-reblooms-marlow-reply 'joke'>><</lanLink>><<glove 'Marlow'>>
+      <<lanLink ['Thank Marlow', '道谢']>><<deadwood-reblooms-marlow-reply 'listen'>><</lanLink>><<glove 'Marlow'>>
+      <br><<lanLink ['Joke', '开个玩笑']>><<deadwood-reblooms-marlow-reply 'joke'>><</lanLink>><<glove 'Marlow'>>
       <<if _marlow.chat_topic is 'gambling'>>
-        <br><<socialiseicon 'ask'>><<lanLink ['Ask for a little help cheating', '请马洛帮你出千']>><<deadwood-reblooms-marlow-reply 'pressure'>><</lanLink>><<llove 'Marlow'>>
+        <br><<lanLink ['Ask for a little help cheating', '请马洛帮你出千']>><<deadwood-reblooms-marlow-reply 'pressure'>><</lanLink>><<llove 'Marlow'>>
       <</if>>
       <<if C.npc.Marlow.rage gt 0>>
-        <br><<socialiseicon>><<lanLink ['Apologise', '道歉']>><<deadwood-reblooms-marlow-reply 'apologise'>><</lanLink>>
+        <br><<lanLink ['Apologise', '道歉']>><<deadwood-reblooms-marlow-reply 'apologise'>><</lanLink>>
       <</if>>
     <<else>>
       <<lanSwitch "Marlow goes back to the table. You'll have to finish talking another time." "马洛回到牌桌旁。剩下的话，改天再聊吧。">>
@@ -77,15 +62,38 @@
 <<else>>
   <<lanSwitch "Marlow is waiting at the table." "马洛正在牌桌旁等着。">><br><br>
 <</if>>
-<<getouticon>><<lanLink ['Return to Marlow', '返回马洛身旁'] 'Deadwood Reblooms Casino Dealer'>><</lanLink>><br>
+<<getouticon>><<lanLink ['Back to the tables', '回到赌桌旁'] 'Deadwood Reblooms Finance Casino'>><<endevent>><</lanLink>>
 
 :: Deadwood Reblooms Casino Marlow Talk Widgets [widget]
+<<widget 'deadwood-reblooms-marlow-topics'>>
+  <<if _casino.canTalk>>
+    <span id='deadwood-reblooms-marlow-topics'>
+      <<socialiseicon>><<lanLink ['Chat with Marlow', '和马洛聊几句']>>
+        <<replace '#deadwood-reblooms-marlow-topics'>>
+          <<if C.npc.Marlow.rage gt 0>>
+            <<lanSwitch '“You’ve got until I finish shuffling.” Marlow cuts the pack.' '“等这副牌洗好，我可就没空了。”马洛把牌分成两叠。'>>
+          <<else>>
+            <<lanSwitch 'Marlow nods at the vacant stool. “Sit down. I’m on a break.”' '马洛朝空凳子偏了偏头。“坐啊，刚好轮到我歇一会儿。”'>>
+          <</if>><br><br>
+          <<lanLink ['Ask about dealing (0:05)', '问问怎么发牌 (0:05)']>><<deadwood-reblooms-marlow-talk 'work'>><</lanLink>><br>
+          <<lanLink ['Who taught you? (0:05)', '跟谁学的？ (0:05)']>><<deadwood-reblooms-marlow-talk 'past'>><</lanLink>><br>
+          <<lanLink ['Gambling (0:05)', '赌钱 (0:05)']>><<deadwood-reblooms-marlow-talk 'gambling'>><</lanLink>><br>
+          <<lanLink ['After work (0:05)', '下班后 (0:05)']>><<deadwood-reblooms-marlow-talk 'off_duty'>><</lanLink>><br>
+        <</replace>>
+      <</lanLink>>
+    </span><br>
+  <<elseif _casino.canReply and $Finance.casino.chat_topic and !$Finance.casino.chat_reply>>
+    <<socialiseicon>><<lanLink ['Finish talking to Marlow', '继续和马洛聊'] 'Deadwood Reblooms Casino Marlow Conversation'>><</lanLink>><br>
+  <</if>>
+<</widget>>
+
 <<widget 'deadwood-reblooms-marlow-talk'>>
   <<if maplebirch.get('Finance').casino.canTalk and ['work', 'past', 'gambling', 'off_duty'].includes(_args[0])>>
+    <<set $_source to $passage>>
     <<set $Finance.casino.last_chat_night to $Finance.casino.guest_night>>
     <<set $Finance.casino.chat_topic to _args[0]>><<set $Finance.casino.chat_reply to ''>>
     <<pass 5>>
-    <<if $passage is 'Deadwood Reblooms Casino Marlow Talk'>>
+    <<if $passage is $_source and !$nextPassage and !$nextPassageCheck>>
       <<goto 'Deadwood Reblooms Casino Marlow Conversation'>>
     <</if>>
   <</if>>
@@ -95,12 +103,13 @@
   <<if maplebirch.get('Finance').casino.canReply and $Finance.casino.last_chat_night is $Finance.casino.guest_night and $Finance.casino.chat_topic and !$Finance.casino.chat_reply and (['listen', 'joke'].includes(_args[0]) or (_args[0] is 'pressure' and $Finance.casino.chat_topic is 'gambling') or (_args[0] is 'apologise' and C.npc.Marlow.rage gt 0))>>
     <<set $Finance.casino.chat_reply to _args[0]>>
     <<if _args[0] is 'pressure'>>
-      <<set C.npc.Marlow.love to Math.max(0, C.npc.Marlow.love - 4)>><<set C.npc.Marlow.rage to Math.min(30, (C.npc.Marlow.rage ?? 0) + 5)>>
+      <<def 1>><<set C.npc.Marlow.love to Math.max(0, C.npc.Marlow.love - 4)>><<set C.npc.Marlow.rage to Math.min(30, (C.npc.Marlow.rage ?? 0) + 5)>>
     <<elseif _args[0] is 'apologise'>>
       <<set C.npc.Marlow.rage to Math.max(0, C.npc.Marlow.rage - 1)>>
     <<else>>
       <<set C.npc.Marlow.love to Math.min(30, C.npc.Marlow.love + 1)>>
     <</if>>
+    <<run updateMoment()>>
     <<replace '#deadwood-reblooms-marlow-reply'>><<deadwood-reblooms-marlow-reply-text>><</replace>>
   <</if>>
 <</widget>>

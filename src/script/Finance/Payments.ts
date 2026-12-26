@@ -4,7 +4,8 @@ export default function Payments(maplebirch: typeof window.maplebirch): void {
     to: '<<if $money + ($Finance.bank.bailey_knows_account ? $Finance.bank.balance : 0) gte $bailey.rent.amount + ($bailey.rent.extraForChildren or 0)>>',
     expected
   });
-  maplebirch.tool.macro.before('rentpay', () => {
+  maplebirch.tool.macro.before('rentpay', function () {
+    if (this.args[0] === 'robin') return;
     const { amount, extraForChildren } = V.bailey.rent;
     maplebirch.get('Finance')!.prepareBaileyRent(amount + (extraForChildren || 0));
   });

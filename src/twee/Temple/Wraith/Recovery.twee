@@ -1,15 +1,4 @@
 :: Deadwood Reblooms Ivory Recovery Widgets [widget]
-<<widget 'deadwood-reblooms-ivory-necklace-history'>>
-  <<if $Temple?.necklace and !$replayScene and !$statFreeze and !$frozenValues>>
-    <<if $museumAntiques?.antiques?.antiqueivorynecklace isnot 'found'>>
-      <<deadwood-reblooms-ivory-necklace-clothes 'clear'>>
-    <</if>>
-    <<if $Temple.necklace.stage and $Temple.necklace.attempt_day isnot Math.floor(Time.days)>>
-      <<set $Temple.necklace.stage to ''>>
-    <</if>>
-  <</if>>
-<</widget>>
-
 <<widget 'deadwood-reblooms-ivory-necklace-clothes'>>
   <<if !$Temple?.necklace or $replayScene or $statFreeze or $frozenValues>><<exit>><</if>>
   <<if _args[0] is 'clear'>>
@@ -56,13 +45,15 @@
   <<set _ivoryRecovery to _ivorySafe and _ivoryQuinn and $Temple.necklace.known
     and $location is 'townhall' and $outside is 0 and $exposed lte 0
     and Time.dayState isnot 'night' and !pcAreArmsBound('both')
-    and (!$Temple.necklace.stage or $Temple.necklace.attempt_day is Math.floor(Time.days))>>
+    and ($passage is 'Town Hall Wait' or !$Temple.necklace.stage or $Temple.necklace.attempt_day is Math.floor(Time.days))>>
 <</widget>>
 
 <<widget 'deadwood-reblooms-ivory-necklace-recovery-link'>>
   <<deadwood-reblooms-ivory-necklace-recovery-check>>
-  <<if _ivoryRecovery>>
-    <<investigateicon>><<lanLink ['Look for the ivory necklace', '寻找接近项链的机会'] 'Deadwood Reblooms Ivory Necklace Plan'>><</lanLink>><br>
+  <<if _ivoryRecovery and $Temple.necklace.attempt_day isnot Math.floor(Time.days)>>
+    <<investigateicon>><<lanLink ['Look for the ivory necklace', '寻找象牙项链'] 'Deadwood Reblooms Ivory Necklace Plan'>>
+      <<set $Temple.necklace.stage to ''>>
+    <</lanLink>><br>
   <</if>>
 <</widget>>
 
@@ -73,7 +64,7 @@
   <<if $passage isnot $_recoverySource>><<exit>><</if>>
   <<deadwood-reblooms-ivory-necklace-recovery-check>>
   <<if $nextPassageCheck or $nextPassage>>
-    <<getouticon>><<lanLink ['Continue', '继续'] `$nextPassage || 'Town Hall Wait'`>><</lanLink>><br>
+    <<lanLink ['Next', '继续'] `$nextPassage || 'Town Hall Wait'`>><</lanLink>><br>
   <<elseif !_ivoryRecovery>>
     <<lanSwitch 'You cannot reach the necklace now.' '现在无法接近项链。'>><br><br>
     <<deadwood-reblooms-ivory-necklace-recovery-leave>>
@@ -81,7 +72,7 @@
 <</widget>>
 
 <<widget 'deadwood-reblooms-ivory-necklace-recovery-leave'>>
-  <<getouticon>><<lanLink ['Leave the mayor’s office', '离开市长办公室'] 'Cliff Street'>>
+  <<if !$outside>><<getouticon>><</if>><<lanLink `$outside ? ['Next', '继续'] : ['Leave', '离开']` 'Cliff Street'>>
     <<if $Temple?.necklace>><<set $Temple.necklace.stage to ''>><</if>>
     <<endevent>><<set $eventskip to 1>>
   <</lanLink>><br>
@@ -106,25 +97,21 @@
 <</if>>
 <<language>>
   <<option 'EN'>>
-    You stand by the notices on the waiting-room wall. Beyond the front desk, a staircase leads up to the mayor's office. Visitors pass through without joining the queue, most carrying folders.
+    "I need a form," you say. "It's about the museum."
+    <br>
+    "Which form?" Before you can answer, Quinn comes down the stairs with a visitor. You watch them disappear into a side room.
     <br><br>
-    A visitor comes downstairs, shaking Quinn's hand. The mayor follows them into a room off the hall, leaving the upstairs office empty for a little while.
-    <br><br>
-    A stack of forms lies beside the notices. You pick one up. As the receptionist bends to retrieve something beneath the desk, you could walk past with the paper in hand, as though you know where you are going.
-    <br><br>
-    <span class='orange'>If you are stopped, there may not be another opportunity today.</span>
+    "Oh, take one of each." The receptionist hands you a bundle of papers and bends down for a pen. <span class='blue'>The stairs are just behind the desk.</span>
   <<option 'CN'>>
-    你站在候见室墙边，装作查看告示。前台后方有道楼梯通往楼上的市长办公室，偶尔有访客夹着文件径直穿过，并不排队。
+    “我来领张表。博物馆的事。”
+    <br>
+    “哪一张？”你还没想好怎么答，奎恩正好陪一名访客下楼。你看着两人进了侧门。
     <br><br>
-    很快，一名访客走下楼来，与奎恩握了握手。市长随后陪着对方走进走廊旁的房间，楼上的办公室应该能空出一小会儿。
-    <br><br>
-    告示旁放着一叠表格。你抽出一张，趁前台俯身去拿桌下的东西，正好可以拿着纸走过去，装作熟门熟路的样子。
-    <br><br>
-    <span class='orange'>若被拦下，今天恐怕就没有第二次机会了。</span>
+    “算了，给你一样来一张吧。”前台塞给你一沓表格，弯下腰去找笔。<span class='blue'>楼梯就在柜台后面。</span>
 <</language>>
 <br><br>
 <<set $skulduggerydifficulty to 600>>
-<<sneakicon>><<lanLink ['Walk past the desk without hesitating (0:05)', '若无其事地走过前台 (0:05)'] 'Deadwood Reblooms Ivory Necklace Camera'>>
+<<sneakicon>><<lanLink ['Walk past the desk (0:05)', '走过前台 (0:05)'] 'Deadwood Reblooms Ivory Necklace Camera'>>
   <<deadwood-reblooms-ivory-necklace-recovery-check>>
   <<if _ivoryRecovery and $Temple.necklace.attempt_day isnot Math.floor(Time.days)>>
     <<set $Temple.necklace.prepared to true>>
@@ -135,7 +122,7 @@
     <<pass 5>><<deadwood-reblooms-ivory-necklace-recovery-check>>
     <<if !_ivoryRecovery>><<set $Temple.necklace.stage to ''>><</if>>
   <</if>>
-<</lanLink>><<skulduggerydifficulty>><br>
+<</lanLink>><<skulduggerydifficulty>><br><br>
 <<deadwood-reblooms-ivory-necklace-recovery-leave>>
 
 :: Deadwood Reblooms Ivory Necklace Camera
@@ -148,21 +135,21 @@
       "Where are you going?" The receptionist calls you back before you reach the stairs. You claim to have taken a wrong turn, but they keep watching until you leave the building.
     <<option 'CN'>>
       “你要去哪儿？”还没走到楼梯，前台便叫住了你。你说自己走错了地方，对方却一直盯着你，直到你离开大门。
-  <</language>>
+  <</language>><br>
 <<elseif $Temple.necklace.stage is 'camera'>>
   <<language>>
     <<option 'EN'>>
-      No one calls you back. You climb the stairs and ease the office door open. The necklace gleams inside a reinforced case beside the desk. Above it, a camera slowly turns towards the door.
+      No one calls you back. You climb the stairs and ease the office door open. The necklace gleams inside a reinforced case beside the desk. A camera in the corner is turning towards you.
       <br><br>
       The light on its casing <span class='red'>blinks red</span>. <span class='purple'>You feel an urge to stand still and look straight into it.</span> You grip the doorframe, keeping your eyes on the floor.
     <<option 'CN'>>
-      没有人叫住你。你走上楼梯，轻轻推开办公室的门。桌旁的加固展示盒里，项链泛着微光。上方的摄像头正缓缓转向门口。
+      没有人叫住你。你走上楼梯，轻轻推开办公室的门。桌旁的加固展示盒里，项链泛着微光。墙角的摄像头正慢慢转向你。
       <br><br>
       镜头旁<span class='red'>闪着红灯</span>。<span class='purple'>你忽然很想站直身子，抬头望过去。</span>你攥住门框，强迫自己盯着地板。
   <</language>>
   <br><br>
   <<set $skulduggerydifficulty to 500>>
-  <<sneakicon>><<lanLink ['Slip inside (0:05)', '等摄像头转开溜进去 (0:05)'] 'Deadwood Reblooms Ivory Necklace Case'>>
+  <<sneakicon>><<lanLink ['Slip inside (0:05)', '溜进去 (0:05)'] 'Deadwood Reblooms Ivory Necklace Case'>>
     <<deadwood-reblooms-ivory-necklace-recovery-check>>
     <<if _ivoryRecovery and $Temple.necklace.stage is 'camera'>>
       <<set $Temple.necklace.stage to 'failed'>>
@@ -190,21 +177,21 @@
       红光晃进眼角，你扶着门框的手垂了下来。一时间，你竟想不起自己为什么要上楼。
       <br><br>
       有人按住了你的肩。“这里不对外开放。”一名职员将你领下楼，向前台描述着你的模样。直到大门在身后关上，脑中的雾才慢慢散去。
-  <</language>><<crime 'trespassing'>>
+  <</language>><<crime 'trespassing'>><br>
 <<elseif $Temple.necklace.stage is 'case'>>
   <<language>>
     <<option 'EN'>>
-      You cross beneath the camera as it turns away. The desk hides you from its next sweep. Above your shoulder, a stuffed boar stares from the wall.
+      You duck behind the desk just as the camera swings back. You look up into the glass eyes of a huge boar’s head.
       <br><br>
-      Up close, the case is sturdier than it looked. Metal strips hold the glass in place; the lock is small, but there is little room to work. You hear voices downstairs. Quinn will not stay away forever.
+      The glass is set deep in a metal frame. You can barely get a finger between the lock and the desk. Downstairs, you hear Quinn laugh.
     <<option 'CN'>>
-      趁摄像头转开，你贴着墙穿过它的下方，借书桌挡住下一轮扫视。墙上一颗野猪头标本，恰好瞪着你的肩后。
+      摄像头转回来的那一刻，你蹲到了书桌后面。一抬头，正对上墙上那颗大野猪头的玻璃眼珠。
       <br><br>
-      走近后，展示盒比想象中还要结实。玻璃嵌在金属框里，锁孔虽小，却几乎没有下手的余地。楼下隐约有人说话，奎恩不会一直待在那里。
+      展示盒的玻璃深嵌在金属框里。锁紧挨着书桌，连根手指都快伸不进去。楼下传来奎恩的笑声。
   <</language>>
   <br><br>
   <<set $skulduggerydifficulty to 900>>
-  <<sneakicon>><<lanLink ['Work the lock without disturbing the glass (0:10)', '避开玻璃，试着撬锁 (0:10)'] 'Deadwood Reblooms Ivory Necklace Escape'>>
+  <<lockicon 'pick'>><<lanLink ['Pick the lock (0:10)', '撬锁 (0:10)'] 'Deadwood Reblooms Ivory Necklace Escape'>>
     <<deadwood-reblooms-ivory-necklace-recovery-check>>
     <<if _ivoryRecovery and $Temple.necklace.stage is 'case'>>
       <<set $Temple.necklace.stage to 'failed'>>
@@ -215,14 +202,14 @@
     <</if>>
   <</lanLink>><<skulduggerydifficulty>><br>
   <<if $physique gte $physiquesize / 2>>
-    <<lanLink ['Smash the case with the chair (0:05)', '用椅子砸开展示盒 (0:05)'] 'Deadwood Reblooms Ivory Necklace Escape'>>
+    <<icon 'temple/display-case.png'>><<lanLink ['Smash the case (0:05)', '砸开展示盒 (0:05)'] 'Deadwood Reblooms Ivory Necklace Escape'>>
       <<deadwood-reblooms-ivory-necklace-recovery-check>>
       <<if _ivoryRecovery and $Temple.necklace.stage is 'case'>>
         <<set $Temple.necklace.stage to 'smash'>>
         <<pass 5>><<deadwood-reblooms-ivory-necklace-recovery-check>>
         <<if !_ivoryRecovery>><<set $Temple.necklace.stage to ''>><</if>>
       <</if>>
-    <</lanLink>> | <span class='red'><<lanSwitch 'Noise and broken glass' '响声与碎玻璃'>></span><br>
+    <</lanLink>> | <span class='red'><<lanSwitch 'Alarm sounds' '会触发警报'>></span><br>
   <</if>>
 <</if>>
 <br><<deadwood-reblooms-ivory-necklace-recovery-leave>>
@@ -243,28 +230,28 @@
     <<language>>
       <<option 'EN'>>
         <<if _ivorySmashed>>
-          You drive the chair into the case. The first blow cracks the glass; the next showers it across the desk. <span class='red'>An alarm shrieks.</span> You snatch the necklace and run, knocking the chair behind you as footsteps pound up the stairs.
+          On the second blow, the chair leg goes through the glass. <span class='red'>An alarm goes off.</span> You grab the necklace and bolt.
           <br><br>
-          Someone shouts after you in the waiting room. You shove through the front door without looking back. There is no chance they will overlook the broken case.
+          "Hey! You with the forms!" You get halfway down the street before you notice the forms still tucked under your arm.
         <<else>>
           The lock turns. You lift the lid just far enough to work the chain loose, then lower it again. The blue stones vanish into your pocket before the camera comes round.
           <br><br>
-          You pass the receptionist with the form still in your hand. Outside, you walk to the corner before looking down at the necklace. Quinn will find an empty case.
+          On your way out, the receptionist hands you a pen. "You can keep it."
         <</if>>
         <br><br>
-        It is cold against your palm. <span class='purple'>Taking it from Quinn has not returned it to the lake, and there is no one left to sell it to now.</span>
+        You stop by the kerb and slip a finger under the chain. <span class='purple'>It’s as cold as the water at the bottom of the lake.</span>
       <<option 'CN'>>
         <<if _ivorySmashed>>
-          你抡起椅子砸向展示盒。第一下砸裂了玻璃，第二下将碎片溅得满桌都是。<span class='red'>警报尖叫起来</span>，你抓走项链便跑，把椅子推翻在身后。楼梯上传来急促的脚步声。
+          砸到第二下，椅子腿捅穿了玻璃。<span class='red'>警报响了。</span>你一把抓起项链，拔腿就跑。
           <br><br>
-          穿过候见室时，有人在身后大喊。你撞开大门，头也不回地跑了出去。那只破碎的展示盒，绝不会被轻易忽略。
+          “喂！那个领表的！”你跑出半条街才发现，那沓表格还夹在胳膊底下。
         <<else>>
           锁芯转动了。你将盖子抬起一道缝，慢慢抽出链子，再把盖子放回原处。摄像头转回来之前，蓝色宝石已经藏进衣袋。
           <br><br>
-          你拿着那张表格从前台旁走过。到了门外，又走出一段路，才低头看向手里的项链。奎恩回来后，只会看见空着的盒子。
+          路过前台时，对方递给你一支笔。“拿去吧，不用还了。”
         <</if>>
         <br><br>
-        项链冰凉地贴着掌心。<span class='purple'>从奎恩手里取回它，并不等于送回湖底，现在也没有第二个买家会再收下它了。</span>
+        你在街边停下来，用指尖勾起链子。<span class='purple'>跟湖底的水一样凉。</span>
     <</language>>
     <br><br><<icon 'clothes/ivory-necklace.png'>><span class='gold'><<lanSwitch 'The ivory necklace has been added to your wardrobe.' '象牙项链已加入衣柜。'>></span><<if _ivorySmashed>><<crimes 'thievery' 'destruction'>><</if>>
   <<case 'failed'>>

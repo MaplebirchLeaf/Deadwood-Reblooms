@@ -9,6 +9,10 @@ export default function RobinTemple(core: typeof maplebirch): void {
   Chastity(core);
   Vigil(core);
   const { tool } = core;
+  // 罗宾走原版普通服装生成，只有在神殿当值时才预选教袍，剧情指定的衣服优先。
+  tool.macro.before('generateNPCClothes', function () {
+    if (this.args[0]?.nam === 'Robin' && !T.npcClothesPreset && core.get('Romance')!.robin.temple.habit) T.npcClothesPreset = 'temple';
+  });
   const nativePenance = ['Temple Arcade End', 'Sydney Temple Punish End', 'Ambulance Sydney'];
 
   // 两个结局随后还会推进时间，等原版处理完再同步月检日期。

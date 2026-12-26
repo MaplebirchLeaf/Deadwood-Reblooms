@@ -1,9 +1,23 @@
 :: Deadwood Reblooms Whitney Visit Widgets [widget]
 <<widget 'deadwood-reblooms-whitney-links'>>
   <<set _whitney_mod to maplebirch.get('Romance')?.whitney>>
-  <<if _whitney_mod?.room>>
-  <</if>>
-  <<if _whitney_mod?.park>>
+  <<if $passage is 'Deadwood Reblooms Whitney Park Lean'>>
+    <<if hasSexStat('promiscuity', 2)>>
+      <<brothelicon>><<lanLink ["Slide a hand down Whitney's thigh", '把手滑向惠特尼大腿'] 'Deadwood Reblooms Whitney Park Lewd'>>
+        <<npcincr Whitney lust 2>><<npcincr Whitney dom -1>>
+      <</lanLink>><<promiscuityLabel 2>><<gglust>><<ldom>><br>
+    <</if>>
+  <<elseif ['Deadwood Reblooms Whitney Park Tease', 'Deadwood Reblooms Whitney Park Pushback'].includes($passage)>>
+    <<socialiseicon>><<lanLink ['Banter back (0:05)', '顶一句嘴 (0:05)'] 'Deadwood Reblooms Whitney Park Banter'>>
+      <<pass 5>><<npcincr Whitney love 1>><<npcincr Whitney dom -1>><<stress -2>>
+    <</lanLink>><<glove>><<ldom>><<lstress>><br>
+    <<if hasSexStat('promiscuity', 2)>>
+      <<set _park_label to $passage is 'Deadwood Reblooms Whitney Park Tease' ? ['Pull Whitney behind the bushes', '拉惠特尼去灌木后面'] : ['Dare Whitney to shut you up', '挑衅惠特尼让你闭嘴']>>
+      <<brothelicon>><<lanLink _park_label 'Deadwood Reblooms Whitney Park Lewd'>>
+        <<npcincr Whitney lust 2>><<npcincr Whitney dom 1>>
+      <</lanLink>><<promiscuityLabel 2>><<gglust>><<gdom>><br>
+    <</if>>
+  <<elseif _whitney_mod?.park>>
     <<set _park_label to $whitneyromance is 1 ? ['Sit by the fountain with Whitney (0:15)', '陪惠特尼在喷泉边坐坐 (0:15)'] : ['Approach Whitney by the fountain (0:15)', '走到喷泉边的惠特尼跟前 (0:15)']>>
     <<socialiseicon>><<lanLink _park_label 'Deadwood Reblooms Whitney Park'>><</lanLink>><br>
   <<elseif _whitney_mod?.room and $Romance.whitney.music_day isnot Time.days>>
@@ -16,12 +30,13 @@
 <<if $nextPassage or $nextPassageCheck or $combat>><<exit>><</if>>
 <<set _whitney_mod to maplebirch.get('Romance')?.whitney>>
 <<if !_whitney_mod?.room or $Romance.whitney.music_day is Time.days>>
-  <<lanSwitch 'Whitney puts the earphone away. “Later.”' '惠特尼收起耳机。“回头再听。”'>>
+  <<lanSwitch 'Whitney puts the earphone away. “Later.”' '惠特尼收起耳机。“回头再听。”'>><br><br><<whitneyExit>>
 <<else>>
   <<pass 10>>
   <<if $nextPassage or $nextPassageCheck or $combat or $passage isnot 'Deadwood Reblooms Whitney Music'>><<exit>><</if>>
-  <<if !_whitney_mod.room>><<goto 'Deadwood Reblooms Whitney Room'>><<exit>><</if>>
+  <<if !_whitney_mod.room>><<whitneyExit>><<exit>><</if>>
   <<set $Romance.whitney.music_day to Time.days>>
+  <<run _whitney_mod.reunite()>>
   <<npc Whitney>><<person1>>
   <<language>>
     <<option 'EN'>>
@@ -33,20 +48,19 @@
       <<if maplebirch.npc.memory('Whitney').has('deadwood-reblooms:rescued') and C.npc.Whitney.love gte 25>>“有人问我那几天去哪儿了。”惠特尼盯着播放器。“我叫他们滚。爱怎么猜怎么猜。”<</if>>
       <<if C.npc.Whitney.love gte 25>>“这下总算听得清了。”惠特尼把另一只耳机从缠住的线里解出来，往床里挪了挪。<<else>>“想听就开口。”惠特尼把垂下来的耳机线绕在指头上。<</if>>
   <</language>><br><br>
-  <<socialiseicon 'ask'>><<lanLink ['Ask Whitney what song this is', '问惠特尼这是什么歌'] 'Deadwood Reblooms Whitney Music Answer'>><<set $phase to 'whitney-music-ask'>><</lanLink>><br>
-  <<icon 'whitney/earbuds.png'>><<lanLink ['Wait for Whitney to offer the earphone', '等惠特尼把耳机递过来'] 'Deadwood Reblooms Whitney Music Answer'>><<set $phase to 'whitney-music-wait'>><</lanLink>><br>
+  <<lanLink ['Ask Whitney what song this is', '问惠特尼这是什么歌'] 'Deadwood Reblooms Whitney Music Answer'>><<set $phase to 'whitney-music-ask'>><</lanLink>><br>
+  <<lanLink ['Wait for Whitney to offer the earphone', '等惠特尼把耳机递过来'] 'Deadwood Reblooms Whitney Music Answer'>><<set $phase to 'whitney-music-wait'>><</lanLink>><<glove>><<lstress>>
   <<if isLoveInterest('Whitney')>>
-    <<icon 'whitney/music-player.png'>><<lanLink ['Can I pick the next one?', '下一首我来挑？'] 'Deadwood Reblooms Whitney Music Answer'>>
+    <br><<lanLink ['Can I pick the next one?', '下一首我来挑？'] 'Deadwood Reblooms Whitney Music Answer'>>
       <<if $passage is 'Deadwood Reblooms Whitney Music' and $Romance.whitney.music_day is Time.days>><<set $phase to 'whitney-music-pick'>><</if>>
     <</lanLink>>
     <<if hasSexStat('promiscuity', 2)>>
-      <br><<loveicon>><<lanLink ['Sit on Whitney’s lap', '坐到惠特尼腿上'] 'Deadwood Reblooms Whitney Music Answer'>>
+      <br><<lanLink ['Sit on Whitney’s lap', '坐到惠特尼腿上'] 'Deadwood Reblooms Whitney Music Answer'>>
         <<if $passage is 'Deadwood Reblooms Whitney Music' and $Romance.whitney.music_day is Time.days>><<set $phase to 'whitney-music-lap'>><</if>>
-      <</lanLink>><<promiscuityLabel 2>>
+      <</lanLink>><<promiscuityLabel 2>><<glust>><<garousal>>
     <</if>>
   <</if>>
 <</if>>
-<br><br><<getouticon>><<lanLink ['End the conversation', '结束交谈'] 'Deadwood Reblooms Whitney Room'>><</lanLink>>
 
 :: Deadwood Reblooms Whitney Music Answer
 <<set _whitney_music_choice to ['whitney-music-ask', 'whitney-music-wait', 'whitney-music-pick', 'whitney-music-lap'].includes($phase) ? $phase : null>>
@@ -141,8 +155,10 @@
         <</if>>
     <</language>>
   <</if>>
+  <br><br><<whitneyOptions>>
+<<else>>
+  <<whitneyExit>>
 <</if>>
-<br><br><<getouticon>><<lanLink ['Return to the room', '返回房间'] 'Deadwood Reblooms Whitney Room'>><</lanLink>>
 
 :: Deadwood Reblooms Whitney Room
 <<set $outside to 0>><<set $location to 'flats'>><<effects>>

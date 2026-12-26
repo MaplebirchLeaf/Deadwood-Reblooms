@@ -148,8 +148,7 @@ export default class Politics {
       site.spent += terms.detour_cost;
     } else if (choice === 'settlement') {
       if (!this.canMediate) return false;
-      if (this.leverage) earn(this.finance.core, 'Deadwood Reblooms Off the Books');
-      else {
+      if (!this.leverage) {
         if (!this.finance.payCashOrDebit(terms.bond, 'ruralBond')) return false;
         record.bond = terms.bond;
       }

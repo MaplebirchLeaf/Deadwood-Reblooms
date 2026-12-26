@@ -6,9 +6,9 @@
   <</if>>
   <<if _dorm_access and $stress lt $stressmax>>
     <<if $Romance.sydney.dorm_invited>>
-      <<icon 'temple/sydney-quarters.png'>><<lanLink ["Sydney's bunk", '悉尼的床铺'] 'Deadwood Reblooms Sydney Dorm'>><</lanLink>><br>
+      <<templeicon 'quarters'>><<lanLink ["Sydney's bunk", '悉尼的床铺'] 'Deadwood Reblooms Sydney Dorm'>><</lanLink>><br>
     <<elseif _sydney_working>>
-      <<icon 'temple/sydney-quarters.png'>><<lanLink ['Ask Sydney to sit by the bunk', '问悉尼能否来床铺旁坐坐'] 'Deadwood Reblooms Sydney Dorm Bunk Invitation'>><</lanLink>><br>
+      <<socialiseicon 'ask'>><<lanLink ['Ask Sydney to sit by the bunk', '问悉尼能否来床铺旁坐坐'] 'Deadwood Reblooms Sydney Dorm Bunk Invitation'>><</lanLink>><br>
     <</if>>
   <</if>>
 <</widget>>
@@ -230,23 +230,27 @@
   <<if _wing_touch>>
     <<set _touch_part to _wing_touch, _touch_label to ['Fold your wings around each other (0:10)', '用翅膀拢住彼此 (0:10)']>>
   <<elseif $fox gte 6 and _tf.foxTail>>
-    <<set _touch_part to 'fox'>><<set _touch_label to '让悉尼枕着你的尾巴 (0:10)'>>
+    <<set _touch_part to 'fox'>><<set _touch_label to ['Let Sydney rest on your tail (0:10)', '让悉尼枕着你的尾巴 (0:10)']>>
   <<elseif $wolfgirl gte 6 and _tf.wolfEars>>
-    <<set _touch_part to 'wolf'>><<set _touch_label to '让悉尼摸摸你的耳朵 (0:10)'>>
+    <<set _touch_part to 'wolf'>><<set _touch_label to ['Let Sydney stroke your ears (0:10)', '让悉尼摸摸你的耳朵 (0:10)']>>
   <<elseif $cat gte 6 and _tf.catEars>>
-    <<set _touch_part to 'cat'>><<set _touch_label to '让悉尼挠挠你的耳朵 (0:10)'>>
+    <<set _touch_part to 'cat'>><<set _touch_label to ['Let Sydney scratch behind your ears (0:10)', '让悉尼挠挠你的耳朵 (0:10)']>>
   <<elseif $harpy gte 6 and _tf.birdWings>>
-    <<set _touch_part to 'bird'>><<set _touch_label to '请悉尼帮你整理羽毛 (0:10)'>>
+    <<set _touch_part to 'bird'>><<set _touch_label to ['Ask Sydney to preen your feathers (0:10)', '请悉尼帮你整理羽毛 (0:10)']>>
   <<elseif $cow gte 6 and _tf.cowEars and _tf.cowHorns>>
-    <<set _touch_part to 'cow'>><<set _touch_label to '请悉尼抚摸你的头 (0:10)'>>
+    <<set _touch_part to 'cow'>><<set _touch_label to ['Ask Sydney to pat your head (0:10)', '请悉尼抚摸你的头 (0:10)']>>
   <<elseif $maplebirch?.transformation?.horse?.level gte 6 and _tf.horseEars>>
-    <<set _touch_part to 'horse'>><<set _touch_label to '让悉尼摸摸你的马耳 (0:10)'>>
+    <<set _touch_part to 'horse'>><<set _touch_label to ['Let Sydney stroke your horse ears (0:10)', '让悉尼摸摸你的马耳 (0:10)']>>
   <<elseif $maplebirch?.transformation?.whale?.level gte 6 and _tf.whaleFins>>
-    <<set _touch_part to 'whale'>><<set _touch_label to '让悉尼抚摸你的耳鳍 (0:10)'>>
+    <<set _touch_part to 'whale'>><<set _touch_label to ['Let Sydney stroke your ear fins (0:10)', '让悉尼抚摸你的耳鳍 (0:10)']>>
   <</if>>
   <<if _touch_part>>
     <<capture _touch_part _wing_touch _sydneyStatus>>
-      <<loveicon>>
+      <<if ['fox', 'wolf', 'cat', 'bird', 'cow'].includes(_touch_part)>>
+        <<tficon _touch_part>>
+      <<else>>
+        <<loveicon>>
+      <</if>>
       <<lanLink _touch_label>>
         <<sydneySchedule>>
         <<if _dorm_access and _sydney_resting and C.npc.Sydney.love gte 10 and !($daily.sydney.tf gte 3) and $Romance.sydney.touch_day isnot Time.days and (!_wing_touch or maplebirch.get('NPCTransformations')?.sydney.wingTouch is _wing_touch)>>
@@ -275,7 +279,7 @@
 <</if>>
 <<if _festival_night>>
   <br>
-  <<lanLink ['Keep the vigil with Sydney until morning', '陪悉尼守夜到早晨'] 'Deadwood Reblooms Sydney Halloween Morning'>><<pass _minutes_until_sirris>><</lanLink>><br>
+  <<templeicon 'pew'>><<lanLink ['Keep the vigil with Sydney until morning', '陪悉尼守夜到早晨'] 'Deadwood Reblooms Sydney Halloween Morning'>><<pass _minutes_until_sirris>><</lanLink>><br>
 <<elseif _sirris_morning>>
   <br>
   <<getouticon>><<lanLink ['Go to see Sirris with Sydney', '和悉尼去见西里斯'] 'Deadwood Reblooms Sydney Halloween Morning'>><</lanLink>><br>
@@ -486,11 +490,11 @@
 <</language>>
 <br><br>
 <<if _sydney_resting>>
-  <<socialiseicon>><<lanLink ['Reassure Sydney (0:05)', '安慰悉尼 (0:05)'] 'Deadwood Reblooms Sydney Dorm Reassure'>><<pass 5>><</lanLink>><<glove>><<lstress>><br>
+  <<lanLink ['Reassure Sydney (0:05)', '安慰悉尼 (0:05)'] 'Deadwood Reblooms Sydney Dorm Reassure'>><<pass 5>><</lanLink>><<glove>><<lstress>><br>
   <<if _dorm_access and isLoveInterest('Sydney') and !$nextPassage and !$nextPassageCheck and !$combat and !$replayScene and !$statFreeze and !$frozenValues>>
     <<set _sydney_ask_at to Time.date.timeStamp>>
     <<capture _sydney_ask_at>>
-      <<socialiseicon>><<lanLink ['Want me to stay? (0:05)', '要我留下吗？ (0:05)']>>
+      <<lanLink ['Want me to stay? (0:05)', '要我留下吗？ (0:05)']>>
         <<if $passage is 'Deadwood Reblooms Sydney Dorm Conversation' and Time.date.timeStamp is _sydney_ask_at>>
           <<sydneySchedule>>
           <<if _dorm_access and _sydney_resting and isLoveInterest('Sydney') and !$nextPassage and !$nextPassageCheck and !$combat and !$replayScene and !$statFreeze and !$frozenValues>>
@@ -501,7 +505,7 @@
     <</capture>>
   <</if>>
   <<if !pcAreArmsBound('both')>>
-    <<loveicon>><<lanLink ['Take Sydney\'s hand (0:05)', "牵住悉尼的手 (0:05)"] 'Deadwood Reblooms Sydney Dorm Hand'>><<pass 5>><</lanLink>><<glove>><<gslust>><br>
+    <<lanLink ['Take Sydney\'s hand (0:05)', "牵住悉尼的手 (0:05)"] 'Deadwood Reblooms Sydney Dorm Hand'>><<pass 5>><</lanLink>><<glove>><<gslust>><br>
   <</if>>
   <br>
 <</if>>
@@ -659,10 +663,10 @@
 <</language>>
 <br><br>
 <<if _sydney_working>>
-  <<wardrobeicon>><<lanLink ['Fold the robes with Sydney (0:10)', '和悉尼叠好衣服 (0:10)'] 'Deadwood Reblooms Sydney Dorm Wardrobe Finish'>><<pass 10>><</lanLink>><br>
+  <<lanLink ['Fold the robes with Sydney (0:10)', '和悉尼叠好衣服 (0:10)'] 'Deadwood Reblooms Sydney Dorm Wardrobe Finish'>><<pass 10>><</lanLink>><br>
 <</if>>
 <<if _sydney_working and $sydneyromance is 1>>
-  <<loveicon>><<lanLink ['Stay with Sydney (0:05)', '留在悉尼身边 (0:05)'] 'Deadwood Reblooms Sydney Dorm Screen'>><<pass 5>><</lanLink>><br>
+  <<lanLink ['Stay with Sydney (0:05)', '留在悉尼身边 (0:05)'] 'Deadwood Reblooms Sydney Dorm Screen'>><<pass 5>><</lanLink>><br>
 <</if>>
 <<lanLink ["Stop here","到此为止"] 'Deadwood Reblooms Sydney Dorm'>><</lanLink>>
 
@@ -725,9 +729,8 @@
 <</language>>
 <br><br>
 <<if hasSexStat('promiscuity', 1)>>
-  <<loveicon 'kiss'>><<lanLink ['Suggest intimacy with Sydney', '提议与悉尼亲密'] 'Deadwood Reblooms Sydney Dorm Intimacy'>><<set $Romance.sydney.dorm_scene to 'screen'>><<set $sexstart to 1>><</lanLink>><<promiscuityLabel 1>><br>
+  <<lanLink ['Suggest intimacy with Sydney', '提议与悉尼亲密'] 'Deadwood Reblooms Sydney Dorm Intimacy'>><<set $Romance.sydney.dorm_scene to 'screen'>><<set $sexstart to 1>><</lanLink>><<promiscuityLabel 1>><br>
 <</if>>
-<br>
 <<lanLink ["Stop here","到此为止"] 'Deadwood Reblooms Sydney Dorm'>><</lanLink>>
 
 :: Deadwood Reblooms Sydney Dorm Christmas
@@ -843,8 +846,7 @@
 <</language>>
 <<promiscuityMessage 3>><<arousal 200>><<garousal>><<npcincr Sydney lust 3>><<ggslust>>
 <br><br>
-<<loveicon>><<lanLink ['Suggest intimacy with Sydney', '提议与悉尼亲密'] 'Deadwood Reblooms Sydney Dorm Intimacy'>><<set $Romance.sydney.dorm_scene to 'tease'>><<set $sexstart to 1>><</lanLink>><<kissvirginitywarning>><<NPCVirginityWarning 'Sydney' 'kiss'>><br>
-<br>
+<<lanLink ['Suggest intimacy with Sydney', '提议与悉尼亲密'] 'Deadwood Reblooms Sydney Dorm Intimacy'>><<set $Romance.sydney.dorm_scene to 'tease'>><<set $sexstart to 1>><</lanLink>><<kissvirginitywarning>><<NPCVirginityWarning 'Sydney' 'kiss'>><br>
 <<lanLink ["Stop here","到此为止"] 'Deadwood Reblooms Sydney Dorm Bed'>><</lanLink>>
 
 :: Deadwood Reblooms Sydney Dorm Invitation
@@ -878,9 +880,8 @@
 <</language>>
 <br><br>
 <<if hasSexStat('promiscuity', 1)>>
-  <<loveicon 'kiss'>><<lanLink ["Kiss Sydney","吻悉尼"] 'Deadwood Reblooms Sydney Dorm Close'>><</lanLink>><<promiscuityLabel 1>><<kissvirginitywarning>><<NPCVirginityWarning 'Sydney' 'kiss'>><br>
+  <<lanLink ["Kiss Sydney","吻悉尼"] 'Deadwood Reblooms Sydney Dorm Close'>><</lanLink>><<promiscuityLabel 1>><<kissvirginitywarning>><<NPCVirginityWarning 'Sydney' 'kiss'>><br>
 <</if>>
-<br>
 <<lanLink ["Stop here","到此为止"] 'Deadwood Reblooms Sydney Dorm Bed'>><</lanLink>>
 
 :: Deadwood Reblooms Sydney Dorm Close
@@ -932,8 +933,7 @@
     <</if>>
 <</language>>
 <br><br>
-<<loveicon 'kiss'>><<lanLink ['Suggest intimacy with Sydney', '提议与悉尼亲密'] 'Deadwood Reblooms Sydney Dorm Intimacy'>><<set $sexstart to 1>><</lanLink>><<promiscuityLabel 1>><br>
-<br>
+<<lanLink ['Suggest intimacy with Sydney', '提议与悉尼亲密'] 'Deadwood Reblooms Sydney Dorm Intimacy'>><<set $sexstart to 1>><</lanLink>><<promiscuityLabel 1>><br>
 <<lanLink ["Stop here","到此为止"] 'Deadwood Reblooms Sydney Dorm Bed'>><</lanLink>>
 
 :: Deadwood Reblooms Sydney Dorm Intimacy
@@ -1234,7 +1234,7 @@
     <<sleepeffects>>
     <<lanSwitch 'A movement beneath the blanket wakes you before the temple stirs.' '被子里传来动静。神殿还没醒，你却先睁开了眼。'>>
     <br><br>
-    <<icon 'temple/sydney-bed.png'>><<lanLink ["Open your eyes", "睁开眼"] 'Deadwood Reblooms Sydney Dorm Night Wake'>><</lanLink>>
+    <<lanLink ["Open your eyes", "睁开眼"] 'Deadwood Reblooms Sydney Dorm Night Wake'>><</lanLink>>
   <<else>>
   <<if $nightmares gte 1 and $controlled is 0>>
     <<nightmareWake>>
@@ -1342,7 +1342,7 @@
     <<set $sleephour to 0>>
     <<set $Romance.sydney.dorm_scene to 'night'>><<set $sexstart to 1>>
   <</lanLink>><<promiscuityLabel 1>><<kissvirginitywarning>><<NPCVirginityWarning 'Sydney' 'kiss'>><br>
-  <<icon 'temple/sydney-bed.png'>>
+  <<bedicon 'zzz'>>
   <<lanLink ["Go back to sleep", "继续睡觉"] 'Deadwood Reblooms Sydney Dorm Sleep'>><</lanLink>><br>
   <<getouticon>>
   <<lanLink ['Leave the bed', '离开床铺'] 'Deadwood Reblooms Sydney Dorm'>>

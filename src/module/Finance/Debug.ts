@@ -378,7 +378,7 @@ export default class FinanceDebug {
     const before = V.frozenValues;
     delete V.frozenValues;
     delete V.statFreeze;
-    Debug.start('Skyscraper', /^(?:Skyscraper |Deadwood Reblooms (?:Company (?:Avery Ceremony|Ascension Proposal)|Remy Laboratory$))/, () => {
+    Debug.start('Skyscraper', /^(?:Skyscraper |Deadwood Reblooms (?:Company Ascension Proposal|Remy Laboratory$))/, () => {
       V.frozenValues = before;
       Wikifier.wikifyEval('<<unfreezePlayerStats>><<run updateMoment()>>');
     });

@@ -62,7 +62,7 @@
   <</language>><br><br>
   <<averyscore>>
   <<lanLink ['Go with Avery to the next party', '跟艾弗里去下一场聚会'] 'Avery Cards Avery 2'>><<endevent>><</lanLink>><br>
-  <<lanLink ['Stay with Bailey', '留下来，跟贝利一起走'] 'Avery Cards Bailey 2'>><<endevent>><</lanLink>><br>
+  <<lanLink ['Stay with Bailey', '留下来等贝利'] 'Avery Cards Bailey 2'>><<endevent>><</lanLink>><br>
   <<lanLink ['Go with Leighton', '跟礼顿一起走'] 'Avery Cards Leighton 3'>><<endevent>><</lanLink>><br>
   <<lanLink ["Accept Quinn's invitation", '接受奎恩的邀请'] 'Deadwood Reblooms Company Cards Quinn Guest'>><</lanLink>><br><br>
   <<lanLink ['Leave on your own (0:02)', '独自离开 (0:02)'] 'Barb Street'>>
@@ -81,10 +81,7 @@
       贝利又丢下一句，“不然就站着，别挡道。”
   <</language>><br><br>
   <<lanLink ['Help (0:05)', '帮忙 (0:05)'] 'Avery Cards Bailey Help'>><<pass 5>><</lanLink>><br>
-  <<lanLink ['Wait for Bailey (0:10)', '等贝利收拾完 (0:10)'] 'Avery Cards Bailey 3'>><<pass 10>><</lanLink>><br><br>
-  <<lanLink ['Leave on your own (0:02)', '独自离开 (0:02)'] 'Barb Street'>>
-    <<avery_cards_end>><<endevent>><<pass 2>>
-  <</lanLink>><br>
+  <<lanLink ['Wait for Bailey (0:10)', '等贝利收拾完 (0:10)'] 'Avery Cards Bailey 3'>><<pass 10>><</lanLink>><br>
 <</widget>>
 
 <!-- 在原版调酒、第一局和随机谈话之后插入一次普通牌局。原版 drink / skill 与最后一局均不重置。 -->
@@ -94,9 +91,9 @@
     <<if maplebirch.get('Finance').company.avery.peer>>
       <<language>>
         <<option 'EN'>>
-          The stakes on the table are no longer unfamiliar figures to you. Avery catches you looking at them. "Considering a stake of your own?" Bailey keeps a hand on the deck. "One hand. Your own money."
+          Avery catches you eyeing the pot. "Shall we pull up a chair?"<br>Bailey stops shuffling. "One hand. And you put up your own money."
         <<option 'CN'>>
-          桌上的数额对你来说，已经不再陌生。艾弗里注意到你的目光。“想拿自己的钱试试？”贝利把手留在牌堆上。“一局。拿你自己的钱。”
+          你正盯着桌上的筹码，艾弗里问：“给你搬把椅子？”<br>贝利停下洗牌的手。“就一局。钱你自己出。”
       <</language>><br><br>
     <</if>>
     <<if _private_cards.funds gte _private_cards.buyIns[0] and !pcAreArmsBound('any') and $exposed lte 0 and $stress lt $stressmax>>
@@ -127,9 +124,13 @@
 <</widget>>
 
 <<widget 'deadwood-reblooms-private-cards-leave'>>
-  <<lanLink ['Return to the gathering', '回到聚会'] 'Avery Cards 7'>>
-    <<run maplebirch.get('Finance').company.avery.cards.close()>>
-  <</lanLink>><br>
+  <<if _private_cards.active and !_private_cards.watching>>
+    <<lanLink ['Fold and cash out', '弃牌离桌'] 'Avery Cards 7'>><</lanLink>>
+  <<elseif !_private_cards.watching and _private_cards.state.phase is 'ready'>>
+    <<lanLink `_private_cards.player ? ['Cash out', '兑回筹码'] : ['Sit this one out', '这局不打了']` 'Avery Cards 7'>><</lanLink>>
+  <<else>>
+    <<lanLink ['Next', '继续'] 'Avery Cards 7'>><</lanLink>>
+  <</if>><br>
 <</widget>>
 
 <<widget 'deadwood-reblooms-private-cards-reaction'>>
@@ -139,33 +140,35 @@
   <<set $_private_name to $_private_hand.seats[$_private_winner]?.name>>
   <<capture $_private_hand $_private_name>><<language>>
     <<option 'EN'>>
-      <<switch $_private_name>>
+      <<if $_private_hand.pots[0]?.winners.length gt 1>>
+        Someone reaches for the chips. Bailey taps the table. "Split pot."
+      <<else>><<switch $_private_name>>
         <<case 'player'>>
           Bailey counts the pot twice before pushing it over. "Don't let one hand go to your head." Quinn studies your face rather than your cards. "Perhaps we should have found you a chair sooner."
         <<case 'Avery'>>
           Avery draws the chips close with an unhurried hand. "A little patience." Bailey has already gathered the cards for the next shuffle.
         <<case 'Bailey'>>
-          "Housekeeping," Bailey says, raking in the pot. Quinn laughs into a glass. Leighton keeps watching Bailey's hands.
+          "That’ll cover the room," Bailey says, raking in the pot. Quinn laughs into a glass. Leighton keeps watching Bailey's hands.
         <<case 'Leighton'>>
           Leighton arranges the winnings beside the existing columns. "A lesson in knowing when to stop." Avery looks down at the cards, mouth briefly tight.
         <<case 'Quinn'>>
           "A pleasure doing business." Quinn gathers the chips as Bailey reaches for the deck. "Shall we?"
-      <</switch>>
-      <<if $_private_hand.pots[0]?.winners.length gt 1>>They divide the tied pot to the last penny before the conversation resumes.<</if>>
+      <</switch>><</if>>
     <<option 'CN'>>
-      <<switch $_private_name>>
+      <<if $_private_hand.pots[0]?.winners.length gt 1>>
+        有人伸手去拿筹码，贝利敲了敲桌子。“平分。”
+      <<else>><<switch $_private_name>>
         <<case 'player'>>
           贝利数了两遍底池，才把筹码推过来。“别赢一局就不知道自己姓什么了。”奎恩看着你的脸，没有看牌。“也许早该给你找把椅子。”
         <<case 'Avery'>>
           艾弗里稳稳收拢筹码。“稍微耐心一点。”贝利已经收回牌，准备再洗一遍。
         <<case 'Bailey'>>
-          “收拾收拾。”贝利说着，把底池扒到面前。奎恩对着杯口笑出声，礼顿仍看着贝利的手。
+          “正好抵了今晚的场地费。”贝利把筹码全拨到自己跟前。奎恩对着杯口笑出声，礼顿仍看着贝利的手。
         <<case 'Leighton'>>
           礼顿把赢来的筹码排在原有的几列旁。“知道什么时候停手，也是门课。”艾弗里低头看着牌，脸色沉了一瞬。
         <<case 'Quinn'>>
           “合作愉快。”奎恩收着筹码，贝利伸手去拿牌堆。“继续？”
-      <</switch>>
-      <<if $_private_hand.pots[0]?.winners.length gt 1>>几人把平分的底池分到最后一便士，才又聊了起来。<</if>>
+      <</switch>><</if>>
   <</language>><</capture>><br><br>
 <</widget>>
 
@@ -175,27 +178,21 @@
   <<lanSwitch 'The table is no longer available.' '这张牌桌已经无法继续。'>><br>
   <<deadwood-reblooms-private-cards-leave>><<exit>>
 <</if>>
-<<language>>
-  <<option 'EN'>>
-    <<if _private_cards.watching>>
-      You sit clear of the four players. Bailey deals, while Quinn talks over the faint clink of Leighton's chips. Avery glances towards you between hands.
-    <<else>>
-      Bailey brings over a fifth chair. You settle between Quinn and Avery, with Leighton and Bailey across the table. "Your own stake," Bailey repeats, watching you count it out.
-    <</if>><br><br>
-    For this hand they agree on hold'em: two cards each, five community cards, with blinds and side pots for short all-ins. Nobody can buy more during the hand. The glasses from earlier stay beside the cards.
-  <<option 'CN'>>
-    <<if _private_cards.watching>>
-      你在牌桌外围坐下，没有挤进去。贝利发着牌，奎恩的说话声盖过礼顿拨动筹码的轻响。艾弗里在两局之间朝你看过来。
-    <<else>>
-      贝利搬来第五把椅子。你在奎恩与艾弗里之间坐下，礼顿和贝利就在对面。“拿自己的本钱。”贝利又说了一遍，盯着你数出的钱。
-    <</if>><br><br>
-    这一局，几人商定玩德州扑克：每人两张底牌，五张公共牌，设盲注，小额全下另分边池，中途不能再买入。先前的酒杯仍放在牌旁。
-  <</language>><br><br>
+<<if _private_cards.active and !_private_cards.watching>>
+  <<wearProp 'cards' `$cardcover.colour.replace('-', ' ')`>>
+<</if>>
+<<if _private_cards.watching and _private_cards.state.phase is 'preflop'>>
+  <<lanSwitch 'You lean over Avery’s shoulder. “Other side, please,” says Quinn, shielding the cards with one hand.' '你从艾弗里肩头探出头。奎恩用手挡住了牌。“劳驾，往那边挪挪。”'>><br><br>
+<<elseif _private_cards.state.phase is 'ready'>>
+  <<if _private_cards.state.joined>>
+    <<lanSwitch 'Bailey counts out your chips and cuts the deck.' '贝利数出你的筹码，切了牌。'>>
+  <<else>>
+    <<lanSwitch 'Avery makes room for you. Bailey sets the deck down. “How much are you in for?”' '艾弗里往旁边挪了挪。贝利放下手里的牌。“你押多少？”'>>
+  <</if>><br><br>
+<</if>>
 <<deadwood-reblooms-private-cards-reaction>>
 <<deadwood-reblooms-private-cards-table>>
-<<if !_private_cards.canDeal and !_private_cards.active and _private_cards.state.joined>>
-  <span class='blue'><<lanSwitch 'Your hand is over. Collect your remaining money and return to the gathering.' '你参与的这一局已经结束，可以收回余款，回到聚会。'>></span><br>
-<</if>>
+<br>
 <<deadwood-reblooms-private-cards-leave>>
 
 :: Deadwood Reblooms Company Cards Drinks

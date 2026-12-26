@@ -192,11 +192,7 @@ export default class MarginTrading {
     const profit = equity - position.margin - position.opening_fee;
     state.realised += profit;
     state.closed++;
-    if (reason === 'liquidated' && profit < 0) {
-      if (debt > 0) state.recovery ??= { loss: -profit, profit_base: state.realised + V.Finance.brokerage.realised, repaid: false };
-      if (!this.finance.company.executive) V.Finance.company.board.prior_default = true;
-      earn(this.finance.core, 'Deadwood Reblooms Margin Call');
-    }
+    if (reason === 'liquidated' && profit < 0 && debt > 0) state.recovery ??= { loss: -profit, profit_base: state.realised + V.Finance.brokerage.realised, repaid: false };
     state.history.push({ day, symbol: position.symbol, kind: position.kind, side: position.side, reason, profit });
     if (state.history.length > terms.history_limit) state.history.shift();
     if (profit > 0 && state.history.some(trade => trade.symbol === position.symbol && trade.side === -position.side && trade.profit > 0)) earn(this.finance.core, 'Deadwood Reblooms Both Ways');

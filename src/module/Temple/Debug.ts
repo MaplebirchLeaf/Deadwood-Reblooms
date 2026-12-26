@@ -1,8 +1,9 @@
 import Debug from '../DeadwoodReblooms/Debug';
 import type Temple from '../Temple';
+import { investigations } from './Duties';
 
 const templePassages =
-  /^(?:Deadwood Reblooms (?:Temple|Priest|Ivory)|Temple(?: |$)|Soup Kitchen|Pub Music|Park$|Deadwood Reblooms (?:Robin Temple Cleaning|Sydney Quarters Work)|Lake Ruin|Town Hall (?:Projects Diving|Computer|Wait)|Museum|School Library|Robin's Room Entrance)/;
+  /^(?:Deadwood Reblooms (?:Temple|Priest|Ivory)|Temple(?: |$)|Soup Kitchen|Pub Music|Park$|Deadwood Reblooms (?:Robin Temple Cleaning|Sydney Quarters Work)|Lake Shore$|Docks$|Lake Ruin|Town Hall (?:Projects Diving|Computer|Wait)|Museum|School Library|Robin's Room Entrance)/;
 
 const wikify = (markup: string) => maplebirch.SugarCube.Wikifier.wikifyEval(markup);
 
@@ -51,7 +52,7 @@ export default class TempleDebug {
     duties.enrolled = true;
     duties.duty_day = Math.floor(Time.days);
     duties.rewards.push('echo', 'roots', 'crate');
-    duties.case = { id: 'ritual', stage: 'field', clues: ['den-lead'], prepared: true, advised: true, result: '' };
+    duties.case = { id: 'ritual', stage: 'field', clues: ['den-lead'], prepared: true, result: '' };
     duties.archive.topics.push('deliveries');
     duties.bishop = 'accepted';
     duties.manor = 'accepted';
@@ -137,6 +138,22 @@ export default class TempleDebug {
     };
     setTime(hours[scene] ?? 14, scene === 'mass' ? 1 : scene === 'sydney-ordination' ? 7 : 3);
     baseTemple(scene === 'audition' ? 'initiate' : scene === 'patrol' ? 'priest' : 'monk');
+    const step = investigations.findIndex(id => scene === id || scene.startsWith(id + '-'));
+    if (step >= 0) {
+      const id = investigations[step];
+      duties.duties = 1;
+      duties.rewards = investigations.slice(0, step);
+      if (id !== 'echo') duties.archive.topics.push('ward-notes');
+      const clues = scene === id ? [] : ['rescued', 'den-lead', 'evacuated'];
+      if (id === 'ritual' || id === 'crate') clues.push('departed', 'party-day:' + Math.floor(Time.days));
+      duties.case = { id, stage: 'field', clues, prepared: true, result: '' };
+      if (scene === 'ritual-den') return 'Deadwood Reblooms Temple Cult Den Approach';
+      if (scene === 'ritual-release') {
+        clues.push('den-found', 'den-humans-cleared', 'den-tentacles-cleared');
+        return 'Deadwood Reblooms Temple Cult Den Release';
+      }
+      return id === 'ritual' ? 'Deadwood Reblooms Temple Ritual Site' : 'Deadwood Reblooms Temple Field';
+    }
     switch (scene) {
       case 'audition':
         return 'Deadwood Reblooms Temple Choir Audition';
@@ -176,23 +193,13 @@ export default class TempleDebug {
         return 'Soup Kitchen';
       case 'archive':
         return 'Temple Scriptorium';
-      case 'echo':
-      case 'roots':
-      case 'crate':
-      case 'ritual': {
-        duties.case = { id: scene, stage: 'field', clues: [], prepared: true, advised: true, result: '' };
-        return scene === 'ritual' ? 'Deadwood Reblooms Temple Ritual Site' : 'Deadwood Reblooms Temple Field';
-      }
-      case 'ritual-den':
-        duties.case = { id: 'ritual', stage: 'field', clues: ['rescued', 'lakeside-secured', 'den-lead', 'evacuated'], prepared: true, advised: true, result: '' };
-        return 'Deadwood Reblooms Temple Cult Den Approach';
       case 'patrol':
         duties.patrol = { from: 'Temple Cloister', day: this.temple.duties.watchDay ?? Math.floor(Time.days), danger: true, partner: '', stage: 'ready' };
         return 'Deadwood Reblooms Priest Guard';
       case 'ordination':
         V.grace = 100;
         V.spear_vessel = 'temple';
-        duties.rewards.push('ritual');
+        duties.rewards = [...investigations];
         duties.ordination_recommended = true;
         return 'Deadwood Reblooms Temple Ordination';
       case 'sydney-ordination':
@@ -217,7 +224,7 @@ export default class TempleDebug {
         return 'Deadwood Reblooms Temple Spear Witness';
       case 'monstrance':
         initConfessor();
-        duties.rewards.push('ritual');
+        duties.rewards = [...investigations];
         duties.archive.topics.push('monstrance');
         return 'Deadwood Reblooms Temple Monstrance';
       case 'wraith-return':
@@ -255,7 +262,8 @@ export default class TempleDebug {
         ['Case: roots', '外勤：根须调查', launch('roots')],
         ['Case: crate', '外勤：退回货箱', launch('crate')],
         ['Case: ritual', '外勤：林间仪式', launch('ritual')],
-        ['Cult den approach', '邪教据点入口', launch('ritual-den')],
+        ['Old lime kiln', '旧石灰窑', launch('ritual-den')],
+        ['Free the prisoners', '石灰窑救人', launch('ritual-release')],
         ['Priest night patrol', '司祭夜巡', launch('patrol')],
         ['Ordination ceremony', '司祭任命', launch('ordination')],
         ['Sydney’s ordination', '悉尼受任司祭', launch('sydney-ordination')],

@@ -132,7 +132,7 @@
   <<if $Romance.robin.lemonade gte 1 and isLoveInterest('Robin') and C.npc.Robin.trauma lt 50
     and maplebirch.npc.Schedule.get('Robin').location is 'beach'
     and Time.hour gte 9 and Time.hour lt 17>>
-    <<loveicon 'hug'>><<lanLink ['Tease Robin beneath the lemonade stall (0:02)', '在柠檬水摊下逗罗宾 (0:02)'] 'Deadwood Reblooms Robin Private Invite'>>
+    <<brothelicon>><<lanLink ['Tease Robin beneath the lemonade stall (0:02)', '在柠檬水摊下逗罗宾 (0:02)'] 'Deadwood Reblooms Robin Private Invite'>>
       <<set $Romance.robin.intimacy_site to 'lemonade'>><<pass 2>>
     <</lanLink>><br>
   <</if>>
@@ -210,17 +210,19 @@
     <<deadwood-reblooms-robin-menu 'chocolate'>>
     <<if $Romance.robin.chocolate gte 1 and isLoveInterest('Robin') and C.npc.Robin.trauma lt 50
       and maplebirch.npc.Schedule.get('Robin').location is 'park' and Time.hour gte 9 and Time.hour lt 17>>
-      <<loveicon 'hug'>><<lanLink ['Tease Robin beneath the cocoa stall (0:02)', '在热巧克力摊下逗罗宾 (0:02)'] 'Deadwood Reblooms Robin Private Invite'>>
+      <<brothelicon>><<lanLink ['Tease Robin beneath the cocoa stall (0:02)', '在热巧克力摊下逗罗宾 (0:02)'] 'Deadwood Reblooms Robin Private Invite'>>
         <<set $Romance.robin.intimacy_site to 'chocolate'>><<pass 2>>
       <</lanLink>><br>
     <</if>>
 <</widget>>
 
 <<widget 'deadwood-reblooms-robin-fish-link'>>
-  <<if maplebirch.get('Romance').robin.fishing.available and maplebirch.get('Romance').robin.fishing.types.length gt 0>>
+  <<set $_fishing to maplebirch.get('Romance').robin.fishing>>
+  <<set $_catch to $_fishing.available and $_fishing.types[0]>>
+  <<if $_catch>>
     <<set _fish_return to _args[0]>>
     <<capture _fish_return>>
-      <<foodstufficon 'salmon'>><<lanLink ['Bring the fresh fish to Robin', '把鲜鱼拿给罗宾'] 'Deadwood Reblooms Robin Fish Offer'>>
+      <<foodstufficon $_catch>><<lanLink ['Bring the fresh fish to Robin', '把鲜鱼拿给罗宾'] 'Deadwood Reblooms Robin Fish Offer'>>
         <<set $Romance.robin.fish_return to _fish_return>>
       <</lanLink>><br>
     <</capture>>
@@ -309,7 +311,7 @@
 
 <<widget 'deadwood-reblooms-robin-night-link'>>
   <<if maplebirch.get('Romance').robin.night.canVisit>>
-    <<socialiseicon 'ask'>><<lanLink ["Knock softly on Robin's door (0:05)", '轻敲罗宾的门 (0:05)'] 'Deadwood Reblooms Robin Night Knock'>><</lanLink>><br>
+    <<getinicon>><<lanLink ["Knock softly on Robin's door (0:05)", '轻敲罗宾的门 (0:05)'] 'Deadwood Reblooms Robin Night Knock'>><</lanLink>><br>
   <</if>>
 <</widget>>
 
@@ -353,7 +355,7 @@
 <<else>>
   <<lanSwitch 'Robin wants to prepare a little longer.' '罗宾还想多做些准备。'>>
 <</if>>
-<br><br><<getouticon>><<lanLink ['Return to Robin\'s room', '返回罗宾的房间'] 'Robin Options'>><<endevent>><</lanLink>>
+<br><br><<robinoptions>>
 
 :: Deadwood Reblooms Robin Tutoring
 <<set $outside to 0>><<set $location to 'town'>><<effects>><<npc Robin>><<person1>>
@@ -494,7 +496,7 @@
   <br><br>
   <<lanSwitch 'You point at the drawing. “Where’s the door?”<br>“Oh.” Robin rubs out one of the windows.' '你指了指画上的店。“门呢？”<br>“啊。”罗宾低头擦掉了一扇窗。'>>
 <</if>>
-<br><br><<getouticon>><<lanLink ['Return to Robin\'s room', '返回罗宾的房间'] 'Robin Options'>><</lanLink>>
+<br><br><<robinoptions>>
 
 :: Deadwood Reblooms Robin Shop Application
 <<set $outside to 0>><<set $location to 'townhall'>><<effects>><<npc Robin>><<person1>>
@@ -534,7 +536,7 @@
 <<else>>
   <<lanSwitch 'Robin is not ready to face the counter alone yet.' '罗宾现在还没准备好独自去柜台。'>>
 <</if>>
-<br><br><<getouticon>><<lanLink ['Return to Robin\'s room', '返回罗宾的房间'] 'Robin Options'>><</lanLink>>
+<<if !$nextPassage and !$nextPassageCheck and !$combat>><br><br><<robinoptions>><</if>>
 
 :: Deadwood Reblooms Robin Shop Application Result
 <<set $outside to 0>><<set $location to 'townhall'>><<effects>><<npc Robin>><<person1>>
@@ -598,7 +600,7 @@
 <<else>>
   <<lanSwitch 'Robin cannot secure the shop alone today.' '罗宾今天还不能独自定下铺面。'>>
 <</if>>
-<br><br><<getouticon>><<lanLink ['Return to Robin\'s room', '返回罗宾的房间'] 'Robin Options'>><</lanLink>>
+<<if !$nextPassage and !$nextPassageCheck and !$combat>><br><br><<robinoptions>><</if>>
 
 :: Deadwood Reblooms Robin Shop Inspection
 <<set $outside to 0>><<set $location to 'deadwood_reblooms_robin_shop'>><<effects>><<npc Robin>><<person1>>
@@ -666,7 +668,7 @@
 <<else>>
   <<lanSwitch 'The permit is not ready for Robin to collect alone.' '罗宾现在还无法独自领回许可。'>>
 <</if>>
-<br><br><<getouticon>><<lanLink ['Return to Robin\'s room', '返回罗宾的房间'] 'Robin Options'>><</lanLink>>
+<<if !$nextPassage and !$nextPassageCheck and !$combat>><br><br><<robinoptions>><</if>>
 
 :: Deadwood Reblooms Robin Shop Opening
 <<set $outside to 0>><<set $location to 'deadwood_reblooms_robin_shop'>><<effects>><<npc Robin>><<person1>>
@@ -754,7 +756,8 @@
 <<icon 'robin/shop-drinks.png'>><<lanLink ['More drinks', '更多饮品'] 'Deadwood Reblooms Robin Shop More Drinks'>><</lanLink>><br>
 <<icon 'robin/shop-goods.png'>><<lanLink ['Flowers and extras', '鲜花与小商品'] 'Deadwood Reblooms Robin Shop Other Goods'>><</lanLink>><br>
 <<deadwood-reblooms-robin-fish-link 'shop'>>
-<span class='blue'><<lanSwitch 'Special ingredients (crates): ' '新品原料（箱）：'>><<print $Romance.robin.shop_stock>></span><br><br>
+<br>
+<<lanSwitch 'Special ingredients (crates): ' '新品原料（箱）：'>><span class='blue'><<print $Romance.robin.shop_stock>></span><br>
 <<set _restocker to _shop.restocker()>>
 <<if _restocker>>
   <<icon 'robin/ingredient-crates.png'>><<lanLink ['Restock three crates (0:30)', '补三箱原料 (0:30)'] 'Deadwood Reblooms Robin Shop Restock'>>
@@ -782,7 +785,7 @@
   <<icon 'robin/staff-applications.png'>><<lanLink ['Review applications', '看应聘资料'] 'Deadwood Reblooms Robin Shop Staff'>>
     <<set $Romance.robin.shop_applicant to 'adult'>>
   <</lanLink>><br>
-  <<icon 'robin/staff-applications.png'>><<lanLink ['Ask about hiring an orphan', '商量请院里的伙伴帮工'] 'Deadwood Reblooms Robin Shop Staff'>>
+  <<socialiseicon 'ask'>><<lanLink ['Ask about hiring an orphan', '商量请院里的伙伴帮工'] 'Deadwood Reblooms Robin Shop Staff'>>
     <<set $Romance.robin.shop_applicant to 'orphan'>>
   <</lanLink>><br>
 <</if>>

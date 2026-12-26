@@ -342,10 +342,8 @@ export default class Laboratory {
     const state = factory.laboratory;
     if (!state.installed) return false;
     for (const invoice of state.invoices.filter(sale => sale.pay_day <= day)) {
-      if (invoice.outcome === 'default') {
-        factory.defaults++;
-        this.finance.core.SugarCube.Wikifier.wikifyEval('<<earnFeat "Deadwood Reblooms Unpaid Invoice">>');
-      } else {
+      if (invoice.outcome === 'default') factory.defaults++;
+      else {
         factory.cash += invoice.total;
         factory.earned += invoice.total;
       }

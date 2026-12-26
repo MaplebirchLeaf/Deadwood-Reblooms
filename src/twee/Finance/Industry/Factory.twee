@@ -1,9 +1,7 @@
 :: Deadwood Reblooms Industry Widgets [widget]
 
 <<widget 'deadwood-reblooms-industry-return'>>
-  <br><<getouticon>><<lanLink ['Return to the yard', '返回厂房院落'] 'Deadwood Reblooms Factory'>>
-    <<if $passage is 'Deadwood Reblooms Factory Decision'>><<set $Finance.industry.decision to null, $Finance.industry.result to null>><</if>>
-  <</lanLink>><br>
+  <br><<getouticon>><<lanLink ['Return to the yard', '返回厂房院落'] 'Deadwood Reblooms Factory'>><</lanLink>><br>
 <</widget>>
 
 <<widget 'deadwood-reblooms-industry-burden'>>
@@ -51,11 +49,11 @@
           工人放下话筒，把报价写在纸上。“拿来了。仔细看看，别光盯着总价。”
       <</language>>
     <<elseif $Finance.industry.result is 'ok'>>
-      <span class='green'><<lanSwitch "The entry is made in the ledger." "账目已经记下。">></span>
+      <span class='green'><<lanSwitch "Done." "办妥了。">></span>
     <<else>>
       <span class='red'><<lanSwitch 'The factory couldn’t do that. Check the shift times, funds and unpaid bills.' '没办成。看看厂里还有多少钱，有没有欠款，工人下班了没。'>></span>
     <</if>><br><br>
-    <<if $passage isnot 'Deadwood Reblooms Factory Decision'>><<set $Finance.industry.result to null>><</if>>
+    <<set $Finance.industry.result to null>>
   <</if>>
 <</widget>>
 
@@ -111,17 +109,22 @@
 :: Deadwood Reblooms Factory
 <<set $outside to 1>><<set $location to 'deadwood_reblooms_factory'>><<effects>>
 <<set _factory to maplebirch.get('Finance').industry>><<set _factory_state to _factory.current>>
-<<language>>
-  <<option 'EN'>>
-    A narrow road leaves Elk Street between two high fences. At its end, a brick workshop stands beside an empty plot. The larger factories beyond it keep rumbling.<<if !_factory_state.owned>> The selected site has a faded FOR SALE notice behind wired glass.<</if>>
-  <<option 'CN'>>
-    一条窄路从麋鹿街伸入两道高围栏之间。尽头是一间砖砌厂房，旁边留着空地。更远处的大工厂仍在轰鸣。<<if !_factory_state.owned>>你正在看的这处厂房，铁丝玻璃后挂着一张褪色的出售告示。<</if>>
-<</language>>
-<<if Weather.precipitation is 'rain'>>
-  <<lanSwitch 'Rain drums on the metal fences and runs into the drain beside the gate.' '雨点敲着铁围栏，雨水沿地面流进门边的排水沟。'>>
-<<elseif Weather.isSnow>>
-  <<lanSwitch 'Snow has settled along the fences. The narrow road is striped with tyre tracks.' '雪堆在围栏脚下，窄路上留着一道道车辙。'>>
-<</if>><br><br>
+<<if $Finance.industry.decision>>
+  <<deadwood-reblooms-industry-decision>>
+  <<set $Finance.industry.decision to null, $Finance.industry.result to null>>
+<<else>>
+  <<language>>
+    <<option 'EN'>>
+      A narrow road leaves Elk Street between two high fences. At its end, a brick workshop stands beside an empty plot. The larger factories beyond it keep rumbling.<<if !_factory_state.owned>> The selected site has a faded FOR SALE notice behind wired glass.<</if>>
+    <<option 'CN'>>
+      一条窄路从麋鹿街伸入两道高围栏之间。尽头是一间砖砌厂房，旁边留着空地。更远处的大工厂仍在轰鸣。<<if !_factory_state.owned>>你正在看的这处厂房，铁丝玻璃后挂着一张褪色的出售告示。<</if>>
+  <</language>>
+  <<if Weather.precipitation is 'rain'>>
+    <<lanSwitch 'Rain drums on the metal fences and runs into the drain beside the gate.' '雨点敲着铁围栏，雨水沿地面流进门边的排水沟。'>>
+  <<elseif Weather.isSnow>>
+    <<lanSwitch 'Snow has settled along the fences. The narrow road is striped with tyre tracks.' '雪堆在围栏脚下，窄路上留着一道道车辙。'>>
+  <</if>><br><br>
+<</if>>
 <<deadwood-reblooms-industry-sites>>
 <<deadwood-reblooms-underworld-ledger _factory_state.site>>
 <<deadwood-reblooms-industry-security-environment>>
@@ -324,7 +327,7 @@
 <<if maplebirch.get('Finance').bank.loan.restricted(_factory_state) gt 0>>
   <span class='blue'><<lanSwitch 'Use the remaining bank funding for factory expenses before handing over the keys.' '交接前，先把余下的银行专款用于工厂开销。'>></span><br>
 <<elseif _factory.open and !_factory_state.issue and _factory.saleProceeds gte 0>>
-  <<icon 'industry/factory-sale.png'>><<lanLink `_factory_state.owned is 'lease' ? ['End the lease (0:30)', '退租 (0:30)'] : ['Sign away this factory (0:30)', '签字转让这座工厂 (0:30)']` 'Deadwood Reblooms Factory Decision'>>
+  <<icon 'industry/factory-sale.png'>><<lanLink `_factory_state.owned is 'lease' ? ['End the lease (0:30)', '退租 (0:30)'] : ['Sign away this factory (0:30)', '签字转让这座工厂 (0:30)']` 'Deadwood Reblooms Factory'>>
     <<set $Finance.industry.result to maplebirch.get('Finance').industry.liquidate() ? 'ok' : 'failed'>>
     <<if $Finance.industry.result is 'ok'>><<stress 8>><<pass 30>><</if>>
   <</lanLink>><br>

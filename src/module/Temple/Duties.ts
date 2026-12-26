@@ -1,6 +1,7 @@
 import Exorcism from './Duties/Exorcism';
 
-export type TempleCase = 'echo' | 'roots' | 'crate' | 'ritual';
+export const investigations = ['echo', 'roots', 'crate', 'ritual'] as const;
+export type TempleCase = (typeof investigations)[number];
 export type TempleGuest = 'Robin' | 'Sydney';
 export type RotaPolicy = 'record' | 'cover' | 'shelve';
 
@@ -19,12 +20,10 @@ export interface TempleDutiesState {
     stage: 'field' | 'combat' | 'report';
     clues: string[];
     prepared: boolean;
-    advised: boolean;
     result: 'resolved' | 'withdrawn' | 'mistaken' | '';
   } | null;
   reports: Partial<Record<TempleCase, { result: string; honest: boolean; day: number; followup_day?: number }>>;
   rewards: TempleCase[];
-  field_training_day: number;
   ordination_recommended: boolean;
   sydney_trained: boolean;
   rota: { day: number; policy: RotaPolicy } | null;
@@ -66,7 +65,7 @@ export default class Duties {
   public get next(): TempleCase | undefined {
     const { duties, rewards, reports } = V.Temple.duties;
     if (!duties && !rewards.length && !Object.keys(reports).length) return;
-    return (['echo', 'roots', 'crate', 'ritual'] as const).find(id => !rewards.includes(id));
+    return investigations.find(id => !rewards.includes(id));
   }
 
   public get canOrdain(): boolean {

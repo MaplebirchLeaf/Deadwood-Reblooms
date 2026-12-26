@@ -71,7 +71,8 @@
       <<case 'housekeeper'>><<lanSwitch '“Fresh sheets tonight? I can have the bed made by the time you get out of the bath.”' '“今晚换床新床单？您洗完澡出来就能睡。”'>>
       <<case 'cook'>><<lanSwitch '“How many for supper? I’d rather make too much than have to stretch one helping between two.”' '“晚饭做几人份？宁可多炒俩菜，也别两个人分一碗饭。”'>>
       <<case 'steward'>>
-        <<if $Finance.company.name>><<lanSwitch '“Someone from the office wants to see you. Shall I tell them you’ve gone out?”' '“公司有人找您。要我说您出门了吗？”'>>
+      <<wearProp 'papers'>>
+      <<if $Finance.company.name>><<lanSwitch '“Someone from the office wants to see you. Shall I tell them you’ve gone out?”' '“公司有人找您。要我说您出门了吗？”'>>
         <<else>><<lanSwitch '“If anyone comes calling tonight, shall I say you’re out?”' '“今晚要是有人来找，我就说您出门了？”'>><</if>>
       <<case 'guard'>>
         <<if _estate.current.id is 'penthouse'>><<lanSwitch '“I can keep the lift locked all evening. Anyone you want me to let up?”' '“今晚我把电梯锁上。您要等谁上来吗？”'>>
@@ -96,9 +97,10 @@
     <</if>>
 <</switch>>
 <<if _day_event.kind is 'resident'>>
-  <<refuseicon>><<lanLink ['Decline the invitation', '婉拒邀请'] 'Deadwood Reblooms Property Daily Finish'>><<deadwood-reblooms-home-daily-act 'leave'>><</lanLink>><br><br>
+  <<refuseicon>><<lanLink ['Say you’re busy', '说你还有事'] 'Deadwood Reblooms Property Daily Finish'>><<deadwood-reblooms-home-daily-act 'leave'>><</lanLink>>
+<<else>>
+  <<getouticon>><<lanLink ['Leave it for now', '稍后再来'] 'Deadwood Reblooms Property Home'>><<endevent>><</lanLink>>
 <</if>>
-<<getouticon>><<lanLink ['Leave it for now', '稍后再来'] 'Deadwood Reblooms Property Home'>><</lanLink>>
 
 :: Deadwood Reblooms Property Daily Finish
 <<set _estate to maplebirch.get('Finance').realEstate>>
@@ -114,19 +116,14 @@
 <<if _day_event.partner is 'Sydney'>><<run statusCheck('Sydney')>><</if>>
 <<switch _day_event.choice>>
   <<case 'leave'>>
-    <<if _day_event.kind is 'resident'>>
-      <<lanSwitch 'You have to go.' '你说还有事。'>>
-      <<set _line to _estate.life.events.resident(_day_event.partner).decline>>
-      <<lanSwitch _line>>
-    <<else>>
-      <<lanSwitch 'You leave the matter for another time.' '你把这件事留到稍后。'>>
-    <</if>>
+    <<set _line to _estate.life.events.resident(_day_event.partner).decline>>
+    <<lanSwitch 'You say you’re busy. ' '你说还有事。'>><<lanSwitch _line>>
   <<case 'read'>>
     <<switch _day_event.role>>
       <<case 'gardener'>><<lanSwitch '“If I wanted to be up at dawn, I’d do it myself.”' '“我要是起得来那么早，干脆就自己浇了。”'>>
-      <<case 'housekeeper'>><<lanSwitch '“Please.” You could get used to sleeping in clean sheets every night.' '“换吧。”每晚都能睡上干净床单，很快就能习惯了。'>>
-      <<case 'cook'>><<lanSwitch '“Make enough for two.” If nobody joins you, all the more for breakfast.' '“做两份吧。”没人来正好，明早还有得吃。'>>
-      <<case 'steward'>><<lanSwitch '“Tell them I’m out.” You settle in for a quiet evening at home.' '“就说我不在。”你打算舒舒服服地在家待上一晚。'>>
+      <<case 'housekeeper'>><<lanSwitch '“Please.” <span class="teal">You could get used to sleeping in clean sheets every night.</span>' '“换吧。”<span class="teal">每晚都能睡上干净床单，很快就能习惯了。</span>'>>
+      <<case 'cook'>><<lanSwitch '“Make enough for two.” <span class="teal">If nobody joins you, all the more for breakfast.</span>' '“做两份吧。”<span class="teal">没人来正好，明早还有得吃。</span>'>>
+      <<case 'steward'>><<lanSwitch '“Tell them I’m out.” <span class="blue">You settle in for a quiet evening at home.</span>' '“就说我不在。”<span class="blue">你打算舒舒服服地在家待上一晚。</span>'>>
       <<case 'guard'>><<lanSwitch '“Whoever it is, ask me first.”' '“不管谁来了，都得先问过我。”'>>
     <</switch>>
   <<case 'help'>>

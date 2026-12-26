@@ -60,19 +60,23 @@ export default function (maplebirch: typeof window.maplebirch): void {
     effect: '<<deadwood-reblooms-robin-help>>'
   });
 
-  // 谈妥反抗后在收租时并肩迎敌，首次胁迫罗宾的原版剧情仍优先。
+  // 首次胁迫仍交给原版。钱不够时由 rentnopay 在记欠款前展示代付。
   for (const name of ['rentdue', 'rentduerobin']) {
     maplebirch.tool.wrap(
       name,
       function (next) {
         const rent = maplebirch.get('Romance')?.robin.rent;
-        if (!rent?.canFight || rent.firstFightDue) return next();
-        if (name === 'rentduerobin') {
+        if (!rent || rent.firstFightDue || (name === 'rentdue' && (this.args[0] || V.robin.rent.collectedInRobinsRoom))) return next();
+        if (name === 'rentduerobin' && rent.canFight) {
           new maplebirch.SugarCube.Wikifier(this.output, '<<rentdue 0>>');
           return;
         }
+        // 人质分支在玩家没带够钱时会先清掉连续缴租记录。罗宾付款才恢复它。
+        const streak = V.bailey.rent.paymentsInARow ?? 0;
         const result = next();
-        new maplebirch.SugarCube.Wikifier(this.output, '<<deadwood-reblooms-robin-rent-links true>>');
+        if (!T.robin_rent_offered && (rent.canPay || rent.canFight)) {
+          new maplebirch.SugarCube.Wikifier(this.output, `<<deadwood-reblooms-robin-rent-links ${name === 'rentdue'} ${streak}>>`);
+        }
         return result;
       },
       'storyinit'
@@ -92,18 +96,6 @@ export default function (maplebirch: typeof window.maplebirch): void {
 
   maplebirch.tool.inject({
     widgetPassage: {
-      'Widgets Rent': [
-        {
-          srcmatch: /<<if \$robin\.rent\.pcPaysForRobin(?=>>\s*<<set \$bailey\.rent\.amount \*= 2>>)/,
-          applyafter: ' and !$Romance.robin.self_rent',
-          expected: 1
-        },
-        {
-          srcmatch: /<<widget "rentduerobin">>(?:(?!<<\/widget>>)[\s\S])*?(?=<<\/widget>>)/,
-          applyafter: '<<deadwood-reblooms-robin-rent-links>>\n\t',
-          expected: 1
-        }
-      ],
       'Asylum Widgets': [
         {
           src: '<<set $robin.reunion.whichToPlay to "asylum">>',
@@ -182,13 +174,6 @@ export default function (maplebirch: typeof window.maplebirch): void {
         {
           src: '<<set $wardrobe_location to "wardrobe">>',
           applybefore: '<<deadwood-reblooms-robin-school-wake>>\n\t\t',
-          expected: 1
-        }
-      ],
-      "Bailey's Office Robin 2": [
-        {
-          src: '<<set $bailey.rent.amount *= 2>>',
-          to: '<<if !$Romance.robin.self_rent>><<set $bailey.rent.amount *= 2>><</if>>',
           expected: 1
         }
       ],

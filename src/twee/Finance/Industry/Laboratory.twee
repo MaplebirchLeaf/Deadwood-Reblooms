@@ -176,8 +176,9 @@
 
 :: Deadwood Reblooms Factory Laboratory
 <<deadwood-reblooms-industry-header>>
+<<if !_factory.available or !_factory_state.owned>><<exit>><</if>>
 <<set _lab to _factory.laboratory>><<set _lab_state to _factory_state.laboratory>>
-<<if !_lab.unlocked or !_factory_state.owned>>
+<<if !_lab.unlocked>>
   <<deadwood-reblooms-industry-return>><<exit>>
 <</if>>
 <<deadwood-reblooms-dynamicblock 'deadwood-reblooms-factory-laboratory'>>
@@ -336,21 +337,21 @@
     <<option 'CN'>>
       一份为一瓶原装药剂，或六朵诡异的花。
   <</language>>
-  <br>
+  <br><br>
   <<capture _lab>>
     <<icon 'industry/phials.png'>><<lanLink ['Store original phials', '存入原装药剂']>>
       <<run _lab.act('phial', Number(_lab_amount))>>
       <<run Dynamic.render('deadwood-reblooms-factory-laboratory')>>
-    <</lanLink>> |
-    <<icon 'industry/strange-flowers.png'>><<lanLink ['Store strange flowers', '存入诡异的花']>>
+    <</lanLink>><br>
+    <<foodstufficon 'strange_flower'>><<lanLink ['Store strange flowers', '存入诡异的花']>>
       <<run _lab.act('flower', Number(_lab_amount))>>
       <<run Dynamic.render('deadwood-reblooms-factory-laboratory')>>
     <</lanLink>><br>
     <<icon 'industry/phials.png'>><<lanLink ['Collect unused phials', '取回未加工药剂']>>
       <<run _lab.act('return_phial', Number(_lab_amount))>>
       <<run Dynamic.render('deadwood-reblooms-factory-laboratory')>>
-    <</lanLink>> |
-    <<icon 'industry/strange-flowers.png'>><<lanLink ['Collect unused flowers', '取回未加工花料']>>
+    <</lanLink>><br>
+    <<foodstufficon 'strange_flower'>><<lanLink ['Collect unused flowers', '取回未加工花料']>>
       <<run _lab.act('return_flower', Number(_lab_amount))>>
       <<run Dynamic.render('deadwood-reblooms-factory-laboratory')>>
     <</lanLink>><br><br>
@@ -379,8 +380,8 @@
         <<if _lab.act('produce_phial', Number(_lab_amount))>>
           <<pass 15>>
         <</if>>
-      <</lanLink>> |
-      <<icon 'industry/strange-flowers.png'>><<lanLink ['Process the flowers (0:15)', '加工花料 (0:15)'] 'Deadwood Reblooms Factory Laboratory'>>
+      <</lanLink>><br>
+      <<foodstufficon 'strange_flower'>><<lanLink ['Process the flowers (0:15)', '加工花料 (0:15)'] 'Deadwood Reblooms Factory Laboratory'>>
         <<if _lab.act('produce_flower', Number(_lab_amount))>>
           <<pass 15>>
         <</if>>
@@ -393,7 +394,7 @@
         <<option 'CN'>>
           经理的生产安排：
       <</language>>
-      <<set _lab_automatic to _lab_state.automatic is 'phial' ? 1 : _lab_state.automatic is 'flower' ? 2 : 0>><<set _lab_modes to { [lanSwitch('Manual', '手动')]: 0, [lanSwitch('Phials', '药剂')]: 1, [lanSwitch('Flowers', '花料')]: 2 }>><<listbox '_lab_automatic' autoselect>><<optionsfrom _lab_modes>><</listbox>>
+      <<set _lab_automatic to _lab_state.automatic is 'phial' ? 1 : _lab_state.automatic is 'flower' ? 2 : 0>><<set _lab_modes to { [lanSwitch('Manual', '手动')]: 0, [lanSwitch('Phials', '药剂')]: 1, [lanSwitch('Flowers', '花料')]: 2 }>><<listbox '_lab_automatic' autoselect>><<optionsfrom _lab_modes>><</listbox>><br>
       <<icon 'industry/management.png'>><<lanLink ['Set the instruction', '交代生产安排']>>
         <<deadwood-reblooms-laboratory-instruction 'automatic' `Number(_lab_automatic)`>>
         <<run Dynamic.render('deadwood-reblooms-factory-laboratory')>>

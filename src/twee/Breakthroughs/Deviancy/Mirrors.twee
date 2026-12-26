@@ -24,30 +24,32 @@
       <span class='purple'>
         <<language>>
           <<option 'EN'>>You feel a faint pull from <<= $_routes.nearest.name[0]>> to the <<= $_routes.direction[0]>>.
-          <<option 'CN'>>你隐约感到<<= $_routes.nearest.name[1]>>在<<= $_routes.direction[1]>>方牵引着你。
+          <<option 'CN'>>你隐约感觉到一股拉力，来自<<= $_routes.direction[1]>>边的<<= $_routes.nearest.name[1]>>。
         <</language>>
       </span><br><br>
     <</if>>
     <<for $_mirror range $_routes.exits>>
       <<mirroricon 'blood'>><<lanLink $_mirror.link $_mirror.exit>><</lanLink>><br>
     <</for>>
+    <<if $_routes.exits.length>><br><</if>>
   <</if>>
 <</widget>>
 
 <<widget 'deadwood-reblooms-mirror-return'>>
-  <<if $passage is 'Passout Tentacle World 4'>>
-    <<lanSwitch 'You come round beside the mirror.' '你在镜子旁醒了过来。'>>
-  <</if>>
   <<include `maplebirch.get('Breakthroughs').mirrors.origin`>>
 <</widget>>
 
 <!-- 镜子出口统一结束触手世界，并按实际出口结算成就。未指定出口时只清理状态。 -->
 <<widget 'deadwood-reblooms-mirror-exit'>>
-  <<if _args[0]>><<effects>><</if>>
   <<if _args[0] and maplebirch.get('Breakthroughs').canProgress and $Breakthroughs.deviancy.mirror and $Breakthroughs.deviancy.mirror isnot _args[0]>>
     <<earnFeat 'Deadwood Reblooms Beyond the Mirror'>>
   <</if>>
-  <<tentacleworldend>>
+  <<if _args[0] is 'home'>>
+    <<include 'Tentacle Home Return'>>
+  <<else>>
+    <<if _args[0]>><<effects>><</if>>
+    <<tentacleworldend>>
+  <</if>>
 <</widget>>
 
 :: Deadwood Reblooms Deviancy Mirror Enter
@@ -65,45 +67,37 @@
 <<lanLink ['Next', '继续'] 'Tentacle Plains'>><</lanLink>>
 
 :: Deadwood Reblooms Deviancy Mirror Home
-<<set $location to 'home'>><<set $outside to 0>><<deadwood-reblooms-mirror-exit 'home'>>
-<<language>>
-  <<option 'EN'>>
-    You force yourself through the rippling surface and tumble <span class="green">back into your bedroom</span>. The familiar quiet of the orphanage settles around you.
-  <<option 'CN'>>
-    你挤过荡漾的镜面，<span class="green">跌回自己的卧室</span>。孤儿院熟悉的安静重新落回耳边。
-<</language>>
-<br><br>
-<<lanLink ['Next', '继续'] 'Bedroom'>><</lanLink>>
+<<deadwood-reblooms-mirror-exit 'home'>>
 
 :: Deadwood Reblooms Deviancy Mirror Farm
 <<set $location to 'farm'>><<set $outside to 0>><<deadwood-reblooms-mirror-exit 'farm'>>
-<<language>>
-  <<option 'EN'>>
-    You force yourself through the rippling surface and stumble <span class="green">into your room at the farm</span>, catching the scent of hay and damp earth.
-  <<option 'CN'>>
-    你挤过荡漾的镜面，踉跄着<span class="green">落进农场的房间</span>，鼻尖立刻闻到干草与湿润泥土的气息。
-<</language>>
+<<if $passage is 'Passout Tentacle World 4'>>
+  <<lanSwitch 'You wake up on the floor of your room at the farm. There’s straw in your hair.' '你在农场卧室的地板上醒来。头发里还夹着几根稻草。'>>
+<<else>>
+  <<lanSwitch 'You step through the glass and catch your foot on the rug in your room at the farm.' '你跨过镜面，脚尖勾住了地毯。你回到了农场的卧室。'>>
+<</if>>
 <br><br>
 <<lanLink ['Next', '继续'] 'Farm Bedroom'>><</lanLink>>
 
 :: Deadwood Reblooms Deviancy Mirror Tower
 <<set $location to 'tower'>><<set $outside to 0>><<setTowerTemp>><<deadwood-reblooms-mirror-exit 'tower'>>
-<<language>>
-  <<option 'EN'>>
-    You force yourself through the rippling surface and spill <span class="green">onto the tower floor</span>, met by the chill of high wind through the stone.
-  <<option 'CN'>>
-    你挤过荡漾的镜面，<span class="green">摔落在高塔的地面上</span>，高处掠过石壁的冷风迎面吹来。
-<</language>>
+<<if $passage is 'Passout Tentacle World 4'>>
+  <<lanSwitch 'A draught wakes you. You’re lying on the stone floor of the tower.' '一阵冷风把你吹醒了。你正躺在高塔的石地上。'>>
+<<else>>
+  <<lanSwitch 'You step out onto cold stone. The wind whistles through the tower.' '你一脚踩上冰凉的石头。风在高塔里呼啸。'>>
+<</if>>
 <br><br>
 <<lanLink ['Next', '继续'] 'Bird Tower'>><</lanLink>>
 
 :: Deadwood Reblooms Deviancy Mirror Temple
 <<set $location to 'temple'>><<set $outside to 0>><<deadwood-reblooms-mirror-exit 'temple'>>
-<<language>>
-  <<option 'EN'>>
-    You force yourself through the rippling surface and stumble <span class="green">back beside your bunk</span> in the temple quarters.<<if Time.dayState is 'night'>> A neighbouring sleeper stirs, then settles back into snoring.<<else>> Faint incense lingers in the still air.<</if>>
-  <<option 'CN'>>
-    你挤过荡漾的镜面，踉跄着<span class="green">回到神殿宿舍的床铺旁</span>。<<if Time.dayState is 'night'>>隔壁铺的人翻了个身，又沉沉睡去。<<else>>寂静的空气里还留着淡淡的熏香。<</if>>
-<</language>>
+<<if $passage is 'Passout Tentacle World 4'>>
+  <<lanSwitch 'You wake beside your bunk in the temple dormitory.' '你在神殿宿舍的床铺旁醒来。'>>
+<<else>>
+  <<lanSwitch 'You squeeze through the mirror and bump your knee on your bunk.' '你挤出镜子，膝盖磕在了床沿上。'>>
+<</if>>
+<<if Time.dayState is 'night'>>
+  <<lanSwitch 'Someone in the next bunk turns over and starts snoring again.' '邻铺的人翻了个身，又打起鼾来。'>>
+<</if>>
 <br><br>
 <<lanLink ['Next', '继续'] 'Temple Bunk'>><</lanLink>>

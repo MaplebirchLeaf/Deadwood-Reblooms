@@ -581,7 +581,6 @@ export default class Industry {
         if (!customers.includes(order.customer)) customers.push(order.customer);
         insurance_paid = this.finance.insurance.quote('factory', String(state.site), order.total, invoice.insured_day, current).settle();
         state.cash += insurance_paid;
-        earn(this.finance.core, 'Deadwood Reblooms Unpaid Invoice');
       } else {
         state.cash += order.total;
         state.earned += order.total;

@@ -1,4 +1,3 @@
-import { earn } from '../Achievements';
 import type Company from './Company';
 import Securities, { type Security } from '../Market/Securities';
 import Dividends, { type DividendState } from './Dividends';
@@ -10,7 +9,6 @@ export interface BoardState {
   capital: number;
   next_meeting_day: number;
   appointment_day: number | null;
-  prior_default: boolean;
   minutes: { day: number; fund: boolean; trust: boolean } | null;
   distribution: DividendState;
 }
@@ -116,7 +114,6 @@ export default class Board {
     board.minutes = { day, fund: true, trust: true };
     board.next_meeting_day = day + this.terms.meeting_interval;
     board.appointment_day = day;
-    if (board.prior_default) earn(this.company.finance.core, 'Deadwood Reblooms Too Big to Fail');
     return true;
   }
 }

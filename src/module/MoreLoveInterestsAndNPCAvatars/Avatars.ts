@@ -44,7 +44,7 @@ export interface AvatarProfile {
   readonly states?: AvatarStates;
   readonly layers?: (npc: NPCData) => AvatarLayers;
   readonly mimic?: boolean | ((npc: NPCData, expression: 'iwr' | 'iwb') => AvatarLayers);
-  readonly accessory?: (expression: string) => string | undefined;
+  readonly accessory?: (npc: NPCData, expression: string) => string | undefined;
   readonly stateResolver?: (npc: NPCData) => string;
 }
 
@@ -75,7 +75,7 @@ export default class NPCAvatars {
     const expression = this.state(npc, profile);
     return {
       base: this.path(npc, profile, expression),
-      infront: profile.accessory?.(expression),
+      infront: profile.accessory?.(npc, expression),
       fallback: this.path(npc, profile, profile.states?.default)
     };
   }

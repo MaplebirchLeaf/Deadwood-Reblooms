@@ -94,14 +94,13 @@
   <</if>>
 <</widget>>
 
-<!-- Beat 1: Locate -->
 :: Deadwood Reblooms Temple Cult Den Approach
 <<if $Temple.duties.case?.id is 'ritual' and $Temple.duties.case.stage is 'combat'>>
   <<include `$enemytype is 'man' ? 'Deadwood Reblooms Temple Cult Den Fight' : 'Deadwood Reblooms Temple Cult Den Tentacles'`>><<exit>>
 <</if>>
+<<if $Temple.duties.case?.clues.includes('den-found')>><<include 'Deadwood Reblooms Temple Cult Den Exterior'>><<exit>><</if>>
 <<deadwood-reblooms-temple-den-place>>
 <<if !_denReady>><<deadwood-reblooms-temple-case-return>><<exit>><</if>>
-<<if $Temple.duties.case.clues.includes('den-found')>><<include 'Deadwood Reblooms Temple Cult Den Exterior'>><<exit>><</if>>
 <<language>><<option 'EN'>>
   "I'll wait here," the worker whispers, slinging the rope over one shoulder. "Shout if you need me." Just past the fork, you scuff the pine needles aside with your foot. Two deep ruts lead into the woods.
   <br><br>You smell incense before you see the kiln. <span class='purple'>Someone in the trees is reciting the prayer from the invitation.</span>
@@ -110,16 +109,15 @@
   <br><br>还没看见石灰窑，你先闻到了熏香。<span class='purple'>林子里有人在念请帖上那段祷词。</span>
 <</language>><br><br>
 <<set _denTrackTime to currentSkillValue('athletics') gte 300 or currentSkillValue('skulduggery') gte 300 ? 10 : 15>>
-<<deadwood-reblooms-temple-duty-action `['Follow the wheel marks to the kiln', '沿车辙潜近石灰窑']` `_denTrackTime` 'Deadwood Reblooms Temple Cult Den Exterior'>>
+<<sneakicon>><<deadwood-reblooms-temple-duty-action `['Follow the cart tracks (0:' + _denTrackTime + ')', '沿车辙潜近石灰窑 (0:' + _denTrackTime + ')']` `_denTrackTime` 'Deadwood Reblooms Temple Cult Den Exterior'>>
   <<run $Temple.duties.case.clues.pushUnique('den-found')>>
-<</deadwood-reblooms-temple-duty-action>> (<<print '0:' + _denTrackTime>>)<br><br>
+<</deadwood-reblooms-temple-duty-action>><br><br>
 <<deadwood-reblooms-temple-case-return>>
 
-<!-- Beat 2: Infiltrate / Confront Cultists -->
 :: Deadwood Reblooms Temple Cult Den Exterior
+<<if $Temple.duties.case?.clues.includes('den-humans-cleared')>><<include 'Deadwood Reblooms Temple Cult Den Inner'>><<exit>><</if>>
 <<deadwood-reblooms-temple-den-place>>
 <<if !_denReady or !$Temple.duties.case.clues.includes('den-found')>><<deadwood-reblooms-temple-case-return>><<exit>><</if>>
-<<if $Temple.duties.case.clues.includes('den-humans-cleared')>><<include 'Deadwood Reblooms Temple Cult Den Inner'>><<exit>><</if>>
 <<deadwood-reblooms-temple-den-crowbar>>
 <<language>><<option 'EN'>>
   The lower entrance to the kiln is boarded up. Through a gap in the boards you see hands gripping a barred partition. Two masked figures watch the path. Neither has turned to look at the rear door.
@@ -135,7 +133,7 @@
 <<else>>
   <i class='lblue'><<lanSwitch 'You need a crowbar or better skulduggery to get in quietly.' '想悄悄进去，需要撬棍或更熟练的诡术。'>></i><br>
 <</if>>
-<<deadwood-reblooms-temple-duty-action `['Force the rear door and confront the cultists (0:01)', '撞开后门，正面迎战邪教徒 (0:01)']` 1 'Deadwood Reblooms Temple Cult Den Fight'>>
+<<icon 'temple/break-door.png'>><<deadwood-reblooms-temple-duty-action `['Break down the door (0:01)', '撞开后门 (0:01)']` 1 'Deadwood Reblooms Temple Cult Den Fight'>>
   <<deadwood-reblooms-temple-den-fight-start>>
 <</deadwood-reblooms-temple-duty-action>><br><br>
 <<deadwood-reblooms-temple-case-return>>
@@ -187,11 +185,10 @@
   <<lanLink ['Approach the Dark Elk altar', '逼近黑麋鹿祭坛'] 'Deadwood Reblooms Temple Cult Den Inner'>><</lanLink>><br>
 <<else>><<deadwood-reblooms-temple-case-return>><</if>>
 
-<!-- Beat 3: Disrupt Dark Elk Altar / Willpower & Purity Test -->
 :: Deadwood Reblooms Temple Cult Den Inner
+<<if $Temple.duties.case?.clues.includes('den-tentacles-cleared')>><<include 'Deadwood Reblooms Temple Cult Den Release'>><<exit>><</if>>
 <<deadwood-reblooms-temple-den-place>>
 <<if !_denReady or !$Temple.duties.case.clues.includes('den-humans-cleared')>><<deadwood-reblooms-temple-case-return>><<exit>><</if>>
-<<if $Temple.duties.case.clues.includes('den-tentacles-cleared')>><<include 'Deadwood Reblooms Temple Cult Den Release'>><<exit>><</if>>
 <<if !$Temple.duties.case.clues.includes('den-tested')>>
   <<run $Temple.duties.case.clues.pushUnique('den-tested')>>
   <<set _denWillPass to currentSkillValue('willpower') gte 500 or $temple_rank is 'priest' or $temple_cloister_progress gte 1>>
@@ -215,7 +212,8 @@
 <</language>><br><br>
 <<deadwood-reblooms-temple-field-companion-check 'Sydney' 5>>
 <<if _field_companion and ($Temple.duties.archive.topics.includes('ward-notes') or currentSkillValue('history') gte 300)>>
-  <<deadwood-reblooms-temple-duty-action `['Hold the line while Sydney breaks the altar ward (0:05)', '护住身前，让悉尼破坏祭坛上的铭文 (0:05)']` 5 'Deadwood Reblooms Temple Cult Den Tentacles' 'Sydney'>>
+  <<icon 'temple/ward-vellum.png'>>
+  <<deadwood-reblooms-temple-duty-action `['Cover Sydney at the altar (0:05)', '掩护悉尼破除铭文 (0:05)']` 5 'Deadwood Reblooms Temple Cult Den Tentacles' 'Sydney'>>
     <<deadwood-reblooms-temple-field-companion-check 'Sydney' 0>>
     <<if _field_companion>>
       <<deadwood-reblooms-temple-den-deed 'Sydney' 'ward'>>
@@ -224,15 +222,16 @@
     <<deadwood-reblooms-temple-den-tentacles-start `6 - ($Temple.duties.case.prepared ? 1 : 0) - ($Temple.duties.case.clues.includes('help') ? 1 : 0)` 20>>
   <</deadwood-reblooms-temple-duty-action>><br>
 <</if>>
-<<if $Temple.duties.field_training_day gte 0 and (currentSkillValue('willpower') gte 500 or $temple_cloister_progress gte 1 or $temple_rank is 'priest')>>
+<<if _duties.exorcism.trained and (currentSkillValue('willpower') gte 500 or $temple_cloister_progress gte 1 or $temple_rank is 'priest')>>
   <<templeicon 'altar'>>
-  <<deadwood-reblooms-temple-duty-action `['Use your Exorcism training to break the altar (0:05)', '凭驱邪修行的定力拆毁祭坛 (0:05)']` 5 'Deadwood Reblooms Temple Cult Den Tentacles'>>
+  <<deadwood-reblooms-temple-duty-action `['Break the ward (0:05)', '破除祭坛上的铭文 (0:05)']` 5 'Deadwood Reblooms Temple Cult Den Tentacles'>>
     <<run $Temple.duties.case.clues.pushUnique('den-altar-disrupted', 'den-interrupted')>>
     <<willpower 1>>
     <<deadwood-reblooms-temple-den-tentacles-start `7 - ($Temple.duties.case.prepared ? 1 : 0) - ($Temple.duties.archive.topics.includes('ward-notes') ? 1 : 0) - ($Temple.duties.case.clues.includes('help') ? 1 : 0)` 18>>
   <</deadwood-reblooms-temple-duty-action>><br>
 <</if>>
-<<deadwood-reblooms-temple-duty-action `['Overturn the smoking basin by force (0:05)', '强行掀翻冒烟的祭盆 (0:05)']` 5 'Deadwood Reblooms Temple Cult Den Tentacles'>>
+<<icon 'temple/ritual-burner.png'>>
+<<deadwood-reblooms-temple-duty-action `['Overturn the brazier (0:05)', '掀翻火盆 (0:05)']` 5 'Deadwood Reblooms Temple Cult Den Tentacles'>>
   <<run $Temple.duties.case.clues.pushUnique('den-interrupted')>>
   <<stress 5>>
   <<deadwood-reblooms-temple-den-tentacles-start `10 - ($Temple.duties.case.prepared ? 2 : 0) - ($Temple.duties.case.clues.includes('help') ? 1 : 0)` 26>>
@@ -314,55 +313,53 @@
 <</if>>
 <<deadwood-reblooms-temple-case-return>>
 
-<!-- Beat 4: Rescue & Seal -->
 :: Deadwood Reblooms Temple Cult Den Release
 <<deadwood-reblooms-temple-den-place>>
 <<if !_denReady or !$Temple.duties.case.clues.includes('den-tentacles-cleared')>><<deadwood-reblooms-temple-case-return>><<exit>><</if>>
 <<if !$Temple.duties.case.clues.includes('den-evacuated')>>
   <<language>>
     <<option 'EN'>>
-      <<if $settings.tentaclesEnabled>>The purple tentacles recoil into the gap beneath the floor.<<else>>The smoking basin lies overturned and cold.<</if>>
+      <<if $settings.tentaclesEnabled>>The purple tentacles recoil into the gap beneath the floor.<<else>>The last of the coals go dark.<</if>>
       The smoke starts to clear. One of the people behind the partition reaches a hand through the bars.
     <<option 'CN'>>
-      <<if $settings.tentaclesEnabled>>紫色的触手缩回石板下的裂缝。<<else>>翻倒的祭盆已经冷了下来。<</if>>
+      <<if $settings.tentaclesEnabled>>紫色的触手缩回石板下的裂缝。<<else>>火盆里最后一点红光也熄了。<</if>>
       窑内的烟渐渐散去。隔间里有人从栅栏间伸出了一只手。
   <</language>><br><br>
   <<deadwood-reblooms-temple-field-companion-check 'Robin' 10>>
   <<if _field_companion>>
-    <<deadwood-reblooms-temple-duty-action `['Unbar the partition and escort the captives out with Robin (0:10)', '撬开门闩，与罗宾一起护送受困者撤离 (0:10)']` 10 'Deadwood Reblooms Temple Cult Den Release' 'Robin'>>
+    <<icon 'temple/crossbar.png'>><<deadwood-reblooms-temple-duty-action `['Help Robin lift the bar (0:10)', '和罗宾一起抬起门闩 (0:10)']` 10 'Deadwood Reblooms Temple Cult Den Release' 'Robin'>>
       <<deadwood-reblooms-temple-field-companion-check 'Robin' 0>>
       <<if _field_companion>>
-        <<run $Temple.duties.case.clues.pushUnique('den-people-freed', 'den-evacuated')>>
+        <<run $Temple.duties.case.clues.pushUnique('den-evacuated')>>
         <<deadwood-reblooms-temple-den-deed 'Robin' 'rescue'>>
       <</if>>
     <</deadwood-reblooms-temple-duty-action>><br>
   <</if>>
   <<set _denFreeTime to $Temple.duties.case.prepared or currentSkillValue('physique') gte 5000 ? 10 : 15>>
   <<if !pcAreArmsBound('both')>>
-    <<deadwood-reblooms-temple-duty-action `['Unbar the partition and lead everyone out to the shore', '打开栅门，带众人撤回湖岸']` `_denFreeTime` 'Deadwood Reblooms Temple Cult Den Release'>>
-      <<if !pcAreArmsBound('both')>><<run $Temple.duties.case.clues.pushUnique('den-people-freed', 'den-evacuated')>><</if>>
-    <</deadwood-reblooms-temple-duty-action>> (<<print '0:' + _denFreeTime>>)<br>
+    <<icon 'temple/crossbar.png'>><<deadwood-reblooms-temple-duty-action `['Lift the bar (0:' + _denFreeTime + ')', '抬起门闩 (0:' + _denFreeTime + ')']` `_denFreeTime` 'Deadwood Reblooms Temple Cult Den Release'>>
+      <<if !pcAreArmsBound('both')>><<run $Temple.duties.case.clues.pushUnique('den-evacuated')>><</if>>
+    <</deadwood-reblooms-temple-duty-action>><br>
   <<else>>
     <span class='red'><<lanSwitch 'Your arms are bound, and you cannot lift the heavy bar yourself.' '你的双臂仍被束缚着，无法独自抬起沉重的门闩。'>></span><br>
   <</if>>
 <<else>>
-  <<lanSwitch 'The captives are safely on their way to the shore. The altar and the cultists’ list are still inside.' '受困者已平安撤往湖岸。祭坛和那份名册还在窑里。'>><br><br>
+  <<lanSwitch 'The last of the captives has gone. A list of names lies on the altar. One corner is beginning to curl.' '最后一个人也出去了。祭坛上摊着一本名册，纸角已经烤卷了。'>><br><br>
   <<deadwood-reblooms-temple-field-companion-check 'Sydney' 10>>
   <<if _field_companion>>
-    <<icon 'temple/holding-ledger.png'>>
-    <<deadwood-reblooms-temple-duty-action `['Seal the breach while Sydney gathers the cult ledger (0:10)', '封死祭坛裂口，让悉尼收起邪教徒的名册 (0:10)']` 10 'Deadwood Reblooms Temple Cult Den End' 'Sydney'>>
+    <<icon 'temple/ward-stone.png'>>
+    <<deadwood-reblooms-temple-duty-action `['Seal the breach with Sydney (0:10)', '和悉尼一起封住裂口 (0:10)']` 10 'Deadwood Reblooms Temple Cult Den End' 'Sydney'>>
       <<deadwood-reblooms-temple-field-companion-check 'Sydney' 0>>
       <<if _field_companion>><<deadwood-reblooms-temple-den-deed 'Sydney' 'evidence'>><</if>>
-      <<run $Temple.duties.case.clues.pushUnique('den-evidence', 'den-contained', 'den-cleared')>>
+      <<run $Temple.duties.case.clues.pushUnique('den-cleared')>>
       <<set $Temple.duties.case.stage to 'report', $Temple.duties.case.result to 'resolved'>>
     <</deadwood-reblooms-temple-duty-action>><br>
   <</if>>
-  <<set _denSealTime to $Temple.duties.case.prepared or currentSkillValue('science') gte 350 or $Temple.duties.field_training_day gte 0 ? 10 : 15>>
   <<icon 'temple/holding-ledger.png'>>
-  <<deadwood-reblooms-temple-duty-action `['Seize the holding ledger and seal the kiln breach', '带走名册并封住裂口']` `_denSealTime` 'Deadwood Reblooms Temple Cult Den End'>>
-    <<run $Temple.duties.case.clues.pushUnique('den-evidence', 'den-contained', 'den-cleared')>>
+  <<deadwood-reblooms-temple-duty-action `['Take the list and seal the breach (0:10)', '取走名册，封住裂口 (0:10)']` 10 'Deadwood Reblooms Temple Cult Den End'>>
+    <<run $Temple.duties.case.clues.pushUnique('den-cleared')>>
     <<set $Temple.duties.case.stage to 'report', $Temple.duties.case.result to 'resolved'>>
-  <</deadwood-reblooms-temple-duty-action>> (<<print '0:' + _denSealTime>>)<br>
+  <</deadwood-reblooms-temple-duty-action>><br>
 <</if>><br>
 <<deadwood-reblooms-temple-case-return>>
 

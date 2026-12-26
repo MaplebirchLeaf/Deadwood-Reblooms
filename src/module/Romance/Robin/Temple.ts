@@ -181,6 +181,11 @@ export default class RobinTemple {
     return 'monk';
   }
 
+  /** 社交头像和侧栏都看罗宾的日程，试炼前同行不穿教袍。 */
+  public get habit() {
+    if (this.duty.present) return this.bunk ? 'monk' : 'initiate';
+  }
+
   /** 守夜晋升为修士后解锁床铺，承诺仪式不替代晋升。 */
   public get bunk(): boolean {
     return this.rank === 'monk';

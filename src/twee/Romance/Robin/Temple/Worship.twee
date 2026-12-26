@@ -76,9 +76,9 @@
   <<elseif _temple_menu is 'pray' and maplebirch.get('Romance')?.robin.temple?.canPray>>
     <br>
     <<if maplebirch.get('Romance').robin.temple.faith gte 20>>
-      <<lanSwitch 'Robin sits on a pew, head bowed in prayer.' '罗宾坐在长椅上，正低头祈祷。'>>
+      <<lanSwitch '<span class="teal">Robin sits on a pew, head bowed in prayer.</span>' '<span class="teal">罗宾坐在长椅上，正低头祈祷。</span>'>>
     <<elseif maplebirch.get('Romance').robin.temple.faith lte -20>>
-      <<lanSwitch 'Robin sits on a pew, watching people come and go.' '罗宾坐在长椅上，望着来来往往的信众。'>>
+      <<lanSwitch '<span class="purple">Robin sits on a pew, watching people come and go.</span>' '<span class="purple">罗宾坐在长椅上，望着来来往往的信众。</span>'>>
     <<else>>
       <<lanSwitch 'Robin sits on a pew, listening to the prayers.' '罗宾坐在长椅上，听着众人念祷文。'>>
     <</if>>
@@ -153,95 +153,100 @@
   <</if>>
 <</widget>>
 
+<<widget 'deadwood-reblooms-robin-pew'>>
+  <<if $nextPassage or $nextPassageCheck or $combat>><<exit>><</if>>
+  <<set $_temple to maplebirch.get('Romance').robin.temple>>
+  <<if $_temple.canPray>>
+    <<run $_temple.reviewFaith()>>
+    <<if $Romance.robin.temple.prayer_event_day isnot Time.days>>
+      <!-- 每天只抽取并保存一次偶遇事件，重访长椅不会重新抽取。 -->
+      <<set $Romance.robin.temple.prayer_event_day to Time.days>>
+      <<set $Romance.robin.temple.prayer_event to random(1, 3) is 1 ? random($soup_kitchen_known is 1 ? 1 : 2, 4) : 0>>
+      <<set $Romance.robin.temple.prayer_event_resolved to false>>
+    <</if>>
+    <<if _args[0]>>
+      <<language>>
+        <<option 'EN'>>Robin scoops up <<his>> books to make room for you. "Hi," <<he>> whispers.
+        <<option 'CN'>>罗宾把书抱到膝上，给你腾了个位置。“嗨。”<<he>>小声说。
+      <</language>>
+      <br><br>
+    <</if>>
+    <<if $Romance.robin.temple.faith_transition>>
+      <<socialiseicon 'ask'>><<lanLink `$Romance.robin.temple.faith_transition is 'belief' ? ['Ask about prayer', '聊聊祈祷'] : ["Ask what's wrong", '问罗宾怎么了']` 'Deadwood Reblooms Robin Temple Faith Transition'>><</lanLink>><br>
+    <<elseif !$Romance.robin.temple.prayer_event_resolved and $Romance.robin.temple.prayer_event>>
+      <<switch $Romance.robin.temple.prayer_event>>
+        <<case 1>><<set _topic to ['Help at the soup kitchen', '去施粥所帮忙']>>
+        <<case 2>><<set _topic to ['Speak to the initiate', '和见习教徒说话']>>
+        <<case 3>><<set _topic to ['Speak to the visitor', '和身旁的访客说话']>>
+        <<case 4>><<set _topic to ['Ask about the noise next door', '问起隔壁的响动']>>
+      <</switch>>
+      <<if $Romance.robin.temple.prayer_event is 1>><<kitchenicon 'soup'>><<else>><<socialiseicon 'ask'>><</if>><<lanLink _topic 'Deadwood Reblooms Robin Temple Prayer Event'>><</lanLink>><br>
+    <</if>>
+    <<if $temple_spear_mission is 1 and !$spear_vessel and !$Romance.robin.temple.spear_seen and $robin.romance>>
+      <<socialiseicon 'ask'>><<lanLink ['Ask Robin about the spear mission', '问起长矛'] 'Deadwood Reblooms Robin Temple Spear'>><</lanLink>><br>
+    <</if>>
+    <<if $temple_spear_mission gte 2 and $Romance.robin.temple.spear_seen and !$Romance.robin.temple.spear_return_seen>>
+      <<socialiseicon 'ask'>><<lanLink ['Tell Robin how the spear journey went', '说起取矛的经过'] 'Deadwood Reblooms Robin Temple Spear Return'>><</lanLink>><<glove>><<lstress>><br>
+    <</if>>
+    <<deadwood-reblooms-robin-temple-work-check>>
+    <<if _robinWork and $_temple.choir.eligible(15)>>
+      <<icon 'temple/hymnbook.png'>><<lanLink ['Invite Robin to join the choir (0:15)', '邀请罗宾加入唱诗班 (0:15)'] 'Deadwood Reblooms Robin Temple Choir Join'>><<set $phase to 'prayer'>><</lanLink>><<glove 'Robin'>><<gconviction 'Robin'>><br>
+    <</if>>
+    <<deadwood-reblooms-robin-choir-link>>
+    <<deadwood-reblooms-robin-temple-prayer-time 10>>
+    <<if _robinPrayerTime and ($Romance.robin.temple.transformation_day isnot Time.days or $Romance.robin.temple.transformation_count lt 3) and C.npc.Robin.love gte 10>>
+      <<set _robinForms to $_temple.forms>>
+      <<if _robinForms.includes('fox')>>
+        <<tficon 'fox'>><<lanLink ['Let Robin rest on your tail (0:10)', '让罗宾靠在你的尾巴上 (0:10)'] 'Deadwood Reblooms Robin Temple Transformation'>><<set $Romance.robin.temple.transformation_kind to 'fox'>><</lanLink>><<glove>><<ltrauma>><br>
+      <<elseif _robinForms.includes('wolf')>>
+        <<tficon 'wolf'>><<lanLink ['Nudge Robin (0:10)', '用头轻碰罗宾 (0:10)'] 'Deadwood Reblooms Robin Temple Transformation'>><<set $Romance.robin.temple.transformation_kind to 'wolf'>><</lanLink>><<glove>><<lstress>><br>
+      <<elseif _robinForms.includes('cat')>>
+        <<tficon 'cat'>><<lanLink ['Sit close to Robin (0:10)', '挨着罗宾坐下 (0:10)'] 'Deadwood Reblooms Robin Temple Transformation'>><<set $Romance.robin.temple.transformation_kind to 'cat'>><</lanLink>><<glove>><<ltiredness>><br>
+      <<elseif _robinForms.includes('bird')>>
+        <<birdicon 'sing'>><<lanLink ['Sing for Robin (0:10)', '为罗宾唱歌 (0:10)'] 'Deadwood Reblooms Robin Temple Transformation'>><<set $Romance.robin.temple.transformation_kind to 'bird'>><</lanLink>><<glove>><<ltiredness>><br>
+      <<elseif _robinForms.includes('cow')>>
+        <<tficon 'cow'>><<lanLink ['Touch Robin with your horn (0:10)', '用角轻碰罗宾 (0:10)'] 'Deadwood Reblooms Robin Temple Transformation'>><<set $Romance.robin.temple.transformation_kind to 'cow'>><</lanLink>><<glove>><<ltrauma>><br>
+      <<elseif _robinForms.includes('horse')>>
+        <<lanLink ['Let Robin brush your tail (0:10)', '让罗宾梳理你的尾巴 (0:10)'] 'Deadwood Reblooms Robin Temple Transformation'>><<set $Romance.robin.temple.transformation_kind to 'horse'>><</lanLink>><<glove>><<lstress>><br>
+      <<elseif _robinForms.includes('whale')>>
+        <<lanLink ['Show Robin your fins (0:10)', '让罗宾看看你的耳鳍 (0:10)'] 'Deadwood Reblooms Robin Temple Transformation'>><<set $Romance.robin.temple.transformation_kind to 'whale'>><</lanLink>><<glove>><<lstress>><br>
+      <<elseif _robinForms.includes('raven')>>
+        <<lanLink ['Let Robin tidy your wing feathers (0:10)', '让罗宾帮你理顺羽毛 (0:10)'] 'Deadwood Reblooms Robin Temple Transformation'>><<set $Romance.robin.temple.transformation_kind to 'raven'>><</lanLink>><<glove>><<lstress>><br>
+      <</if>>
+    <</if>>
+    <<deadwood-reblooms-robin-temple-prayer-time 30>>
+    <<if _robinPrayerTime and $stress gte $stressmax * 0.8 and $stress lt $stressmax
+      and $Romance.robin.temple.rest_day isnot Time.days>>
+      <<loveicon 'hug'>><<lanLink ['Rest with Robin (0:30)', '靠着罗宾休息 (0:30)'] 'Deadwood Reblooms Robin Temple Rest'>><</lanLink>><<glove>><<lstress>><br>
+    <<elseif _robinPrayerTime and C.npc.Robin.love gte 30 and $Romance.robin.temple.prayer_day isnot Time.days and ($stress gte $stressmax * 0.5 or $_temple.faith lte -20)>>
+      <<socialiseicon>><<lanLink ['Talk about your doubts (0:30)', '谈谈你的疑虑 (0:30)'] 'Deadwood Reblooms Robin Temple Prayer Doubt'>><</lanLink>><<glove>><<lstress>><br>
+    <</if>>
+    <<if _robinPrayerTime and C.npc.Robin.love gte 30 and $Romance.robin.temple.walk_day isnot Time.days>>
+      <<walkicon>><<lanLink ['Ask Robin to take a walk', '邀请罗宾散步'] 'Deadwood Reblooms Robin Temple Walk'>><</lanLink>><br>
+    <</if>>
+    <<deadwood-reblooms-robin-temple-prayer-time 60>>
+    <<if _robinPrayerTime and $Romance.robin.temple.prayer_day isnot Time.days>>
+      <br><<prayoptions 'Robin'>>
+    <</if>>
+    <<if C.npc.Robin.trauma lt 40 and canGiftFood('Robin')>>
+      <<skinicon 'give'>><<lanLink ['Give Robin food', '给罗宾食物'] 'Deadwood Reblooms Robin Temple Gifts List'>><</lanLink>><br>
+    <</if>>
+    <<if $money gte 100 and $soup_kitchen_known is 1 and $Romance.robin.temple.donation_day isnot Time.days>>
+      <<skinicon 'give'>><<lanLink ['Make a donation with Robin', '和罗宾一起捐款'] 'Deadwood Reblooms Robin Temple Donation'>><</lanLink>><br>
+    <</if>>
+    <br>
+  <<else>>
+    <<language>>
+      <<option 'EN'>>Robin has other duties now.
+      <<option 'CN'>>罗宾现在有别的事务。
+    <</language>><br><br>
+  <</if>>
+  <<getouticon>><<lanLink ['Leave', '离开'] 'Temple'>><<endevent>><<set $eventskip to 1>><</lanLink>><br>
+<</widget>>
+
 :: Deadwood Reblooms Robin Temple Prayer
 <<set $outside to 0>><<set $location to 'temple'>><<temple_effects>><<effects>><<npc Robin>><<person1>>
-<<if maplebirch.get('Romance').robin.temple.canPray>>
-  <<run maplebirch.get('Romance').robin.temple.reviewFaith()>>
-  <<if $Romance.robin.temple.prayer_event_day isnot Time.days>>
-    <!-- 每天只抽取并保存一次偶遇事件，重访长椅不会重新抽取。 -->
-    <<set $Romance.robin.temple.prayer_event_day to Time.days>>
-    <<set $Romance.robin.temple.prayer_event to random(1, 3) is 1 ? random($soup_kitchen_known is 1 ? 1 : 2, 4) : 0>>
-    <<set $Romance.robin.temple.prayer_event_resolved to false>>
-  <</if>>
-  <<language>>
-    <<option 'EN'>>Robin scoops up <<his>> books to make room for you. "Hi," <<he>> whispers.
-    <<option 'CN'>>罗宾把书抱到膝上，给你腾了个位置。“嗨。”<<he>>小声说。
-  <</language>>
-  <br><br>
-  <<if $Romance.robin.temple.faith_transition>>
-    <<socialiseicon 'ask'>><<lanLink `$Romance.robin.temple.faith_transition is 'belief' ? ['Ask about prayer', '聊聊祈祷'] : ["Ask what's wrong", '问罗宾怎么了']` 'Deadwood Reblooms Robin Temple Faith Transition'>><</lanLink>><br>
-  <<elseif !$Romance.robin.temple.prayer_event_resolved and $Romance.robin.temple.prayer_event>>
-    <<switch $Romance.robin.temple.prayer_event>>
-      <<case 1>><<set _topic to ['Help at the soup kitchen', '去施粥所帮忙']>>
-      <<case 2>><<set _topic to ['Speak to the initiate', '和见习教徒说话']>>
-      <<case 3>><<set _topic to ['Speak to the visitor', '和身旁的访客说话']>>
-      <<case 4>><<set _topic to ['Ask about the noise next door', '问起隔壁的响动']>>
-    <</switch>>
-    <<if $Romance.robin.temple.prayer_event is 1>><<kitchenicon 'soup'>><<else>><<socialiseicon 'ask'>><</if>><<lanLink _topic 'Deadwood Reblooms Robin Temple Prayer Event'>><</lanLink>><br>
-  <</if>>
-  <<if $temple_spear_mission is 1 and !$spear_vessel and !$Romance.robin.temple.spear_seen and $robin.romance>>
-    <<socialiseicon 'ask'>><<lanLink ['Ask Robin about the spear mission', '问起长矛'] 'Deadwood Reblooms Robin Temple Spear'>><</lanLink>><br>
-  <</if>>
-  <<if $temple_spear_mission gte 2 and $Romance.robin.temple.spear_seen and !$Romance.robin.temple.spear_return_seen>>
-    <<socialiseicon 'ask'>><<lanLink ['Tell Robin how the spear journey went', '说起取矛的经过'] 'Deadwood Reblooms Robin Temple Spear Return'>><</lanLink>><<glove>><<lstress>><br>
-  <</if>>
-  <<deadwood-reblooms-robin-temple-work-check>>
-  <<if _robinWork and maplebirch.get('Romance').robin.temple.choir.eligible(15)>>
-    <<icon 'temple/hymnbook.png'>><<lanLink ['Invite Robin to join the choir (0:15)', '邀请罗宾加入唱诗班 (0:15)'] 'Deadwood Reblooms Robin Temple Choir Join'>><<set $phase to 'prayer'>><</lanLink>><<glove 'Robin'>><<gconviction 'Robin'>><br>
-  <</if>>
-  <<deadwood-reblooms-robin-choir-link>>
-  <<if $Romance.robin.temple.transformation_day isnot Time.days>>
-    <<set $Romance.robin.temple.transformation_count to 0>>
-  <</if>>
-  <<deadwood-reblooms-robin-temple-prayer-time 10>>
-  <<if _robinPrayerTime and $Romance.robin.temple.transformation_count lt 3 and C.npc.Robin.love gte 10>>
-    <<set _robinForms to maplebirch.get('Romance').robin.temple.forms>>
-    <<if _robinForms.includes('fox')>>
-      <<tficon 'fox'>><<lanLink ['Let Robin rest on your tail (0:10)', '让罗宾靠在你的尾巴上 (0:10)'] 'Deadwood Reblooms Robin Temple Transformation'>><<set $Romance.robin.temple.transformation_kind to 'fox'>><</lanLink>><<glove>><<ltrauma>><br>
-    <<elseif _robinForms.includes('wolf')>>
-      <<tficon 'wolf'>><<lanLink ['Nudge Robin (0:10)', '用头轻碰罗宾 (0:10)'] 'Deadwood Reblooms Robin Temple Transformation'>><<set $Romance.robin.temple.transformation_kind to 'wolf'>><</lanLink>><<glove>><<lstress>><br>
-    <<elseif _robinForms.includes('cat')>>
-      <<tficon 'cat'>><<lanLink ['Sit close to Robin (0:10)', '挨着罗宾坐下 (0:10)'] 'Deadwood Reblooms Robin Temple Transformation'>><<set $Romance.robin.temple.transformation_kind to 'cat'>><</lanLink>><<glove>><<ltiredness>><br>
-    <<elseif _robinForms.includes('bird')>>
-      <<birdicon 'sing'>><<lanLink ['Sing for Robin (0:10)', '为罗宾唱歌 (0:10)'] 'Deadwood Reblooms Robin Temple Transformation'>><<set $Romance.robin.temple.transformation_kind to 'bird'>><</lanLink>><<glove>><<ltiredness>><br>
-    <<elseif _robinForms.includes('cow')>>
-      <<tficon 'cow'>><<lanLink ['Touch Robin with your horn (0:10)', '用角轻碰罗宾 (0:10)'] 'Deadwood Reblooms Robin Temple Transformation'>><<set $Romance.robin.temple.transformation_kind to 'cow'>><</lanLink>><<glove>><<ltrauma>><br>
-    <<elseif _robinForms.includes('horse')>>
-      <<= maplebirch.get('MoreTransformations').Horse.transformation.icon>><<lanLink ['Let Robin brush your tail (0:10)', '让罗宾梳理你的尾巴 (0:10)'] 'Deadwood Reblooms Robin Temple Transformation'>><<set $Romance.robin.temple.transformation_kind to 'horse'>><</lanLink>><<glove>><<lstress>><br>
-    <<elseif _robinForms.includes('whale')>>
-      <<iconUi 'whale.png'>><<lanLink ['Show Robin your fins (0:10)', '让罗宾看看你的耳鳍 (0:10)'] 'Deadwood Reblooms Robin Temple Transformation'>><<set $Romance.robin.temple.transformation_kind to 'whale'>><</lanLink>><<glove>><<lstress>><br>
-    <<elseif _robinForms.includes('raven')>>
-      <<iconUi 'raven.png'>><<lanLink ['Let Robin tidy your wing feathers (0:10)', '让罗宾帮你理顺羽毛 (0:10)'] 'Deadwood Reblooms Robin Temple Transformation'>><<set $Romance.robin.temple.transformation_kind to 'raven'>><</lanLink>><<glove>><<lstress>><br>
-    <</if>>
-  <</if>>
-  <<deadwood-reblooms-robin-temple-prayer-time 30>>
-  <<if _robinPrayerTime and $stress gte $stressmax * 0.8 and $stress lt $stressmax
-    and $Romance.robin.temple.rest_day isnot Time.days>>
-    <<loveicon 'hug'>><<lanLink ['Rest with Robin (0:30)', '靠着罗宾休息 (0:30)'] 'Deadwood Reblooms Robin Temple Rest'>><</lanLink>><<glove>><<lstress>><br>
-  <<elseif _robinPrayerTime and C.npc.Robin.love gte 30 and $Romance.robin.temple.prayer_day isnot Time.days and ($stress gte $stressmax * 0.5 or maplebirch.get('Romance').robin.temple.faith lte -20)>>
-    <<socialiseicon>><<lanLink ['Talk about your doubts (0:30)', '谈谈你的疑虑 (0:30)'] 'Deadwood Reblooms Robin Temple Prayer Doubt'>><</lanLink>><<glove>><<lstress>><br>
-  <</if>>
-  <<if _robinPrayerTime and C.npc.Robin.love gte 30 and $Romance.robin.temple.walk_day isnot Time.days>>
-    <<walkicon>><<lanLink ['Ask Robin to take a walk', '邀请罗宾散步'] 'Deadwood Reblooms Robin Temple Walk'>><</lanLink>><br>
-  <</if>>
-  <<deadwood-reblooms-robin-temple-prayer-time 60>>
-  <<if _robinPrayerTime and $Romance.robin.temple.prayer_day isnot Time.days>>
-    <br><<prayoptions 'Robin'>>
-  <</if>>
-  <<if C.npc.Robin.trauma lt 40 and canGiftFood('Robin')>>
-    <<skinicon 'give'>><<lanLink ['Give Robin food', '给罗宾食物'] 'Deadwood Reblooms Robin Temple Gifts List'>><</lanLink>><br>
-  <</if>>
-  <<if $money gte 100 and $soup_kitchen_known is 1 and $Romance.robin.temple.donation_day isnot Time.days>>
-    <<skinicon 'give'>><<lanLink ['Make a donation with Robin', '和罗宾一起捐款'] 'Deadwood Reblooms Robin Temple Donation'>><</lanLink>><br>
-  <</if>>
-  <br>
-<<else>>
-  <<language>>
-    <<option 'EN'>>Robin has other duties now.
-    <<option 'CN'>>罗宾现在有别的事务。
-  <</language>><br><br>
-<</if>>
-<<getouticon>><<lanLink ['Leave', '离开'] 'Temple'>><<endevent>><<set $eventskip to 1>><</lanLink>><br>
+<<deadwood-reblooms-robin-pew `previous() isnot 'Deadwood Reblooms Robin Temple Gifts List'`>>
 
 :: Deadwood Reblooms Robin Temple Pray
 <<set $outside to 0>><<set $location to 'temple'>><<temple_effects>><<effects>><<npc Robin>><<person1>>
@@ -307,10 +312,7 @@
   <br><br>
 <</if>>
 <<unset $phase>>
-<<if maplebirch.get('Romance').robin.temple.canPray>>
-  <<templeicon 'pew'>><<lanLink ['Sit with Robin', '坐回罗宾身边'] 'Deadwood Reblooms Robin Temple Prayer'>><</lanLink>><br><br>
-<</if>>
-<<getouticon>><<lanLink ['Leave', '离开'] 'Temple'>><<endevent>><<set $eventskip to 1>><</lanLink>><br>
+<<deadwood-reblooms-robin-pew>>
 
 :: Deadwood Reblooms Robin Temple Prayer Doubt
 <<set $outside to 0>><<set $location to 'temple'>><<temple_effects>><<effects>><<npc Robin>><<person1>>
@@ -357,7 +359,8 @@
   <</language>>
 <</if>>
 <br><br>
-<<templeicon 'pew'>><<lanLink ['Return to the bench', '回到长椅'] 'Deadwood Reblooms Robin Temple Prayer'>><</lanLink>><br>
+<<deadwood-reblooms-robin-pew>>
+
 :: Deadwood Reblooms Robin Temple Rest
 <<set $outside to 0>><<set $location to 'temple'>><<temple_effects>><<effects>><<npc Robin>><<person1>>
 <<deadwood-reblooms-robin-temple-prayer-time 30>>
@@ -398,7 +401,7 @@
 <</if>>
 <<if $Romance.robin.temple.rest_day is Time.days and $Romance.robin.temple.hospital_day isnot Time.days
   and $Romance.robin.temple.hospital_stage is ''>>
-  <<socialiseicon 'ask'>><<lanLink ['Ask Robin to accompany you to the hospital (0:30)', '请罗宾陪你去医院检查 (0:30)'] 'Deadwood Reblooms Robin Temple Hospital Arrival'>><</lanLink>><br>
+  <<hospitalicon>><<lanLink ['Ask Robin to accompany you to the hospital (0:30)', '请罗宾陪你去医院检查 (0:30)'] 'Deadwood Reblooms Robin Temple Hospital Arrival'>><</lanLink>><br>
 <</if>>
 <<if maplebirch.get('Romance').robin.temple.bunk>>
   <<bedicon>><<lanLink ['Sit beside Robin’s bunk a while longer', '在罗宾床边再坐一会儿'] 'Deadwood Reblooms Robin Temple Bunk'>><</lanLink>><br>
@@ -475,7 +478,8 @@
   <</language>>
 <</if>>
 <br><br>
-<<templeicon 'pew'>><<lanLink ['Return to the bench', '回到长椅'] 'Deadwood Reblooms Robin Temple Prayer'>><</lanLink>><br>
+<<deadwood-reblooms-robin-pew>>
+
 :: Deadwood Reblooms Robin Temple Hospital Arrival
 <<set $outside to 0>><<set $location to 'hospital'>><<effects>>
 <<deadwood-reblooms-robin-temple-hospital-check>><<if _robinHospitalAlone>><<exit>><</if>>
@@ -505,7 +509,7 @@
         罗宾帮你联系悉尼。悉尼答应请西里斯开车，来医院接你。
     <</language>><br><br>
   <</if>>
-  <<socialiseicon 'ask'>><<lanLink ['Accept the examination', '接受检查'] 'Deadwood Reblooms Robin Temple Hospital Examination'>><</lanLink>><br><br>
+  <<lanLink ['Accept the examination', '接受检查'] 'Deadwood Reblooms Robin Temple Hospital Examination'>><</lanLink>><br><br>
   <<getouticon>><<lanLink ['Leave the decision for now', '暂时不作决定'] 'Hospital front'>><</lanLink>><br>
 <<else>>
   <<language>>
@@ -628,9 +632,9 @@
   <</if>><br><br>
   <<getouticon>><<lanLink ['Leave the hospital with Robin (0:10)', '和罗宾离开医院 (0:10)'] 'Deadwood Reblooms Robin Temple Hospital Home'>><<pass 10>><</lanLink>><br>
 <<elseif $Romance.robin.temple.hospital_stage is 'rescue'>>
-  <<getouticon>><<lanLink ['Continue', '继续'] 'Deadwood Reblooms Robin Temple Hospital Rescue'>><</lanLink>><br>
+  <<lanLink ['Continue', '继续'] 'Deadwood Reblooms Robin Temple Hospital Rescue'>><</lanLink>><br>
 <<elseif $Romance.robin.temple.hospital_stage is 'vanilla'>>
-  <<socialiseicon 'ask'>><<lanLink ['Continue', '继续'] 'Hospital Bed Examination'>><<set $Romance.robin.temple.hospital_stage to ''>><<npc Harper 1>><<person1>><</lanLink>><br>
+  <<lanLink ['Continue', '继续'] 'Hospital Bed Examination'>><<set $Romance.robin.temple.hospital_stage to ''>><<npc Harper 1>><<person1>><</lanLink>><br>
 <<elseif $Romance.robin.temple.hospital_stage isnot ''>>
   <<getouticon>><<lanLink ['Return to the hospital entrance', '返回医院前厅'] 'Hospital front'>><</lanLink>><br>
 <</if>>
@@ -666,7 +670,7 @@
 <<if $Romance.robin.temple.hospital_stage is 'discharged'>>
   <<getouticon>><<lanLink ['Leave together', '一起离开'] 'Deadwood Reblooms Robin Temple Hospital Home'>><</lanLink>><br>
 <<elseif $Romance.robin.temple.hospital_stage is 'vanilla'>>
-  <<socialiseicon 'ask'>><<lanLink ['Continue the examination', '继续检查'] 'Deadwood Reblooms Robin Temple Hospital Examination'>><</lanLink>><br>
+  <<lanLink ['Continue the examination', '继续检查'] 'Deadwood Reblooms Robin Temple Hospital Examination'>><</lanLink>><br>
 <<else>>
   <<getouticon>><<lanLink ['Return to the hospital entrance', '返回医院前厅'] 'Hospital front'>><</lanLink>><br>
 <</if>>
@@ -741,7 +745,7 @@
 <<if _choirJoinSource is 'quarters'>>
   <<templeicon 'quarters'>><<lanLink ['Return to the quarters', '返回神殿宿舍'] 'Temple Quarters'>><<unset $phase>><<endevent>><</lanLink>><br>
 <<else>>
-  <<templeicon 'pew'>><<lanLink ['Return to the bench', '回到长椅'] 'Deadwood Reblooms Robin Temple Prayer'>><<unset $phase>><<endevent>><</lanLink>><br>
+  <<unset $phase>><<endevent>><<npc Robin>><<person1>><<deadwood-reblooms-robin-pew>>
 <</if>>
 
 :: Deadwood Reblooms Robin Temple Choir Practice
@@ -820,5 +824,5 @@
 <<if _choirPracticeSource is 'bunk'>>
   <<bedicon>><<lanLink ['Return to the bunk', '回到床边'] 'Deadwood Reblooms Robin Temple Bunk'>><<unset $phase>><<endevent>><</lanLink>><br>
 <<else>>
-  <<templeicon 'pew'>><<lanLink ['Return to the bench', '回到长椅'] 'Deadwood Reblooms Robin Temple Prayer'>><<unset $phase>><<endevent>><</lanLink>><br>
+  <<unset $phase>><<endevent>><<npc Robin>><<person1>><<deadwood-reblooms-robin-pew>>
 <</if>>

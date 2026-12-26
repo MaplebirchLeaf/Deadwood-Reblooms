@@ -30,6 +30,7 @@ export default class Sydney {
   };
 
   private static robe(gender: string): string {
+    if (V.sydney?.rank === 'priest') return 'deadwood-reblooms:jordan';
     if (V.sydney?.rank === 'monk') return gender === 'm' ? 'deadwood-reblooms:monk-habit' : 'deadwood-reblooms:long-nun-habit';
     return gender === 'm' ? 'deadwood-reblooms:initiate-robe' : 'deadwood-reblooms:novice-habit';
   }
@@ -85,7 +86,7 @@ export default class Sydney {
     if (key.startsWith('deadwood-reblooms:play-')) return;
     if (gender === 'f' && clothes.head!.name === 'naked') wardrobe.put(clothes, 'deadwood-reblooms:white-hairpin');
     if (!key.startsWith('deadwood-reblooms:school-')) {
-      if (key !== coat) wardrobe.put(clothes, 'deadwood-reblooms:school-footwear');
+      if (key !== coat && key !== 'deadwood-reblooms:jordan') wardrobe.put(clothes, 'deadwood-reblooms:school-footwear');
       return;
     }
     schoolColours('Sydney', clothes, day);
