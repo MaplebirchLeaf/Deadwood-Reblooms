@@ -29,6 +29,12 @@
     <</if>><br><br>
     <<if _topic>>
       <<for _reply range ['ask', 'tell', 'listen']>>
+        <<if _reply is 'listen' and _shrine.topic is 'feathers' and _shrine_module.raven.preen>>
+          <<icon 'more-transformations/raven-coverts.png'>><<lanLink ['Let the raven preen you', '让渡鸦替你梳羽'] 'Deadwood Reblooms Raven Shrine Talk'>>
+            <<deadwood-reblooms-raven-shrine-step 'preen' 'talk'>>
+          <</lanLink>><<transform-hint 'raven' 'grey'>><br>
+          <<continue>>
+        <</if>>
         <<set _label to _topic[_reply].label>>
         <<capture _reply>>
           <<socialiseicon>><<lanLink `[_label.EN, _label.CN]` 'Deadwood Reblooms Raven Shrine Talk'>><<deadwood-reblooms-raven-shrine-step _reply 'talk'>><</lanLink>><br>
@@ -37,10 +43,10 @@
     <</if>>
     <<if _shrine.topic is 'personal'>>
       <<if isLoveInterest('Tsukihan') and hasSexStat('exhibitionism', 2)>>
-        <<socialiseicon>><<lanLink ["Sit on Tsukihan's lap on the veranda", '在廊下坐到月羽腿上'] 'Deadwood Reblooms Raven Shrine Talk'>><<deadwood-reblooms-raven-shrine-step 'lap' 'talk'>><</lanLink>><<exhibitionismLabel 2>><br>
+        <<socialiseicon>><<lanLink ["Sit on Tsukihan's lap on the veranda", '在廊下坐到月羽腿上'] 'Deadwood Reblooms Raven Shrine Talk'>><<deadwood-reblooms-raven-shrine-step 'lap' 'talk'>><</lanLink>><<exhibitionismLabel 2>><<glove>><<glust>><br>
       <</if>>
       <<socialiseicon 'ask'>><<lanLink ['Ask about shrine business instead', '还是聊聊神社的事务'] 'Deadwood Reblooms Raven Shrine Talk'>><<deadwood-reblooms-raven-shrine-step 'formal' 'talk'>><</lanLink>><<deadwood-reblooms-tsukihan-wilfulness-hint -1>><br>
-    <</if>>
+    <</if>><br>
   <<else>>
     <<switch _shrine.step>>
       <<case 'ask'>>
@@ -55,13 +61,30 @@
           <<elseif _shrine.wish.kind is 'study'>>
             <<lanSwitch '"How are your lessons going?" <<He>> turns the pencil between <<his>> fingers. "You can bring your books next time. I can find you a quiet place to read."' '“课上还顺利么？”<<He>>转了转手里的铅笔，“下次可以把书带来。能给你找个安静看书的地方。”'>>
           <<elseif _shrine.wish.kind is 'harvest'>>
-            <<lanSwitch '"You were hoping for fruit, weren\'t you? I checked the supports this morning. We can look at the branches later."' '“你盼着果树有个好收成，是不是？早上看过木架了。等会儿可以一起去看看枝条。”'>>
+            <<lanSwitch '"How did the harvest go?" Tsukihan asks. "I’ve had to net the trees. You’d think I never fed those birds."' '“收成怎么样？”月羽问。“我这儿连树都罩上网了。瞧它们抢的，倒像我平时饿着它们似的。”'>>
           <<else>>
             <<lanSwitch '"And yours?" <<He>> looks towards the gate. "Whenever you come back up, let me know you made it."' '“你那件呢？”<<He>>望了一眼院门，“往后走上来，记得跟我打个招呼，好知道你到了。”'>>
           <</if>>
         <</if>>
-      <<case 'tell' 'advice' 'listen_more'>>
+      <<case 'tell'>>
         <<if _topic>><<lanSwitch _topic.tell.text>><</if>>
+      <<case 'preen'>>
+        <<language>>
+          <<option 'EN'>>
+            You hold still. The raven works its beak through the feathers at the nape of your neck. You lean into it.<br><br>
+            <<if isLoveInterest('Tsukihan')>>
+              "Oh, there." Tsukihan slides a fingertip under a bent feather. The raven pecks <<his>> knuckle. "Ow! I thought we were sharing."
+            <<else>>
+              "Watch your ear," Tsukihan says. "It likes to..." You flinch. "Yes. That."
+            <</if>>
+          <<option 'CN'>>
+            你低下头，任渡鸦用喙梳理你后颈的羽毛。你舒服地往它身上靠了靠。<br><br>
+            <<if isLoveInterest('Tsukihan')>>
+              “还有这根。”月羽刚想把一根折弯的羽毛挑起来，就挨了一啄。“哎哟！我帮把手都不行？”
+            <<else>>
+              “小心耳朵，它喜欢……”你猛地缩了下脖子。“嗯，就是这么咬。”
+            <</if>>
+        <</language>>
       <<case 'formal'>>
         <<lanSwitch 'You keep the conversation on the shrine and its visitors. Tsukihan straightens the papers between you and answers in the same measured tone. When you leave a subject alone, <<he>> does too. Soon you are comparing which part of the path needs clearing next.' '你把话题留在神社和来客上。月羽理齐你们中间的纸张，用同样平稳的语调回答。你没再细问的事，<<he>>也没有提起。后来，你们说起了参道上下一处该清理的地方。'>>
       <<case 'listen'>>
@@ -77,18 +100,18 @@
             <br><br>
             月羽呼吸微顿，随即伸手稳稳揽住你的腰。<<if C.npc.Tsukihan.dom gte 70>>“今天倒挺大胆。”<<he>>凑在你耳边低声说，手却丝毫没有要推开你的意思。<<else>>“万一待会儿有香客走上来呢……”<<he>>压低声音说着，指尖却在你的腰侧轻轻收紧。<</if>>
         <</language>><<exhibitionismMessage 2>><<arousal 300>><<garousal>>
-        <<if isLoveInterest('Tsukihan') and C.npc.Tsukihan.love gte 30 and _shrine.sex isnot Math.floor(Time.days) and hasSexStat('promiscuity', 2) and _shrine_minutes gt 30 and !pcAreArmsBound('any') and !$daily.no_sing and !$worn.face.type.includes('gag')>>
-          <br><br><<loveicon 'kiss'>><<lanLink ['Pull Tsukihan inside (0:30)', '拉着月羽进屋 (0:30)'] 'Deadwood Reblooms Raven Shrine Sex'>><<deadwood-reblooms-raven-shrine-act 'sex'>><</lanLink>><<promiscuityLabel 2>><<glust>><<glove>><<lstress>>
+        <<if isLoveInterest('Tsukihan') and C.npc.Tsukihan.love gte 30 and _shrine.sex isnot _shrine_module.day and hasSexStat('promiscuity', 2) and _shrine_minutes gt 30 and !pcAreArmsBound('any') and !$daily.no_sing and !$worn.face.type.includes('gag')>>
+          <br><br><<loveicon 'kiss'>><<lanLink ['Pull Tsukihan inside (0:30)', '拉着月羽进屋 (0:30)'] 'Deadwood Reblooms Raven Shrine Sex'>><<deadwood-reblooms-raven-shrine-act 'sex'>><</lanLink>><<promiscuityLabel 2>><<glust>><<glove>><<lstress>><<gtiredness>>
         <</if>>
-    <</switch>><<lstress>><<glove>><br><br>
+    <</switch>><br><br>
   <</if>>
-<<elseif _shrine.talk is Math.floor(Time.days)>>
+<<elseif _shrine.talk is _shrine_module.day>>
   <<lanSwitch 'Tsukihan picks up the unfinished cloth again. "I\'d better finish this before I lose the thread. Come and tell me the rest tomorrow."' '月羽重新拿起没收好的布。“趁还记得做到哪儿，先把它弄完吧。剩下的明天再说给我听。”'>><br><br>
 <<elseif _shrine_minutes lte 10>>
-  <<lanSwitch 'Tsukihan checks the fading light. "I\'m about to close up. I can say hello, but a proper chat will have to wait until tomorrow."' '月羽看了看渐暗的天色。“快要收拾关门了。打个招呼还行，细聊得等明天。”'>><br><br>
+  <<lanSwitch '“Sorry, I’ve got to go,” Tsukihan says. “Catch me here later?”' '“抱歉，我得走了。”月羽说，“晚点再聊？”'>><br><br>
 <<elseif $daily.no_sing or $worn.face.type.includes('gag')>>
   <<lanSwitch 'You cannot speak clearly. Tsukihan makes room for you to sit without pressing you for an answer.' '你说不清话。月羽给你腾出坐的位置，没有催着你回答。'>><br><br>
 <<else>>
   <<lanSwitch 'Tsukihan is on the veranda. You can join <<him>> there.' '月羽在廊下，可以过去坐坐。'>><br><br>
 <</if>>
-<br><<deadwood-reblooms-raven-shrine-return 'veranda'>>
+<<deadwood-reblooms-raven-shrine-return 'veranda'>>

@@ -13,63 +13,65 @@
           一声低哑的鸣叫吸引了你的注意。几只黑鸟聚在树根之间，其中一只衔着玻璃碎片转了转，用一只黑眼睛看着你。<br><br>
           你停下脚步。鸟群没有飞走，<span class='teal'>其中一只往你这边跳近了些。</span>
       <</language>><br><br>
-      <<if _raven.feed>>
-        <<foodstufficon _raven.food>><<lanLink ['Leave some fruit (0:05)', '留下一份水果 (0:05)']>>
-          <<set _raven_origin to $passage>>
-          <<if maplebirch.get('MoreTransformations').raven.act('feed') and $passage is _raven_origin>>
-            <<goto 'Deadwood Reblooms Raven'>>
-          <</if>>
-        <</lanLink>><<transform-hint 'raven' 'grey'>><br>
-      <</if>>
+      <<deadwood-reblooms-raven-feed _raven.food>>
       <<iconUi 'raven.png'>><<lanLink ['Follow the birds (0:15)', '跟随鸟群 (0:15)']>>
-        <<set _raven_origin to $passage>>
-        <<if maplebirch.get('MoreTransformations').raven.act('follow') and $passage is _raven_origin>>
+        <<if maplebirch.get('MoreTransformations').raven.act('follow')>>
           <<goto 'Deadwood Reblooms Raven'>>
         <</if>>
-      <</lanLink>><<transform-hint 'raven' 'grey'>><br>
+      <</lanLink>><<if _raven.enabled>><<transform-hint 'raven' 'grey'>><</if>><br>
       <<lanLink ['Keep walking', '继续前行'] 'Forest'>><<set $eventskip to 1>><</lanLink>><br>
     <</addinlineevent>>
   <</if>>
 <</widget>>
 
+<<widget 'deadwood-reblooms-raven-feed'>>
+  <<set $_fruit to _args[0]>>
+  <<if $_fruit>><<capture $_fruit>>
+    <<foodstufficon $_fruit>><<lanLink ['Feed the ravens (0:05)', '喂渡鸦 (0:05)']>>
+      <<if maplebirch.get('MoreTransformations').raven.act('feed', $_fruit)>>
+        <<goto 'Deadwood Reblooms Raven'>>
+      <</if>>
+    <</lanLink>><<if _raven.enabled>><<transform-hint 'raven' 'grey'>><</if>><br>
+  <</capture>><</if>>
+<</widget>>
+
 <<widget 'deadwood-reblooms-raven-link'>>
   <<set _raven to maplebirch.get('MoreTransformations')?.raven>>
-  <<if _raven and _raven.available>>
-    <<if $MoreTransformations.shrine.stage is 0 and $MoreTransformations.shrine.feeds gte 3>>
+  <<if _raven?.available>>
+    <<if _raven.letter>>
       <<deadwood-reblooms-raven-letter-link>>
-    <<elseif _raven.flock.met>>
+    <<elseif _raven.flock.met and (_raven.food or _raven.call or _raven.preen)>>
       <<iconUi 'raven.png'>><<lanLink ['Look for the raven flock (0:05)', '寻找渡鸦群 (0:05)']>>
-        <<set _raven_origin to $passage>>
-        <<if maplebirch.get('MoreTransformations').raven.act('visit') and $passage is _raven_origin>>
+        <<if maplebirch.get('MoreTransformations').raven.act('visit')>>
           <<goto 'Deadwood Reblooms Raven'>>
         <</if>>
       <</lanLink>><br>
     <<elseif _raven.search>>
       <<iconUi 'raven.png'>><<lanLink ['Listen for the ravens (0:15)', '循着鸣叫寻找渡鸦 (0:15)']>>
-        <<set _raven_origin to $passage>>
-        <<if maplebirch.get('MoreTransformations').raven.act('search') and $passage is _raven_origin>>
+        <<if maplebirch.get('MoreTransformations').raven.act('search')>>
           <<goto 'Deadwood Reblooms Raven'>>
         <</if>>
-      <</lanLink>><<transform-hint 'raven' 'grey'>><br>
+      <</lanLink>><<if _raven.enabled>><<transform-hint 'raven' 'grey'>><</if>><br>
     <</if>>
   <</if>>
 <</widget>>
 
 :: Deadwood Reblooms Raven
-<<set _raven_return to ['Churchyard', 'Park', 'Deadwood Reblooms Raven Shrine'].includes($MoreTransformations?.raven?.origin) ? $MoreTransformations.raven.origin : 'Forest'>>
+<<set _raven_return to $MoreTransformations.raven.origin>>
 <<if _raven_return is 'Churchyard'>>
   <<location 'churchyard'>>
 <<elseif _raven_return is 'Park'>>
   <<location 'park'>>
-<<elseif _raven_return is 'Deadwood Reblooms Raven Shrine'>>
-  <<set $location to 'forest_raven_shrine'>>
-  <<deadwood-reblooms-raven-shrine-presence>>
 <<else>>
   <<location 'forest'>>
 <</if>>
 <<set $outside to 1>><<effects>>
+<<if $nextPassage or $nextPassageCheck>>
+  <span id='next'><<lanLink ['Next', '继续'] _raven_return>><</lanLink>></span><<nexttext>><<exit>>
+<</if>>
 <<set _raven to maplebirch.get('MoreTransformations')?.raven>>
 <<if _raven and _raven.flock.met>>
+  <<set _raven_silent to $daily.no_sing or $worn.face.type.includes('gag')>>
   <<switch $MoreTransformations.raven.action>>
     <<case 'search'>>
       <<language>>
@@ -77,67 +79,54 @@
           You stop to listen, following the low calls.
           <<if _raven_return is 'Churchyard'>>
             A raven watches from a worn stone arch. It drops to a headstone as you approach. Two more perch above it, their claws scraping the stone.
+          <<elseif _raven_return is 'Park'>>
+            A raven lands on the arm of the bench. Two more hop down onto the path, just out of reach.
           <<else>>
             A raven hops between the roots beside the path. Two more settle on a low branch, watching as you approach.
           <</if>>
           <br><br>
-          One croaks, and you answer almost without thinking. The sound comes easily. You can still feel it in your throat when the birds fall quiet.
+          <<if _raven_silent>>One taps its beak twice on a stone. You tap your heel twice. It does it again.<<else>>One croaks. You croak back, startling yourself. It calls again.<</if>>
         <<option 'CN'>>
           你停下来仔细聆听，循着低哑的鸣叫走去。
           <<if _raven_return is 'Churchyard'>>
             一只渡鸦从磨损的石拱上看着你。走近时，它落到一块墓碑上，另两只栖在上方，爪子擦过石面。
+          <<elseif _raven_return is 'Park'>>
+            一只渡鸦落在长椅的扶手上。又有两只跳到小径上，离你刚好一臂远。
           <<else>>
             一只渡鸦在小径旁的树根间跳跃。另两只落在低处的枝条上，看着你走近。
           <</if>>
           <br><br>
-          其中一只叫了一声，你几乎不假思索地回应了它。声音自然地脱口而出。鸟群安静下来后，那股震颤仍留在你的喉咙里。
+          <<if _raven_silent>>一只渡鸦用喙敲了两下石头。你也用脚跟跺了两下。它又敲了两下。<<else>>一只渡鸦叫了一声。你也跟着叫了出来，自己先吓了一跳。它又叫了一声。<</if>>
       <</language>>
     <<case 'follow'>>
       <<language>>
         <<option 'EN'>>
-          The birds hop from branch to branch, leading you away from the path. A croak sounds just above your shoulder. You answer before you can think.<br><br>
+          The birds hop from branch to branch, leading you away from the path. A croak sounds just above your shoulder. <<if !_raven_silent>>You answer before you can think.<</if>><br><br>
           Another short call comes from the treetops. This time, you understand it.<br><br>
           When you turn around, <span class='purple'>the path is farther away than you expected.</span>
         <<option 'CN'>>
-          鸟群在树枝间跳跃，带着你离开小径。一声鸣叫从你肩头上方传来。你也叫了一声。<br><br>
+          鸟群在树枝间跳跃，带着你离开小径。一声鸣叫从你肩头上方传来。<<if !_raven_silent>>你也叫了一声。<</if>><br><br>
           树梢又传来一声短促的鸣叫。这次，你听得懂了。<br><br>
           回过头时，<span class='purple'>小径比你想象中离得更远。</span>
       <</language>>
     <<case 'feed'>>
-      <<language>>
-        <<option 'EN'>>
-          <<if _raven_return is 'Churchyard'>>
-            You leave the fruit on a low wall and step back.
-          <<else>>
-            You leave the fruit on a root and step back.
-          <</if>>
-          <<if $MoreTransformations.shrine.stage is 0 and $MoreTransformations.shrine.feeds is 1>>
-            The birds hang back for a breath before one hops down, snatches a piece, and eyes you sideways. Another joins it, their beaks clicking against the <<if _raven_return is 'Churchyard'>>stone<<else>>bark<</if>>. Before retreating, the first bird drops a dull pebble near your shoe.
-          <<elseif $MoreTransformations.shrine.stage is 0 and $MoreTransformations.shrine.feeds is 2>>
-            This time two ravens flutter down almost at once. One eats close enough that you catch the oily blue sheen on its wings, then nudges a tarnished brass button toward your feet with its beak.
-          <<elseif $MoreTransformations.shrine.stage is 0 and $MoreTransformations.shrine.feeds gte 3>>
-            The flock settles around you without hesitation. The largest raven takes a piece, then lays a neat, glossy black feather beside your foot and taps a folded scrap of paper tucked under the <<if _raven_return is 'Churchyard'>>stone<<else>>root<</if>>.
-          <<else>>
-            A raven takes a piece, then another joins it, their beaks clicking against the <<if _raven_return is 'Churchyard'>>stone<<else>>bark<</if>>. <<if $awareness gte 200 or $maplebirch.transformation.raven.level gte 2>>You catch the low, satisfied rumble in their throats before you even think to look.<</if>>
-          <</if>><br><br>
-          One looks up and croaks. An answering sound catches in your throat. <<if $awareness gte 200 or $MoreTransformations.shrine.feeds gte 2>>Something sharp and watchful stirs behind your ribs, as if you already half-understand why they keep finding you.<<else>>You swallow, but the urge to answer stays with you.<</if>>
-        <<option 'CN'>>
-          <<if _raven_return is 'Churchyard'>>
-            你把水果放在矮墙上，往后退了退。
-          <<else>>
-            你把水果放在树根上，往后退了退。
-          <</if>>
-          <<if $MoreTransformations.shrine.stage is 0 and $MoreTransformations.shrine.feeds is 1>>
-            鸟群先观望了片刻，才有一只跳下来啄走一块，斜着眼打量你。另一只也凑了过来，鸟喙碰在<<if _raven_return is 'Churchyard'>>石面<<else>>树皮<</if>>上发出轻响。退开前，打头那只在你鞋尖旁丢下一颗不起眼的小石子。
-          <<elseif $MoreTransformations.shrine.stage is 0 and $MoreTransformations.shrine.feeds is 2>>
-            这回有两只渡鸦几乎同时落了下来。其中一只吃得极近，近到你能看清它羽翼上的幽蓝光泽，随后它用喙把一枚发暗的铜扣推到你脚边。
-          <<elseif $MoreTransformations.shrine.stage is 0 and $MoreTransformations.shrine.feeds gte 3>>
-            整群渡鸦毫不设防地围在你四周。体型最大的一只啄了口水果，把一根齐整亮黑的羽毛搁在你脚旁，又用喙轻点<<if _raven_return is 'Churchyard'>>石缝<<else>>树根<</if>>下压着的一张折纸。
-          <<else>>
-            一只渡鸦啄走一块，另一只也凑了过来，鸟喙碰在<<if _raven_return is 'Churchyard'>>石面<<else>>树皮<</if>>上发出轻响。<<if $awareness gte 200 or $maplebirch.transformation.raven.level gte 2>>还没等你抬头，你已经先一步听出了它们喉咙里那声满足的低鸣。<</if>>
-          <</if>><br><br>
-          其中一只抬头叫了一声。回应它的声音卡在你的喉咙里。<<if $awareness gte 200 or $MoreTransformations.shrine.feeds gte 2>>心口好像被什么轻轻牵动了一下，你隐约觉得，自己快要听懂它们为什么总来找你了。<<else>>你咽了咽口水，那股想要回应的冲动仍未消散。<</if>>
-      <</language>>
+      <<switch _raven_return>>
+        <<case 'Churchyard'>><<lanSwitch 'You put the fruit on the wall.' '你把水果搁在矮墙上。'>>
+        <<case 'Park'>><<lanSwitch 'You leave the fruit at the far end of the bench.' '你把水果放在长椅的另一头。'>>
+        <<default>><<lanSwitch 'You put the fruit on a tree root.' '你把水果搁在树根上。'>>
+      <</switch>>
+      <<if $MoreTransformations.shrine.feeds is 1>>
+        <<lanSwitch ' One of the ravens waits for you to turn away. When you look back the fruit is gone. There’s a small white pebble in its place.' '一只渡鸦等着你转过身去。等你回头，水果已经没了，原处多了颗白石子。'>>
+      <<elseif $MoreTransformations.shrine.feeds is 2>>
+        <<lanSwitch ' This time the raven barely waits for you to move your hand. It drops a brass button at your feet and gets stuck in.' '这回你还没来得及缩手，渡鸦就跳了过来。它往你脚边扔了颗铜扣，埋头啄起了水果。'>>
+      <<elseif $MoreTransformations.shrine.stage is 0>>
+        <<lanSwitch ' Three ravens descend on it at once. You almost lose a finger.' '三只渡鸦一齐扑了上来。你险些被啄到手指。'>>
+      <<else>>
+        <<lanSwitch ' A raven takes a bite and calls to the others.' '一只渡鸦啄了一口，扭头冲同伴叫了几声。'>>
+        <<if !_raven_silent and ($awareness gte 200 or $maplebirch.transformation.raven.level gte 2)>>
+          <<lanSwitch ' “More,” you mutter. It takes you a moment to realise you’ve answered in kind.' '“还有。”你嘟囔道。过了一会儿，你才发觉刚才自己也叫了两声。'>>
+        <</if>>
+      <</if>>
     <<case 'call'>>
       <<language>>
         <<option 'EN'>>
@@ -175,56 +164,46 @@
         <<option 'EN'>>
           <<if _raven_return is 'Churchyard'>>
             You find the ravens on the old stonework. One hops along a wall as you approach, keeping you in view.
+          <<elseif _raven_return is 'Park'>>
+            A raven hops onto the bench beside you. It peers into your lap.
           <<else>>
             You find the ravens among the trees. One hops along a branch as you approach, keeping you in view.
           <</if>>
-          <<if $maplebirch.transformation.raven.level gte 4>>
+          <<if _raven.visible('plumage')>>
             It settles beside you, close enough for its feathers to brush against yours.
           <</if>>
         <<option 'CN'>>
           <<if _raven_return is 'Churchyard'>>
             你在旧石墙上找到了渡鸦。走近时，一只鸟沿着墙头跳了几步，始终看着你。
+          <<elseif _raven_return is 'Park'>>
+            一只渡鸦跳上长椅，探头往你腿上瞧。
           <<else>>
             你在林间找到了渡鸦。走近时，一只鸟沿着枝条跳了几步，始终看着你。
           <</if>>
-          <<if $maplebirch.transformation.raven.level gte 4>>
+          <<if _raven.visible('plumage')>>
             它在你身边停下，近得羽毛几乎擦到了你的。
           <</if>>
       <</language>>
   <</switch>><br><br>
-  <<if $MoreTransformations.shrine.stage is 0 and $MoreTransformations.raven.action is 'feed' and $MoreTransformations.shrine.feeds lt 3>>
-    <<if $MoreTransformations.shrine.feeds is 1>>
-      <<lanSwitch 'The birds finish the fruit before you leave. One follows you for a few steps, then returns to the others.' '你还没离开，水果就被吃光了。一只渡鸦跟了你几步，又跳回同伴身边。'>>
-    <<else>>
-      <<lanSwitch 'One bird lands close enough to take the last piece. It lingers after the others have finished eating, tilting its head at you.' '一只渡鸦落到近处，啄走最后一块。其他鸟都吃完了，它还留在你身旁，歪着头打量你。'>>
-    <</if>><br><br>
-  <</if>>
   <<if _raven.available>>
-    <<deadwood-reblooms-raven-letter-link>>
-    <<if _raven.feed>>
-      <<foodstufficon _raven.food>><<lanLink ['Leave some fruit (0:05)', '留下一份水果 (0:05)']>>
-        <<set _raven_origin to $passage>>
-        <<if maplebirch.get('MoreTransformations').raven.act('feed') and $passage is _raven_origin>>
+    <<set _letter to _raven.letter, _fruit to _raven.food, _call to _raven.call, _preen to _raven.preen>>
+    <<if _letter>><<deadwood-reblooms-raven-letter-link>><</if>>
+    <<deadwood-reblooms-raven-feed _fruit>>
+    <<if _call>>
+      <<birdicon 'sing'>><<lanLink ['Imitate the ravens (0:10)', '模仿渡鸦的叫声 (0:10)']>>
+        <<if maplebirch.get('MoreTransformations').raven.act('call')>>
           <<goto 'Deadwood Reblooms Raven'>>
         <</if>>
       <</lanLink>><<transform-hint 'raven' 'grey'>><br>
     <</if>>
-    <<if _raven.call>>
-      <<icon 'sing.png'>><<lanLink ['Imitate the ravens (0:10)', '模仿渡鸦的叫声 (0:10)']>>
-        <<set _raven_origin to $passage>>
-        <<if maplebirch.get('MoreTransformations').raven.act('call') and $passage is _raven_origin>>
-          <<goto 'Deadwood Reblooms Raven'>>
-        <</if>>
-      <</lanLink>><<transform-hint 'raven' 'grey'>><br>
-    <</if>>
-    <<if _raven.preen>>
+    <<if _preen>>
       <<icon 'more-transformations/raven-coverts.png'>><<lanLink ['Preen your feathers (0:10)', '梳理覆羽 (0:10)']>>
-        <<set _raven_origin to $passage>>
-        <<if maplebirch.get('MoreTransformations').raven.act('preen') and $passage is _raven_origin>>
+        <<if maplebirch.get('MoreTransformations').raven.act('preen')>>
           <<goto 'Deadwood Reblooms Raven'>>
         <</if>>
       <</lanLink>><<lstress>><<transform-hint 'raven' 'grey'>><br>
     <</if>>
+    <<if _letter or _fruit or _call or _preen>><br><</if>>
   <<else>>
     <<language>>
       <<option 'EN'>>
@@ -241,4 +220,4 @@
       你停下来仔细聆听。风吹动树叶，却没有渡鸦回应。过了一会儿，你转身回到小径。明天可以再来找找。
   <</language>><br><br>
 <</if>>
-<<getouticon>><<lanLink [_raven_return is 'Churchyard' ? 'Return to the churchyard' : _raven_return is 'Park' ? 'Return to the park' : _raven_return is 'Deadwood Reblooms Raven Shrine' ? 'Return to the shrine' : 'Return to the path', _raven_return is 'Churchyard' ? '返回老教堂墓地' : _raven_return is 'Park' ? '返回公园' : _raven_return is 'Deadwood Reblooms Raven Shrine' ? '返回神社' : '返回小径'] _raven_return>><<set $eventskip to 1>><</lanLink>>
+<<getouticon>><<lanLink [_raven_return is 'Churchyard' ? 'Return to the churchyard' : _raven_return is 'Park' ? 'Return to the park' : 'Return to the path', _raven_return is 'Churchyard' ? '返回老教堂墓地' : _raven_return is 'Park' ? '返回公园' : '返回小径'] _raven_return>><<set $eventskip to 1>><</lanLink>>

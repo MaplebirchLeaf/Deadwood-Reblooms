@@ -10,28 +10,28 @@
       Below it, someone has added: "The bearer has been feeding our birds. Please point them our way. — Tsukihan."
       <br><br>
       Inside is a short list of supplies, including lamp oil and cord. A raven has pecked a hole through one corner.<br><br>
-      The forest shop is your next stop. Its owner should know who sent the letter. You fold it along the old creases and tuck it away.
+      The forest shop is your next stop. Its owner should know who sent the letter.
     <<option 'CN'>>
       你接住折好的纸，渡鸦才松开鸟喙。它跳开两步，在树枝上蹭了蹭喙尖。<br><br>
       扎纸的细绳下夹着一片黑羽。纸面上用端正的小字写着一个名字：<span class='gold'>格威岚</span>。
-      下方另添了一行：“持信人照顾过这里的鸟。请替我们指路。”落款是月羽。
+      下方另添了一行：“这位客人常喂山上的渡鸦。劳烦你给人家指个路。”落款是月羽。
       <br><br>
       信里是一张简短的采购单，列着灯油、绳子等东西。有一角被鸟喙啄破了。<br><br>
-      看来得去一趟森林商店，店主应该认得寄信的人。你沿着原来的折痕把纸叠好，收了起来。
+      看来得去一趟森林商店，店主应该认得寄信的人。
   <</language>><br><br>
 <</if>>
-<<set _letter_return to ['Churchyard', 'Park', 'Deadwood Reblooms Raven Shrine'].includes($MoreTransformations?.raven?.origin) ? $MoreTransformations.raven.origin : 'Forest'>>
-<<getouticon>><<lanLink ['Put the letter away', '把信收好'] _letter_return>><<set $eventskip to 1>><</lanLink>><br>
+<<getouticon>><<lanLink ['Put the letter away', '把信收好'] $MoreTransformations.raven.origin>><<set $eventskip to 1>><</lanLink>><br>
 
 :: Deadwood Reblooms Raven Gwylan
 <<set $outside to 0>><<effects>><<deadwood-reblooms-raven-shrine-context>>
 <<if _shrine_gwylan and _shrine.stage is 1>>
   <<npc Gwylan>><<person1>>
+  <<set _feathered to _shrine_module.shrine.form is 'raven'>>
   <<language>>
     <<option 'EN'>>
       Gwylan turns the paper over, then plucks the feather from its string. "They still haven't learnt to leave the corners alone."
       <<He>> reads the list and puts it beneath the counter.<br><br>
-      "Feeding them, have you? They do remember a useful pair of hands." <<He>> draws a branching line on the back of a receipt.
+      "Feeding them, have you? They do remember a useful pair of hands." <<He>> sketches a fork in the path on a scrap of paper.
       "Go a little deeper, past the old churchyard turnoff. Look for the split beech before you turn off for the lake. The stone steps beside it lead uphill."
       <br><br>
       <<if C.npc.Gwylan.dom gte 120>>
@@ -40,22 +40,22 @@
         A box on the counter gives a faint rattle. Gwylan moves it out of your reach without looking down.
       <</if>>
       <br><br>
-      <<He>> writes a reply, folds it around the receipt, and lays a dark feather necklace beside it.
-      "Take the reply up. You can have this for the errand. Wear it if you want those feathers of yours to stay."
+      <<He>> writes a reply, folds it around the sketch, and lays a dark feather necklace beside it.
+      "Take the reply up. You can have this for the errand. <<if _feathered>>Wear it if you want to keep those feathers of yours.<<else>>It’s one of theirs. I thought you might like it.<</if>>"
     <<option 'CN'>>
       格威岚翻过那张纸，从细绳下抽出羽毛。“又把信角啄破了。”
       <<He>>看完清单，把它收进柜台下。<br><br>
-      “你喂过它们？怪不得它们肯把信给你。”<<He>>拿出一张收据，在背面画了条岔路。
+      “你喂过它们？怪不得它们肯把信给你。”<<He>>在一张纸上画了个岔路口。
       “沿林间小路往里走，过了老教堂墓地的岔口，留意那棵分了叉的山毛榉。去湖边之前就能看见，树旁的石阶通往山上。”
       <br><br>
       <<if C.npc.Gwylan.dom gte 120>>
         你正要把手搭在旁边的盒子上，<<he>>先扣住了你的手。“还有，别碰那个。不是给你的。”
       <<else>>
-        柜台上的盒子轻轻响了一下。格威岚没低头，便把它挪出了你的手能碰到的范围。
+        柜台上的盒子咔哒响了一声。格威岚看也没看，顺手把它往里推了推。
       <</if>>
       <br><br>
-      <<He>>写了封回信，将收据折进里面，又在旁边放下一条缀着黑羽的项链。
-      “把回信带上去。这个算跑腿的报酬。想留住身上的羽毛，可以戴着。”
+      <<He>>写了封回信，把画好的路线夹进去，又在旁边放下一条缀着黑羽的项链。
+      “把回信带上去。这个算跑腿的报酬。<<if _feathered>>想留住身上的羽毛，就戴着它。<<else>>羽毛是它们掉的，猜你会喜欢。<</if>>”
   <</language>><br><br>
   <<icon 'clothes/raven-feather-necklace.png'>><<lanLink ['Take the letter and the necklace', '收下回信和项链'] 'Gwylan Talk Shop'>>
     <<deadwood-reblooms-raven-shrine-take-reply true>>
@@ -68,8 +68,8 @@
   <<getouticon>><<lanLink ['Return to the shop entrance', '返回商店门口'] 'Forest Shop Entrance'>><<endevent>><</lanLink>><br>
 <</if>>
 
-:: Deadwood Reblooms Gwylan Talk Clothes Raven Necklace
-<<effects>>
+:: Gwylan Talk Clothes Raven Necklace
+<<effects>><<set _feathered to maplebirch.get('MoreTransformations').shrine.form is 'raven'>>
 <<if !$gwylan.clothesTalkedAbout.includes('raven_necklace')>>
   <<set $daily.gwylan.clothesTalk++>><<run $gwylan.clothesTalkedAbout.pushUnique('raven_necklace')>>
 <</if>>
@@ -84,7 +84,7 @@
     <</switch>><br><br>
     格威岚轻笑起来。“它们可没有忘记吃的东西在哪儿。下次去山上，记得多带一点。”
     <<if ['visible', 'revealed'].includes(_gwylanTF?.ears)>>黑羽擦过指尖时，<<his>>帽檐下的狐耳轻轻动了动<<if ['visible', 'revealed'].includes(_gwylanTF?.tail)>>，身后的狐尾也跟着慢悠悠地晃了一下<</if>>。<<elseif ['visible', 'revealed'].includes(_gwylanTF?.tail)>><<His>>身后的狐尾慢悠悠地晃了一下。<</if>>
-    <<He>>将项链递还给你。<<if $maplebirch.transformation.raven.level gte 4>>“想留住身上的羽毛，就把它戴好。塞在口袋里可没用。”<<else>>“别沾湿了，收起来时也别折着。”<</if>>
+    <<He>>将项链递还给你。<<if _feathered>>“想留住身上的羽毛，就把它戴好。塞在口袋里可没用。”<<else>>“别沾湿了，收起来时也别折着。”<</if>>
   <<option 'EN'>>
     You show Gwylan the raven feather necklace. <<He>> lifts the dark feather and smooths its edges with a fingertip.<br><br>
     "You've kept it in good condition." <<He>> turns it towards the light. "If they're trusting you with their letters, they must remember you."<br><br>
@@ -95,7 +95,7 @@
     <</switch>><br><br>
     Gwylan chuckles. "They certainly haven't forgotten where the food comes from. Take a little extra next time you go up the hill."
     <<if ['visible', 'revealed'].includes(_gwylanTF?.ears)>><<His>> fox ears twitch beneath <<his>> hat as the feather brushes <<his>> fingers<<if ['visible', 'revealed'].includes(_gwylanTF?.tail)>>, and <<his>> tail gives a slow, amused flick behind <<him>><</if>>.<<elseif ['visible', 'revealed'].includes(_gwylanTF?.tail)>><<His>> fox tail gives a slow, amused flick behind <<him>>.<</if>>
-    <<He>> hands the necklace back. <<if $maplebirch.transformation.raven.level gte 4>>"Wear it if you want to keep those feathers. It won't help in your pocket."<<else>>"Keep it dry, and don't fold the feather when you put it away."<</if>>
+    <<He>> hands the necklace back. <<if _feathered>>"Wear it if you want to keep those feathers. It won't help in your pocket."<<else>>"Keep it dry, and don't fold the feather when you put it away."<</if>>
 <</language>><br><br>
 <<gwylanOptions>>
 
@@ -111,17 +111,14 @@
 <</widget>>
 
 <<widget 'deadwood-reblooms-raven-letter-link'>>
-  <<deadwood-reblooms-raven-shrine-context>>
-  <<if _shrine_safe and _shrine.stage is 0 and _shrine.feeds gte 3 and _shrine_module.raven.available and _shrine_module.raven.flock.met>>
-    <<lanSwitch 'A familiar raven lands nearby, carrying a folded paper tied with string. It holds the paper out towards you.' '一只熟悉的渡鸦落在近处，喙里衔着一张用细绳扎好的折纸。它往前探了探，把纸递向你。'>><br><br>
-    <<icon 'raven-shrine/feather-letter.png'>><<lanLink ['Take the letter from the raven', '接过渡鸦衔来的信'] 'Deadwood Reblooms Raven Letter'>>
-      <<deadwood-reblooms-raven-shrine-context>>
-      <<if _shrine_safe and _shrine.stage is 0 and _shrine.feeds gte 3 and _shrine_module.raven.available and _shrine_module.raven.flock.met>>
-        <<set $MoreTransformations.raven.origin to {park: 'Park', churchyard: 'Churchyard', forest: 'Forest', forest_raven_shrine: 'Deadwood Reblooms Raven Shrine'}[$location]>>
-        <<set _shrine.stage to 1>>
-      <</if>>
-    <</lanLink>><br>
-  <</if>>
+  <<lanSwitch 'A familiar raven lands at your feet. It holds out a letter tied with string.' '一只眼熟的渡鸦落在你脚边，伸长脖子递来一封用细绳捆着的信。'>><br><br>
+  <<icon 'raven-shrine/feather-letter.png'>><<lanLink ['Take the letter', '接过信']>>
+    <<set _raven to maplebirch.get('MoreTransformations').raven>>
+    <<if _raven.available and _raven.letter>>
+      <<set _raven.flock.origin to _raven.origin, $MoreTransformations.shrine.stage to 1>>
+      <<goto 'Deadwood Reblooms Raven Letter'>>
+    <</if>>
+  <</lanLink>><br>
 <</widget>>
 
 <<widget 'deadwood-reblooms-raven-shrine-route'>>
@@ -162,7 +159,7 @@
           <<if _shrine_route is 'path' and $passage is _shrine_source and $forest is _shrine_depth>>
             <<set _shrine.forest to _shrine_depth>><<set _shrine.stage to 3>>
             <<set $location to 'forest_raven_shrine'>>
-            <<deadwood-reblooms-raven-shrine-wish-progress 'peace'>>
+            <<run _shrine_module.shrine.fulfil('peace')>>
           <</if>>
         <</if>>
       <</lanLink>><br><br>

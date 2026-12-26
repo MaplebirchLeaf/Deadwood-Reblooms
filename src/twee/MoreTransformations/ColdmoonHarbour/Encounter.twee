@@ -7,23 +7,23 @@
     <<case 'hostile'>>
       <<language>>
         <<option 'EN'>>
-          Two waterlogged figures in rotted deck clothes are prising open a barnacled crate with rusted iron hooks. At the wet scrape of your footsteps, they turn in eerie unison. Freezing brine and black silt drip from their pale, bloated faces. <span class='purple'>"...Cargo... leave what ye carry..."</span> One lunges forward with water-rotted fingers, reaching straight for your clothes.
+          Two pirates are levering the lid off a crate. One looks up. A trickle of black silt runs from its mouth. <span class='purple'>“More cargo.”</span> It reaches for you with the hook.
         <<option 'CN'>>
-          两个身裹破烂船员衣衫、浑身湿透的身影正用生锈的铁钩撬着一只附满藤壶的木箱。听见你的脚步声，他们僵硬而诡异地一同转过头。冰冷的海水与黑沉的泥沙顺着他们苍白浮肿的面孔不断滴落。<span class='purple'>“……货……把身上的东西留下……”</span>其中一人猛地扑上前来，满是腐水的手指径直抓向你的衣衫。
+          两个海盗正用铁钩撬箱盖。其中一个抬起头，嘴里淌出一股黑泥。<span class='purple'>“又来了一件货。”</span>铁钩朝你伸来。
       <</language>>
     <<case 'chase'>>
       <<language>>
         <<option 'EN'>>
-          "A live one... warm flesh and blood... don't let <<phim>> get away!" You whip around at the rasping shriek. A shadowy figure drops a sodden hemp sack and sprints at you with uncanny speed. More drowned pirates look up from the gaping, rotted warehouse doors. Soaked boots pound like muffled thunder along the creaking pier as they spread out across the mist to box you in.
+          <<if maplebirch.get('MoreTransformations').undead.active>>“Oi! Who let you off the ship?”<<else>>“A live one! After ’em!”<</if>> A sodden sack hits the planks behind you. You run. Two more pirates step out of the warehouse, cutting you off from the steps.
         <<option 'CN'>>
-          “那儿有个活的……热腾腾的血肉……别让<<phim>>跑了！”粗粝刺耳的尖叫声撕破浓雾，你猛地回头。一道阴影丢下沉重的湿麻袋，以不可思议的速度朝你狂奔而来。破败腐烂的货仓门后，更多溺死的海盗抬起头来。湿透的皮靴如沉闷的鼓点砸在吱呀作响的栈桥上，他们在海雾中迅速散开，企图封死你所有的退路。
+          <<if maplebirch.get('MoreTransformations').undead.active>>“喂！谁准你下船的？”<<else>>“有个活的！抓住！”<</if>>一只湿麻袋砸在你身后的木板上。你拔腿就跑，货仓里又钻出两个海盗，朝石阶那边包抄过来。
       <</language>>
     <<case 'voice'>>
       <<language>>
         <<option 'EN'>>
-          Two knocks shake the planks beneath your feet. <span class='purple'>“Three barrels. Four of us. Count again.”</span> Grey fingers reach up through a gap in the boards. The hand catches the edge and wrenches it upwards. Wood splinters beside your boot.
+          Two knocks shake the planks beneath your feet. <span class='purple'>“Three barrels. Four of us. Count again.”</span> Grey fingers reach up through a gap in the boards. The hand catches the edge and wrenches it upwards. Splinters fly past your ankle.
         <<option 'CN'>>
-          脚下的木板震了两下。<span class='purple'>“三只桶。我们有四个人。再数一遍。”</span>几根发灰的手指从板缝里挤出来，扣住边缘猛地一掀。木板贴着你的靴子崩裂了。
+          脚下的木板震了两下。<span class='purple'>“三只桶。我们有四个人。再数一遍。”</span>几根发灰的手指从板缝里挤出来，扣住边缘猛地一掀。碎木片擦过你的脚踝。
       <</language>>
     <<case 'lucid'>>
       <<language>>
@@ -71,27 +71,20 @@
         <<if $skulduggerysuccess is 1>><<set _harbour.event to ''>><</if>>
       <</if>>
     <</lanLink>><<skulduggerydifficulty>><br>
-    <<set _harbour_escape_origin to $passage, _harbour_escape_event to _harbour.event>>
-    <<capture _harbour_escape_origin _harbour_escape_event>>
-    <<runicon>><<lanLink ['Run for the harbour steps (0:02)', '跑向港湾石阶 (0:02)']>>
-      <<if maplebirch.get('MoreTransformations') and Time.isBloodMoon() and $location is 'sea' and $sublocation is 'seadocks' and $passage is _harbour_escape_origin and $MoreTransformations.harbour.event is _harbour_escape_event
-          and !$combat and !$possessed and !$eventforced and !$replayScene and !$statFreeze and !$frozenValues and !$nextPassage and !$nextPassageCheck>>
-        <<pass 2>><<deadwood-reblooms-harbour-context>>
-        <<if _harbour_night and $location is 'sea' and $sublocation is 'seadocks' and $passage is _harbour_escape_origin and _harbour.event is _harbour_escape_event and !$combat and !$possessed and !$eventforced
-            and !$replayScene and !$statFreeze and !$frozenValues and !$nextPassage and !$nextPassageCheck>>
-          <<athletics 1>>
-          <<set _harbour.scene to currentSkillValue('athletics') gte maplebirch.get('DeadwoodReblooms').random.int(200, 700) ? 'escaped' : 'caught'>>
-          <<if _harbour.scene is 'escaped'>><<set _harbour.event to ''>><</if>>
-          <<goto 'Deadwood Reblooms Coldmoon Harbour Fight'>>
-        <<elseif $passage is _harbour_escape_origin and $location is 'sea' and $sublocation is 'seadocks'>><<goto _harbour_escape_origin>><</if>>
+    <<runicon>><<lanLink ['Run for the harbour steps (0:02)', '跑向港湾石阶 (0:02)'] 'Deadwood Reblooms Coldmoon Harbour Fight'>>
+      <<pass 2>><<deadwood-reblooms-harbour-context>>
+      <<if _harbour_night and !$nextPassage and !$nextPassageCheck>>
+        <<set _harbour.scene to currentSkillValue('athletics') gte maplebirch.get('DeadwoodReblooms').random.int(200, 700) ? 'escaped' : 'caught'>>
+        <<athletics 1>>
+        <<if _harbour.scene is 'escaped'>><<set _harbour.event to ''>><</if>>
       <</if>>
     <</lanLink>><<athleticsdifficulty 200 700>><br>
-    <</capture>>
-    <<icon 'alert.png'>><<lanLink ['Stand your ground', '留下来反抗'] 'Deadwood Reblooms Coldmoon Harbour Fight'>><</lanLink>><br>
+    <<refuseicon>><<lanLink ['Stand your ground', '留下来反抗'] 'Deadwood Reblooms Coldmoon Harbour Fight'>><</lanLink>>
+    <<exit>>
   <</if>>
 <</if>>
 <br><<getouticon>><<lanLink ['Leave the harbour (0:05)', '离开港湾 (0:05)'] 'Mer Street'>>
-  <<set $MoreTransformations.harbour.event to '', $MoreTransformations.harbour.scene to ''>><<pass 5>>
+  <<set $MoreTransformations.harbour.event to '', $MoreTransformations.harbour.scene to '', $MoreTransformations.harbour.mist to false>><<pass 5>>
 <</lanLink>><br>
 
 :: Deadwood Reblooms Coldmoon Harbour Sailor
@@ -130,12 +123,12 @@
     <</language>><br><br>
   <</if>>
   <<if _harbour.relics gt 0 and !_harbour.exchanged>>
-    <<icon 'coldmoon-harbour/salvage-trade.png'>><<lanLink ['Trade a recovered trinket for £10 (0:05)', '用旧物换£10 (0:05)'] 'Deadwood Reblooms Coldmoon Harbour Exchange'>>
+    <<icon 'coldmoon-harbour/salvage-trade.png'>><<lanLink ['Sell a trinket (0:05)', '卖件旧物 (0:05)'] 'Deadwood Reblooms Coldmoon Harbour Exchange'>>
       <<pass 5>><<deadwood-reblooms-harbour-context>>
       <<if _harbour_night and _harbour.event is 'lucid' and _harbour.relics gt 0 and !_harbour.exchanged and !$nextPassage and !$nextPassageCheck>>
-        <<set _harbour.relics -= 1, _harbour.exchanged to true, $money += 1000>>
+        <<set _harbour.relics -= 1, _harbour.exchanged to true>><<money 1000>>
       <</if>>
-    <</lanLink>><br>
+    <</lanLink>> | <<printmoney 1000>><br><br>
   <</if>>
 <<else>><<deadwood-reblooms-harbour-result>><</if>>
 <<getouticon>><<lanLink ['Step back towards the lamps', '退回灯光下'] 'Deadwood Reblooms Coldmoon Harbour'>>

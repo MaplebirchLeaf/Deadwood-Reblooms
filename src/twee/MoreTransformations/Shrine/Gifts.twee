@@ -2,32 +2,23 @@
 <<effects>>
 <<if $location is 'raven_shrine_house'>><<deadwood-reblooms-raven-home-presence>><<else>><<deadwood-reblooms-raven-shrine-presence>><</if>>
 <<deadwood-reblooms-raven-gift-context>>
-<<if !_shrine_gift_person>>
-  <<lanSwitch 'Tsukihan is not available to receive a gift now. You keep it for another visit.' '月羽现在不方便收礼物。你先留着，下次再来吧。'>><br><br>
+<<if !_shrine_gift_ready>>
+  <<lanSwitch 'You put the gift away for another day.' '你把礼物收了起来。'>><br><br>
   <<deadwood-reblooms-raven-gift-return>><<exit>>
 <</if>>
 <<npc Tsukihan>><<person1>>
-<<if $daily.giftedFood.Tsukihan isnot undefined>>
-  <<lanSwitch 'You have already given Tsukihan something today. <<He>> makes room beside the things you brought. "Save the rest. I have enough for now."' '你今天已经给月羽送过东西了。<<He>>把你带来的东西安顿好。“别的先留着吧。这些就够了。”'>><br><br>
-<<elseif pcAreArmsBound('both')>>
-  <<lanSwitch 'You cannot get the gift out with both arms bound. Tsukihan notices you struggling. "Leave it for now. It can wait."' '双臂都被绑着，你没法把礼物取出来。月羽留意到你的动作。“先别忙这个。晚些也行。”'>><br><br>
-<<elseif _shrine_minutes lte 5>>
-  <<lanSwitch 'Tsukihan is putting things away. "I have to finish up now. Would you keep it until next time?"' '月羽正在收拾东西。“这会儿快要去准备了。下回再给我吧，别着急。”'>><br><br>
-<<elseif _shrine_gift_ready>>
-  <<lanSwitch 'You can give Tsukihan some prepared food, or a flower to keep by the table. What would you like to offer?' '可以送月羽一份做好的食物，也可以带朵花，放在桌边。你想送什么？'>><br><br>
-  <<set _food_gift_found to false, _shrine_gift_flower_found to false>>
-  <<food_gift_list>>
-  <<for _flower, _flower_config range setup.foodstuff>>
-    <<if _flower_config.category is 'flower' and ($foodstuff[_flower]?.amount ?? 0) gte 1>>
-      <<if !_shrine_gift_flower_found>><span class='gold'><<lanSwitch 'Flowers' '花'>>:</span><br><</if>>
-      <label><<foodstufficon _flower>><<recipe_name _flower 'cap'>> (<<= $foodstuff[_flower].amount>>) <<if !_food_gift_found and !_shrine_gift_flower_found>><<radiobutton '$gift' _flower checked>><<else>><<radiobutton '$gift' _flower>><</if>></label> |
-      <<set _shrine_gift_flower_found to true>>
-    <</if>>
-  <</for>>
-  <<if _shrine_gift_flower_found>><br><br><</if>>
-  <<if (_food_gift_found or _shrine_gift_flower_found) and setup.foodstuff[$gift] and ['dish', 'flower'].includes(setup.foodstuff[$gift].category) and ($foodstuff[$gift]?.amount ?? 0) gte 1>>
-    <<skinicon 'give'>><<lanLink ['Give the gift (0:05)', '送出礼物 (0:05)'] 'Deadwood Reblooms Raven Shrine Gift'>><<deadwood-reblooms-raven-gift-give>><</lanLink>><<glove>><br><br>
+<<set _food_gift_found to false, _shrine_gift_flower_found to false>>
+<<if canGiftFood('Tsukihan')>><<food_gift_list>><</if>>
+<<for _flower, _flower_config range setup.foodstuff>>
+  <<if _flower_config.category is 'flower' and ($foodstuff[_flower]?.amount ?? 0) gte 1>>
+    <<if !_shrine_gift_flower_found>><span class='gold'><<lanSwitch 'Flowers' '花'>></span><br><<else>> | <</if>>
+    <label><<foodstufficon _flower>><<recipe_name _flower 'cap'>> (<<= $foodstuff[_flower].amount>>) <<if !_food_gift_found and !_shrine_gift_flower_found>><<radiobutton '$gift' _flower checked>><<else>><<radiobutton '$gift' _flower>><</if>></label>
+    <<set _shrine_gift_flower_found to true>>
   <</if>>
+<</for>>
+<<if _shrine_gift_flower_found>><br><br><</if>>
+<<if _food_gift_found or _shrine_gift_flower_found>>
+  <<skinicon 'give'>><<lanLink ['Give the gift (0:05)', '送出礼物 (0:05)'] 'Deadwood Reblooms Raven Shrine Gift'>><<deadwood-reblooms-raven-gift-give>><</lanLink>><<glove>><br><br>
 <</if>>
 <<deadwood-reblooms-raven-gift-return>>
 
@@ -156,7 +147,7 @@
   <</language>>
 <</if>>
 <<if _shrine_gift is 'shortbread' or (_shrine_gift is 'valentines_chocolate' and $valentines)>><<gglove>><<else>><<glove>><</if>><br><br>
-<<if $location is 'forest_raven_shrine' and C.npc.Tsukihan.love gte 10 and _shrine.tea isnot Math.floor(Time.days) and _shrine_minutes gt 15
+<<if $location is 'forest_raven_shrine' and C.npc.Tsukihan.love gte 10 and _shrine.tea isnot _shrine_module.day and _shrine_minutes gt 15
   and !pcAreArmsBound('both') and !$daily.no_sing and !$worn.face.type.includes('gag')>>
   <<icon 'orchard/tea-tray.png'>><<lanLink ['Have tea with Tsukihan (0:15)', '和月羽喝杯茶 (0:15)'] 'Deadwood Reblooms Raven Shrine Tea'>>
     <<deadwood-reblooms-raven-shrine-act 'tea'>>

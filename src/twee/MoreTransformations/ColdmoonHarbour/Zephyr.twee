@@ -4,17 +4,33 @@
   <<deadwood-reblooms-coin-zephyr-link>>
   <<if !maplebirch.get('MoreTransformations') or !$MoreTransformations?.harbour?.ship or !C.npc.Zephyr.init
       or $replayScene or $statFreeze or $frozenValues or $combat or $possessed or $nextPassage or $nextPassageCheck>><<exit>><</if>>
-  <<socialiseicon 'ask'>><<lanLink [
-    $MoreTransformations.harbour.zephyr.stage is 3 ? 'Say you found the cargo' : 'Ask about Coldmoon Harbour',
-    $MoreTransformations.harbour.zephyr.stage is 3 ? '说货找到了' : '打听寒月港湾'
-  ] 'Deadwood Reblooms Coldmoon Harbour Zephyr'>>
-    <<set $MoreTransformations.harbour.zephyr.origin to $passage>>
-    <<if $MoreTransformations.harbour.zephyr.stage is 0>><<set $MoreTransformations.harbour.zephyr.stage to 1>><</if>>
+  <<if $MoreTransformations.harbour.zephyr.stage is 3>>
+    <<if $passage is 'Pirate Zephyr'>><<icon 'coldmoon-harbour/red-cord-chest.png'>><</if>><<lanLink ['Hand over the chest', '交出箱子'] 'Deadwood Reblooms Coldmoon Harbour Zephyr Delivery'>>
+      <<set _job to $MoreTransformations.harbour.zephyr>>
+      <<if _job.stage is 3 and !$combat and !$replayScene and !$statFreeze and !$frozenValues and !$possessed and !$nextPassage and !$nextPassageCheck>>
+        <<set _job.origin to $passage, _job.stage to 4, $MoreTransformations.harbour.scene to 'zephyrPaid'>>
+        <<money _job.fee>><<npcincr 'Zephyr' love 2>>
+        <<if !$eventforced and !maplebirch.get('DeadwoodReblooms').debug.testing('MoreTransformations')>><<earnFeat 'Deadwood Reblooms Coldmoon Cargo'>><</if>>
+        <<if $pirate_rank is 1>><<pirate_status 2 'mate'>><</if>>
+      <</if>>
+    <</lanLink>><<gglove>><<if $pirate_rank is 1>><<ggrespect>><</if>><br>
+  <<else>>
+    <<if $passage is 'Pirate Zephyr'>><<socialiseicon 'ask'>><</if>><<lanLink ['Ask about Coldmoon Harbour', '打听寒月港湾'] 'Deadwood Reblooms Coldmoon Harbour Zephyr'>>
+      <<set _job to $MoreTransformations.harbour.zephyr, _job.origin to $passage>>
+      <<if _job.stage is 0>><<set _job.stage to 1>><</if>>
+    <</lanLink>><br>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-harbour-zephyr-leave'>>
+  <<set _deck to _harbour.zephyr.origin is 'Pirate Zephyr'>>
+  <<getouticon>><<lanLink `_deck ? ['Return to the deck', '返回甲板'] : ['Return to the pub', '回到酒馆']` `_deck ? 'Pirate Deck' : 'Smuggler Pub'`>>
+    <<set $MoreTransformations.harbour.scene to '', $eventskip to 1>><<endevent>>
   <</lanLink>><br>
 <</widget>>
 
 :: Deadwood Reblooms Coldmoon Harbour Zephyr
-<<effects>><<deadwood-reblooms-harbour-context>>
+<<effects>><<set _harbour to $MoreTransformations.harbour>>
 <<if $nextPassage or $nextPassageCheck>>
   <span id='next'><<lanLink ['Next', '继续'] $passage>><</lanLink>></span><<nexttext>><<exit>>
 <</if>>
@@ -26,23 +42,23 @@
         <<option 'EN'>>
           You tell Zephyr about the ship in the fog. <<He>> stops smiling. "Torn black sails? Crew dripping seawater? Aye, I know that lot. Keep an eye on yer belongings around them."
           <br><br>
-          <<if $zephyr_seen is 'wraith' or visited('Wraith Snatched Pirate Railing 2') gt 0>>
+          <<if Memories.Zephyr.has('watchedPossessedPcJumpOverboard')>>
             "And don't go following anything that calls from the water." <<He>> taps the telescope at <<his>> hip. "I'm not fishing ye out every time."
           <<else>>
             "Keep watch over the rail when the sea turns red. And leave the voices in the water alone."
           <</if>>
           <br><br>
-          "They took a chest off me last time. Small, with red cord round the lid." Zephyr lays a finger across the rim of the mug. "It's got the papers that say the rest of the cargo's mine. They drag everything under the old quay steps when they come in. Find the chest and I'll pay ye."
+          "They took a chest off me last time. Small, with red cord round the lid." Zephyr holds <<his>> hands a foot apart. "It's got the papers that say the rest of the cargo's mine. They drag everything under the old quay steps when they come in. Find the chest and I'll pay ye."
         <<option 'CN'>>
           你向泽菲尔提起雾中的船。<<He>>收起笑容。“破黑帆？船员浑身淌水？老子知道那帮家伙。碰上他们，记得看紧自己的东西。”
           <br><br>
-          <<if $zephyr_seen is 'wraith' or visited('Wraith Snatched Pirate Railing 2') gt 0>>
+          <<if Memories.Zephyr.has('watchedPossessedPcJumpOverboard')>>
             “还有，再听见水底下有东西叫你，别跟着走。”<<He>>拍了拍腰间的望远镜。“可别指望我每次都去捞你。”
           <<else>>
-            “血海之夜，多留意船边。水底下有什么动静，也别随便跟过去。”
+            “血月那晚，留神船舷外头。水底下有什么动静，也别随便跟过去。”
           <</if>>
           <br><br>
-          “上回他们从我这儿抢了口小箱子，盖上扎着红绳。”泽菲尔把手指搭在杯沿上。“里头的单子能证明剩下那批货是我的。那帮家伙一靠岸就把东西往旧码头的石阶底下拖。把箱子找回来，我付钱。”
+          “上回他们从我这儿抢了口小箱子，盖上扎着红绳。”泽菲尔伸手比了比，约莫一尺宽。“里头的单子能证明剩下那批货是我的。那帮家伙一靠岸就把东西往旧码头的石阶底下拖。把箱子找回来，我付钱。”
       <</language>><br><br>
       <<if $spear_vessel is 'Zephyr'>>
         <<language>>
@@ -67,7 +83,7 @@
         <</if>>
       <</lanLink>><br>
       <<set $skulduggerydifficulty to $pirate_rank is 1 ? 300 : 400>>
-      <<socialiseicon>><<lanLink ['Agree and haggle over your share', '答应找箱子并谈谈价'] 'Deadwood Reblooms Coldmoon Harbour Zephyr Deal'>>
+      <<socialiseicon>><<lanLink ['Haggle', '讨价还价'] 'Deadwood Reblooms Coldmoon Harbour Zephyr Deal'>>
         <<if $MoreTransformations.harbour.zephyr.stage is 1 and maplebirch.get('MoreTransformations')
           and !$combat and !$replayScene and !$statFreeze and !$frozenValues and !$possessed and !$nextPassage and !$nextPassageCheck>>
           <<set $skulduggerydifficulty to $pirate_rank is 1 ? 300 : 400>>
@@ -81,29 +97,12 @@
         <<option 'EN'>>
           "No chest?" Zephyr raises an eyebrow. "No pay, then. That was the deal."
           <br><br>
-          <<He>> sets <<his>> mug down. "Wait for the blood moon, then dive under the steps at Coldmoon Harbour. Follow the mooring chain. Look for red cord round the lid, and don't let the dead catch ye rummaging through their loot."
+          "Wait for the blood moon, then dive under the steps at Coldmoon Harbour. Follow the mooring chain. Look for red cord round the lid, and don't let the dead catch ye rummaging through their loot."
         <<option 'CN'>>
           “箱子呢？”泽菲尔挑起眉。“没箱子就没钱，说好的。”
           <br><br>
-          <<He>>放下酒杯。“等血月到了，就潜进寒月港湾的石阶底下。顺着系船链找，箱盖上有红绳。小心点，别让那些死人抓到你翻他们的货。”
+          “等血月到了，就潜进寒月港湾的石阶底下。顺着系船链找，箱盖上有红绳。小心点，别让那些死人抓到你翻他们的货。”
       <</language>><br><br>
-    <<case 3>>
-      <<language>>
-        <<option 'EN'>>
-          Zephyr reaches for the dripping chest. You keep a hand on the lid. From somewhere under the table come two short knocks. The captain looks down and waits. When nothing follows, <<he>> counts out <<printmoney _harbour.zephyr.fee>> in notes.
-        <<option 'CN'>>
-          泽菲尔伸手来接还在滴水的箱子。你的手仍按在箱盖上。桌底不知哪儿传来两下轻叩。船长低头等了一会儿，没再听见动静，这才数出<<printmoney _harbour.zephyr.fee>>。
-      <</language>><br><br>
-      <<icon 'coldmoon-harbour/red-cord-chest.png'>><<lanLink ['Hand over the chest', '交出箱子'] 'Deadwood Reblooms Coldmoon Harbour Zephyr Delivery'>>
-        <<if $MoreTransformations.harbour.zephyr.stage is 3 and maplebirch.get('MoreTransformations')
-          and !$combat and !$replayScene and !$statFreeze and !$frozenValues and !$possessed and !$nextPassage and !$nextPassageCheck>>
-          <<set $MoreTransformations.harbour.zephyr.stage to 4, $MoreTransformations.harbour.scene to 'zephyrPaid'>>
-
-          <<money $MoreTransformations.harbour.zephyr.fee>><<npcincr 'Zephyr' love 2>>
-          <<if !$eventforced>><<earnFeat 'Deadwood Reblooms Coldmoon Cargo'>><</if>>
-          <<if $pirate_rank is 1>><<pirate_status 2 'mate'>><</if>>
-        <</if>>
-      <</lanLink>><<gglove>><<if $pirate_rank is 1>><<ggrespect>><</if>><br>
     <<case 4>>
       <<if _harbour.zephyr.memorial is 'spoken'>>
         <<language>>
@@ -138,13 +137,10 @@
 <<else>>
   <<lanSwitch 'There is no sign of the captain here.' '这里没有船长的踪影。'>><br><br>
 <</if>>
-<<getouticon>><<lanLink [
-  _harbour.zephyr.origin is 'Pirate Zephyr' ? 'Return to the deck' : 'Return to the pub',
-  _harbour.zephyr.origin is 'Pirate Zephyr' ? '返回甲板' : '回到酒吧'
-] `_harbour.zephyr.origin is 'Pirate Zephyr' ? 'Pirate Deck' : 'Smuggler Pub'`>><<endevent>><<set $eventskip to 1>><</lanLink>><br>
+<<deadwood-reblooms-harbour-zephyr-leave>>
 
 :: Deadwood Reblooms Coldmoon Harbour Zephyr Deal
-<<effects>><<deadwood-reblooms-harbour-context>>
+<<effects>><<set _harbour to $MoreTransformations.harbour>>
 <<if $nextPassage or $nextPassageCheck>>
   <span id='next'><<lanLink ['Next', '继续'] $passage>><</lanLink>></span><<nexttext>><<exit>>
 <</if>>
@@ -157,31 +153,28 @@
       <<elseif _harbour.scene is 'zephyrRefused'>>
         "Nice try." Zephyr folds <<his>> arms. "The first price stands." You accept the original offer.
       <<else>>
-        "That's the spirit." Zephyr raises <<his>> mug. "Stop standing about. Get me cargo back."
+        "That's the spirit." Zephyr grins. "Stop standing about. Get me cargo back."
       <</if>>
       <br><br>
-      "Bring the chest here or find me aboard ship. It's worth <<printmoney _harbour.zephyr.fee>> to ye." <<He>> leans back. "And if ye hear scratching inside, don't open it underwater."
+      "Fetch it to me on deck or at the pub. <<printmoney _harbour.zephyr.fee>>." <<He>> pauses. "If something knocks, don’t open it till yer out of the water."
     <<option 'CN'>>
       <<if _harbour.scene is 'zephyrBargain'>>
         “还要加上卖命钱？”泽菲尔笑道。“行。不过你要是淹死了，那份钱老子就留着买酒。”
       <<elseif _harbour.scene is 'zephyrRefused'>>
         “想得倒美。”泽菲尔抱起双臂。“就刚才那个价。”你答应按原价办。
       <<else>>
-        “这才像样。”泽菲尔举起酒杯。“别光站着，替老子把货找回来。”
+        “这才像样。”泽菲尔咧嘴一笑。“别光站着，替老子把货找回来。”
       <</if>>
       <br><br>
-      “找到了就带来这儿，或者到船上找我。<<printmoney _harbour.zephyr.fee>>，一分不少。”<<He>>靠回椅背。“还有，要是听见箱子里有抓挠声，别在水底下打开它。”
+      “带到甲板上来，酒馆也成。<<printmoney _harbour.zephyr.fee>>。”<<He>>顿了顿。“听见敲箱子的声音，等上了岸再开。”
   <</language>><br><br>
 <<else>>
   <<lanSwitch 'You have no new business to settle.' '眼下没有新的买卖要谈。'>><br><br>
 <</if>>
-<<getouticon>><<lanLink [
-  _harbour.zephyr.origin is 'Pirate Zephyr' ? 'Return to the deck' : 'Return to the pub',
-  _harbour.zephyr.origin is 'Pirate Zephyr' ? '返回甲板' : '回到酒吧'
-] `_harbour.zephyr.origin is 'Pirate Zephyr' ? 'Pirate Deck' : 'Smuggler Pub'`>><<endevent>><<set $eventskip to 1>><</lanLink>><br>
+<<deadwood-reblooms-harbour-zephyr-leave>>
 
 :: Deadwood Reblooms Coldmoon Harbour Zephyr Delivery
-<<effects>><<deadwood-reblooms-harbour-context>>
+<<effects>><<set _harbour to $MoreTransformations.harbour>>
 <<if $nextPassage or $nextPassageCheck>>
   <span id='next'><<lanLink ['Next', '继续'] $passage>><</lanLink>></span><<nexttext>><<exit>>
 <</if>>
@@ -189,30 +182,27 @@
   <<npc 'Zephyr'>><<person1>>
   <<language>>
     <<option 'EN'>>
-      Zephyr cuts the red cord and lifts an oilskin packet from the chest. A sheet slides out. On one side, three barrels have been ticked off as recovered. In the crew list on the back, a fourth name has been ruled through. At first you think the ink has run. Then you see where the nib scored the paper.
+      You hand Zephyr the chest. Two knocks sound from inside. <<He>> waits a moment, then cuts the red cord and lifts an oilskin packet from the chest. A sheet slides out. On one side, three barrels have been ticked off as recovered. In the crew list on the back, a fourth name has been ruled through. At first you think the ink has run. Then you see where the nib scored the paper.
       <br><br>
       "All three barrels accounted for." Zephyr folds the sheet along its old crease, crew list inside. <<He>> looks at the chest for a moment before shutting it.
       <br><br>
-      <<if $pirate_rank is 1>>"I'll tell the crew who brought it back." <<He>> claps a heavy hand on your shoulder.<<else>>"Good work. If ye ever earn a berth aboard me ship, I could use more of that."<</if>>
+      <<if $pirate_rank is 1>>"I'll tell the crew who brought it back." <<He>> claps a heavy hand on your shoulder.<<else>>"Good work. Got more nerve than half me crew."<</if>>
       <br><br>
       You put away your payment of <<printmoney _harbour.zephyr.fee>>.
     <<option 'CN'>>
-      泽菲尔割开红绳，从箱中取出一个油布包。一张纸滑了出来。正面的三只木桶都勾了「已打捞」，背面船员名单上的第四个名字却被划掉了。你还以为是墨水洇开了，凑近才看见笔尖划破了纸。
+      你把箱子交给泽菲尔。箱子里响了两声。<<He>>等了一会儿，才割开红绳，从箱中取出一个油布包。一张纸滑了出来。正面的三只木桶都勾了「已打捞」，背面船员名单上的第四个名字却被划掉了。你还以为是墨水洇开了，凑近才看见笔尖划破了纸。
       <br><br>
       “三只桶，一只都没少。”泽菲尔沿着旧折痕叠好那张纸，把名单折在里面，又盯着箱口看了片刻，才合上盖子。
       <br><br>
-      <<if $pirate_rank is 1>>“我会告诉船员们，是谁把货抢回来的。”<<He>>重重拍了拍你的肩膀。<<else>>“干得利落。哪天真上了我的船，就得有这份本事。”<</if>>
+      <<if $pirate_rank is 1>>“我会告诉船员们，是谁把货抢回来的。”<<He>>重重拍了拍你的肩膀。<<else>>“干得利落。我那几个水手可没这胆量。”<</if>>
       <br><br>
       你把<<printmoney _harbour.zephyr.fee>>揣进口袋。
-  <</language>><<gglove>><<if $pirate_rank is 1>><<ggrespect>><</if>><br><br>
+  <</language>><br><br>
   <<deadwood-reblooms-harbour-tally-link>>
 <<else>>
   <<lanSwitch 'The captain has already settled your payment.' '船长已经结清了你的报酬。'>><br><br>
 <</if>>
-<<getouticon>><<lanLink [
-  _harbour.zephyr.origin is 'Pirate Zephyr' ? 'Return to the deck' : 'Return to the pub',
-  _harbour.zephyr.origin is 'Pirate Zephyr' ? '返回甲板' : '回到酒吧'
-] `_harbour.zephyr.origin is 'Pirate Zephyr' ? 'Pirate Deck' : 'Smuggler Pub'`>><<endevent>><<set $eventskip to 1>><</lanLink>><br>
+<<deadwood-reblooms-harbour-zephyr-leave>>
 
 :: Deadwood Reblooms Zephyr Companion Widgets [widget]
 

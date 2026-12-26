@@ -15,6 +15,7 @@ export default function Combat(core: typeof maplebirch): void {
     widgetPassage: {
       'Widgets Combat Man-Combat': [
         { srcmatchgroup: impact, to: `<<violence $1 1 1 ${armour}>>`, expected: 40 },
+        { src: '<<hitstat>><<violence 10>>', to: `<<hitstat>><<violence 10 1 1 ${armour}>>`, expected: 1 },
         {
           srcmatchgroup: /<<violence (10|5|20|2|`\(\$spankobject is "paddle" \? 10 : 5\)`) 1 1 1 _n>>/g,
           to: `<<violence $1 1 1 ${armour} _n>>`,

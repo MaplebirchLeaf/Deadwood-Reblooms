@@ -20,14 +20,18 @@ export interface MoreTransformationsState {
 export default class MoreTransformations implements Module {
   public readonly horse = new Horse();
   public readonly whale = new Whale();
-  public readonly raven = new Raven();
+  public readonly raven = new Raven(this);
   public readonly undead = new Undead();
-  public readonly shrine = new Shrine();
+  public readonly shrine = new Shrine(this);
   public readonly debug = new Debug(this);
   public readonly defaults: MoreTransformationsState;
 
   public constructor(private readonly core: typeof maplebirch) {
     this.defaults = core.yaml.load(yaml) as MoreTransformationsState;
+  }
+
+  public get day(): number {
+    return Math.floor(Time.date.timeStamp / TimeConstants.secondsPerDay) - Math.floor(Time.startDate.timeStamp / TimeConstants.secondsPerDay);
   }
 
   public get foxfire(): boolean {
@@ -48,6 +52,11 @@ export default class MoreTransformations implements Module {
     for (const form of [this.horse, this.whale, this.raven, this.undead]) form.apply(core);
     Achievements(core);
     this.debug.register();
+  }
+
+  public loadInit(): void {
+    // 停用模块时框架会移除转化，重新启用后按尚未归还的金币恢复诅咒。
+    if (V.MoreTransformations?.treasure?.bound && !this.undead.active && !V.statFreeze && !V.frozenValues && !V.replayScene) this.core.char.transformation.setTransform('undead', 1);
   }
 }
 

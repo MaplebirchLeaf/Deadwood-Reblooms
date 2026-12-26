@@ -8,6 +8,12 @@ export default function Raven(core: typeof maplebirch): void {
   core.tool.macro.before('forestdeeper', function () {
     if (core.passage.title === 'Forest') new core.SugarCube.Wikifier(this.output, '<<deadwood-reblooms-raven-shrine-path>>');
   });
+  // 栖木和阁楼用同一份原版梳羽记录、巢材和冷却。只补上能看见的渡鸦双翼。
+  const preen = {
+    srcmatch: /\$harpy gte 6(?: and \$transformationParts\.bird\.wings isnot "hidden")?(?=>>\s*<<birdicon "preen_self">>)/,
+    applyafter: " or maplebirch.get('MoreTransformations')?.raven.wings",
+    expected: 1
+  };
   core.tool.inject({
     locationPassage: {
       Forest: [{ src: '<<if $forest gte 10 and $forest lte 14>>', applyafter: '\n\t\t<<deadwood-reblooms-raven-link>>', expected: 1 }],
@@ -20,13 +26,8 @@ export default function Raven(core: typeof maplebirch): void {
       ]
     },
     widgetPassage: {
-      'Widgets Forest': [
-        {
-          src: '<<addinlineevent "safeforest_easytrail" 0.33>>',
-          applybefore: '<<deadwood-reblooms-raven-events>>\n\t',
-          expected: 1
-        }
-      ]
+      'Widgets Bird': [preen],
+      'Widgets Home': [preen]
     }
   });
 }

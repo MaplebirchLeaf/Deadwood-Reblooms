@@ -1,8 +1,8 @@
 :: Deadwood Reblooms Coin Museum Widgets [widget]
 
 <<widget 'deadwood-reblooms-coin-museum-link'>>
-  <<deadwood-reblooms-coin-context>>
-  <<if !_coin_ready or $combat or !_coin_cave.found or !(_coin_cave.coins gt 0 or _coin_cave.museum_coins gt 0 or _coin_cave.appraised or _coin_cave.survey is 'sketched')>><<exit>><</if>>
+  <<if !maplebirch.get('MoreTransformations').undead.coins.museum>><<exit>><</if>>
+  <<set _coin_cave to $MoreTransformations.treasure>>
   <<antiqueicon 'cursed-coin'>><<lanLink `_coin_cave.survey is 'sketched' and !_coin_cave.bound ? ['Show Winter the mooring marks', '给温特看泊位的刻痕'] : _coin_cave.museum_coins gt 0 ? ['Ask for the coins back', '问问能否取回金币'] : ['Ask about the island coins', '打听岛上的金币']` 'Deadwood Reblooms Coin Museum'>><</lanLink>><br>
 <</widget>>
 
@@ -11,25 +11,16 @@
 <<if $nextPassage or $nextPassageCheck>>
   <span id='next'><<lanLink ['Next', '继续'] 'Deadwood Reblooms Coin Museum'>><</lanLink>></span><<nexttext>><<exit>>
 <</if>>
-<<if _coin_ready and !$combat and (_coin_cave.coins gt 0 or _coin_cave.museum_coins gt 0 or _coin_cave.appraised or _coin_cave.survey is 'sketched')>>
+<<if maplebirch.get('MoreTransformations').undead.coins.museum>>
   <<npc 'Winter'>><<person1>>
   <<if _coin_cave.survey is 'sketched' and !_coin_cave.bound>>
     <<lanSwitch 'Winter holds down the curling edge of your copy. “Whereabouts were these marks? Above the high-water line?”' '温特按住描本卷起的一角。“这些刻痕在哪儿？在涨潮时淹不到的地方吗？”'>><br><br>
   <<elseif $passagePrev is $passage and _coin_cave.scene is 'collected'>>
-    <<lanSwitch 'Winter counts the coins into a pouch, hands it back to you, and crosses the loan off in a ledger. "We have the casts and measurements. I hope you know what you are doing with the originals."' '温特把金币数进钱袋，交还给你，又在账册上划去借展记录。“翻模和记录都做好了。希望你知道该拿它们怎么办。”'>><br><br>
+    <<lanSwitch 'Winter tips the coins into your palm. “There you are. I’ll put the casts on display. No one will know the difference.”' '温特把金币倒进你手里。“都在这儿了。展柜里摆翻模就好，瞧不出差别的。”'>><br><br>
   <<elseif $passagePrev is $passage and _coin_cave.scene is 'loaned'>>
     <<lanSwitch 'Winter places the coins in a lined tray and writes you a receipt. "A temporary loan. Come back whenever you need the originals."' '温特把金币放进垫着软布的托盘，给你开了张借据。“临时借展。需要原物时，随时来取。”'>><br><br>
   <<elseif _coin_cave.museum_coins gt 0>>
     <<lanSwitch 'Winter pulls a tray from the cabinet. “Would you like them back?”' '温特从柜子里抽出托盘。“来取金币？”'>><br><br>
-  <<elseif _coin_cave.coins lte 0>>
-    <<language>>
-      <<option 'EN'>>
-        Winter opens a notebook at a sketch of the gold coin.
-        <<if _coin_cave.bound>>"The account said every coin had to go back. Have you found the others?"<<else>>"I still have the drawings and measurements. Did you learn anything else about where they came from?"<</if>>
-      <<option 'CN'>>
-        温特翻开笔记，找到绘着金币纹饰的那一页。
-        <<if _coin_cave.bound>>“记载里说，必须把取走的金币全部放回去。剩下的都找到了吗？”<<else>>“图样和尺寸都记在这里了。关于它们的来历，你还有什么发现吗？”<</if>>
-    <</language>><br><br>
   <<elseif !_coin_cave.appraised>>
     <<lanSwitch 'Winter turns a coin over in a gloved hand. “Where did you find this?”' '温特戴上手套，把金币翻了个面。“你在哪儿找到的？”'>><br><br>
   <<elseif $passagePrev isnot $passage>>
@@ -68,7 +59,7 @@
     <<icon 'coin-cave/coin-rubbing.png'>><<lanLink ['Let Winter study the coins (0:15)', '让温特研究金币 (0:15)'] 'Deadwood Reblooms Coin Museum'>>
       <<deadwood-reblooms-coin-context>><<if _coin_ready and !$combat and $location is 'museum' and !_coin_cave.appraised and _coin_cave.coins gt 0>>
         <<set _coin_cave.appraised to true, _coin_cave.scene to ''>>
-        <<money 10000>><<npcincr 'Winter' love 1>>
+        <<money 10000 'museum'>><<npcincr 'Winter' love 1>>
         <<pass 15>>
       <</if>>
     <</lanLink>> · <<lanSwitch 'Reward: ' '报酬：'>><<printmoney 10000>><<glove 'Winter'>><br>
@@ -91,10 +82,10 @@
     <</lanLink>><br>
   <</if>>
 <</if>>
-<br><<getouticon>><<lanLink ['Return to the museum', '返回博物馆'] 'Museum'>><</lanLink>><br>
+<br><<getouticon>><<lanLink ['Return to the museum', '返回博物馆'] 'Museum'>><<endevent>><</lanLink>><br>
 
-:: Deadwood Reblooms Museum Cursed Gold Coin
+:: Museum Cursed Gold Coin
 <<npc 'Winter'>><<person1>>
 <<lanSwitch 'Winter shows you a plaster cast in the case. "See the mark below the skull? Just as clear as on the original."' '温特指着展柜里的石膏翻模。“看见骷髅底下那道印子了吗？跟真币上一样清楚。”'>><br><br>
-<<antiqueicon 'cursed-coin'>><<lanLink ['Ask about the coins', '问问金币的事'] 'Deadwood Reblooms Coin Museum'>><</lanLink>><br><br>
-<<getouticon>><<lanLink ['Return', '返回'] 'Museum'>><</lanLink>><br>
+<<deadwood-reblooms-coin-museum-link>>
+<<getouticon>><<lanLink ['Return', '返回'] 'Museum'>><<endevent>><</lanLink>><br>

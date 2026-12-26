@@ -57,19 +57,15 @@ export default function Tsukihan(maplebirch: typeof window.maplebirch): void {
       .at(17, 'forest_raven_shrine')
       .at(18, 'raven_shrine_house');
     schedule.when(date => (date.hour >= 21 || date.hour < 7) && maplebirch.get('Finance')?.realEstate.rural.present('Tsukihan') === true, 'deadwood_reblooms_forest_lake_manor');
-    schedule.when(date => {
-      const shrine = V.MoreTransformations?.shrine;
-      if (!shrine || date.minute >= 30) return false;
-      if (date.hour === 18) return shrine.rain_at > shrine.bathed_at;
-      return date.hour === 20 && shrine.bathed_at < Math.floor(date.timeStamp / 86400) * 86400;
-    }, 'raven_shrine_bath');
+    const { shrine } = maplebirch.get('MoreTransformations')!;
+    schedule.when(date => date.minute < 30 && !!V.MoreTransformations && date.hour === shrine.bath, 'raven_shrine_bath');
     schedule.when(date => date.weekDay === 3 && date.isHourBetween(10, 11), 'shopping_centre');
   });
 
   // 只记下实际观察到的雨中劳动。日常沐浴完成后，湿衣状态随之结束。
   const bathing = () => {
     const shrine = V.MoreTransformations?.shrine;
-    if (!shrine || V.replayScene || V.statFreeze) return;
+    if (!shrine || V.replayScene || V.statFreeze || V.frozenValues) return;
     const npc = C.npc.Tsukihan;
     if (npc?.init !== 1 || npc.state !== 'active') return;
     const now = Time.date.timeStamp;

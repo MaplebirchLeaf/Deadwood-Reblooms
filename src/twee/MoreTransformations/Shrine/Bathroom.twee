@@ -30,7 +30,9 @@
     拉门后有一只木凳、一只水盆，旁边嵌着窄而深的浴缸。地面朝排水口斜着。木钉上挂着两条毛巾，小架子里放着肥皂和梳子。<br><br>
     干净的毛巾叠在门槛干燥的一侧。拉上门，外面的寝室便看不见了。
 <</language>><br><br>
-<<if _shrine_home and _shrine_safe and !pcAreArmsBound('any')>>
+<<if _shrine_home and Time.minute gte 40 and _shrine_module.shrine.bath is Time.hour + 1>>
+  <<lanSwitch 'Tsukihan has laid out a change of clothes by the tub. There’s no time for a bath before <<he>> comes in.' '月羽把换洗的衣服搁在了浴缸边。等<<he>>洗完再来吧。'>><br>
+<<elseif _shrine_home and !pcAreArmsBound('any')>>
   <<bathroomicon 'bath'>><<lanLink ['Undress and take a bath (0:20)', '脱衣洗澡 (0:20)'] 'Deadwood Reblooms Raven Shrine Bath'>>
     <<deadwood-reblooms-raven-home-context>>
     <<if _shrine_home and !_shrine_home_bathing and $location is 'raven_shrine_house' and !pcAreArmsBound('any')>>
@@ -118,15 +120,15 @@
         <</if>>
       <</if>>
     <</lanLink>><<lstress>><<ltiredness>><br>
-    <<if hasSexStat('promiscuity', 2) and C.npc.Tsukihan.lust gte 30 and _shrine.sex isnot Math.floor(Time.days) and _shrine_minutes gt 30 and !$daily.no_sing and !$worn.face.type.includes('gag')>>
+    <<if hasSexStat('promiscuity', 2) and C.npc.Tsukihan.lust gte 30 and _shrine.sex isnot _shrine_module.day and _shrine_minutes gt 30 and !$daily.no_sing and !$worn.face.type.includes('gag')>>
       <<loveicon>><<lanLink ['Ask to go further (0:30)', '想和月羽更亲近些 (0:30)'] 'Deadwood Reblooms Raven Shrine Sex'>>
         <<deadwood-reblooms-raven-home-context>>
         <<if _shrine_home and _shrine_home_bathing and _shrine.home_action is 'bath_together' and $location is 'raven_shrine_house' and hasSexStat('promiscuity', 2) and C.npc.Tsukihan.lust gte 30
-          and _shrine.sex isnot Math.floor(Time.days) and _shrine_minutes gt 30 and !pcAreArmsBound('any') and !$daily.no_sing and !$worn.face.type.includes('gag')>>
+          and _shrine.sex isnot _shrine_module.day and _shrine_minutes gt 30 and !pcAreArmsBound('any') and !$daily.no_sing and !$worn.face.type.includes('gag')>>
           <<pass 30>><<deadwood-reblooms-raven-home-context>>
           <<if _shrine_home and _shrine_home_person and $passage is 'Deadwood Reblooms Raven Shrine Bath Together' and $location is 'raven_shrine_house'
-            and _shrine.sex isnot Math.floor(Time.days) and !pcAreArmsBound('any') and !$daily.no_sing and !$worn.face.type.includes('gag')>>
-            <<set _shrine.home_action to 'bath_intimate', _shrine.scene to 'sex', _shrine.step to '', _shrine.sex to Math.floor(Time.days), $sexstart to 1, _shrine.bathed_at to Time.date.timeStamp>>
+            and _shrine.sex isnot _shrine_module.day and !pcAreArmsBound('any') and !$daily.no_sing and !$worn.face.type.includes('gag')>>
+            <<set _shrine.home_action to 'bath_intimate', _shrine.scene to 'sex', _shrine.step to '', _shrine.sex to _shrine_module.day, $sexstart to 1, _shrine.bathed_at to Time.date.timeStamp>>
             <<stress -8>><<tiredness 10>><<set C.npc.Tsukihan.love to Math.clamp(C.npc.Tsukihan.love + 2, 0, 100), C.npc.Tsukihan.lust to Math.clamp(C.npc.Tsukihan.lust + 15, 0, 100)>>
           <</if>>
         <</if>>

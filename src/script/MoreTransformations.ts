@@ -17,13 +17,6 @@ export default function MoreTransformations(core: typeof maplebirch): void {
   Reactions(core);
   tool.addTo('Journal', 'deadwood-reblooms-exploration-journal');
 
-  // 保留衣柜中已有物件，启用模块后才上架。
-  core.once(':passagestart', () => {
-    for (const item of [...setup.clothes.head, ...setup.clothes.neck]) {
-      if (['mane ribbon', 'pearl shell hair clip', 'golden carrot pendant'].includes(item.name)) item.shop.pushUnique('clothing');
-    }
-  });
-
   const antiques = () => {
     for (const [id, key, name, cn_name, icon] of [
       ['antiquecursedcoin', 'treasure:antique', 'Cursed Gold Coin', '诅咒金币', 'cursed-coin'],

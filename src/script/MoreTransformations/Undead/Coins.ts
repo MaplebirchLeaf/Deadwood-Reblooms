@@ -6,18 +6,16 @@ export default function Coins(core: typeof maplebirch): void {
     extra: { passage: ['Pirate End'] },
     cond: () => {
       const { voyage, together } = V.MoreTransformations.treasure;
-      return voyage && !together && coins.ready && !V.combat;
+      return !!voyage && !together && V.passagePrev === 'Pirate Deck' && coins.ready && !V.combat;
     },
     forceExit: true,
     output: 'deadwood-reblooms-coin-voyage-arrival'
   });
-  core.dynamic.State.add('append', 'deadwood-reblooms-coin-voyage-cancel', {
-    extra: { passage: ['Pirate Return', 'Pirate Zephyr Island Ask'] },
-    cond: () => coins.ready && !V.combat,
-    action: () => {
-      const cave = V.MoreTransformations.treasure;
-      if (cave.voyage && !cave.together) cave.voyage = false;
-    }
+  // 选舱、登船时地点尚未切换。靠岸时原版刚清掉倒计时，等玩家决定要不要下船。
+  core.dynamic.State.add('append', 'deadwood-reblooms-coin-voyage', {
+    extra: { exclude: ['Smuggler Pub Zephyr', 'Pirate Smuggler Entrance', 'Pirate Smuggler Entrance 2', 'Pirate Smuggler Entrance 3', 'Pirate End'] },
+    cond: () => !!V.MoreTransformations.treasure.voyage && !V.statFreeze && !V.replayScene && !V.frozenValues,
+    action: () => coins.sail()
   });
   core.tool.inject({
     locationPassage: {
@@ -36,10 +34,8 @@ export default function Coins(core: typeof maplebirch): void {
   core.npc.Transformation.add('Zephyr', 'undead', {
     levels: [1],
     type: 'undead',
-    parts: {},
     sidebar(nnpc) {
       nnpc.skin_type = 'wraith';
-      nnpc.tan = 0;
     }
   });
 }

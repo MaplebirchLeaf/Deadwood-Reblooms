@@ -1,3 +1,5 @@
+type Part = 'wings' | 'plumage' | 'tail' | 'eyes';
+
 export default class Appearance {
   private static readonly colours: Record<string, string> = {
     default: '#807990',
@@ -13,10 +15,15 @@ export default class Appearance {
     { type: 'fallenAngel', id: 'fallenraven', slot: 'fallen_wings_type', label: ['Fallen angel raven wings:', '堕天使渡鸦羽翼：'] }
   ] as const;
 
+  // 两种羽毛同时启用时，立绘保留原版鸟类的同一部位。人物只评论画面上的羽毛。
+  public static visible(part: Part): boolean {
+    return isTransformationPartEnabled('raven', part) && !isTransformationPartEnabled('bird', part);
+  }
+
   /** 每帧判断融合，只改绘制选项，保留镜子里实际选择的部件。 */
   public static pre(options: CanvasModelOptionsData): void {
     options.raven_wings = '';
-    if (options.hide_all || options.show_tf === false || !isTransformationPartEnabled('raven', 'wings') || isTransformationPartEnabled('bird', 'wings')) return;
+    if (options.hide_all || options.show_tf === false || !Appearance.visible('wings')) return;
 
     // 战斗只画一对主翼。侧栏沿用原版鸟类融合的天使或堕天使副翼。
     for (const { type, id, slot } of Appearance.wings) {
@@ -43,7 +50,7 @@ export default class Appearance {
   }
 
   /** 赦免形态沿用天使主翼，侧栏副翼和战斗贴图各自保留赦免款。 */
-  private static options(options: CanvasModelOptionsData, part: string): CanvasModelOptionsData {
+  private static options(options: CanvasModelOptionsData, part: Part): CanvasModelOptionsData {
     const style = V.transformationParts?.raven?.[part] ?? 'disabled';
     const raven = options.transformations?.raven?.[part];
     const fusion = part === 'wings' && isTransformationPartEnabled('raven', part) ? options.raven_wings : '';
@@ -51,7 +58,7 @@ export default class Appearance {
       ...options,
       [`bird_${part}_type`]: fusion ? `default-${fusion === 'fallenplus' ? 'angel' : fusion}` : style,
       bird_wing_left: options.bird_wing_left ?? 'idle',
-      bird_wing_right: options.demon_wings_state === 'cover' ? 'cover' : (options.bird_wing_right ?? 'idle'),
+      bird_wing_right: fusion === 'demon' && options.demon_wings_state === 'cover' ? 'cover' : (options.bird_wing_right ?? 'idle'),
       bird_wings_layer: V.wingslayer,
       bird_tail_layer: V.taillayer ?? 'back',
       // 原版尾羽也读取其他动物的恶魔混合尾，鸦尾保持独立。
@@ -74,12 +81,12 @@ export default class Appearance {
     };
   }
 
-  private static layer(original: LayerConfig, part: string, nativeWing: boolean): LayerConfig {
+  private static layer(original: LayerConfig, part: Part, nativeWing: boolean): LayerConfig {
     const shadow = (options: CanvasModelOptionsData) => Appearance.options(options, part);
     const layer: LayerConfig = {
       ...original,
       filters: [],
-      showfn: options => !options.hide_all && !isTransformationPartEnabled('bird', part) && !!original.showfn?.(shadow(options)),
+      showfn: options => !options.hide_all && Appearance.visible(part) && !!original.showfn?.(shadow(options)),
       srcfn: options => {
         const source = original.srcfn?.call(original, shadow(options)) ?? original.src;
         return !nativeWing && typeof source === 'string' ? source.replace('/transformations/bird/', '/transformations/raven/') : source;
@@ -91,8 +98,8 @@ export default class Appearance {
     }
     if (nativeWing) {
       // 侧栏跟随当前美化的鸟翼与收翼遮罩。新增层排在原版层之后，主翼要先于同层的副翼绘制。
-      const z = layer.zfn!;
-      layer.zfn = options => z(options) - 0.1;
+      const z = layer.zfn;
+      if (z) layer.zfn = options => z(options) - 0.1;
       layer.desaturate = true;
       layer.contrast = 1.55;
       layer.blendMode = 'multiply';
@@ -101,7 +108,7 @@ export default class Appearance {
     return layer;
   }
 
-  public static layers(model: 'main' | 'combatMainPc', parts: Record<string, string>): CanvasLayerMap {
+  public static layers(model: 'main' | 'combatMainPc', parts: Record<string, Part>): CanvasLayerMap {
     const layers: CanvasLayerMap = {};
     const original = (Renderer.CanvasModels as Record<string, CanvasModelOptions>)[model].layers;
     for (const [name, part] of Object.entries(parts)) layers[`raven_${name}`] = Appearance.layer(original[name], part, model === 'main' && part === 'wings');

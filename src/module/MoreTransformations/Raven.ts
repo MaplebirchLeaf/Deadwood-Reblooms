@@ -1,3 +1,4 @@
+import type MoreTransformations from '../MoreTransformations';
 import message from '@/assets/MoreTransformations/raven.yaml';
 import Animal from './Animal';
 import Appearance from './Raven/Appearance';
@@ -14,43 +15,39 @@ export interface RavenState {
 }
 
 export default class Raven extends Animal {
-  constructor() {
-    super(
-      'raven',
-      message,
-      () => V.worn.neck.name !== 'raven feather necklace',
-      {
-        parts: [
-          { name: 'eyes', tfRequired: 2, label: () => lanSwitch('Eyes', '眼睛') },
-          { name: 'plumage', tfRequired: 4, label: () => lanSwitch('Plumage', '覆羽') },
-          { name: 'tail', tfRequired: 4, label: () => lanSwitch('Tail', '尾羽') },
-          { name: 'wings', tfRequired: 6, label: () => lanSwitch('Wings', '羽翼') }
-        ],
+  constructor(private readonly forms: MoreTransformations) {
+    super('raven', message, () => V.worn.neck.name !== 'raven feather necklace', {
+      parts: [
+        { name: 'eyes', tfRequired: 2, label: () => lanSwitch('Eyes', '眼睛') },
+        { name: 'plumage', tfRequired: 4, label: () => lanSwitch('Plumage', '覆羽') },
+        { name: 'tail', tfRequired: 4, label: () => lanSwitch('Tail', '尾羽') },
+        { name: 'wings', tfRequired: 6, label: () => lanSwitch('Wings', '羽翼') }
+      ],
 
-        traits: [
-          { name: 'sharpEyes', tfRequired: 2 },
-          { name: 'ravenFeathers', tfRequired: 4 }
-        ],
+      traits: [
+        { name: 'sharpEyes', tfRequired: 2 },
+        { name: 'ravenFeathers', tfRequired: 4 }
+      ],
 
-        chimeras: Appearance.wings.map(({ type, id, label: [en, cn] }) => ({ name: id, part: 'wings', sources: ['raven', type], label: () => lanSwitch(en, cn) })),
+      chimeras: Appearance.wings.map(({ type, id, label: [en, cn] }) => ({ name: id, part: 'wings', sources: ['raven', type], label: () => lanSwitch(en, cn) })),
 
-        pre: Appearance.pre,
-        post: Appearance.restore,
+      pre: Appearance.pre,
+      post: Appearance.restore,
 
-        layers: () =>
-          Appearance.layers('main', {
-            bird_eyes: 'eyes',
-            bird_plumage: 'plumage',
-            bird_tail: 'tail',
-            bird_wings_right: 'wings',
-            bird_wings_left: 'wings'
-          }),
+      layers: () =>
+        Appearance.layers('main', {
+          bird_eyes: 'eyes',
+          bird_plumage: 'plumage',
+          bird_tail: 'tail',
+          bird_wings_right: 'wings',
+          bird_wings_left: 'wings',
+          bird_wings_loose: 'wings'
+        }),
 
-        translations: {
-          raven: { EN: 'Raven', CN: '渡鸦' }
-        }
+      translations: {
+        raven: { EN: 'Raven', CN: '渡鸦' }
       },
-      {
+      combat: {
         pre: Appearance.pre,
         layers: () =>
           Appearance.layers('combatMainPc', {
@@ -62,8 +59,10 @@ export default class Raven extends Animal {
             birdWingsFront: 'wings'
           })
       }
-    );
+    });
   }
+
+  public readonly visible = Appearance.visible;
 
   public get flock() {
     return V.MoreTransformations.raven;
@@ -77,6 +76,7 @@ export default class Raven extends Animal {
       V.combat !== 1 &&
       !V.replayScene &&
       !V.statFreeze &&
+      !V.frozenValues &&
       !V.possessed &&
       V.foresthunt < 1 &&
       V.stress < V.stressmax &&
@@ -88,52 +88,69 @@ export default class Raven extends Animal {
   }
 
   public get search(): boolean {
-    return this.available && !this.flock.met && this.flock.searched !== Math.floor(Time.days);
+    return !this.flock.met && this.flock.searched !== this.forms.day;
+  }
+
+  public get origin(): string {
+    return V.location === 'park' ? 'Park' : V.location === 'churchyard' ? 'Churchyard' : 'Forest';
+  }
+
+  public get letter(): boolean {
+    const { stage, feeds } = V.MoreTransformations.shrine;
+    return stage === 0 && feeds >= 3 && this.flock.met && !window.pcAreArmsBound('both');
   }
 
   public get food(): string | undefined {
-    return ['blackberry', 'strawberry', 'apple'].find(key => (V.foodstuff?.[key]?.amount ?? 0) > 0);
-  }
-
-  public get feed(): boolean {
-    return this.available && this.flock.fed !== Math.floor(Time.days) && this.food !== undefined && !window.pcAreArmsBound('both');
+    if (this.flock.fed === this.forms.day || window.pcAreArmsBound('both')) return;
+    return ['blackberry', 'strawberry', 'apple'].find(key => V.foodstuff[key].amount > 0);
   }
 
   public get call(): boolean {
-    return this.available && this.flock.met && this.flock.called !== Math.floor(Time.days) && !V.daily.no_sing && !V.worn.face.type.includes('gag');
+    return this.enabled && this.flock.met && this.flock.called !== this.forms.day && !V.daily.no_sing && !V.worn.face.type.includes('gag');
+  }
+
+  /** 原版梳翼直接把散落的羽毛放进高塔的巢材。 */
+  public get wings(): boolean {
+    return this.enabled && !!V.bird.materials && this.visible('wings');
   }
 
   public get preen(): boolean {
-    return this.available && this.flock.met && this.flock.preened !== Math.floor(Time.days) && isTransformationPartEnabled('raven', 'plumage') && !window.pcAreArmsBound('both');
+    return this.enabled && this.flock.met && !V.plucked && this.flock.preened !== this.forms.day && this.visible('plumage') && !window.pcAreArmsBound('both');
+  }
+
+  public groom(): void {
+    this.flock.preened = this.forms.day;
+    maplebirch.char.transformation.wikifier('transform', 'raven', 1);
   }
 
   /** 奖励只在玩家选择动作时结算，正文重绘与读档不会重复增加点数。 */
-  public act(action: 'search' | 'visit' | 'follow' | 'feed' | 'call' | 'preen'): boolean {
+  public act(action: 'search' | 'visit' | 'follow' | 'feed' | 'call' | 'preen', fruit?: string): boolean {
     if (!this.available) return false;
+    const { flock } = this;
     let gain = 0;
     let minutes = 5;
+    let cost = '';
     switch (action) {
       case 'search':
         if (!this.search) return false;
-        this.flock.searched = Math.floor(Time.days);
-        gain = maplebirch.get('DeadwoodReblooms')!.random.int(1, 100) <= (V.location === 'forest' ? 75 : 100) ? 5 : 0;
+        flock.searched = this.forms.day;
+        gain = V.location === 'forest' && maplebirch.get('DeadwoodReblooms')!.random.percent() > 75 ? 0 : 5;
         minutes = 15;
         break;
       case 'visit':
-        if (!this.flock.met) return false;
+        if (!flock.met) return false;
         break;
       case 'follow':
-        if (this.flock.met || V.location !== 'forest') return false;
+        if (flock.met || V.location !== 'forest') return false;
         gain = 5;
         minutes = 15;
         V.forest = Math.min(100, V.forest + 10);
         break;
       case 'feed': {
-        if (!this.feed) return false;
-        const food = this.food!;
-        V.foodstuff[food].amount--;
-        gain = this.flock.met ? 2 : 5;
-        this.flock.fed = Math.floor(Time.days);
+        if (!fruit || fruit !== this.food) return false;
+        cost = `<<tending_give '${fruit}' -1>>`;
+        gain = flock.met ? 2 : 5;
+        flock.fed = this.forms.day;
         V.MoreTransformations.shrine.feeds = Math.min(3, V.MoreTransformations.shrine.feeds + 1);
         break;
       }
@@ -141,25 +158,25 @@ export default class Raven extends Animal {
         if (!this.call) return false;
         gain = 1;
         minutes = 10;
-        this.flock.called = Math.floor(Time.days);
+        flock.called = this.forms.day;
         break;
       case 'preen':
         if (!this.preen) return false;
-        gain = 1;
+        this.groom();
         minutes = 10;
-        this.flock.preened = Math.floor(Time.days);
         break;
       default:
         return false;
     }
-    this.flock.met ||= action !== 'search' || gain > 0;
-    this.flock.origin = V.location === 'park' ? 'Park' : V.location === 'churchyard' ? 'Churchyard' : 'Forest';
-    this.flock.action = action;
+    flock.met ||= action !== 'search' || gain > 0;
+    flock.origin = this.origin;
+    flock.action = action;
     // 使用原版宏，使转化压制、时间事件和森林追猎计时继续正常结算。
-    const progress = gain ? `<<transform 'raven' ${gain}>>` : '';
+    const source = V.passage;
+    const progress = gain && this.enabled ? `<<transform 'raven' ${gain}>>` : '';
     const effect = action === 'preen' ? '<<stress -3>>' : action === 'call' ? '<<tiredness 1>>' : '';
-    maplebirch.SugarCube.Wikifier.wikifyEval(`${progress}<<pass ${minutes}>>${effect}`);
-    return true;
+    maplebirch.SugarCube.Wikifier.wikifyEval(`${cost}${progress}<<pass ${minutes}>>${effect}`);
+    return V.passage === source;
   }
 
   /** 只供已核对的击打结算使用，不修改通用 pain 或 violence 宏。 */
@@ -168,12 +185,12 @@ export default class Raven extends Animal {
   }
 
   public get speech(): number {
-    return V.combat === 1 && (V.maplebirch?.transformation?.raven?.level ?? 0) >= 6 ? 1.25 : 1;
+    return V.combat === 1 && V.maplebirch.transformation.raven.level >= 6 ? 1.25 : 1;
   }
 
   /** 与原版复合犄角一样按转化阶段解锁，镜子开关只控制外观。 */
   public get omen(): boolean {
-    return (V.maplebirch?.transformation?.raven?.level ?? 0) >= 6 && V.fallenangel >= 4;
+    return V.maplebirch.transformation.raven.level >= 6 && V.fallenangel >= 4;
   }
 
   public get retry(): boolean {

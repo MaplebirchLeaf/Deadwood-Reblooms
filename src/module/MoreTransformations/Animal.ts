@@ -1,14 +1,25 @@
 type Options = Parameters<typeof maplebirch.char.transformation.add>[2];
 
-/** 饰品同时保留转化进度和形态。个别物种另有自然衰退条件。 */
+/** 原版同类饰品同时阻止自然衰退和其他物种的抑制。 */
 export default abstract class Animal {
   protected constructor(
     private readonly id: 'horse' | 'whale' | 'raven',
     private readonly message: string,
     private readonly unprotected: () => boolean,
-    private readonly options: Options,
-    private readonly combat: Options['combat']
+    private readonly options: Options
   ) {}
+
+  protected static mask(options: CanvasModelOptionsData): string | undefined {
+    if (options.worn.over_upper.setup.name === 'kaiju costume') return 'img/clothes/over-upper/kaiju/mask.png';
+  }
+
+  protected static headMask(options: CanvasModelOptionsData): string | undefined {
+    return Animal.mask(options) ?? (options.hideHeadAcc ? undefined : options.headMask);
+  }
+
+  public get enabled(): boolean {
+    return V.settings.transformAnimalEnabled && !V.statFreeze && !V.replayScene && !V.frozenValues && !V.possessed;
+  }
 
   public apply(core: typeof maplebirch): void {
     const { id, options, unprotected } = this;
@@ -16,9 +27,8 @@ export default abstract class Animal {
       icon: `${id}.png`,
       update: [5, 10, 15, 20, 25, 30],
       ...options,
-      combat: this.combat,
       message: core.yaml.load(this.message) as Options['message'],
-      decayConditions: [() => V.maplebirch.transformation[id].build > 0, unprotected, ...(options.decayConditions ?? [])],
+      decayConditions: [() => V.maplebirch.transformation[id].build >= 1, unprotected],
       suppressConditions: [unprotected]
     });
   }

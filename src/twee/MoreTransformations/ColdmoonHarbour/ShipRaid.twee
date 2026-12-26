@@ -28,6 +28,7 @@
       <</if>>
     <</lanLink>><br><<exit>>
   <</if>>
+  <<set $MoreTransformations.harbour.ship to true>>
   <<switch _ship_raid.approach>>
     <<case 'dark'>>
       <<lanSwitch 'A wet rope strikes the hull. You lean over the rail. An unlit ship is drawing alongside, its barnacled hull scraping yours. A hook catches the wood beside your hand.' '一根湿绳拍在船身上。你探头望向船边，一艘没有航灯的船正靠过来，结满藤壶的船身擦过你们的船。一只铁钩扣住你手边的栏杆。'>>
@@ -70,7 +71,7 @@
   <<else>>
     <<lanSwitch 'A sailor shoves past you. "Get below if ye can\'t fight, scum!" The way to the hatch is still clear.' '一个水手推开你。“不会打就滚到底舱去，奴工！”通往舱口的路还没有被堵住。'>><br><br>
   <</if>>
-  <<icon 'alert.png'>><<lanLink ['Hold off the boarder', '挡住登船者'] 'Deadwood Reblooms Pirate Raid Fight'>>
+  <<refuseicon>><<lanLink ['Hold off the boarder', '挡住登船者'] 'Deadwood Reblooms Pirate Raid Fight'>>
     <<if $MoreTransformations.harbour.raid.stage is 'choice' and !$combat and !$replayScene and !$statFreeze and !$frozenValues and !$possessed and !$nextPassage and !$nextPassageCheck>>
       <<set $MoreTransformations.harbour.raid.stage to 'fight_pending'>>
     <</if>>
@@ -215,9 +216,9 @@
   <<if _ship_raid.outcome is 'contact'>>
     <<language>>
       <<option 'EN'>>
-        You lean over the broken rail. A jawless corpse paces the other deck. <span @class="'purple ' + basicHypnoCss()">Through the waves and shouting, a raspy voice gives a clear order to work the capstan. You hold your breath, trying to make out the next command.</span> Cold fingers suddenly close around your forearm. You brace your feet against the deck as the corpse uses your arm to haul itself over the rail.
+        You lean over the broken rail. A jawless corpse paces the other deck. <span class="purple">Through the waves and shouting, a raspy voice gives a clear order to work the capstan. You hold your breath, trying to make out the next command.</span> Cold fingers suddenly close around your forearm. You brace your feet against the deck as the corpse uses your arm to haul itself over the rail.
       <<option 'CN'>>
-        你扶着断裂的栏杆，探头望向对面的甲板。一具下颌脱落的尸体正在来回踱步。<span @class="'purple ' + basicHypnoCss()">浪声与喊叫声里，一道干涩粗哑的声音清清楚楚地命人推起绞盘。你屏住呼吸，想听清下一句号令。</span>冰冷的手指突然扣住你的小臂。你用脚抵住甲板，尸体正借着你的手臂翻过船舷。
+        你扶着断裂的栏杆，探头望向对面的甲板。一具下颌脱落的尸体正在来回踱步。<span class="purple">浪声与喊叫声里，一道干涩粗哑的声音清清楚楚地命人推起绞盘。你屏住呼吸，想听清下一句号令。</span>冰冷的手指突然扣住你的小臂。你用脚抵住甲板，尸体正借着你的手臂翻过船舷。
     <</language>><br><br>
   <</if>>
   <<endevent>><<generateNPC 1 'a'>>
@@ -250,7 +251,7 @@
 :: Deadwood Reblooms Pirate Raid Finish
 <<set _ship_raid to $MoreTransformations?.harbour?.raid>>
 <<if _ship_raid?.stage is 'resolved' and _ship_raid.outcome is 'fight_lost' and !$combat and !$replayScene and !$statFreeze and !$frozenValues and !$possessed and !$nextPassage and !$nextPassageCheck>>
-  <<goto 'Deadwood Reblooms Ghost Ship Capture'>><<exit>>
+  <<include 'Deadwood Reblooms Ghost Ship Capture'>><<exit>>
 <</if>>
 <<if $nextPassage or $nextPassageCheck>>
   <span id='next'><<lanLink ['Next', '继续'] 'Deadwood Reblooms Pirate Raid Finish'>><</lanLink>></span><<nexttext>><<exit>>
@@ -334,8 +335,6 @@
     <</language>><<gstress>>
   <<case 'dawn'>>
     <<lanSwitch 'Morning light reaches the deck. The dead pirate lets go and drops over the rail. Sailors cut the trailing ropes. As the fog clears, the other ship is gone. Zephyr orders the crew to check the cargo and hull before getting any sleep.' '晨光洒上甲板。亡灵海盗松开手，翻下船舷。水手们砍断拖在海里的绳子。雾气散去，那艘船已经不见了。泽菲尔让船员们先检查货物和船身，再去睡觉。'>>
-  <<case 'fight_lost'>>
-    <<lanSwitch 'Your legs give way and you slump against the rail. Before the corpse can drag you overboard, a spar strikes it in the chest. Two sailors pull you towards the hatch. You hear a splash behind you. When you look back, the other ship is falling astern.' '你双腿一软，倒在栏杆旁。尸体正要将你拖下海，一根长杆打中了它的胸口。两个水手将你拉向舱口。身后传来落水声，等你回头，那艘船已经落在后面。'>>
   <<case 'escaped'>>
     <<lanSwitch 'You wrench free and stumble towards the hatch. The crew close in with spars and belaying pins, knocking the corpse overboard. Zephyr orders them to cut the ropes. The ship picks up speed, and you lean against the bulkhead to catch your breath.' '你挣脱出来，跌跌撞撞地退向舱口。船员们拿着长杆和插销棒围上去，将尸体赶下海。泽菲尔下令砍断绳索。船渐渐加速，你靠着舱壁喘气。'>>
   <<default>>
@@ -362,7 +361,7 @@
       <<pass 5>>
       <<if $MoreTransformations.harbour.raid.stage is 'resolved' and !$MoreTransformations.harbour.raid.talked and $passage is 'Deadwood Reblooms Pirate Raid Finish' and $location is 'pirate_ship'
         and !$combat and !$replayScene and !$statFreeze and !$frozenValues and !$possessed and !$nextPassage and !$nextPassageCheck>>
-        <<set $MoreTransformations.harbour.raid.talked to true, $MoreTransformations.harbour.raid.needs_effects to true, $MoreTransformations.harbour.ship to true>>
+        <<set $MoreTransformations.harbour.raid.talked to true, $MoreTransformations.harbour.raid.needs_effects to true>>
 
       <</if>>
     <</if>>
@@ -385,7 +384,7 @@
 <br>
 <<getouticon>><<lanLink ['Return to the deck', '返回甲板'] 'Pirate Deck'>>
   <<if $MoreTransformations.harbour.raid.stage is 'resolved' and !$combat and !$replayScene and !$statFreeze and !$frozenValues and !$possessed and !$nextPassage and !$nextPassageCheck>>
-    <<if ['fight_won', 'ropes', 'rescue'].includes($MoreTransformations.harbour.raid.outcome) and $location is 'pirate_ship' and !$eventforced>><<earnFeat 'Deadwood Reblooms Ghost Ship'>><</if>>
+    <<if ['fight_won', 'ropes', 'rescue'].includes($MoreTransformations.harbour.raid.outcome) and $location is 'pirate_ship' and !$eventforced and !maplebirch.get('DeadwoodReblooms').debug.testing('MoreTransformations')>><<earnFeat 'Deadwood Reblooms Ghost Ship'>><</if>>
     <<if ['ropes', 'ropes_failed', 'rescue', 'rescue_failed', 'shelter'].includes($MoreTransformations.harbour.raid.outcome)>><<endevent>><</if>>
     <<set $MoreTransformations.harbour.raid.stage to '', $MoreTransformations.harbour.raid.outcome to '', $MoreTransformations.harbour.raid.needs_effects to false, $eventskip to 1>>
   <</if>>

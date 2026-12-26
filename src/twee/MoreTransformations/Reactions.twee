@@ -2,9 +2,9 @@
 
 <<widget 'deadwood-reblooms-perch-reaction'>>
   <<if $daily.birdGreeting is 1>><<exit>><</if>>
-  <<if isTransformationPartEnabled('raven', 'wings')>>
+  <<if maplebirch.get('MoreTransformations').raven.visible('wings')>>
     <<lanSwitch ' Your wing brushes the <<beasttypes>>. <<bHe>> shuffles along the perch until you can fold both wings.' '你的翅膀蹭到了<<beasttype>>的翅膀。<<bHe>>在栖木上往旁边挪了挪，你这才有地方把两翼收好。'>>
-  <<elseif isTransformationPartEnabled('raven', 'plumage') and $bird.activity is 'groom'>>
+  <<elseif maplebirch.get('MoreTransformations').raven.visible('plumage') and $bird.activity is 'groom'>>
     <<lanSwitch ' The <<beasttype>> stops preening long enough to straighten a stray black feather on your arm.' '<<beasttype>>梳理羽毛时，顺便把你胳膊上翘起来的一根黑羽也理顺了。'>>
   <<elseif maplebirch.get('MoreTransformations').undead.active and isLoveInterest('Great Hawk')>>
     <<lanSwitch ' The <<beasttype>> nudges your cheek, then jerks back. <<bHe>> tries the other cheek. Just as cold.' '<<beasttype>>蹭了蹭你的脸，猛地缩回头去。<<bHe>>又试了试另一边。一样凉。'>>
@@ -18,9 +18,9 @@
   <<switch _args[0]>>
     <<case 'lesson'>>
       <<if isTransformationPartEnabled('horse', 'ears')>>
-        <<lanSwitch 'Your ears prick up at a whinny. "I was talking to you," Remy says. "Both ears this way, please."' '一声马嘶，你的耳朵跟着转了过去。“我在跟你说话，”雷米说。“麻烦把两只耳朵都转回来。”'>><br><br>
+        <<lanSwitch 'Your ears turn towards the sound of hooves behind you. Remy snaps <<nnpc_his "Remy">> fingers. "Up here. I’m giving the lesson."' '身后响起蹄声，你的耳朵跟着转了过去。雷米打了个响指。“看这边。教你骑马的是我。”'>><br><br>
       <<elseif isTransformationPartEnabled('traits', 'hooves')>>
-        <<lanSwitch '"Mind where you tread," Remy tells you. "You could break someone’s toes just as easily as the horses."' '“当心脚下，”雷米叮嘱你。“踩断别人脚趾这事，你可不比马差。”'>><br><br>
+        <<lanSwitch 'Remy looks down at your hooves. "Keep those out of the stirrups. I don’t want to have to cut you loose."' '雷米低头瞥了眼你的蹄子。“别往马镫里塞。卡住了还得我来割带子。”'>><br><br>
       <<elseif maplebirch.get('MoreTransformations').undead.active>>
         <<lanSwitch 'Remy takes one look at your face. "If you’re going to faint, do it before you mount."' '雷米看了眼你的脸色。“要晕就趁还没上马的时候晕。”'>><br><br>
       <</if>>
@@ -28,17 +28,32 @@
       <<if isTransformationPartEnabled('horse', 'ears')>>
         <<lanSwitch 'The <<farm_text horse>> pricks up <<farm_his horse>> ears. Yours do the same.' '<<farm_text horse>>竖起了耳朵。你的耳朵也跟着竖了起来。'>><br><br>
       <<elseif isTransformationPartEnabled('traits', 'hooves')>>
-        <<lanSwitch 'The <<farm_text horse>> sniffs at your hooves, ignoring the brush.' '<<farm_text horse>>没理会刷子，低头嗅了嗅你的蹄子。'>><br><br>
+        <<lanSwitch 'The <<farm_text horse>> sniffs at your hooves, ignoring the brush.' '<<farm_text horse>>没理会刷子，低头嗅了嗅你的马蹄。'>><br><br>
       <</if>>
     <<case 'stable'>>
       <<if isTransformationPartEnabled('traits', 'hooves')>>
-        <<lanSwitch 'You take a few steps. "It’s out again!" Alex yells. You call back that it’s just you.' '你才走了几步，艾利克斯又喊起来。“怎么又跑出来了！”你只好大声告诉<<him>>，刚才走路的是你。'>><br><br>
+        <<lanSwitch 'Your hooves clop across the yard. "You sure you shut the bloody door?" Alex calls after you.' '你才往回走了几步，蹄声一响，又听见艾利克斯在喊。“喂！你真把门关严了？”'>><br><br>
+      <</if>>
+    <<case 'splinter'>>
+      <<if _horse_warning>>
+        <<lanSwitch 'Your ears twitch at the faint scrape of a hoof. <<bHe>>’s shifting <<bhis>> weight onto <<bhis>> hind legs. <span class="teal">Watch those front feet.</span>' '你竖起耳朵，听见马蹄轻轻蹭过地面。<<bHe>>正把重心移到后腿上。<span class="teal">当心前蹄。</span>'>><br><br>
+      <</if>>
+    <<case 'bridle'>>
+      <<if isTransformationPartEnabled('horse', 'ears')>>
+        <<lanSwitch 'You prick up your ears. "Want me to take that one back?" a farmhand asks in the distance.' '你竖起耳朵，远远听见一个农工在问。“那头要我赶回去吗？”'>><br>
+        <<if $livestock.obey gte 60>>
+          <<lanSwitch '"Leave it," Remy says. "It knows where it belongs."' '“不用。”雷米说。“它认得路。”'>>
+        <<else>>
+          <<lanSwitch '"Go on, then," Remy says. "Mind the hind legs."' '“去吧。”雷米说。“当心它尥蹶子。”'>>
+        <</if>><br><br>
       <</if>>
     <<case 'run'>>
       <<if ['moor', 'forest', 'park'].includes($location)>>
         <<lanSwitch 'Your hooves kick up clods of earth. ' '你一路跑过，蹄下泥块四溅。'>>
-      <<else>>
+      <<elseif $outside>>
         <<lanSwitch 'Your hooves clatter on the pavement. ' '蹄子踏在人行道上，哒哒作响。'>>
+      <<else>>
+        <<lanSwitch 'Your hooves thud against the floor. ' '你的蹄子咚咚地踏过地板。'>>
       <</if>>
   <</switch>>
 <</widget>>
@@ -47,33 +62,29 @@
   <<switch _args[0]>>
     <<case 'mason'>>
       <<if isTransformationPartEnabled('traits', 'finned_limbs')>>
-        <<lanSwitch 'A few strokes away, Mason turns back. "D-do you mind showing me your hands again?" You spread your fingers. "Oh. I thought it was your technique."' '梅森游出去没几下又回过头。“能、能再让我看看你的手吗？”你张开手指。“噢。我还以为是划水的姿势呢。”'>><br><br>
+        <<lanSwitch 'Two strokes bring you level with Mason. <<He>> glances sideways. "Oh! C-could you swim back that way again? I’d like to see what you do with your hands."' '你划了两下就追上了梅森。<<He>>扭头看了看你。“咦？能、能再往回游一趟吗？我想看看你刚才是怎么划水的。”'>><br><br>
       <<elseif isTransformationPartEnabled('traits', 'deep_diver')>>
-        <<lanSwitch 'You dive and follow Mason underwater. When you surface, <<he>> nearly jumps out of the water. "H-how long have you been down there?"' '你潜到水下跟着梅森游了一段。等你探出头来，<<he>>吓得差点跳出水面。“你、你在底下待多久了？”'>><br><br>
+        <<lanSwitch 'You swim a length underwater. When you surface, Mason is treading water, looking back the way you came. "Oh! There you are. I was about to go down after you."' '你潜在水下游了一段。钻出水面时，梅森正踩着水，往你下潜的地方张望。“啊，你在这儿！我正要下去找你呢。”'>><br><br>
       <</if>>
     <<case 'swim'>>
       <<if isTransformationPartEnabled('traits', 'finned_limbs')>>
-        <<lanSwitch ' You spread your fingers. A single stroke carries you further than you expected.' '你张开手指，轻轻一划就往前蹿出去老远。'>>
+        <<lanSwitch ' You spread your fingers. A single stroke carries you further than you expected.' '你张开手指划了一下，比平时游得远了些。'>>
       <</if>>
     <<case 'dive'>>
       <<if $phase is 6 and $oxygen gt $oxygenmax / 2 and isTransformationPartEnabled('traits', 'deep_diver')>>
         <<lanSwitch 'You look up at the shrinking patch of sky. You’d usually be on your way back up by now.' '头顶的天空只剩下一小片。换作以前，你早该往上游去换气了。'>><br><br>
       <</if>>
     <<case 'gwylan_song'>>
-      <<if isTransformationPartEnabled('whale', 'fins')>>
-        <br><br><<lanSwitch 'Your ear fins twitch toward the sea. Somewhere past the swell, a low hum answers in your chest. Gwylan notices you staring out at the water. "You can hear them too, can’t you?"' '你的耳鳍朝海面动了动，远浪之外像是传来一声低闷的回响。格威岚见你盯着海面出神，轻声说：“你也听见了，对吧？”'>>
-      <<elseif isTransformationPartEnabled('whale', 'tail')>>
-        <br><br><<lanSwitch 'A low hum seems to drift in from beyond the swell, and you pause. Gwylan follows your gaze toward the waves. "You hear it too, don’t you?"' '远浪外像是飘来一声低闷的回响，你停住了脚。格威岚顺着你的目光望向海面。“你也听见了？”'>>
-      <<elseif !$statFreeze and !$replayScene and !$frozenValues and $maplebirch.transformation.whale.level lt 6>>
-        <br><br><<lanSwitch 'As <<he>> mentions the whales, a distant, low hum brushes past your ears, faint as water moving under ice.' '听<<he>>说起鲸鱼，耳边像是掠过一声极远的闷响，像冰层底下晃动的水声。'>><<transform 'whale' 1>>
+      <<if isTransformationPartEnabled('whale', 'fins') or isTransformationPartEnabled('whale', 'tail')>>
+        <<lanSwitch 'You hum the first few notes. Gwylan joins in, a little off key. When you stop for breath, <<he>> carries on alone.' '你试着哼了个开头。格威岚跟着哼起来，有点儿跑调。等你停下来换气，<<he>>还在往下哼。'>><br><br>
+      <<elseif isTransformationPartEnabled('traits', 'deep_diver')>>
+        <<lanSwitch 'You hum a low note till you run out of breath. "Goodness," says Gwylan. "I’d have to come up for air halfway through."' '你沉着嗓子哼了一声，一直哼到气用尽了才停下来。“天哪，”格威岚说，“换了我，哼到一半就得换气了。”'>><br><br>
       <</if>>
     <<case 'gwylan_erased'>>
       <<if isTransformationPartEnabled('whale', 'fins')>>
-        <br><br><span class="purple"><<lanSwitch 'The thought slips away as soon as you reach for it. Still, your ear fins give a cold little twitch, as if remembering what your head cannot.' '你刚想抓住那个念头，它就散了。可耳后的鳍片还是凉丝丝地颤了一下，好像替你记住了什么。'>></span>
+        <span class='purple'><<lanSwitch 'Your fins prick up. Gwylan’s hand stays on your head a little longer.' '你的耳鳍竖了起来。格威岚的手在你头顶多停了一会儿。'>></span><br><br>
       <<elseif isTransformationPartEnabled('whale', 'tail')>>
-        <br><br><span class="purple"><<lanSwitch 'The thought slips away as soon as you reach for it. A faint chill runs down your back to your tail, as if your body still remembers.' '你刚想抓住那个念头，它就散了。尾根却顺着脊背发出一阵凉意，好像身体还记得。'>></span>
-      <<elseif !$statFreeze and !$replayScene and !$frozenValues and $maplebirch.transformation.whale.level lt 6>>
-        <br><br><span class="purple"><<lanSwitch 'For a second, your ears ring as though you had sunk underwater. Then it is gone.' '耳边忽然闷了一瞬，像整个人沉进了水底，转眼又安静下来。'>></span><<transform 'whale' 1>>
+        <span class='purple'><<lanSwitch 'Your tail knocks against the counter. Neither of you mentions it.' '你的尾巴磕了一下柜台。你们谁也没提。'>></span><br><br>
       <</if>>
   <</switch>>
 <</widget>>

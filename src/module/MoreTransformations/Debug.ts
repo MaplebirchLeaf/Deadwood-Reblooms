@@ -1,7 +1,16 @@
+import preview from '@/assets/MoreTransformations/debug.json';
 import Debug from '../DeadwoodReblooms/Debug';
 import type MoreTransformations from '../MoreTransformations';
 
-const scenes = /^(?:Mirror$|Riding School Lesson|Rocks Pool|Churchyard|Deadwood Reblooms (?:Raven|Coin|Ghost Ship|Coldmoon Harbour|Pirate Raid|Tsukihan))/;
+const scenes =
+  /^(?:Mirror$|Riding School Lesson(?: Grab| Eat)?$|Rocks (?:Pool|Dive|Up|Diamond)$|Churchyard|Island$|Pirate (?:Deck|End|Zephyr|Zephyr Island Ask|Smuggler Entrance(?: [234])?)$|Smuggler Pub Zephyr$|Deadwood Reblooms (?:Raven|Coin|Ghost Ship|Coldmoon Harbour|Pirate Raid|Tsukihan))/;
+const trials: Record<string, RegExp> = {
+  loft: /^Orphanage Loft Bay Window(?: Preen)?$/,
+  herd: /^Livestock (?:Field|Barn) Horse(?: Brush| Help)?$/,
+  bridle: /^Livestock Field Bridle(?: Nuzzle| Kick)?$/,
+  net: /^(?:Deadwood Reblooms Whale Net Preview|Sea)$/,
+  mason: /^Lake Mason(?: Greet)?$/
+};
 const animals = ['horse', 'whale', 'raven'];
 
 export default class TransformationDebug {
@@ -19,40 +28,15 @@ export default class TransformationDebug {
 
   public prepare(scene: string): string {
     Debug.stop();
-    Debug.isolate(
-      'MoreTransformations',
-      scenes,
-      [
-        'MoreTransformations',
-        'maplebirch',
-        'transformationParts',
-        'foodstuff',
-        'museumAntiques',
-        'museumAntiqueJournalHints',
-        'island',
-        'swimmingskill',
-        'awareness',
-        'saveDetails',
-        'water',
-        'underwater',
-        'oxygen',
-        'tiredness',
-        'stress',
-        'pain',
-        'foresthunt',
-        'eventskip',
-        'fox',
-        'angel',
-        'fallenangel'
-      ],
-      ['Tsukihan', 'Zephyr']
-    );
+    Debug.isolate('MoreTransformations', trials[scene] ?? scenes, preview.variables, preview.npcs);
     V.MoreTransformations = clone(this.forms.defaults);
     const { shrine, raven, treasure, harbour } = V.MoreTransformations;
     const tf = maplebirch.char.transformation;
+    maplebirch.npc.Transformation.clear('Zephyr', 'undead');
     for (const id of [...animals, 'undead']) tf.setTransform(id, 0);
-    Object.assign(V, { stress: 0, tiredness: 0, underwater: 0, oxygen: V.oxygenmax, foresthunt: 0, eventskip: 1 });
-    Time.setTime(scene === 'hold' ? 23 : scene === 'shrine' ? 14 : 11, 0);
+    V.settings.transformAnimalEnabled = true;
+    Object.assign(V, { leftarm: 0, rightarm: 0, stress: 0, tiredness: 0, underwater: 0, oxygen: V.oxygenmax, foresthunt: 0, eventskip: 1 });
+    Time.setTime(scene === 'shrine' ? 14 : 11, 0);
     Weather.set('clear', true, 180);
     if (animals.includes(scene)) {
       tf.setTransform(scene, 6);
@@ -63,18 +47,60 @@ export default class TransformationDebug {
       tf.setTransform('undead', 1);
     }
     switch (scene) {
+      case 'chimera':
+        tf.setTransform('horse', 6);
+        tf.setTransform('raven', 6);
+        Object.assign(V, { physicalTransform: 1, specialTransform: 1, harpy: 6, demon: 6, mirrorMenu: 'transformation' });
+        Object.assign(V.transformationParts.demon, { wings: 'default', tail: 'default' });
+        V.transformationParts.bird.wings = 'hidden';
+        V.transformationParts.raven.tail = 'hidden';
+        for (const name of ['cat', 'cow', 'wolf', 'fox']) V.chimera['demon' + name].tail = false;
+        V.chimera.demonraven.wings = V.chimera.demonhorse.tail = true;
+        return 'Mirror';
       case 'traits':
         for (const id of animals) tf.setTransform(id, 6);
         Object.assign(V, { fox: 6, angel: 6, fallenangel: 4 });
         shrine.harvests = 3;
         return 'Mirror';
       case 'lesson':
-        V.location = 'riding_school';
+        Object.assign(V, { location: 'riding_school', riding_lesson: 3, steed: 'mare' });
         return 'Riding School Lesson Grab';
+      case 'herd':
+      case 'bridle':
+        Object.assign(V, { location: 'farm', bus: 'livestock' });
+        tf.setTransform('horse', 4);
+        V.transformationParts.horse.ears = 'default';
+        if (scene === 'bridle') {
+          V.livestock.obey = 65;
+          maplebirch.SugarCube.Wikifier.wikifyEval('<<npc Remy>><<person1>>');
+          return 'Livestock Field Bridle';
+        }
+        Object.assign(V.livestock.horse, { reputation: 2, rescued: true });
+        V.daily.livestock.horses_satisfied = 6;
+        return 'Livestock Field Horse';
+      case 'net':
+      case 'mason':
+        tf.setTransform('whale', 3);
+        V.swimmingskill = 350;
+        if (scene === 'mason') {
+          V.location = 'lake';
+          C.npc.Mason.init = 1;
+          return 'Lake Mason';
+        }
+        Object.assign(V, { location: 'sea', sea: 60, outside: 1 });
+        return 'Deadwood Reblooms Whale Net Preview';
       case 'pool':
         V.swimmingskill = Math.max(300, V.swimmingskill);
         V.passagePrev = 'Rocks';
         return 'Rocks Pool';
+      case 'loft':
+        maplebirch.SugarCube.Wikifier.wikifyEval('<<bird_init>>');
+        Object.assign(V, { location: 'home', loft_gh: 3, harpy: 0, plucked: 0 });
+        delete V.daily.birdSelfPreen;
+        tf.setTransform('raven', 6);
+        V.transformationParts.bird.wings = 'disabled';
+        V.transformationParts.raven.wings = 'default';
+        return 'Orphanage Loft Bay Window';
       case 'feed':
       case 'letter':
         raven.met = true;
@@ -83,14 +109,29 @@ export default class TransformationDebug {
         V.foodstuff.apple.amount = Math.max(3, V.foodstuff.apple.amount);
         return 'Churchyard';
       case 'shrine':
+      case 'harvest':
+      case 'appearance':
         V.location = 'forest_raven_shrine';
         raven.met = true;
         shrine.feeds = shrine.stage = 3;
-        return 'Deadwood Reblooms Raven Shrine';
+        if (scene === 'shrine') return 'Deadwood Reblooms Raven Shrine';
+        Object.assign(C.npc.Tsukihan, { init: 1, state: 'active', love: 20 });
+        if (scene === 'appearance') {
+          tf.setTransform('raven', 4);
+          V.plucked = 0;
+          V.transformationParts.raven.plumage = 'default';
+          V.transformationParts.bird.plumage = 'disabled';
+          Object.assign(shrine, { scene: 'talk', topic: 'feathers', talk: this.forms.day });
+          return 'Deadwood Reblooms Raven Shrine Talk';
+        }
+        Time.setDate(new DateTime(Time.year, 9, 12));
+        Time.setTime(16, 10);
+        Object.assign(shrine.wish, { kind: 'harvest', count: 1, day: this.forms.day, shared: true });
+        shrine.daily.wish = true;
+        return 'Deadwood Reblooms Raven Shrine Garden';
       case 'moon': {
         const day = Time.days;
-        Time.setDate(new DateTime(Time.year, Time.month, Time.date.lastDayOfMonth));
-        Time.setTime(23, 55);
+        Time.setDate(new DateTime(Time.year, Time.month, Time.date.lastDayOfMonth, 23, 59, 56));
         V.saveDetails.exported.days += Time.days - day;
         V.awareness = Math.max(200, V.awareness);
         V.swimmingskill = Math.max(500, V.swimmingskill);
@@ -100,13 +141,44 @@ export default class TransformationDebug {
       }
       case 'harbour':
         return 'Deadwood Reblooms Coldmoon Harbour';
+      case 'cargo':
+      case 'voyage':
+      case 'recall':
+      case 'raid':
+        Object.assign(V, { location: 'pirate_ship', pirate_rank: 1, pirate_status: 1 });
+        C.npc.Zephyr.init = 1;
+        if (scene === 'cargo') {
+          harbour.ship = true;
+          Object.assign(harbour.zephyr, { stage: 3, fee: 12000 });
+          return 'Pirate Zephyr';
+        }
+        if (scene === 'recall') {
+          Object.assign(treasure, { found: true, bound: true, coins: 1, zephyr_coins: 1, crew_coins: 2, shortcut: true, guardian: 'cleared' });
+          tf.setTransform('undead', 1);
+          maplebirch.npc.Transformation.set('Zephyr', 'undead', 1);
+          return 'Pirate Zephyr';
+        }
+        if (scene === 'raid') {
+          Time.setTime(23, 58);
+          Object.assign(harbour.raid, { stage: 'choice', approach: 'bell', day: Math.floor(Time.days), encounters: 1 });
+          return 'Deadwood Reblooms Pirate Raid';
+        }
+        Object.assign(treasure, { found: true, shortcut: true, guardian: 'cleared', voyage: 'cave' });
+        V.pirate_journey = 1;
+        return 'Pirate Deck';
+      case 'capture':
+        harbour.scene = 'captured';
+        return 'Deadwood Reblooms Ghost Ship Capture';
       case 'hold':
-        V.swimmingskill = Math.max(300, V.swimmingskill);
+        Time.setTime(23, 55);
+        harbour.ship = true;
+        Object.assign(V, { swimmingskill: 350, athletics: 350, skulduggery: 500 });
         Object.assign(harbour.captivity, { active: true, origin: 'ship', started: Time.date.timeStamp, watched: true, supplies: 3 });
         return 'Deadwood Reblooms Ghost Ship Hold';
       case 'cave':
       case 'vault':
       case 'curse':
+        if (!V.island?.home) maplebirch.SugarCube.Wikifier.wikifyEval("<<island_init>><<set $island.home to 'rocky_hillock'>>");
         treasure.found = true;
         treasure.torch = 75;
         if (scene !== 'cave') Object.assign(treasure, { room: 'vault', guardian: 'cleared', shortcut: true, visited: ['vault'] });
@@ -122,22 +194,7 @@ export default class TransformationDebug {
       title: ['More Transformations', '更多转化'],
       journal: "<<run maplebirch.get('MoreTransformations').debug.journal()>>",
       traits: launch('traits'),
-      tests: [
-        ['Horse · Riding lesson', '马 · 骑术课的果子', launch('lesson')],
-        ['Horse · Mirror', '马 · 镜前查看', launch('horse')],
-        ['Whale · Rock pool', '鲸 · 岩池漂浮', launch('pool')],
-        ['Whale · Mirror', '鲸 · 镜前查看', launch('whale')],
-        ['Raven · Feed the flock', '渡鸦 · 喂食', launch('feed')],
-        ['Raven · The letter', '渡鸦 · 捎信', launch('letter')],
-        ['Raven · Mirror', '渡鸦 · 镜前查看', launch('raven')],
-        ['Darkfeather Shrine', '黯羽神社', launch('shrine')],
-        ['Coldmoon Harbour', '寒月港湾', launch('harbour')],
-        ['Coldmoon Harbour · Blood moon', '寒月港湾 · 血月潜水', launch('moon')],
-        ['Ghost ship · Escape', '鬼船 · 逃生', launch('hold')],
-        ['Coin cavern · Entrance', '金币洞窟 · 入口', launch('cave')],
-        ['Coin cavern · Stone coffer', '金币洞窟 · 石箱', launch('vault')],
-        ['Undead · Return the gold', '亡灵 · 归还金币', launch('curse')]
-      ]
+      tests: Object.entries(preview.tests).map(([id, [en, cn]]) => [en, cn, launch(id)])
     });
   }
 }

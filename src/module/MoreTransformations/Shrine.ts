@@ -1,4 +1,6 @@
+import type MoreTransformations from '../MoreTransformations';
 import talk from '@/assets/MoreTransformations/shrine-talk.yaml';
+import Appearance from './Raven/Appearance';
 
 type Text = Record<'EN' | 'CN', string>;
 type Topic = Record<'ask' | 'tell' | 'listen', { label: Text; text: Text }> & { intro: Text };
@@ -36,7 +38,6 @@ export interface ShrineState {
   scene: string;
   step: string;
   memory: string;
-  action: string;
   donations: number;
   wish: {
     count: number;
@@ -53,15 +54,33 @@ export interface ShrineState {
 export default class Shrine {
   public readonly topics = maplebirch.yaml.load(talk) as Record<string, Topic>;
 
+  constructor(private readonly forms: MoreTransformations) {}
+
+  public get inscribe(): boolean {
+    const { daily, wish } = V.MoreTransformations.shrine;
+    return !daily.wish && V.money >= 100 && (!wish.kind || wish.returned);
+  }
+
+  public fulfil(kind: 'peace' | 'study' | 'harvest'): void {
+    const { stage, wish } = V.MoreTransformations.shrine;
+    if (stage !== 3 || wish.kind !== kind || wish.returned || wish.ready || V.combat || V.statFreeze || V.frozenValues || V.replayScene || V.possessed || V.nextPassage || V.nextPassageCheck) return;
+    if (kind !== 'peace' || this.forms.day > wish.day) wish.ready = true;
+  }
+
   /** 月羽只谈看得见的变化。镜中藏起的部件也不触发外貌对白。 */
   public get form(): string {
     const visible = isTransformationPartEnabled;
-    if (visible('raven', 'wings') || visible('raven', 'plumage')) return 'raven';
+    if (Appearance.visible('wings') || Appearance.visible('plumage')) return 'raven';
     if (visible('bird', 'wings') || visible('bird', 'plumage')) return 'bird';
-    if (visible('fallenAngel', 'wings')) return 'fallenangel';
-    if (visible('angel', 'wings') || visible('angel', 'halo')) return 'angel';
-    if (visible('demon', 'horns') || visible('demon', 'tail') || visible('demon', 'wings')) return 'demon';
-    for (const type of ['wolf', 'cat', 'fox']) if (visible(type, 'ears') || visible(type, 'tail')) return type;
+    if (visible('whale', 'fins')) return 'fins';
+    if (visible('fallenAngel', 'wings')) return 'fallen';
+    if (visible('angel', 'wings')) return 'angel';
+    if (visible('angel', 'halo') || visible('fallenAngel', 'halo')) return 'halo';
+    if (visible('demon', 'horns')) return 'horns';
+    if (visible('demon', 'wings')) return 'demon';
+    for (const type of ['horse', 'wolf', 'cat', 'fox']) if (visible(type, 'ears')) return type;
+    if (visible('whale', 'tail')) return 'flukes';
+    for (const type of ['horse', 'wolf', 'cat', 'fox', 'demon']) if (visible(type, 'tail')) return 'tail';
     return '';
   }
 
@@ -72,8 +91,14 @@ export default class Shrine {
     if (love >= 10) topics.push('personal');
     if (this.form) topics.push('feathers');
     if (love >= 30 && window.isLoveInterest('Tsukihan')) topics.push('together');
-    const index = (Math.floor(Time.days) + helped + walks) % topics.length;
+    const index = (this.forms.day + helped + walks) % topics.length;
     return topics[index] === topic ? topics[(index + 1) % topics.length] : topics[index];
+  }
+
+  public get bath(): number {
+    const { rain_at, bathed_at } = V.MoreTransformations.shrine;
+    if (rain_at > bathed_at) return 18;
+    return bathed_at < Math.floor(Time.date.timeStamp / TimeConstants.secondsPerDay) * TimeConstants.secondsPerDay ? 20 : -1;
   }
 
   /** 只供月羽在场时判断能否做完眼前的事。入浴、用餐、采购或去庄园过夜前结束。 */
@@ -88,7 +113,7 @@ export default class Shrine {
     else if (hour < 16) end = 16;
     else if (hour === 16) end = 17;
     else if (hour < 18) end = 18;
-    else if (hour < 20 && V.MoreTransformations.shrine.bathed_at < Math.floor(Time.date.timeStamp / 86400) * 86400) end = 20;
+    else if (hour < 20 && this.bath === 20) end = 20;
     else if (hour >= 22) end = 24 + 7;
     else end = maplebirch.get('Finance')?.realEstate.residents.members('lakeside').includes('Tsukihan') ? 21 : 22;
     return (end - hour) * 60 - minute;

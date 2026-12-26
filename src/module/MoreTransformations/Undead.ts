@@ -16,7 +16,6 @@ export interface HarbourState {
     started: number;
     supplies: number;
     watched: boolean;
-    action: string;
     scene: string;
   };
   zephyr: {
@@ -45,6 +44,20 @@ export default class Undead {
 
   public get active(): boolean {
     return (V.maplebirch?.transformation?.undead?.level ?? 0) > 0;
+  }
+
+  // 逃生只看鬼船是否浮上海面，血月决定港湾起雾，不决定这艘船的昼夜。
+  public get exits() {
+    const { active, watched, supplies } = V.MoreTransformations.harbour.captivity;
+    if (!active || !watched || Weather.dayState !== 'night') return;
+    const bound = window.pcAreArmsBound('any') || V.leftleg === 'bound' || V.rightleg === 'bound';
+    return {
+      bound,
+      escape_lock: !bound && currentSkillValue('skulduggery') >= 400,
+      escape_swim: !bound && supplies >= 3 && currentSkillValue('swimmingskill') >= 200,
+      escape_row: !bound && supplies >= 3 && currentSkillValue('athletics') >= 200,
+      zephyr: supplies >= 3
+    };
   }
 
   public arousal(amount: number): number {
@@ -103,7 +116,7 @@ export default class Undead {
         EN: { up: ['Your heart stops beating, and the colour drains from your skin.'], down: ['Your heart beats again, and colour returns to your skin.'] }
       },
       pre: Undead.skin,
-      translations: { undead: { EN: 'Undead', CN: '亡灵' } }
+      translations: { undead: { EN: 'Undead', CN: '死灵' } }
     });
     // 特写与透视使用独立模型，接入各自的 PC 皮肤层。
     core.char.use('pre', Undead.skin, name => name.startsWith('combatClose') || name.startsWith('combatXray'));

@@ -29,12 +29,12 @@
       <<deadwood-reblooms-raven-shrine-write-wish 'return'>>
     <</lanLink>><<lstress>><br>
   <<else>>
-    <<if _shrine.wish.kind and !_shrine.wish.returned and Math.floor(Time.days) gt _shrine.wish.day>>
-      <<icon 'raven-shrine/wooden-plaques.png'>><<lanLink ['Turn over the unanswered wish (0:05)', '翻过那块还没应验的绘马 (0:05)'] 'Deadwood Reblooms Raven Shrine Wish Returned'>>
+    <<if _shrine.wish.kind and !_shrine.wish.returned and _shrine_module.day gt _shrine.wish.day>>
+      <<icon 'raven-shrine/wooden-plaques.png'>><<lanLink ['Turn your plaque over (0:05)', '翻转绘马 (0:05)'] 'Deadwood Reblooms Raven Shrine Wish Returned'>>
         <<deadwood-reblooms-raven-shrine-write-wish 'pledge'>>
       <</lanLink>><br>
     <</if>>
-    <<if !$MoreTransformations.shrine.daily.wish and $money gte 100>>
+    <<if _shrine_module.shrine.inscribe>>
       <<icon 'raven-shrine/blank-plaque.png'>><<lanLink ['Take a blank plaque', '拿块空白绘马'] 'Deadwood Reblooms Raven Shrine Wish'>><</lanLink>><br>
     <</if>>
   <</if>>
@@ -43,12 +43,12 @@
 
 :: Deadwood Reblooms Raven Shrine Wish
 <<effects>><<deadwood-reblooms-raven-shrine-context>>
-<<if _shrine_safe and _shrine.stage is 3 and $location is 'forest_raven_shrine' and !pcAreArmsBound('any') and !$MoreTransformations.shrine.daily.wish and $money gte 100 and (!_shrine.wish.ready or _shrine.wish.returned)>>
+<<if _shrine_safe and _shrine.stage is 3 and $location is 'forest_raven_shrine' and !pcAreArmsBound('any') and _shrine_module.shrine.inscribe>>
   <<lanSwitch 'The pencil has been sharpened with a knife. You turn a blank plaque over, finding a smooth patch of wood for the first words. What has been on your mind?' '铅笔是用小刀削的。你翻过空白木牌，找了一块平整的地方，准备落下第一笔。最近有什么事，一直惦记着呢？'>><br><br>
-  <<set _wish_choices to [['peace', 'To come home safely', '盼着平安回来'], ['study', 'For things to go well in class', '希望学业顺利'], ['harvest', 'For a good harvest', '盼着果树有个好收成']]>>
+  <<set _wish_choices to [['peace', 'To come home safely', '盼着平安回来'], ['study', 'For things to go well in class', '希望学业顺利'], ['harvest', 'For a good harvest', '盼个好收成']]>>
   <<for _wish_choice range _wish_choices>>
     <<capture _wish_choice>>
-      <<icon 'raven-shrine/wooden-plaques.png'>><<lanLink [_wish_choice[1] + ' (£1 0:05)', _wish_choice[2] + '(£1 0:05)'] 'Deadwood Reblooms Raven Shrine Wish Written'>>
+      <<icon 'raven-shrine/wooden-plaques.png'>><<lanLink [_wish_choice[1] + ' (£1 0:05)', _wish_choice[2] + ' (£1 0:05)'] 'Deadwood Reblooms Raven Shrine Wish Written'>>
         <<deadwood-reblooms-raven-shrine-write-wish _wish_choice[0]>>
       <</lanLink>><<lstress>><br>
     <</capture>>
@@ -60,22 +60,22 @@
 :: Deadwood Reblooms Raven Shrine Wish Written
 <<effects>><<deadwood-reblooms-raven-shrine-presence>>
 <<if _shrine_safe and _shrine.stage is 3 and $location is 'forest_raven_shrine' and _shrine.scene is 'wish' and ['written', 'shared'].includes(_shrine.step)>>
-  <<lanSwitch 'You write a few words, then leave the rest of the wood bare. You hang the plaque with the writing turned inward. Its cord settles between two older wishes.' '你写下几句话，把剩下的地方空着。挂上去时，有字的一面朝里，细绳落在两块旧绘马之间。'>><<lstress>><br><br>
   <<switch _shrine.wish.kind>>
-    <<case 'peace'>><<lanSwitch 'You nearly write the name of the place you mean by home. Then you think of how many doors you have stood outside, and write only, “Let there be a way back.”' '你险些写下自己想到的那个住处。想起曾经在多少扇门外站过，最后只写了句「愿还有路可回」。'>>
-    <<case 'study'>><<lanSwitch 'You start to write “Do well in class.” You rub it out. “Let me stay awake for one whole lesson.” You can think about the rest after that.' '你写下「好好上课」，想了想，又擦掉了。「哪怕醒着上完一整堂课也好。」别的事，等那以后再想吧。'>>
-    <<case 'harvest'>><<lanSwitch 'You write “a good harvest”, then draw a little bowl beneath it. There is someone you would like to have enough to share with.' '你写下「盼个好收成」，又在下面画了一只小碗。要是收成够好，你想分一点给某个人。'>>
+    <<case 'peace'>><<lanSwitch '“Let me get home in one piece.” You pause, then squeeze “and back here” into the corner.' '「保佑我平安回家。」你停了停，又在角落里挤下一行小字。「还要平安回来。」'>>
+    <<case 'study'>><<lanSwitch '“Top of the class.” You rub it out with your thumb. “Let me stay awake till the bell.”' '「考第一。」你用拇指蹭掉这三个字，重新写道：「让我撑到下课再睡。」'>>
+    <<case 'harvest'>><<lanSwitch '“A good harvest.” There’s room left on the plaque, so you draw a bowl underneath.' '「盼个好收成。」底下还空着一块，你顺手画了只碗。'>>
   <</switch>><br><br>
+  <<lanSwitch 'You hang the plaque with the writing facing the wall.' '你把绘马挂上木架，有字的那面朝里。'>><br><br>
   <<if _shrine_person and C.npc.Tsukihan.init is 1>>
     <<npc Tsukihan>><<person1>>
-    <<if _shrine.step is 'written' and _shrine.wish.count gte 3 and Math.floor(Time.days) % 3 is 0>>
+    <<if _shrine.step is 'written' and _shrine.wish.count gte 3 and _shrine_module.day % 3 is 0>>
       <<lanSwitch 'Tsukihan brings over an older plaque, keeping its writing face down. You recognise a mark you made near the edge. "Found this below the steps this morning. The cord had snapped." <<He>> threads a fresh cord through it. "I thought someone might come looking." You hang it beside the new one.' '月羽拿来一块旧绘马，有字的一面朝下。你认出了边沿自己划过的痕迹。“早上在石阶下面找到的。挂绳断了。”<<He>>替它穿上新绳，“想着也许有人会回来找。”你把它挂回新木牌旁边。'>><br><br>
     <</if>>
     <<if _shrine.step is 'shared'>>
       <<lanSwitch 'You tell Tsukihan what you wrote. <<He>> listens without turning the plaque over. "Then come and tell me how it goes, too."' '你把写下的心愿告诉月羽。<<He>>听着，没有把木牌翻过来。“后来怎么样，也回来告诉我吧。”'>><<glove>>
-      <<if isLoveInterest('Tsukihan') and C.npc.Tsukihan.love gte 20>><br><<lanSwitch '<<His>> fingers linger over yours as <<he>> hands back the pencil. "I would like to know you got home."' '递还铅笔时，<<his>>手指在你的手背上停了一下。“也想知道，你有没有平安到家。”'>><</if>><br><br>
+      <<if _shrine.wish.kind is 'peace' and isLoveInterest('Tsukihan') and C.npc.Tsukihan.love gte 20>><br><<lanSwitch '<<His>> fingers linger over yours as <<he>> hands back the pencil. "I would like to know you got home."' '递还铅笔时，<<his>>手指在你的手背上停了一下。“也想知道，你有没有平安到家。”'>><</if>><br><br>
     <<elseif !_shrine.wish.shared and !$daily.no_sing and !$worn.face.type.includes('gag')>>
-      <<lanSwitch 'Tsukihan steadies the rack while you tie the cord. "You needn\'t show me. But I can listen, if you want."' '月羽替你扶稳木架，让你系好绳子。“不必给我看。愿意说的话，我也可以听听。”'>><br><br>
+      <<lanSwitch 'Tsukihan watches the plaque swing. "You don’t have to show me. You can tell me, if you like."' '月羽等绘马不晃了才开口。“不必给我看。愿意说的话，我也可以听听。”'>><br><br>
       <<socialiseicon>><<lanLink ['Share your wish with Tsukihan', '跟月羽说说心愿'] 'Deadwood Reblooms Raven Shrine Wish Written'>>
         <<deadwood-reblooms-raven-shrine-context>>
         <<if _shrine_person and C.npc.Tsukihan.init is 1 and _shrine.scene is 'wish' and _shrine.step is 'written' and !_shrine.wish.shared and !$daily.no_sing and !$worn.face.type.includes('gag')>>
@@ -108,14 +108,14 @@
         <<switch _shrine.wish.kind>>
           <<case 'peace'>>Your legs are still a little unsteady from the climb. You write, “I made it back.”
           <<case 'study'>>You can still hear the bell at the end of the lesson. For once you were awake when it rang. You write, “I stayed.”
-          <<case 'harvest'>>There is a little green stain on your thumb from picking fruit. It leaves a mark beside the bowl you drew. You let it dry.
+          <<case 'harvest'>>You shade in the little bowl you drew, adding a few strokes above the rim for good measure.
         <</switch>>
       <<option 'CN'>>
         你找到自己的绘马，重读那天留下的字。
         <<switch _shrine.wish.kind>>
           <<case 'peace'>>爬完台阶，腿还有些发软。你补了一句「我回来了」。
           <<case 'study'>>你还记得那堂课的铃声。这回铃响时，你是醒着的。你写道「我坐到了最后」。
-          <<case 'harvest'>>拇指上还留着摘果子时沾的一抹青。你在画的碗边按出指痕，等它慢慢晾干。
+          <<case 'harvest'>>你拿铅笔把那只空碗填满，想了想，又往碗沿上添了几笔，堆得冒了尖。
         <</switch>>
     <</language>><<lstress>><br><br>
   <</if>>
@@ -124,9 +124,9 @@
     <<if _shrine.wish.pledge>>
       <<lanSwitch 'Tsukihan spots the cord by the pencil. “I’ll put it somewhere the rain can’t reach.” <<He>> looks at the plaque, then back at you. “The writing can stay as it is.”' '月羽看见了铅笔边的挂绳。“我把它挪到雨淋不着的地方。”说着又看了眼绘马。“字就照你写的留着吧。”'>>
     <<elseif _shrine.wish.shared>>
-      <<lanSwitch '"So it went well?" Tsukihan sets the brush aside and listens to your news. <<He>> smiles before you finish.' '“后来还顺利么？”月羽把刷子搁到一旁，听你说起后来的事。你还没说完，<<he>>已经笑了。'>>
+      <<lanSwitch '"So it went well?" Tsukihan sets the brush aside and listens to your news. <<He>> smiles before you finish.' '“成了？”月羽放下刷子。你还没说完，<<he>>已经笑了。'>>
     <<else>>
-      <<lanSwitch 'Tsukihan brings a fresh length of cord. "This one has frayed. Keep the plaque; I can change the string." <<He>> waits while you hold the wood steady.' '月羽拿来一截新绳。“这根快磨断了。木牌留着，换根绳子就好。”<<He>>等你扶稳木牌，才解开旧结。'>>
+      <<lanSwitch 'Tsukihan steadies the swinging plaque, looking the other way. “Tell me when you’re done.”' '月羽替你扶稳晃个不停的木牌，眼睛却看着别处。“写好了告诉我一声。”'>>
     <</if>><br><br>
   <</if>>
 <</if>>
@@ -140,8 +140,8 @@
   <<if !_shrine_safe or _shrine.stage isnot 3 or $location isnot 'forest_raven_shrine' or pcAreArmsBound('any')>><<exit>><</if>>
   <<if $_wish_finish>>
     <<if $passage isnot 'Deadwood Reblooms Raven Shrine Grounds' or _shrine.wish.returned or _shrine.wish.ready isnot ($_wish_kind is 'return')>><<exit>><</if>>
-    <<if $_wish_kind is 'pledge' and (!_shrine.wish.kind or Math.floor(Time.days) lte _shrine.wish.day)>><<exit>><</if>>
-  <<elseif !['peace', 'study', 'harvest'].includes($_wish_kind) or $passage isnot 'Deadwood Reblooms Raven Shrine Wish' or $MoreTransformations.shrine.daily.wish or $money lt 100 or _shrine.wish.ready and !_shrine.wish.returned>><<exit>>
+    <<if $_wish_kind is 'pledge' and (!_shrine.wish.kind or _shrine_module.day lte _shrine.wish.day)>><<exit>><</if>>
+  <<elseif !['peace', 'study', 'harvest'].includes($_wish_kind) or $passage isnot 'Deadwood Reblooms Raven Shrine Wish' or !_shrine_module.shrine.inscribe>><<exit>>
   <</if>>
   <<set $_wish_source to $passage, _shrine.scene to '', _shrine.step to ''>><<pass 5>><<deadwood-reblooms-raven-shrine-context>>
   <<if !_shrine_safe or _shrine.stage isnot 3 or $location isnot 'forest_raven_shrine' or $passage isnot $_wish_source or pcAreArmsBound('any')>><<exit>><</if>>
@@ -152,12 +152,9 @@
       <<stress -3>>
     <</if>>
   <<else>>
-    <<if $MoreTransformations.shrine.daily.wish or $money lt 100 or _shrine.wish.ready and !_shrine.wish.returned>><<exit>><</if>>
+    <<if !_shrine_module.shrine.inscribe>><<exit>><</if>>
     <<money -100>><<stress -2>><<set $MoreTransformations.shrine.daily.wish to true, _shrine.wish.count += 1>>
-    <<if _shrine.wish.kind isnot $_wish_kind or _shrine.wish.returned>>
-      <<set _shrine.wish.kind to $_wish_kind, _shrine.wish.day to Math.floor(Time.days), _shrine.wish.ready to false, _shrine.wish.returned to false, _shrine.wish.shared to false>>
-      <<set _shrine.wish.pledge to ''>>
-    <</if>>
+    <<set _shrine.wish.kind to $_wish_kind, _shrine.wish.day to _shrine_module.day, _shrine.wish.ready to false, _shrine.wish.returned to false, _shrine.wish.shared to false, _shrine.wish.pledge to ''>>
     <<set _shrine.scene to 'wish', _shrine.step to 'written'>>
   <</if>>
 <</widget>>
