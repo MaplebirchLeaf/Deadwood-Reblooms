@@ -3,6 +3,7 @@ import type { WhitneyState } from '../src/module/Romance/Whitney';
 import type { RobinState } from '../src/module/Romance/Robin';
 import type { SydneyState } from '../src/module/Romance/Sydney';
 import type { LifeSimulationState } from '../src/module/LifeSimulation';
+import type { TempleState } from '../src/module/Temple';
 import type { default as Finance, FinanceState } from '../src/module/Finance';
 import type { PlayingCard } from '../src/module/Finance/Casino/Blackjack';
 import type { default as Breakthroughs, Attribute, Trait } from '../src/module/Breakthroughs';
@@ -29,6 +30,7 @@ declare module 'twine-sugarcube/userdata' {
     Romance: { kylar: KylarState; whitney: WhitneyState; robin: RobinState; sydney: SydneyState; remy?: { romance: boolean; ended: boolean } };
     Finance: FinanceState;
     LifeSimulation: LifeSimulationState;
+    Temple: TempleState;
     Breakthroughs: {
       attitudes: { iron_will: boolean; sadomasochist: boolean };
       orphan_events: {
@@ -160,7 +162,7 @@ declare global {
     isPossibleLoveInterest(name: string): boolean;
     isRobinTooHurtToSeePc(): boolean;
     isGwylanAbsent(): 'nobody' | 'absent' | false;
-    Memories: Record<'Gwylan' | 'Harper', { has(key: string): boolean }>;
+    Memories: Record<'Gwylan' | 'Harper' | 'River' | 'IvoryWraith', { has(key: string): boolean; add(key: string): void }>;
     toggleClassDebug(selected: string, mode: string): void;
     researchEvents(filter: string): void;
     cacheDebugDiv(): void;

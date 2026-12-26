@@ -17,9 +17,9 @@ export default function Finance(maplebirch: typeof window.maplebirch): void {
   maplebirch.tool.addTo('Journal', 'deadwood-reblooms-finance-notes');
   maplebirch.get('DeadwoodReblooms')!.debug.register('Finance', {
     title: ['Finance', '金融'],
+    journal: "<<run maplebirch.get('Finance').debug.journal()>>",
+    traits: "<<deadwood-reblooms-debug-finance 'traits'>>",
     tests: [
-      ['Preview all journal entries', '全日志预览', "<<run maplebirch.get('Finance').debug.journal()>>"],
-      ['Grant all traits', '一键获取全部特质', "<<deadwood-reblooms-debug-finance 'traits'>>"],
       ['Rebuke tentacles', '呵斥触手', "<<deadwood-reblooms-debug-finance 'rebuke'>>"],
       ['Elite account', '至臻账户', "<<deadwood-reblooms-debug-finance 'private'>>"],
       ['Financial centre', '金融中心', "<<deadwood-reblooms-debug-finance 'centre'>>"],
@@ -28,6 +28,7 @@ export default function Finance(maplebirch: typeof window.maplebirch): void {
       ['Adrian’s flat', '阿德里安的公寓', "<<deadwood-reblooms-debug-finance 'adrian-flat'>>"],
       ['A date with Adrian', '阿德里安约会', "<<deadwood-reblooms-debug-finance 'adrian-date'>>"],
       ['Living with Adrian', '与阿德里安同住', "<<deadwood-reblooms-debug-finance 'adrian-home'>>"],
+      ['Avery at home after dinner out', '艾弗里 · 餐厅约会后', "<<deadwood-reblooms-debug-finance 'avery-dinner'>>"],
       ['Gambling room', '赌馆', "<<deadwood-reblooms-debug-finance 'casino'>>"],
       ['Science class and library', '科学课与图书馆', "<<deadwood-reblooms-debug-finance 'donation-school'>>"],
       ['Try the monitor', '医院试用监护仪', "<<deadwood-reblooms-debug-finance 'donation-hospital'>>"],
@@ -53,7 +54,10 @@ export default function Finance(maplebirch: typeof window.maplebirch): void {
       ['Reserve a joint order', '预约联合供货', "<<deadwood-reblooms-debug-finance 'company-reserve'>>"],
       ['Supply order', '联合供货', "<<deadwood-reblooms-debug-finance 'company-supply'>>"],
       ['Skyscraper funding', '摩天大楼出资与赶工', "<<deadwood-reblooms-debug-finance 'company-tower'>>"],
-      ['Skyscraper ceremony', '摩天大楼仪式', "<<deadwood-reblooms-debug-finance 'ritual'>>"],
+      ['The Elk’s Gift · all leads', '麋鹿恩赐 · 带齐线索赴宴', "<<deadwood-reblooms-debug-finance 'ritual'>>"],
+      ['The Elk’s Gift · no leads', '麋鹿恩赐 · 无线索赴宴', "<<deadwood-reblooms-debug-finance 'ritual-blind'>>"],
+      ['The Elk’s Gift · Harper’s question', '麋鹿恩赐 · 哈珀把脉', "<<deadwood-reblooms-debug-finance 'ritual-pulse'>>"],
+      ['The Elk’s Gift · night lorries', '麋鹿恩赐 · 雷米的夜班车', "<<deadwood-reblooms-debug-finance 'ritual-freight'>>"],
       ['Vote on a dividend', '董事会分红', "<<deadwood-reblooms-debug-finance 'company-dividend'>>"]
     ]
   });

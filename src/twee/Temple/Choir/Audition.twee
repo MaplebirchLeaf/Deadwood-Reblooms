@@ -1,0 +1,75 @@
+:: Deadwood Reblooms Temple Choir Widgets [widget]
+<<widget "deadwood-reblooms-temple-choir-hall-link">>
+  <<if maplebirch.get('DeadwoodReblooms').link('Temple Pray') and maplebirch.get('Temple').choir.member>>
+    <<if maplebirch.get('Temple').choir.audition(10)>>
+      <<icon 'temple/hymnbook.png'>><<lanLink ['Ask about the choir (0:10)', '询问唱诗班 (0:10)'] 'Deadwood Reblooms Temple Choir Audition'>><<pass 10>><</lanLink>><br>
+    <<elseif maplebirch.get('Temple')?.choir.practice>>
+      <<icon 'temple/hymnbook.png'>><<lanLink ['Choose a choir exercise', '选择唱诗练习'] 'Deadwood Reblooms Temple Choir Practice'>><</lanLink>><br>
+    <</if>>
+  <</if>>
+<</widget>>
+
+<<widget "deadwood-reblooms-temple-choir-mass-link">>
+  <<if maplebirch.get('Temple')?.choir?.service>>
+    <<set _choir_mass to _args[0]>>
+    <<capture _choir_mass>>
+      <<icon 'temple/choir.png'>><<lanLink ['Sing with the choir (1:00)', '随唱诗班参加弥撒 (1:00)']>>
+        <<if maplebirch.get('Temple')?.choir.begin(_choir_mass)>>
+          <<if maplebirch.get('Romance')?.robin.temple>><<deadwood-reblooms-robin-temple-mass-record>><</if>>
+          <<goto 'Deadwood Reblooms Temple Choir Mass'>>
+        <</if>>
+      <</lanLink>><br>
+    <</capture>>
+  <</if>>
+<</widget>>
+
+<<widget "deadwood-reblooms-temple-choir-skill-bonus">>
+  <<set _singingConfig to { name: 'Singing', cn_name: '歌唱', displayType: 'grade', currentValue: $Temple.choir.singing, modTypes: { good: [], bad: [] }, states: _detailedSkillGrades }>>
+  <<set _singingConfig.modifier to maplebirch.get('Temple').choir.modifier(_singingConfig.modTypes)>>
+<</widget>>
+
+<<widget "deadwood-reblooms-temple-choir-skill-box">>
+  <<characteristic-box _singingConfig>>
+<</widget>>
+
+<<widget "deadwood-reblooms-singing-skill">>
+  <<if _args[0] and $statFreeze isnot true>>
+    <<set $Temple.choir.singing += _args[0]>>
+    <<set $Temple.choir.singing to Math.clamp($Temple.choir.singing, 0, 1000)>>
+  <</if>>
+<</widget>>
+
+:: Deadwood Reblooms Temple Choir Audition
+<<set $outside to 0>><<set $location to "temple">><<temple_effects>><<effects>>
+<<set _choir to maplebirch.get('Temple').choir>>
+<<if !_choir.audition()>>
+  <<if $Temple.choir.joined>>
+    <<lanSwitch 'You already have a place in the choir.' '你已经是唱诗班的一员了。'>>
+  <<else>>
+    <<lanSwitch 'You’ll have to ask Jordan another time.' '只好改天再问约旦了。'>>
+  <</if>>
+<<else>>
+  <<npc Jordan>><<person1>>
+  <<lanSwitch 'Jordan opens a hymnbook between you. “I’ll sing the first line. You take the second.”' '约旦把赞美诗集摊开，和你共看一本。“我唱头一句，第二句你来。”'>>
+  <<if Memories.Jordan.has('pcHeardSingingInShower')>>
+    <<lanSwitch ' You recognise the voice. The last time you heard Jordan sing, you could barely make out the words over the running water.' '你听过约旦唱歌。上次隔着哗哗的水声，歌词可没这么清楚。'>>
+  <</if>><br>
+  <<if _choir.singing gte 300>>
+    <<lanSwitch 'You sing your line. On the third, Jordan joins you in harmony. “Good. You can stand next to me on Sunday.”' '你唱完第二句。到第三句时，约旦给你和了个声。“很好。周日你就站在我旁边吧。”'>>
+  <<else>>
+    <<lanSwitch 'You run out of breath a word short. Jordan taps a comma with a fingernail. “There. Breathe there.” You try again and make it to the end.' '还差一个词，你就没气了。约旦用指甲点了点书上的逗号。“在这儿换气。再来一遍。”这回你一口气唱完了。'>>
+  <</if>>
+  <<if $harpy gte 3>>
+    <br><br><<lanSwitch 'Jordan shuts the book. You catch yourself singing the next line. “Yes,” <<he>> says, smiling. “That one too.”' '约旦合上祈祷书。你没留神，又往下唱了一句。“对，”<<he>>笑道，“下一句也是这么唱。”'>>
+  <<elseif $angel gte 4>>
+    <br><br><<lanSwitch 'Jordan glances up at your halo. “The smaller ones will want to stand beside you. Go easy on their ears.”' '约旦抬眼望了望你的光环。“小个子们准要抢着站你旁边。唱的时候可得轻些。”'>>
+  <<elseif $fallenangel gte 2 or $demon gte 4>>
+    <br><br><<lanSwitch '“And if anyone takes issue with where I’ve seated you, <<sister>>, send them to me.”' '“还有，<<sister>>，要是有人对我给你排的座位有意见，叫他们来找我。”'>>
+  <</if>>
+  <<set $Temple.choir.joined to true>>
+  <<deadwood-reblooms-singing-skill 20>><<grace 1>><<deadwood-reblooms-singing-gain>><<ggrace>>
+  <br><br>
+  <<lanSwitch '“Put it back when you’re done. If you sing through mass, I’ll add it to your allowance.”' '“书用完放回原处。周日唱完弥撒，津贴里也有你一份。”'>>
+<</if>>
+<br><br>
+<<getouticon>><<lanLink ['Return to the hall', '返回大厅'] 'Temple'>><<endevent>><</lanLink>>

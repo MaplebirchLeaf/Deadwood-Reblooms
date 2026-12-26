@@ -11,7 +11,7 @@
 <</widget>>
 
 <<widget 'deadwood-reblooms-robin-night-return'>>
-  <<getouticon>><<lanLink ['Return to the hall', '返回大厅'] 'Orphanage'>><</lanLink>><br>
+  <<main_hall_icon>><<lanLink ['Main hall (0:01)', '回大厅 (0:01)'] 'Orphanage'>><<pass 1>><</lanLink>><br>
 <</widget>>
 
 :: Deadwood Reblooms Robin Night Knock
@@ -22,18 +22,28 @@
   <<set _robin_night_source to $passage>><<pass 5>><<deadwood-reblooms-robin-night-context>>
   <<if !_robin_night_safe or $passage isnot _robin_night_source>><<deadwood-reblooms-robin-night-return>><<exit>><</if>>
   <<npc Robin>><<person1>>
-  <<lanSwitch 'You knock softly, just below the note. For a moment there’s no sound. Then you hear bare feet on the floorboards.' '你在纸条下方轻轻敲了两下。过了一会儿，门里传来光脚踩在地板上的声音。'>>
-  <br><br><span class='blue'><<lanSwitch '"Is something wrong?" Robin asks, then steps back to let you speak.' '“出什么事了吗？”罗宾问，然后退开一步，等你开口。'>></span>
+  <<set _robin_night_sign to !_robin_night.tutoring.taught and ($Romance.robin.shop_stage isnot 'none' or $Romance.robin.shop) and (!$Romance.robin.rebellion or $Romance.robin.bailey_defeated) and C.npc.Robin.trauma lt 50>>
+  <<lanSwitch 'The "Sleeping!" note is on the door. You knock softly below it. After a moment, bare feet pad across the floorboards and Robin opens the door.' '门上贴着“睡觉中！”的纸条。你在底下轻轻敲了两下。过了一会儿，屋里传来光脚踩在地板上的声音，罗宾拉开了门。'>>
   <<if C.npc.Robin.trauma gte 50>>
-    <br><br><<lanSwitch '“Was that you walking up and down out there?” A floorboard creaks further down the hall. Robin goes quiet.' '“刚才在外面走来走去的是你吗？”走廊那头的地板又响了一声。罗宾不说话了。'>>
+    <br><br><<lanSwitch '“Was that you walking up and down out there?” A floorboard creaks down the hall. Robin goes quiet.' '“刚才在外面走来走去的是你吗？”走廊那头又响了一声。罗宾不说话了。'>>
+    <<set _robin_night_listen to ['Keep Robin company (0:15)', '陪罗宾待会儿 (0:15)']>>
+    <<set _robin_night_next to ['Ask about tomorrow (0:15)', '问问明天想做什么 (0:15)']>>
   <<elseif $Romance.robin.rebellion and !$Romance.robin.bailey_defeated>>
-    <br><br><<lanSwitch '“Do you think they’ll come down?” <<He>> glances at the door. “When it’s time to face Bailey, I mean.”' '“你说，他们会下来吗？”<<He>>望了一眼门口。“我是说，贝利来收租的时候。”'>>
+    <br><br><<lanSwitch '“<span class="purple">Do you think they’ll come down?</span>” <<He>> glances at the door. “When it’s time to face Bailey, I mean.”' '“<span class="purple">你说，他们会下来吗？</span>”<<He>>朝门口看了一眼。“我是说，贝利来收租的时候。”'>>
+    <<set _robin_night_listen to ['Chat (0:15)', '聊几句 (0:15)']>>
+    <<set _robin_night_next to ['Talk about Bailey (0:15)', '商量贝利的事 (0:15)']>>
   <<elseif _robin_night.tutoring.taught>>
-    <br><br><<lanSwitch 'A pupil\'s exercise book lies beside Robin\'s own homework. Robin taps a correction in the margin. "The pupil understood it after I changed the example," Robin says, sounding pleased and tired at once.' '学生的练习册放在罗宾自己的作业旁。罗宾点点边上的批注：“换个例子之后，那孩子就懂了。”语气既高兴又困倦。'>>
+    <br><br><<lanSwitch 'A pupil\'s exercise book lies beside Robin\'s own homework. Robin taps a correction in the margin. "<span class="teal">They got it after I changed the example,</span>" <<he>> says, tired and pleased at once.' '学生的练习册放在罗宾自己的作业旁。罗宾点点页边的批注：“<span class="teal">换个例子之后，那孩子就懂了。</span>”听起来又困又高兴。'>>
+    <<set _robin_night_listen to ['Look at the exercise book (0:15)', '看看练习册 (0:15)']>>
+    <<set _robin_night_next to ['Go over the lesson plan (0:15)', '一起看看教案 (0:15)']>>
   <<elseif $Romance.robin.shop_stage isnot 'none' or $Romance.robin.shop>>
-    <br><br><<lanSwitch 'Robin’s making a sign for the shop. <<He>> holds it up. “Is that straight?” The last three letters are slipping off the edge.' '罗宾正往硬纸板上写店名。<<He>>把纸板举起来。“歪了吗？”最后几个字都快挤到纸板外头去了。'>>
+    <br><br><<lanSwitch 'Robin’s making a sign for the shop. <<He>> holds it up. “Is that straight?” The last three letters are slipping off the edge.' '罗宾正往硬纸板上写店名。<<He>>举起来给你看。“歪了吗？”最后几个字都快挤出边了。'>>
+    <<set _robin_night_listen to ['Chat (0:15)', '聊几句 (0:15)']>>
+    <<set _robin_night_next to ['Offer to sketch it in pencil (0:15)', '提议先拿铅笔打底 (0:15)']>>
   <<elseif $Romance.robin.meteor_day is Time.days>>
-    <br><br><<lanSwitch 'The blanket from the meteor shower is folded at the end of the bed. Robin points out the brightest streak again, tracing its path in the air before lowering a sleepy hand.' '看流星雨用的毯子叠在床尾。罗宾又比划了一遍最亮的那颗划过的方向，困倦地放下手。'>>
+    <br><br><<lanSwitch 'The blanket from the meteor shower is folded at the end of the bed. Robin traces the brightest streak in the air again before lowering a sleepy hand.' '看流星雨的毯子叠在床尾。罗宾又在空中比划了一遍最亮的那颗划过的方向，困得放下手。'>>
+    <<set _robin_night_listen to ['Chat (0:15)', '聊几句 (0:15)']>>
+    <<set _robin_night_next to ['Suggest a walk tomorrow (0:15)', '约明天去散步 (0:15)']>>
   <<else>>
     <br><br><<language>>
       <<option 'EN'>>
@@ -49,25 +59,29 @@
           手柄还放在床上。罗宾赶在你坐上去前把它拿开。
           “本来只想再玩一局。”<<he>>说着，看了一眼钟。
         <<else>>
-          罗宾给书夹上书签，把它从椅子上拿开。
+          罗宾给书夹上书签，从椅子上拿开。
           “还没睡着。”<<he>>说，“一直在读同一段。”
         <</if>>
     <</language>>
+    <<set _robin_night_listen to ['Chat (0:15)', '聊几句 (0:15)']>>
+    <<set _robin_night_next to ['Suggest a walk tomorrow (0:15)', '约明天去散步 (0:15)']>>
   <</if>>
   <br><br>
-  <<socialiseicon 'ask'>><<lanLink ['Listen to Robin (0:15)', '听罗宾说说心事 (0:15)'] 'Deadwood Reblooms Robin Night Listen'>><</lanLink>>
-  <br><<socialiseicon>><<lanLink ['Plan tomorrow with Robin (0:15)', '和罗宾商量明天 (0:15)'] 'Deadwood Reblooms Robin Night Tomorrow'>><</lanLink>>
+  <<if _robin_night_sign>>
+    <<socialiseicon 'ask'>><<lanLink _robin_night_next 'Deadwood Reblooms Robin Night Tomorrow'>><</lanLink>><<gdom>><<glove>>
+    <br><<refuseicon>><<lanLink ['Tell Robin to rewrite the sign (0:10)', '让罗宾把招牌重写 (0:10)'] 'Deadwood Reblooms Robin Night Push'>><</lanLink>><<ldom 'Robin'>><<llove 'Robin'>><<grtrauma>>
+    <br><<socialiseicon>><<lanLink _robin_night_listen 'Deadwood Reblooms Robin Night Listen'>><</lanLink>><<glove>><<lrtrauma>><<lstress>>
+  <<else>>
+    <<socialiseicon>><<lanLink _robin_night_listen 'Deadwood Reblooms Robin Night Listen'>><</lanLink>><<glove>><<if !_robin_night.tutoring.taught or C.npc.Robin.trauma gte 50>><<lrtrauma>><</if>><<lstress>>
+    <br><<socialiseicon 'ask'>><<lanLink _robin_night_next 'Deadwood Reblooms Robin Night Tomorrow'>><</lanLink>><<gdom>><<if C.npc.Robin.trauma gte 50>><<lrtrauma>><</if>><<glove>>
+  <</if>>
   <<if $robin.romance and C.npc.Robin.love gte 50 and C.npc.Robin.trauma lt 50>>
-    <br><<loveicon>><<lanLink ['Sit with Robin (0:20)', '陪罗宾坐一会儿 (0:20)'] 'Deadwood Reblooms Robin Night Stay'>><</lanLink>>
-
+    <br><<loveicon>><<lanLink ['Sit with Robin a while (0:20)', '陪罗宾坐一会儿 (0:20)'] 'Deadwood Reblooms Robin Night Stay'>><</lanLink>><<glove>><<lrtrauma>><<lstress>>
   <</if>>
-  <<if !_robin_night.tutoring.taught and ($Romance.robin.shop_stage isnot 'none' or $Romance.robin.shop) and (!$Romance.robin.rebellion or $Romance.robin.bailey_defeated) and C.npc.Robin.trauma lt 50>>
-    <br><<lanLink ['Make Robin start again (0:10)', '让罗宾重写 (0:10)'] 'Deadwood Reblooms Robin Night Push'>><</lanLink>>
-  <</if>>
-  <br><br><<getouticon>><<lanLink ['Say good night and leave', '道声晚安并离开'] 'Orphanage'>><<endevent>><</lanLink>>
+  <br><br><<main_hall_icon>><<lanLink ['Main hall (0:01)', '回大厅 (0:01)'] 'Orphanage'>><<pass 1>><<endevent>><</lanLink>>
 <<else>>
   <<lanSwitch 'Robin has already settled in for the night.' '罗宾今晚已经歇下了。'>>
-  <br><br><<getouticon>><<lanLink ['Return to the orphanage', '返回孤儿院'] 'Orphanage'>><<endevent>><</lanLink>>
+  <br><br><<main_hall_icon>><<lanLink ['Main hall (0:01)', '回大厅 (0:01)'] 'Orphanage'>><<pass 1>><<endevent>><</lanLink>>
 <</if>>
 
 :: Deadwood Reblooms Robin Night Listen
@@ -115,7 +129,7 @@
 <<else>>
   <<lanSwitch 'It is time to let Robin rest.' '该让罗宾休息了。'>>
 <</if>>
-<br><br><<getouticon>><<lanLink ['Say good night and leave', '道声晚安并离开'] 'Orphanage'>><<endevent>><</lanLink>>
+<br><br><<main_hall_icon>><<lanLink ['Main hall (0:01)', '回大厅 (0:01)'] 'Orphanage'>><<pass 1>><<endevent>><</lanLink>>
 
 :: Deadwood Reblooms Robin Night Tomorrow
 <<effects>><<deadwood-reblooms-robin-night-context>>
@@ -126,7 +140,7 @@
   <<if !_robin_night_pending or $passage isnot _robin_night_source or !_robin_night.night.finish()>><<deadwood-reblooms-robin-night-return>><<exit>><</if>>
   <<npc Robin>><<person1>>
   <<if C.npc.Robin.trauma gte 50>>
-    <<lanSwitch 'You ask what would make tomorrow easier. Robin thinks for a moment and chooses just one thing: to start with breakfast together. You write it down and leave the rest for daylight.' '你问明天怎样能轻松些。罗宾想了一会，只挑了一件事：一起吃早饭。你把它记下，其他事情留到天亮再说。'>>
+    <<lanSwitch 'You ask what would make tomorrow easier. Robin thinks for a moment and chooses just one thing: <span class="teal">to start with breakfast together.</span> You write it down and leave the rest for daylight.' '你问明天怎样能轻松些。罗宾想了一会，只挑了一件事：<span class="teal">一起吃早饭。</span>你把它记下，其他事情留到天亮再说。'>>
     <<npcincr Robin dom 1>><<npcincr Robin trauma -2>><<npcincr Robin love 1>><<gdom>><<lrtrauma>><<glove>>
   <<elseif $Romance.robin.rebellion and !$Romance.robin.bailey_defeated>>
     <<lanSwitch 'Robin writes a few names on the back of a receipt. "I can ask them. Not in the hall, though. Bailey will hear." You agree to wait until everyone has finished their lessons. Robin folds the paper into a pocket.' '罗宾在收据背面写下几个名字。“我可以去问他们。不过别在大厅，贝利会听见。”你们约好等大家下课再谈。罗宾把纸折好，塞进口袋。'>>
@@ -151,7 +165,7 @@
 <<else>>
   <<lanSwitch 'It is time to let Robin rest.' '该让罗宾休息了。'>>
 <</if>>
-<br><br><<getouticon>><<lanLink ['Say good night and leave', '道声晚安并离开'] 'Orphanage'>><<endevent>><</lanLink>>
+<br><br><<main_hall_icon>><<lanLink ['Main hall (0:01)', '回大厅 (0:01)'] 'Orphanage'>><<pass 1>><<endevent>><</lanLink>>
 
 :: Deadwood Reblooms Robin Night Stay
 <<effects>><<deadwood-reblooms-robin-night-context>>
@@ -167,41 +181,51 @@
     <<option 'EN'>>
       "A little while," Robin agrees. You sit beside the desk.
       <<if !pcAreArmsBound('both')>>
-        Robin reaches for your hand, and lets go only when you both stand.
+        <<He>> reaches for your hand and rests <<his>> head against your shoulder.
       <<else>>
-        Robin moves <<his>> chair close enough for your shoulders to touch.
+        <<He>> pulls <<his>> chair closer until your shoulders touch.
       <</if>>
-      "Good night," <<he>> says, looking up at you.
       <br><br>
-      <span class='lewd'>Robin's knees knock yours when <<he>> shifts, and <<he>> does not move them away. When you close your hand around <<his>> wrist, <<he>> goes still and lets out a very small breath through <<his>> nose. <<His>> thumb works slow circles on the back of your hand, warmer and sweatier each time, and <<he>> leans in until <<his>> forehead rests against your shoulder. "I— I don't want you to go yet," <<he>> says into the fabric, so quietly you almost miss it. "You could… stay. If you wanted."</span>
-      <<if C.npc.Robin.trauma gte 50>><<He>> curls <<his>> fingers tightly into your sleeve, flinching slightly at every creak in the corridor outside. "Please don't leave me by myself tonight."<<elseif C.npc.Robin.lust gte 60>><<His>> free hand slips under the hem of your shirt, palm hot against your lower back as <<he>> pulls you closer on the chair.<<elseif C.npc.Robin.dom gte 60>><<He>> doesn't ask twice. Instead, <<he>> gently tugs your wrist to keep you seated beside <<him>>, eyes steady and sure.<</if>>
+      Neither of you says much for a few minutes. When you move to stand up, Robin does not let go straight away.
+      <<if C.npc.Robin.lust gte 60>>
+        <<He>> shifts closer and tucks <<his>> fingers under the hem of your shirt. "I don't want to go to sleep yet," <<he>> says quietly.
+      <<elseif C.npc.Robin.dom gte 60>>
+        <<He>> gives your hand a gentle tug to keep you seated. "Stay a bit longer," <<he>> says.
+      <<else>>
+        "You can stay tonight, if you want," <<he>> says, looking at the floor.
+      <</if>>
     <<option 'CN'>>
       “坐一会就好。”罗宾答应了。你在桌旁坐下。
       <<if !pcAreArmsBound('both')>>
-        罗宾伸手握住你的手，直到你们起身才松开。
+        <<He>>拉过你的手，把头靠在你肩上。
       <<else>>
-        罗宾把椅子挪近，肩膀靠在你肩边。
+        <<He>>把椅子挪近，肩膀挨着你。
       <</if>>
-      “晚安。”<<he>>抬头看着你说。
       <br><br>
-      <span class='lewd'>罗宾挪动时膝盖撞上你的，却没有收回去。你扣住<<his>>手腕，<<he>>立刻僵住，鼻子里漏出一声很轻的呼气。<<His>>拇指在你手背上一圈圈慢慢蹭，掌心的汗一次比一次多，最后把额头抵在你肩上。“我、我还不想让你走。”<<he>>把这句话闷进布料里，轻得几乎听不见。“你要是愿意……也可以留下。”</span>
-      <<if C.npc.Robin.trauma gte 50>><<He>>手指死死攥住你的袖口，门外走廊一有响动就微微一颤。“今晚别留我一个人好不好。”<<elseif C.npc.Robin.lust gte 60>><<He>>空着的那只手悄悄探进你衣摆下，掌心发烫地贴着你的后腰，把你往椅子这边又拉近了些。<<elseif C.npc.Robin.dom gte 60>><<He>>没有再客套地多问，只是稳稳拉住你的手腕让你留在身旁，眼神笃定又温柔。<</if>>
+      有几分钟谁都没说话。等你准备起身时，罗宾没有马上松开。
+      <<if C.npc.Robin.lust gte 60>>
+        <<He>>往你身边凑了凑，手指轻轻拽住你的衣摆。“我还不想睡。”<<he>>小声说。
+      <<elseif C.npc.Robin.dom gte 60>>
+        <<He>>轻轻拽了拽你的手腕，不让你起身。“再多待一会儿嘛。”<<he>>说。
+      <<else>>
+        “你要是愿意，今晚也可以留下来。”<<he>>低头看着地板说。
+      <</if>>
   <</language>>
   <<if !pcAreArmsBound('both')>><<holdHands 'Robin' 'romantic'>><</if>>
   <<npcincr Robin love 2>><<npcincr Robin trauma -2>><<stress -8>><<glove>><<lrtrauma>><<lstress>>
   <<if !pcAreArmsBound('both')>>
-    <br><br><<loveicon>><<lanLink ['Stay the night with Robin', '今晚留下来陪罗宾'] 'Robin Room Bed Intro'>>
+    <br><br><<bedroomicon>><<lanLink ['Stay with Robin', '留下来陪罗宾'] 'Robin Room Bed Intro'>>
       <<deadwood-reblooms-robin-night-context>>
       <<if !_robin_night_safe or $passage isnot 'Deadwood Reblooms Robin Night Stay' or !$robin.romance
         or C.npc.Robin.love lt 50 or C.npc.Robin.trauma gte 50 or pcAreArmsBound('both')>>
         <<if !$nextPassage>><<set $nextPassage to 'Orphanage'>><<endevent>><</if>>
       <</if>>
-    <</lanLink>><br>
+    <</lanLink>>
   <</if>>
 <<else>>
   <<lanSwitch 'It is time to let Robin rest.' '该让罗宾休息了。'>>
 <</if>>
-<br><br><<getouticon>><<lanLink ['Say good night and leave', '道声晚安并离开'] 'Orphanage'>><<endevent>><</lanLink>>
+<br><br><<main_hall_icon>><<lanLink ['Main hall (0:01)', '回大厅 (0:01)'] 'Orphanage'>><<pass 1>><<endevent>><</lanLink>>
 
 :: Deadwood Reblooms Robin Night Push
 <<effects>><<deadwood-reblooms-robin-night-context>>
@@ -218,7 +242,7 @@
 <<else>>
   <<lanSwitch 'It is time to let Robin rest.' '该让罗宾休息了。'>>
 <</if>>
-<br><br><<getouticon>><<lanLink ['Say good night and leave', '道声晚安并离开'] 'Orphanage'>><<endevent>><</lanLink>>
+<br><br><<main_hall_icon>><<lanLink ['Main hall (0:01)', '回大厅 (0:01)'] 'Orphanage'>><<pass 1>><<endevent>><</lanLink>>
 
 :: Deadwood Reblooms Robin School Wake Widgets [widget]
 <<widget 'deadwood-reblooms-robin-school-wake'>>

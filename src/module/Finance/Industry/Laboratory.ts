@@ -4,6 +4,7 @@ import Industry, { type FactoryState } from './Industry';
 
 type Ingredient = 'phial' | 'flower';
 type Buyer = 'compound' | 'broker' | 'shop';
+type Discussion = 'ask' | 'accept' | 'hire' | 'freight';
 type Contact = 'remy' | 'harper' | 'sirris' | 'sydney';
 
 interface Batch {
@@ -48,11 +49,12 @@ export interface DistributionState {
   harper_until: number;
   shop_approved: boolean;
   inspected: boolean;
-  talks: Partial<Record<Contact, { day: number; choice: 'ask' | 'accept' | 'hire' }>>;
+  talks: Partial<Record<Contact, { day: number; choice: Discussion }>>;
 }
 
 export default class Laboratory {
   public readonly terms = terms;
+  public readonly freight = 'deadwood-reblooms:nightFreight';
 
   public get remyAvailable(): boolean {
     return (
@@ -94,6 +96,11 @@ export default class Laboratory {
 
   public get competition(): boolean {
     return V.Finance.industry.distribution.pressure_until > Math.floor(Time.days);
+  }
+
+  public get nightFreight(): boolean {
+    const { ascension } = this.finance.company;
+    return this.competition && !V.Finance.industry.distribution.exclusive && !!ascension.pulse && !ascension.missing.length && !this.finance.core.npc.memory('Remy').has(this.freight);
   }
 
   public get harper(): boolean {
@@ -225,7 +232,7 @@ export default class Laboratory {
     return true;
   }
 
-  public discuss(person: Contact, choice: 'ask' | 'accept' | 'hire' = 'ask'): boolean {
+  public discuss(person: Contact, choice: Discussion = 'ask'): boolean {
     const { distribution } = V.Finance.industry;
     const passage = this.finance.core.passage.title;
     const talk = distribution.talks[person];
@@ -244,7 +251,11 @@ export default class Laboratory {
       (talk?.day === Math.floor(Time.days) && (choice === 'ask' || talk.choice === choice))
     )
       return false;
-    if (choice === 'hire') {
+    if (choice === 'freight') {
+      if (person !== 'remy' || !this.nightFreight || !this.finance.core.npc.memory('Remy').add(this.freight)) return false;
+      // 只恢复本次取货。原有订单、库存、下次施压的销量门槛均不变。
+      distribution.pressure_until = 0;
+    } else if (choice === 'hire') {
       if (person !== 'harper' || !distribution.inspected || distribution.harper_until > Math.floor(Time.days) || !this.industry.ready) return false;
       // 先结清已过去的生产日，再开始顾问合约，不能倒填旧批次的加成。
       this.industry.advance(Math.floor(Time.days));
@@ -282,6 +293,7 @@ export default class Laboratory {
       }
       this.consume(this.industry.current, 1, false, person === 'sirris');
     }
+    if (person === 'harper' && this.finance.company.ascension.pulse) this.finance.core.npc.memory('Harper').add('deadwood-reblooms:pulseDiscussed');
     distribution.talks[person] = { day: Math.floor(Time.days), choice };
     return true;
   }

@@ -2,11 +2,11 @@
 
 <<widget 'deadwood-reblooms-finance-notes'>>
   <<set _journal_finance to maplebirch.get('Finance'), _journal_bank to $Finance.bank, _journal_company to $Finance.company, _journal_adrian to $Finance.adrian>>
-  <<set _finance_offer to $Finance.orphanage.offer isnot null and !_journal_finance.orphanage.boughtOut>>
+  <<set _finance_offer to $Finance.orphanage.offer and (!_journal_finance.orphanage.pcFree or ($Finance.orphanage.offer.robin and !_journal_finance.orphanage.robinFree))>>
   <<set _homes to _journal_finance.realEstate.properties.filter(house => !house.tenure && _journal_finance.realEstate.owns(house.id))>>
   <<set _due to _journal_finance.billsDue>>
   <<if _finance_offer or _journal_bank.loan_debt or _journal_bank.credit_debt or $Finance.collection.advance or $Finance.collection.amount
-    or _journal_company.name or _journal_company.avery.invited or _journal_company.avery.date_state or _journal_company.ascension.recognized
+    or _journal_company.name or _journal_company.avery.invited or _journal_company.avery.date_state or _journal_company.ascension.recognized or (!_journal_company.ascension.ascended and !$avery_fate and _journal_company.ascension.clues.length)
     or (_journal_adrian.career gt 0 and _journal_adrian.career lt 5) or _journal_adrian.till or C.npc.Adrian.love gte 10 or _due gt 0>>
     <hr>
     <h1 class='header gold bold'><<lanSwitch 'Finances' '财务'>></h1>
@@ -47,38 +47,24 @@
       <</if>>
       <<if _finance_offer>>
         <li>
-          <<language>>
-            <<option 'EN'>>
-              Bailey has quoted separate buyouts for your rent and Robin's.
-            <<option 'CN'>>
-              贝利已经分别给你和罗宾的房租买断开了价。
-          <</language>>
-          <<if !$Finance.orphanage.agreed and !$Finance.orphanage.robin_bought_out>>
-            <<language>>
-              <<option 'EN'>>
-                To pay for Robin, talk to <<nnpc_him 'Robin'>> in <<nnpc_his 'Robin'>> room first. You can settle your own contract separately.
-              <<option 'CN'>>
-                要结清罗宾那份，先回房间和<<nnpc_him 'Robin'>>谈谈。你自己的那份可以单独办理。
-            <</language>>
+          <<if _journal_finance.orphanage.signature>>
+            <<lanSwitch 'Bailey wants Robin’s signature before I can pay off the rent for Robin’s room.' '要替罗宾买断房租，得先拿给罗宾签字。'>>
+          <<elseif _journal_finance.orphanage.pcFree>>
+            <<lanSwitch 'I can pay off Robin’s rent at Bailey’s office between 7:00 and 9:45.' '7:00 到 9:45 可以去贝利办公室买断罗宾的房租。'>>
           <<else>>
-            <<language>>
-              <<option 'EN'>>
-                Bailey is in the office from 7:00. Get there by 9:45 to sign and pay.
-              <<option 'CN'>>
-                贝利 7:00 到办公室。要签字付钱，最迟得在 9:45 到。
-            <</language>>
+            <<lanSwitch 'I can pay off the rent at Bailey’s office between 7:00 and 9:45.' '7:00 到 9:45 可以去贝利办公室买断房租。'>>
           <</if>>
         </li>
       <</if>>
 
       <<if _journal_adrian.till or C.npc.Adrian.love gte 10>>
-        <li><span class='gold'><<lanSwitch 'Adrian' '阿德里安'>></span> ·
+        <li>
           <<if _journal_adrian.till is 'covered'>>
             <<lanSwitch 'Adrian owes me £50. We agreed to meet at the café after work.' '阿德里安欠我五十镑，约好下班后在对街咖啡馆还。'>>
           <<elseif _journal_adrian.last_offence>>
             <<lanSwitch 'I owe Adrian an apology. I can catch up at the bank.' '我欠阿德里安一句道歉。上班时去银行找找吧。'>>
           <<else>>
-            <<lanSwitch 'We meet at the café opposite the financial centre. After five on weekdays, from ten at weekends. It shuts at nine.' '我们约在金融中心对面的咖啡馆见。工作日傍晚五点以后，周末上午十点起。店里晚上九点打烊。'>>
+            <<lanSwitch 'I can meet Adrian at the café opposite the financial centre from 17:00 on weekdays or 10:00 at weekends. It closes at 21:00.' '阿德里安常去金融中心对面的咖啡馆。工作日 17:00、周末 10:00 以后可以去找人。咖啡馆 21:00 打烊。'>>
           <</if>>
         </li>
       <</if>>

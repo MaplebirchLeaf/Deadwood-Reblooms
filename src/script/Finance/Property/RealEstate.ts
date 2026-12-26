@@ -3,6 +3,9 @@ import Locations from './Locations';
 export default function RealEstate(maplebirch: typeof window.maplebirch): void {
   Locations(maplebirch);
   maplebirch.tool.addTo('CustomLinkZone', { widget: [-1, 'deadwood-reblooms-company-suite-link'], passage: 'Office Lobby' });
+  maplebirch.tool.macro.before('farm_cottage_options', function () {
+    new maplebirch.SugarCube.Wikifier(this.output, "<<deadwood-reblooms-rural-invite 'Alex'>><<deadwood-reblooms-rural-entry>>");
+  });
   const realEstate = maplebirch.get('Finance')!.realEstate;
   // 原版用 $passage 作菜谱标题和烹饪后的返回地址。这里只改标题。
   maplebirch.tool.macro.after(
@@ -114,7 +117,6 @@ export default function RealEstate(maplebirch: typeof window.maplebirch): void {
       ]
     },
     widgetPassage: {
-      'Farm Widgets': [{ src: '<<widget "farm_cottage_options">>', applyafter: "<<deadwood-reblooms-rural-invite 'Alex'>><<deadwood-reblooms-rural-entry>>", expected: 1 }],
       'Gwylan Widgets': [{ src: '<<gwylanOptionsService>>', applybefore: "<<deadwood-reblooms-rural-invite 'Gwylan'>>", expected: 1 }],
       'Widgets Kylar': [{ src: '<<if _lewdIdea>>', applybefore: '<<deadwood-reblooms-property-invitation-menu>>\n\t\t', expected: 1 }],
       'Widgets Whitney': [{ src: '<<if !_noOptions>>', applyafter: '\n\t\t\t<<deadwood-reblooms-property-invitation-menu>>', expected: 1 }],

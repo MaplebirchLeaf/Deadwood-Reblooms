@@ -113,15 +113,15 @@ export default class PropertyLife {
     return bath;
   }
 
-  public get pending(): boolean {
+  public pending(minutes = 10) {
     const daily = V.Finance.real_estate.life.daily;
-    const property = this.estate.current;
-    if (!daily || daily.choice || !property || daily.property !== property.id || daily.day !== Math.floor(Time.days) || !this.available) return false;
+    if (!daily || daily.property !== this.estate.current?.id || daily.day !== Math.floor(Time.days) || !this.available) return;
+    if (daily.choice && !(daily.kind === 'resident' && daily.choice === 'leave')) return;
     const outings = this.estate.outings;
-    if (outings.note || outings.memory || outings.offer || outings.waiting || outings.travelling || this.estate.banquet.active) return false;
-    if (daily.kind === 'staff') return !!daily.role && this.estate.staff.active(daily.role) && !!V.per_npc?.[this.estate.staff.key(daily.role)];
-    if (daily.kind === 'resident') return this.present(daily.partner, property.id, 10);
-    return true;
+    if (outings.note || outings.memory || outings.offer || outings.waiting || outings.travelling || this.estate.banquet.active) return;
+    if (daily.kind === 'staff' && (!daily.role || !this.estate.staff.active(daily.role) || !V.per_npc?.[this.estate.staff.key(daily.role)])) return;
+    if (daily.kind === 'resident' && !this.present(daily.partner, daily.property, minutes)) return;
+    return daily;
   }
 
   public arrive(): void {
@@ -151,16 +151,9 @@ export default class PropertyLife {
   }
 
   public finish(choice: NonNullable<PropertyLifeState['daily']>['choice']): boolean {
-    const daily = V.Finance.real_estate.life.daily;
-    const property = this.estate.current;
-    if (!daily || daily.choice || !property || daily.property !== property.id || daily.day !== Math.floor(Time.days) || !this.available) return false;
-    const outings = this.estate.outings;
-    if (outings.note || outings.memory || outings.offer || outings.waiting || outings.travelling || this.estate.banquet.active) return false;
-    if (!choice || !['join', 'help', 'read', 'leave'].includes(choice)) return false;
-    if (choice !== 'leave' && choice !== ({ resident: 'join', staff: 'read', house: 'help' } as const)[daily.kind]) return false;
-    // 开始前由 pending 预留完整时间，完成后只确认本人仍在场，不再要求额外空闲十分钟。
-    if (daily.kind === 'resident' && !this.present(daily.partner, property.id, 0)) return false;
-    if (daily.kind === 'staff' && (!daily.role || !this.estate.staff.active(daily.role) || !V.per_npc?.[this.estate.staff.key(daily.role)])) return false;
+    const daily = this.pending(0);
+    if (!daily || !choice) return false;
+    if (choice === 'leave' ? daily.kind !== 'resident' || daily.choice : choice !== ({ resident: 'join', staff: 'read', house: 'help' } as const)[daily.kind]) return false;
     if (choice === 'help' && window.pcAreArmsBound('both')) return false;
     daily.choice = choice;
     return true;

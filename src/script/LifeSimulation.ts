@@ -12,6 +12,8 @@ export default function LifeSimulation(maplebirch: typeof window.maplebirch): vo
   tool.addTo('Journal', 'deadwood-reblooms-school-journal', 'deadwood-reblooms-history-journal', 'deadwood-reblooms-pool-party-journal');
   maplebirch.get('DeadwoodReblooms')!.debug.register('LifeSimulation', {
     title: ['Life Simulation', '模拟人生'],
+    traits: "<<deadwood-reblooms-debug-life 'traits'>>",
+    journal: "<<run maplebirch.get('LifeSimulation').preview('journal')>>",
     tests: [
       ['Symbiosis in combat', '共生战斗', "<<deadwood-reblooms-debug-life 'symbiosis'>>"],
       ['Gym training', '健身房训练', "<<deadwood-reblooms-debug-life 'gym'>>"],

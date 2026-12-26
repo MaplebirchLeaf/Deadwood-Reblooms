@@ -9,13 +9,14 @@ export default class Receipt {
     const panel = document.getElementById('deadwood-reblooms-finance-result')?.parentElement?.querySelector<HTMLElement>('[id^="deadwood-reblooms-finance-"][id$="-panel"]');
     if (!panel) return;
     const { SugarCube } = this.finance.core;
-    if (loaded) {
-      panel.replaceChildren(SugarCube.Wikifier.wikifyEval(`<<${panel.id}>>`));
-      return;
+    if (!loaded) {
+      const entry = SugarCube.State.current!.variables.Finance as FinanceState;
+      const { bank, brokerage, market } = V.Finance;
+      entry.account_receipt = { bank: clone(bank), brokerage: clone(brokerage), cash: V.money, market_seed: market.seed };
     }
-    const entry = SugarCube.State.current!.variables.Finance as FinanceState;
-    const { bank, brokerage, market } = V.Finance;
-    entry.account_receipt = { bank: clone(bank), brokerage: clone(brokerage), cash: V.money, market_seed: market.seed };
+    panel.replaceChildren(SugarCube.Wikifier.wikifyEval(`<<${panel.id}>>`));
+    if (panel.id === 'deadwood-reblooms-finance-exchange-trade-panel')
+      SugarCube.Wikifier.wikifyEval("<<run Dynamic.render('deadwood-reblooms-finance-order-holding', 'deadwood-reblooms-finance-trade-actions')>>");
   }
 
   public restore(): void {

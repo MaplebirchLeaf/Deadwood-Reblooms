@@ -5,31 +5,30 @@ export default function Deviancy(maplebirch: MaplebirchCore): void {
 
   const { mirrors } = maplebirch.get('Breakthroughs')!;
   mirrors.register('home', {
-    source: 'Eerie Mirror',
-    before: '<<crimeicon "mark">>',
-    discover: ['Mirror'],
+    source: ['Eerie Mirror', 'Mirror'],
     name: ['your bedroom mirror', '卧室的镜子'],
-    link: ['Climb through the bedroom mirror', '从卧室镜子爬出去'],
+    link: ['Climb through the bedroom mirror', '穿过卧室的镜子'],
     exit: 'Deadwood Reblooms Deviancy Mirror Home'
   });
   mirrors.register('farm', {
-    source: 'Farm Mirror',
+    source: ['Farm Mirror'],
     name: ['the farm mirror', '农场的镜子'],
-    link: ['Climb through the farm mirror', '从农场镜子爬出去'],
+    link: ['Climb through the farm mirror', '穿过农场的镜子'],
     exit: 'Deadwood Reblooms Deviancy Mirror Farm'
   });
   mirrors.register('tower', {
-    source: 'Bird Tower Mirror',
+    source: ['Bird Tower Mirror'],
     name: ['the tower mirror', '高塔的镜子'],
-    link: ['Climb through the tower mirror', '从高塔的镜子爬出去'],
-    exit: 'Deadwood Reblooms Deviancy Mirror Tower'
+    link: ['Climb through the tower mirror', '穿过高塔的镜子'],
+    exit: 'Deadwood Reblooms Deviancy Mirror Tower',
+    available: () => V.bird.upgrades?.mirror === 1
   });
   mirrors.register('temple', {
-    source: 'Temple Mirror',
-    before: '<<mirror ',
+    source: ['Temple Mirror'],
     name: ['the temple mirror', '神殿宿舍的镜子'],
-    link: ['Climb through the temple mirror', '从神殿宿舍的镜子爬出去'],
-    exit: 'Deadwood Reblooms Deviancy Mirror Temple'
+    link: ['Climb through the temple mirror', '穿过神殿宿舍的镜子'],
+    exit: 'Deadwood Reblooms Deviancy Mirror Temple',
+    available: () => ['monk', 'priest'].includes(V.temple_rank)
   });
   maplebirch.tool.inject({
     locationPassage: {

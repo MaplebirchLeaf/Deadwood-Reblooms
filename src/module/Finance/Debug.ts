@@ -11,12 +11,9 @@ export default class FinanceDebug {
 
   // 只在原版日志内容渲染期间使用示例数据，不触发时间、成就或付款。
   public journal(): void {
-    if (!V.debug) return;
-    const original = V.Finance;
     const day = Math.floor(Time.days);
-    try {
-      const sample = structuredClone(defaults);
-      V.Finance = sample;
+    const sample = structuredClone(defaults);
+    Debug.journal('<<deadwood-reblooms-finance-notes>>', { Finance: sample }, () => {
       Object.assign(sample.bank, {
         opened: true,
         credit_debt: 6500,
@@ -66,23 +63,79 @@ export default class FinanceDebug {
         fight_used: false
       };
       Object.assign(sample.donations.total, { school: 10000, hospital: 10000, orphanage: 10000, temple: 10000 });
-      Debug.preview('deadwood-reblooms-finance-journal', '52rem');
-    } finally {
-      V.Finance = original;
+    });
+  }
+
+  private counter(test: string): string {
+    const { Finance, money, id } = V;
+    const history = clone({ npcMemories: V.npcMemories, moneyStats: V.moneyStats, npc: V.maplebirch.npc });
+    const people = ['Adrian', 'Marlow'].map(name => [name, clone(C.npc[name])] as const);
+    const elite = test === 'private';
+    Debug.start(elite ? 'Banking' : 'Finance', elite ? /^Deadwood Reblooms (?:Financial Centre (?:Bank\b|Share Loan)|Business Loan)/ : scenes, () => {
+      Object.assign(V, { Finance, money, id, npcMemories: history.npcMemories, moneyStats: history.moneyStats });
+      V.maplebirch.npc = history.npc;
+      for (const [name, npc] of people) Object.assign(C.npc[name], npc);
+      // 离开测试时，目标段落的存档快照已经建立。
+      this.finance.core.SugarCube.Wikifier.wikifyEval('<<run updateMoment("Finance", "money", "id", "moneyStats", "npcMemories", "maplebirch", "NPCName")>>');
+    });
+    V.Finance = structuredClone(defaults);
+    V.money = 100000;
+    V.id = 1;
+    const day = Math.floor(Time.days);
+    this.finance.market.advance(day);
+    const { bank, brokerage, casino } = V.Finance;
+    if (test === 'centre') return 'Deadwood Reblooms Financial Centre';
+    if (test === 'casino') {
+      casino.chips = 100000;
+      return 'Deadwood Reblooms Finance Casino';
     }
+    this.finance.bank.open();
+    this.finance.bank.debit();
+    if (elite) {
+      bank.account_tier = 'private';
+      bank.balance = this.finance.terms.account_tiers.private.balance * 100;
+      return 'Deadwood Reblooms Financial Centre Bank';
+    }
+    if (test === 'bank-payment') {
+      Object.assign(bank, { credit_card: true, credit_debt: 6500, credit_due_day: day + 1, balance: 6500 });
+      return 'Deadwood Reblooms Financial Centre Bank Credit';
+    }
+    this.finance.market.open();
+    brokerage.cash = 1000000;
+    brokerage.holdings.AVY = 100;
+    brokerage.costs.AVY = 100 * V.Finance.market.prices.AVY;
+    return 'Deadwood Reblooms Financial Centre Securities Orders';
+  }
+
+  private dinner(): string {
+    Debug.isolate(
+      'Finance',
+      /^Deadwood Reblooms Property Daily(?: Finish)?$/,
+      ['Finance', 'dateCount', 'loveInterest', 'averyromance', 'averyragerevealed', 'averySeen', 'npcMemories', 'NPCList', 'daily', 'weatherObj', 'stress', 'location', 'outside', 'phase'],
+      ['Avery']
+    );
+    Time.setTime(22, 10);
+    this.finance.core.SugarCube.Wikifier.wikifyEval("<<initnpc 'Avery'>><<endevent>>");
+    Object.assign(C.npc.Avery, { state: 'active', love: 60, rage: 0 });
+    V.dateCount.Avery = 1;
+    V.loveInterest.primary = 'Avery';
+    V.averyromance = 1;
+    V.stress = 0;
+    const estate = (V.Finance.real_estate = structuredClone(defaults.real_estate));
+    estate.owned.high = true;
+    estate.residents.high = ['Avery'];
+    this.finance.realEstate.managementFor('high');
+    this.finance.realEstate.visit('high');
+    estate.life.daily_day = Math.floor(Time.days);
+    estate.life.daily = { day: estate.life.daily_day, property: 'high', kind: 'resident', variant: 2, partner: 'Avery', role: null, choice: null };
+    return 'Deadwood Reblooms Property Daily';
   }
 
   public start(test: string): string | undefined {
     Debug.stop();
-    if (test === 'private') {
-      const { Finance, money } = V;
-      Debug.start('Banking', /^Deadwood Reblooms (?:Financial Centre (?:Bank\b|Share Loan)|Business Loan)/, () => Object.assign(V, { Finance, money }));
-      V.Finance = structuredClone(defaults);
-      Object.assign(V.Finance.bank, { opened: true, account_tier: 'private', balance: this.finance.terms.account_tiers.private.balance * 100 });
-      V.money = 50000;
-      return 'Deadwood Reblooms Financial Centre Bank';
-    }
-    if (test === 'ritual') return this.ritual();
+    if (test === 'avery-dinner') return this.dinner();
+    if (['centre', 'private', 'bank-payment', 'securities-order', 'casino'].includes(test)) return this.counter(test);
+    if (test.startsWith('ritual')) return this.ritual(test);
     if (test === 'rebuke') {
       const { ascended } = V.Finance.company.ascension;
       Debug.start('Finance', /^Hypnotist Test Tentacles$/, () => {
@@ -137,10 +190,10 @@ export default class FinanceDebug {
     if (test === 'traits') {
       const { board, shareholders } = company;
       V.Finance.company.name ||= lanSwitch('Riverside Supply', '河畔商行');
-      V.Finance.company.office = true;
-      V.Finance.company.rent_day = Math.max(day + 7, V.Finance.company.rent_day);
-      V.Finance.company.rent_arrears = 0;
-      V.Finance.collection.amount = 0;
+      if (!V.Finance.company.office) {
+        V.Finance.company.office = true;
+        V.Finance.company.rent_day = day + 7;
+      }
       V.Finance.company.board.listed_day ??= day;
       V.Finance.company.board.appointment_day ??= day;
       board.dividends.start();
@@ -194,11 +247,6 @@ export default class FinanceDebug {
       realEstate.meetResident('Adrian', 'high');
       return 'Deadwood Reblooms Property Evening Together';
     }
-    if (test === 'casino') {
-      V.money = Math.max(100000, V.money);
-      casino.chips = Math.max(100000, casino.chips);
-      return 'Deadwood Reblooms Finance Casino';
-    }
     if (test === 'sluice' || test === 'lakeside') {
       estate.owned[test] = true;
       const house = realEstate.managementFor(test);
@@ -206,7 +254,6 @@ export default class FinanceDebug {
       realEstate.visit(test);
       return 'Deadwood Reblooms Property Home';
     }
-    if (test === 'centre') return 'Deadwood Reblooms Financial Centre';
     bank.opened = bank.debit_card = true;
     const funds = (amount: number) => {
       bank.balance += Math.max(0, amount - this.finance.availableBank);
@@ -222,17 +269,6 @@ export default class FinanceDebug {
         }
         return 'Deadwood Reblooms Property Management';
       }
-      case 'bank-payment':
-        bank.credit_card = true;
-        bank.credit_debt ||= 6500;
-        bank.credit_due_day = day + 1;
-        funds(bank.credit_debt);
-        return 'Deadwood Reblooms Financial Centre Bank Credit';
-      case 'securities-order':
-        brokerage.opened = true;
-        brokerage.cash = Math.max(brokerage.cash, 1000000);
-        V.money = Math.max(50000, V.money);
-        return 'Deadwood Reblooms Financial Centre Securities Orders';
       case 'rental-leak': {
         const house = realEstate.managementFor('cliff');
         estate.owned.cliff = house.rented = true;
@@ -336,14 +372,17 @@ export default class FinanceDebug {
     }
   }
 
-  private ritual(): string {
-    const { Finance, avery_tower, avery_fate, fake_artefact, silenceNotifications, willpower, world_corruption_hard, auriga_scar } = V;
-    const gwylan = clone(V.gwylan);
-    const guests = ['Gwylan', 'Avery', 'Remy', 'Harper', 'Quinn'].map(name => clone(C.npc[name]));
-    Debug.start('Skyscraper', /^(?:Skyscraper |Deadwood Reblooms Company (?:Avery Ceremony|Ascension Proposal))/, () => {
-      Object.assign(V, { Finance, avery_tower, avery_fate, fake_artefact, silenceNotifications, willpower, world_corruption_hard, auriga_scar, gwylan });
-      for (const npc of guests) Object.assign(C.npc[npc.nam], npc);
+  private ritual(test: string): string {
+    const { Wikifier } = this.finance.core.SugarCube;
+    Wikifier.wikifyEval('<<freezePlayerStats>>');
+    const before = V.frozenValues;
+    delete V.frozenValues;
+    delete V.statFreeze;
+    Debug.start('Skyscraper', /^(?:Skyscraper |Deadwood Reblooms (?:Company (?:Avery Ceremony|Ascension Proposal)|Remy Laboratory$))/, () => {
+      V.frozenValues = before;
+      Wikifier.wikifyEval('<<unfreezePlayerStats>><<run updateMoment()>>');
     });
+    if (!V.avery_mansion) Wikifier.wikifyEval('<<avery_mansion_init>>');
     V.Finance = structuredClone(defaults);
     const day = Math.floor(Time.days);
     this.finance.market.advance(day);
@@ -353,8 +392,32 @@ export default class FinanceDebug {
     state.board.appointment_day = day;
     state.avery.invited = true;
     state.shareholders.funded_stages = shareholders.terms.tower_stages.map(part => part.stage);
-    Object.assign(state.ascension, { prepared_day: day - 1, clues: ['bailey', 'bank', 'equipment'] });
+    state.ascension.prepared_day = day - 1;
+    if (test !== 'ritual-blind') state.ascension.clues = ['road', 'bank', 'equipment'];
+    if (test === 'ritual-freight') {
+      const { industry } = this.finance;
+      Time.setTime(11, 0);
+      Wikifier.wikifyEval('<<initnpc "Remy">><<endevent>>');
+      Object.assign(C.npc.Remy, { init: 1, state: 'active' });
+      Memories.Remy.add('metAtRidingSchool');
+      this.finance.core.npc.memory('Remy').delete(industry.laboratory.freight);
+      Object.assign(V, { location: 'riding_school', outside: 1, id: 1, stress: 0, exposed: 0, avery_fate: 'ascended' });
+      V.alexFarm.stage = 9;
+      industry.current.laboratory.installed = true;
+      Object.assign(V.Finance.industry.distribution, {
+        pressure_until: day + industry.laboratory.terms.pressure_days,
+        pressure_level: 1,
+        independent_sales: industry.laboratory.terms.pressure_threshold
+      });
+      Object.assign(state.ascension, { ascended: true, recognized: true, pulse: 'refused' });
+      return 'Deadwood Reblooms Remy Laboratory';
+    }
     Object.assign(V, { avery_tower: { intro: 1, stage: 3, progress: 100, effects: [] }, avery_fate: '', fake_artefact: false, silenceNotifications: true, willpower: V.willpowermax });
+    if (test === 'ritual-pulse') {
+      V.avery_fate = 'ascended';
+      Object.assign(state.ascension, { proposed: true, accepted: true, ascended: true });
+      return 'Skyscraper Ascend 2';
+    }
     return 'Skyscraper Party 11';
   }
 

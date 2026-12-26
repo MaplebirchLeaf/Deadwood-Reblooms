@@ -63,18 +63,14 @@ export default function Trinity(maplebirch: typeof window.maplebirch) {
       // 复用原版本次祈祷的 $rng。81–90 共十个结果，保留三种原版存在的区间。
       'Temple Prayer': [
         {
-          src: '<<if $rng is 100 or $rng gte 91 and $worn.neck.name is "holy pendant">>',
-          to:
-            '<<if maplebirch.get("Breakthroughs").trinity.canContact and $rng gte 81 and $rng lte 90>>' +
-            '<<deadwood-reblooms-trinity-contact>>' +
-            '<<elseif $rng is 100 or $rng gte 91 and $worn.neck.name is "holy pendant">>' +
-            '<<set $Breakthroughs.trinity.prayer.holy to true>>',
-          expected: 1
+          srcmatchgroup: /\$worn\.neck\.name is "(holy|stone|dark) pendant">>/g,
+          to: '$&<<if maplebirch.get("Breakthroughs").canProgress>><<set $Breakthroughs.trinity.prayer.$1 to true>><</if>>',
+          expected: 3
         },
         {
-          srcmatchgroup: /<<elseif \$rng is (?:99|98) or \$rng gte 91 and \$worn.neck.name is "(stone|dark) pendant">>/g,
-          to: '$&<<set $Breakthroughs.trinity.prayer.$1 to true>>',
-          expected: 2
+          src: '<<elseif $rng gte 81>>',
+          applybefore: '<<elseif $rng gte 81 and maplebirch.get("Breakthroughs").trinity.canContact>><<deadwood-reblooms-trinity-contact>>',
+          expected: 1
         }
       ]
     }

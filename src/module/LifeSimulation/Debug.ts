@@ -1,8 +1,36 @@
 import Debug from '../DeadwoodReblooms/Debug';
 import type LifeSimulation from '../LifeSimulation';
+import { SCHOOL_STUDENT_ROSTER } from './School';
 
-export default function preview(this: LifeSimulation, scene: string): string {
+export default function preview(this: LifeSimulation, scene: string): string | undefined {
+  if (scene === 'journal') {
+    const sample = structuredClone(this.defaults.state);
+    sample.school.role = 'prefect';
+    sample.school.duties.completed = 3;
+    sample.school.leighton_approval_day = Time.days;
+    sample.school.bailey_signed = true;
+    Object.assign(sample.history_project, { status: 'ongoing', deadline: Time.days + 4, assistant: true, archive: 30, museum: 30 });
+    sample.pool_party.companions = [...SCHOOL_STUDENT_ROSTER];
+    Debug.journal('<<deadwood-reblooms-school-journal>><<deadwood-reblooms-history-journal>><<deadwood-reblooms-pool-party-journal $LifeSimulation.pool_party.companions>>', {
+      LifeSimulation: sample,
+      schoolNightPoolParty: 1
+    });
+    return;
+  }
   Debug.stop();
+  if (scene === 'traits') {
+    const { school, history_project } = V.LifeSimulation;
+    if (school.role === 'student') {
+      school.role = 'president';
+      school.duties.completed = Math.max(school.duties.completed, 5);
+      school.student_support = Math.max(school.student_support, 25);
+      school.staff_support = Math.max(school.staff_support, 25);
+    }
+    school.attendance_exempt = true;
+    history_project.status = 'won';
+    history_project.final = Math.max(history_project.final, 90);
+    return;
+  }
   if (scene === 'symbiosis') {
     Debug.start('Symbiosis', /^The Pod$/);
     V.molestationstart = 1;

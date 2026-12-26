@@ -1,0 +1,144 @@
+:: Deadwood Reblooms Temple Confessor Widgets [widget]
+<<widget 'deadwood-reblooms-temple-confessor-link'>>
+  <<deadwood-reblooms-temple-duty-check>>
+  <<if _duty_bishop>>
+    <<icon 'temple/watch-door.png'>><<lanLink ['Go to the side door', '走到侧门'] 'Deadwood Reblooms Temple Side Door'>><<endevent>><</lanLink>><br>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-temple-confessor-back'>>
+  <<getouticon>><<lanLink ['Return to the side door', '返回侧门'] 'Deadwood Reblooms Temple Side Door'>><<endevent>><</lanLink>><br>
+<</widget>>
+
+:: Deadwood Reblooms Temple Side Door
+<<deadwood-reblooms-temple-duty-place>>
+<<if _duty_bishop>>
+  <<lanSwitch 'At the far end of the cloister is a narrow door without a nameplate. The sounds from the hall die away here.' '回廊尽头有一扇窄门，门上没有铭牌。走到这里，大厅里的声音便听不见了。'>><br><br>
+  <<if $Temple.duties.bishop is 'accepted' or ($temple_confessor_intro and !['reported', 'refused'].includes($Temple.duties.bishop))>>
+    <<icon 'temple/sealed-note.png'>><<lanLink ['Check the sealed note', '查看密封便条'] 'Deadwood Reblooms Temple Sealed Note'>><</lanLink>><br>
+  <</if>>
+  <<if ['dusk', 'night'].includes(Time.dayState)>>
+    <<deadwood-reblooms-temple-manor-offer>>
+    <<if $spear_vessel is 'temple' and $Temple.duties.spear_disclosure and !$Temple.duties.spear_questioned>>
+      <<icon 'temple/sealed-note.png'>><<lanLink ['Answer a summons about the Spear of Virgo', '应召谈维戈之矛'] 'Deadwood Reblooms Temple Spear Witness'>><<endevent>><</lanLink>><br>
+    <</if>>
+  <<else>>
+    <<deadwood-reblooms-temple-manor-check>>
+    <<if _temple_manor_available and ['none', 'copied'].includes($Temple.duties.manor)>>
+      <<lanSwitch 'A slip under the latch reads, “After dusk.”' '门闩下压着一张纸条，上面只写了两个字：“黄昏。”'>><br>
+    <</if>>
+  <</if>><br>
+<</if>>
+<<getouticon>><<lanLink ['Return to the cloister', '返回回廊'] 'Temple Cloister'>><<endevent>><</lanLink>><br>
+
+:: Deadwood Reblooms Temple Sealed Note
+<<deadwood-reblooms-temple-duty-place>>
+<<if !_duty_bishop or (!$temple_confessor_intro and $Temple.duties.bishop isnot 'accepted')
+    or ['refused', 'reported'].includes($Temple.duties.bishop)>>
+  <<deadwood-reblooms-temple-confessor-back>>
+  <<exit>>
+<</if>>
+<<if $Temple.duties.bishop isnot 'accepted'>>
+  <<language>>
+    <<option 'EN'>>
+      A folded parchment is tucked behind the iron latch. You break the pale wax seal under your thumb.
+      <br><br>
+      “<<Sister>>, give Jordan a full account of the returned crate. We should like a copy for ourselves, in your own hand. Check the seal against the old delivery book in the scriptorium. Bring the copy to the side door after dusk. <span class='purple'>There’s no need to trouble Jordan about this second copy.</span>”
+    <<option 'CN'>>
+      铁门闩后夹着一张折起的羊皮纸。你用拇指拨开苍白的蜡封。
+      <br><br>
+      “<<sister>>，退回来的那只货箱，查到什么都照实告诉约旦。另抄一份给我们。去抄写室翻翻旧交货簿，看看封印是不是同一个。要你亲笔抄，天黑后送到侧门。<span class='purple'>至于多抄了一份的事，就不必劳烦约旦了。</span>”
+  <</language>>
+  <br><br>
+  <<icon 'temple/sealed-note.png'>>
+  <<deadwood-reblooms-temple-duty-action `['Agree to make a second copy (0:05)', '答应另抄一份 (0:05)']` 5 'Deadwood Reblooms Temple Sealed Answer'>>
+    <<set $Temple.duties.bishop to 'accepted'>>
+    <<set $Temple.duties.note to 'bishop-accepted'>>
+  <</deadwood-reblooms-temple-duty-action>>
+  <br>
+  <<refuseicon>>
+  <<deadwood-reblooms-temple-duty-action `['Refuse to keep secrets from Jordan (0:05)', '拒绝瞒着约旦行事 (0:05)']` 5 'Deadwood Reblooms Temple Sealed Answer'>>
+    <<set $Temple.duties.bishop to 'refused'>>
+    <<set $Temple.duties.note to 'bishop-refused'>>
+  <</deadwood-reblooms-temple-duty-action>>
+  <br>
+<<elseif !$Temple.duties.bishop_checked>>
+  <<if !$Temple.duties.archive.topics.includes('deliveries')>>
+    <<lanSwitch 'The old delivery book should be in the scriptorium.' '旧交货簿应该还在抄写室里。'>>
+  <<elseif !$Temple.duties.rewards.includes('crate')>>
+    <<lanSwitch 'You still owe Jordan a report on the crate.' '那只货箱的事，你还得向约旦交差。'>>
+  <<else>>
+    <<lanSwitch 'You have both records. You can make the copy in the scriptorium.' '两份记录都齐了。你可以去抄写室誊一份了。'>>
+  <</if>><br>
+<<elseif ['dusk', 'night'].includes(Time.dayState)>>
+  <<lanSwitch 'A single lamp burns on the other side of the door.' '门缝里透出一盏灯的光。'>><br><br>
+  <<icon 'temple/delivery-records.png'>>
+  <<deadwood-reblooms-temple-duty-action `['Hand over the copy (0:05)', '交出副本 (0:05)']` 5 'Deadwood Reblooms Temple Bishop'>>
+    <<if _duty_bishop and $Temple.duties.bishop is 'accepted' and $Temple.duties.bishop_checked and ['dusk', 'night'].includes(Time.dayState)>>
+      <<set $Temple.duties.bishop to 'reported'>>
+      <<historyskill 3>>
+    <</if>>
+  <</deadwood-reblooms-temple-duty-action>>
+  <br>
+<<else>>
+  <<lanSwitch 'The copy is sealed. The note asks you to come after dusk.' '副本已封好。便条上写着，等天暗下来再来。'>><br>
+<</if>>
+<br>
+<<deadwood-reblooms-temple-confessor-back>>
+
+:: Deadwood Reblooms Temple Sealed Answer Widgets [widget]
+<<widget 'deadwood-reblooms-temple-confessor-note'>>
+  <<language>>
+    <<option 'EN'>>
+      <<switch $Temple.duties.note>>
+        <<case 'bishop-accepted'>>
+          You write “I will” and tuck the slip behind the latch. You’re halfway down the cloister when you realise you signed it.
+        <<case 'bishop-refused'>>
+          “I won’t do it behind Jordan’s back.” You slip your reply behind the latch.
+        <<case 'bishop-checked'>>
+          The date and weight are there. Where the collector should have signed, you leave a space the width of the one in the book.
+          <<if $temple_calligraphy gte 11>>You recognise the little hook beside the weight. The scribe used it for returns. You add it to the copy.<</if>> You seal the page.
+      <</switch>>
+    <<option 'CN'>>
+      <<switch $Temple.duties.note>>
+        <<case 'bishop-accepted'>>
+          你写了个“好”字，把纸条塞回门闩后。走到回廊中间，你才想起刚才顺手签了名。
+        <<case 'bishop-refused'>>
+          “瞒着约旦的话，我不抄。”你把回信塞回门闩后。
+        <<case 'bishop-checked'>>
+          你抄下日期和重量。账上提货人签字的地方空了多宽，你也跟着空了多宽。
+          <<if $temple_calligraphy gte 11>>你认出了重量旁的小钩。抄写员记退货时总爱勾这么一笔。你也照着勾了一下。<</if>>你把抄本封好。
+      <</switch>>
+  <</language>>
+<</widget>>
+
+:: Deadwood Reblooms Temple Sealed Answer
+<<deadwood-reblooms-temple-duty-place>>
+<<deadwood-reblooms-temple-confessor-note>>
+
+<br><br>
+<<deadwood-reblooms-temple-confessor-back>>
+
+:: Deadwood Reblooms Temple Bishop
+<<deadwood-reblooms-temple-duty-place>>
+<<if !_duty_bishop or $Temple.duties.bishop isnot 'reported'>>
+  <<deadwood-reblooms-temple-confessor-back>>
+  <<exit>>
+<</if>>
+<<endevent>>
+<<loadNPC 0 'bishop'>>
+<<person1>>
+<<language>>
+  <<option 'EN'>>
+    The <<bishop>> takes the copy through the gap. You hear the wax crack. “Your own hand, <<sister>>?”<br><br>“Yes.”<br><br>“Good. If it comes to it, we can call you as a witness.”
+    <br><br>
+    “Who shall I say I gave the copy to?” you ask.<br><br>The door starts to close. “<span class='black'>Leave that line blank.</span>”
+  <<option 'CN'>>
+    <<bishop>>隔着门缝接过抄本。你听见蜡封裂开的声音。“<<sister>>，是你亲手抄的？”<br><br>“是。”<br><br>“很好。日后要找人作证，就找你了。”
+    <br><br>
+    “那我把抄本交给了谁，该怎么填？”你问。<br><br>门渐渐合上了。“<span class='black'>那一栏空着。</span>”
+<</language>>
+<br><br>
+<<deadwood-reblooms-temple-manor-offer>>
+<br>
+<<deadwood-reblooms-temple-confessor-back>>

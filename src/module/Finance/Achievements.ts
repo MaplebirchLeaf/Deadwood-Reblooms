@@ -30,7 +30,7 @@ export default function Achievements(core: typeof maplebirch): void {
   const award = (event: string, feat: string, when: () => boolean, passage?: string[]) => {
     core.dynamic.State.add('append', 'deadwood-reblooms-' + event, {
       action: () => earn(core, feat),
-      cond: () => !V.feats.currentSave[feat] && when(),
+      cond: () => !finance.debug.inRitual && !V.feats.currentSave[feat] && when(),
       ...(passage ? { extra: { passage } } : {})
     });
   };

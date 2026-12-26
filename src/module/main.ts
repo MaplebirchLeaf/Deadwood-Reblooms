@@ -9,6 +9,7 @@ import CelestialAnomalies from './CelestialAnomalies';
 import NPCSidebarPortrait from './NPCSidebarPortrait';
 import Breakthroughs from './Breakthroughs';
 import Finance from './Finance';
+import Temple from './Temple';
 
 maplebirch.define('DeadwoodReblooms', new DeadwoodReblooms(maplebirch), ['var', 'char']);
 maplebirch.define('UnLockCheatAndCombatStatusDisplay', new UnLockCheatAndCombatStatusDisplay(maplebirch), ['DeadwoodReblooms', 'tool']);
@@ -21,3 +22,4 @@ maplebirch.define('Breakthroughs', new Breakthroughs(maplebirch), ['DeadwoodRebl
 maplebirch.define('Finance', new Finance(maplebirch), ['DeadwoodReblooms', 'var', 'npc', 'tool', 'dynamic']);
 maplebirch.define('LifeSimulation', new LifeSimulation(maplebirch), ['DeadwoodReblooms', 'var', 'npc', 'tool', 'dynamic']);
 maplebirch.define('Romance', new Romance(maplebirch), ['DeadwoodReblooms', 'var', 'npc', 'tool', 'dynamic']);
+maplebirch.define('Temple', new Temple(maplebirch), ['DeadwoodReblooms', 'var', 'npc', 'combat']);

@@ -205,12 +205,7 @@
       你现在的状态不适合玩牌。保安让开身，让你返回楼梯。
   <</language>></span><br><br>
 <<else>>
-  <<language>>
-    <<option 'EN'>>
-      You enter the gambling room above the bar on Connudatus Street. The music downstairs is muffled here. Card tables are covered in green cloth; a rattle of dice comes from the far end, beside a slot machine. A bouncer stands by the stairs, watching the guests. Behind a narrow counter, the cashier stacks chips in a tray.
-    <<option 'CN'>>
-      你走进康努达塔斯街酒吧楼上的赌馆。楼下的音乐声在这里听不太清。牌桌铺着绿毡，远处的骰子桌上传来碰撞声，旁边摆着一台老虎机。一名保安站在楼梯旁，观察着客人。狭窄的柜台后，收银员把筹码整齐地码进托盘。
-  <</language>><br><br>
+  <<lanSwitch 'You are in the gambling room above the bar on Connudatus Street. You can barely hear the music over the rattle of dice.' '你在康努达塔斯街酒吧楼上的赌馆里。骰盅摇得哗哗响，几乎盖过了楼下的音乐。'>><br><br>
   <<initnpc 'Marlow'>>
   <<if C.npc.Marlow.rage gt 0>>
     <<language>>
@@ -227,31 +222,26 @@
         马洛看了你一眼，又看看坐满人的牌桌。“今晚来玩，还是来接班？”
     <</language>><br><br>
   <</if>>
-  <<if _casino.wrenPresent>>
-    <<language>>
-      <<option 'EN'>>
-        Wren sits at one of the card tables, leaning back while another player counts out a bet. Wren notices you watching and grins.
-      <<option 'CN'>>
-        伦恩坐在一张牌桌旁，靠着椅背，看另一名客人数出下注的筹码。注意到你的视线，伦恩朝你咧嘴一笑。
-    <</language>><br><br>
-    <<socialiseicon>><<lanLink ['Approach Wren', '走近伦恩'] 'Deadwood Reblooms Casino Wren'>><</lanLink>><br><br>
-  <</if>>
-  <<if _casino.landryPresent>>
-    <<language>>
-      <<option 'EN'>>
-        Landry sits at a table by the wall, with an untouched drink. A person in a coat sits opposite, speaking quietly. Neither has any chips in front of them.
-      <<option 'CN'>>
-        兰德里坐在墙边的桌旁，面前的酒还没喝过。一个穿外套的人坐在对面，低声说着什么。两人面前都没有筹码。
-    <</language>><br><br>
-    <<socialiseicon>><<lanLink ['Greet Landry', '向兰德里打招呼'] 'Deadwood Reblooms Casino Landry'>><</lanLink>><br><br>
-  <</if>>
-  <<language>>
-    <<option 'EN'>>
-      Red lamps light the room. Servers in fitted uniforms carry drinks between the tables, holding their trays clear of the players' cards.
-    <<option 'CN'>>
-      红色灯光照亮了房间。穿着贴身制服的服务员端着托盘，在牌桌间穿行，小心避开客人的牌。
-  <</language>><br><br>
   <<deadwood-reblooms-casino-atmosphere>>
+  <<if _casino.wrenPresent>>
+    <<if $Finance.casino.statistics.wren_profit gt 0>>
+      <<lanSwitch '"There you are!" Wren calls from the card table. "I was wondering where all my chips had got to."' '“可找到你了！”伦恩在牌桌那头冲你喊道。“我就说我的筹码都上哪儿去了。”'>>
+    <<elseif $Finance.casino.statistics.wren_profit lt 0>>
+      <<lanSwitch 'Wren grins at you over a stack of chips. "Come to get these back?"' '伦恩从一摞筹码后头探出脸，冲你一笑。“来赢回去的？”'>>
+    <<elseif Memories.Wren.has('didHeistWithPc')>>
+      <<lanSwitch 'Wren nudges a chair out for you with one foot. "Fancy a hand? Each to their own this time, mind."' '伦恩用脚勾出一把椅子。“来一手？先说好，这回咱俩各玩各的。”'>>
+    <<elseif Memories.Wren.has('metPcAtEstate')>>
+      <<lanSwitch 'Wren beckons you over to the card table. "Go on. Remy won’t mind."' '伦恩在牌桌旁冲你招手。“来嘛，雷米又管不着。”'>>
+    <<else>>
+      <<lanSwitch 'Wren catches your eye and nudges out a chair with one foot. "Playing?"' '伦恩见你看过来，用脚勾出一把椅子。“玩一把？”'>>
+    <</if>><br><br>
+  <<elseif _casino.landryPresent>>
+    <<if $Finance.casino.chips gte 500000>>
+      <<lanSwitch 'Landry leans in as you pass. "Put those away. See the chap by the stairs? He’s been counting them too."' '你经过兰德里身边时，兰德里凑过来低声说：“收好。楼梯口那个看见没？你数筹码，他也跟着数呢。”'>>
+    <<else>>
+      <<lanSwitch 'Landry gives you a nod from a corner table. Neither Landry nor the man opposite says a word until you’ve passed.' '兰德里和人坐在角落里，见了你，点了下头。等你走过去，两人才又聊起来。'>>
+    <</if>><br><br>
+  <</if>>
   <<deadwood-reblooms-casino-balance>>
   <<icon 'casino/plaque.png'>><<lanLink ['High-limit room', '大额厅'] 'Deadwood Reblooms Casino Salon'>><</lanLink>><br>
   <<icon 'casino/poker-chips.png'>><<lanLink ["Texas hold'em", '德州扑克'] 'Deadwood Reblooms Finance Holdem'>><</lanLink>><<note `lanSwitch('6/9 seats', '6/9人桌')` 'blue'>><br>
@@ -267,14 +257,6 @@
 <<if _casino.available or $Finance.casino.chips gt 0 or _casino.holdem.state.joined>>
   <<icon 'casino/cashier.png'>><<lanLink ['Visit the cashier', '前往筹码柜台'] 'Deadwood Reblooms Casino Cashier'>><</lanLink>><br><br>
 <</if>>
-<<if $Finance.casino.chips gt 0 or _casino.holdem.state.joined>>
-  <span class='blue'><<language>>
-    <<option 'EN'>>
-      You can keep your chips when you leave. Take them to the cashier to exchange them for cash or have the money sent to your bank account.
-    <<option 'CN'>>
-      离开时，你可以保留筹码。想换成现金或转入银行账户，请到柜台兑换。
-  <</language>></span><br><br>
-<</if>>
 <<connudatusicon>><<lanLink ['Leave (0:02)', '离开 (0:02)'] 'Connudatus Street'>><<run maplebirch.get('Finance').casino.leave()>><<endevent>><<pass 2>><</lanLink>><br>
 <</deadwood-reblooms-dynamicblock>>
 
@@ -286,9 +268,9 @@
 <</for>>
 <<language>>
   <<option 'EN'>>
-    The cashier points to the tray. "Cash or debit card. We exchange the chips at face value, both ways. You can redeem them here or keep them for another night. If you leave a table in the middle of a hand, you give up the chips you've already bet."
+    "Cash or card?" The cashier slides a tray towards you. "You can hang on to the chips if you’re coming back."
   <<option 'CN'>>
-    收银员指了指托盘。“现金、借记卡都收，筹码按面值兑换，换回去也一样。你可以在这里兑回，也可以留到下次来玩。不过牌局中途离席，已经下注的筹码就拿不回来了。”
+    “现金还是刷卡？”收银员把托盘推到你面前。“下回还来的话，筹码自己留着也行。”
 <</language>><br><br>
 <div id='deadwood-reblooms-casino-cashier'><<deadwood-reblooms-casino-cashier>></div>
 <div id='deadwood-reblooms-casino-cashier-result' role='status'></div><br>

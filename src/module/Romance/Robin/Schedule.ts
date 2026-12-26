@@ -88,8 +88,7 @@ export default class Schedule {
   /** 以守夜开始的周日为准，跨午夜仍是同一场。结束后不再把罗宾送回去。 */
   public vigil(date = Time.date): boolean {
     if (!((date.weekDay === 1 && date.hour >= 20) || (date.weekDay === 2 && date.hour < 7))) return false;
-    const { temple } = this.robin;
-    if (!temple.member || !temple.available || V.Romance.robin.temple.punish) return false;
+    if (!this.robin.temple.duty.ready) return false;
     const sunday = Time.startDate.dayDifference(date) - (date.weekDay - 1);
     return V.Romance.robin.temple.vigil_attending || (V.Romance.robin.temple.vigil_result !== 'passed' && V.Romance.robin.temple.vigil_attempt_day !== sunday);
   }

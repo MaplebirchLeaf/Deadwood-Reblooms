@@ -1,3 +1,5 @@
+import type Breakthroughs from '../Breakthroughs';
+
 export type TrinityEncounter = 'Default' | 'Struggle' | 'Tentacle';
 
 interface StruggleEnemy {
@@ -12,13 +14,25 @@ interface Tentacle {
 }
 
 export default class Trinity {
+  public constructor(private readonly breakthroughs: Breakthroughs) {}
+
   public get arousalLimit(): number {
     return V.fallenangel >= 4 && V.Breakthroughs.attitudes.iron_will && V.combat !== 1 && !V.masturbating && !V.sexRitual ? V.arousalmax - 1 : V.arousalmax;
   }
 
   public get canContact(): boolean {
     const { unlocked, prayer } = V.Breakthroughs.trinity;
-    return !unlocked && V.fallenangel >= 4 && V.worn.neck.name === 'dark pendant' && V.settings.transformDivineEnabled && Weather.solarEclipse && prayer.holy && prayer.stone && prayer.dark;
+    return (
+      this.breakthroughs.canProgress &&
+      !unlocked &&
+      V.fallenangel >= 4 &&
+      V.worn.neck.name === 'dark pendant' &&
+      V.settings.transformDivineEnabled &&
+      Weather.solarEclipse &&
+      prayer.holy &&
+      prayer.stone &&
+      prayer.dark
+    );
   }
 
   public skillValue(skill: string, value: number): number {

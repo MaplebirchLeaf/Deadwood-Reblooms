@@ -39,19 +39,20 @@
 
 <<widget 'deadwood-reblooms-avery-site-link'>>
   <<if maplebirch.get('Finance').company.avery.canVisit>>
-    <<icon 'industry/survey.png'>><<lanLink ['Check the site (0:15)', '查看现场 (0:15)'] 'Deadwood Reblooms Company Avery Site'>>
+    <<lanLink ['Study the plans (0:15)', '查看图纸 (0:15)'] 'Deadwood Reblooms Company Avery Site'>>
       <<if maplebirch.get('Finance').company.avery.canVisit>>
         <<set $Finance.company.avery.site_visited to true>><<pass 15>>
       <</if>>
-    <</lanLink>><br>
+    <</lanLink>><br><br>
   <</if>>
 <</widget>>
 
 <<widget 'deadwood-reblooms-avery-ceremony-link'>>
   <<if maplebirch.get('Finance').company.ascension.canPropose>>
-    <<socialiseicon 'ask'>><<lanLink ['Press Harper for an answer (0:05)', '追问哈珀是否同意 (0:05)'] 'Deadwood Reblooms Company Ascension Proposal'>><<pass 5>><</lanLink>><br>
+    <<lanLink ['Ask about the guest list (0:05)', '问起宾客名单 (0:05)'] 'Deadwood Reblooms Company Ascension Proposal'>><<pass 5>><</lanLink>><br>
+    <<lanLink ["Tell Avery you're going home", '告诉艾弗里你要回家'] 'Deadwood Reblooms Company Avery Ceremony Leave'>><<npcincr Avery rage 3>><</lanLink>><<garage>><br>
   <<elseif maplebirch.get('Finance').company.avery.ceremony>>
-    <<socialiseicon 'ask'>><<lanLink ['Ask Harper about your part (0:05)', '问哈珀该做什么 (0:05)'] 'Deadwood Reblooms Company Avery Ceremony'>>
+    <<lanLink ['Ask Harper now (0:05)', '现在就问哈珀 (0:05)'] 'Deadwood Reblooms Company Avery Ceremony'>>
       <<if maplebirch.get('Finance').company.avery.ceremony>><<pass 5>><</if>>
     <</lanLink>><br>
   <</if>>
@@ -62,19 +63,19 @@
     <<set _avery_notes.invitation_day to Math.floor(Time.days)>><<set _avery_notes.invitation_choice to 'pending'>>
     <<lanSwitch 'The clerk comes in to show you out. Avery waves the clerk away.' '职员进来要送你出去，艾弗里摆摆手，示意对方先走。'>><br>
     <<avery_date_approach 'mansion'>>
-    <<socialiseicon 'agree'>><<lanLink ['Accept the Saturday invitation', '接受周六的邀约'] 'Deadwood Reblooms Company Avery Invitation'>>
+    <<lanLink ['Yes', '同意'] 'Deadwood Reblooms Company Avery Invitation'>>
       <<if maplebirch.get('Finance').company.avery.canAnswer>>
         <<set $Finance.company.avery.invitation_choice to 'accepted'>>
         <<set $Finance.company.avery.date_day to Math.floor(Time.days) + 7 - Time.weekDay>><<set $Finance.company.avery.date_state to 'scheduled'>>
         <<npcincr Avery love 1>>
       <</if>>
     <</lanLink>><<glove>><br>
-    <<refuseicon>><<lanLink ['Decline this time', '这次不去'] 'Deadwood Reblooms Company Avery Invitation'>>
+    <<lanLink ['Not this Saturday', '这周六不去'] 'Deadwood Reblooms Company Avery Invitation'>>
       <<if maplebirch.get('Finance').company.avery.canAnswer>>
         <<set $Finance.company.avery.invitation_choice to 'declined'>><<npcincr Avery love -1>><<npcincr Avery rage 2>>
       <</if>>
     <</lanLink>><<llove>><<garage>><br>
-    <<socialiseicon 'ask'>><<lanLink ['Keep it strictly business', '往来只谈生意'] 'Deadwood Reblooms Company Avery Invitation'>>
+    <<lanLink ['Keep it strictly business', '以后只谈公事'] 'Deadwood Reblooms Company Avery Invitation'>>
       <<if maplebirch.get('Finance').company.avery.canAnswer>>
         <<set $Finance.company.avery.invitation_choice to 'business'>><<set $Finance.company.avery.business_only to true>><<def 1>>
         <<if $averyragerevealed is 1 and C.npc.Avery.rage gte 20>><<npcincr Avery rage 1>><</if>>
@@ -101,13 +102,14 @@
 
 :: Deadwood Reblooms Company Avery
 <<deadwood-reblooms-avery-header>>
-<<if !_shareholder_access or !_avery_business.available>><<deadwood-reblooms-shareholder-return>><<exit>><</if>>
+<<if !_shareholder_access>><<exit>><</if>>
+<<if !_avery_business.available>><<deadwood-reblooms-shareholder-return>><<exit>><</if>>
 <<npc Avery>><<person1>>
 <<language>>
   <<option 'EN'>>
     The clerk waits for Avery’s nod before letting you in.
     <<if $avery_fate is 'ascended'>>
-      The town stretches out below the floor. Avery watches it a second longer before turning to you. "You wanted to speak?"
+      Avery is standing by the window. "Come in. Shut the door behind you."
     <<elseif $averyragerevealed is 1 and C.npc.Avery.rage gte 20>>
       "Make it quick." Avery doesn't offer you a seat.
     <<elseif _shareholders.controller>>
@@ -117,9 +119,9 @@
     <</if>>
     <<if $avery_fate isnot 'ascended'>>
       <<if $averydatemissed is 1 and ['native', 'missed'].includes(_avery_notes.date_state)>>
-        <br><br>"I set that evening aside for you." Avery lets the silence drag. <<if $averyragerevealed is 1 and C.npc.Avery.rage gte 20>>"Don't make a habit of wasting my time."<<else>>"If you can't come, I expect to be told."<</if>> <<He>> moves straight on without waiting for an excuse.
+        <br><br>"I set that evening aside for you." You start to explain, but Avery holds up a hand. <<if $averyragerevealed is 1 and C.npc.Avery.rage gte 20>>"Don't keep me waiting again."<<else>>"If you can't come, I expect to be told."<</if>>
       <<elseif _avery_notes.business_only>>
-        <br><br>"Business, as you requested." <<if $averyragerevealed is 1 and C.npc.Avery.rage gte 20>><<His>> smile is sharp and brief. "Then let's hear your proposal."<<else>><<He>> sits back and waits. "Shall we?"<</if>>
+        <br><br>"Business, as you requested." <<if $averyragerevealed is 1 and C.npc.Avery.rage gte 20>>Avery checks <<his>> watch. "Go on."<<else>><<He>> sits back and waits. "Shall we?"<</if>>
       <<elseif _avery_notes.invitation_choice is 'declined' and Math.floor(Time.days) lte _avery_notes.invitation_day + 7>>
         <br><br>“You needn’t worry. I’ve made other plans for Saturday.”
       <<elseif _avery_notes.dinner_day gt Math.max(_avery_notes.invitation_day, _avery_notes.talk_day) and Math.floor(Time.days) gt _avery_notes.dinner_day and Math.floor(Time.days) lte _avery_notes.dinner_day + 7 and !($averyragerevealed is 1 and C.npc.Avery.rage gte 20)>>
@@ -129,7 +131,7 @@
   <<option 'CN'>>
     艾弗里点了头，职员才放你进去。
     <<if $avery_fate is 'ascended'>>
-      整座镇子都在脚下。艾弗里又俯瞰了一秒，才转过身。“你想谈什么？”
+      艾弗里站在窗边。“进来吧。把门带上。”
     <<elseif $averyragerevealed is 1 and C.npc.Avery.rage gte 20>>
       “有话快说。”艾弗里没让你坐。
     <<elseif _shareholders.controller>>
@@ -139,9 +141,9 @@
     <</if>>
     <<if $avery_fate isnot 'ascended'>>
       <<if $averydatemissed is 1 and ['native', 'missed'].includes(_avery_notes.date_state)>>
-        <br><br>“那天晚上，我是给你留出来的。”艾弗里故意让屋里静了两秒。<<if $averyragerevealed is 1 and C.npc.Avery.rage gte 20>>“别养成浪费我时间的习惯。”<<else>>“来不了，就该提前打个招呼。”<</if>>说完，<<he>>直接切入正题。
+        <br><br>“那晚我特意空出了时间陪你。”你刚想解释，艾弗里就抬手打断了你。<<if $averyragerevealed is 1 and C.npc.Avery.rage gte 20>>“别再让我白等。”<<else>>“来不了，提前说一声。”<</if>>
       <<elseif _avery_notes.business_only>>
-        <br><br>“如你所愿，只谈生意。”<<if $averyragerevealed is 1 and C.npc.Avery.rage gte 20>><<he>>扯了下嘴角，“那就说说你的提案。”<<else>><<he>>往椅背一靠，“开始吧？”<</if>>
+        <br><br>“按你说的，只谈公事。”<<if $averyragerevealed is 1 and C.npc.Avery.rage gte 20>>艾弗里看了看表。“说吧。”<<else>><<He>>往椅背上一靠。“咱们开始？”<</if>>
       <<elseif _avery_notes.invitation_choice is 'declined' and Math.floor(Time.days) lte _avery_notes.invitation_day + 7>>
         <br><br>“放心，周六我已经约了别人。”
       <<elseif _avery_notes.dinner_day gt Math.max(_avery_notes.invitation_day, _avery_notes.talk_day) and Math.floor(Time.days) gt _avery_notes.dinner_day and Math.floor(Time.days) lte _avery_notes.dinner_day + 7 and !($averyragerevealed is 1 and C.npc.Avery.rage gte 20)>>
@@ -152,7 +154,7 @@
 
 <<deadwood-reblooms-property-invitation-link 'Avery'>>
 <<if _avery_business.canTalk>>
-  <<socialiseicon>><<lanLink ['Talk about working together (0:15)', '谈谈合作 (0:15)'] 'Deadwood Reblooms Company Avery Talk'>>
+  <<socialiseicon>><<lanLink ['Discuss terms (0:15)', '合作条件 (0:15)'] 'Deadwood Reblooms Company Avery Talk'>>
     <<if maplebirch.get('Finance').company.avery.canTalk>>
       <<set $Finance.company.avery.talk_day to Math.floor(Time.days)>><<set $Finance.company.avery.topic to 'work'>>
       <<npcincr Avery love 1>><<pass 15>>
@@ -169,22 +171,23 @@
       <</if>>
     <</lanLink>><br>
   <</if>>
-  <<socialiseicon>><<lanLink ['Question the price (0:15)', '问起报价 (0:15)'] 'Deadwood Reblooms Company Avery Talk'>>
+  <<socialiseicon>><<lanLink ['Query the delivery charge (0:15)', '问起运费 (0:15)'] 'Deadwood Reblooms Company Avery Talk'>>
     <<if maplebirch.get('Finance').company.avery.canTalk>>
       <<set $Finance.company.avery.talk_day to Math.floor(Time.days)>><<set $Finance.company.avery.topic to 'competition'>><<pass 15>>
     <</if>>
   <</lanLink>><br>
   <<if isLoveInterest('Avery')>>
-    <<socialiseicon>><<lanLink ['Ask how Avery is doing (0:15)', '问问艾弗里的近况 (0:15)'] 'Deadwood Reblooms Company Avery Talk'>>
+    <<socialiseicon>><<lanLink ['Ask how Avery is (0:15)', '近况 (0:15)'] 'Deadwood Reblooms Company Avery Talk'>>
       <<if maplebirch.get('Finance').company.avery.canTalk>>
         <<set $Finance.company.avery.talk_day to Math.floor(Time.days)>><<set $Finance.company.avery.topic to 'personal'>>
         <<npcincr Avery love 1>><<pass 15>>
       <</if>>
     <</lanLink>><<glove>><br>
   <</if>>
-  <<if ['ascended', 'saved'].includes($avery_fate)>>
+  <<if ['ascended', 'saved'].includes($avery_fate) and !maplebirch.npc.memory('Avery').has('deadwood-reblooms:balcony')>>
     <<socialiseicon 'ask'>><<lanLink ['Mention the balcony (0:15)', '提起阳台 (0:15)'] 'Deadwood Reblooms Company Avery Talk'>>
       <<if maplebirch.get('Finance').company.avery.canTalk>>
+        <<npcRemember 'Avery' 'deadwood-reblooms:balcony'>>
         <<set $Finance.company.avery.talk_day to Math.floor(Time.days)>><<set $Finance.company.avery.topic to 'dream'>>
         <<pass 15>>
       <</if>>
@@ -195,7 +198,7 @@
 <</if>>
 <<if _avery_notes.business_only>>
   <span id='deadwood-reblooms-avery-business-only'>
-    <<socialiseicon 'ask'>><<lanLink ['Welcome private invites again', '同意恢复私下邀约']>>
+    <<socialiseicon 'ask'>><<lanLink ['Allow private invitations again', '可以再约我了']>>
       <<if maplebirch.get('Finance').company.avery.available>>
         <<set $Finance.company.avery.business_only to false>>
         <<replace '#deadwood-reblooms-avery-business-only'>><</replace>>
@@ -204,15 +207,14 @@
   </span>
 <</if>>
 <<if _avery_business.canResearch>>
-  <<icon 'company/project-files.png'>><<lanLink ['Read the project files', '查看工程文件'] 'Deadwood Reblooms Company Avery Papers'>>
+  <<icon 'company/project-files.png'>><<lanLink `_avery_notes.papers_read ? ['Read the programme again', '再看一遍日程'] : ['Read the project files (0:15)', '查看工程文件 (0:15)']` 'Deadwood Reblooms Company Avery Papers'>>
     <<if maplebirch.get('Finance').company.avery.canResearch and !$Finance.company.avery.papers_read>>
       <<set $Finance.company.avery.papers_read to true>><<pass 15>>
     <</if>>
-  <</lanLink>>
-  <<if !_avery_notes.papers_read>> (0:15)<</if>><br>
+  <</lanLink>><br>
 <</if>>
 <<if _avery_business.canPrepare>>
-  <<socialiseicon 'ask'>><<lanLink ['Discuss your opening role (0:15)', '商量开幕分工 (0:15)'] 'Deadwood Reblooms Company Avery Talk'>>
+  <<socialiseicon 'ask'>><<lanLink ['Ask about the private party (0:15)', '问起私人聚会 (0:15)'] 'Deadwood Reblooms Company Avery Talk'>>
     <<if maplebirch.get('Finance').company.avery.canPrepare>>
       <<set $Finance.company.avery.talk_day to Math.floor(Time.days)>><<set $Finance.company.avery.topic to 'invitation'>>
       <<set $Finance.company.avery.invited to true>><<pass 15>>
@@ -221,31 +223,34 @@
 <</if>>
 <<deadwood-reblooms-ascension-preparation-link>>
 <<if _avery_business.canEnter>>
-  <<socialiseicon 'ask'>><<lanLink ['Ask about visiting the mansion', '问问庄园'] 'Deadwood Reblooms Company Avery Mansion'>><</lanLink>><br>
+  <<socialiseicon 'ask'>><<lanLink ['Ask about the mansion', '庄园'] 'Deadwood Reblooms Company Avery Mansion'>><</lanLink>><br>
 <</if>>
 <<deadwood-reblooms-shareholder-return>>
 
 :: Deadwood Reblooms Company Avery Mansion
 <<deadwood-reblooms-avery-header>>
-<<if !_shareholder_access or !_avery_business.canEnter>><<deadwood-reblooms-shareholder-return>><<exit>><</if>>
+<<if !_shareholder_access>><<exit>><</if>>
+<<if !_avery_business.canEnter>><<deadwood-reblooms-shareholder-return>><<exit>><</if>>
 <<npc Avery>><<person1>>
 <<language>>
   <<option 'EN'>>
     "You could visit the house," Avery says. "We entertain on Sundays. It's time you met the people you're doing business with."
     <<He>> writes the address on a card and sets a key beside it.
     <br><br>
-    You make it clear this has nothing to do with Bailey's papers. Avery watches you for a beat. "It's an invitation, nothing more. Your arrangements with Bailey remain yours."
+    "Does Bailey know about this?" you ask.<br>
+    "Do you usually tell Bailey where you spend your Sundays?"
     <br><br>
-    "There's a room if you stay, and clothes that fit." <<He>> nudges the key closer. "The house has rules. Help keep it presentable, and have dinner waiting when I get back. Start with a hamburger. Cookbooks are in the study if you need them."
+    "There's a room if you stay, and clothes that fit." <<He>> nudges the key closer. "<span class='blue'>The house has rules. Help keep it presentable, and have dinner waiting when I get back.</span> Start with a hamburger. Cookbooks are in the study if you need them."
   <<option 'CN'>>
     “你可以来家里坐坐。”艾弗里说，“周日有客人，你也该认识一下平时打交道的人了。”
     <<He>>写下地址，旁边放了把钥匙。
     <br><br>
-    你把话说清：这跟贝利手里的东西没关系。艾弗里盯了你一会，“只是邀请，没别的。贝利那边，你自己处理。”
+    “贝利知道这事吗？”你问。<br>
+    “你周日上哪儿去，还得跟贝利说一声？”
     <br><br>
-    “想住下的话有房间，也有合身的衣服。”<<He>>把钥匙往你这边推了推，“不过家里有规矩。帮着收拾利索，我回来前把晚饭做好。先做个汉堡吧，不会就去书房找食谱。”
+    “想住下的话有房间，也有合身的衣服。”<<He>>把钥匙往你这边推了推，“<span class='blue'>不过家里有规矩。帮着收拾利索，我回来前把晚饭做好。</span>先做个汉堡吧，不会就去书房找食谱。”
 <</language>><br><br>
-<<getouticon>><<lanLink ['Visit the mansion (0:30)', '赴约去庄园 (0:30)']>>
+<<getouticon>><<lanLink ['Visit the mansion (0:30)', '去庄园 (0:30)']>>
   <<if maplebirch.get('Finance').company.avery.canEnter>>
     <<avery_mansion_init>>
     <<set $Finance.company.avery.mansion_guest to true>>
@@ -267,6 +272,7 @@
 <<deadwood-reblooms-avery-header 'result'>>
 <<if !_company.available or C.npc.Avery.state isnot 'active' or _avery_notes.talk_day isnot Math.floor(Time.days) or !_avery_notes.topic>><<deadwood-reblooms-shareholder-return>><<exit>><</if>>
 <<npc Avery>><<person1>>
+<<set _pulse to _company.ascension.pulse>>
 <<language>>
   <<option 'EN'>>
     <<switch _avery_notes.topic>>
@@ -318,29 +324,55 @@
           You keep it to idle talk. The clerk knocks before either of you drags the conversation back to work.
         <<elseif C.npc.Avery.lust gte 60>>
           Avery's gaze drops to your mouth. <<He>> shifts closer without touching you.
-          "You could ask me that somewhere with fewer interruptions."
+          "<span class='lewd'>You could ask me that somewhere with fewer interruptions.</span>"
         <<elseif C.npc.Avery.love gte 20>>
           The clerk knocks. “They can wait.”
         <<else>>
           Avery waves the next visitor in before you finish.
         <</if>>
       <<case 'invitation'>>
-        You point out the gap in the opening schedule. The public reception ends hours before the building closes. You ask what happens after.
-        "That part's by invitation only." Avery lowers <<his>> voice. "I'll need you there."
+        You lay the programme on the desk. "Am I invited to the party upstairs?"
         <br>
-        "Doing what?"
+        Avery laughs. "Invited? I can't very well hold it without you." <<He>> opens a drawer and takes out a guest list. <span class='gold'>Your name is beside <<his>>.</span>
+        <br><br>
+        "What do you need me for?"
         <br>
-        Avery almost answers, then cuts <<himself>> off. "Come to the mansion on the blood moon. Harper will explain your part. I'll make sure <<nnpc_he 'Harper'>> tells you before we go upstairs."
-        Your name is already on the private list. There is no role written beside it.
+        "Harper will explain on the way up."
+        <br>
+        "I'd rather know before I get in the lift."
+        <br><br>
+        Avery folds the list. "Very well. I'll tell <<nnpc_him Harper>>. <<if $avery_tower.stage is 2>>Once the building's finished, come to the mansion on the <span class='purple'>blood moon</span>.<<else>>You remember when to meet me at the mansion? The <span class='purple'>blood moon</span>.<</if>> Don't be late."
       <<case 'dream'>>
-        “The balcony,” you say. “When you tried to hit him...”
+        "What happened to your friend?" you ask. "The one who fell off your balcony. Did you ever find out?"
+        <br><br>
+        Avery sets down <<his>> pen. “I asked my <<father>> that.”
         <br>
-        “How do you know about that?” Avery puts down <<his>> pen. “You were there?”
+        “I know.”
         <br><br>
         <<if $avery_fate is 'ascended'>>
-          You nod. Avery leans across the desk. “Who else knows?”
+          Avery looks at you for a long time. “Just how much did you see?”
+          <br>
+          “You tried to hit <<him>>.”
+          <br><br>
+          "Several times." <<He>> picks up the pen again.
+          <br><br>
+          <<if _pulse>>
+            "Have you told Harper about the balcony?"
+            <br>
+            "No. Why?"
+            <br>
+            <<switch _pulse>>
+              <<case 'both'>>"I asked for a copy of the examination. Twice. Apparently I need your permission to see my own bloody pulse."
+              <<case 'alone'>>"I saw <<nnpc_him Harper>> counting. Strange, taking your pulse and watching me." Avery puts the pen down. "What else did <<nnpc_he Harper>> get out of you?"
+              <<case 'refused'>>"Keep it that way. It was a pleasure to watch someone turn that doctor down for once."
+            <</switch>>
+          <<else>>
+            "I'd be obliged if you kept that to yourself."
+          <</if>>
         <<else>>
-          You nod. “Then you saw me try.” There’s a knock at the door. “Give us a minute,” Avery calls.
+          "I was this close." Avery reaches across the desk. <<His>> fingertips barely brush yours.
+          <br>
+          "You know, when I was hanging out of that window, I didn’t think you’d come back for me."
         <</if>>
     <</switch>>
   <<option 'CN'>>
@@ -377,7 +409,7 @@
           艾弗里把手搭在话筒上。“给我买礼物的时候，你也这么砍价吗？”
         <</if>>
       <<case 'personal'>>
-        “艾弗里，你过得怎么样？”
+        “艾弗里，你最近怎么样？”
         <<if $avery_fate is 'ascended'>>
           “好得很。怎么，你听到什么了？”
         <<elseif $avery_fate is 'saved'>>
@@ -393,29 +425,55 @@
           你只扯了点无关紧要的近况。没等话题滑回公事，职员便敲了门。
         <<elseif C.npc.Avery.lust gte 60>>
           艾弗里的目光落到你的嘴唇上，往前挪了半步，却没有碰你。
-          “这种话，找个没人打扰的地方问更好。”
+          “<span class='lewd'>这种话，找个没人打扰的地方问更好。</span>”
         <<elseif C.npc.Avery.love gte 20>>
           职员来敲门。“让他们等着。”
         <<else>>
           你还没说完，艾弗里已经让下一位进来了。
         <</if>>
       <<case 'invitation'>>
-        你指着开幕日程上的空档。公开招待结束以后，大楼还会开放很久。你问后面是什么安排。
-        “接下来只招待受邀的客人。”艾弗里压低声音，“到时候我要你陪我去。”
+        你把日程摊在桌上。“顶楼那场聚会，请我了吗？”
         <br>
-        “去干什么？”
+        艾弗里笑了。“请你？少了你，我还怎么办这场聚会？”<<He>>从抽屉里拿出一份宾客名单。<span class='gold'>你的名字就挨着艾弗里的。</span>
+        <br><br>
+        “要我去做什么？”
         <br>
-        艾弗里张了张嘴，又咽回去。“血月那天来庄园。哈珀会告诉你该怎么做。我会交代<<nnpc_him 'Harper'>>，上楼前先把话说明白。”
-        你的名字已经在私人招待的名单上了，旁边没写任何职责。
+        “上楼的时候，哈珀会告诉你的。”
+        <br>
+        “我想在进电梯前就弄清楚。”
+        <br><br>
+        艾弗里把名单对折。“好吧，我会跟<<nnpc_him Harper>>说的。<<if $avery_tower.stage is 2>>等大楼竣工了，<span class='purple'>血月</span>那晚来庄园找我。<<else>>还记得什么时候来庄园找我吧？<span class='purple'>血月</span>那晚。<</if>>别迟到。”
       <<case 'dream'>>
-        “那天在阳台上，”你说，“你挥拳的时候……”
+        “你小时候，那个来找你看卡片的朋友，”你问，“从阳台上摔下去以后，没事吧？”
+        <br><br>
+        艾弗里放下笔。“我也这么问过我<<father>>。”
         <br>
-        “你怎么知道的？”艾弗里放下笔。“你也在？”
+        “我知道。”
         <br><br>
         <<if $avery_fate is 'ascended'>>
-          你点点头。艾弗里隔着桌子凑近了些。“还有谁知道？”
+          艾弗里看了你好一会儿。“你究竟看到了多少？”
+          <br>
+          “我看见你朝<<him>>挥了一拳。”
+          <br><br>
+          “好几拳。”<<He>>重新拿起笔。
+          <br><br>
+          <<if _pulse>>
+            “阳台上的事，你跟哈珀说了？”
+            <br>
+            “没有。怎么了？”
+            <br>
+            <<switch _pulse>>
+              <<case 'both'>>“那晚的检查记录，我找哈珀要了两次。见鬼，我想知道自己的脉搏，还得先征求你的同意。”
+              <<case 'alone'>>“我看见哈珀在数。奇怪，明明搭着你的手腕，眼睛却一直盯着我。”艾弗里又把笔放下了。“除了把脉，哈珀还从你这儿问出了什么？”
+              <<case 'refused'>>“那就好。难得有人当面回绝那位医生。那晚看得我很痛快。”
+            <</switch>>
+          <<else>>
+            “这件事还请你替我保密。”
+          <</if>>
         <<else>>
-          你点点头。“那你看见了。我伸手了。”门外有人敲门。“等一会儿。”艾弗里朝门口喊道。
+          “就差这么一点。”艾弗里隔着桌子朝你伸出手，指尖轻轻擦过你的手。
+          <br>
+          “那天我挂在窗外，还以为你不会回来救我了。”
         <</if>>
     <</switch>>
 <</language>><br><br>
@@ -516,90 +574,88 @@
 <<if !_company.available or !_avery_business.project or !_avery_notes.papers_read or !(_shareholders.director or _shareholders.controller)>><<deadwood-reblooms-shareholder-return>><<exit>><</if>>
 <<language>>
   <<option 'EN'>>
-    The clerk hands you the contractors' invoices and a programme for the opening of Avery's skyscraper.
-    After the reception, there's a private party on the top floor. No guest list.
+    Tucked in among the contractors' invoices is a programme for the opening of Avery's skyscraper.
+    <<if currentSkillValue('maths') gte 400>>You add up the bills. Avery's paying for the reception out of <<nnpc_his Avery>> own pocket.<</if>>
     <br><br>
-    <<if currentSkillValue('maths') gte 400>>
-      You add up the figures. Avery's paying for the party out of pocket.
-    <<else>>
-      The clerk separates the bills for the party from the building expenses.
-    <</if>>
+    After the reception there's a private party on the top floor. Someone's underlined the last instruction twice.
+    <br>
+    <span class='purple'>"No lights upstairs. Moonlight only."</span>
     <br><br>
-    Someone's written three instructions in the margin. "Moonlight through the skylight. No lamps. Rain or shine."
-    <br><br>
-    The clerk lets you keep the programme. "You can have a look at the site on Elk Street. You'll have to ask Avery about the party."
+    "Keep it," the clerk says. "The plans are up outside the site on Elk Street, if you're interested."
   <<option 'CN'>>
-    职员把承包商的发票和艾弗里那栋摩天大楼的开幕日程递给你。
-    招待会结束后，顶楼还有一场私人聚会，没写请了谁。
+    承包商的发票里夹着一张摩天大楼的开幕日程表。
+    <<if currentSkillValue('maths') gte 400>>你把账一算，招待会的钱全是艾弗里自掏腰包。<</if>>
     <br><br>
-    <<if currentSkillValue('maths') gte 400>>
-      你把几笔钱加起来一算，聚会的钱全是艾弗里自己出的。
-    <<else>>
-      职员帮你把聚会的账单从工程款里挑了出来。
-    <</if>>
+    招待会结束后，顶楼还有一场私人聚会。有人在最后一行字底下划了两道线。
+    <br>
+    <span class='purple'>“楼上不许开灯。只准用月光照明。”</span>
     <br><br>
-    页边有人写了三句话。“月光要从天窗照进来。别点灯。风雨无阻。”
-    <br><br>
-    职员把日程留给了你。“想看工地就去麋鹿街。至于聚会，得问艾弗里。”
-<</language>><br><br>
+    “这张就给你吧。”职员说，“想看图纸的话，麋鹿街的工地外面贴着呢。”
+<</language>><br>
 <<deadwood-reblooms-shareholder-return>>
 
 :: Deadwood Reblooms Company Avery Site
 <<set _avery_business to maplebirch.get('Finance').company.avery>>
 <<location 'avery_skyscraper'>><<set $outside to 1>><<effects>>
-<<if !_avery_business.project or !$Finance.company.avery.site_visited>><<getouticon>><<lanLink ['Leave (0:01)', '离开 (0:01)'] 'Elk Street'>><<pass 1>><</lanLink>><<exit>><</if>>
+<<if !_avery_business.project or !$Finance.company.avery.site_visited>><<lanLink ['Leave (0:01)', '离开 (0:01)'] 'Elk Street'>><<pass 1>><</lanLink>><<exit>><</if>>
 <<language>>
   <<option 'EN'>>
-    <<if $avery_tower.progress gte 100>>
-      You step back to get a look at the top floor. All you can see in the glass is the sky.
-    <<elseif $avery_tower.progress gte 80>>
-      High above the street, the wind whistles through the empty window frames.
-    <<else>>
-      You find the plans for Avery's skyscraper on the fence. There's a skylight right in the middle of the top floor.
-    <</if>>
-    <<if $avery_tower.effects.includes('Harper')>>Fumes rise from a grate outside the temporary clinic across the road.<</if>>
-    <<if $avery_tower.effects.includes('Remy')>>Some of the vans by the gate have come from out of town.<</if>>
+    You find the plans on the hoarding. Office after office, all much the same. You follow the lift shaft up the page with your finger.
     <br><br>
-    Someone's crossed the top floor off the opening day tour. You check your copy. "Private function."
+    On the top floor the lift opens straight into a single room. A huge skylight takes up most of the roof.
+    <<if $Finance.company.ascension.clues.includes('paper')>>
+      <br><br>So that's what Remy's estate and the hospital paid for.
+    <<else>>
+      <br><br>That explains the note about the moonlight.
+    <</if>>
   <<option 'CN'>>
-    <<if $avery_tower.progress gte 100>>
-      你退了几步，想看清顶楼的情形。玻璃上只映着一片天。
-    <<elseif $avery_tower.progress gte 80>>
-      风从高处一排没装玻璃的窗框间穿过，呼呼作响。
-    <<else>>
-      围栏上贴着艾弗里那栋摩天大楼的图纸。顶楼正中开了扇天窗。
-    <</if>>
-    <<if $avery_tower.effects.includes('Harper')>>街对面开了间临时诊所，门外的排水口正往外冒烟。<</if>>
-    <<if $avery_tower.effects.includes('Remy')>>门口停着几辆外地来的货车。<</if>>
+    图纸贴在工地的围挡上。一层层全是大同小异的办公室。你用手指沿着电梯井往上划。
     <br><br>
-    开幕当天的参观路线贴在围栏上，有人把顶楼划掉了。你翻到自己那份，顶楼那一栏写着“私人聚会”。
+    到了顶楼，电梯门一开就是大厅。光是天窗就占了大半个屋顶。
+    <<if $Finance.company.ascension.clues.includes('paper')>>
+      <br><br>原来雷米庄园和医院出钱装的就是这扇天窗。
+    <<else>>
+      <br><br>难怪日程表上说只用月光照明。
+    <</if>>
 <</language>><br><br>
-<<getouticon>><<lanLink ['Return to the site entrance', '返回施工现场入口'] 'Skyscraper'>><</lanLink>><br>
+<<lanLink ['Back to the entrance', '回到工地入口'] 'Skyscraper'>><</lanLink>><br>
 
 :: Deadwood Reblooms Company Avery Ceremony
 <<deadwood-reblooms-avery-ceremony-header>>
-<<if !_avery_business.ceremony>><<getouticon>><<lanLink ['Go outside', '走到外面'] 'Elk Street'>><<unset $silenceNotifications>><<endevent>><</lanLink>><<exit>><</if>>
+<<if !_avery_business.ceremony>><<lanLink ['Go outside', '走到外面'] 'Elk Street'>><<unset $silenceNotifications>><<endevent>><</lanLink>><<exit>><</if>>
 <<person3>>
 <<language>>
   <<option 'EN'>>
-    "What am I supposed to do?" you ask. "I want to know before I get in."
+    "You said I could ask before we got in," you tell Avery.
     <br>
-    "Hand something to Avery. Then stand still." Harper watches the numbers above the lift count down.
+    "So I did. Harper?"
+    <br><br>
+    Harper pats <<his>> coat pocket. "Remember the little box Remy had? You'll be handing it to Avery."
     <br>
-    "That's all?"
+    "And then?"
     <br>
-    "You'd be surprised how many people find the second part difficult."
+    "Stay under the skylight."
+    <br><br>
+    You glance at Avery. "For how long?"
+    <br>
+    "Until it's over," Harper says.
   <<option 'CN'>>
-    “要我做什么？”你问，“上去之前，我得先听个明白。”
+    “你答应过我，进电梯前就告诉我的。”你对艾弗里说。
     <br>
-    “把一样东西交给艾弗里。然后站着别动。”哈珀盯着电梯上方一格格跳下来的数字。
+    “是有这么回事。哈珀？”
+    <br><br>
+    哈珀拍了拍外套口袋。“还记得雷米手里那个小盒子吗？待会儿由你把它交给艾弗里。”
     <br>
-    “就这样？”
+    “然后呢？”
     <br>
-    “你猜有多少人连站着别动都做不到？”
+    “站在天窗底下，别走开。”
+    <br><br>
+    你看向艾弗里。“要站多久？”
+    <br>
+    “一直站到仪式结束。”答话的是哈珀。
 <</language>><br><br>
-<<socialiseicon 'agree'>><<lanLink ['Get in the lift', '走进电梯'] 'Skyscraper Party 12'>><</lanLink>><br><br>
-<<refuseicon>><<lanLink ['Leave before the lift returns', '趁电梯回来前离开'] 'Deadwood Reblooms Company Avery Ceremony Leave'>>
+<<lanLink ['Go up with them', '跟他们上楼'] 'Skyscraper Party 12'>><</lanLink>><br><br>
+<<lanLink ['Leave before the lift returns', '趁电梯回来前离开'] 'Deadwood Reblooms Company Avery Ceremony Leave'>>
   <<if maplebirch.get('Finance').company.avery.ceremony>>
     <<npcincr Avery rage 3>>
   <</if>>
@@ -607,23 +663,26 @@
 
 :: Deadwood Reblooms Company Avery Ceremony Leave
 <<deadwood-reblooms-avery-ceremony-header>>
-<<if !_avery_business.ceremony>><<getouticon>><<lanLink ['Go outside', '走到外面'] 'Elk Street'>><<unset $silenceNotifications>><<endevent>><</lanLink>><<exit>><</if>>
+<<if !_avery_business.ceremony>><<lanLink ['Go outside', '走到外面'] 'Elk Street'>><<unset $silenceNotifications>><<endevent>><</lanLink>><<exit>><</if>>
 <<person1>>
 <<language>>
   <<option 'EN'>>
-    "Then I'm leaving," you say.
-    Avery catches your wrist. "We need you."
+    "I'm going home." You turn to leave. Avery catches your wrist.
+    <br>
+    "We can't start without you."
     <br><br>
-    "Let go," Harper says. "Unless you want Quinn to come back and see this."
+    "Avery," Harper says softly. "What if there's still a photographer out there?"
     <br><br>
-    Avery releases you. You're through the doors before the lift arrives.
+    Avery lets go. "Do smile on your way out, won't you?"
   <<option 'CN'>>
-    “那我走了。”你转身要走，艾弗里一把攥住你的手腕。“没你不行。”
+    “我要回家了。”你刚一转身，艾弗里就攥住了你的手腕。
+    <br>
+    “少了你，我们怎么开始？”
     <br><br>
-    “松手。”哈珀说，“还是说你想让奎恩回来看看？”
+    “艾弗里，”哈珀轻声说，“万一外头还有人等着拍照呢？”
     <br><br>
-    艾弗里松开了手。电梯还没下来，你已经出了大门。
+    艾弗里松开了手。“出去的时候，记得笑一笑。”
 <</language>><br><br>
-<<elkicon>><<lanLink ['Go outside (0:05)', '走到外面 (0:05)'] 'Elk Street'>>
+<<lanLink ['Elk Street (0:05)', '麋鹿街 (0:05)'] 'Elk Street'>>
   <<unset $silenceNotifications>><<endevent>><<pass 5>>
 <</lanLink>><br>

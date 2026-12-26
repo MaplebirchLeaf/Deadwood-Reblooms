@@ -68,6 +68,8 @@
   <</if>>
   <<icon 'property/shared-meal.png'>><<lanLink `$_formal ? ['Serve a home supper', '家常晚餐'] : ['Arrange a reception supper', '商务晚宴']`>>
     <<set $Finance.real_estate.banquet.formal to !$Finance.real_estate.banquet.formal>>
+    <<set $_available to maplebirch.get('Finance').realEstate.banquet.guests.list>>
+    <<set $Finance.real_estate.banquet.invited to $Finance.real_estate.banquet.invited.filter(name => $_available.includes(name))>>
     <<set _banquet_failed to false>>
     <<run Dynamic.render('deadwood-reblooms-banquet-plan')>>
   <</lanLink>> | <span class='gold'><<if $_formal>><<lanSwitch 'Reception supper' '商务晚宴'>><<else>><<lanSwitch 'Home supper' '家常晚餐'>><</if>></span><br><br>
@@ -151,9 +153,9 @@
     <<case 'Remy'>>
       <<language>>
         <<option 'EN'>>
-          Remy checks the time before removing <<nnpc_his 'Remy'>> coat. "The school is covered for the evening." <<nnpc_He 'Remy'>> tests the weight of a glass, then looks toward the kitchen. "What are you serving?"
+          Remy hands you <<nnpc_his 'Remy'>> coat. "Something smells good. I hope you haven't been waiting for me."
         <<option 'CN'>>
-          雷米脱外套前先看了眼时间。“骑术学校今晚有人照看。”<<nnpc_he 'Remy'>>掂了掂杯子，看向厨房。“准备上什么？”
+          雷米把外套递给你。“真香。没让各位久等吧？”
       <</language>>
     <<case 'Harper'>>
       <<language>>
@@ -283,9 +285,9 @@
     <<case 'Remy'>>
       <<language>>
         <<option 'EN'>>
-          Remy asks how much the evening has cost you. "Fine things need maintaining." <<nnpc_He 'Remy'>> gives the room another measured look. "So do arrangements."
+          Remy takes another potato. "Where do you get these? I think I can do you a better price."
         <<option 'CN'>>
-          雷米问起今晚花了你多少钱。“好东西需要养护。”<<nnpc_he 'Remy'>>又有分寸地打量了一遍房间。“关系也是。”
+          雷米又给自己添了个土豆。“你这土豆是哪儿买的？下次从我这儿拿，算你便宜些。”
       <</language>>
     <<case 'Harper'>>
       <<language>>
@@ -403,7 +405,7 @@
 <<if $Finance.real_estate.banquet.stage isnot 'dinner'>><<deadwood-reblooms-banquet-inactive>><<exit>><</if>>
 <<language>>
   <<option 'EN'>>
-    Someone passes the roast down the table. By the time the plates are cleared, you’ve heard all about the weather on the way here. There’s time for another subject.
+    Someone passes the roast down the table. Before long, you’ve heard all about the weather on the way here. There’s time for another subject.
   <<option 'CN'>>
     烤肉顺着桌子传了一圈。等盘子收走，来时路上的天气也聊得差不多了。你打算换个话题。
 <</language>><br><br>
@@ -452,26 +454,45 @@
   <<case 'business'>>
     <<language>>
       <<option 'EN'>>
-        You mention the cost of a late delivery. By the time the plates are cleared, everyone has a story about the same haulage firm.
+        You mention the cost of a late delivery. Before long, everyone has a story about the same haulage firm.
       <<option 'CN'>>
-        你提起送货迟了一天能赔多少钱。聊到收盘子的时候，才发现大家骂的是同一家货运公司。
+        你提起送货迟了一天能赔多少钱。聊着聊着，才发现大家骂的是同一家货运公司。
     <</language>>
   <<case 'service'>>
     <<language>>
       <<option 'EN'>>
-        You attend to the timing of the hot dishes and the empty glasses, leaving space for people to finish what they are saying.
+        You fetch the hot dishes and go round the table topping up glasses.
       <<option 'CN'>>
-        你照看热菜和空杯的时间，留出空隙让桌边的人把话说完。
+        你端来热菜，沿着桌子给客人们添了酒。
     <</language>>
 <</switch>><br><br>
 <<if $Finance.real_estate.banquet.result is 'good'>>
-  <span class='green'><<lanSwitch 'The evening finds an easy rhythm. Even the pauses leave room for another person to speak.' '晚宴渐渐顺畅起来，连停顿都给下一个人留出了说话的余地。'>></span><br><br>
+  <span class='green'><<lanSwitch 'You have to ask twice before anyone hears you offer seconds.' '桌上聊得热闹。你问了两遍还有谁要添菜，才有人听见。'>></span><br><br>
 <<elseif $Finance.real_estate.banquet.result is 'mixed'>>
-  <<lanSwitch 'A few pauses need rescuing, but you find your way back to a comfortable subject.' '有几次冷场需要你接过去，最后还是找回了让人自在的话题。'>><br><br>
+  <<lanSwitch 'The talk dies down a few times. Someone always has a complaint about the weather.' '席间冷了几次场。好在一说起镇上的天气，人人都有几句牢骚。'>><br><br>
 <<else>>
-  <span class='purple'><<lanSwitch 'You lose the thread more than once. By the end, people are checking the clock between answers.' '你不止一次没能接住话头。到最后，宾客们已在回答的间隙看起了钟。'>></span><br><br>
+  <span class='purple'><<lanSwitch 'By the end, you can hear every scrape of a fork against a plate.' '到最后，桌上只剩下叉子刮着盘子的声音。'>></span><br><br>
 <</if>>
-<<for _guest range _seated>>
+<<set _pulse to maplebirch.get('Finance').company.ascension.pulse, _supper to _seated>>
+<<set _trio to ['Avery', 'Remy', 'Harper']>>
+<<if _pulse and $Finance.real_estate.banquet.topic is 'business' and _trio.every(name => _seated.includes(name))>>
+  <<set _supper to _seated.filter(name => !_trio.includes(name))>>
+  <<language>>
+    <<option 'EN'>>
+      "How's the light in your new office?" Harper asks Avery.
+      <br>
+      "You're welcome to come and see for yourself. In daylight." Avery turns to you. "<<if _pulse is 'both'>>You could help me get a second opinion.<<elseif _pulse is 'alone'>>Perhaps the doctor will tell us what <<nnpc_he Harper>> found.<<else>>Feel free to turn the doctor down again.<</if>>"
+      <br>
+      "You're both welcome to the view," Remy says. "I paid for half of it."
+    <<option 'CN'>>
+      “新办公室采光怎么样？”哈珀问艾弗里。
+      <br>
+      “欢迎你亲自来看看。记得白天来。”艾弗里转向你。“<<if _pulse is 'both'>>咱们也好再请个医生来瞧瞧。<<elseif _pulse is 'alone'>>说不定医生肯告诉咱们，那天摸出了什么。<<else>>你要是不愿意，尽管再回绝一次。<</if>>”
+      <br>
+      “二位慢慢欣赏。”雷米说，“那片风景，有一半是我付的钱。”
+  <</language>><br><br>
+<</if>>
+<<for _guest range _supper>>
   <<deadwood-reblooms-banquet-reaction _guest>><br><br>
 <</for>>
 <<if _seated.includes('Sydney')>>

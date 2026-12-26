@@ -9,6 +9,7 @@ export interface CompanyAscensionState {
   accepted: boolean;
   ascended: boolean;
   recognized: boolean;
+  pulse: 'alone' | 'both' | 'refused' | null;
 }
 
 export default class CompanyAscension {
@@ -36,27 +37,21 @@ export default class CompanyAscension {
       action: () => this.withdraw(),
       extra: { passage: ['Skyscraper Fall'] }
     });
-    core.dynamic.State.add('gate', ':deadwood-reblooms-ascension-awakening', {
-      cond: () => !!V.Finance?.company && !this.active && this.company.avery.ceremony && V.fake_artefact !== 'Avery',
-      action: () => {
-        // 原版随即调用 gwylanNobody，未造访森林商店时也需要格威岚的计时器。
-        if (!V.gwylan) core.SugarCube.Wikifier.wikifyEval('<<initnpc "Gwylan">>');
-        T.ascension = V.Finance.company.ascension.accepted;
-      },
+    core.dynamic.State.add('gate', ':deadwood-reblooms-ascension-gwylan', {
+      cond: () => !V.gwylan && this.company.avery.ceremony && V.fake_artefact !== 'Avery',
+      action: () => core.SugarCube.Wikifier.wikifyEval('<<initnpc "Gwylan">>'),
       extra: { passage: ['Skyscraper Ascend'] }
     });
     core.dynamic.State.add('append', ':deadwood-reblooms-ascension-grant', {
-      cond: () => !!V.Finance?.company && !this.active && this.canAwaken,
+      cond: () => this.canAwaken,
       action: () => {
         V.Finance.company.ascension.ascended = true;
       },
       extra: { passage: ['Skyscraper Ascend'] }
     });
     core.dynamic.State.add('gate', ':deadwood-reblooms-ascension-recognition', {
-      cond: () => !!V.Finance?.company && this.active && !V.Finance.company.ascension.recognized && V.avery_fate === 'ascended',
-      action: () => {
-        V.Finance.company.ascension.recognized = true;
-      },
+      cond: () => this.active && !V.Finance.company.ascension.recognized && V.avery_fate === 'ascended',
+      forceExit: () => !V.Finance.company.ascension.pulse,
       output: 'deadwood-reblooms-ascension-recognition',
       extra: { passage: ['Skyscraper Ascend 2'] }
     });
@@ -66,12 +61,18 @@ export default class CompanyAscension {
     return V.Finance?.company?.ascension?.ascended === true && !V.alternateCharacter && !V.frozenValues && !V.statFreeze && !V.replayScene;
   }
 
+  public get pulse(): CompanyAscensionState['pulse'] {
+    return this.active && V.avery_fate === 'ascended' && V.Finance.company.ascension.recognized ? V.Finance.company.ascension.pulse : null;
+  }
+
   public get canRebuke(): boolean {
     // 原版机械也可用 tentacle、tendril，生成时另设 banishDisable。
     return this.active && V.combat === 1 && !V.possessed && !V.banishDisable && V.tentacles?.active > 0 && ['tentacle', 'tendril'].includes(V.tentacles[0].type);
   }
 
   public discover(clue: Clue): boolean {
+    // 散场后只从办公室追查旧事，日常事件不再补发开幕前的线索。
+    if (V.avery_fate && this.company.finance.core.passage.title !== 'Deadwood Reblooms Company Office') return false;
     if (V.alternateCharacter || V.replayScene || V.statFreeze || V.frozenValues || V.Finance.company.ascension.clues.includes(clue)) return false;
     V.Finance.company.ascension.clues.push(clue);
     return true;
@@ -113,7 +114,8 @@ export default class CompanyAscension {
   }
 
   public get canAwaken(): boolean {
-    return !!T.ascension && !V.replayScene && !V.statFreeze && !V.frozenValues && V.avery_fate === 'ascended' && V.fake_artefact !== 'Avery';
+    const state = V.Finance?.company.ascension;
+    return !!state?.accepted && !state.ascended && !V.alternateCharacter && !V.replayScene && !V.statFreeze && !V.frozenValues && V.avery_fate === 'ascended' && V.fake_artefact !== 'Avery';
   }
 
   public prepare(): boolean {

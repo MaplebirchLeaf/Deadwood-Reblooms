@@ -1,4 +1,33 @@
 :: Deadwood Reblooms Robin Temple Examination Widgets [widget]
+<<widget 'deadwood-reblooms-robin-temple-examination'>>
+  <<if !maplebirch.get('Romance')?.robin.temple?.penance.due>><<exit>><</if>>
+  <<if $Romance.robin.temple.punish>>
+    <<deadwood-reblooms-robin-temple-resume>>
+  <<else>>
+    <<set $Romance.robin.temple.monthly_checked to false>>
+    <<set $Romance.robin.temple.chastity_timer to 30>>
+    <<set $temple_chastity_timer to 30>>
+    <<set _joint to $Romance.robin.temple.dual_promise or $templePromised is 'Sydney'>>
+    <<set _exam to 'Deadwood Reblooms Robin Temple ' + (_joint ? 'Joint ' : 'Monthly ')>>
+    <<npc Jordan>><<person1>>
+    <<if _joint>>
+      <<language>>
+        <<option 'EN'>>"My child, it's time to examine the vow you made." Jordan looks from Robin to Sydney. "Are you ready?"
+        <<option 'CN'>>“孩子，今日要查的是你立的誓。”约旦看了看罗宾和悉尼。“都准备好了吗？”
+      <</language>>
+    <<else>>
+      <<language>>
+        <<option 'EN'>>Jordan stops you by the altar. "My child, it's time for your chastity examination. I've sent for Robin."
+        <<option 'CN'>>约旦在祭坛旁叫住你。“孩子，该做贞洁检查了。我已经叫人去请罗宾了。”
+      <</language>>
+    <</if>>
+    <br><br>
+    <<lanLink ['Allow examination', '允许检查'] `_exam + 'Examination'`>><</lanLink>><br>
+    <<lanLink ['Refuse examination', '拒绝检查'] `_exam + 'Refuse'`>><<npcincr Robin love -5>><<if _joint>><<npcincr Sydney love -5>><</if>><</lanLink>><<lllove 'Robin'>><<if _joint>><<lllove 'Sydney'>><</if>><br>
+    <<lanLink ['Say you are impure', '承认自己的不洁'] `_exam + 'Admit'`>><<npcincr Robin love -10>><<if _joint>><<npcincr Sydney love -10>><</if>><</lanLink>><<llllove 'Robin'>><<if _joint>><<llllove 'Sydney'>><</if>><br>
+  <</if>>
+<</widget>>
+
 <<widget 'deadwood-reblooms-robin-temple-examination-success'>>
   <<if !$Romance.robin.temple.monthly_checked>>
     <<unset $templetest>>
@@ -67,7 +96,7 @@
 <<widget 'deadwood-reblooms-robin-temple-purification-summons'>>
   <<set $templetest to 'failed'>>
   <<set $Romance.robin.temple.monthly_checked to true>>
-  <<run maplebirch.get('Romance').robin.temple.startPunishment(_args[0])>>
+  <<run maplebirch.get('Romance').robin.temple.penance.start(_args[0])>>
   <<npc Jordan>><<person1>>
   <<language>>
     <<option 'EN'>>

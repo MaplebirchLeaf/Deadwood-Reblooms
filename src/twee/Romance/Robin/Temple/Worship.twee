@@ -1,4 +1,25 @@
 :: Deadwood Reblooms Robin Temple Worship Widgets [widget]
+<<widget 'deadwood-reblooms-robin-temple-work-check'>>
+  <<set _robinWork to $location is 'temple' and maplebirch.get('Romance').robin.temple.duty.present
+    and !$combat and !$possessed and !$nextPassage and !$nextPassageCheck and !$eventforced
+    and !isPregnancyEnding()
+    and $exposed lte 0 and $stress lt $stressmax>>
+  <<if _robinWork and _args[0]>>
+    <<set _robinWork to maplebirch.get('Romance').robin.temple.duty.shift is _args[0]>>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-robin-temple-prayer-time'>>
+  <<deadwood-reblooms-robin-temple-work-check>>
+  <<set _robinPrayerTime to _robinWork and maplebirch.get('Romance').robin.temple.canPray
+    and maplebirch.get('Romance').robin.temple.free(_args[0])>>
+  <<if _robinPrayerTime>>
+    <<set $_robinEnd to new DateTime(Time.date).addMinutes(_args[0])>>
+    <<set _robinPrayerTime to $_robinEnd.hour lt 20
+      and maplebirch.get('Romance').robin.schedule.temple($_robinEnd)>>
+  <</if>>
+<</widget>>
+
 <!-- 接应预约保留关系判定，但不能使失踪或被囚的同伴到场。 -->
 <<widget 'deadwood-reblooms-robin-temple-hospital-check'>>
   <<set _robinHospitalAlone to C.npc.Robin.init isnot 1 or C.npc.Robin.state isnot 'active' or $robin.punishment.current isnot 'none'
@@ -34,7 +55,7 @@
 <</widget>>
 
 <<widget 'deadwood-reblooms-robin-temple-hall-link'>>
-  <<if Time.weekDay is 1 and Time.hour gte 11 and Time.hour lt 13 and $daily.massAttended isnot 1
+  <<if Time.weekDay is 1 and Time.hour gte 11 and Time.hour lt 13 and !$daily.massAttended
     and maplebirch.get('Romance')?.robin.temple?.member and maplebirch.get('Romance').robin.temple.available
     and C.npc.Robin.state is 'active' and !$Romance.robin.temple.punish and maplebirch.npc.Schedule.get('Robin').location is 'temple'
     and $exposed lte 0 and $stress lt $stressmax and !$combat and !$possessed
@@ -124,7 +145,7 @@
 <</widget>>
 
 <<widget 'deadwood-reblooms-robin-choir-link'>>
-  <<if maplebirch.get('Romance').robin.temple.canPractiseChoir>>
+  <<if maplebirch.get('Romance').robin.temple.choir.practice>>
     <<deadwood-reblooms-robin-temple-prayer-time 30>>
     <<if _robinPrayerTime>>
       <<icon 'temple/choir.png'>><<lanLink ['Practise with Robin (0:30)', '和罗宾合练 (0:30)'] 'Deadwood Reblooms Robin Temple Choir Practice'>><<set $phase to 'prayer'>><</lanLink>><<glove 'Robin'>><<gconviction 'Robin'>><<lstress>><br>
@@ -162,10 +183,10 @@
     <<socialiseicon 'ask'>><<lanLink ['Ask Robin about the spear mission', '问起长矛'] 'Deadwood Reblooms Robin Temple Spear'>><</lanLink>><br>
   <</if>>
   <<if $temple_spear_mission gte 2 and $Romance.robin.temple.spear_seen and !$Romance.robin.temple.spear_return_seen>>
-    <<socialiseicon 'ask'>><<lanLink ['Tell Robin how the spear journey went', '说起取矛的经过'] 'Deadwood Reblooms Robin Temple Spear Return'>><</lanLink>><br>
+    <<socialiseicon 'ask'>><<lanLink ['Tell Robin how the spear journey went', '说起取矛的经过'] 'Deadwood Reblooms Robin Temple Spear Return'>><</lanLink>><<glove>><<lstress>><br>
   <</if>>
   <<deadwood-reblooms-robin-temple-work-check>>
-  <<if _robinWork and maplebirch.get('Romance').robin.temple.canJoinChoir(15)>>
+  <<if _robinWork and maplebirch.get('Romance').robin.temple.choir.eligible(15)>>
     <<icon 'temple/hymnbook.png'>><<lanLink ['Invite Robin to join the choir (0:15)', '邀请罗宾加入唱诗班 (0:15)'] 'Deadwood Reblooms Robin Temple Choir Join'>><<set $phase to 'prayer'>><</lanLink>><<glove 'Robin'>><<gconviction 'Robin'>><br>
   <</if>>
   <<deadwood-reblooms-robin-choir-link>>
@@ -176,21 +197,21 @@
   <<if _robinPrayerTime and $Romance.robin.temple.transformation_count lt 3 and C.npc.Robin.love gte 10>>
     <<set _robinForms to maplebirch.get('Romance').robin.temple.forms>>
     <<if _robinForms.includes('fox')>>
-      <<tficon 'fox'>><<lanLink ['Let Robin rest on your tail (0:10)', '让罗宾靠在你的尾巴上 (0:10)'] 'Deadwood Reblooms Robin Temple Transformation'>><<set $Romance.robin.temple.transformation_kind to 'fox'>><</lanLink>><br>
+      <<tficon 'fox'>><<lanLink ['Let Robin rest on your tail (0:10)', '让罗宾靠在你的尾巴上 (0:10)'] 'Deadwood Reblooms Robin Temple Transformation'>><<set $Romance.robin.temple.transformation_kind to 'fox'>><</lanLink>><<glove>><<ltrauma>><br>
     <<elseif _robinForms.includes('wolf')>>
-      <<tficon 'wolf'>><<lanLink ['Nudge Robin (0:10)', '用头轻碰罗宾 (0:10)'] 'Deadwood Reblooms Robin Temple Transformation'>><<set $Romance.robin.temple.transformation_kind to 'wolf'>><</lanLink>><br>
+      <<tficon 'wolf'>><<lanLink ['Nudge Robin (0:10)', '用头轻碰罗宾 (0:10)'] 'Deadwood Reblooms Robin Temple Transformation'>><<set $Romance.robin.temple.transformation_kind to 'wolf'>><</lanLink>><<glove>><<lstress>><br>
     <<elseif _robinForms.includes('cat')>>
-      <<tficon 'cat'>><<lanLink ['Sit close to Robin (0:10)', '挨着罗宾坐下 (0:10)'] 'Deadwood Reblooms Robin Temple Transformation'>><<set $Romance.robin.temple.transformation_kind to 'cat'>><</lanLink>><br>
+      <<tficon 'cat'>><<lanLink ['Sit close to Robin (0:10)', '挨着罗宾坐下 (0:10)'] 'Deadwood Reblooms Robin Temple Transformation'>><<set $Romance.robin.temple.transformation_kind to 'cat'>><</lanLink>><<glove>><<ltiredness>><br>
     <<elseif _robinForms.includes('bird')>>
-      <<birdicon 'sing'>><<lanLink ['Sing for Robin (0:10)', '为罗宾唱歌 (0:10)'] 'Deadwood Reblooms Robin Temple Transformation'>><<set $Romance.robin.temple.transformation_kind to 'bird'>><</lanLink>><br>
+      <<birdicon 'sing'>><<lanLink ['Sing for Robin (0:10)', '为罗宾唱歌 (0:10)'] 'Deadwood Reblooms Robin Temple Transformation'>><<set $Romance.robin.temple.transformation_kind to 'bird'>><</lanLink>><<glove>><<ltiredness>><br>
     <<elseif _robinForms.includes('cow')>>
-      <<tficon 'cow'>><<lanLink ['Touch Robin with your horn (0:10)', '用角轻碰罗宾 (0:10)'] 'Deadwood Reblooms Robin Temple Transformation'>><<set $Romance.robin.temple.transformation_kind to 'cow'>><</lanLink>><br>
+      <<tficon 'cow'>><<lanLink ['Touch Robin with your horn (0:10)', '用角轻碰罗宾 (0:10)'] 'Deadwood Reblooms Robin Temple Transformation'>><<set $Romance.robin.temple.transformation_kind to 'cow'>><</lanLink>><<glove>><<ltrauma>><br>
     <<elseif _robinForms.includes('horse')>>
-      <<= maplebirch.get('MoreTransformations').Horse.transformation.icon>><<lanLink ['Let Robin brush your tail (0:10)', '让罗宾梳理你的尾巴 (0:10)'] 'Deadwood Reblooms Robin Temple Transformation'>><<set $Romance.robin.temple.transformation_kind to 'horse'>><</lanLink>><br>
+      <<= maplebirch.get('MoreTransformations').Horse.transformation.icon>><<lanLink ['Let Robin brush your tail (0:10)', '让罗宾梳理你的尾巴 (0:10)'] 'Deadwood Reblooms Robin Temple Transformation'>><<set $Romance.robin.temple.transformation_kind to 'horse'>><</lanLink>><<glove>><<lstress>><br>
     <<elseif _robinForms.includes('whale')>>
-      <<iconUi 'whale.png'>><<lanLink ['Show Robin your fins (0:10)', '让罗宾看看你的耳鳍 (0:10)'] 'Deadwood Reblooms Robin Temple Transformation'>><<set $Romance.robin.temple.transformation_kind to 'whale'>><</lanLink>><br>
+      <<iconUi 'whale.png'>><<lanLink ['Show Robin your fins (0:10)', '让罗宾看看你的耳鳍 (0:10)'] 'Deadwood Reblooms Robin Temple Transformation'>><<set $Romance.robin.temple.transformation_kind to 'whale'>><</lanLink>><<glove>><<lstress>><br>
     <<elseif _robinForms.includes('raven')>>
-      <<iconUi 'raven.png'>><<lanLink ['Let Robin tidy your wing feathers (0:10)', '让罗宾帮你理顺羽毛 (0:10)'] 'Deadwood Reblooms Robin Temple Transformation'>><<set $Romance.robin.temple.transformation_kind to 'raven'>><</lanLink>><br>
+      <<iconUi 'raven.png'>><<lanLink ['Let Robin tidy your wing feathers (0:10)', '让罗宾帮你理顺羽毛 (0:10)'] 'Deadwood Reblooms Robin Temple Transformation'>><<set $Romance.robin.temple.transformation_kind to 'raven'>><</lanLink>><<glove>><<lstress>><br>
     <</if>>
   <</if>>
   <<deadwood-reblooms-robin-temple-prayer-time 30>>
@@ -681,13 +702,13 @@
 :: Deadwood Reblooms Robin Temple Choir Join
 <<set $outside to 0>><<set $location to 'temple'>><<temple_effects>><<effects>><<npc Robin>><<person1>>
 <<set _choirJoinSource to $phase is 'quarters' ? 'quarters' : 'prayer'>>
-<<set _choirJoinReady to maplebirch.get('Romance')?.robin.temple.canJoinChoir(15)
+<<set _choirJoinReady to maplebirch.get('Romance')?.robin.temple.choir.eligible(15)
   and $exposed lte 0 and $stress lt $stressmax
   and !$combat and !$possessed and !$nextPassage and !$nextPassageCheck and !$eventforced
   and !$replayScene and !$statFreeze>>
 <<if _choirJoinReady>>
   <<pass 15>>
-  <<if maplebirch.get('Romance')?.robin.temple.canJoinChoir(0)
+  <<if maplebirch.get('Romance')?.robin.temple.choir.eligible(0)
     and !$combat and !$possessed and !$nextPassage and !$nextPassageCheck and !$eventforced
     and !$replayScene and !$statFreeze and $stress lt $stressmax>>
     <<set $Romance.robin.temple.choir to true>>
@@ -729,17 +750,16 @@
 <<set _choirPracticeDay to Time.days>>
 <<if _choirPracticeSource is 'bunk'>>
   <<set _choirPracticeReady to maplebirch.get('Romance')?.robin.temple?.bunk
-    and maplebirch.get('Romance').robin.temple.canPractiseChoir
+    and maplebirch.get('Romance').robin.temple.choir.practice
     and !$worn.face.type.includes('gag')
     and maplebirch.npc.Schedule.get('Robin').location is 'temple'
-    and !$Romance.robin.temple.punish
     and $exposed lte 0 and $stress lt $stressmax
     and !$combat and !$possessed and !$nextPassage and !$nextPassageCheck and !$eventforced
     and !$replayScene and !$statFreeze>>
 <<else>>
   <<deadwood-reblooms-robin-temple-prayer-time 30>>
   <<set _choirPracticeReady to _robinPrayerTime
-    and maplebirch.get('Romance')?.robin.temple?.canPractiseChoir
+    and maplebirch.get('Romance')?.robin.temple?.choir.practice
     and !$worn.face.type.includes('gag')>>
 <</if>>
 <<if _choirPracticeReady>>
@@ -748,10 +768,9 @@
     <<run maplebirch.get('Romance').robin.temple.visit(30)>>
   <</if>>
   <<pass 30>>
-  <<if maplebirch.get('Romance')?.robin.temple?.canPractiseChoir
+  <<if maplebirch.get('Romance')?.robin.temple?.choir.practice
     and Time.days is _choirPracticeDay and Time.date.timeStamp gte _choir_started + 1800
     and !$worn.face.type.includes('gag')
-    and !$Romance.robin.temple.punish
     and !$combat and !$possessed and !$nextPassage and !$nextPassageCheck and !$eventforced
     and !$replayScene and !$statFreeze and $stress lt $stressmax>>
     <<set $Romance.robin.temple.choir_day to Time.days>>

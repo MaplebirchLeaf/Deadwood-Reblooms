@@ -1,4 +1,8 @@
 :: Deadwood Reblooms Robin Temple Penance Widgets [widget]
+<<widget 'deadwood-reblooms-robin-temple-resume'>>
+  <<templeicon 'altar'>><<lanLink ['Continue the purification', '继续净化'] `$Romance.robin.temple.punish.started ? 'Deadwood Reblooms Robin Temple Penance Trial' : 'Deadwood Reblooms Robin Temple Penance'`>><</lanLink>><br>
+<</widget>>
+
 <<widget 'deadwood-reblooms-robin-temple-punishment-npcs'>>
   <<run statusCheck('Robin')>>
   <<if $Romance.robin.temple.punish.joint>>
@@ -15,7 +19,7 @@
 
 <<widget 'deadwood-reblooms-robin-temple-punishment-cleanup'>>
   <<set $temple_chastity_timer to 30>>
-  <<run maplebirch.get('Romance').robin.temple.resetExamination()>>
+  <<run maplebirch.get('Romance').robin.temple.penance.reset()>>
   <<set $worn.face.type.push('broken')>><<faceruined>>
   <<if !($worn.neck.name is 'familiar collar' and $worn.neck.cursed is 1)>>
     <<set $worn.neck.type.push('broken')>><<neckruined>>
@@ -24,7 +28,7 @@
 <</widget>>
 
 <<widget 'deadwood-reblooms-robin-temple-punishment-action'>>
-  <<if maplebirch.get('Romance').robin.temple.punishmentChoice(_args[0], _args[1])>>
+  <<if maplebirch.get('Romance').robin.temple.penance.choose(_args[0], _args[1])>>
     <<switch _args[0]>>
       <<case 'hold'>>
         <<set $_pain to _args[1] is 'both' and $Romance.robin.temple.punish.joint ? -6 : -3>>
@@ -95,7 +99,7 @@
   <<set _punishNewRound to $Romance.robin.temple.punish.result is 'active'>>
   <<if _punishNewRound>>
     <<hallucinogen 10>><<arousal 1000>><<garousal>>
-    <<run maplebirch.get('Romance').robin.temple.punishmentRound()>>
+    <<run maplebirch.get('Romance').robin.temple.penance.round()>>
   <</if>>
   <<switch $Romance.robin.temple.punish.result>>
     <<case 'hospital'>>
@@ -267,7 +271,7 @@
             <br><br>
           <</if>>
       <</language>>
-      <<bedicon 'zzz'>><<lanLink ['Rest (1:00)', '休息 (1:00)'] 'Deadwood Reblooms Robin Temple Penance Trial'>><<pass 60>><<pain -30>><<run maplebirch.get('Romance').robin.temple.punishmentRest()>><</lanLink>><<lllpain>><br>
+      <<bedicon 'zzz'>><<lanLink ['Rest (1:00)', '休息 (1:00)'] 'Deadwood Reblooms Robin Temple Penance Trial'>><<pass 60>><<pain -30>><<run maplebirch.get('Romance').robin.temple.penance.rest()>><</lanLink>><<lllpain>><br>
     <<case 'active'>>
       <<for _punishName, _punishPartner range $Romance.robin.temple.punish.partners>>
         <<capture _punishName _punishPartner>>
@@ -531,7 +535,7 @@
   <<if !$Romance.robin.temple.punish.started>>
     <<set $Romance.robin.temple.punish.started to true>>
     <<set $temple_chastity_timer to 30>>
-    <<run maplebirch.get('Romance').robin.temple.resetExamination()>>
+    <<run maplebirch.get('Romance').robin.temple.penance.reset()>>
     <<set $Romance.robin.temple.punish.robin_trauma to 10>>
     <<undress 'duopunish'>><<bindtemp>><<shackle_feet>>
     <<run maplebirch.npc.memory('Robin').add('deadwood-reblooms:punishment')>>
@@ -836,7 +840,7 @@
     <<case 'close'>><<lanSwitch 'You close your eyes and try to shut the pain out.' '你闭上眼睛，试图隔绝痛苦。'>>
   <</switch>>
   <br><br>
-  <<set _punishAttack to maplebirch.get('Romance').robin.temple.punishmentAttack()>>
+  <<set _punishAttack to maplebirch.get('Romance').robin.temple.penance.attack()>>
   <<if _punishAttack is 'Player'>><<violence_noncombat 30 0.3>><<gpain>>
   <<elseif _punishAttack is 'Vibrate'>><<arousal 2000>><<garousal>>
   <</if>>
@@ -853,7 +857,7 @@
 <<if $Romance.robin.temple.punish?.result is 'passed'>>
   <<set _punishJoint to $Romance.robin.temple.punish.joint>>
   <<deadwood-reblooms-robin-temple-punishment-cleanup>>
-  <<run maplebirch.get('Romance').robin.temple.finishPunishment()>>
+  <<run maplebirch.get('Romance').robin.temple.penance.finish()>>
   <<pass 20>><<npc Robin>><<person1>>
   <<language>>
     <<option 'EN'>>
@@ -917,7 +921,7 @@
     and !$replayScene and !$statFreeze and !$frozenValues and !$nextPassage and !$nextPassageCheck>>
   <<set _punishJoint to $Romance.robin.temple.punish.joint>>
   <<deadwood-reblooms-robin-temple-punishment-cleanup>>
-  <<if maplebirch.get('Romance').robin.temple.finishPunishment()>>
+  <<if maplebirch.get('Romance').robin.temple.penance.finish()>>
     <!-- 本次入院只恢复一次，床位重绘或继续检查不再重复治疗。 -->
     <<set $hunger to 0, $thirst to 0, $tiredness to 0, $hygiene to 0>>
     <<set $stress to Math.max(0, $stress - 2000)>>

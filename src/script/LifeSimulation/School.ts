@@ -30,6 +30,11 @@ export default function School(maplebirch: typeof window.maplebirch): void {
 
   maplebirch.tool.addTo('BeforeLinkZone', { widget: 'deadwood-reblooms-school-locker', passage: 'School Lockers' });
 
+  // 免听只解除逃课警告，悉尼照常上课和值班。
+  maplebirch.tool.macro.before('sydneyLibrary', () => {
+    if (V.LifeSimulation.school.attendance_exempt) delete V.daily.sydney.classWarn;
+  });
+
   // 教室先检查外衣是否缺失，再检查校服。让符合现行校规的穿着进入原版上课分支。
   const classroomDress = {
     src: '$worn.upper.type.includes("naked") and $worn.lower.type.includes("naked")',
@@ -246,8 +251,6 @@ export default function School(maplebirch: typeof window.maplebirch): void {
         }
       ],
       'Widgets Sydney': [
-        // 免听只解除针对 PC 的逃课警告。悉尼自己的上课与值班安排照常执行。
-        { src: '<<widget "sydneyLibrary">>', applyafter: '<<if $LifeSimulation.school.attendance_exempt>><<unset $daily.sydney.classWarn>><</if>>', expected: 1 },
         {
           src: '($sydneyScience isnot 1 and $schoolstate is "first") or ["fourth", "fifth"].includes($schoolstate)',
           to: '($&) and !$LifeSimulation.school.attendance_exempt',

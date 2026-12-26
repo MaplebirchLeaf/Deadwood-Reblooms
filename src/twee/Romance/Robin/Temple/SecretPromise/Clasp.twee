@@ -1,7 +1,7 @@
 :: Deadwood Reblooms Robin Temple Clasp Widgets [widget]
 <!-- 和罗宾商量不扣款。约旦实际拆除时才收捐款。 -->
 <<widget 'deadwood-reblooms-robin-temple-clasp'>>
-  <<set $_fee to maplebirch.get('Romance').robin.temple.claspFee>>
+  <<set $_fee to maplebirch.get('Romance').robin.temple.clasp.fee>>
   <<if $Romance.robin.temple.clasp_request is 'remove'>>
     <<lockicon 'unlock'>>
     <<if $money gte $_fee>>
@@ -20,18 +20,18 @@
 <<set _temple to maplebirch.get('Romance').robin.temple>>
 <<if !_temple.canPray>>
   <<lanSwitch 'Robin has gone.' '罗宾已经走了。'>><br>
-<<elseif $Romance.robin.temple.clasp_request and $Romance.robin.temple.clasp_request is _temple.clasp>>
+<<elseif $Romance.robin.temple.clasp_request and $Romance.robin.temple.clasp_request is _temple.clasp.action>>
   <<lanSwitch '“I’d like to ask Jordan myself,” Robin says. “Will you come with me?”' '“我想自己去问约旦。”罗宾说，“你陪我去，好吗？”'>><br><br>
-  <<if _temple.claspReady>>
+  <<if _temple.clasp.ready>>
     <<deadwood-reblooms-robin-temple-clasp>>
   <<else>>
     <<lanSwitch '“Let’s come back when Jordan’s free.”' '“咱们等约旦有空再来吧。”'>><br>
   <</if>>
-<<elseif !_temple.clasp>>
+<<elseif !_temple.clasp.action>>
   <<lanSwitch '“Jordan didn’t put this on me,” Robin whispers. “I don’t think the temple can take it off.”' '“这个不是约旦给我戴的。”罗宾小声说，“神殿恐怕也摘不下来。”'>><br>
 <<else>>
   <<set $Romance.robin.temple.clasp_discussed to true>>
-  <<if _temple.clasp is 'refit'>>
+  <<if _temple.clasp.action is 'refit'>>
     <<lanSwitch '“I keep reaching down to check it’s still there.” Robin blushes. “It feels odd without it.”' '“我老想伸手摸摸，看它还在不在。”罗宾红了脸。“不戴还真有点不习惯。”'>>
   <<elseif $Romance.robin.temple.temple_promised is 'Robin'>>
     <<lanSwitch '“Do you think I still need it?” Robin turns the ring on <<his>> finger. “I thought I’d just have to wear this.”' '“你说我还用戴着它吗？”罗宾转了转手指上的戒指。“我还以为有这个就够了。”'>>
@@ -48,8 +48,8 @@
   <</if>>
   <br><br>
   <<if _temple.free(15)>>
-    <<socialiseicon 'ask'>><<lanLink `_temple.clasp is 'remove' ? ['Discuss taking it off (0:15)', '商量取下贞操带 (0:15)'] : ['Discuss putting it back on (0:15)', '商量重新戴上贞操带 (0:15)']` 'Deadwood Reblooms Robin Temple Clasp'>>
-      <<set $Romance.robin.temple.clasp_request to _temple.clasp>>
+    <<socialiseicon 'ask'>><<lanLink `_temple.clasp.action is 'remove' ? ['Discuss taking it off (0:15)', '商量取下贞操带 (0:15)'] : ['Discuss putting it back on (0:15)', '商量重新戴上贞操带 (0:15)']` 'Deadwood Reblooms Robin Temple Clasp'>>
+      <<set $Romance.robin.temple.clasp_request to _temple.clasp.action>>
       <<pass 15>>
     <</lanLink>><br>
   <</if>>
@@ -60,10 +60,10 @@
 :: Deadwood Reblooms Robin Temple Clasp Result
 <<set $outside to 0>><<set $location to 'temple'>><<temple_effects>><<effects>><<npc Robin>><<person1>>
 <<set _temple to maplebirch.get('Romance').robin.temple>>
-<<if _temple.claspReady and $money gte _temple.claspFee>>
+<<if _temple.clasp.ready and $money gte _temple.clasp.fee>>
   <<set $Romance.robin.temple.clasp_request to ''>>
-  <<if _temple.clasp is 'remove'>>
-    <<if _temple.claspFee>><<money `-_temple.claspFee`>><</if>>
+  <<if _temple.clasp.action is 'remove'>>
+    <<if _temple.clasp.fee>><<money `-_temple.clasp.fee`>><</if>>
     <<set C.npc.Robin.chastity.anus to ''>>
     <<set C.npc.Robin.chastity.vagina to ''>>
     <<set C.npc.Robin.chastity.penis to ''>>

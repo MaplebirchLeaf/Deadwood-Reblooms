@@ -48,6 +48,8 @@ export default class Guests {
     if (id && this.estate.residents.town(id).some(resident => resident.id === name)) return true;
     const company = this.finance.company;
     const business = !!V.Finance.company.name && (company.partner || company.shareholders.director || company.shareholders.controller);
+    // 顶楼见过的三人可以公事相邀，不授予约会或同居资格。
+    if (business && V.Finance.real_estate.banquet.formal && ['Avery', 'Remy', 'Harper'].includes(name) && company.ascension.pulse) return true;
     switch (name) {
       case 'Robin':
       case 'Sydney':
@@ -72,7 +74,7 @@ export default class Guests {
     const npc = C.npc[name];
     if (!npc || npc.init !== 1 || !['active', 'rescued'].includes(npc.state)) return false;
     if (name === 'Avery') return !V.avery_injury && !['away', 'party', 'party_prepare', 'date'].includes(V.avery_mansion?.schedule) && !['fallen', 'kicked'].includes(V.avery_fate);
-    if (name === 'Remy') return !V.Romance?.remy?.ended && V.Romance?.remy?.romance === true;
+    if (name === 'Remy') return !V.Romance?.remy?.ended && !['party_prepare', 'party'].includes(V.avery_mansion?.schedule);
     if (name === 'Robin' || name === 'Sydney') return this.estate.residents.available(name);
     if (name === 'Leighton') return V.pillory?.tenant?.special?.name !== 'Leighton';
     return true;
@@ -118,7 +120,8 @@ export default class Guests {
         if (Time.weekDay === 7) return Time.hour >= 18;
         return Time.hour >= 21;
       case 'Remy':
-        return npc.love >= 40;
+        if (V.Romance?.remy?.romance) return npc.love >= 40;
+        return V.Finance.real_estate.banquet.formal && !!this.finance.company.ascension.pulse && (!remaining || (Time.hour >= 18 && Time.hour <= 20));
       default:
         return V.Finance.real_estate.banquet.formal && (!remaining || (Time.hour >= 18 && Time.hour <= 20));
     }

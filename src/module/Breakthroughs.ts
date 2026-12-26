@@ -2,6 +2,7 @@ import type { Module } from '@scml-dol-maplebirch/types';
 import yaml from '@/assets/State/Breakthroughs.yaml';
 import progress from '@/assets/Breakthroughs/progress.json';
 import Achievements from './Breakthroughs/Achievements';
+import Debug from './DeadwoodReblooms/Debug';
 import Beauty from './Breakthroughs/Beauty';
 import Mirrors from './Breakthroughs/Mirrors';
 import Trinity from './Breakthroughs/Trinity';
@@ -18,7 +19,7 @@ export default class Breakthroughs implements Module {
   public readonly attributes = Object.keys(this.progress) as Attribute[];
   public readonly beauty = new Beauty(this);
   public readonly mirrors = new Mirrors(this);
-  public readonly trinity = new Trinity();
+  public readonly trinity = new Trinity(this);
   public readonly exhibitionism = new Exhibitionism();
   public readonly physique = new Physique();
   public readonly promiscuity = new Promiscuity(this);
@@ -32,8 +33,8 @@ export default class Breakthroughs implements Module {
     Achievements(this);
     this.core.get('DeadwoodReblooms')!.debug.register('Breakthroughs', {
       title: ['Attribute breakthroughs', '属性突破'],
+      traits: "<<deadwood-reblooms-debug-breakthroughs 'all'>>",
       tests: [
-        ['Gain all breakthrough traits', '一键获取全部特质', "<<deadwood-reblooms-debug-breakthroughs 'all'>>"],
         ['Travel through mirrors', '诡异镜子穿梭', "<<deadwood-reblooms-debug-breakthroughs 'mirror'>>"],
         ['Combat with all traits', '全特质战斗', "<<deadwood-reblooms-debug-breakthroughs 'combat'>>"]
       ]
@@ -70,8 +71,24 @@ export default class Breakthroughs implements Module {
     this.core.dynamic.Time.add('onDay', 'deadwood-reblooms-breakthroughs-preserve', { ...preserve, exact: true });
   }
 
+  public preview(scene: 'mirror' | 'combat' | 'all'): void {
+    Debug.stop();
+    if (scene === 'all') return;
+    const mirror = scene === 'mirror';
+    const keys = ['Breakthroughs', 'arousal', 'stress', 'control', 'trauma', 'pain', 'hallucinogen', ...this.attributes];
+    if (mirror) keys.push('tentnorth', 'tenteast', 'tentportalnorth', 'tentportaleast', 'tentacleEntrance');
+    else keys.push('masochism', 'sadism', 'masochism_level', 'sadism_level', 'specialTransform', 'angel', 'fallenangel', 'demon', 'angelbuild', 'fallenbuild', 'demonbuild', 'transformationParts');
+    const before = clone(Object.fromEntries(keys.filter(key => Object.hasOwn(V, key)).map(key => [key, V[key]])));
+    const passages = mirror ? /^(?:Deadwood Reblooms Deviancy Mirror |Tentacle |Passout Tentacle World )/ : /^(?:Deadwood Reblooms Breakthrough Combat|The Pod(?: Finish)?)$/;
+    Debug.start('Breakthroughs', passages, () => {
+      if (!mirror && V.combat) this.core.SugarCube.Wikifier.wikifyEval('<<endcombat>>');
+      for (const key of keys) if (!Object.hasOwn(before, key)) delete V[key];
+      Object.assign(V, before);
+    });
+  }
+
   public get canProgress(): boolean {
-    return V.Breakthroughs != null && !V.replayScene && !V.statFreeze && !V.frozenValues;
+    return V.Breakthroughs != null && !V.replayScene && !V.statFreeze && !V.frozenValues && !Debug.testing('Breakthroughs');
   }
 
   public qualified(attribute: Attribute): boolean {

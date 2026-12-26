@@ -6,7 +6,7 @@
     <<if maplebirch.get('LifeSimulation').school.canAppointPresident>>
       <<lanSwitch 'Ask Leighton to make you student council president.' '去校长办公室找礼顿，申请担任学生会长。'>>
     <<else>>
-      <<lanSwitch 'Take morning duty at the school gates between 7 and 9. To run for president, complete five shifts and bring student standing and staff trust up to 25.' '上课日早上 7 点到 9 点可在校门口值勤。值勤满五次，学生声望和教职工信任都达到 25 后，可以申请担任学生会长。'>>
+      <<lanSwitch 'Take morning duty at the school gates from 7:00 to 9:00 on school days. To run for president, complete five shifts and bring student standing and staff trust up to 25.' '上课日 7:00 到 9:00 可在校门口值勤。值勤满五次，学生声望和教职工信任都达到 25 后，可以申请担任学生会长。'>>
       <<lanSwitch ' Shifts: ' '值勤次数：'>><span class='gold'><<= _school.duties.completed>> / 5</span>
     <</if>>
   <<elseif _rules.canReview>>
@@ -56,8 +56,9 @@
   <hr>
   <h1 class='header gold bold'><<lanSwitch 'History exhibition' '历史展览'>></h1>
   <ul class='journal'>
-    <<if !_life_history.draft and Time.days lt _life_history.deadline>>
-      <li><<lanSwitch 'I have' '离交展品还有'>> <span class='gold'><<= _life_history.deadline - Time.days>></span> <<lanSwitch ¤_life_history.deadline - Time.days is 1 ? 'day left to hand in my exhibit.' : 'days left to hand in my exhibit.'¤ '天。'>></li>
+    <<set $_days to _life_history.deadline - Time.days>>
+    <<if !_life_history.draft and $_days gt 0>>
+      <li><<lanSwitch 'I have' '离交展品还有'>> <span class='gold'><<= $_days>></span> <<lanSwitch `$_days is 1 ? 'day left to hand in my exhibit.' : 'days left to hand in my exhibit.'` '天。'>></li>
     <</if>>
     <<switch maplebirch.get('LifeSimulation').school.exhibition.stage>>
       <<case 'library'>><li><<lanSwitch 'Look up the painting in the school library.' '到学校图书馆查阅画作的记录。'>></li>
@@ -76,14 +77,14 @@
 
 <!-- 泳池派对 -->
 <<widget 'deadwood-reblooms-pool-party-journal'>>
-  <<set _guests to maplebirch.get('LifeSimulation').pool_party.companions>>
+  <<set _guests to _args[0] ?? maplebirch.get('LifeSimulation').pool_party.companions>>
   <<if _guests.length>>
-    <li>
+    <ul class='journal'><li>
       <<if $schoolNightPoolParty gte 1>>
         <<lanSwitch 'Going to the school pool party with you: ' '和你一起去泳池派对的人：'>>
       <<else>>
         <<lanSwitch 'Sneaking into school with you tonight: ' '今晚和你一起翻墙进学校的人：'>>
       <</if>><span class='green'><<for _index, _name range _guests>><<if _index gt 0>><<lanSwitch ', ' '、'>><</if>><<print maplebirch.auto(_name)>><</for>></span>
-    </li>
+    </li></ul>
   <</if>>
 <</widget>>

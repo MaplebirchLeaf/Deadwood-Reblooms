@@ -4,12 +4,10 @@ import LostLamb from './Romance/Kylar/LostLamb';
 import Traits from './Romance/Traits';
 import Robin from './Romance/Robin';
 import Sydney from './Romance/Sydney';
-import SharedDream from './Romance/Robin/Temple/SharedDream';
 
 export default function Romance(maplebirch: typeof window.maplebirch): void {
   const { tool } = maplebirch;
   Traits(maplebirch);
-  SharedDream(maplebirch);
   Robin(maplebirch);
   Sydney(maplebirch);
   Kylar(maplebirch);
@@ -39,6 +37,8 @@ export default function Romance(maplebirch: typeof window.maplebirch): void {
   const { scenes } = maplebirch.get('Romance')!;
   maplebirch.get('DeadwoodReblooms')!.debug.register('Romance', {
     title: ['Romance', '恋人'],
+    traits: "<<deadwood-reblooms-debug-romance 'traits'>>",
+    journal: "<<run maplebirch.get('Romance').preview('journal')>>",
     tests: Object.entries(scenes).map(([id, [en, cn, target]]) => {
       const group = id.startsWith('kylar')
         ? ['Kylar', '凯拉尔']

@@ -6,7 +6,7 @@
   <span @class="_args[1] is 'date' or _finance_days_left gt 0 ? 'gold' : _finance_days_left is 0 ? 'pink' : 'red'"><<deadwood-reblooms-date _finance_due_date 'year'>></span>
   <<if _args[1] isnot 'date'>>
     <<if _finance_days_left gt 0>>
-      <<lanSwitch ' (in ' '(还有 '>><<= _finance_days_left>><<lanSwitch ' days)' ' 天)'>>
+      <<lanSwitch ' (in ' '(还有 '>><<= _finance_days_left>><<lanSwitch `_finance_days_left === 1 ? ' day)' : ' days)'` ' 天)'>>
     <<elseif _finance_days_left is 0>>
       <<lanSwitch ' (due today)' '(今日到期)'>>
     <<else>>
@@ -119,49 +119,24 @@
   <</if>>
 <</widget>>
 
-<!-- 快捷转账结算：正数转入目标账户，负数转回资金来源。 -->
+<<widget 'deadwood-reblooms-finance-receipt'>>
+  <<if _args[0] is 'ok'>><<run maplebirch.get('Finance').refresh()>><</if>>
+  <<replace '#deadwood-reblooms-finance-result'>><<deadwood-reblooms-finance-result _args[0]>><</replace>>
+<</widget>>
+
+<!-- 快捷转账：正数转入，负数转出。 -->
 <<widget 'deadwood-reblooms-finance-quick-transfer-action'>>
-  <<set _finance_quick_mode to _args[0]>>
-  <<set $_finance_quick_amount to Number(_args[1])>>
-  <<switch _finance_quick_mode>>
-    <<case 'bank'>>
-      <<if $_finance_quick_amount gt 0>>
-        <<set _finance_result to maplebirch.get("Finance").bank.deposit($_finance_quick_amount)>>
-      <<else>>
-        <<set _finance_result to maplebirch.get("Finance").bank.withdraw(Math.abs($_finance_quick_amount))>>
-      <</if>>
-      <<replace '#deadwood-reblooms-finance-bank-debit-panel'>><<deadwood-reblooms-finance-bank-debit-panel>><</replace>>
-    <<case 'atm'>>
-      <<if $_finance_quick_amount gt 0>>
-        <<set _finance_result to maplebirch.get("Finance").bank.deposit($_finance_quick_amount, true)>>
-      <<else>>
-        <<set _finance_result to maplebirch.get("Finance").bank.withdraw(Math.abs($_finance_quick_amount), true)>>
-      <</if>>
-      <<replace '#deadwood-reblooms-finance-atm-panel'>><<deadwood-reblooms-finance-atm-panel>><</replace>>
+  <<set $_finance to maplebirch.get('Finance'), $_amount to Math.abs(_args[1]), $_add to _args[1] gt 0>>
+  <<switch _args[0]>>
+    <<case 'bank' 'atm'>>
+      <<deadwood-reblooms-finance-receipt `$_add ? $_finance.bank.deposit($_amount, _args[0] === 'atm') : $_finance.bank.withdraw($_amount, _args[0] === 'atm')`>>
     <<case 'brokerage'>>
-      <<if $_finance_quick_amount gt 0>>
-        <<set _finance_result to maplebirch.get("Finance").market.transfer('brokerage', $_finance_quick_amount)>>
-      <<else>>
-        <<set _finance_result to maplebirch.get("Finance").market.transfer('bank', Math.abs($_finance_quick_amount))>>
-      <</if>>
-      <<replace '#deadwood-reblooms-finance-exchange-account-panel'>><<deadwood-reblooms-finance-exchange-account-panel>><</replace>>
+      <<deadwood-reblooms-finance-receipt `$_finance.market.transfer($_add ? 'brokerage' : 'bank', $_amount)`>>
     <<case 'credit'>>
-      <<if $_finance_quick_amount gt 0>>
-        <<set _finance_result to maplebirch.get("Finance").bank.credit.advance($_finance_quick_amount)>>
-      <<else>>
-        <<set _finance_result to maplebirch.get("Finance").bank.credit.repay(Math.abs($_finance_quick_amount))>>
-      <</if>>
-      <<replace '#deadwood-reblooms-finance-bank-credit-panel'>><<deadwood-reblooms-finance-bank-credit-panel>><</replace>>
+      <<deadwood-reblooms-finance-receipt `$_add ? $_finance.bank.credit.advance($_amount) : $_finance.bank.credit.repay($_amount)`>>
     <<case 'loan'>>
-      <<if $_finance_quick_amount gt 0>>
-        <<set _finance_result to maplebirch.get("Finance").bank.loan.open($_finance_quick_amount, _finance_loan_term)>>
-      <<else>>
-        <<set _finance_result to maplebirch.get("Finance").bank.loan.repay(Math.abs($_finance_quick_amount))>>
-      <</if>>
-      <<replace '#deadwood-reblooms-finance-bank-loan-panel'>><<deadwood-reblooms-finance-bank-loan-panel>><</replace>>
+      <<deadwood-reblooms-finance-receipt `$_add ? $_finance.bank.loan.open($_amount, _finance_loan_term) : $_finance.bank.loan.repay($_amount)`>>
   <</switch>>
-  <<run maplebirch.get('Finance').refresh()>>
-  <<replace '#deadwood-reblooms-finance-result'>><<deadwood-reblooms-finance-result _finance_result>><</replace>>
 <</widget>>
 
 <!-- 快捷金额：提供三个常用档位，并明确资金的转入与转出方向。 -->
@@ -169,42 +144,46 @@
   <<set _finance_quick_mode to _args[0]>>
   <<set _finance_quick_amounts to _args.length gt 1 ? _args.slice(1) : [100, 1000, 10000]>>
   <div class='deadwood-reblooms-finance-quick-transfer'>
-    <div class='deadwood-reblooms-finance-quick-row'>
-      <span class='deadwood-reblooms-finance-quick-label'>
-        <<switch _finance_quick_mode>>
-          <<case 'brokerage'>><<lanSwitch 'To bank account' '转回银行'>>
-          <<case 'credit'>><<lanSwitch 'Repay credit card' '偿还信用卡'>>
-          <<case 'loan'>><<lanSwitch 'Repay loan' '偿还贷款'>>
-          <<default>><<lanSwitch 'Withdraw' '取款'>>
-        <</switch>>
-      </span>
-      <span class='deadwood-reblooms-finance-quick-links'>
-        <<for _finance_quick_value range _finance_quick_amounts>>
-          <<set _finance_quick_label to '−£' + _finance_quick_value.toLocaleString('en-GB')>>
-          <<capture _finance_quick_mode _finance_quick_value _finance_quick_label>>
-            <<lanLink _finance_quick_label>><<deadwood-reblooms-finance-quick-transfer-action _finance_quick_mode `-_finance_quick_value`>><</lanLink>>
-          <</capture>>
-        <</for>>
-      </span>
-    </div>
-    <div class='deadwood-reblooms-finance-quick-row'>
-      <span class='deadwood-reblooms-finance-quick-label'>
-        <<switch _finance_quick_mode>>
-          <<case 'brokerage'>><<lanSwitch 'To securities account' '转入证券'>>
-          <<case 'credit'>><<lanSwitch 'Cash advance' '信用卡取现'>>
-          <<case 'loan'>><<lanSwitch 'Take out a loan' '申请贷款'>>
-          <<default>><<lanSwitch 'Deposit' '存款'>>
-        <</switch>>
-      </span>
-      <span class='deadwood-reblooms-finance-quick-links'>
-        <<for _finance_quick_value range _finance_quick_amounts>>
-          <<set _finance_quick_label to '+£' + _finance_quick_value.toLocaleString('en-GB')>>
-          <<capture _finance_quick_mode _finance_quick_value _finance_quick_label>>
-            <<lanLink _finance_quick_label>><<deadwood-reblooms-finance-quick-transfer-action _finance_quick_mode _finance_quick_value>><</lanLink>>
-          <</capture>>
-        <</for>>
-      </span>
-    </div>
+    <<if _finance_quick_mode isnot 'loan' or $Finance.bank.loan_debt gt 0>>
+      <div class='deadwood-reblooms-finance-quick-row'>
+        <span class='deadwood-reblooms-finance-quick-label'>
+          <<switch _finance_quick_mode>>
+            <<case 'brokerage'>><<lanSwitch 'To bank account' '转回银行'>>
+            <<case 'credit'>><<lanSwitch 'Repay credit card' '偿还信用卡'>>
+            <<case 'loan'>><<lanSwitch 'Repay loan' '偿还贷款'>>
+            <<default>><<lanSwitch 'Withdraw' '取款'>>
+          <</switch>>
+        </span>
+        <span class='deadwood-reblooms-finance-quick-links'>
+          <<for _finance_quick_value range _finance_quick_amounts>>
+            <<set _finance_quick_label to '−£' + _finance_quick_value.toLocaleString('en-GB')>>
+            <<capture _finance_quick_mode _finance_quick_value _finance_quick_label>>
+              <<lanLink _finance_quick_label>><<deadwood-reblooms-finance-quick-transfer-action _finance_quick_mode `-_finance_quick_value`>><</lanLink>>
+            <</capture>>
+          <</for>>
+        </span>
+      </div>
+    <</if>>
+    <<if _finance_quick_mode isnot 'loan' or !$Finance.bank.loan_debt>>
+      <div class='deadwood-reblooms-finance-quick-row'>
+        <span class='deadwood-reblooms-finance-quick-label'>
+          <<switch _finance_quick_mode>>
+            <<case 'brokerage'>><<lanSwitch 'To securities account' '转入证券'>>
+            <<case 'credit'>><<lanSwitch 'Cash advance' '信用卡取现'>>
+            <<case 'loan'>><<lanSwitch 'Take out a loan' '申请贷款'>>
+            <<default>><<lanSwitch 'Deposit' '存款'>>
+          <</switch>>
+        </span>
+        <span class='deadwood-reblooms-finance-quick-links'>
+          <<for _finance_quick_value range _finance_quick_amounts>>
+            <<set _finance_quick_label to '+£' + _finance_quick_value.toLocaleString('en-GB')>>
+            <<capture _finance_quick_mode _finance_quick_value _finance_quick_label>>
+              <<lanLink _finance_quick_label>><<deadwood-reblooms-finance-quick-transfer-action _finance_quick_mode _finance_quick_value>><</lanLink>>
+            <</capture>>
+          <</for>>
+        </span>
+      </div>
+    <</if>>
   </div>
 <</widget>>
 
@@ -262,7 +241,7 @@
     <<case 'market-closed'>>
       <span class='red'><<lanSwitch 'The trading desk is closed.' '证券交易暂不办理。'>></span>
   <</switch>>
-  <<if document.getElementById('deadwood-reblooms-finance-caption')>>
+  <<if !document.getElementById('deadwood-reblooms-finance-result') and document.getElementById('deadwood-reblooms-finance-caption')>>
     <<replace '#deadwood-reblooms-finance-caption'>><<deadwood-reblooms-finance-caption-content>><</replace>>
   <</if>>
 <</widget>>
@@ -274,7 +253,7 @@
   <<if maplebirch.get('Finance').bank.accessible>>
     <<icon 'finance/bank-counter.png'>><<lanLink ["Banking", "银行业务"] 'Deadwood Reblooms Financial Centre Bank'>><</lanLink>><br>
   <<else>>
-    <span class='blue'><<lanSwitch 'The counters are closed. They open weekdays from 9 am to 5 pm.' '柜台已关闭，营业时间为周一至周五 09:00 至 17:00。'>></span><br><br>
+    <span class='blue'><<lanSwitch 'The counters open from 9:00 to 17:00, Monday to Friday.' '柜台已关闭，营业时间为周一至周五 09:00 至 17:00。'>></span><br><br>
   <</if>>
   <<if maplebirch.get('Finance').open>>
     <<icon 'finance/securities-desk.png'>><<lanLink ["Securities trading", "证券交易"] 'Deadwood Reblooms Financial Centre Securities'>><</lanLink>><br>
@@ -285,15 +264,8 @@
 <</widget>>
 
 <<widget 'deadwood-reblooms-finance-counter-closed'>>
-  <<if Time.isWeekEnd()>>
-    <<lanSwitch 'The blinds are down. The ATM beside the entrance is still on.' '柜台拉着百叶帘。门口的自助取款机还亮着。'>>
-  <<elseif Time.hour lt 9>>
-    <<lanSwitch 'The banking windows haven’t opened yet.' '银行柜台还没开。'>>
-  <<else>>
-    <<lanSwitch 'The banking windows have shut for the day.' '银行柜台今天已经关门了。'>>
-  <</if>><br><br>
-  <span class='blue'><<lanSwitch 'The counters open from 9:00 to 17:00, Monday to Friday.' '柜台营业时间为周一至周五 09:00–17:00。'>></span><br><br>
-  <<deadwood-reblooms-finance-cash-access>>
+  <<lanSwitch 'The blinds are down. Only the cash machine is still lit.' '柜台拉上了百叶帘，只有门口的取款机还亮着。'>><br><br>
+  <<deadwood-reblooms-finance-cash-access>><br>
 <</widget>>
 
 :: Deadwood Reblooms Financial Centre

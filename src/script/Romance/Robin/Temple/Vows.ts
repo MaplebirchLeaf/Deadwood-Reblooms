@@ -32,6 +32,25 @@ export default function Vows(core: typeof maplebirch): void {
             ' and !($Romance?.robin?.temple?.temple_promised is "Robin" and $_npc.fullDescription is "Robin") and !(maplebirch.get("Romance")?.robin.temple?.secret.protectsRiteVows and ["Robin", "Sydney"].includes($_npc.fullDescription))',
           expected: 1
         }
+      ],
+      Widgets: [
+        // 原版变身判定也要识别独立誓约，避免和罗宾相处时误判为违誓。
+        {
+          src: '$templePromised isnot $NPCList[$vaginatarget].fullDescription',
+          applyafter: ' and !($Romance?.robin?.temple?.temple_promised is "Robin" and $NPCList[$vaginatarget].fullDescription is "Robin")',
+          expected: 1
+        },
+        {
+          src: '$templePromised isnot $NPCList[$penistarget].fullDescription',
+          applyafter: ' and !($Romance?.robin?.temple?.temple_promised is "Robin" and $NPCList[$penistarget].fullDescription is "Robin")',
+          expected: 1
+        },
+        // 只扩展原版伴侣条件，继续使用原版的结果提示。
+        {
+          src: '$templePromised is _args[0]',
+          applyafter: ' or ($Romance?.robin?.temple?.temple_promised is "Robin" and _args[0] is "Robin")',
+          expected: 1
+        }
       ]
     }
   });

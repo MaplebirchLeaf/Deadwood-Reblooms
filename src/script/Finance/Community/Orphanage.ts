@@ -2,14 +2,21 @@ export default function Orphanage(maplebirch: typeof window.maplebirch): void {
   maplebirch.tool.macro.before('robinbully', function () {
     new maplebirch.SugarCube.Wikifier(this.output, "<<deadwood-reblooms-property-invitation-link 'Robin' 'Robin Options'>><<deadwood-reblooms-finance-orphanage-robin-link>>");
   });
+  maplebirch.tool.macro.wrap(
+    'robinpay',
+    next => {
+      if (!maplebirch.get('Finance')!.orphanage.robinFree) return next();
+    },
+    ':storyinit'
+  );
   maplebirch.tool.addTo('BeforeLinkZone', { widget: 'deadwood-reblooms-finance-orphanage-office-link', passage: "Bailey's Office" });
   maplebirch.tool.inject({
     widgetPassage: {
+      'Widgets Robin': [{ src: 'and !$weekly.robin.gavePcSavings', applyafter: ' and !maplebirch.get("Finance").orphanage.robinFree', expected: 1 }],
       'Widgets Journal': [
         { src: '<<if $bailey.rent.daysUntilDue isnot undefined>>', applybefore: '<<if !maplebirch.get("Finance").orphanage.pcFree>>', expected: 1 },
         { src: '<<if $bailey.rent.confiscation?.items?.length gt 0>>', applybefore: '<</if>>', expected: 1 }
-      ],
-      'Widgets Robin': [{ src: '<<widget "robinpay">>\n\t<<if !$robin.rent.pcPaysForRobin', applyafter: ' and !maplebirch.get("Finance").orphanage.robinFree', expected: 1 }]
+      ]
     },
     locationPassage: {
       Orphanage: [
@@ -21,7 +28,7 @@ export default function Orphanage(maplebirch: typeof window.maplebirch): void {
       ],
       "Bailey's Office": [
         {
-          src: '<<if !$robin.rent.pcPaysForRobin and Memories.Robin.has("pcKnowsRobinPaysBailey")',
+          src: '<<if !$robin.rent.pcPaysForRobin',
           applyafter: ' and !maplebirch.get("Finance").orphanage.pcFree and !maplebirch.get("Finance").orphanage.robinFree',
           expected: 1
         }

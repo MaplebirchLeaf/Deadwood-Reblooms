@@ -1,0 +1,202 @@
+:: Deadwood Reblooms Temple Journal Widgets [widget]
+
+<<widget 'deadwood-reblooms-temple-journal'>>
+  <<set $_rota to $Temple.duties, $_choir to $Temple.choir>>
+  <<set $_sing to $_choir.joined and (!$_choir.lead or $_choir.bonus gt 0 or maplebirch.get('Temple')?.choir.active or $Romance?.robin?.temple?.choir)>>
+  <<set $_necklace to !$statFreeze and !$replayScene and $museumAntiques?.antiques?.antiqueivorynecklace>>
+  <<set $_office to $Temple.necklace.known and ['talk', 'museum'].includes($_necklace)>>
+  <<set $_plinth to $_necklace is 'found' and ($ivoryWraith.necklace.takenBy is 'pc' or $Temple.necklace.reclaimed)>>
+  <<if !$_sing and !$_rota.quarters_ready and !$_rota.enrolled and !$_office and !$_plinth>><<exit>><</if>>
+
+  <hr>
+  <h1 class='header gold bold'><<lanSwitch 'Temple' '神殿'>></h1>
+  <ul class='journal'>
+    <<if $_sing>>
+      <li>
+        <<language>>
+          <<option 'EN'>>
+            The choir practises once a day between <<ampm 9 00>> and <<ampm 18 00>> (0:30), except during Sunday mass.
+          <<option 'CN'>>
+            唱诗班每天 <<ampm 9 00>> 到 <<ampm 18 00>> 可排练一次（0:30），周日弥撒期间除外。
+        <</language>>
+      </li>
+      <li>
+        <<language>>
+          <<option 'EN'>>
+            <<if $_choir.lead>>You can lead the responses<<else>>You can sing<</if>> at Sunday mass between <<ampm 11 00>> and <<ampm 13 00>> (1:00).<<if !$_choir.lead>> With practice and a few good performances, Jordan may let you lead the responses.<</if>>
+          <<option 'CN'>>
+            周日 <<ampm 11 00>> 到 <<ampm 13 00>> 可以在弥撒上<<if $_choir.lead>>领唱（1:00）。<<else>>唱圣歌（1:00）。多参加排练，在弥撒上唱得好，约旦或许会让你领唱。<</if>>
+        <</language>>
+      </li>
+      <<if $_choir.bonus gt 0>>
+        <li><<lanSwitch 'You can collect your choir allowance of ' '通过月检后，可以一并领走 '>><span class='gold'><<printmoney $_choir.bonus>></span><<lanSwitch ' with your regular allowance after you pass the monthly examination.' ' 的唱诗津贴。'>></li>
+      <</if>>
+      <<if $Romance?.robin?.temple?.choir>>
+        <li><<lanSwitch 'You can practise hymns with Robin in the pews or at your bunk.' '罗宾也进了唱诗班。你们可以在长椅上或床铺旁一起练唱。'>></li>
+      <</if>>
+    <</if>>
+
+    <<if $_rota.enrolled>>
+      <<deadwood-reblooms-temple-duty-check>>
+      <<if $_rota.duty_day is Math.floor(Time.days)>>
+        <li><<lanSwitch 'You’ve already worked your shift today.' '今天已经值过班了。'>></li>
+      <<else>>
+        <li><<lanSwitch 'Jordan keeps the rota. You can get paid for one shift a day.' '轮值表在约旦手里。一天只发一班的工钱。'>></li>
+        <<if $temple_quarters lt 100 and Time.hour lt 18 and Time.dayState isnot 'night'>>
+          <li><<lanSwitch 'You can clean the quarters before ' '打扫宿舍要赶在 '>><<ampm 18 00>><<lanSwitch '.' ' 以前。'>></li>
+        <</if>>
+        <<if _duties.kitchen and Time.hour * 60 + Time.minute lte 1200>>
+          <li><<lanSwitch 'River could use a hand at the soup kitchen between ' '可以去施粥所帮瑞沃的忙，'>><<ampm 18 00>><<lanSwitch ' and ' ' 到 '>><<ampm 20 00>><<lanSwitch '.' ' 之间去就行。'>></li>
+        <</if>>
+      <</if>>
+      <<if $temple_rank is 'monk' and $_rota.rewards.includes('ritual')>>
+        <li>
+          <<if $spear_vessel isnot 'temple'>>
+            <<lanSwitch 'You’ll need to return the Spear of Virgo to Jordan before you can become a priest.' '要当司祭，得先把维戈之矛还给约旦。'>>
+          <<elseif $grace lt 100>>
+            <<lanSwitch 'You need 100 Grace to become a priest.' '成为司祭需要 100 点恩典。'>>
+          <<elseif $_rota.ordination_recommended>>
+            <<lanSwitch 'Jordan has recommended you for the priesthood. Go to the cloister during the day for your ordination.' '约旦已举荐你担任司祭。白天去回廊接受任命。'>>
+          <<else>>
+            <<lanSwitch 'You can ask Jordan to recommend you for the priesthood.' '可以请约旦举荐你担任司祭。'>>
+          <</if>>
+        </li>
+      <</if>>
+
+      <<set $_case to $_rota.case>>
+      <<if $_case>>
+        <<set $_clues to $_case.clues>>
+        <<if $_case.stage is 'report' or $_case.stage is 'combat' and !$combat>>
+          <li><<lanSwitch 'See Jordan during the day to report what happened.' '白天去找约旦，说说调查的结果。'>> (<<deadwood-reblooms-temple-case-title $_case.id>>)</li>
+        <<elseif $_case.stage is 'combat'>>
+          <li class='red'>
+            <<if $_case.id isnot 'ritual'>>
+              <<lanSwitch 'You’ll have to get out of the fight before you can report to Jordan.' '得先脱身，才能回去向约旦汇报。'>>
+            <<elseif $_clues.includes('den-found')>>
+              <<lanSwitch 'You’re under attack in the kiln. Fight or take the way out you marked earlier.' '你在窑里遭到了袭击。可以迎战，也可以沿着记下的路撤出去。'>>
+            <<elseif $enemytype is 'man'>>
+              <<lanSwitch 'The cultists are standing between you and the prisoner on the stone.' '邪教徒拦住了去路。那人还绑在石台上。'>>
+            <<elseif $_clues.includes('evacuated')>>
+              <<lanSwitch 'The prisoner is safe, but the path to the shore is still blocked.' '人已经救出来了，可回湖岸的路还堵着。'>>
+            <<else>>
+              <<lanSwitch 'You’ve interrupted the ritual. Keep the way out clear for the prisoner.' '仪式停了。得给被绑的人留条出路。'>>
+            <</if>>
+          </li>
+        <<else>>
+          <<switch $_case.id>>
+            <<case 'roots'>>
+              <li><<lanSwitch 'A monk is waiting at the old storehouse by the docks. Mark a way out before you approach the roots.' '有位修士在码头的旧仓库等你。靠近那些会动的根须前，先找好退路。'>></li>
+            <<case 'crate'>>
+              <li><<lanSwitch 'A worker is trapped in the loading shed at the docks. Get them out and examine the returned crate.' '有个工人被困在码头的转运棚里。把人救出来，看看退回来的货箱里有什么。'>></li>
+              <<if _field_outing_expired>>
+                <li><<lanSwitch 'You still have your notes. You can arrange another trip with your companions at the temple.' '上回记下的线索还在。回神殿可以再约同伴一起去。'>></li>
+              <<elseif !$_clues.includes('departed')>>
+                <li><<lanSwitch 'You can invite companions who’ve finished their training when you read the assignment.' '查看委托时，可以邀见习过的同伴一起去。'>></li>
+              <</if>>
+            <<case 'ritual'>>
+              <<if $_clues.includes('den-cleared')>>
+                <li><<lanSwitch 'The old lime kiln is sealed. Take the ledger back to Jordan.' '旧石灰窑已封死。把名册带回去交给约旦。'>></li>
+              <<elseif $_clues.includes('den-lead')>>
+                <<if !$_clues.includes('den-found')>>
+                  <li><<lanSwitch 'Follow the cart tracks from the lake to the old lime kiln.' '顺着湖岸的车辙，去找林中的旧石灰窑。'>></li>
+                <<elseif !$_clues.includes('den-humans-cleared')>>
+                  <li><<lanSwitch 'The cultists are guarding the prisoners at the old lime kiln. You could sneak past or fight them.' '邪教徒守着旧石灰窑里的俘虏。可以偷偷溜进去，也可以硬闯。'>></li>
+                <<elseif !$_clues.includes('den-tentacles-cleared')>>
+                  <li><<lanSwitch 'The altar in the kiln is still smoking. Stop the tentacles coming through the breach.' '窑里的祭坛还在冒烟。得挡住从裂口里钻出来的触手。'>></li>
+                <<else>>
+                  <li><<lanSwitch 'Lift the bar to let the prisoners out, take the ledger and seal the breach.' '拉开门闩放人，取走名册，封住窑里的裂口。'>></li>
+                <</if>>
+              <<else>>
+                <<if $_clues.includes('help') and !$_clues.includes('departed')>>
+                  <li><<lanSwitch 'Jordan has sent help. Meet the senior monk on the shore before going back to the hollow.' '约旦派了人来帮忙。回低地前，先去湖岸和那位老修士碰头。'>></li>
+                <</if>>
+                <<if !$_clues.includes('rescued') and ($_clues.includes('cultist-defeated') or $_clues.includes('cultist-spent') or $_clues.includes('cultist-retreated'))>>
+                  <li><<lanSwitch 'The way to the stone is clear. Untie the prisoner and lead them back to the shore.' '石台前已经没人挡路了。解开那人身上的绳子，带人回湖岸。'>></li>
+                <<elseif $_clues.includesAll('interrupt', 'evacuated')>>
+                  <li><<lanSwitch 'The prisoner is safe. Go back to the clearing by the lake to see what’s still there.' '获救的人已经有人照看了。回湖边那片空地看看还有什么。'>></li>
+                <<elseif !$_clues.includes('departed')>>
+                  <li><<lanSwitch 'Follow the worker’s sketch from the shore and listen for chanting in the woods.' '从湖岸沿工人画的路进林子，留神听听祷声。'>></li>
+                <<elseif !$_clues.includes('interrupt')>>
+                  <<if $_clues.includes('marks') and !$_clues.includes('help')>>
+                    <li><<lanSwitch 'You’ve seen enough to ask Jordan for help. You can slip away now.' '你看清了这里的情形。现在可以溜回去请约旦派人帮忙。'>></li>
+                  <</if>>
+                  <<if $_clues.includes('loosened')>>
+                    <li><<lanSwitch 'The knots are loose. You could lead the prisoner away or confront the cultists.' '绳结松了。你可以趁机把人带走，或上前拦住邪教徒。'>></li>
+                  <<else>>
+                    <li><<lanSwitch 'Watch the cultists and find a way out before you interrupt the ritual. You might be able to loosen the knots first.' '先看看邪教徒在做什么，找好退路。打断仪式前，也许能偷偷把绳结解松。'>></li>
+                  <</if>>
+                <<elseif $settings.tentaclesEnabled>>
+                  <li><<lanSwitch 'The prisoner is free. Drive off the purple tentacles and lead the way out of the woods.' '绳子解开了。赶走紫色触手，带人出林子。'>></li>
+                <<else>>
+                  <li><<lanSwitch 'The prisoner is free. Follow the marks to lead them out of the woods.' '绳子解开了。沿着记号带人出林子。'>></li>
+                <</if>>
+              <</if>>
+              <<if !$_clues.includes('departed') and !$_clues.includes('den-cleared')>>
+                <li><<lanSwitch 'Set out from the shore in daylight between ' '从湖岸出发要选在白天，'>><<ampm 9 00>><<lanSwitch ' and ' ' 到 '>><<ampm 17 00>><<lanSwitch '. You can invite companions when you read the assignment.' ' 之间。查看委托时可以约人同行。'>></li>
+              <</if>>
+            <<default>>
+              <li><<lanSwitch 'Read Jordan’s instructions and search the cellar.' '翻开约旦的职务簿，去地下储藏室看看。'>></li>
+          <</switch>>
+          <<if !$_case.prepared and ($_case.id isnot 'ritual' or !$_clues.includes('departed'))>>
+            <li><<lanSwitch 'You can borrow a lamp, rope and gloves from Jordan before you leave.' '出发前可以找约旦借盏灯、一捆绳子和一双手套。'>></li>
+          <</if>>
+        <</if>>
+      <<elseif _dutyNext>>
+        <li>
+          <<if !_duty_case_ready>>
+            <<lanSwitch 'Jordan will have work for you once you’ve passed the vigil.' '通过守夜试炼后，约旦还有事要托你办。'>>
+          <<elseif $_rota.reports[_dutyNext]>>
+            <<lanSwitch 'You can ask Jordan to let you try again.' '上次没查清的事，可以找约旦再接一次。'>>
+          <<else>>
+            <<lanSwitch 'Jordan has something for you to investigate.' '约旦有件事想请你去查。'>>
+          <</if>>
+          (<<deadwood-reblooms-temple-case-title _dutyNext>>)
+        </li>
+      <</if>>
+
+      <<if $_rota.bishop is 'accepted'>>
+        <li>
+          <<if $_rota.bishop_checked>>
+            <<lanSwitch 'Take the sealed copy to the bishop at the side door of the cloister after dusk.' '天黑后，把封好的抄本交给回廊侧门的主教。'>>
+          <<elseif !$_rota.archive.topics.includes('deliveries')>>
+            <<lanSwitch 'The bishop wants you to check the seal on the crate against the old delivery book in the scriptorium.' '主教想知道货箱上的封印和旧交货簿上的是不是同一个。去抄写室翻翻看。'>>
+          <<elseif !$_rota.rewards.includes('crate')>>
+            <<lanSwitch 'Tell Jordan the truth about the crate before making a copy for the bishop.' '先把货箱的事如实告诉约旦，再给主教抄一份。'>>
+          <<else>>
+            <<lanSwitch 'The bishop wants a copy of the entry for the returned crate, in your own hand. The delivery book is in the scriptorium.' '主教让你亲手抄一份货箱的退货记录。旧交货簿在抄写室。'>>
+          <</if>>
+        </li>
+      <</if>>
+      <<if ['accepted', 'copied'].includes($_rota.manor)>>
+        <<deadwood-reblooms-kylar-clues>>
+        <li>
+          <<if !_kylarClues.archive>>
+            <<lanSwitch 'Look up the sketch of the monstrance in the scriptorium.' '去抄写室找圣体匣的旧图。'>>
+          <<elseif $_rota.manor is 'copied'>>
+            <<lanSwitch 'Take Kylar’s account of the monstrance to the side door of the cloister after dusk for your reward.' '天黑后，把凯拉尔写下的圣体匣样貌带到回廊侧门领报酬。'>>
+          <<elseif !_kylarClues.attic>>
+            <<lanSwitch 'The sketch shows the monstrance intact. You’d recognise it if you saw it.' '旧图上画着完好的圣体匣。要是见到实物，你应该认得出来。'>>
+          <<elseif maplebirch.get('Finance')?.realEstate.residents.address('Kylar')>>
+            <<lanSwitch 'Ask Kylar about the monstrance when you’re both at home and Kylar’s free.' '等凯拉尔在家有空时，问问圣体匣的事。'>>
+          <<else>>
+            <<lanSwitch 'Ask Kylar about the monstrance at the manor in the evening. Allow ten minutes before ' '傍晚去庄园问凯拉尔圣体匣的事，得在 '>><<ampm 23 00>><<lanSwitch '.' ' 前留出十分钟。'>>
+          <</if>>
+        </li>
+      <</if>>
+    <<elseif $_rota.quarters_ready>>
+      <li><<lanSwitch 'Ask Jordan in the hall about joining the rota during the day.' '白天去神殿大厅，问问约旦能不能参加轮值。'>></li>
+    <</if>>
+
+    <<if $_office>>
+      <li><<lanSwitch 'The ivory necklace is in the mayor’s office.' '象牙项链在市长办公室。'>>
+        <<if $Temple.necklace.prepared>>
+          <<lanSwitch ' Wait for the receptionist to look away before slipping upstairs.' '趁前台没注意，溜上楼去。'>>
+        <<else>>
+          <<lanSwitch ' Visit the waiting room during the day.' '白天去候见室看看。'>>
+        <</if>>
+      </li>
+    <<elseif $_plinth>>
+      <li><<lanSwitch 'You can put the ivory necklace back on the plinth beneath the lake.' '可以把象牙项链放回湖底的基座。'>></li>
+    <</if>>
+  </ul>
+<</widget>>

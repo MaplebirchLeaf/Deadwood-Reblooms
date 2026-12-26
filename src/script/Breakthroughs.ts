@@ -15,10 +15,6 @@ export default function (maplebirch: typeof window.maplebirch) {
   Traits(maplebirch);
   Cheats(maplebirch);
   const { macro } = maplebirch.tool;
-  for (const loss of [1, 2, 3]) {
-    macro.create('l'.repeat(loss) + 'willpower', () => macro.statChange(lanSwitch('Willpower', '意志'), -loss, 'lblue'));
-  }
-
   const breakthroughs = maplebirch.get('Breakthroughs')!;
   macro.before(
     'endcombat',

@@ -181,7 +181,7 @@ export default class RobinRent {
     delete bailey.reunionToPlay;
     robin.rent.missedPayments = 0;
     robin.rent.willRevealDebtToPcTonight = robin.rent.pcThinksOfPayingBaileyForRobin = robin.rent.pcPaysForRobin = false;
-    Finance.orphanage.offer = Finance.orphanage.choice = null;
+    Finance.orphanage.offer = null;
     Finance.orphanage.agreed = false;
     if (LifeSimulation) {
       bailey.rent.amount = Math.max(0, bailey.rent.amount - LifeSimulation.bailey_rent_debt);

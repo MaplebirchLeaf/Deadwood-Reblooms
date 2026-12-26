@@ -213,7 +213,7 @@
           你们需要一张双人床，才能住在一起。
       <</language>></span><br><br>
       <<case 'conflict'>>
-        <<set $_refused_pair to [..._invite_residents.town($_invite_message.property).map(profile => profile.id), $_invite_name]>>
+        <<set $_refused_pair to _invite_residents.town($_invite_message.property).map(profile => profile.id).concat($_invite_name)>>
         <<set $_other_name to $_refused_pair.find(name => name !== $_invite_name) ?? ''>>
         <<if $_refused_pair.includes('Adrian')>>
           <<if $_invite_message.refused_by is 'Adrian'>>
@@ -233,6 +233,20 @@
               <<case 'Kylar'>>
                 <<lanSwitch '“Why does Adrian have a key?” Kylar pushes yours back. “Get that one back first.”' '“阿德里安怎么会有钥匙？”凯拉尔把你手里的钥匙推了回来。“你先去把那把要回来。”'>>
             <</switch>>
+          <</if>><br><br>
+        <<elseif $_refused_pair.includes('Robin') and $_refused_pair.includes('Avery')>>
+          <<if $_invite_name is 'Robin'>>
+            <<if Memories.Robin.has('comfortedAfterAveryPickup')>>
+              <<lanSwitch 'Robin won’t take the key. "You saw Avery grab me by the collar. You were there."' '罗宾摸了摸自己的衣领。“那天你也在啊。艾弗里怎么拽我的，你都看见了。”'>>
+            <<elseif Memories.Robin.has('hitAveryWithBag')>>
+              <<lanSwitch '"Avery?" Robin hands the key back. "I don’t want to have to carry my school bag round the house."' '“和艾弗里住？”罗宾把钥匙还给你。“总不能在家也得随身带着书包吧。”'>>
+            <<else>>
+              <<lanSwitch '"I thought it’d be just us," Robin says. "I’d rather keep my room."' '“我还以为就咱们俩呢。”罗宾说。“我还是住原来那间吧。”'>>
+            <</if>>
+          <<elseif Memories.Robin.has('hitAveryWithBag')>>
+            <<lanSwitch '"Robin. The one with the bag." Avery pushes the key back across the table. "Very funny."' '“罗宾。拿书包砸我的那个。”艾弗里把钥匙推了回来。“真会开玩笑。”'>>
+          <<else>>
+            <<lanSwitch '"And who’s moving out?" Avery asks. You say nobody is. "Then neither am I."' '“那谁搬走？”艾弗里问。你说谁也不用搬。“那我也不搬。”'>>
           <</if>><br><br>
         <<elseif $_refused_pair.includes('Kylar') and $_refused_pair.includes('Sydney')>>
           <<capture $_invite_name>><<language>>
@@ -255,7 +269,7 @@
               <<lanSwitch '“You reckon they’d put up with me?” Whitney snorts. “Where else have you got?”' '“你觉得人家能忍得了我？”惠特尼嗤笑一声。“还有别的地方没？”'>>
             <<case 'Wren'>>
               <<lanSwitch '“Too crowded for me.” Wren hands back the key.' '“人多了，嫌挤。”伦恩把钥匙还给你。'>>
-            <<else>>
+            <<default>>
               <<lanSwitch 'You put the spare key away. You should ask ' '你收起钥匙，还是先问问'>><<= maplebirch.auto($_invite_message.refused_by)>><<lanSwitch ' first.' '吧。'>>
           <</switch>><br><br>
         <<elseif $_invite_message.refused_by is 'Robin'>>

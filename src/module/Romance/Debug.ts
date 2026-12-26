@@ -114,7 +114,7 @@ function temple(scene: string) {
       V.templePromised = 'Sydney';
       t.secret.first = 'Robin';
       t.secret.stage = 'complete';
-      if (scene === 'penance') robin.startPunishment(true);
+      if (scene === 'penance') robin.penance.start(true);
     }
     if (['survey', 'secret'].includes(scene)) {
       Object.assign(t.secret, {
@@ -319,14 +319,63 @@ function whitney(scene: string) {
   }
 }
 
-export default function preview(scene: string): string {
-  const [, , target, time] = maplebirch.get('Romance')!.scenes[scene];
+export default function preview(scene: string): string | undefined {
+  const romance = maplebirch.get('Romance')!;
+  if (scene === 'journal') {
+    const sample = structuredClone(romance.defaults.state);
+    const { robin, sydney, kylar, whitney } = sample;
+    Object.assign(robin, { tutor: true, shop_stage: 'applied' });
+    Object.assign(robin.investment, { agreed: true, next_settlement: Time.days + 3 });
+    Object.assign(robin.temple, { stage: 'promised', temple_promised: 'Robin', faith_transition: 'doubt', hospital_stage: 'waiting', spear_seen: true });
+    robin.temple.secret.stage = 'travelling';
+    sydney.dorm_invited = true;
+    Object.assign(sydney.estate, { invited: true, visit_day: Time.days + 1, visit_change: { from: Time.days, to: Time.days + 1, status: 'accepted' } });
+    whitney.aftercare_day = whitney.pier_day = Time.days;
+    Object.assign(kylar.lost_lamb, { endings: ['stay', 'verdict', 'main'], date: new DateTime(Time.startDate.year, 9, 3).timeStamp, note: 'stay-rain-hub', doubt: 15, notice: 5 });
+    // 直接提供一条已存在的记忆，预览期间不触发 :npcMemory。
+    const at = Time.date.timeStamp;
+    const memories = { 'deadwood-reblooms:rescued': [{ at, first: at, count: 1 }] };
+    Debug.journal('<<deadwood-reblooms-debug-romance-journal>>', {
+      Romance: sample,
+      NPCName: V.NPCName.map(npc => (['Robin', 'Sydney', 'Whitney', 'Gwylan'].includes(npc.nam) ? { ...npc, init: 1, state: 'active', trauma: 0 } : npc)),
+      maplebirch: { ...V.maplebirch, npc: { ...V.maplebirch.npc, whitney: { memories } } },
+      robin: { romance: true, punishment: { current: 'none' }, hurt: { daysLeft: 0 }, locationOverride: { location: 'shop', during: [Time.hour] } },
+      temple_spear_mission: 2,
+      temple_chastity_timer: 0,
+      asylumkeycard: 0,
+      sydneyScience: 0,
+      sydneySeen: ['deadwood-reblooms:science'],
+      daily: { ...V.daily, sydney: { punish: 0 } },
+      kylar: { altar: { storyStage: 3 } },
+      per_npc: { ...V.per_npc, bishop: true },
+      statFreeze: false,
+      replayScene: false
+    });
+    return;
+  }
   Debug.stop();
+  if (scene === 'traits') {
+    const { robin, kylar } = V.Romance;
+    // 三个房租特质互斥。只开结局标记，不执行驱逐、清债或改动玩家贞洁状态。
+    robin.bailey_defeated = true;
+    kylar.lost_lamb.endings.pushUnique('stay', 'verdict', 'main');
+    const { temple } = robin;
+    temple.secret.first ||= V.templePromised === 'Sydney' ? 'Sydney' : 'Robin';
+    temple.secret.stage = 'complete';
+    temple.stage = 'promised';
+    temple.temple_promised = 'Robin';
+    temple.dual_promise = true;
+    V.templePromised = 'Sydney';
+    return;
+  }
+  const [, , target, time] = romance.scenes[scene];
   const kylar = /^(kylar|lamb)/.test(scene);
   const bully = scene.startsWith('whitney');
   const home = scene === 'home' || scene === 'unease';
   const uprising = target === 'Robin Bailey Reckoning';
   const date = new DateTime(Time.date);
+  const day = Time.days;
+  const exported = V.saveDetails.exported.days;
   const keys = [
     'robin',
     'Romance',
@@ -456,9 +505,11 @@ export default function preview(scene: string): string {
         V.Finance.adrian.last_offence = offence;
       }
       Time.setDate(date);
+      V.saveDetails.exported.days = exported;
+      maplebirch.SugarCube.Wikifier.wikifyEval(`<<run updateMoment(...${JSON.stringify(keys)}, "maplebirch", "NPCName", "Finance", "options", "timeStamp", "saveDetails")>>`);
     }
   );
-  V.Romance = clone(maplebirch.get('Romance')!.defaults.state);
+  V.Romance = clone(romance.defaults.state);
   for (const name of people) maplebirch.SugarCube.Wikifier.wikifyEval("<<initnpc '" + name + "'>>");
   for (const name of people) C.npc[name].state = 'active';
   Object.assign(C.npc.Robin, { love: 100, dom: 95, trauma: 0, lust: 75, conviction: 75, doubt: 0 });
@@ -481,6 +532,7 @@ export default function preview(scene: string): string {
   delete V.eventPoolOverride;
   V.stress = V.pain = V.tiredness = V.exposed = 0;
   clock(scene, time);
+  V.saveDetails.exported.days += Time.days - day;
   V.robin.hurt.daysLeft = 0;
   V.robin.punishment.current = 'none';
   V.balloonStand.robin.status = 'open';

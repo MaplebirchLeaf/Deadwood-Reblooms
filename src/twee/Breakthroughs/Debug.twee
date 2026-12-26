@@ -8,15 +8,10 @@
     or $possessed or $nextPassage or $nextPassageCheck or $ivoryWraith.fight.combatType
     or $tentacleEntrance is 'mirror' or $passage.startsWith('Deadwood Reblooms Ominous Mirror')>>
   <<if $_leave>><<deadwood-reblooms-debug-end-scene>><</if>>
+  <<set $_bt to maplebirch.get('Breakthroughs')>><<run $_bt.preview(_args[0])>>
   <<if _args[0] is 'mirror'>>
     <<set $stress to Math.min($stress, $stressmax / 2), $arousal to Math.min($arousal, $arousalmax / 2)>>
-    <<set $Breakthroughs.deviancy.mirror to 'home'>>
-    <<set $Breakthroughs.deviancy.mirror_locations to {
-      home: { north: 2, east: 2 },
-      farm: { north: 3, east: 2 },
-      tower: { north: 2, east: 3 },
-      temple: { north: 1, east: 2 }
-    }>>
+    <<run $_bt.mirrors.enter('home')>>
     <<goto 'Deadwood Reblooms Deviancy Mirror Enter'>><<exit>>
   <</if>>
 
@@ -30,9 +25,8 @@
       <<if _style is 'disabled'>><<set $transformationParts[_form][_part] to (_form is 'fallenAngel' and _part is 'wings' ? 'fallenplus' : 'default')>><</if>>
     <</for>>
   <</for>>
-  <<set _breakthroughs to maplebirch.get('Breakthroughs')>>
-  <<for _id range _breakthroughs.attributes>>
-    <<set $Breakthroughs.lock[_id] to true, V[_id] to _breakthroughs.ceiling(_id), $Breakthroughs.traits[_id] to true>>
+  <<for _id range $_bt.attributes>>
+    <<set $Breakthroughs.lock[_id] to true, V[_id] to $_bt.ceiling(_id), $Breakthroughs.traits[_id] to true>>
   <</for>>
   <<set $Breakthroughs.traits.incorrigible to true>>
   <<if _args[0] is 'combat'>>
@@ -40,6 +34,7 @@
   <<elseif $_leave>>
     <<goto 'Bedroom'>><<exit>>
   <</if>>
+  <<run updateMoment()>>
   <<updatesidebarimg>>
   <<replace '#deadwood-reblooms-debug-notice'>><<lanSwitch 'All breakthrough traits gained.' '已获得全部特质。'>><</replace>>
 <</widget>>

@@ -1,8 +1,20 @@
+import Chastity from './Temple/Chastity';
+import SecretPromise from './Temple/SecretPromise';
+import Vigil from './Temple/Vigil';
 import Vows from './Temple/Vows';
+
 export default function RobinTemple(core: typeof maplebirch): void {
+  SecretPromise(core);
   Vows(core);
+  Chastity(core);
+  Vigil(core);
   const { tool } = core;
   const nativePenance = ['Temple Arcade End', 'Sydney Temple Punish End', 'Ambulance Sydney'];
+
+  // 两个结局随后还会推进时间，等原版处理完再同步月检日期。
+  core.on(':passageend', passage => {
+    if (nativePenance.includes(passage.title)) core.get('Romance')!.robin.temple.penance.reset();
+  });
 
   core.once(':sugarcube', () => {
     const { macro } = tool;
@@ -21,41 +33,22 @@ export default function RobinTemple(core: typeof maplebirch): void {
     'BeforeLinkZone',
     { widget: 'deadwood-reblooms-robin-temple-hospital-followup', passage: 'Hospital front' },
     { widget: 'deadwood-reblooms-robin-temple-cleaning-link', passage: 'Temple Quarters' },
-    { widget: 'deadwood-reblooms-robin-temple-vigil-reminder', passage: 'Temple' },
+
     // widget 要求正常房屋菜单的街道出口，贝利堵门时没有这个入口。
     { widget: 'deadwood-reblooms-robin-temple-home-link', passage: 'Deadwood Reblooms Property Home' },
-    { widget: 'deadwood-reblooms-robin-temple-admission', passage: 'Temple Jordan' },
-    { widget: 'deadwood-reblooms-robin-temple-vigil-init', passage: 'Temple Vigil' },
-    { widget: 'deadwood-reblooms-robin-temple-vigil-arrival', passage: 'Temple Vigil 3' },
-    { widget: 'deadwood-reblooms-robin-temple-vigil-cold', passage: 'Temple Vigil 7' },
-    { widget: 'deadwood-reblooms-robin-temple-vigil-whisper', passage: 'Temple Vigil 8' },
-    { widget: 'deadwood-reblooms-robin-temple-vigil-focus', passage: 'Temple Vigil Focus' },
-    { widget: 'deadwood-reblooms-robin-temple-vigil-yield', passage: 'Temple Vigil Yield' },
-    { widget: 'deadwood-reblooms-robin-temple-vigil-bell', passage: 'Temple Vigil 9' },
-    { widget: 'deadwood-reblooms-robin-temple-vigil-pyre', passage: 'Temple Vigil 10' },
-    { widget: 'deadwood-reblooms-robin-temple-vigil-failed', passage: ['Temple Vigil Refuse 2', 'Temple Vigil Undress Refuse 2'] },
-    { widget: 'deadwood-reblooms-robin-temple-vigil-failure', passage: ['Temple Vigil End', 'Temple Vigil End Sydney'] },
-    {
-      widget: 'deadwood-reblooms-robin-temple-vigil-return',
-      passage: ['Temple Vigil Refuse 2', 'Temple Vigil Undress Refuse 2', 'Temple Vigil 15', 'Temple Vigil 15 Sydney', 'Temple Vigil End 2', 'Temple Vigil End Sydney 2']
-    }
+    { widget: 'deadwood-reblooms-robin-temple-admission', passage: 'Temple Jordan' }
   );
   tool.addTo(
     'CustomLinkZone',
     { widget: [1, 'deadwood-reblooms-robin-temple-cleaning-link "garden"'], passage: 'Temple Garden' },
-    { widget: [-1, 'deadwood-reblooms-robin-temple-links'], passage: 'Temple Quarters' },
-    { widget: [-1, 'deadwood-reblooms-robin-temple-mass-presence'], passage: ['Temple Mass', 'Temple Mass Angel', 'Temple Mass Fallen Angel', 'Temple Mass Demon'] },
-    // 从末尾定位拒绝选项，悉尼的牵手选择出现时不改变插入位置。
-    { widget: [-1, 'deadwood-reblooms-robin-temple-vigil-options 8'], passage: 'Temple Vigil 10' },
-    { widget: [-1, 'deadwood-reblooms-robin-temple-vigil-options'], passage: 'Temple Vigil Refuse' }
+    { widget: [-1, 'deadwood-reblooms-robin-temple-quarters'], passage: 'Temple Quarters' },
+    { widget: [-1, 'deadwood-reblooms-robin-temple-mass-presence'], passage: ['Temple Mass', 'Temple Mass Angel', 'Temple Mass Fallen Angel', 'Temple Mass Demon'] }
   );
 
   tool.inject({
     locationPassage: {
-      ...Object.fromEntries(
-        nativePenance.map(passage => [passage, [{ src: '<<set $temple_chastity_timer to 30>>', applyafter: '<<run maplebirch.get("Romance")?.robin.temple.resetExamination()>>', expected: 1 }]])
-      ),
       Temple: [
+        { src: '<<templeicon "pray">>', applybefore: "<<set _temple_menu to 'pray'>>", expected: 1 },
         // 原版先过一小时再进入弥撒正文，入场时记录同场者，跨过 13:00 也不丢失本场叙事。
         {
           srcmatchgroup: /\|Temple Mass(?: Angel| Fallen Angel| Demon)?\]\]>>/g,
@@ -71,11 +64,10 @@ export default function RobinTemple(core: typeof maplebirch): void {
         // 共同月检延期时让大厅照常开放，两个计时器留到实际检查。
         {
           src: '<<elseif $temple_chastity_timer lte 0',
-          to: "<<elseif maplebirch.get('Romance')?.robin.temple?.examinationDue>><<deadwood-reblooms-robin-temple-examination>>\n<<elseif $temple_chastity_timer lte 0 and !maplebirch.get('Romance')?.robin.temple?.examinationPending",
+          to: "<<elseif maplebirch.get('Romance')?.robin.temple?.penance.due>><<deadwood-reblooms-robin-temple-examination>>\n<<elseif $temple_chastity_timer lte 0 and !maplebirch.get('Romance')?.robin.temple?.penance.pending",
           expected: 1
         }
       ],
-      'Temple Scriptorium': [{ src: '<<temple_scriptorium_options>>', applyafter: '\n<<deadwood-reblooms-secret-promise-folio>>', expected: 1 }],
       'Sydney Temple Pure': [
         // 神殿不主持第二份誓约，亵渎仪式独立结算。
         {
@@ -90,60 +82,6 @@ export default function RobinTemple(core: typeof maplebirch): void {
           srcmatch: /(<<sydneyOptions>>)(?:\s*<<link \[\[[^|\]\r\n]+\|Adult Shop\]\]>><<\/link>>)?(?=\s*$)/,
           to: '$1\n<<if _sydney_location is "home" or (_sydney_location is "englishPlay" and $englishPlayRoles.Player isnot "none")>><<getouticon>><<lanLink ["Back", "返回"] "Adult Shop">><<endevent>><<set $eventskip to 1>><</lanLink>><br><</if>>',
           expected: 1
-        }
-      ],
-      'Lake Shore': [
-        {
-          // 正常离开分支内，不能在原版危险事件发生时另开出行入口。
-          src: '<<foresticon>>',
-          applybefore: '<<deadwood-reblooms-secret-promise-lake>>',
-          expected: 1
-        }
-      ],
-      'Temple Vigil 8': [
-        {
-          srcmatch: /The four of you|你们四人/,
-          to: '<<deadwood-reblooms-robin-temple-vigil-group>>',
-          expected: 1
-        },
-        {
-          srcmatch: /, and Sydney,|还有悉尼/,
-          to: '<<deadwood-reblooms-robin-temple-vigil-companions>>',
-          expected: 1
-        }
-      ],
-      'Temple Vigil 11': [
-        {
-          src: '<<set $player.bodyTemperature to $player.bodyTemperature + 1>>',
-          applyafter: '<<deadwood-reblooms-robin-temple-vigil-hand>>',
-          expected: 1
-        },
-        // 罗宾牵手沿用原版悉尼的 -10 疼痛判定修正。
-        {
-          src: '($pain + random(0, 10))',
-          to: '(($pain - ($Romance?.robin?.temple?.vigil_with_robin ? 10 : 0)) + random(0, 10))',
-          expected: 1
-        }
-      ],
-      'Temple Vigil 12': [
-        // 罗宾若已被抬走，后面的搀扶仍只写原版的悉尼。
-        {
-          src: '<<if $phase is 2>>',
-          to: '<<deadwood-reblooms-robin-temple-vigil-fire-result>><<if $phase is 2 and $Romance?.robin?.temple?.vigil_with_robin>><<deadwood-reblooms-robin-temple-vigil-carry>><br><br><<elseif $phase is 2>>',
-          expected: 1
-        }
-      ],
-      'Temple Vigil 14': [
-        // 在同一条件链中增加罗宾结局，不再跨正文寻找最后一个 </if>。
-        {
-          src: '<<if $phase is 2>>',
-          to: '<<if $Romance?.robin?.temple?.vigil_attending and $Romance?.robin?.temple?.vigil_with_robin>><<deadwood-reblooms-robin-temple-vigil-success>><<elseif $phase is 2>>',
-          expected: 1
-        },
-        {
-          srcmatchgroup: /<<set \$temple_rank to "monk">>/g,
-          applyafter: '<<deadwood-reblooms-robin-temple-vigil-result>>',
-          expected: 2
         }
       ],
       'Temple Confess': [
@@ -163,67 +101,7 @@ export default function RobinTemple(core: typeof maplebirch): void {
       ],
       'Widgets Temple': [
         { src: '<<set _prayPassage to "Temple Pray">>', to: '<<set _prayPassage to _args[0] is "Robin" ? "Deadwood Reblooms Robin Temple Pray" : "Temple Pray">>', expected: 1 },
-        { src: '<<if !_sydneyPray>>', to: '<<if !_sydneyPray and _args[0] isnot "Robin">>', expected: 1 },
-        {
-          // 只添加 Robin 分支，PC、Sydney 与 dark 分支保留原版。
-          src: '<<widget "temple_title">><<silently>>\n\t<<if _args[0] is "Sydney">>',
-          to: '<<widget "temple_title">><<silently>>\n\t<<if _args[0] is "Robin">>\n\t\t<<deadwood-reblooms-robin-temple-title>>\n\t<<elseif _args[0] is "Sydney">>',
-          expected: 1
-        },
-        {
-          src: '<<widget "temple_Title">><<silently>>\n\t<<if _args[0] is "Sydney">>',
-          to: '<<widget "temple_Title">><<silently>>\n\t<<if _args[0] is "Robin">>\n\t\t<<temple_title "Robin">><<capitalise>>\n\t<<elseif _args[0] is "Sydney">>',
-          expected: 1
-        }
-      ],
-      'Widgets speech-Robin': [
-        {
-          src: '<<speechPool "Robin">>',
-          applyafter: '\n\t\t<<deadwood-reblooms-robin-chastity-speech>>',
-          expected: 1
-        }
-      ],
-      'Widgets Ejaculation-ROBIN': [
-        ['$NPCList[_npcSlot].vagina is "vagina"', 'vagina', 'deadwood-reblooms-robin-chastity-ejac-trib'],
-        ['$NPCList[_npcSlot].vagina is "otheranusfrot" or $NPCList[_npcSlot].vagina is "otheranusentrance"', 'anus', 'deadwood-reblooms-robin-chastity-ejac-otheranus'],
-        ['$NPCList[_npcSlot].vagina is "frot"', 'vagina', 'deadwood-reblooms-robin-chastity-ejac-frot'],
-        ['$NPCList[_npcSlot].penis is "vaginaentrance"', 'penis', 'deadwood-reblooms-robin-chastity-ejac-blocked "vagina"'],
-        ['$NPCList[_npcSlot].penis is "vaginaimminent"', 'penis', 'deadwood-reblooms-robin-chastity-ejac-blocked "vagina"'],
-        ['$NPCList[_npcSlot].penis is "cheeks"', 'penis', 'deadwood-reblooms-robin-chastity-ejac-blocked "cheeks"'],
-        ['$NPCList[_npcSlot].penis is "anusentrance"', 'penis', 'deadwood-reblooms-robin-chastity-ejac-blocked "anus"'],
-        ['$NPCList[_npcSlot].penis is "anusimminent"', 'penis', 'deadwood-reblooms-robin-chastity-ejac-blocked "anus"'],
-        [
-          '$NPCList[_npcSlot].penis is "otheranusfrot" or $NPCList[_npcSlot].penis is "otheranusentrance" or $NPCList[_npcSlot].penis is "otheranusimminent"',
-          'penis',
-          'deadwood-reblooms-robin-chastity-ejac-blocked "anus"'
-        ],
-        ['$NPCList[_npcSlot].penis is "penis"', 'penis', 'deadwood-reblooms-robin-chastity-ejac-blocked "penis"'],
-        ['$NPCList[_npcSlot].penis is "penisentrance" or $NPCList[_npcSlot].penis is "penisimminent"', 'penis', 'deadwood-reblooms-robin-chastity-ejac-penis'],
-        ['$NPCList[_npcSlot].penis is "mouthentrance"', 'penis', 'deadwood-reblooms-robin-chastity-ejac-mouth'],
-        ['$NPCList[_npcSlot].penis is "mouthimminent"', 'penis', 'deadwood-reblooms-robin-chastity-ejac-mouth']
-      ].map(([condition, part, widget]) => ({
-        src: `<<elseif ${condition}>>`,
-        applybefore: `<<elseif (${condition}) and $NPCList[_npcSlot].chastity.${part}.includes("${part === 'anus' ? 'shield' : 'chastity'}")>><<${widget}>>\n`,
-        expected: 1
-      })),
-      Widgets: [
-        // 原版变身判定也要识别独立誓约，避免和罗宾相处时误判为违誓。
-        {
-          src: '$templePromised isnot $NPCList[$vaginatarget].fullDescription',
-          applyafter: ' and !($Romance?.robin?.temple?.temple_promised is "Robin" and $NPCList[$vaginatarget].fullDescription is "Robin")',
-          expected: 1
-        },
-        {
-          src: '$templePromised isnot $NPCList[$penistarget].fullDescription',
-          applyafter: ' and !($Romance?.robin?.temple?.temple_promised is "Robin" and $NPCList[$penistarget].fullDescription is "Robin")',
-          expected: 1
-        },
-        // 只扩展原版伴侣条件，继续使用原版的结果提示。
-        {
-          src: '$templePromised is _args[0]',
-          applyafter: ' or ($Romance?.robin?.temple?.temple_promised is "Robin" and _args[0] is "Robin")',
-          expected: 1
-        }
+        { src: '<<if !_sydneyPray>>', to: '<<if !_sydneyPray and _args[0] isnot "Robin">>', expected: 1 }
       ]
     }
   });

@@ -1,9 +1,8 @@
+import Debug from '../DeadwoodReblooms/Debug';
 import type Breakthroughs from '../Breakthroughs';
 
 type Mirror = {
-  source?: string;
-  before?: string;
-  discover?: string[];
+  source?: string[];
   name: [string, string];
   link: [string, string];
   exit: string;
@@ -17,15 +16,13 @@ export default class Mirrors {
 
   public register(id: string, mirror: Mirror): void {
     this.entries.set(id, mirror);
-    const { source, before = '<<mirror>>', discover = [] } = mirror;
+    const { source } = mirror;
     if (!source) return;
-    this.breakthroughs.core.tool.inject({
-      locationPassage: {
-        [source]: [{ src: before, applybefore: `<<deadwood-reblooms-mirror-enter '${id}'>>\n`, expected: 1 }]
-      }
-    });
-    this.breakthroughs.core.dynamic.State.add('gate', `deadwood-reblooms-mirror-${id}`, {
-      extra: { passage: [source, ...discover] },
+    const { tool, dynamic } = this.breakthroughs.core;
+    tool.addTo('BeforeLinkZone', { widget: `deadwood-reblooms-mirror-enter '${id}'`, passage: source });
+    dynamic.State.add('gate', `deadwood-reblooms-mirror-${id}`, {
+      extra: { passage: source },
+      cond: () => this.breakthroughs.canProgress && !V.Breakthroughs.deviancy.mirrors[id],
       action: () => {
         V.Breakthroughs.deviancy.mirrors[id] = true;
       }
@@ -33,6 +30,8 @@ export default class Mirrors {
   }
 
   private available(id: string, mirror: Mirror): boolean {
+    // 测试只开放有固定入口的镜子，不修改高塔设施、神殿身份或凯拉尔的记忆。
+    if (mirror.source && Debug.testing('Breakthroughs')) return true;
     return V.Breakthroughs.deviancy.mirrors[id] && (mirror.available?.() ?? true);
   }
 
@@ -58,14 +57,17 @@ export default class Mirrors {
     );
   }
 
-  /** 只在穿镜时抽取坐标，回溯和重绘使用同一组出口。 */
+  /** 原版在原点放置来时的镜子，其他出口只在穿镜时抽取一次。 */
   public enter(id: string): void {
     const { random } = this.breakthroughs.core.get('DeadwoodReblooms')!;
     const { deviancy } = V.Breakthroughs;
     deviancy.mirror = id;
     deviancy.mirror_locations = {};
     for (const [key, mirror] of this.entries) {
-      if (this.available(key, mirror)) deviancy.mirror_locations[key] = { north: random.int(-4, 4), east: random.int(-4, 4) };
+      if (key === id || !this.available(key, mirror)) continue;
+      const point = { north: random.int(-4, 4), east: random.int(-4, 4) };
+      if (!point.north && !point.east) point.east = 1;
+      deviancy.mirror_locations[key] = point;
     }
   }
 
@@ -80,9 +82,11 @@ export default class Mirrors {
     let distance = Infinity;
     let north = 0;
     let east = 0;
-    for (const [id, point] of Object.entries(V.Breakthroughs.deviancy.mirror_locations)) {
-      const mirror = this.entries.get(id);
-      if (!mirror || mirror.available?.() === false) continue;
+    // 存档会重排对象键。同距时始终按注册顺序选路，随人物日程变化的出口另查一次。
+    const { mirror_locations } = V.Breakthroughs.deviancy;
+    for (const [id, mirror] of this.entries) {
+      const point = mirror_locations[id];
+      if (!point || (!mirror.source && !this.available(id, mirror))) continue;
       const dy = point.north - V.tentnorth;
       const dx = point.east - V.tenteast;
       const steps = Math.abs(dy) + Math.abs(dx);
@@ -108,23 +112,19 @@ export default class Mirrors {
         V.Breakthroughs.orphan_events.mirror_day = Math.floor(Time.days);
       }
     });
-    State.add('gate', 'deviancy-mirror-native-entry', {
-      extra: { passage: ['Eerie Mirror Tentacle Plains'] },
-      action: () => {
+    this.breakthroughs.core.tool.macro.after(
+      'tentacleworldend',
+      () => {
         V.Breakthroughs.deviancy.mirror = '';
         V.Breakthroughs.deviancy.mirror_locations = {};
-      }
+      },
+      ':storyinit'
+    );
+    State.add('gate', 'deviancy-mirror-return', {
+      extra: { passage: ['Passout Tentacle World 4', 'Tentacle Home Return'] },
+      output: 'deadwood-reblooms-mirror-return',
+      forceExit: true,
+      cond: () => V.tentacleEntrance === 'mirror' && !!V.Breakthroughs.deviancy.mirror && V.Breakthroughs.deviancy.mirror !== 'home'
     });
-    for (const [passage, arrival] of [
-      ['Passout Tentacle World 4', 'passout'],
-      ['Tentacle Home Return', 'return']
-    ]) {
-      State.add('gate', `deviancy-mirror-${arrival}`, {
-        output: `deadwood-reblooms-mirror-return "${arrival}"`,
-        forceExit: true,
-        extra: { passage: [passage] },
-        cond: () => V.tentacleEntrance === 'mirror' && !!V.Breakthroughs.deviancy.mirror
-      });
-    }
   }
 }

@@ -181,8 +181,19 @@
 <<deadwood-reblooms-company-header>>
 <<if !_company_state.office>><<deadwood-reblooms-company-return>><<exit>><</if>>
 <<deadwood-reblooms-company-staff-environment>>
-<<if _company_state.ascension.recognized and _company.ascension.missing.length>>
-  <<icon 'company/project-files.png'>><<lanLink ['Trace the night deliveries (0:30)', '追查夜间送货记录 (0:30)'] 'Deadwood Reblooms Company Deliveries'>><<pass 30>><</lanLink>><br>
+<<if _company_state.ascension.recognized and _company.available and _company.open>>
+  <<for _lead range _company.ascension.missing>>
+    <<capture _lead>>
+      <<switch _lead>>
+        <<case 'road'>><<set _file to ['Check the night runs (0:30)', '查夜间送货路线 (0:30)']>>
+        <<case 'paper'>><<set _file to ['Find the glazier’s bill (0:30)', '找天窗的发票 (0:30)']>>
+        <<case 'bank'>><<set _file to ['Find the time card (0:30)', '找电梯工的考勤卡 (0:30)']>>
+      <</switch>>
+      <<icon 'company/project-files.png'>><<lanLink _file 'Deadwood Reblooms Company Deliveries'>>
+        <<if maplebirch.get('Finance').company.ascension.discover(_lead)>><<pass 30>><</if>>
+      <</lanLink>><br>
+    <</capture>>
+  <</for>>
 <</if>>
 <<deadwood-reblooms-underworld-ledger>>
 <<deadwood-reblooms-scandal-entry>>

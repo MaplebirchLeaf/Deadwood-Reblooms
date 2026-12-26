@@ -3,9 +3,12 @@ import type RobinTemple from '../Temple';
 export default class Duty {
   public constructor(private readonly temple: RobinTemple) {}
 
+  public get ready(): boolean {
+    return this.temple.member && this.temple.available && !V.Romance.robin.temple.punish;
+  }
+
   public get present(): boolean {
-    const { temple } = this;
-    return temple.member && temple.available && !V.Romance.robin.temple.punish && !V.statFreeze && !V.replayScene && !V.frozenValues && maplebirch.npc.Schedule.get('Robin').location === 'temple';
+    return this.ready && !V.statFreeze && !V.replayScene && !V.frozenValues && maplebirch.npc.Schedule.get('Robin').location === 'temple';
   }
 
   public get shift(): 'garden' | 'quarters' | '' {

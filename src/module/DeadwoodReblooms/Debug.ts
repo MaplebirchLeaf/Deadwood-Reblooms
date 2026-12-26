@@ -2,6 +2,8 @@ import type { MaplebirchCore } from '@scml-dol-maplebirch/types';
 
 type DebugGroup = {
   title: [english: string, chinese: string];
+  traits?: string;
+  journal?: string;
   tests: [english: string, chinese: string, widget: string][];
 };
 
@@ -16,6 +18,19 @@ export default class Debug {
     this.scene = { module, passages, restore };
   }
 
+  public static isolate(module: string, passages: RegExp, keys: string[], names: string[]): void {
+    const date = new DateTime(Time.date);
+    const before = clone(Object.fromEntries(keys.filter(key => Object.hasOwn(V, key)).map(key => [key, V[key]])));
+    const people = names.map(name => [name, clone(C.npc[name])] as const);
+    this.start(module, passages, () => {
+      for (const key of keys) if (!Object.hasOwn(before, key)) delete V[key];
+      Object.assign(V, before);
+      for (const [name, npc] of people) Object.assign(C.npc[name], npc);
+      Time.setDate(date);
+      maplebirch.SugarCube.Wikifier.wikifyEval(`<<run updateMoment(...${JSON.stringify(keys)}, "NPCName", "timeStamp")>>`);
+    });
+  }
+
   public static stop(): void {
     this.scene?.restore?.();
     this.scene = undefined;
@@ -26,7 +41,28 @@ export default class Debug {
   }
 
   public static register(name: string, group: DebugGroup): void {
-    if (group.tests.length && maplebirch.get(name)) this.groups.set(name, group);
+    if (!maplebirch.get(name)) return;
+    const tests = [...group.tests];
+    if (group.traits) tests.unshift(['Grant all traits', '一键获取全部特质', group.traits]);
+    if (group.journal) tests.unshift(['Preview all journal entries', '全日志预览', group.journal]);
+    if (tests.length) this.groups.set(name, { title: group.title, tests });
+  }
+
+  // 只在同步绘制日志时借用示例数据。关窗、切换页面和保存都不依赖清理回调。
+  public static journal(markup: string, sample: Record<string, unknown>, prepare?: () => void): void {
+    if (!V.debug) return;
+    const panel = this.preview('deadwood-reblooms-debug-journal', '52rem');
+    if (!panel) return;
+    const keys = Object.keys(sample);
+    const before = Object.fromEntries(keys.filter(key => Object.hasOwn(V, key)).map(key => [key, V[key]]));
+    try {
+      Object.assign(V, sample);
+      prepare?.();
+      panel.wiki(markup);
+    } finally {
+      for (const key of keys) if (!Object.hasOwn(before, key)) delete V[key];
+      Object.assign(V, before);
+    }
   }
 
   public static preview(key: string, width: string, stop?: () => void): JQuery | undefined {

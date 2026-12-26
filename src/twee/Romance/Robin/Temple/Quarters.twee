@@ -1,4 +1,29 @@
 :: Deadwood Reblooms Robin Temple Quarters Widgets [widget]
+<<widget 'deadwood-reblooms-robin-temple-quarters'>>
+  <<set $_location to maplebirch.npc.Schedule.get('Robin').location>>
+  <<set $_temple to maplebirch.get('Romance').robin.temple>>
+  <<if $exposed lte 0 and $stress lt $stressmax and C.npc.Robin.init is 1
+    and $robin.punishment.current is 'none' and $_location isnot 'asylum'>>
+    <<if $_temple.member and maplebirch.get('DeadwoodReblooms').link('Temple')>>
+      <<deadwood-reblooms-robin-temple-table>>
+      <<if $_temple.duty.shift is 'quarters'>>
+        <<deadwood-reblooms-secret-promise-talk 'Robin'>>
+      <</if>>
+      <<if $Romance.robin.temple.punish and $_location is 'temple'>>
+        <<deadwood-reblooms-robin-temple-resume>>
+      <</if>>
+      <<if $Romance.robin.temple.vigil_attempt_day gte 0
+        and !$Romance.robin.temple.vigil_followup
+        and $Romance.robin.temple.vigil_result isnot ''
+        and $_location is 'temple'
+        and !maplebirch.get('Romance').robin.schedule.vigil()>>
+        <<socialiseicon 'ask'>><<lanLink ['Talk to Robin about the vigil', '和罗宾谈谈守夜试炼'] 'Deadwood Reblooms Robin Temple Vigil After'>><</lanLink>><br>
+      <</if>>
+      <br>
+    <</if>>
+  <</if>>
+<</widget>>
+
 <!-- 两处值勤共用每日进度，完成后才结算原版环境与技能。 -->
 <<widget 'deadwood-reblooms-robin-temple-cleaning-link'>>
   <<set $_robinWorkKind to _args[0] is 'garden' ? 'garden' : 'quarters'>>
@@ -70,8 +95,8 @@
     and $robin.hurt.daysLeft is 0 and C.npc.Robin.trauma lt 80>>
   <<if !_robinAtTemple>>
     <<language>>
-      <<option 'EN'>>Robin's books are still on the table, but there's no sign of <<nnpc_him 'Robin'>>.
-      <<option 'CN'>>罗宾的课本还摊在桌上，人却不在。
+      <<option 'EN'>>Robin's books are still on the table, <span class='purple'>but there's no sign of <<nnpc_him 'Robin'>>.</span>
+      <<option 'CN'>>罗宾的课本还摊在桌上，<span class='purple'>人却不在。</span>
     <</language>>
     <br><br>
     <<socialiseicon 'ask'>><<lanLink ['Ask the attendant where Robin went', '打听罗宾的去向'] 'Deadwood Reblooms Robin Temple Whereabouts'>><</lanLink>><br>
@@ -90,7 +115,7 @@
       <<option 'CN'>>
         罗宾今晚睡在这里。<<nnpc_His 'Robin'>>课本合好，放在床铺旁。
     <</language>>
-  <<elseif Time.weekDay is 1 and Time.hour is 11 and $daily.massAttended isnot 1>>
+  <<elseif Time.weekDay is 1 and Time.hour is 11 and !$daily.massAttended>>
     <<language>>
       <<option 'EN'>>
         Robin is helping prepare the Sunday service. <<nnpc_He 'Robin'>> will come back to the quarters when it ends.
@@ -102,7 +127,7 @@
       <br><br>
       <<templeicon 'altar'>><<lanLink ['Help Robin prepare for mass (0:30)', '去帮罗宾准备弥撒 (0:30)'] 'Deadwood Reblooms Robin Temple Sunday Service'>><<pass 30>><</lanLink>><<ggrace>><<glove 'Robin'>><<ggconviction 'Robin'>><br>
     <</if>>
-  <<elseif Time.weekDay is 1 and Time.hour is 12 and $daily.massAttended isnot 1>>
+  <<elseif Time.weekDay is 1 and Time.hour is 12 and !$daily.massAttended>>
     <<language>>
       <<option 'EN'>>
         The Sunday service has begun. Robin is near the back of the hall, helping late arrivals find their seats.
@@ -128,9 +153,9 @@
   <<elseif !Time.schoolDay and !Time.isWeekEnd() and Time.hour gte 13 and Time.hour lt 16>>
     <<language>>
       <<option 'EN'>>
-        Robin is folding sheets at the long table. <<nnpc_He 'Robin'>> moves a pile of them off the bench for you.
+        Robin is folding sheets at the long table. <span class='teal'><<nnpc_He 'Robin'>> moves a pile of them off the bench for you.</span>
       <<option 'CN'>>
-        罗宾正在长桌旁叠床单。见你过来，<<nnpc_he 'Robin'>>把长凳上的一摞床单抱到桌上，给你腾了个座。
+        罗宾正在长桌旁叠床单。<span class='teal'>见你过来，<<nnpc_he 'Robin'>>把长凳上的一摞床单抱到桌上，给你腾了个座。</span>
     <</language>>
   <<elseif Time.hour lt 17 or Time.hour gte 20>>
     <<language>>
@@ -150,7 +175,7 @@
   <<if _robinAtTemple>>
     <br><br>
   <</if>>
-  <<if _robinAtTemple and maplebirch.get('Romance').robin.temple.canJoinChoir(15)>>
+  <<if _robinAtTemple and maplebirch.get('Romance').robin.temple.choir.eligible(15)>>
     <<icon 'temple/hymnbook.png'>><<lanLink ['Invite Robin to join the choir (0:15)', '邀请罗宾加入唱诗班 (0:15)'] 'Deadwood Reblooms Robin Temple Choir Join'>><<set $phase to 'quarters'>><</lanLink>><<glove 'Robin'>><<gconviction 'Robin'>><br>
   <</if>>
   <<if _robinAtTemple and $robin.romance and ['member', 'approved'].includes($Romance.robin.temple.stage)
@@ -165,7 +190,7 @@
   <<if maplebirch.get('Romance').robin.temple.canPray
     and (maplebirch.get('Romance').robin.temple.publicPromise is 'Robin'
       or $robin.romance and C.npc.Robin.dom gte 60 and $Romance.robin.temple.service gte 2)>>
-    <<if $Romance.robin.temple.clasp_request and maplebirch.get('Romance').robin.temple.claspReady>>
+    <<if $Romance.robin.temple.clasp_request and maplebirch.get('Romance').robin.temple.clasp.ready>>
       <<deadwood-reblooms-robin-temple-clasp>>
     <<else>>
       <<lockicon>><<lanLink ['Talk to Robin about the chastity belt', '和罗宾谈谈贞操带'] 'Deadwood Reblooms Robin Temple Clasp'>><</lanLink>><br>
@@ -320,15 +345,3 @@
 <</if>>
 <br><br>
 <<getouticon>><<lanLink ['Return to the quarters', '返回神殿宿舍'] 'Temple Quarters'>><</lanLink>><br>
-
-:: Deadwood Reblooms Robin Temple Title Widgets [widget]
-<<widget 'deadwood-reblooms-robin-temple-title'>>
-  <<switch maplebirch.get('Romance')?.robin.temple?.rank>>
-    <<case 'monk'>>
-      <<set _text_output to C.npc.Robin.pronoun is 'm' ? lanSwitch('monk', '修士') : lanSwitch('nun', '修女')>>
-    <<case 'initiate'>>
-      <<set _text_output to lanSwitch('initiate', '见习教徒')>>
-    <<default>>
-      <<set _text_output to lanSwitch('layperson', '未入教')>>
-  <</switch>>
-<</widget>>

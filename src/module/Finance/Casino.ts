@@ -45,7 +45,6 @@ export interface CasinoState {
     winning_games: ('blackjack' | 'holdem' | 'three_card')[];
     win_streak: number;
     best_streak: number;
-    wren_hands: number;
     wren_profit: number;
   };
   wren_visit: boolean;
@@ -173,6 +172,7 @@ class Casino {
       Time.hour >= 22 &&
       C.npc.Wren?.init === 1 &&
       C.npc.Wren.state === 'active' &&
+      Memories.Wren.has('toldPcName') &&
       !V.wren.heist.tonight
     );
   }
@@ -182,7 +182,16 @@ class Casino {
   }
 
   public get landryPresent(): boolean {
-    return this.available && V.Finance.casino.landry_visit && [1, 4].includes(Time.weekDay) && Time.hour >= 20 && Time.hour < 22 && C.npc.Landry?.init === 1 && C.npc.Landry.state === 'active';
+    return (
+      this.available &&
+      V.Finance.casino.landry_visit &&
+      [1, 4].includes(Time.weekDay) &&
+      Time.hour >= 20 &&
+      Time.hour < 22 &&
+      C.npc.Landry?.init === 1 &&
+      C.npc.Landry.state === 'active' &&
+      Memories.Landry.has('metPcAtPub')
+    );
   }
 
   public get tableGuest(): string | null {
@@ -396,10 +405,7 @@ class Casino {
       stats.win_streak = profit > 0 ? stats.win_streak + 1 : 0;
       stats.best_streak = Math.max(stats.best_streak, stats.win_streak);
     }
-    if (opponent === 'Wren') {
-      stats.wren_hands++;
-      stats.wren_profit += profit;
-    }
+    if (opponent === 'Wren') stats.wren_profit += profit;
   }
 
   public enter(): void {
