@@ -4,6 +4,7 @@ import type { RobinState } from '../src/module/Romance/Robin';
 import type { SydneyState } from '../src/module/Romance/Sydney';
 import type { LifeSimulationState } from '../src/module/LifeSimulation';
 import type { TempleState } from '../src/module/Temple';
+import type { MoreTransformationsState } from '../src/module/MoreTransformations';
 import type { default as Finance, FinanceState } from '../src/module/Finance';
 import type { PlayingCard } from '../src/module/Finance/Casino/Blackjack';
 import type { default as Breakthroughs, Attribute, Trait } from '../src/module/Breakthroughs';
@@ -31,6 +32,7 @@ declare module 'twine-sugarcube/userdata' {
     Finance: FinanceState;
     LifeSimulation: LifeSimulationState;
     Temple: TempleState;
+    MoreTransformations: MoreTransformationsState;
     Breakthroughs: {
       attitudes: { iron_will: boolean; sadomasochist: boolean };
       orphan_events: {
@@ -92,6 +94,7 @@ declare module 'twine-sugarcube/userdata' {
 declare global {
   function isPartEnabled(type: string): boolean;
   function isTransformationPartEnabled(type: string, part: string): boolean;
+  function playerNormalPregnancyType(): string | undefined;
   function isChimeraEnabled(type: string, part: string): boolean;
   function whitneyHasFriendsOver(): boolean;
   const TimeConstants: { secondsPerDay: number; secondsPerHour: number; secondsPerMinute: number; minutesPerHour: number };

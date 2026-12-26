@@ -3,13 +3,13 @@ import { looks, type Look } from './Looks';
 import { base, dress, type Clothes, type Portrait } from './Wardrobe';
 
 export default class Preview {
-  public static open(named: Record<string, Portrait>): void {
+  public static async open(named: Record<string, Portrait>): Promise<void> {
     const panel = Debug.preview('deadwood-reblooms-outfits', '36rem');
     if (!panel) return;
     const person = panel.find('[data-person]');
     const outfit = panel.find('[data-outfit]');
     const today = panel.find('[data-today]');
-    const model = Preview.model();
+    const model = await Preview.model();
     let day = Time.days;
     let choices: Look[];
     const draw = () => {
@@ -75,7 +75,15 @@ export default class Preview {
   }
 
   // 只编译独立模型的 NPC 图层，不切换当前场景、侧栏角色或存档选项。
-  private static model(): CanvasModel {
+  private static async model(): Promise<CanvasModel> {
+    // 原版单帧保留外翘的发梢，Fem Goose 的同一帧还要裁去右侧头像。
+    const head = new Image();
+    const src = await maplebirch.host.modLoader.resources.load('img/body/base-head.png');
+    if (src) {
+      head.src = src;
+      await head.decode();
+    }
+    const portraitMask = maplebirch.char.mask(head.naturalHeight === 128 ? 40 : 10);
     const model: CanvasModel = Renderer.locateModel('main');
     model.layerList = model.layerList.filter(layer => layer.name!.startsWith('nnpc_') && !layer.name!.startsWith('nnpc_previous'));
     model.preprocess = options => {
@@ -87,8 +95,7 @@ export default class Preview {
         npc.dyfn = 0;
         return;
       }
-      // 图包可能将右侧头像和全身像放在同一帧。
-      npc.close_up_mask = maplebirch.char.mask(13, -1);
+      npc.close_up_mask = portraitMask;
       for (const mask of [npc.head_mask, npc.upper_mask, npc.lower_mask, npc.legs_mask, npc.feet_mask]) mask[0] = npc.close_up_mask;
     };
     return model;

@@ -66,8 +66,8 @@ const named: Record<string, Portrait> = {
 export default class NPCSidebarPortrait implements Module {
   public constructor(private readonly core: typeof maplebirch) {}
 
-  public preview(): void {
-    if (V.debug) Preview.open(named);
+  public async preview(): Promise<void> {
+    if (V.debug) await Preview.open(named);
   }
 
   public preInit(): void {
@@ -92,6 +92,20 @@ export default class NPCSidebarPortrait implements Module {
       tests: [['Preview outfits', '服饰预览', "<<run maplebirch.get('NPCSidebarPortrait').preview()>>"]]
     });
     this.core.on(':npcInit', name => {
+      if (name === 'Black Wolf') {
+        const wolf = C.npc[name];
+        wolf.hair_side_type = wolf.hair_fringe_type = 'ruffled';
+        wolf.hair_sides_length = 900;
+        wolf.hair_fringe_length = 200;
+        return;
+      }
+      if (name === 'Great Hawk') {
+        const hawk = C.npc[name];
+        hawk.hair_side_type = 'french bob';
+        hawk.hair_fringe_type = 'sweep';
+        hawk.hair_sides_length = hawk.hair_fringe_length = 400;
+        return;
+      }
       const portrait = named[name];
       if (!portrait) return;
       portrait.style(C.npc[name]);
@@ -118,6 +132,17 @@ export default class NPCSidebarPortrait implements Module {
         }
         if (nnpc.name === 'Jordan' && this.core.passage.title === 'Temple Jordan Room') nnpc.show = false;
         if (nnpc.name === 'Eden' && this.core.passage.title === 'Nightmare Eden End' && Time.hour >= 7) nnpc.show = false;
+      });
+      // 框架只给内搭选了卷袖图，外层夹克要跟随同一只手的姿势。
+      this.core.char.use('post', ({ maplebirch: { nnpc, previous } }, model) => {
+        for (const actor of [nnpc, previous]) {
+          if (actor?.clothes?.upper.variable !== 'blazer and hoodie' || actor.clothes.upper.altsleeve !== 'alt') continue;
+          const prefix = actor === nnpc ? 'nnpc_upper_' : 'nnpc_previous_upper_';
+          for (const arm of ['leftarm', 'rightarm']) {
+            const { show, src } = model!.layers[prefix + arm];
+            if (show && typeof src === 'string' && src.endsWith('-rolled.png')) model!.layers[prefix + arm + '_acc'].src = src.replace('-rolled.png', '-acc-rolled.png');
+          }
+        }
       });
       for (const [name, portrait] of Object.entries(named)) register(this.core, name, portrait);
       for (const name of ['Great Hawk', 'Black Wolf', 'Night Monster']) this.core.npc.Clothes.wardrobe.bySet(name, { naked: 'naked' });

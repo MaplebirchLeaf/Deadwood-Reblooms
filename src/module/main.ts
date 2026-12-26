@@ -10,6 +10,7 @@ import NPCSidebarPortrait from './NPCSidebarPortrait';
 import Breakthroughs from './Breakthroughs';
 import Finance from './Finance';
 import Temple from './Temple';
+import MoreTransformations from './MoreTransformations';
 
 maplebirch.define('DeadwoodReblooms', new DeadwoodReblooms(maplebirch), ['var', 'char']);
 maplebirch.define('UnLockCheatAndCombatStatusDisplay', new UnLockCheatAndCombatStatusDisplay(maplebirch), ['DeadwoodReblooms', 'tool']);
@@ -23,3 +24,4 @@ maplebirch.define('Finance', new Finance(maplebirch), ['DeadwoodReblooms', 'var'
 maplebirch.define('LifeSimulation', new LifeSimulation(maplebirch), ['DeadwoodReblooms', 'var', 'npc', 'tool', 'dynamic']);
 maplebirch.define('Romance', new Romance(maplebirch), ['DeadwoodReblooms', 'var', 'npc', 'tool', 'dynamic']);
 maplebirch.define('Temple', new Temple(maplebirch), ['DeadwoodReblooms', 'var', 'npc', 'combat']);
+maplebirch.define('MoreTransformations', new MoreTransformations(maplebirch), ['DeadwoodReblooms', 'var', 'char', 'npc', 'combat', 'tool', 'dynamic']);

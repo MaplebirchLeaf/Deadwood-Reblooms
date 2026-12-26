@@ -54,10 +54,10 @@ export default class Kylar {
   }
 
   public static style(npc: typeof C.npc.Kylar): void {
-    npc.hair_fringe_type = 'framed';
+    npc.hair_fringe_type = 'loose antenna';
     npc.hair_side_type = 'ruffled';
-    npc.hair_sides_length = npc.gender === 'm' ? 400 : 800;
-    npc.hair_fringe_length = npc.gender === 'm' ? 200 : 400;
+    npc.hair_sides_length = 800;
+    npc.hair_fringe_length = 200;
   }
 
   public static register(wardrobe: Wardrobe): void {
@@ -76,7 +76,7 @@ export default class Kylar {
     wardrobe.wear('Kylar', '*', Kylar.outfits.prisonJumpsuit, { temporary: true, when: () => C.npc.Kylar.state === 'prison' || maplebirch.passage.title.startsWith('Prison Kylar Escape') });
   }
 
-  public static dress(wardrobe: Wardrobe, clothes: Clothes, key: string, gender: string): void {
+  public static dress(wardrobe: Wardrobe, clothes: Clothes, key: string): void {
     if (key !== Kylar.outfits.neutralFormal) clothes.upper!.notuck = 1;
     if (key === Kylar.outfits.femaleFormalRare) {
       clothes.upper!.colour = clothes.lower!.colour = 'green';
@@ -87,7 +87,7 @@ export default class Kylar {
       wardrobe.put(clothes, 'deadwood-reblooms:kylar-cuffs');
       return;
     }
-    if (gender === 'f' && clothes.head!.name === 'naked' && !key.startsWith('deadwood-reblooms:swim-') && !key.startsWith('deadwood-reblooms:play-'))
-      wardrobe.put(clothes, 'deadwood-reblooms:white-hairpin');
+    if (clothes.head!.name === 'naked' && clothes.face!.variable !== 'rose eyepatch' && !key.startsWith('deadwood-reblooms:swim-') && !key.startsWith('deadwood-reblooms:play-'))
+      wardrobe.put(clothes, 'deadwood-reblooms:kylar-hairpin');
   }
 }

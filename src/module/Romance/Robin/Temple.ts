@@ -290,17 +290,19 @@ export default class RobinTemple {
 
   /** 互动只使用未隐藏的部位，更多转化停用后不读取残留的转化等级。 */
   public get forms(): RobinTempleForm[] {
-    const parts = V.transformationParts;
-    const visible = (name: string, part: string): boolean => {
-      const value = parts?.[name]?.[part];
-      return typeof value === 'string' && value !== 'hidden' && value !== 'disabled';
-    };
     const forms: RobinTempleForm[] = [];
+    const visible = isTransformationPartEnabled;
     if (V.fox >= 6 && visible('fox', 'tail')) forms.push('fox');
     if (V.wolfgirl >= 6 && visible('wolf', 'ears')) forms.push('wolf');
     if (V.cat >= 6 && visible('cat', 'ears')) forms.push('cat');
     if (V.harpy >= 6 && visible('bird', 'wings')) forms.push('bird');
     if (V.cow >= 6 && visible('cow', 'horns')) forms.push('cow');
+    if (maplebirch.get('MoreTransformations')) {
+      const { horse, whale, raven } = V.maplebirch.transformation;
+      if (horse.level >= 6 && visible('horse', 'tail')) forms.push('horse');
+      if (whale.level >= 6 && visible('whale', 'fins')) forms.push('whale');
+      if (raven.level >= 6 && visible('raven', 'wings')) forms.push('raven');
+    }
     return forms;
   }
 

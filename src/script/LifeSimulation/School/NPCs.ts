@@ -8,10 +8,12 @@ export default function SchoolNPCs(maplebirch: typeof window.maplebirch): void {
 
     const applyFreeDress = (student: SchoolStudent, clothes: WardrobeItem): void => {
       if (student === 'Sydney') return;
-      wardrobe.strip(clothes, ['upper', 'lower']);
-      if (student === 'Robin') wardrobe.put(clothes, C.npc.Robin.pronoun === 'm' ? 'tshirt_shorts' : 'summer_sundress');
-      if (student === 'Kylar') wardrobe.put(clothes, 'hoodie_legwarmers');
-      if (student === 'Whitney') wardrobe.put(clothes, Time.season === 'winter' ? 'hoodie_legwarmers' : 'tshirt_shorts');
+      const outfits = {
+        Robin: C.npc.Robin.pronoun === 'm' ? 'robin-shorts' : 'robin-sundress',
+        Kylar: 'kylar-hoodie',
+        Whitney: Time.season === 'winter' ? 'whitney-hoodie' : 'whitney-summer'
+      };
+      wardrobe.put(clothes, 'deadwood-reblooms:' + outfits[student], ['upper', 'lower']);
     };
 
     const applyRevealingDress = (student: SchoolStudent, clothes: WardrobeItem): void => {

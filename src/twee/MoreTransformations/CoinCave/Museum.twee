@@ -1,0 +1,100 @@
+:: Deadwood Reblooms Coin Museum Widgets [widget]
+
+<<widget 'deadwood-reblooms-coin-museum-link'>>
+  <<deadwood-reblooms-coin-context>>
+  <<if !_coin_ready or $combat or !_coin_cave.found or !(_coin_cave.coins gt 0 or _coin_cave.museum_coins gt 0 or _coin_cave.appraised or _coin_cave.survey is 'sketched')>><<exit>><</if>>
+  <<antiqueicon 'cursed-coin'>><<lanLink `_coin_cave.survey is 'sketched' and !_coin_cave.bound ? ['Show Winter the mooring marks', '给温特看泊位的刻痕'] : _coin_cave.museum_coins gt 0 ? ['Ask for the coins back', '问问能否取回金币'] : ['Ask about the island coins', '打听岛上的金币']` 'Deadwood Reblooms Coin Museum'>><</lanLink>><br>
+<</widget>>
+
+:: Deadwood Reblooms Coin Museum
+<<location 'museum'>><<set $outside to 0>><<effects>><<deadwood-reblooms-coin-context>>
+<<if $nextPassage or $nextPassageCheck>>
+  <span id='next'><<lanLink ['Next', '继续'] 'Deadwood Reblooms Coin Museum'>><</lanLink>></span><<nexttext>><<exit>>
+<</if>>
+<<if _coin_ready and !$combat and (_coin_cave.coins gt 0 or _coin_cave.museum_coins gt 0 or _coin_cave.appraised or _coin_cave.survey is 'sketched')>>
+  <<npc 'Winter'>><<person1>>
+  <<if _coin_cave.survey is 'sketched' and !_coin_cave.bound>>
+    <<lanSwitch 'Winter holds down the curling edge of your copy. “Whereabouts were these marks? Above the high-water line?”' '温特按住描本卷起的一角。“这些刻痕在哪儿？在涨潮时淹不到的地方吗？”'>><br><br>
+  <<elseif $passagePrev is $passage and _coin_cave.scene is 'collected'>>
+    <<lanSwitch 'Winter counts the coins into a pouch, hands it back to you, and crosses the loan off in a ledger. "We have the casts and measurements. I hope you know what you are doing with the originals."' '温特把金币数进钱袋，交还给你，又在账册上划去借展记录。“翻模和记录都做好了。希望你知道该拿它们怎么办。”'>><br><br>
+  <<elseif $passagePrev is $passage and _coin_cave.scene is 'loaned'>>
+    <<lanSwitch 'Winter places the coins in a lined tray and writes you a receipt. "A temporary loan. Come back whenever you need the originals."' '温特把金币放进垫着软布的托盘，给你开了张借据。“临时借展。需要原物时，随时来取。”'>><br><br>
+  <<elseif _coin_cave.museum_coins gt 0>>
+    <<lanSwitch 'Winter pulls a tray from the cabinet. “Would you like them back?”' '温特从柜子里抽出托盘。“来取金币？”'>><br><br>
+  <<elseif _coin_cave.coins lte 0>>
+    <<language>>
+      <<option 'EN'>>
+        Winter opens a notebook at a sketch of the gold coin.
+        <<if _coin_cave.bound>>"The account said every coin had to go back. Have you found the others?"<<else>>"I still have the drawings and measurements. Did you learn anything else about where they came from?"<</if>>
+      <<option 'CN'>>
+        温特翻开笔记，找到绘着金币纹饰的那一页。
+        <<if _coin_cave.bound>>“记载里说，必须把取走的金币全部放回去。剩下的都找到了吗？”<<else>>“图样和尺寸都记在这里了。关于它们的来历，你还有什么发现吗？”<</if>>
+    <</language>><br><br>
+  <<elseif !_coin_cave.appraised>>
+    <<lanSwitch 'Winter turns a coin over in a gloved hand. “Where did you find this?”' '温特戴上手套，把金币翻了个面。“你在哪儿找到的？”'>><br><br>
+  <<elseif $passagePrev isnot $passage>>
+    <<lanSwitch '“Still carrying those coins?” Winter asks. “May I borrow them for the exhibition?”' '“金币还在你那儿？”温特问。“能借来展出几天吗？”'>><br><br>
+  <<else>>
+    <<language>>
+      <<option 'EN'>>
+        Winter examines the skull stamped on the coin. "Old work, but somebody melted down older pieces to make it."
+        <br><br>
+        You describe the cavern and stone chest. <<He>> takes a book from a shelf and turns to an account of a ship that carried similar coins. The sailors kept returning to the island, complaining of cold skin and missing heartbeats. The last entry says that every coin they took had to go back.
+        <br><br>
+        "A sailor's story," Winter says, glancing at your pale wrist. "But if you intend to follow it, you had better find all of them. Even those you gave away."
+      <<option 'CN'>>
+        温特仔细端详金币上的骷髅。“有些年头了。瞧这儿，还留着旧币上的花纹。重铸的时候没熔透。”
+        <br><br>
+        你向<<him>>描述了洞窟与石箱。<<He>>从架上取下一本书，翻到一艘船的记载。书中的水手带走过相似的金币，后来却不断返回海岛，声称皮肤冰冷，心脏也不再跳动。最后一段提到，必须把取走的金币全数归还。
+        <br><br>
+        “水手们的传闻。”温特看了看你苍白的手腕。“要是想试试，千万别漏了哪一枚。送出去的也得找回来。”
+    <</language>><br><br>
+  <</if>>
+  <<if _coin_cave.survey is 'sketched' and !_coin_cave.bound>>
+    <div id='deadwood-reblooms-coin-survey'>
+      <<icon 'coin-cave/coin-rubbing.png'>><<lanLink ['Leave the copy with Winter (0:10)', '把描本留给温特 (0:10)']>>
+        <<deadwood-reblooms-coin-context>>
+        <<if _coin_ready and $location is 'museum' and !_coin_cave.bound and _coin_cave.survey is 'sketched' and !$combat>>
+          <<set _coin_cave.survey to 'filed'>><<money 3000 'museum'>><<historyskill 5>><<pass 10>>
+          <<if $nextPassage or $nextPassageCheck>><<goto $passage>>
+          <<else>><<run updateMoment()>><<replace '#deadwood-reblooms-coin-survey'>>
+            <<lanSwitch 'Winter sets your copy beside a harbour map. “They marked the berth as well as the cargo. I can place the landing now.” The museum pays you ' '温特把描本放到一张港口图旁。“他们连泊位都记了下来。现在能把船靠岸的地方标出来了。”博物馆付给你 '>><<printmoney 3000>><<lanSwitch ' for the record.' '作为报酬。'>>
+          <</replace>><</if>>
+        <</if>>
+      <</lanLink>>
+    </div><br>
+  <</if>>
+  <<if !_coin_cave.appraised and _coin_cave.coins gt 0>>
+    <<icon 'coin-cave/coin-rubbing.png'>><<lanLink ['Let Winter study the coins (0:15)', '让温特研究金币 (0:15)'] 'Deadwood Reblooms Coin Museum'>>
+      <<deadwood-reblooms-coin-context>><<if _coin_ready and !$combat and $location is 'museum' and !_coin_cave.appraised and _coin_cave.coins gt 0>>
+        <<set _coin_cave.appraised to true, _coin_cave.scene to ''>>
+        <<money 10000>><<npcincr 'Winter' love 1>>
+        <<pass 15>>
+      <</if>>
+    <</lanLink>> · <<lanSwitch 'Reward: ' '报酬：'>><<printmoney 10000>><<glove 'Winter'>><br>
+  <</if>>
+  <<if _coin_cave.appraised and _coin_cave.coins gt 0 and !_coin_cave.museum_coins>>
+    <<antiqueicon 'cursed-coin'>><<lanLink ['Lend the coins', '把金币借给博物馆'] 'Deadwood Reblooms Coin Museum'>>
+      <<deadwood-reblooms-coin-context>><<if _coin_ready and !$combat and $location is 'museum' and _coin_cave.appraised and _coin_cave.coins gt 0 and !_coin_cave.museum_coins>>
+        <<set _coin_cave.museum_coins to _coin_cave.coins, _coin_cave.coins to 0, _coin_cave.scene to 'loaned'>>
+        <<if $museumAntiques.antiques.antiquecursedcoin is 'notFound'>>
+          <<museumAntiqueStatus 'antiquecursedcoin' 'found'>><<museumAntiqueStatus 'antiquecursedcoin' 'talk'>>
+        <</if>>
+      <</if>>
+    <</lanLink>><br>
+  <</if>>
+  <<if _coin_cave.museum_coins gt 0>>
+    <<antiqueicon 'cursed-coin'>><<lanLink ['Collect all the coins', '取回全部金币'] 'Deadwood Reblooms Coin Museum'>>
+      <<deadwood-reblooms-coin-context>><<if _coin_ready and !$combat and $location is 'museum' and _coin_cave.museum_coins gt 0>>
+        <<set _coin_cave.coins += _coin_cave.museum_coins, _coin_cave.museum_coins to 0, _coin_cave.scene to 'collected'>>
+      <</if>>
+    <</lanLink>><br>
+  <</if>>
+<</if>>
+<br><<getouticon>><<lanLink ['Return to the museum', '返回博物馆'] 'Museum'>><</lanLink>><br>
+
+:: Deadwood Reblooms Museum Cursed Gold Coin
+<<npc 'Winter'>><<person1>>
+<<lanSwitch 'Winter shows you a plaster cast in the case. "See the mark below the skull? Just as clear as on the original."' '温特指着展柜里的石膏翻模。“看见骷髅底下那道印子了吗？跟真币上一样清楚。”'>><br><br>
+<<antiqueicon 'cursed-coin'>><<lanLink ['Ask about the coins', '问问金币的事'] 'Deadwood Reblooms Coin Museum'>><</lanLink>><br><br>
+<<getouticon>><<lanLink ['Return', '返回'] 'Museum'>><</lanLink>><br>

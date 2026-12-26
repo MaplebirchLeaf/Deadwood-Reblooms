@@ -65,6 +65,20 @@ export default class Robin {
       temporary: true,
       when: () => V.robin.halloween.costumeWorn === 'ghost' && (maplebirch.passage.title === 'Robin Trick Hall' || (T.robin_ghost_preview && V.robin.halloween.firstRoomVisit))
     });
+    maplebirch.dynamic.State.add('gate', 'deadwood-reblooms-robin-wrap', {
+      extra: { passage: ["Robin's Room Entrance"] },
+      action: () => {
+        T.robin_wrap = V.robin.christmas.invitedPcToUnwrap;
+      }
+    });
+    wardrobe.wear('Robin', '*', 'deadwood-reblooms:robin-wrap', {
+      temporary: true,
+      when: () => T.robin_wrap && !V.robin.christmas.invitedPcToUnwrap
+    });
+    wardrobe.wear('Robin', '*', 'naked', {
+      temporary: true,
+      when: () => ['Robin Unwrap', 'Robin Unwrap Sex', 'Robin Unwrap Sex Finish'].includes(maplebirch.passage.title)
+    });
     wardrobe.wear('Robin', 'englishPlay', 'deadwood-reblooms:robin-tree', {
       temporary: true,
       when: () => {

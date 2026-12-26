@@ -70,12 +70,22 @@
   from: 'V.sadism *='
   before: *decay
 
-- comment: '三位一体与 S 级只修正有效值，原值查询仍走原版。'
+- comment: '完全马化减轻行动疲劳，不影响休息时的恢复。'
+  fileName: 'stat-changes.js'
+  from: 'if (source === "pass")'
+  before: |
+    if (amount > 0 && maplebirch.get("MoreTransformations") && V.maplebirch?.transformation?.horse?.level >= 6) fatigueMod *= 0.75;
+
+- comment: '三位一体、鳍肢、春晖和 S 级只修正有效值，原值查询仍走原版。'
   fileName: 'ingame.js'
   from: "return result;\n}\nwindow.currentSkillValue = currentSkillValue;"
   before: |
     if (skill === "physique" || skill === "willpower" || skill === "beauty") {
         result = maplebirch.get('Breakthroughs')?.trinity.skillValue(skill, result) ?? result;
+    } else if (skill === "swimmingskill" && maplebirch.get("MoreTransformations")?.whale.finned) {
+        result = Math.floor(result * 1.1);
+    } else if (skill === "tending" && maplebirch.get("MoreTransformations") && V.MoreTransformations?.shrine.harvests >= 3) {
+        result = Math.floor(result * 1.07);
     } else if (V.LifeSimulation?.school.distinctions.includes(skill) && maplebirch.get("LifeSimulation")?.school.grades.level(skill) === 5) {
         result = Math.floor(result * 1.5);
     }
@@ -198,3 +208,28 @@
   fileName: 'time.js'
   from: 'if (T.sydney_location === "temple" && V.temple_rank !== undefined && V.temple_rank !== "prospective") {'
   to: 'if (T.sydney_location === "temple" && V.temple_rank !== undefined && V.temple_rank !== "prospective" && (maplebirch.get("Romance")?.sydney.canMaintain ?? true)) {'
+
+- comment: '寡欲缩放性奋正增量，保留原版来源倍率与跟踪结算。'
+  fileName: 'stat-changes.js'
+  from: "paramError(\"arousal\", \"amount\", amount, \"Expected a number.\");\n\t\tamount = Number(amount);"
+  after: "\n\t\tamount = maplebirch.get('MoreTransformations')?.undead.arousal(amount) ?? amount;"
+
+- comment: '不朽清除疼痛并绕过原版最低疼痛，保留非转化时的承伤结算。'
+  fileName: 'stat-changes.js'
+  from: 'function painClamp() {'
+  after: "\n\t\tif (maplebirch.get('MoreTransformations')?.undead.active) { V.pain = 0; return; }"
+
+- comment: '亡灵即时免除冷热影响，不改写存档中的原有体温。'
+  fileName: '02-body-temperature.js'
+  from: 'if (isNaN(V.player.bodyTemperature))'
+  before: "if (maplebirch.get('MoreTransformations')?.undead.active) return settings.baseBodyTemperature;\n\t\t\t"
+
+- comment: '亡灵的体温结算与预计体温共用正常基准，解除后不遗留过热或失温。'
+  fileName: '02-body-temperature.js'
+  from: 'const generation = calculateHeatGeneration('
+  before: "if (maplebirch.get('MoreTransformations')?.undead.active) return settings.baseBodyTemperature;\n\t\t"
+
+- comment: '亡灵仅清除遗留的冷热昏迷标记，保留其它昏迷与原版场景处理。'
+  fileName: 'passage-override.js'
+  from: 'if (V.passout'
+  before: "if (maplebirch.get('MoreTransformations')?.undead.active && ['cold', 'heat'].includes(V.passout)) delete V.passout;\n\t\t\t"

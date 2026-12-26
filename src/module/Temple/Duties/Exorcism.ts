@@ -1,4 +1,5 @@
 interface Target {
+  per?: string;
   tentaclehealth?: number;
   type?: string;
   fullDesc?: string;
@@ -7,6 +8,7 @@ interface Target {
 
 const tentacleTypes = ['tentacle', 'vine', 'root', 'shoot', 'tendril'];
 const nonhumanSpecies = ['bull', 'centaur', 'harpy', 'plant'];
+const ghosts = new Set(['deadwood_reblooms_harbour_ghost', 'deadwood_reblooms_ship_undead', 'deadwood_reblooms_coin_guard']);
 
 export default class Exorcism {
   public get trained(): boolean {
@@ -25,7 +27,13 @@ export default class Exorcism {
     if (V.enemytype === 'struggle') return Object.values(V.struggle.enemy).includes(target) ? amount * 1.2 : amount;
     if (!['man', 'beast', 'plant'].includes(V.enemytype)) return amount;
     const species = String(target.type ?? '').replace(/(boy|girl)$/, '');
-    return V.BeastList?.includes(species) || nonhumanSpecies.includes(species) || target.fullDescription === 'Ivory Wraith' || (V.abomination === 1 && target === V.NPCList[0]) ? amount * 1.2 : amount;
+    return V.BeastList?.includes(species) ||
+      nonhumanSpecies.includes(species) ||
+      ghosts.has(target.per ?? '') ||
+      target.fullDescription === 'Ivory Wraith' ||
+      (V.abomination === 1 && target === V.NPCList[0])
+      ? amount * 1.2
+      : amount;
   }
 
   // 只预扣各自的加成，原版仍用原伤害分摊、击倒并扣除溢出。

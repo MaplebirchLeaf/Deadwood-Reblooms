@@ -65,6 +65,7 @@ export function base(wardrobe: Wardrobe, clothes: Clothes, outfits: Portrait['ou
     key === 'naked' ||
     key === 'deadwood-reblooms:towel' ||
     key === 'deadwood-reblooms:avery-bathrobe' ||
+    key === 'deadwood-reblooms:robin-wrap' ||
     key.startsWith(swimwear) ||
     key.startsWith('deadwood-reblooms:ivory-') ||
     key === outfits.dance

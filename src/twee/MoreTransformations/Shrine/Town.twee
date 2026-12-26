@@ -1,0 +1,91 @@
+:: Deadwood Reblooms Tsukihan Town Widgets [widget]
+
+<<widget 'deadwood-reblooms-tsukihan-town-context'>>
+  <<deadwood-reblooms-raven-shrine-context>>
+  <<set _shrine_town_ready to _shrine?.stage is 3 and C.npc.Tsukihan?.init is 1 and C.npc.Tsukihan.state is 'active'
+    and _shrine_tsukihan_location is 'shopping_centre' and $location is 'shopping_centre' and $exposed lte 0
+    and !$combat and !$possessed and !$nextPassage and !$nextPassageCheck and !$replayScene and !$statFreeze and $stress lt $stressmax>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-tsukihan-town-link'>>
+  <<deadwood-reblooms-tsukihan-town-context>>
+  <<if _shrine_town_ready>>
+    <<if maplebirch.get('DeadwoodReblooms').link('Supermarket')>>
+      <br><<lanSwitch 'You recognise Tsukihan near the supermarket, comparing a shopping list with the packets in a basket. A coil of new cord is tucked beneath one arm.' '超市门口，月羽胳膊底下夹着一捆新绳子，正照着纸条往篮子里数东西。'>><br><br>
+      <<socialiseicon>><<lanLink ['Say hello to Tsukihan', '过去和月羽打招呼'] 'Deadwood Reblooms Raven Shrine Shopping'>><</lanLink>><br>
+    <</if>>
+  <</if>>
+<</widget>>
+
+:: Deadwood Reblooms Raven Shrine Shopping
+<<effects>><<deadwood-reblooms-tsukihan-town-context>>
+<<if !_shrine_town_ready and _shrine_travel and $npc?.includes('Tsukihan')>><<endnpc 'Tsukihan'>><</if>>
+<<if _shrine_town_ready>>
+  <<npc Tsukihan>><<person1>>
+  <<set _shrine_fruit_bags to ['summer', 'autumn'].includes(Time.season)>>
+  <<language>>
+    <<option 'EN'>>
+      Tsukihan looks up from the list. "Oh. You're here too." <<He>> moves the basket off the empty bench so you can stand beside <<him>>.<br><br>
+      <<if _shrine_fruit_bags>>
+        "Lamp oil, soap, bags for the fruit." <<He>> holds a paper bag open to check its seams. "I'd rather find out here if the bottom gives way."
+      <<elseif _shrine.wish.count gte 3>>
+        "Cord, pencils. Someone's taken to sharpening them right down to the end." <<He>> compares two bundles of cord, then puts the softer one in the basket.
+      <<elseif Weather.isSnow>>
+        "Lamp oil, soap, flour. I don't want to carry it all up those steps twice." <<He>> presses a thumb against a packet's damp corner before putting it back.
+      <<else>>
+        "Lamp oil, soap, flour. Things always seem to run out together." <<He>> checks the list again.
+      <</if>> There are biscuits in the basket already.
+    <<option 'CN'>>
+      月羽从采购单上抬起头。“咦，你也在。”<<He>>把篮子从旁边空着的长凳上提起来，给你让了个位置。<br><br>
+      <<if _shrine_fruit_bags>>
+        “灯油、肥皂，还有装果子的袋子。”<<He>>撑开一只纸袋，检查底下的接缝。“要是漏了，在这儿还能换一个。”
+      <<elseif _shrine.wish.count gte 3>>
+        “挂绳，铅笔。有人总用到最后一点才肯换。”<<He>>比较过两捆绳子，把较软的一捆放进篮子。
+      <<elseif Weather.isSnow>>
+        “灯油、肥皂、面粉。不想再爬一趟那些台阶了。”<<He>>用拇指按了按一包东西受潮的边角，把它放了回去。
+      <<else>>
+        “灯油、肥皂、面粉。每次都是一起用完。”<<He>>又核对了一遍单子。
+      <</if>>篮子里已经放了一包饼干。
+  <</language>><br><br>
+  <<if $MoreTransformations.shrine.daily.shopping>>
+    <<if $MoreTransformations.shrine.daily.shopping is 'basket'>>
+      <<language>>
+        <<option 'EN'>>
+          You help check off the remaining supplies. Tsukihan notices the basket has become easier to carry only after reaching for the handle. "Thank you. I did buy rather a lot."
+          <<if _shrine_fruit_bags>><<He>> lays the empty fruit bags on top, where the soap cannot crush them.
+          <<elseif _shrine.donations gte 10000>>"The cloths can stay dry under the new roof now." <<He>> folds the list around the receipt.<</if>>
+        <<option 'CN'>>
+          你帮着把剩下的东西一件件核对完。月羽伸手去拿提柄，才发现篮子已经到了你手里。“谢谢。好像是买得有点多了。”
+          <<if _shrine_fruit_bags>><<He>>把装果子的空纸袋放到最上面，没让肥皂盒压住。
+          <<elseif _shrine.donations gte 10000>>“换了屋顶，擦干净的布总算不会又淋湿了。”<<He>>把收据夹进采购单。<</if>>
+      <</language>><br><br>
+    <<else>>
+      <<language>>
+        <<option 'EN'>>
+          Tsukihan turns two biscuit packets over, reading the labels. "These won't crumble as much." <<He>> puts one in the basket, then picks up the other. "But I want to try these. We can have both."
+          <<if _shrine.wish.count gte 3>>"I'll keep the tin away from the pencils this time." <<He>> brushes a little graphite from the shopping list.<</if>>
+        <<option 'CN'>>
+          月羽翻过两包饼干，认真看了看。“这包不容易碎。”<<He>>放进一包，又拿起另一包。“不过，这个我也想试。都买吧。”
+          <<if _shrine.wish.count gte 3>>“这回把饼干盒放得离铅笔远些。”<<He>>拍掉采购单上蹭到的一点铅灰。<</if>>
+      <</language>><br><br>
+    <</if>>
+  <<elseif Time.hour * 60 + Time.minute lt 11 * 60 + 55 and !pcAreArmsBound('any') and !$daily.no_sing and !$worn.face.type.includes('gag')>>
+    <<for _shop_choice range ['basket', 'biscuits']>>
+      <<capture _shop_choice>>
+        <<icon `_shop_choice is 'basket' ? 'raven-shrine/shopping-basket.png' : 'tending/rich-biscuit.png'`>><<lanLink [_shop_choice is 'basket' ? 'Help with the shopping basket (0:05)' : 'Choose some biscuits together (0:05)', _shop_choice is 'basket' ? '帮忙提一会儿购物篮 (0:05)' : '一起挑一包饼干 (0:05)'] 'Deadwood Reblooms Raven Shrine Shopping'>>
+          <<deadwood-reblooms-tsukihan-town-context>>
+          <<if _shrine_town_ready and !$MoreTransformations.shrine.daily.shopping and !pcAreArmsBound('any') and !$daily.no_sing and !$worn.face.type.includes('gag')>>
+            <<pass 5>><<deadwood-reblooms-tsukihan-town-context>>
+            <<if _shrine_town_ready and $passage is 'Deadwood Reblooms Raven Shrine Shopping' and !$MoreTransformations.shrine.daily.shopping and !pcAreArmsBound('any') and !$daily.no_sing and !$worn.face.type.includes('gag')>>
+              <<set $MoreTransformations.shrine.daily.shopping to _shop_choice, C.npc.Tsukihan.love to Math.clamp(C.npc.Tsukihan.love + 1, 0, 100)>>
+              <<if _shop_choice is 'biscuits'>><<set C.npc.Tsukihan.dom to Math.clamp(C.npc.Tsukihan.dom + 1, 0, 100)>><</if>>
+            <</if>>
+          <</if>>
+        <</lanLink>><<glove 'Tsukihan'>><br>
+      <</capture>>
+    <</for>>
+  <</if>>
+<<else>>
+  <<lanSwitch 'Tsukihan has finished shopping and gone home. The bench outside the supermarket is empty.' '月羽已经买好东西回去了。超市外的长凳空着。'>><br>
+<</if>>
+<br><<getouticon>><<lanLink ['Return to the shopping centre', '回到购物中心'] 'Shopping Centre'>><<endevent>><</lanLink>><br>

@@ -33,6 +33,15 @@ class DeadwoodReblooms implements Module {
     return this.generator;
   }
 
+  public earn(feat: string): void {
+    const { core } = this;
+    if (V.feats.currentSave[feat]) return;
+    core.SugarCube.Wikifier.wikifyEval(`<<earnFeat "${feat}">>`);
+    const date = V.feats.currentSave[feat];
+    const saved = core.SugarCube.State.current?.variables.feats as typeof V.feats | undefined;
+    if (date && saved?.currentSave) saved.currentSave[feat] = date;
+  }
+
   public link(passage: string): boolean {
     return !!document.querySelector(`#passage-content a[data-passage="${CSS.escape(passage)}"]`);
   }

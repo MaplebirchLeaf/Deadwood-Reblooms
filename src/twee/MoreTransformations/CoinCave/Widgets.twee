@@ -1,0 +1,122 @@
+:: Deadwood Reblooms Coin Cave Widgets [widget]
+
+<<widget 'deadwood-reblooms-coin-context'>>
+  <<set _coin_cave to $MoreTransformations?.treasure>>
+  <<set _coin_ready to maplebirch.get('MoreTransformations')?.undead.coins.ready>>
+  <<set _coin_insight to currentSkillValue('history') gte 500 or $hallucinations gte 1>>
+  <<set _coin_delver to _coin_cave?.returns gt 0 and !_coin_cave.bound>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-coin-cave-discover'>>
+  <<set $MoreTransformations.treasure.found to true>>
+  <<language>>
+    <<option 'EN'>>
+      You follow the shore beneath the cliff and find steps cut into the rock. Roots and hanging moss cover the way down. You push them aside. An iron mooring ring, pitted with rust, is set into the wall. Boats must once have landed here.
+      <br><br>
+      Firelight flickers at the foot of the steps, but you hear no voices. You mark the rocks along the way back to camp.
+    <<option 'CN'>>
+      你沿着海崖下的岸边走，发现岩壁上凿着几级台阶。拨开垂下的藤蔓和树根，一段陡阶通向崖壁深处。墙上嵌着一只锈蚀的系船铁环，以前应该有船在这里靠岸。
+      <br><br>
+      石阶下方隐约有火光，却听不见人声。你在沿途岩石上刻下记号，标出回营地的路。
+  <</language>><br><br>
+  <span class='gold'><<lanSwitch 'You have found a secluded sea cavern.' '你发现了一处隐蔽的海蚀石窟。'>></span><br><br>
+  <<deadwood-reblooms-coin-cave-link>>
+  <<getouticon>><<lanLink ['Return to camp', '回到营地'] 'Island'>><<island_explore_end>><</lanLink>><br>
+<</widget>>
+
+<<widget 'deadwood-reblooms-coin-cave-link'>>
+  <<deadwood-reblooms-coin-context>>
+  <<if !_coin_ready or $combat or !_coin_cave.found or ($passage is 'Island' and !maplebirch.get('DeadwoodReblooms').link('Island Explore')) or $location isnot 'island' or $stress gte $stressmax or $hunger gte 2000>><<exit>><</if>>
+  <<icon 'coin-cave/old-cavern.png'>><<lanLink ['Walk to the old cavern (0:20)', '前往旧洞窟 (0:20)'] 'Deadwood Reblooms Coin Cave'>>
+    <<deadwood-reblooms-coin-context>>
+    <<if _coin_ready and !$combat and $location is 'island'>>
+      <<set _coin_cave.room to 'mouth', _coin_cave.scene to '', _coin_cave.voyage to false, _coin_cave.together to false>>
+      <<island_pass 20>>
+    <</if>>
+  <</lanLink>><br>
+<</widget>>
+
+<<widget 'deadwood-reblooms-coin-cave-time'>>
+  <<set $MoreTransformations.treasure.torch to Math.max(0, $MoreTransformations.treasure.torch - _args[0])>>
+  <<island_pass _args[0]>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-coin-cave-move'>>
+  <<deadwood-reblooms-coin-context>>
+  <<if !_coin_ready or $combat or $location isnot 'island' or !_coin_cave.found or !['mouth', 'passage', 'camp', 'water', 'writing', 'vault'].includes(_args[0])>><<exit>><</if>>
+  <<set _coin_cave.room to _args[0], _coin_cave.scene to ''>>
+  <<if !['mouth', 'vault'].includes(_args[0])>>
+    <<set $_cave_roll to maplebirch.get('DeadwoodReblooms').random.int(1, 8)>>
+    <<if $_cave_roll is 1>>
+      <<set _coin_cave.torch to Math.max(0, _coin_cave.torch - 10), _coin_cave.scene to 'wind'>>
+    <<elseif $_cave_roll is 2>>
+      <<if maplebirch.get('DeadwoodReblooms').random.percent() lte _coin_cave.torch + currentSkillValue('skulduggery') / 25>>
+        <<set _coin_cave.scene to 'trap_seen'>>
+      <<else>>
+        <<set _coin_cave.scene to 'trip'>><<pain 4>><<stress `_coin_delver ? 4 : 6`>>
+      <</if>>
+    <<elseif $_cave_roll is 3>>
+      <<set _coin_cave.scene to 'whispers'>><<stress `_coin_delver ? 1 : 2`>>
+    <<elseif $_cave_roll is 4>>
+      <<set _coin_cave.scene to _coin_cave.together ? 'captain' : 'tracks'>>
+    <</if>>
+  <</if>>
+  <<set _coin_cave.visited.pushUnique(_args[0])>>
+  <<if _args[0] is 'vault' and _coin_cave.guardian is 'cleared'>><<set _coin_cave.shortcut to true>><</if>>
+  <<deadwood-reblooms-coin-cave-time _args[1]>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-coin-cave-route'>>
+  <<set $_cave_route to _args[1], $_cave_minutes to _args[2]>>
+  <<capture $_cave_route, $_cave_minutes>><<caveicon 'east'>><<lanLink `_args[0]` 'Deadwood Reblooms Coin Cave'>><<deadwood-reblooms-coin-cave-move $_cave_route $_cave_minutes>><</lanLink>><</capture>><br>
+<</widget>>
+
+<!-- 各种读法共用证据转换，完成用时后再结算，同一线索只生效一次。 -->
+<<widget 'deadwood-reblooms-coin-read'>>
+  <<set $_coin_evidence to _args[0], $_coin_deep to _args[1] is 'deep', $_coin_room to _coin_cave.room>>
+  <<if !_coin_ready or $combat or $location isnot 'island' or ($_coin_deep and !_coin_insight)
+    or _coin_cave[$_coin_evidence] or $_coin_room isnot ($_coin_evidence is 'journal' ? 'camp' : 'writing') or _coin_cave.torch lt 20>><<exit>><</if>>
+  <<deadwood-reblooms-coin-cave-time 10>>
+  <<deadwood-reblooms-coin-context>>
+  <<if !_coin_ready or $combat or $location isnot 'island' or _coin_cave.room isnot $_coin_room or _coin_cave[$_coin_evidence]>><<exit>><</if>>
+  <<set _coin_cave[$_coin_evidence] to true, _coin_cave.scene to ($_coin_evidence is 'journal' ? 'notes' : 'writing') + ($_coin_deep ? '_deep' : '')>>
+  <<if $_coin_deep>>
+    <<stress 3>><<run _coin_cave.visited.pushUnique($_coin_evidence + '_deep')>>
+    <<if $_coin_evidence is 'journal'>><<set _coin_cave.shortcut to true>><</if>>
+  <</if>>
+  <<if $_coin_evidence is 'inscription' and currentSkillValue('history') gte 500>><<set _coin_cave.shortcut to true>><</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-coin-journal'>>
+  <<if !maplebirch.get('MoreTransformations') or !$MoreTransformations?.treasure?.found>><<exit>><</if>>
+  <<set _coin_cave to $MoreTransformations.treasure>>
+  <<if !_coin_cave.bound and !(_coin_cave.voyage and !_coin_cave.together)>><<exit>><</if>>
+  <<if _coin_cave.voyage and !_coin_cave.together>>
+    <li><<lanSwitch 'You arranged an island expedition with Zephyr. Follow the voyage aboard ship; the captain will point out your landing on arrival.' '你与泽菲尔约好前往海岛。航程中先在船上等候，抵达时船长会指出留有记号的登陆点。'>></li>
+  <</if>>
+  <<if _coin_cave.bound>>
+    <li><<lanSwitch 'Coins in your possession: ' '你持有的金币：'>><span class='gold'><<= _coin_cave.coins>></span>
+      <<if _coin_cave.museum_coins gt 0>><br><<lanSwitch 'On loan to Winter: ' '借展给温特的金币：'>><span class='gold'><<= _coin_cave.museum_coins>></span><</if>>
+      <<if _coin_cave.zephyr_coins gt 0>><br><<lanSwitch 'Zephyr\'s share: ' '泽菲尔持有的金币：'>><span class='gold'><<= _coin_cave.zephyr_coins>></span><</if>>
+      <<if _coin_cave.crew_coins gt 0>><br><<lanSwitch 'Distributed to crew: ' '分到船员手中的金币：'>><span class='gold'><<= _coin_cave.crew_coins>></span><</if>>
+    </li>
+    <li>
+      <<if _coin_cave.inscription or _coin_cave.journal or _coin_cave.appraised>>
+        <<lanSwitch 'Every coin taken from the vault must be returned to the stone coffer. Parting with them or leaving them elsewhere will not lift the curse.' '所有被带离石室的金币都必须全数放回石箱。遗落在外或转交他人，都无法破除亡灵诅咒。'>>
+      <<else>>
+        <<lanSwitch "Your pulse stopped when you took the coins. You still don't know why." '拿走金币后，你就摸不到自己的脉搏了。你还不知道是怎么回事。'>>
+      <</if>>
+    </li>
+    <<if _coin_cave.museum_coins gt 0>><li><<lanSwitch 'Pick up the coins you lent Winter at the museum.' '去博物馆找温特取回借展的金币。'>></li><</if>>
+    <<if _coin_cave.zephyr_coins gt 0 and !_coin_cave.agreed>>
+      <li><<lanSwitch 'You still have to convince Zephyr to give up the gold.' '还得说服泽菲尔交出那份金币。'>></li>
+    <<elseif _coin_cave.crew_coins gt 0>>
+      <li><<lanSwitch 'Ask Zephyr to get the two coins back from the sailors who rowed you ashore.' '请泽菲尔找划船的水手要回那两枚金币。'>></li>
+    <<elseif _coin_cave.zephyr_coins gt 0 and !_coin_cave.voyage and !_coin_cave.museum_coins>>
+      <li><<lanSwitch 'Zephyr has agreed to return the gold. Ask the captain to take you back to the island.' '泽菲尔答应归还金币了。找船长商量回岛的事吧。'>></li>
+    <</if>>
+    <<if _coin_cave.coins gt 0 and !_coin_cave.zephyr_coins and !_coin_cave.museum_coins and !_coin_cave.crew_coins and (_coin_cave.inscription or _coin_cave.journal or _coin_cave.appraised)>>
+      <li><<lanSwitch 'You have all the remaining coins. Take them back to the stone chest in the cavern.' '剩下的金币都在你手里了。带回石窟，放进石箱。'>></li>
+    <</if>>
+  <</if>>
+<</widget>>

@@ -25,7 +25,7 @@ export default class Residents {
     if (Debug.testing('RobinHome') && ['Robin', 'Adrian', 'Whitney'].includes(name)) return true;
     if (name === 'Adrian') return Debug.testing('Adrian') || (this.core.npc.memory('Adrian').has('romance') && window.isLoveInterest(name));
     if (name === 'Remy') return V.Romance?.remy?.romance === true;
-    if (name === 'Tsukihan' && !V.MoreTransformations?.shrine?.home_invited) return false;
+    if (name === 'Tsukihan' && (!this.core.get('MoreTransformations') || !V.MoreTransformations.shrine.home_invited)) return false;
     return window.isLoveInterest(name) || (name === 'Avery' && !!V.averyromance && !V.Finance?.company?.avery?.business_only);
   }
 
