@@ -90,6 +90,9 @@ declare module 'twine-sugarcube/userdata' {
 }
 
 declare global {
+  function isPartEnabled(type: string): boolean;
+  function isTransformationPartEnabled(type: string, part: string): boolean;
+  function isChimeraEnabled(type: string, part: string): boolean;
   function whitneyHasFriendsOver(): boolean;
   const TimeConstants: { secondsPerDay: number; secondsPerHour: number; secondsPerMinute: number; minutesPerHour: number };
   function orphanagePlotsPlanted(): boolean;
