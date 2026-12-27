@@ -10,7 +10,7 @@ import Schedule from './Robin/Schedule';
 import RobinShop from './Robin/Shop';
 import RobinTemple from './Robin/Temple';
 import RobinTutoring from './Robin/Tutoring';
-import type { PartnershipState } from './Robin/Partnership';
+import type { PartnershipState } from '../Finance/Partnership';
 import type { RobinTempleState } from './Robin/Temple';
 
 /** 气球摊位的走向，resolved 表示该支线已经收束。 */
@@ -147,9 +147,14 @@ class Robin {
     return (V.robin.stayedUp ? 250 : 300) + (V.robin.money.balloonStandBonus || 0) + stall * this.profit + this.tutoring.income + allowance + this.balloon.income;
   }
 
-  public get income(): number {
-    if (V.Romance.robin.asylum.status === 'admitted') return 0;
-    return this.personalIncome + (V.Romance.robin.shop ? this.shop.partnership.dividend(this.shop.weeklyProfit * 100) / 100 : 0);
+  public get estimate() {
+    const { shop, investment, asylum } = V.Romance.robin;
+    const income = this.personalIncome;
+    if (!shop || asylum.status === 'admitted') return { income, profit: 0 };
+    const profit = this.shop.profit();
+    const fund = this.shop.partnership;
+    const share = investment.agreed && Time.date.dayDifference(fund.next) <= 7 ? fund.dividend(profit * 100) / 100 : 0;
+    return { income: income + share, profit };
   }
 
   /** 罗宾是否可正常互动。门面与子系统共用。 */
@@ -265,10 +270,14 @@ class Robin {
     return true;
   }
 
+  private get week(): number {
+    return Math.floor((Time.startDate.dayDifference(Time.date) + Time.startDate.weekDay - 1) / 7);
+  }
+
   private sync(): void {
     if (C.npc.Robin?.init !== 1 || V.replayScene || V.statFreeze || V.frozenValues) return;
     const state = V.Romance.robin;
-    if (state.week < 0) state.week = Math.floor(Time.days / 7);
+    if (state.week < 0) state.week = this.week;
 
     this.asylum.sync();
     this.tutoring.advance(Time.hour >= 19 ? Time.date : Time.yesterday);
@@ -277,13 +286,18 @@ class Robin {
   public settle(): void {
     if (C.npc.Robin.init !== 1 || V.replayScene || V.statFreeze || V.frozenValues) return;
     const state = V.Romance.robin;
+    const week = this.week;
     this.sync();
-    state.week++;
+    if (state.week >= week) return;
     const income = this.personalIncome;
     state.tutor_week.length = 0;
-    if (state.asylum.status === 'admitted') return;
+    if (state.asylum.status === 'admitted') {
+      state.week = week;
+      return;
+    }
     const extra = Math.max(0, income - (V.robin.stayedUp ? 250 : 300) - V.robin.money.balloonStandBonus);
-    state.weekly_income = income + this.shop.settleWeek();
+    state.weekly_income = income + (state.shop ? this.shop.settle(week) : 0);
+    state.week = week;
     const saved = Math.min(extra, Math.max(0, 4000 - V.robin.money.savings));
     V.robin.money.savings += saved;
     state.reserve += extra - saved;

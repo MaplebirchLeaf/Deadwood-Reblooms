@@ -57,17 +57,24 @@ export default class RobinShop {
     return true;
   }
 
-  /** 与周结算共用一笔净营业收入，不含家教、津贴和罗宾的个人收入。 */
-  public get weeklyProfit(): number {
-    return V.Romance.robin.shop
-      ? 1500 +
-          (V.Romance.robin.lemonade + V.Romance.robin.chocolate) * 1200 +
-          this.staffSales -
-          this.staffWages +
-          this.robin.flowers.salesEstimate +
-          (V.Romance.robin.shop_popcorn ? 150 : 0) +
-          (V.Romance.robin.shop_balloons ? 75 : 0)
-      : 0;
+  /** 展示和周结按同一批货计算，只有周结会扣除柜台库存。 */
+  public profit(day?: number): number {
+    const robin = V.Romance.robin;
+    if (!robin.shop) return 0;
+    const orchard = this.robin.core.get('Countryside')?.orchard;
+    const fruit = orchard?.shop.extraSales(day) ?? 0;
+    if (day !== undefined && orchard && orchard.state.last_supply_day <= day) orchard.state.last_supply_day = -1;
+    return (
+      1500 +
+      (robin.lemonade + robin.chocolate) * 1200 +
+      this.staffSales -
+      this.staffWages +
+      this.robin.flowers.salesEstimate +
+      fruit +
+      (orchard?.winery.sales(day !== undefined) ?? 0) +
+      (robin.shop_popcorn ? 150 : 0) +
+      (robin.shop_balloons ? 75 : 0)
+    );
   }
 
   /** 借还款要当面谈，查看收入不必等罗宾到店。 */
@@ -145,8 +152,7 @@ export default class RobinShop {
   }
 
   /** 店员工资已由周收入扣除，这里只记实际领薪与熟练度，不重复扣钱。 */
-  public settle(): void {
-    if (!V.Romance.robin.shop || V.statFreeze) return;
+  private payroll(): void {
     for (const key of this.employeeKeys) {
       const npc = V.per_npc?.[key];
       if (!npc || npc.shop_paid_week === V.Romance.robin.week) continue;
@@ -159,15 +165,29 @@ export default class RobinShop {
     }
   }
 
-  /** 原版与 DoLX 共用营业结算，必须在售出库存扣除前取得同一份收入快照。 */
-  public settleWeek(): number {
-    const profit = this.weeklyProfit;
-    this.robin.flowers.settle();
-    this.settle();
-    if (profit > 0) this.partnership.receive(Math.round(profit * 100));
-    const before = V.Romance.robin.investment.dividends;
-    this.partnership.settle();
-    return (V.Romance.robin.investment.dividends - before) / 100;
+  /** 周日零点关账。店员按周领薪，鲜果、花和酒只卖实际剩下的份额。 */
+  public settle(week: number): number {
+    const state = V.Romance.robin;
+    const orchard = this.robin.core.get('Countryside')?.orchard;
+    const finance = this.robin.core.get('Finance');
+    const start = Time.startDate;
+    const firstSunday = Math.floor(start.timeStamp / 86400) + 1 - start.weekDay;
+    let dividend = 0;
+    while (state.week < week) {
+      const sunday = firstSunday + 7 * (state.week + 1);
+      const day = Math.floor((sunday * 86400 - start.timeStamp) / 86400);
+      if (finance && V.Finance.real_estate.last_managed_day < day) finance.advance(day);
+      orchard?.advance(sunday);
+      state.week++;
+      const profit = this.profit(day);
+      this.robin.flowers.settle();
+      this.payroll();
+      if (profit > 0) this.partnership.receive(Math.round(profit * 100));
+      const before = state.investment.dividends;
+      this.partnership.settle(day);
+      dividend = state.investment.dividends - before;
+    }
+    return dividend / 100;
   }
 
   public get canTrainStaff(): boolean {
@@ -279,7 +299,7 @@ export default class RobinShop {
   }
 
   public get restockPrice(): number {
-    return currentSkillValue('maths') >= 300 ? 25 : 30;
+    return Math.max(0, (currentSkillValue('maths') >= 300 ? 25 : 30) - (this.robin.core.get('Countryside')?.orchard.state.restock_credit ?? 0));
   }
 
   /** 开始搬货时就确认谁能留到清点完。到货后只核对当班的人。 */
@@ -314,6 +334,8 @@ export default class RobinShop {
 
   public restock(assistant: string): boolean {
     if (this.restocker(assistant) !== assistant || !this.spend(this.restockPrice)) return false;
+    const orchard = this.robin.core.get('Countryside')?.orchard;
+    if (orchard) orchard.state.restock_credit = 0;
     V.Romance.robin.shop_stock = 3;
     return true;
   }

@@ -1,0 +1,57 @@
+:: Deadwood Reblooms Countryside Journal Widgets [widget]
+
+<<widget 'deadwood-reblooms-countryside-journal'>>
+  <<set $_notes to $(document.createElement('ul')).addClass('journal').wiki(
+    '<<deadwood-reblooms-orchard-staff-journal>><<deadwood-reblooms-orchard-orders-journal>><<deadwood-reblooms-orchard-winery-journal>><<deadwood-reblooms-farm-partnership-journal>><<deadwood-reblooms-countryside-other-journal>>'
+  )>>
+  <<if $_notes.children().length>>
+    <hr>''<<lanSwitch 'Countryside' '田园纪事'>>''
+    <<= $_notes[0]>>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-countryside-other-journal'>>
+  <<set _countryside_mod to maplebirch.get('Countryside')>>
+  <<if !_countryside_mod>><<exit>><</if>>
+  <<set _cafe_order to _countryside_mod.cafe.order>>
+  <<if _cafe_order>>
+    <li><<lanSwitch 'Sam is expecting honey at the Ocean Breeze Cafe by ' '给海风咖啡馆的萨姆送蜂蜜，最迟 '>>
+      <<deadwood-reblooms-journal-date _cafe_order.deadline>><<lanSwitch '.' '。'>>
+    </li>
+  <</if>>
+  <<set _apiary to _countryside_mod.apiary, _apiary_state to _apiary?.state>>
+  <<if _apiary_state>>
+    <<if _apiary_state.hives.length is 0>>
+      <li><<lanSwitch 'Alex has found a site for your first hive. It’ll cost ' '艾利克斯给你留了块空地。搭第一个蜂箱要 '>><<printmoney _apiary.price>><<lanSwitch '.' '。'>></li>
+    <<else>>
+      <<for _hive_idx, _hive range _apiary_state.hives>>
+        <<set _hive_stage to _apiary.stage(_hive)>>
+        <li>
+          <<lanSwitch 'Apiary hive ' '蜂箱 '>><<= _hive_idx + 1>><<lanSwitch ': ' '：'>>
+          <<switch _hive_stage>>
+            <<case 'empty'>>
+              <<lanSwitch 'waiting for a swarm in spring.' '等开春引蜂。'>>
+            <<case 'dormant'>>
+              <<lanSwitch 'leave the hive closed until spring.' '留给蜂群过冬，开春再开箱。'>>
+            <<case 'settling' 'filling'>>
+              <span class='blue'><<lanSwitch 'Honey ready: ' '预计可取蜜：'>><<deadwood-reblooms-date `new DateTime(_hive.ripe_at)`>></span>
+            <<case 'ripe'>>
+              <span class='green'><<lanSwitch 'Ready to harvest.' '蜂蜜已成熟。'>></span>
+          <</switch>>
+        </li>
+      <</for>>
+      <<if !_apiary_state.flowers>>
+        <li><<lanSwitch 'Clearing the wildflower patch by the hives would speed up honey and allow splitting a second box.' '把蜂箱旁的花草地清出来，能加快酿蜜，以后也能分出第二箱。'>></li>
+      <</if>>
+    <</if>>
+    <<if ($foodstuff?.honey?.amount ?? 0) gt 0>>
+      <li><<lanSwitch 'Spoonfuls of honey in stock: ' '蜂蜜库存：'>><<= $foodstuff.honey.amount>></li>
+    <</if>>
+  <</if>>
+  <<for _brew range ['ghostbrew', 'wolfbrew']>>
+    <<set _bottle to $foodstuff[_brew]>>
+    <<if _bottle.knows_recipe or _bottle.amount gt 0>>
+      <li><<recipe_name _brew 'cap'>><<if _bottle.amount gt 0>> × <<= _bottle.amount>><</if>><<if _bottle.knows_recipe>> · <<lanSwitch 'Recipe learned' '已学会酿制'>><</if>></li>
+    <</if>>
+  <</for>>
+<</widget>>

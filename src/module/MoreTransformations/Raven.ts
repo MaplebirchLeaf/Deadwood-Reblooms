@@ -102,7 +102,8 @@ export default class Raven extends Animal {
 
   public get food(): string | undefined {
     if (this.flock.fed === this.forms.day || window.pcAreArmsBound('both')) return;
-    return ['blackberry', 'strawberry', 'apple'].find(key => V.foodstuff[key].amount > 0);
+    const inventory = maplebirch.get('Countryside')?.inventory;
+    return ['blackberry', 'strawberry', 'deadwood_reblooms_blueberry', 'apple'].find(key => (inventory?.available(key) ?? V.foodstuff[key]?.amount) > 0);
   }
 
   public get call(): boolean {

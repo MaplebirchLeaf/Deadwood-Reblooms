@@ -1,0 +1,85 @@
+:: Deadwood Reblooms Mushroom Widgets [widget]
+<<widget 'deadwood-reblooms-mushroom-bed'>>
+  <<set _mushroom_system to maplebirch.get('Countryside').mushrooms, _mushrooms to _args[0] ? _mushroom_system[_args[0]] : _mushroom_system>>
+  <<set _start_time to _mushrooms.mulch ? 20 : 15>>
+  <<capture _mushrooms _start_time>>
+    <<set _mushroom_bed to _mushrooms.state.plots[0]>>
+    <span class='gold'><<lanSwitch 'Log' '倒木'>></span>
+    <<if !_mushroom_bed>>
+      <<if _mushrooms.canStart>>
+        <div class='deadwood-reblooms-bed-actions'>
+          <<foodstufficon 'mushroom'>><<lanLink `(_mushrooms.mulch ? lanSwitch('Start the bed under damp leaves', '接种并盖上湿叶') : lanSwitch('Start the bed', '接种')) + ' ' + printTime(_start_time, true)` $passage>>
+            <<if _mushrooms.start()>><<deadwood-reblooms-bed-work _start_time true>><</if>>
+          <</lanLink>>
+        </div>
+      <<elseif _mushrooms.canWork>>
+        <br><i class='lblue'><<lanSwitch 'You need one ordinary mushroom. Try looking under the trees near the edge of the forest.' '接种要用一朵普通蘑菇。去森林边缘的树底下找找看。'>></i>
+      <</if>>
+    <<else>>
+      · <<foodstufficon 'mushroom'>><<lanSwitch 'Inoculated' '已接种'>><br>
+      <<deadwood-reblooms-bed-status _mushroom_bed `_mushrooms.harvestYield(_mushroom_bed.ripe)`>>
+      <<if _mushrooms.canWork and _mushroom_bed.ripe>>
+        <div class='deadwood-reblooms-bed-actions'>
+          <<icon 'countryside/pick-mushrooms.png'>><<lanLink ['Pick mushrooms (0:05)', '采蘑菇 (0:05)'] $passage>>
+            <<if _mushrooms.harvest()>><<deadwood-reblooms-bed-work 5 true>><</if>>
+          <</lanLink>>
+          <<if $passage is 'Eden Plots' and _mushrooms.canFillBarrel>>
+            <br><<foodstufficon 'mushroom'>><<lanLink ['Put this batch in Eden’s barrel (0:05)', '把这批蘑菇放进伊甸的桶里 (0:05)'] $passage>>
+              <<if _mushrooms.fillBarrel()>><<deadwood-reblooms-bed-work 5 true>><</if>>
+            <</lanLink>>
+          <</if>>
+        </div>
+      <<elseif _mushrooms.canWork and !_mushroom_bed.water>>
+        <div class='deadwood-reblooms-bed-actions'>
+          <<gardenicon 'water'>><<lanLink ['Water the log (0:05)', '给倒木浇水 (0:05)'] $passage>>
+            <<if _mushrooms.water(0)>><<deadwood-reblooms-bed-work 5>><</if>>
+          <</lanLink>>
+        </div>
+      <</if>>
+    <</if>>
+  <</capture>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-forest-mushroom-bed'>>
+  <<set _woodland to $passage is 'Eden Plots' ? 'eden' : 'wolf'>>
+  <<if maplebirch.get('Countryside')?.mushrooms[_woodland]?.available>>
+    <<if $passage is 'Eden Plots'>>
+      <<lanSwitch 'A fallen log lies in the shade near the spring.' '泉水边的树荫里横着一截倒木。'>>
+    <<else>>
+      <<lanSwitch 'A damp log rests by the stream, just beyond the packed earth of the clearing.' '空地边上的土被踩得结实，再往溪边走几步，横着一截潮湿的倒木。'>>
+    <</if>>
+    <<deadwood-reblooms-bed-map 'mushrooms' _woodland>><br>
+  <</if>>
+<</widget>>
+
+:: Deadwood Reblooms Mushroom Lesson
+<<effects>>
+<<if maplebirch.get('Countryside')?.mushrooms.available>>
+  <<endevent>><<npc Alex>><<person1>>
+  <<if Time.season is 'winter'>>
+    <<lanSwitch '“The pigs won’t find much in this frost,” Alex says. “Try that log by the path. Keep it damp, heap some leaves over it and you might get a few for the frying pan.”' '“地都冻硬了，猪也拱不出什么来。”艾利克斯说。“拿路边那截倒木试试。浇点水，盖层落叶，兴许能长出几朵来煎着吃。”'>>
+  <<else>>
+    <<lanSwitch '“You know that fallen tree off the path?” Alex asks. “I was going to chop it up for firewood. Try growing a few mushrooms on it instead. Just keep the wood damp.”' '“还记得小路旁倒的那棵树吗？”艾利克斯问。“我本来打算劈了当柴烧的。你拿去种蘑菇吧，记得别让木头干了。”'>>
+  <</if>><br><br>
+  <<endevent>>
+<</if>>
+<<getouticon>><<lanLink ['Back to the desk', '回到桌边'] 'Farm Upgrades'>><</lanLink>>
+
+:: Deadwood Reblooms Mushroom Beds
+<<set $outside to 1, $location to 'alex_farm', $bus to 'woodland'>><<effects>><<farm_work_update>>
+<<set _mushroom_countryside to maplebirch.get('Countryside')>>
+<<set _mushrooms to _mushroom_countryside?.mushrooms>>
+<<if $nextPassage or $nextPassageCheck>>
+  <span id='next'><<lanLink ['Continue', '继续'] $passage>><</lanLink>></span><<nexttext>><<exit>>
+<<elseif $stress gte $stressmax>>
+  <<passoutfarmroad>><<exit>>
+<<elseif _mushroom_countryside?.orchard.farmInterrupted>>
+  <<lanSwitch 'Shouts carry from the fields. You need to return to the farm.' '田地那边传来喊声。你得先回去看看。'>><br><br>
+  <<getouticon>><<lanLink ['Farmyard', '农场院子'] 'Farm Work'>><</lanLink>><<exit>>
+<<elseif !_mushrooms?.available>>
+  <<getouticon>><<lanLink ['Woodland', '林地'] 'Farm Woodland'>><</lanLink>><<exit>>
+<</if>>
+
+<<lanSwitch 'A fallen log lies under the trees, a little way off the path.' '离小路不远，一截倒木横在树荫底下。'>>
+<<deadwood-reblooms-bed-map 'mushrooms'>>
+<<getouticon>><<lanLink ['Woodland (0:02)', '林地 (0:02)'] 'Farm Woodland'>><<pass 2>><</lanLink>>

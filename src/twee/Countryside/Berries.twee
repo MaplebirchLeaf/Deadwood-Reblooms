@@ -1,0 +1,92 @@
+:: Deadwood Reblooms Berry Widgets [widget]
+<<widget 'deadwood-reblooms-berry-bed'>>
+  <<set _berry_farm to maplebirch.get('Countryside').berries>>
+  <<set _berries to _args[1] ? _berry_farm.gardens[_args[1]] : _berry_farm, _berry_return to $passage>>
+  <<set _berry_index to _args[0]>>
+  <<set _berry_plant to _berries.state.plots[_berry_index]>>
+  <<set _berry_tending_minutes to _berries.known.length ? 4 : 5, _berry_minutes to _berries.config.clearing_minutes>>
+  <<capture _berries _berry_index _berry_return _berry_tending_minutes _berry_minutes>>
+    <span class='gold'><<lanSwitch 'Bed ' '第 '>> <<= _berry_index + 1>><<lanSwitch '' ' 畦'>></span>
+    <<if !_berries.cleared(_berry_index)>>
+      · <<lanSwitch 'Overgrown' '未开垦'>>
+      <<if _berries.canWork and _berry_index is _berries.nextPlot>>
+        <div class='deadwood-reblooms-bed-actions'>
+          <<icon 'dig.png'>><<lanLink `lanSwitch('Clear the bed', '开垦这畦') + ' ' + printTime(_berry_minutes, true)` _berry_return>>
+            <<if _berries.clear(_berry_index)>><<physique `_berry_minutes / 10`>><<deadwood-reblooms-bed-work _berry_minutes>><</if>>
+          <</lanLink>>
+        </div>
+      <<elseif _berries.canWork>>
+        <br><i class='lblue'><<lanSwitch 'Clear the nearer bed first.' '先清开靠近小路的那一畦。'>></i>
+      <</if>>
+    <<elseif !_berry_plant>>
+      · <<lanSwitch 'Empty' '空地'>>
+      <<if _berries.canWork and !_berries.sowingSeason>>
+        <br><i class='lblue'><<lanSwitch 'You can sow here in spring.' '开春就能在这里播种了。'>></i>
+      <<elseif _berries.canWork and !_berries.known.length>>
+        <br><i class='lblue'><<lanSwitch 'You could save some seeds from the blueberries by the waterfall.' '湖边的瀑布旁有蓝莓，摘一些就能留种。'>></i>
+      <<elseif _berries.canWork>>
+        <<if !_berries.known.includes(_berry_seed)>><<set _berry_seed to _berries.known[0]>><</if>>
+        <<set _berry_seeds to Object.fromEntries(_berries.known.map(type => [setup.foodstuff[type].singular, type]))>>
+        <div class='deadwood-reblooms-bed-actions'>
+          <label><<lanSwitch 'Seeds ' '种子 '>><<listbox '_berry_seed' autoselect>><<optionsfrom _berry_seeds>><</listbox>></label>
+          <<lanLink ['Sow (0:10)', '播种 (0:10)'] _berry_return>>
+            <<if _berries.plant(_berry_index, _berry_seed)>><<deadwood-reblooms-bed-work 10 true>><</if>>
+          <</lanLink>>
+        </div>
+      <</if>>
+    <<else>>
+      · <<foodstufficon _berry_plant.type>> <<recipe_name _berry_plant.type 'cap'>><br>
+      <<deadwood-reblooms-bed-status _berry_plant>>
+      <<if _berries.canWork>>
+        <div class='deadwood-reblooms-bed-actions'>
+          <<if _berry_plant.ripe>>
+            <<icon 'countryside/pick-berries.png'>><<lanLink `lanSwitch('Pick berries', '摘浆果') + ' ' + printTime(_berry_tending_minutes, true)` _berry_return>>
+              <<if _berries.harvest(_berry_index)>><<deadwood-reblooms-bed-work _berry_tending_minutes true>><</if>>
+            <</lanLink>>
+          <<else>>
+            <<if !_berry_plant.water>>
+              <<gardenicon 'water'>><<lanLink `lanSwitch('Water', '浇水') + ' ' + printTime(_berry_tending_minutes, true)` _berry_return>>
+                <<if _berries.water(_berry_index)>><<deadwood-reblooms-bed-work _berry_tending_minutes>><</if>>
+              <</lanLink>> |
+            <</if>>
+            <<icon 'dig.png'>><<linkreplace `lanSwitch('Uproot', '拔除')`>>
+              <<lanLink ['Pull it out (0:05)', '确认拔除 (0:05)'] _berry_return>>
+                <<if _berries.remove(_berry_index)>><<deadwood-reblooms-bed-work 5>><</if>>
+              <</lanLink>>
+            <</linkreplace>>
+          <</if>>
+        </div>
+      <</if>>
+    <</if>>
+  <</capture>>
+<</widget>>
+
+:: Deadwood Reblooms Berry Patch
+<<set $outside to 1, $location to 'alex_farm', $bus to 'farm_fields'>><<farm_work_update>><<effects>>
+<<set _berry_countryside to maplebirch.get('Countryside')>>
+<<set _berries to _berry_countryside?.berries>>
+<<if $nextPassage or $nextPassageCheck>>
+  <span id='next'><<lanLink ['Continue', '继续'] $passage>><</lanLink>></span><<nexttext>><<exit>>
+<<elseif $stress gte $stressmax>>
+  <<passoutfarmroad>><<exit>>
+<<elseif _berry_countryside?.orchard.farmInterrupted>>
+  <<lanSwitch 'Shouts carry from the fields. You need to return to the farm.' '田地那边传来喊声。你得先回去看看。'>><br><br>
+  <<getouticon>><<lanLink ['Farmyard', '农场院子'] 'Farm Work'>><</lanLink>><<exit>>
+<<elseif !_berries?.available>>
+  <<getouticon>><<lanLink ['Farmyard', '农场院子'] 'Farm Work'>><</lanLink>><<exit>>
+<</if>>
+<<lanSwitch 'Three narrow beds run along the fence.' '围栏边排着三畦地。'>>
+<<deadwood-reblooms-bed-map 'berries'>>
+<<if _berries.canWork and $Countryside.berries.crate and Object.values($Countryside.berries.crate).some(amount => amount gt 0)>>
+  <<icon 'crate.png'>><<lanLink ['Take the berries left in the crate', '取走箱里剩下的浆果'] $passage>>
+    <<if _berries.canWork and $Countryside.berries.crate>>
+      <<for _berry_kind, _berry_stored range $Countryside.berries.crate>>
+        <<if _berry_stored gt 0>><<tending_give _berry_kind _berry_stored>><</if>>
+      <</for>>
+      <<unset $Countryside.berries.crate>>
+    <</if>>
+  <</lanLink>><br><br>
+<</if>>
+<<getouticon>><<lanLink ['Fruit garden (0:01)', '果圃 (0:01)'] 'Deadwood Reblooms Orchard'>>
+  <<set $Countryside.orchard.site to 'farm'>><<pass 1>>
+<</lanLink>>

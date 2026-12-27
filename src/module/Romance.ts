@@ -31,7 +31,13 @@ class Romance implements Module {
     for (const { id, ...config } of feats) this.core.tool.patch.feats.add(id, config);
     this.sydney.preInit();
     this.robin.preInit();
-    this.core.dynamic.Time.add('onWeek', ':deadwood-reblooms-robin-income', { exact: true, action: () => this.robin.settle() });
+    const settle = () => this.robin.settle();
+    this.core.dynamic.Time.add('onWeek', ':deadwood-reblooms-robin-income', { exact: true, action: settle });
+    this.core.dynamic.Time.add('onTimeTravel', ':deadwood-reblooms-robin-income', {
+      priority: 2,
+      cond: data => data.direction === 'forward' && !!data.exactPoints?.week,
+      action: settle
+    });
   }
 }
 

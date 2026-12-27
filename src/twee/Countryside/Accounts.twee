@@ -1,0 +1,32 @@
+:: Deadwood Reblooms Farm Accounts [widget]
+
+<<widget 'deadwood-reblooms-farm-accounts'>>
+  <<set $_state to _farm_partnership.state>>
+  <<lanSwitch 'Farm funds: ' '农场资金：'>><<printmoney $_state.treasury>><br>
+  <<if $_state.restricted gt 0>><<lanSwitch 'Earmarked funds: ' '银行专款：'>><<printmoney $_state.restricted>><br><</if>>
+  <<if $_state.loans.pc gt 0>><<lanSwitch 'Owed to you: ' '你的垫款：'>><<printmoney $_state.loans.pc>><br><</if>>
+  <<if $_state.loans.partner gt 0>><<lanSwitch 'Owed to Alex: ' '艾利克斯的垫款：'>><<printmoney $_state.loans.partner>><br><</if>>
+  <<lanSwitch 'Your dividends to date: ' '已领分红：'>><<printmoney $_state.dividends>><br>
+  <<lanSwitch 'Each week, you and Alex split what’s left after setting aside the reserve, advances and building costs.' '每周留足周转金、垫款和排定的工程款，余钱由你和艾利克斯平分。'>><br><br>
+  <<if $statFreeze or $replayScene or $frozenValues or $combat or $nextPassage or $nextPassageCheck>><<exit>><</if>>
+  <label><<lanSwitch 'Reserve (£): ' '周转金（£）：'>><<numberbox '_farm_reserve' `$_state.reserve / 100`>></label>
+  <<lanLink ['Save', '保存']>>
+    <<if _farm_partnership.hold(Number(_farm_reserve))>><<run updateMoment('Countryside', 'money', 'Finance'); Dynamic.render('deadwood-reblooms-farm-partnership')>><</if>>
+  <</lanLink>><br>
+  <<if $money gte 10000>>
+    <<icon 'finance/working-reserve.png'>><<lanLink ['Advance £100 in cash', '垫付 £100 现金']>>
+      <<if _farm_partnership.contribute(100)>><<run updateMoment('Countryside', 'money', 'Finance'); Dynamic.render('deadwood-reblooms-farm-partnership')>><</if>>
+    <</lanLink>><br>
+  <</if>>
+  <<set _refund to _farm_partnership.repayment(), _alex_refund to _farm_partnership.repayment(true)>>
+  <<if _refund gt 0>>
+    <<icon 'finance/repayment.png'>><<lanLink ['Recover your advance', '收回垫款']>>
+      <<if _farm_partnership.repay()>><<run updateMoment('Countryside', 'money', 'Finance'); Dynamic.render('deadwood-reblooms-farm-partnership')>><</if>>
+    <</lanLink>> (<<printmoney _refund>>)<br>
+  <</if>>
+  <<if _alex_at_desk and _alex_refund gt 0>>
+    <<icon 'finance/repayment.png'>><<lanLink ['Repay Alex', '归还艾利克斯的垫款']>>
+      <<if _orchard_plan.atDesk and _farm_partnership.repay(true)>><<run updateMoment('Countryside', 'money', 'Finance'); Dynamic.render('deadwood-reblooms-farm-partnership')>><</if>>
+    <</lanLink>> (<<printmoney _alex_refund>>)<br>
+  <</if>>
+<</widget>>

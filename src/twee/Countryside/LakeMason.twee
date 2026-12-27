@@ -1,0 +1,110 @@
+:: Deadwood Reblooms Lake Mason Widgets [widget]
+<<widget 'deadwood-reblooms-lake-mason'>>
+  <<if $location isnot 'lake' or $combat or $possessed or $eventforced or $nextPassage or $nextPassageCheck
+    or $replayScene or $statFreeze or $frozenValues or $exposed gt 0 or pcAreArmsBound('any')>><<exit>><</if>>
+  <<if $passage is 'Lake Mason' and Time.dayState is 'day' and $tiredness lt C.tiredness.max>>
+    <<lanLink ['Join in (0:30)', '一起游几趟 (0:30)'] 'Deadwood Reblooms Lake Mason Swim'>>
+      <<pass 30>>
+      <<if !$nextPassage and !$nextPassageCheck and !$eventforced>>
+        <<stress -6>><<tiredness 6>><<physique 3>><<swimmingskilluse>><<slimeEventEnd 'swimming'>>
+        <<if C.npc.Mason.love lt 50>><<npcincr Mason love 1>><</if>>
+      <</if>>
+    <</lanLink>><<gswimming>><<lstress>><<gtiredness>><<if C.npc.Mason.love lt 50>><<glove>><</if>><br>
+  <<elseif $passage is 'Mason In Pond' and $phase is 'in' and C.npc.Mason.love gte 15 and !$worn.face.type.includes('gag') and maplebirch.get('DeadwoodReblooms').link('Mason Pond Chat')>>
+    <<lakeicon 'pond'>><<lanLink ["Wash each other's backs (0:30)", '互相擦背 (0:30)'] 'Deadwood Reblooms Mason Pond Wash'>>
+      <<pass 30>>
+      <<if !$nextPassage and !$nextPassageCheck and !$eventforced>><<npcincr Mason love 1>><<stress -6>><<tiredness -6>><</if>>
+    <</lanLink>><<glove>><<lstress>><<ltiredness>><br><br>
+  <</if>>
+<</widget>>
+
+:: Deadwood Reblooms Lake Mason Swim
+<<effects>>
+<<if $nextPassage or $nextPassageCheck>>
+  <span id='next'><<lanLink ['Next', '继续'] 'Lake Depths'>><<endevent>><</lanLink>></span><<nexttext>><<exit>>
+<</if>>
+<<language>>
+  <<option 'EN'>>
+    "A-all right. You take the side nearest the bank." Mason waits for you to swim past before setting off.
+  <<option 'CN'>>
+    “好、好啊。你游靠岸那边吧。”梅森等你游到前面才动身。
+<</language>><br><br>
+<<set $_whale to maplebirch.get('MoreTransformations')?.whale>>
+<<if $_whale?.finned>>
+  <<lanSwitch 'You reach the jetty and turn back. Mason has stopped halfway. "C-could you do that again? Slowly, if you can. I want to see what you do with your hands."' '你游到栈桥边，回头一看，梅森停在了半道上。“能、能再游一趟吗？这回慢一点。我想看看你是怎么划水的。”'>><br><br>
+<<elseif $_whale and isTransformationPartEnabled('traits', 'deep_diver')>>
+  <<lanSwitch 'You swim a length underwater. When you surface, Mason is treading water, looking back the way you came. "Oh! There you are. I was about to go down after you."' '你潜在水下游了一段。钻出水面时，梅森正踩着水，往你下潜的地方张望。“啊，你在这儿！我正要下去找你呢。”'>><br><br>
+<<else>>
+  <<language>>
+    <<option 'EN'>>
+      <<if currentSkillValue('swimmingskill') gte 300>>
+        You beat Mason to the end of the jetty. "I did give you a head start," <<he>> says. "Ready? On three." This time <<he>> watches you closely.
+      <<else>>
+        Mason is treading water by the jetty when you catch up. "Breathe out while your face is in the water. Watch." <<He>> dips below the surface, leaving a trail of bubbles. <span class="teal">You find the swim back a good deal easier.</span>
+      <</if>>
+    <<option 'CN'>>
+      <<if currentSkillValue('swimmingskill') gte 300>>
+        你抢先游到了栈桥尽头。“刚才我可让你先游了啊。”梅森说。“准备好了吗？我数到三。”这回<<he>>紧盯着你。
+      <<else>>
+        你追上梅森时，<<he>>正在栈桥旁踩水。“脸还在水里的时候就得往外吐气。看我。”<<He>>把脸埋进水里，身后冒出一串气泡。<span class="teal">游回去时，你觉得轻松多了。</span>
+      <</if>>
+  <</language>><br><br>
+<</if>>
+<<if Memories.Mason.has('toldPcAboutPond') and C.npc.Mason.love gte 10 and Time.dayState is 'day'>>
+  <<lanLink ['Rest by the bank (0:30)', '在岸边歇一会儿 (0:30)'] 'Deadwood Reblooms Lake Mason Rest'>>
+    <<pass 30>>
+    <<if !$nextPassage and !$nextPassageCheck and !$eventforced>><<tiredness -6>><<stress -6>><</if>>
+  <</lanLink>><<ltiredness>><<lstress>><br><br>
+  <<lanLink ['Swim back', '游回去'] 'Lake Depths'>><<endevent>><</lanLink>>
+<<else>>
+  <<lanLink ['Next', '继续'] 'Lake Depths'>><<endevent>><</lanLink>>
+<</if>>
+
+:: Deadwood Reblooms Lake Mason Rest
+<<effects>>
+<<if $nextPassage or $nextPassageCheck>>
+  <span id='next'><<lanLink ['Next', '继续'] 'Lake Depths'>><<endevent>><</lanLink>></span><<nexttext>><<exit>>
+<</if>>
+<<language>>
+  <<option 'EN'>>
+    You lean back against a flat rock by the bank. Mason settles on the other side, up to <<his>> chin in water.
+    <<if Memories.Mason.has('rescuedPcUnderIce')>>
+      <br><br>"Do you know, I still look for you out here when the lake freezes?" <<He>> runs a finger along a crack in the rock. "I'd rather not have to fish you out from under the ice again."
+    <<elseif Memories.Mason.has('firstPondVisit')>>
+      <br><br>"There are days when I wish I could bring the class out here." <<He>> looks towards the waterfall. "They'd find my pond within five minutes, wouldn't they?"
+    <<else>>
+      <br><br>"I haven't seen you at the pond. I hope I didn't send you up the wrong stream." <<He>> points to the waterfall. "It's the one just there."
+    <</if>>
+  <<option 'CN'>>
+    你靠在岸边一块平坦的石头上。梅森挪到石头另一侧，水刚好淹到<<his>>下巴。
+    <<if Memories.Mason.has('rescuedPcUnderIce')>>
+      <br><br>“现在湖面一结冰，我就会来看看你在不在。”<<He>>用手指划着石头上的裂缝。“我可不想再从冰底下捞你一次。”
+    <<elseif Memories.Mason.has('firstPondVisit')>>
+      <br><br>“有时候我真想带班上的学生来这儿上课。”<<He>>朝瀑布那边望了一眼。“可那样一来，恐怕用不了五分钟，他们就能找到我的池塘了吧？”
+    <<else>>
+      <br><br>“一直没在池塘那儿见到你。我没指错路吧？”<<He>>指了指瀑布。“顺着旁边那条小溪往上走就是了。”
+    <</if>>
+<</language>><br><br>
+<<lanLink ['Next', '继续'] 'Lake Depths'>><<endevent>><</lanLink>>
+
+:: Deadwood Reblooms Mason Pond Wash
+<<effects>>
+<<if $nextPassage or $nextPassageCheck>>
+  <span id='next'><<lanLink ['Next', '继续'] 'Mason In Pond'>><</lanLink>></span><<nexttext>><<exit>>
+<</if>>
+<<water>><<waterbr 2>>
+<<language>>
+  <<option 'EN'>>
+    "There's a bit of mud on your back," you say. Mason reaches over <<his>> shoulder. "No, the other side."
+    <br><br>
+    After a few attempts, <<he>> gives up and turns <<his>> back to you. "Would you mind?" You wash it off. When you turn round, <<he>> does the same for you.
+    <br><br>
+    "I think I know where it's coming from." Mason glances at the bank where you were both leaning. "Perhaps we'd better sit over there."
+  <<option 'CN'>>
+    “你背上沾了点泥。”你说。梅森把手伸到肩后。“不对，在另一边。”
+    <br><br>
+    试了几次，<<he>>索性背过身来。“能麻烦你一下吗？”你帮<<him>>洗掉了泥。等你转过身去，<<he>>也帮你擦了擦背。
+    <br><br>
+    “我大概知道是哪儿蹭的了。”梅森看了看你们刚才靠着的池岸。“要不，咱们换个地方坐吧。”
+<</language>><br><br>
+<<mason_actions>>

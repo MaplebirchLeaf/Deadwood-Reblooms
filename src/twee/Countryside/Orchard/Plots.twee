@@ -1,0 +1,475 @@
+:: Deadwood Reblooms Orchard Widgets [widget]
+<<widget 'deadwood-reblooms-orchard-event-return'>>
+  <<set $_orchard to maplebirch.get('Countryside')?.orchard>>
+  <<set $_return_to to $_orchard and $_orchard.available('farm') and !$_orchard.farmInterrupted ? 'Deadwood Reblooms Orchard' : 'Farm Work'>>
+  <<lanLink ['Next', '继续'] $_return_to>>
+    <<endevent>><<set $eventskip to 1>>
+  <</lanLink>><br>
+<</widget>>
+
+<<widget 'deadwood-reblooms-orchard-worker-recruitment'>>
+  <<set $_pub_menu to document.querySelector('#passage-content .macro-link[data-passage="Harvest Street"]')>>
+  <<if !$_pub_menu>>
+    <<exit>>
+  <</if>>
+  <<set $_orchard to maplebirch.get('Countryside')?.orchard>>
+  <<if $_orchard?.staff.available and !$_orchard.staff.employed>>
+    <<icon 'orchard/trapper.png'>><<lanLink ['Ask about a trapper (0:15)', '打听捕捉工 (0:15)'] 'Deadwood Reblooms Orchard Trapper'>><<endevent>><<pass 15>><</lanLink>><br>
+  <</if>>
+  <!-- 普通酒馆菜单才招聘，先结束菜单里的随机 NPC，避免占用同一个人物槽。 -->
+  <<if $_orchard and $_orchard.available('farm') and !$_orchard.state.worker.hired and $exposed lte 0 and $stress lt $stressmax and !pcAreArmsBound('both')>>
+    <<icon 'orchard/worker.png'>><<lanLink ['Look for help for your orchard (0:30)', '寻找果园雇工 (0:30)'] 'Deadwood Reblooms Orchard Hire'>>
+      <<endevent>><<pass 30>>
+    <</lanLink>><br>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-orchard-worker-task'>>
+  <<set $_orchard to maplebirch.get('Countryside')?.orchard>>
+  <<run $_orchard.advance()>>
+  <<if !$_orchard.state.worker.hired or !$_orchard.available('farm') or !['auto_renew', 'haul', 'pick', 'fertilise'].includes(_args[0]) or typeof _args[1] isnot 'boolean'>>
+    <<exit>>
+  <</if>>
+  <<if _args[1] and ['auto_renew', 'haul'].includes(_args[0]) and (!maplebirch.get('Finance') or !$Finance?.bank.debit_card)>>
+    <<exit>>
+  <</if>>
+  <<if _args[0] is 'haul' and _args[1] and (maplebirch.passage.title isnot 'Deadwood Reblooms Orchard Delivery' or !$_orchard.carrier)>>
+    <<exit>>
+  <</if>>
+  <<set $_orchard.state.worker[_args[0]] to _args[1]>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-orchard-worker'>>
+  <<set $_orchard to maplebirch.get('Countryside')?.orchard>>
+  <<if !$_orchard or $Countryside.orchard.site isnot 'farm' or !$_orchard.available('farm')>>
+    <<exit>>
+  <</if>>
+  <<if $_orchard.irrigated>>
+    <<gardenicon 'water'>><span class='green'><<lanSwitch 'The farm irrigation keeps the fruit trees watered.' '农场的灌溉系统为果树补足水分。'>></span><br>
+  <</if>>
+  <<if $_orchard.state.worker.quit_day gte 0>>
+    <span class='red'>
+      <<capture $_orchard>><<language>>
+        <<option 'EN'>>
+          <<print $_orchard.state.worker.quit_name>> left after a week without renewed wages. The trees need tending again.
+        <<option 'CN'>>
+          断薪一周后，<<print $_orchard.state.worker.quit_name>>已经辞工走了。果树又得找人照料了。
+      <</language>><</capture>>
+    </span><br>
+  <</if>>
+  <<if $_orchard.state.worker.hired>>
+    <<set $_worker to $_orchard.state.worker>>
+    <<if $per_npc.deadwood_orchard_worker>>
+      <<print $per_npc.deadwood_orchard_worker.name>><<lanSwitch ' looks after your orchard.' '受雇照料你的果园。'>><br>
+    <</if>>
+    <<if $_orchard.worker.active>>
+      <<set $_paid_until to new DateTime($_worker.paid_until)>>
+      <<lanSwitch 'Paid until ' '薪资已预付至 '>><span class='gold'><<print getFormattedDate($_paid_until)>></span> <<ampm $_paid_until.hour $_paid_until.minute>><<lanSwitch '.' '。'>><br>
+    <<else>>
+      <span class='red'><<lanSwitch 'Your worker will quit after a week without pay.' '欠薪满一周，雇工就会辞职。'>></span><br>
+    <</if>>
+    <<if $_worker.pick>>
+      <<lanSwitch 'Waters trees when the soil dries and picks ripe fruit.' '土干了会浇水，果子熟了也会帮忙摘。'>><br>
+      <<icon 'orchard/harvest.png'>><<lanLink ['Leave the picking to me', '让我自己采收']>>
+        <<deadwood-reblooms-orchard-worker-task 'pick' `false`>>
+        <<replace '#deadwood-reblooms-orchard-worker'>><<deadwood-reblooms-orchard-worker>><</replace>>
+      <</lanLink>><br>
+    <<else>>
+      <<lanSwitch 'Waters trees when the soil dries. Leaves the fruit for you.' '土干了会浇水，熟了的果子留给你自己摘。'>><br>
+      <<icon 'orchard/harvest.png'>><<lanLink ['Ask the worker to pick ripe fruit too', '也让雇工采收成熟水果']>>
+        <<deadwood-reblooms-orchard-worker-task 'pick' `true`>>
+        <<replace '#deadwood-reblooms-orchard-worker'>><<deadwood-reblooms-orchard-worker>><</replace>>
+      <</lanLink>><br>
+    <</if>>
+    <<if $_worker.fertilise>>
+      <<lanSwitch 'Uses your fertiliser when the previous application wears off.' '肥效过了会用你现有的肥料补肥。'>><br>
+      <<gardenicon 'fertiliser'>><<lanLink ['Leave fertilising to me', '让我自己施肥']>>
+        <<deadwood-reblooms-orchard-worker-task 'fertilise' `false`>>
+        <<replace '#deadwood-reblooms-orchard-worker'>><<deadwood-reblooms-orchard-worker>><</replace>>
+      <</lanLink>><br>
+    <<else>>
+      <<gardenicon 'fertiliser'>><<lanLink ['Allow the worker to use your fertiliser', '允许雇工使用你的肥料']>>
+        <<deadwood-reblooms-orchard-worker-task 'fertilise' `true`>>
+        <<replace '#deadwood-reblooms-orchard-worker'>><<deadwood-reblooms-orchard-worker>><</replace>>
+      <</lanLink>><br>
+    <</if>>
+    <<if ($_worker.auto_renew or $_worker.haul) and !(maplebirch.get('Finance') and $Finance.bank.debit_card)>>
+      <span class='red'><<lanSwitch 'Bank instructions are suspended without a debit card.' '没有可用借记卡，银行续薪与运输安排暂停。'>></span><br>
+    <</if>>
+    <<if $_worker.auto_renew or (maplebirch.get('Finance') and $Finance.bank.debit_card)>>
+      <<lanLink `$_worker.auto_renew ? ['Stop automatic wage renewal', '停止自动续薪'] : ['Renew wages from the bank', '从银行自动续薪']`>>
+        <<deadwood-reblooms-orchard-worker-task 'auto_renew' `!maplebirch.get('Countryside').orchard.state.worker.auto_renew`>>
+        <<replace '#deadwood-reblooms-orchard-worker'>><<deadwood-reblooms-orchard-worker>><</replace>>
+      <</lanLink>><br>
+    <</if>>
+    <<if $_worker.haul>>
+      <<if $_orchard.carrier>>
+        <span class='gold'><<print $_orchard.carrier.name>></span><<lanSwitch ' takes spare fruit with the morning load.' '负责早班运输多余水果。'>><br>
+      <<else>>
+        <span class='red'><<lanSwitch 'The delivery worker is unavailable. Fruit stays in storage.' '送货工不在，水果留在仓库。'>></span><br>
+      <</if>>
+      <<lanLink ['Stop morning deliveries', '停止早班运输']>>
+        <<deadwood-reblooms-orchard-worker-task 'haul' `false`>>
+        <<replace '#deadwood-reblooms-orchard-worker'>><<deadwood-reblooms-orchard-worker>><</replace>>
+      <</lanLink>><br>
+    <</if>>
+    <<if (maplebirch.get('Finance') and $Finance.bank.debit_card) and $_orchard.canWork and !$_orchard.farmInterrupted>>
+      <<icon 'orchard/delivery.png'>><<lanLink `$_orchard.carrier ? ['Talk to the delivery worker', '与送货工谈谈'] : ['Look for a delivery worker', '找一位送货工']` 'Deadwood Reblooms Orchard Delivery'>><</lanLink>><br>
+    <</if>>
+    <<set $_report to $_orchard.worker.report>>
+    <<if $_report>>
+      <<set $_shift_date to new DateTime($_report.day * 86400 + 8 * 3600)>>
+      <br><span class='gold'><<lanSwitch 'Morning shift' '早班'>> · <<print getFormattedDate($_shift_date)>></span><br>
+      <<if $_report.renewal_failed>>
+        <span class='red'><<lanSwitch 'Your worker missed this shift because the wages were late.' '工钱没按时付，雇工没来。'>></span><br>
+      <<elseif $_report.interrupted>>
+        <span class='red'><<lanSwitch 'Trouble at the farm stopped this shift.' '农场出了事，这一班停工了。'>></span><br>
+      <<else>>
+        <<lanSwitch ' Trees watered: ' ' 浇灌果树：'>><span class='green'><<print $_report.watered>></span><<lanSwitch '.' '。'>><br>
+      <</if>>
+      <<if $_report.delivered gt 0>>
+        <<lanSwitch 'Fruit sent / bank payment after transport: ' '运输水果／扣除运费后到账：'>><span class='green'><<= $_report.delivered>></span> / <span class='gold'><<printmoney $_report.income>></span><br>
+      <</if>>
+      <<if $_report.fertilised gt 0>>
+        <<lanSwitch 'Bags of fertiliser used: ' '使用肥料：'>><span class='green'><<print $_report.fertilised>></span><<lanSwitch '.' ' 袋。'>><br>
+      <</if>>
+      <<if $_report.no_fertiliser>>
+        <span class='gold'><<lanSwitch 'Fertiliser ran out before every tree could be tended.' '肥料已经用完，有些树还没补肥。'>></span><br>
+      <</if>>
+      <<if Object.values($_report.kept).some(amount => amount gt 0)>>
+        <<lanSwitch 'Fruit put away: ' '收好的水果：'>><<deadwood-reblooms-orchard-worker-harvest>><br>
+      <<elseif !$_report.interrupted and !$_report.renewal_failed>>
+        <<lanSwitch 'No fruit picked.' '没有采收水果。'>><br>
+      <</if>>
+      <<if $_report.irrigation>>
+        <<lanSwitch 'Irrigation supplied the fruit trees during that shift.' '这一班由灌溉系统为果树供水。'>><br>
+      <<elseif $_report.rain>>
+        <<lanSwitch 'Rain watered the fruit trees during that shift.' '这一班的雨水已经浇透果树。'>><br>
+      <</if>>
+    <</if>>
+    <<if maplebirch.get('Countryside').debug.test is 'orchard-payroll' and $_report?.renewal_failed>>
+      <span class='lblue'>DEBUG</span> · <<lanLink ['Skip to the next shift', '跳到下一班'] $passage>><<run Time.timeTravel(Time.tomorrow.midnight.addHours(8).addMinutes(5))>><<set $eventskip to 1>><</lanLink>><br>
+    <</if>>
+    <<if $_orchard.worker.canTalk>>
+      <<socialiseicon 'ask'>><<lanLink ['Ask your worker about the orchard (0:05)', '问问雇工果园的情况 (0:05)'] 'Deadwood Reblooms Orchard Worker Report'>><</lanLink>><br>
+    <</if>>
+    <<if $_orchard.worker.renewable>>
+      <<icon 'industry/payroll.png'>><<lanLink ['Pay for another week', '续付一周工资']>>
+        <<run maplebirch.get('Countryside').orchard.worker.pay()>>
+        <<updatesidebarmoney>>
+        <<replace '#deadwood-reblooms-orchard-worker'>><<deadwood-reblooms-orchard-worker>><</replace>>
+      <</lanLink>> (<<printmoney $_orchard.worker.wage>>)<br>
+    <<elseif !$_orchard.worker.active and !$_orchard.worker.affordable>>
+      <span class='red'><<lanSwitch 'You cannot afford another week.' '你付不起下一周的薪资。'>></span> (<<printmoney $_orchard.worker.wage>>)<br>
+    <</if>>
+    <<icon 'orchard/worker.png'>><<lanLink ['Dismiss your orchard worker', '辞退果园雇工'] 'Deadwood Reblooms Orchard Dismiss'>><</lanLink>><br>
+  <<elseif $_orchard.canWork and $_orchard.state.farm.some(Boolean)>>
+    <i class='lblue'><<lanSwitch 'Ask around at the pub if you need someone to tend the trees.' '想找人照料果树，可以去酒馆打听。'>></i><br>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-orchard-worker-harvest'>>
+  <<set $_orchard_kept to maplebirch.get('Countryside')?.orchard.worker.report?.kept>>
+  <<if $_orchard_kept>>
+    <<set $_orchard_separator to ''>>
+    <<for _orchard_fruit, _orchard_amount range $_orchard_kept>>
+      <<if _orchard_amount gt 0>>
+        <<= $_orchard_separator>><<foodstufficon _orchard_fruit>>
+        <<if _orchard_fruit is 'blood_lemon'>>
+          <<lanSwitch 'Blood lemon' '血柠'>>
+        <<else>>
+          <<set $_orchard_name to maplebirch.get('Countryside').orchard.species[_orchard_fruit].name>>
+          <<lanSwitch $_orchard_name[0] $_orchard_name[1]>>
+        <</if>> × <<= _orchard_amount>>
+        <<set $_orchard_separator to ' / '>>
+      <</if>>
+    <</for>>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-orchard-quince-seeds'>>
+  <<if maplebirch.get('Countryside').orchard.discover('quince', 'alex')>>
+    <<silently>><<tending_give 'quince' 1>><<learn_recipe 'quince_jam'>><</silently>>
+    <<language>>
+      <<option 'EN'>>
+        Alex hands you a packet of seeds. "<<if Time.season is 'winter'>>Keep these till spring. <<elseif Time.season is 'summer'>>Sow these in autumn. <</if>>Ever had quince jam? Recipe’s on the back." <<He>> gives you a yellow fruit. "For the jam," <<he>> adds as you lift it to your mouth.
+      <<option 'CN'>>
+        艾利克斯递给你一包种子。“<<if Time.season is 'winter'>>留到开春再种。<<elseif Time.season is 'summer'>>等入秋再种。<</if>>吃过榅桲果酱吗？方子写在背面了。”<<He>>又递给你一个黄澄澄的榅桲。你刚要咬一口，<<he>>就叫住了你。“哎，那是给你熬果酱的！”
+    <</language>><br><br>
+  <</if>>
+<</widget>>
+
+:: Deadwood Reblooms Orchard Opening
+<<set _orchard_opening to maplebirch.get('Countryside')?.orchard>>
+<<if !_orchard_opening>>
+  <<getouticon>>
+  <<if $Countryside.orchard.site is 'farm'>>
+    <<lanLink ['Back to the desk', '回到桌边'] 'Farm Upgrades'>><</lanLink>>
+  <<else>>
+    <<lanLink ['Return to the garden', '返回花园'] 'Temple Garden'>><</lanLink>>
+  <</if>><<exit>>
+<</if>>
+<<if $Countryside.orchard.site is 'farm'>>
+  <<set $outside to 0, $location to 'alex_cottage'>><<effects>><<farm_work_update>>
+  <<if $stress gte $stressmax>><<passoutfarmroad>><<exit>><</if>>
+  <<if !_orchard_opening.farmInterrupted and (_orchard_opening.available('farm') or _orchard_opening.unlock('farm'))>>
+    <<npc Alex>><<person1>>
+    <<language>>
+      <<option 'EN'>>
+        "Along the hedge? Help yourself," Alex says. "Mind the old apple tree by the path, though. You can hardly see it for the brambles. I nearly took the bloody thing down myself last time."
+      <<option 'CN'>>
+        “树篱边上？行啊。”艾利克斯说，“当心路边那棵老苹果树，荆棘都快把它埋了。上回我去砍荆棘，差点连树一块儿砍了。”
+    <</language>><br><br>
+    <<deadwood-reblooms-orchard-quince-seeds>>
+  <<elseif _orchard_opening.farmInterrupted>>
+    <<lanSwitch 'The orchard will have to wait until the farm is safe.' '农场还没脱险，开果园的事得等等。'>><br><br>
+  <</if>>
+  <<getouticon>><<lanLink ['Back to the desk', '回到桌边'] 'Farm Upgrades'>><<endevent>><</lanLink>>
+  <<exit>>
+<</if>>
+<<set $outside to 1, $location to 'temple'>><<temple_effects>><<effects>>
+<<if $stress gte $stressmax>><<passouttemple>><<exit>><</if>>
+<<if _orchard_opening.ready('temple')>>
+  <<language>>
+    <<option 'EN'>>
+      A <<monk>> pauses by the last hedge you trimmed. "You have done well here. Come along. There is another part of the garden you should see."
+      <br><br>
+      You follow a narrow path behind the flower beds. A gap in the hedge reveals a sheltered strip of earth. The <<monk>> lifts a loose branch away from the path.
+      <br><br>
+      "We used to grow more fruit here. A plum tree still grows here, and the kitchen could use more. You may plant some trees, if you are willing to look after them. Leave a share of the harvest for the others."
+      <br><br>
+      The <<monk>> points to the ground beside the path. "We can prepare these plots first. You will have to work your way through the old roots beyond them. Take your time."
+    <<option 'CN'>>
+      一位<<monk>>在你刚修整好的树篱旁停下。“这里做得不错。跟我来，花园还有一处地方，你也该看看。”
+      <br><br>
+      你沿着花圃后面的小路跟过去。树篱的缺口后露出一条避风的土地。<<monk>>把横在路上的枝条挪到一边。
+      <br><br>
+      “以前这里种过不少果树，现在还留着一棵李子树，厨房也用得上。你愿意照料的话，可以在这里再栽几棵。收成记得给其他人留一份。”
+      <br><br>
+      <<monk>>指向小路旁的土地。“我们先整理这几块。后面还有不少旧根，你得一点点清过去。不用着急。”
+  <</language>><br><br>
+  <<icon 'dig.png'>><<lanLink ['Help prepare the ground (1:00)', '一起整理土地 (1:00)'] 'Deadwood Reblooms Orchard'>>
+    <<if maplebirch.get('Countryside').orchard.unlock('temple')>>
+      <<physique 6>><<tiredness 6>><<pass 60>>
+    <</if>>
+  <</lanLink>><<ggtiredness>><br><br>
+<</if>>
+<<getouticon>><<lanLink ['Return to the garden', '返回花园'] 'Temple Garden'>><</lanLink>>
+
+:: Deadwood Reblooms Orchard
+<<if !maplebirch.get('Countryside')?.orchard>>
+  <<if $Countryside?.orchard?.site is 'farm'>>
+    <<getouticon>><<lanLink ['Farmyard', '农场院子'] 'Farm Work'>><</lanLink>>
+  <<else>>
+    <<getouticon>><<lanLink ['Return to the garden', '返回花园'] 'Temple Garden'>><</lanLink>>
+  <</if>><<exit>>
+<</if>>
+<<set $outside to 1>>
+<<if $Countryside.orchard.site is 'farm'>>
+  <<set $location to 'alex_farm'>><<set $bus to 'farm_fields'>><<farm_work_update>>
+<<else>>
+  <<set $location to 'temple'>><<temple_effects>>
+<</if>>
+<<effects>>
+<<if $stress gte $stressmax>>
+  <<if $Countryside.orchard.site is 'farm'>>
+    <<passoutfarmroad>>
+  <<else>>
+    <<passouttemple>>
+  <</if>>
+<<elseif $Countryside.orchard.site is 'farm' and maplebirch.get('Countryside').orchard.farmInterrupted>>
+  <<lanSwitch 'Shouts carry from the fields. You need to return to the farm.' '田地那边传来喊声。你得先回去看看。'>><br><br>
+  <<getouticon>><<lanLink ['Farmyard', '农场院子'] 'Farm Work'>><</lanLink>>
+<<elseif $Countryside.orchard.site is 'farm' and $eventskip isnot 1 and !maplebirch.get('DeadwoodReblooms').debug.testing('Countryside') and dangerEvent()>>
+  <<set $bus to 'deadwood_orchard'>><<farm_tending_events>>
+<<else>>
+  <<language>>
+    <<option 'EN'>>
+      <<if $Countryside.orchard.site is 'temple'>>
+        Beyond the flower beds, a narrow strip of earth runs beside the hedge. Small stakes mark the planting plots, with room to carry a basket between them. You can still hear the garden fountain from here. The harvest supplies the temple kitchen, though those who tend the trees may take a share.
+      <<else>>
+        A path beside the fields takes you around the hedge. Stakes mark the places for trees, and a few low beds run along the fence.
+      <</if>>
+    <<option 'CN'>>
+      <<if $Countryside.orchard.site is 'temple'>>
+        花圃后面，一条狭长的土地沿着树篱延伸。小木桩标出了栽种的位置，中间留着提篮经过的空隙。站在这里，还能听见花园喷泉的水声。收成供神殿厨房使用，照料果树的人也可以分到一份水果。
+      <<else>>
+        小路从田边绕到树篱后。木桩标着栽果树的位置，围栏旁还留了几畦给浆果。
+      <</if>>
+  <</language>><br><br>
+  <<if maplebirch.get('Countryside').orchard.available($Countryside.orchard.site)>>
+    <<if $Countryside.orchard.site is 'farm' and Weather.precipitation is 'none' and !Weather.isFreezing and maplebirch.get('Countryside').apiary.pollinators() and $Countryside.orchard.farm.some(tree => maplebirch.get('Countryside').orchard.stage(tree) === 2)>>
+      <<lanSwitch 'Along the hedge, bees slip in and out of the blossom.' '树篱旁开了花，蜜蜂一头扎进花瓣里，又钻出来飞向下一枝。'>><br>
+    <</if>>
+    <<if Time.hour is 23 and Time.minute is 55 and ['orchard-year', 'orchard-spring'].includes(maplebirch.get('Countryside').debug.test)>>
+      <span class='lblue'>DEBUG</span> · <<lanLink ['Wait until 8:05 (8:10)', '等到次日 8:05 (8:10)'] $passage>><<pass 490>><<set $eventskip to 1>><</lanLink>><br><br>
+    <</if>>
+    <<deadwood-reblooms-orchard-map>>
+    <<icon 'crate.png'>><<lanLink ['Fruit stock', '水果库存'] 'Deadwood Reblooms Orchard Trade'>><</lanLink>><br>
+    <<if $Countryside.orchard.site is 'farm'>>
+      <<icon 'countryside/berry-canes.png'>><<lanLink ['Berry beds (0:01)', '浆果畦 (0:01)'] 'Deadwood Reblooms Berry Patch'>><<pass 1>><</lanLink>><br>
+      <<deadwood-reblooms-planting-links>>
+      <<icon 'orchard/winery.png'>><<lanLink ['Winery', '酿酒间'] 'Deadwood Reblooms Orchard Winery'>><</lanLink>><br>
+    <</if>>
+    <<if maplebirch.get('Countryside').orchard.canTalkAlex>>
+      <<socialiseicon>><<lanLink ['Invite Alex to the orchard', '邀艾利克斯来果圃'] 'Deadwood Reblooms Orchard Alex'>><</lanLink>><br>
+    <</if>>
+    <<if $Countryside.orchard.site is 'farm'>>
+      <div id='deadwood-reblooms-orchard-worker'><<deadwood-reblooms-orchard-worker>></div>
+    <</if>>
+    <<if Weather.dayState is 'night'>>
+      <<lanSwitch 'It is too dark to work.' '天太黑了，无法干活。'>><br>
+    <<elseif pcAreArmsBound('both')>>
+      <span class='red'><<lanSwitch 'Your bound arms prevent you from working.' '你的双臂受缚，无法干活。'>></span><br>
+    <<elseif $exposed gt 0>>
+      <span class='red'><<lanSwitch 'You need to dress before working here.' '你得先穿好衣服才能在这里干活。'>></span><br>
+    <</if>>
+  <<else>>
+    <span class='blue'><<lanSwitch 'You no longer have permission to tend this land.' '你现在没有照料这块土地的资格。'>></span><br>
+  <</if>><br>
+  <<if $Countryside.orchard.site is 'farm'>>
+    <<getouticon>><<lanLink ['Farmyard (0:02)', '农场院子 (0:02)'] 'Farm Work'>><<pass 2>><</lanLink>>
+  <<else>>
+    <<getouticon>><<lanLink ['Return to the garden (0:02)', '返回花园 (0:02)'] 'Temple Garden'>><<pass 2>><</lanLink>>
+  <</if>>
+<</if>>
+<<set $eventskip to 0>>
+
+:: Deadwood Reblooms Orchard Worker Report
+<<set $outside to 1>><<set $location to 'alex_farm'>><<set $bus to 'farm_fields'>><<farm_work_update>><<effects>>
+<<if $stress gte $stressmax>>
+  <<passoutfarmroad>><<exit>>
+<</if>>
+<<run maplebirch.get('Countryside').orchard.advance()>>
+<<if maplebirch.get('Countryside').orchard.worker.canTalk>>
+  <<endevent>><<loadNPC 0 'deadwood_orchard_worker'>><<person1>>
+  <<set _orchard_report to maplebirch.get('Countryside').orchard.worker.report>>
+  <<language>>
+    <<option 'EN'>>
+      <<if $per_npc.deadwood_orchard_worker.orchard_shifts lt 3>><<if $NPCList[0].name_known is 1>><<personName>><<else>><<person>><</if>> puts the watering can down when you approach. "I've been round the trees. Come and have a look."
+      <<else>><<if $NPCList[0].name_known is 1>><<personName>><<else>><<person>><</if>> greets you by name. "Come to check on the trees?" <<He>> tucks a pair of gloves into <<his>> pocket and walks along the row with you.<</if>>
+      <br><br>
+      <<if _orchard_report.irrigation>>"Water's reaching the trees fine. I checked the channels this morning."
+      <<elseif _orchard_report.rain>>"The rain saved some work this morning. The soil's wet right through."
+      <<elseif _orchard_report.watered gt 0>>"I've watered the trees that needed it. The soil should hold that for a week."
+      <<else>>"Nothing needed watering this morning. I checked the soil by the roots."<</if>>
+      <br><br>
+      <<if Object.values(_orchard_report.kept).some(amount => amount gt 0)>>“I’ve packed the ripe ones. Go easy with that top layer. They’ll bruise.”
+      <<elseif _orchard_report.left_fruit>>"Some fruit is ripe. I've left it on the trees for you, like you asked. Don't leave it too long."
+      <<else>>"No fruit to bring in this morning. I'll keep an eye on it."<</if>>
+      <<if _orchard_report.off_season>>
+        <br><br>"Some of these trees are out of season. Don't expect as much from them until the weather turns."
+      <</if>>
+      <<if _orchard_report.fertilised gt 0>>
+        <br><br>"I've spread the fertiliser where it was due. That should last about a month."
+      <</if>>
+      <<if _orchard_report.no_fertiliser>>
+        <br><br><span class='gold'>"We're out of fertiliser. I couldn't finish all the trees, but I've kept them watered."</span>
+      <</if>>
+    <<option 'CN'>>
+      <<if $per_npc.deadwood_orchard_worker.orchard_shifts lt 3>><<if $NPCList[0].name_known is 1>><<personName>><<else>><<person>><</if>>见你走来，放下水壶。“树都看过一遍了。来看看吧。”
+      <<else>><<if $NPCList[0].name_known is 1>><<personName>><<else>><<person>><</if>>叫着你的名字打招呼。“来看看树？”<<He>>把手套塞进口袋，陪你沿着树行走过去。<</if>>
+      <br><br>
+      <<if _orchard_report.irrigation>>“水已经通到果树这边了，我早上检查过水道。”
+      <<elseif _orchard_report.rain>>“早上的雨省了些事，土已经湿透了。”
+      <<elseif _orchard_report.watered gt 0>>“需要水的树都浇过了，这次够维持一个星期。”
+      <<else>>“早上没什么需要浇水的，我检查过树根旁的土。”<</if>>
+      <br><br>
+      <<if Object.values(_orchard_report.kept).some(amount => amount gt 0)>>“熟的装箱了。上面那层轻点拿，熟透了的容易碰坏。”
+      <<elseif _orchard_report.left_fruit>>“树上有熟果子，按你说的给你留着了。别放太久。”
+      <<else>>“早上还没果子可收，我再留意着。”<</if>>
+      <<if _orchard_report.off_season>>
+        <br><br>“有几种树现在不当季。天气转过来之前，别指望它们结太多。”
+      <</if>>
+      <<if _orchard_report.fertilised gt 0>>
+        <br><br>“该补肥的已经补上了，差不多能管一个月。”
+      <</if>>
+      <<if _orchard_report.no_fertiliser>>
+        <br><br><span class='gold'>“肥料用完了，有几棵还没补上。水都浇过了，先不用担心。”</span>
+      <</if>>
+  <</language>><<pass 5>><br><br>
+  <<if Object.values(_orchard_report.kept).some(amount => amount gt 0)>>
+    <<lanSwitch 'Fruit put away: ' '收好的水果：'>><<deadwood-reblooms-orchard-worker-harvest>><br><br>
+  <</if>>
+<<else>>
+  <<lanSwitch "Your worker is not available to go over the morning's work now. The latest work record remains beside the orchard." '雇工这会儿抽不开身，没法带你查看早上的活。最近的工作记录还留在果园旁。'>><br><br>
+<</if>>
+<<deadwood-reblooms-orchard-event-return>>
+
+:: Deadwood Reblooms Orchard Hire
+<<set $outside to 0>><<set $location to 'pub'>><<set $bus to 'harvest'>><<effects>>
+<<endevent>>
+<<if !maplebirch.get('Countryside')?.orchard or !maplebirch.get('Countryside').orchard.available('farm') or $Countryside.orchard.worker.hired or $exposed gt 0 or $stress gte $stressmax or pcAreArmsBound('both')>>
+  <<getouticon>><<lanLink ['Return to the pub', '返回酒馆'] 'Pub'>><</lanLink>><<exit>>
+<</if>>
+<!-- 首次生成后直接使用同一人物。重访时只载入保存的人物，不重复生成或占用姓名。 -->
+<<if maplebirch.get('Countryside').orchard.worker.candidate>>
+  <<loadNPC 0 'deadwood_orchard_worker'>>
+<<else>>
+  <<generateNPC 1 a>><<npcClothesName $NPCList[0] 'wildsFlannel'>>
+<</if>><<person1>>
+<<set _orchard_worker_met to $NPCList[0].name_known is 1>>
+<<set _orchard_worker_wage to maplebirch.get('Countryside').orchard.worker.wage>>
+<<language>>
+  <<option 'EN'>>
+    <<if _orchard_worker_met>>You find <<print $NPCList[0].name>> at the same table by the window. <<He>> recognises you and moves a glass aside to make room.
+    <<else>>You ask at the bar for someone who can help with fruit trees. The landlord points you towards a <<person>> by the window. You take the empty seat opposite <<him>>.<</if>>
+    <br><br>
+    "I can water the trees, and pick the fruit if you want," <<he>> says. "Leave me fertiliser and I can spread that too. But I won't be clearing new ground. You'll have to do that yourself."
+    <br><br>
+    <<if not _orchard_worker_met>>
+      <<He>> gives you <<his>> name: <<print $NPCList[0].name>>.
+    <</if>>
+    "A week's work costs <<printmoney _orchard_worker_wage>>. Pay first, and I'll come by in the mornings."
+  <<option 'CN'>>
+    <<if _orchard_worker_met>>你在窗边同一张桌子找到<<print $NPCList[0].name>>。<<He>>认出你，把杯子挪开，让你坐下。
+    <<else>>你向酒馆老板打听有没有人能帮忙照料果树。老板指向窗边的一位<<person>>。你在<<him>>对面的空位坐下。<</if>>
+    <br><br>
+    “浇水没问题，你要是愿意，熟了的果子我也能顺手摘了，”<<he>>说。“把肥料备好，我也能帮你撒。不过开荒我可不干，那得你自己来。”
+    <br><br>
+    <<if not _orchard_worker_met>>
+      <<He>>告诉你自己的名字：<<print $NPCList[0].name>>。
+    <</if>>
+    “干一周收<<printmoney _orchard_worker_wage>>。先付钱，我每天早上过去。”
+<</language>>
+<<set $NPCList[0].name_known to 1>><<saveNPC 0 'deadwood_orchard_worker'>><br><br>
+<<if maplebirch.get('Countryside').orchard.worker.affordable>>
+  <<icon 'orchard/worker.png'>><<lanLink ['Hire for a week', '雇用一周'] 'Pub'>>
+    <<run maplebirch.get('Countryside').orchard.worker.pay(true)>><<endevent>>
+  <</lanLink>> (<<printmoney _orchard_worker_wage>>)<br><br>
+<<else>>
+  <span class='red'><<lanSwitch 'You cannot afford a week of work.' '你付不起一周的薪资。'>></span> (<<printmoney _orchard_worker_wage>>)<br><br>
+<</if>>
+<<getouticon>><<lanLink ['Refuse', '拒绝'] 'Pub'>>
+  <<endevent>>
+  <<if maplebirch.get('Countryside').orchard.worker.candidate>>
+    <<clearNPC 'deadwood_orchard_worker'>>
+  <</if>>
+<</lanLink>>
+
+:: Deadwood Reblooms Orchard Dismiss
+<<set $outside to 1>><<set $location to 'alex_farm'>><<set $bus to 'farm_fields'>><<farm_work_update>><<effects>>
+<<endevent>>
+<<if !maplebirch.get('Countryside')?.orchard or !maplebirch.get('Countryside').orchard.available('farm') or !$Countryside.orchard.worker.hired>>
+  <<getouticon>><<lanLink ['Farmyard', '农场院子'] 'Farm Work'>><</lanLink>><<exit>>
+<<elseif $stress gte $stressmax>>
+  <<passoutfarmroad>><<exit>>
+<<elseif maplebirch.get('Countryside').orchard.farmInterrupted>>
+  <<getouticon>><<lanLink ['Farmyard', '农场院子'] 'Farm Work'>><</lanLink>><<exit>>
+<</if>>
+<<if $per_npc.deadwood_orchard_worker>>
+  <<loadNPC 0 'deadwood_orchard_worker'>><<person1>>
+  <<language>>
+    <<option 'EN'>>
+      You find <<print $NPCList[0].name>> beside the orchard. <<He>> listens as you explain that you no longer need help.
+    <<option 'CN'>>
+      你在果园旁找到<<print $NPCList[0].name>>。你告诉<<him>>，自己已经不再需要帮手了。
+  <</language>><br><br>
+<</if>>
+<<lanSwitch 'Dismiss your orchard worker? Any prepaid wages will not be returned.' '要辞退果园雇工吗？已经预付的薪资不会退还。'>><br><br>
+<<refuseicon>><<lanLink ['Dismiss', '辞退'] 'Deadwood Reblooms Orchard'>>
+  <<run maplebirch.get('Countryside').orchard.worker.dismiss()>><<endevent>><<set $Countryside.orchard.site to 'farm'>><<set $eventskip to 1>>
+<</lanLink>><br><br>
+<<getouticon>><<lanLink ['Keep the worker', '继续雇用'] 'Deadwood Reblooms Orchard'>>
+  <<endevent>><<set $Countryside.orchard.site to 'farm'>><<set $eventskip to 1>>
+<</lanLink>>

@@ -1,0 +1,21 @@
+:: Deadwood Reblooms Countryside Debug Widgets [widget]
+
+<<widget 'deadwood-reblooms-debug-countryside'>>
+  <<if !$debug or !maplebirch.get('Countryside')>><<exit>><</if>>
+  <<deadwood-reblooms-debug-end-scene>>
+  <<set _destination to maplebirch.get('Countryside').debug.prepare(_args[0])>>
+  <<goto _destination>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-debug-farm-funds'>>
+  <span class='lblue'>DEBUG</span> · <<lanSwitch 'Bank balance: ' '银行余额：'>><<printmoney $Finance.bank.balance>>
+  · <<lanSwitch 'Loan balance: ' '剩余贷款：'>><<printmoney $Finance.bank.loan_debt>>
+  · <<lanSwitch 'Building costs paid: ' '已付工程款：'>><<printmoney $Countryside.orchard.partnership.expenses>><br>
+  <<if Time.hour is 23 and Time.minute is 55>>
+    <<lanLink ['Wait until 8:05 (8:10)', '等到次日 8:05 (8:10)'] $passage>><<pass 490>><</lanLink>>
+  <<elseif !$alexFarm.upgrades.buildInProgress and $Countryside.orchard.projects.queue.length and $money lt 10000>>
+    <<lanLink ['Add £50 in cash', '补 £50 现金'] $passage>><<set $money += 5000>><</lanLink>>
+  <<else>>
+    <<lanLink ['Advance one week', '推进一周'] $passage>><<run Time.timeTravel(new DateTime(Time.date).addDays(7))>><</lanLink>>
+  <</if>><br><br>
+<</widget>>

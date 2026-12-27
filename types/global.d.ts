@@ -1,3 +1,4 @@
+import type { CountrysideState } from '../src/module/Countryside';
 import type { KylarState } from '../src/module/Romance/Kylar';
 import type { WhitneyState } from '../src/module/Romance/Whitney';
 import type { RobinState } from '../src/module/Romance/Robin';
@@ -30,6 +31,7 @@ declare module 'twine-sugarcube/userdata' {
   interface SugarCubeStoryVariables {
     Romance: { kylar: KylarState; whitney: WhitneyState; robin: RobinState; sydney: SydneyState; remy?: { romance: boolean; ended: boolean } };
     Finance: FinanceState;
+    Countryside: CountrysideState;
     LifeSimulation: LifeSimulationState;
     Temple: TempleState;
     MoreTransformations: MoreTransformationsState;
@@ -127,6 +129,8 @@ declare global {
   }
 
   interface Window {
+    ingredientUsed(ingredient: string, recipe: string): string;
+    isBestialityOnForAnyCreature(): boolean;
     npcIsPregnant(name: string): boolean;
     edenFreedomStatus(): -1 | 0 | 1 | 2;
     sexShopOnBuyClick(index: number, inSexShop?: boolean, colour?: string, costsMoney?: boolean): void;

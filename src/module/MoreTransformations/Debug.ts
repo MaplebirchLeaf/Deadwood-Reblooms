@@ -9,7 +9,7 @@ const trials: Record<string, RegExp> = {
   herd: /^Livestock (?:Field|Barn) Horse(?: Brush| Help)?$/,
   bridle: /^Livestock Field Bridle(?: Nuzzle| Kick)?$/,
   net: /^(?:Deadwood Reblooms Whale Net Preview|Sea)$/,
-  mason: /^Lake Mason(?: Greet)?$/
+  mason: /^(?:Lake Mason(?: Greet)?|Deadwood Reblooms Lake Mason (?:Swim|Rest))$/
 };
 const animals = ['horse', 'whale', 'raven'];
 
@@ -36,8 +36,16 @@ export default class TransformationDebug {
     for (const id of [...animals, 'undead']) tf.setTransform(id, 0);
     V.settings.transformAnimalEnabled = true;
     Object.assign(V, { leftarm: 0, rightarm: 0, stress: 0, tiredness: 0, underwater: 0, oxygen: V.oxygenmax, foresthunt: 0, eventskip: 1 });
-    Time.setTime(scene === 'shrine' ? 14 : 11, 0);
-    Weather.set('clear', true, 180);
+    if (scene === 'moon') {
+      const day = Time.days;
+      Debug.date(new DateTime(Time.year, Time.month, Time.date.lastDayOfMonth, 23, 59, 56));
+      V.saveDetails.exported.days += Time.days - day;
+    } else if (scene === 'harvest') {
+      Debug.date(new DateTime(Time.year, 9, 12, 16, 10));
+    } else {
+      Time.setTime(scene === 'shrine' ? 14 : 11, 0);
+      Weather.set('clear', true, 180);
+    }
     if (animals.includes(scene)) {
       tf.setTransform(scene, 6);
       return 'Mirror';
@@ -84,7 +92,8 @@ export default class TransformationDebug {
         V.swimmingskill = 350;
         if (scene === 'mason') {
           V.location = 'lake';
-          C.npc.Mason.init = 1;
+          Object.assign(C.npc.Mason, { init: 1, state: 'active', love: 20 });
+          Memories.Mason.add('toldPcAboutPond');
           return 'Lake Mason';
         }
         Object.assign(V, { location: 'sea', sea: 60, outside: 1 });
@@ -102,15 +111,24 @@ export default class TransformationDebug {
         V.transformationParts.raven.wings = 'default';
         return 'Orphanage Loft Bay Window';
       case 'feed':
-      case 'letter':
+      case 'letter': {
         raven.met = true;
         raven.origin = 'Churchyard';
         shrine.feeds = scene === 'letter' ? 3 : 0;
-        V.foodstuff.apple.amount = Math.max(3, V.foodstuff.apple.amount);
+        const orchard = maplebirch.get('Countryside')?.orchard;
+        if (scene === 'feed' && orchard) {
+          const amount = orchard.contracts.quantities[0];
+          orchard.state.contract_day = Time.days;
+          orchard.state.farm_contract = { type: 'apple', amount, ...orchard.contracts.quote('apple', amount)!, deadline: Time.days + 1, status: 'pending' };
+          V.foodstuff.apple.amount = amount;
+          V.foodstuff.blackberry.amount = V.foodstuff.strawberry.amount = 0;
+          V.foodstuff.deadwood_reblooms_blueberry.amount = 1;
+        } else V.foodstuff.apple.amount = 3;
         return 'Churchyard';
+      }
       case 'shrine':
       case 'harvest':
-      case 'appearance':
+      case 'appearance': {
         V.location = 'forest_raven_shrine';
         raven.met = true;
         shrine.feeds = shrine.stage = 3;
@@ -124,15 +142,18 @@ export default class TransformationDebug {
           Object.assign(shrine, { scene: 'talk', topic: 'feathers', talk: this.forms.day });
           return 'Deadwood Reblooms Raven Shrine Talk';
         }
-        Time.setDate(new DateTime(Time.year, 9, 12));
-        Time.setTime(16, 10);
+        const orchard = maplebirch.get('Countryside')?.orchard;
+        if (orchard) {
+          orchard.state.unlocked.shrine = false;
+          orchard.state.shrine.fill(null);
+          orchard.unlock('shrine', true);
+          Object.assign(orchard.state.shrine[0]!, { species: 'pear', growth: orchard.species.pear.mature_days, fruit: [{ type: 'pear', amount: 4 }] });
+        }
         Object.assign(shrine.wish, { kind: 'harvest', count: 1, day: this.forms.day, shared: true });
         shrine.daily.wish = true;
         return 'Deadwood Reblooms Raven Shrine Garden';
+      }
       case 'moon': {
-        const day = Time.days;
-        Time.setDate(new DateTime(Time.year, Time.month, Time.date.lastDayOfMonth, 23, 59, 56));
-        V.saveDetails.exported.days += Time.days - day;
         V.awareness = Math.max(200, V.awareness);
         V.swimmingskill = Math.max(500, V.swimmingskill);
         Object.assign(harbour.zephyr, { stage: 2, fee: 8000 });
@@ -194,7 +215,9 @@ export default class TransformationDebug {
       title: ['More Transformations', '更多转化'],
       journal: "<<run maplebirch.get('MoreTransformations').debug.journal()>>",
       traits: launch('traits'),
-      tests: Object.entries(preview.tests).map(([id, [en, cn]]) => [en, cn, launch(id)])
+      tests: Object.entries(preview.tests)
+        .filter(([id]) => id !== 'mason' || maplebirch.get('Countryside'))
+        .map(([id, [en, cn]]) => [en, cn, launch(id)])
     });
   }
 }

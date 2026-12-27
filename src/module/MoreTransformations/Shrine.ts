@@ -56,6 +56,10 @@ export default class Shrine {
 
   constructor(private readonly forms: MoreTransformations) {}
 
+  public get strawberries(): boolean {
+    return (maplebirch.get('Countryside')?.inventory.available('strawberry') ?? V.foodstuff.strawberry?.amount) > 0 && !window.pcAreArmsBound('both');
+  }
+
   public get inscribe(): boolean {
     const { daily, wish } = V.MoreTransformations.shrine;
     return !daily.wish && V.money >= 100 && (!wish.kind || wish.returned);

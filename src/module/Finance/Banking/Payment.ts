@@ -12,10 +12,24 @@ export default class Payment {
     return Number.isSafeInteger(value) && value >= 0 && !!this.method(value, source);
   }
 
-  private method(value: number, source: unknown): PaymentMethod | undefined {
-    if (!Payment.merchant(source)) return Finance.cashOnHand >= value ? 'cash' : undefined;
-    const limits = this.limits;
-    const methods: PaymentMethod[] = [V.Finance.bank.payment_method, 'cash', 'debit', 'credit'];
+  /** 逐笔试算，和实际付款一样允许下一笔改用另一种支付方式。 */
+  public budget(source: string): (cost: number) => boolean {
+    const funds = this.limits;
+    let preferred = V.Finance.bank.payment_method;
+    return cost => {
+      const price = Payment.price(cost, source);
+      const method = this.method(price, source, funds, preferred);
+      if (!method) return false;
+      funds[method] -= price;
+      if (method !== 'cash') preferred = method;
+      return true;
+    };
+  }
+
+  private method(value: number, source: unknown, funds?: Record<PaymentMethod, number>, preferred = V.Finance.bank.payment_method): PaymentMethod | undefined {
+    if (!Payment.merchant(source)) return (funds?.cash ?? Finance.cashOnHand) >= value ? 'cash' : undefined;
+    const limits = funds ?? this.limits;
+    const methods: PaymentMethod[] = [preferred, 'cash', 'debit', 'credit'];
     return methods.find(method => limits[method] >= value);
   }
 

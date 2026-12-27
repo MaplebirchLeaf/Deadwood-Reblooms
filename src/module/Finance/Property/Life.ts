@@ -1,3 +1,5 @@
+import cellar from '@/assets/Countryside/orchard/winery.json';
+import type { WineRecipe } from '../../Countryside/Orchard/Winery';
 import { home } from '../Rules';
 import DailyEvents from './DailyEvents';
 import type RealEstate from './RealEstate';
@@ -51,7 +53,11 @@ const companyRooms: Partial<Record<string, 'common' | 'bedroom' | 'guest'>> = {
   'Deadwood Reblooms Property Bedroom': 'bedroom',
   'Deadwood Reblooms Property Guest Bedroom': 'guest'
 };
-const { minutes, wines } = home;
+const { minutes } = home;
+const wines: { key: string; icon: string; name: string[]; drunk: number; recipe?: WineRecipe }[] = [
+  ...home.wines,
+  ...cellar.recipes.map(({ product, icon, name, nutrition, id }) => ({ key: product, icon, name, drunk: nutrition.drunk, recipe: id as WineRecipe }))
+];
 
 /** 保存居家活动与当天机会，原版食物、技能与时间由点击回调结算。 */
 export default class PropertyLife {
@@ -211,8 +217,12 @@ export default class PropertyLife {
   public readonly wineRooms = wineRooms;
 
   public get wineOptions() {
-    return wines.filter(({ key }) => {
-      return V.foodstuff[key]?.amount >= 1;
+    const winery = this.core.get('Countryside')?.orchard.winery;
+    return wines.flatMap(wine => {
+      if (wine.recipe && !winery) return [];
+      const stock = wine.recipe && winery?.state.installed ? winery.state.stock[wine.recipe] : 0;
+      const amount = (V.foodstuff[wine.key]?.amount ?? 0) + stock;
+      return amount > 0 ? [{ ...wine, amount }] : [];
     });
   }
 
@@ -272,7 +282,8 @@ export default class PropertyLife {
       const wine = this.wineOptions.find(option => option.key === item);
       if (!wine) return false;
       const bottle = V.foodstuff[wine.key];
-      bottle.amount--;
+      if (bottle?.amount >= 1) bottle.amount--;
+      else if (!wine.recipe || !this.core.get('Countryside')?.orchard.winery.take(wine.recipe)) return false;
     } else if ((action === 'meal' || action === 'tea') && (!item || !this.hasPortions(item, 2, action === 'tea'))) return false;
     const property = this.estate.current!;
     const key = `${partner ?? 'pc'}:${action}`;

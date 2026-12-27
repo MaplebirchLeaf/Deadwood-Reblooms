@@ -1,0 +1,75 @@
+:: Deadwood Reblooms Farm Projects Widgets [widget]
+<<widget 'deadwood-reblooms-farm-upgrades'>>
+  <<if $nextPassage or $nextPassageCheck or $eventforced or $combat or $possessed or $statFreeze or $replayScene or $frozenValues>><<exit>><</if>>
+  <<set _orchard_plan to maplebirch.get('Countryside').orchard, _mushrooms to _orchard_plan.countryside.mushrooms>>
+  <<set _ask_trees to _orchard_plan.ready('farm'), _ask_mushrooms to _mushrooms.canAsk>>
+  <<if _ask_trees>>
+    <<icon 'orchard/orchard.png'>><<lanLink ['Ask about planting fruit trees', '问能不能种果树'] 'Deadwood Reblooms Orchard Opening'>>
+      <<set $Countryside.orchard.site to 'farm'>>
+    <</lanLink>><br>
+  <</if>>
+  <<if _ask_mushrooms>>
+    <<foodstufficon 'mushroom'>><<lanLink ['Ask about growing mushrooms (0:05)', '请教怎么养菇 (0:05)'] 'Deadwood Reblooms Mushroom Lesson'>>
+      <<if _mushrooms.learn()>><<pass 5>><</if>>
+    <</lanLink>><br>
+  <</if>>
+  <<if _ask_trees or _ask_mushrooms>><br><</if>>
+  <<deadwood-reblooms-dynamicblock 'deadwood-reblooms-farm-partnership'>>
+    <<deadwood-reblooms-farm-projects-plans>>
+    <<deadwood-reblooms-farm-partnership>>
+    <<if ['orchard-funds', 'orchard-deficit'].includes(_orchard_plan.countryside.debug.test)>>
+      <<deadwood-reblooms-debug-farm-funds>>
+    <</if>>
+  <</deadwood-reblooms-dynamicblock>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-farm-projects-next'>>
+  <<if !$alexFarm.upgrades.buildInProgress>><<exit>><</if>>
+  <<set _plans to maplebirch.get('Countryside').orchard.projects, _job to _plans.next>>
+  <<if _job?.queued>>
+    <span class='teal'><<lanSwitch 'This work is on the list.' '这项工程已列入待办。'>></span><br>
+  <<elseif _job>>
+    <<capture _plans _job>>
+      <<icon 'orchard/building-plan.png'>><<lanLink ['Queue this upgrade (0:20)', '排入待办 (0:20)'] 'Farm Upgrades'>>
+        <<if $alexFarm.upgrades.buildInProgress and _plans.next?.level is _job.level>>
+          <<pass 20>>
+          <<run _plans.add(_job)>>
+        <</if>>
+      <</lanLink>><br><br>
+    <</capture>>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-farm-projects-plans'>>
+  <<if !$Countryside?.orchard?.projects?.queue.length or !$alexFarm.upgrades or $alexFarm.stage lt 7
+    or $nextPassage or $nextPassageCheck or $combat or $statFreeze or $replayScene>><<exit>><</if>>
+  <<set _plans to _orchard_plan.projects, _pending to _plans.pending>>
+  <<if !_pending.length>><<exit>><</if>>
+  <span class='gold bold'><<lanSwitch 'Planned work' '待办工程'>></span><br>
+  <<set _total to 0, _days to $alexFarm.upgrades.buildInProgress ? Math.max(0, $alexFarm.upgrades.daysUntilBuilt) : 0>>
+  <<for $_job range _pending>>
+    <<lanSwitch $_job.name>><<if $_job.field is 'irrigatedFields'>> (<<= $_job.level>>)<</if>> — <<printmoney $_job.cost>>, <<= $_job.days>><<lanSwitch ' days' '天'>><br>
+    <<set _total += $_job.cost, _days += $_job.days>>
+  <</for>>
+  <<lanSwitch 'Still to pay: ' '待付工程款：'>><<printmoney _total>> · <<lanSwitch 'Time left: ' '预计还需'>><span class='gold'><<= _days>></span><<lanSwitch ' days' '天'>><br>
+  <i class='lblue'><<if $Countryside.orchard.partnership.agreed>>
+    <<lanSwitch 'The farm pays when work starts. Any shortfall comes out of your cash and counts as an advance.' '开工时先用农场的钱，差额由你用现金垫付。'>>
+  <<else>>
+    <<lanSwitch 'You pay when work starts.' '开工时付款。'>>
+  <</if>></i><br>
+  <<if $Countryside.orchard.projects.paused>>
+    <span class='lblue'><<lanSwitch 'Further work is on hold.' '后续工程已暂停。'>></span><br>
+    <<icon 'orchard/building-plan.png'>><<lanLink ['Resume the plans', '恢复施工安排'] 'Farm Upgrades'>><<set $Countryside.orchard.projects.paused to false>><<run _plans.start(true)>><</lanLink>><br>
+  <<else>>
+    <<refuseicon>><<lanLink ['Put further work on hold', '暂停后续工程'] 'Farm Upgrades'>><<set $Countryside.orchard.projects.paused to true>><</lanLink>><br>
+    <<if !$alexFarm.upgrades.buildInProgress and _plans.ready>>
+      <<set $_short to _pending[0].cost - $money - ($Countryside.orchard.partnership.agreed ? $Countryside.orchard.partnership.treasury : 0)>>
+      <<if $_short gt 0>>
+        <span class='red'><<lanSwitch 'Still needed for the next job: ' '下一项工程还差'>><<printmoney $_short>></span><br>
+      <<else>>
+        <<icon 'orchard/building-plan.png'>><<lanLink ['Start work', '开工'] 'Farm Upgrades'>><<run _plans.start(true)>><</lanLink>><br>
+      <</if>>
+    <</if>>
+  <</if>>
+  <<refuseicon>><<lanLink ['Clear the plans', '清空待办工程'] 'Farm Upgrades'>><<set $Countryside.orchard.projects.queue to []>><</lanLink>><br><br>
+<</widget>>

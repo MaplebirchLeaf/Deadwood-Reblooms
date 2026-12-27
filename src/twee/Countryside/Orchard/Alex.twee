@@ -1,0 +1,157 @@
+:: Deadwood Reblooms Orchard Alex Widgets [widget]
+<<widget 'deadwood-reblooms-alex-rest'>>
+  <<if $phase isnot 1 or $alexFarm.stage lt 7 or C.npc.Alex.love lte -10>><<exit>><</if>>
+  <<set $_mod to maplebirch.get('DeadwoodReblooms')>>
+  <<if !$_mod.link('Farm Work') or !$_mod.link('Farm Rest')>><<exit>><</if>>
+  <<if Weather.precipitation is 'snow'>>
+    <<lanSwitch 'You eye a snow-laden branch just above Alex’s hat. “Don’t you bloody dare,” <<he>> says, without looking up.' '你瞄了眼艾利克斯帽子上方那根积满雪的树枝。“你敢。”<<He>>连头都没抬。'>><br><br>
+  <<elseif Weather.precipitation is 'rain'>>
+    <<if isLoveInterest('Alex')>>
+      <<lanSwitch 'A trickle of rain runs off the brim of Alex’s hat and down your neck. You squirm. “Sorry, partner.” <<He>> tilts the hat the other way.' '雨水顺着艾利克斯的帽檐流进了你的领口。你一哆嗦。“抱歉，亲爱的。”<<He>>把帽子往另一边歪了歪。'>><br><br>
+    <<else>>
+      <<lanSwitch '“Mind where you sit,” Alex says from under <<his>> hat. A fat drop lands on your knee. “Right there.”' '“当心你坐的地方。”艾利克斯的声音从帽子底下传来。一大滴水落在你膝盖上。“对，就那儿。”'>><br><br>
+    <</if>>
+  <<elseif Time.season is 'spring' and !Weather.isFreezing and maplebirch.get('Countryside').apiary.pollinators()>>
+    <<lanSwitch 'A bee settles on the brim of Alex’s hat. “Go on, off you go.” <<He>> gives the brim a flick. The bee lands on <<his>> nose.' '一只蜜蜂落在艾利克斯的帽檐上。“去，去。”<<He>>弹了下帽檐。蜜蜂飞起来，落在了<<his>>鼻尖上。'>><br><br>
+  <<elseif Time.season is 'summer' and $Countryside.berries.plots.some(plant => plant?.ripe)>>
+    <<lanSwitch '“Berries are ripe,” Alex mumbles from under <<his>> hat. “I’d go and pick a few, but then I’d have to get up.”' '“浆果熟了。”艾利克斯在帽子底下嘟囔着。“想摘几颗吃，又懒得起来。”'>><br><br>
+  <<elseif Time.season is 'autumn' and $Countryside.mushrooms.plots[0]?.ripe>>
+    <<lanSwitch '“Seen the mushrooms on that log? Reckon we’ve got enough for a fry-up.” Alex’s stomach growls. “Shut up.”' '“瞧见倒木上那茬蘑菇没？够咱俩煎一盘了。”艾利克斯的肚子咕噜叫了一声。“闭嘴。”'>><br><br>
+  <<elseif Time.season is 'winter' and $Countryside.apiary?.hives.some(hive => maplebirch.get('Countryside').apiary.stage(hive) === 'dormant')>>
+    <<lanSwitch 'You ask Alex how the bees are getting on. “Warmer in that hive than it is under this bloody tree, I bet.” <<He>> blows on <<his>> hands.' '你问艾利克斯，蜜蜂过冬怕不怕冷。“我敢打赌，蜂箱里头比这破树底下暖和。”<<He>>往手心里哈了口气。'>><br><br>
+  <<elseif $alexFarm.upgrades.buildInProgress is 'irrigation'>>
+    <<lanSwitch '“Hear that?” A spade scrapes against a stone. “That’s the best part of hiring someone to dig a ditch. You get to lie here and listen.”' '“听见没？”远处传来铁锹刮过石头的声响。“雇人挖水渠就这点好，咱们能躺在这儿听。”'>><br><br>
+  <<elseif $alexFarm.upgrades.irrigatedFields gte 9>>
+    <<lanSwitch 'Alex starts to get up. “Shit, the water.” <<He>> sinks back against the tree with a laugh. “How long’s it been since we had to carry a bloody bucket?”' '艾利克斯忽然坐了起来。“糟了，忘了浇水。”<<He>>笑着靠回树干上。“咱们都多久没提过水桶了？”'>><br><br>
+  <</if>>
+<</widget>>
+
+:: Deadwood Reblooms Orchard Alex
+<<set $outside to 1>><<farm_work_update>><<effects>>
+<<set _orchard_alex to maplebirch.get('Countryside')?.orchard>>
+<<if _orchard_alex?.canTalkAlex>>
+  <<npc Alex>><<person1>>
+  <<lanSwitch 'Alex comes out with a pencil tucked behind <<his>> ear. “Everything all right?” <<He>> sits on the step and shuffles over to make room for you.' '艾利克斯耳后夹着支铅笔，出来坐在台阶上。“怎么啦？”<<He>>往旁边挪了挪，给你让出个位置。'>><br><br>
+  <div id='deadwood-reblooms-orchard-alex'>
+    <<if !$Countryside.orchard.known.includes('quince')>>
+      <<foodstufficon 'quince'>><<linkreplace `lanSwitch('Ask Alex for quince seeds', '向艾利克斯要榅桲种子')`>>
+        <<farm_work_update>>
+        <<if _orchard_alex.canTalkAlex>>
+          <<deadwood-reblooms-orchard-quince-seeds>>
+          <<run updateMoment()>>
+        <</if>>
+      <</linkreplace>><br>
+    <</if>>
+    <<deadwood-reblooms-orchard-apricot-seeds>>
+    <<deadwood-reblooms-orchard-apricot-alex>>
+    <<icon 'orchard/orchard.png'>><<lanLink ['Look round the orchard (0:15)', '一起去果圃看看 (0:15)']>>
+      <<farm_work_update>>
+      <<if _orchard_alex.canTalkAlex>>
+        <<set $Countryside.orchard.alex_talk_day to Time.days>>
+        <<tending 1>><<tiredness 1>><<npcincr Alex love 1>><<pass 15>>
+        <<if !$nextPassage and !$nextPassageCheck and !$eventforced>>
+          <<replace '#deadwood-reblooms-orchard-alex'>>
+            <<set _trees to $Countryside.orchard.farm>>
+            <<if !_trees.some(Boolean)>>
+              <<lanSwitch 'Alex digs <<his>> fingers into the soil beside a stake and pulls. A long white root comes up, trailing clods of earth. “Miss a bit and the bastard grows back. Give us a hand.” You follow it all the way to the hedge.' '艾利克斯把手指插进木桩旁的泥里，往上一扯，拽出一条沾着土块的白根。“这玩意儿留一截就能长回来。搭把手。”你们顺着草根一路挖到了树篱底下。'>>
+            <<elseif _trees.some(tree => _orchard_alex.ripe(tree))>>
+              <<lanSwitch '“Have a look under there.” Alex lifts a low branch. A beak has left a neat little hole in the fruit. “They always find the ripe ones before I do.”' '“瞧这儿。”艾利克斯托起一根低枝。叶子底下藏着颗果子，上面有个小小的鸟啄印。“怎么每回都是它们先发现果子熟了？”'>>
+            <<elseif _trees.some(tree => tree and _orchard_alex.stage(tree) lt 2)>>
+              <<lanSwitch 'Alex holds a sapling upright while you firm the soil around it. “See that mark?” The twine has bitten into the bark. <<He>> shows you how to tie it a little looser.' '艾利克斯扶正树苗，你踩实根边的泥土。“看见那道印子了吗？”麻绳已经勒进了树皮里。<<He>>解开绳结，教你怎么绑得松些。'>>
+            <<elseif Time.season is 'winter'>>
+              <<lanSwitch 'Alex runs a thumb over a patch of bare wood. “See where these two rub?” <<He>> gets you to hold one branch out of the way while <<he>> marks the other for pruning.' '艾利克斯用拇指蹭了蹭树枝上磨破的地方。“瞧，这两根枝子挨得太近了。”你扳开一根，<<he>>给另一根做了个记号，留着剪掉。'>>
+            <<elseif _orchard_alex.irrigated>>
+              <<lanSwitch 'There’s hardly a trickle of water at the end of the row. You follow the channel back to a clump of leaves. “Got it?” You pull them out and Alex gets a bootful of water.' '水渠到了这排树的尽头，只剩下细细一道水流。你沿着水渠往回找，发现一团落叶堵住了水口。“找着了？”你一把捞起落叶，水涌出来，灌了艾利克斯一靴子。'>>
+            <<else>>
+              <<lanSwitch 'Alex scratches a line in the dirt with <<his>> heel. “We could bring the water down here.” You walk the length of the row together, working out where to dig.' '艾利克斯用靴跟在地上划了一道。“可以从这儿把水引过来。”你们顺着这排树走了一趟，商量水渠该挖在哪儿。'>>
+            <</if>>
+            <<if isLoveInterest('Alex') and !pcAreArmsBound('both')>>
+              <br><br><<lanSwitch 'On the way back, Alex slips <<his>> hand into yours.' '回去的路上，艾利克斯牵住了你的手。'>> <<holdHands 'Alex' 'romantic'>>
+            <</if>><<gtending>><<gtiredness>><<glove 'Alex'>>
+          <</replace>>
+          <<run updateMoment()>>
+        <</if>>
+      <</if>>
+    <</lanLink>><<gtending>><<gtiredness>><<glove 'Alex'>><br>
+    <<set _alex_wine to _orchard_alex.winery.terms.recipes.find(recipe => $Countryside.orchard.winery.stock[recipe.id] gt 0)>>
+    <<if C.npc.Alex.love gte 10 or isLoveInterest('Alex') or _alex_wine>>
+      <<farmicon 'relax'>><<lanLink ['Take a break by the hedge (0:20)', '在树篱旁休息 (0:20)']>>
+        <<farm_work_update>>
+        <<if _orchard_alex.canTalkAlex>>
+          <<set $Countryside.orchard.alex_talk_day to Time.days>>
+          <<stress -6>><<tiredness -40>><<npcincr Alex love 1>><<pass 20>>
+          <<if !$nextPassage and !$nextPassageCheck and !$eventforced>>
+            <<replace '#deadwood-reblooms-orchard-alex'>>
+              <<if Weather.precipitation is 'rain'>>
+                <<lanSwitch 'Rain drips through the hedge. Alex leads you under the lean-to and wipes the bench with <<his>> sleeve. “There. You have the dry bit.”' '雨水透过树篱往下滴。艾利克斯带你躲到棚下，用袖子擦了擦长凳。“来，你坐干的这头。”'>>
+              <<elseif Time.season is 'winter' or Weather.precipitation is 'snow'>>
+                <<lanSwitch '“Round this side. Out of the wind.” Alex folds an old sack over the bench and sits down beside you.' '“上这头来，背风。”艾利克斯把旧麻袋叠了叠，垫在长凳上，挨着你坐下。'>>
+              <<else>>
+                <<lanSwitch 'Alex spreads an old sack on the grass for the two of you. You hear the phone ring in the cottage. “If it’s important, they’ll ring back.”' '艾利克斯在草地上铺了只旧麻袋，和你并排坐下。农舍里响起了电话铃声。“有急事的话，还会再打来的。”'>>
+              <</if>>
+              <<if _alex_wine>>
+                <br><br>
+                <<switch _alex_wine.id>>
+                  <<case 'cider'>><<lanSwitch 'You mention the cider. “Goes well with roast pork, that. Shit, now I’m hungry.”' '你提起酿好的苹果酒。“那酒配烤猪肉正好。妈的，说得我都饿了。”'>>
+                  <<case 'perry'>><<lanSwitch '“Perry?” Alex grins. “Best wait till I’m done up there. Last time I had some I ordered twice the feed we needed.”' '“梨酒？”艾利克斯咧嘴一笑。“等我忙完再喝吧。上回喝了那玩意儿，饲料多订了一倍。”'>>
+                  <<case 'plum_wine'>><<lanSwitch '“How’s the plum wine?” Alex asks. “I’d be tempted to get a spoon and eat the plums.”' '“李子酒酿得怎么样？”艾利克斯问。“换了我，早拿勺子把李子捞出来吃了。”'>>
+                  <<case 'cherry_wine'>><<lanSwitch '“All those cherries went into the wine?” Alex asks. “Shame. I was hoping for a pie.”' '“樱桃全拿去酿酒了？”艾利克斯问。“可惜，我还想吃樱桃派呢。”'>>
+                  <<case 'mead'>><<lanSwitch 'You tell Alex how much honey went into the mead. “Christ. I’ll stop complaining about the price of a pint.”' '你告诉艾利克斯，酿一桶蜂蜜酒要用掉多少蜜。“天哪。下回喝酒我可不嫌贵了。”'>>
+                <</switch>>
+              <<elseif isLoveInterest('Alex')>>
+                <br><br><<lanSwitch 'Alex rests <<his>> head on your shoulder.' '艾利克斯把脑袋靠在你肩上。'>>
+              <</if>><<lstress>><<ltiredness>><<glove 'Alex'>>
+              <<if isLoveInterest('Alex') and hasSexStat('promiscuity', 2) and !$worn.face.type.includes('gag')>>
+                <br><br>
+                <<loveicon 'kiss'>><<lanLink ['Kiss Alex (0:05)', '吻艾利克斯 (0:05)']>>
+                  <<farm_work_update>>
+                  <<if C.npc.Alex.state is 'active' and !$worn.face.type.includes('gag') and !$nextPassage and !$nextPassageCheck and !$eventforced and !_orchard_alex.farmInterrupted and isLoveInterest('Alex') and hasSexStat('promiscuity', 2)>>
+                    <<pass 5>>
+                    <<if !$nextPassage and !$nextPassageCheck and !$eventforced>>
+                      <<replace '#deadwood-reblooms-orchard-alex'>>
+                        <<if C.npc.Alex.dom lte -30>>
+                          <<lanSwitch 'You kiss Alex. <<He>> glances down the path. “Can they see us from the yard?” You shake your head. “Good.” <<He>> kisses you back.' '你吻了艾利克斯。<<He>>朝小路那头看了一眼。“从院子里能看见咱们吗？”你摇摇头。“那就好。”<<He>>凑过来回吻你。'>>
+                        <<else>>
+                          <<lanSwitch 'You lean over to kiss Alex. The brim of <<his>> hat bumps your forehead. “Hang on.” <<He>> tosses it aside and kisses you again.' '你凑过去吻艾利克斯，额头撞上了帽檐。“等等。”<<He>>摘下帽子扔到一边，又吻了你。'>>
+                        <</if>><<takeKissVirginity 'Alex' 'loveInterest'>><<promiscuityMessage 2>><<npcincr Alex lust 3>><<arousal 400>><<glust 'Alex'>><<garousal>>
+                      <</replace>>
+                      <<run updateMoment()>>
+                    <</if>>
+                  <</if>>
+                <</lanLink>><<promiscuityLabel 2>><<kissvirginitywarning>><<glust 'Alex'>><<garousal>>
+              <</if>>
+            <</replace>>
+            <<run updateMoment()>>
+          <</if>>
+        <</if>>
+      <</lanLink>><<lstress>><<ltiredness>><<glove 'Alex'>><br>
+    <</if>>
+    <<if _orchard_alex.inventory.available('apple') gt 0>>
+      <<foodstufficon 'apple'>><<lanLink ['Share an apple (0:10)', '分一个苹果吃 (0:10)']>>
+        <<farm_work_update>>
+        <<if _orchard_alex.canTalkAlex and _orchard_alex.inventory.available('apple') gt 0>>
+          <<set $Countryside.orchard.alex_talk_day to Time.days>><<tending_give 'apple' -1>>
+          <<npcincr Alex love 2>><<pass 10>>
+          <<if !$nextPassage and !$nextPassageCheck and !$eventforced>>
+            <<replace '#deadwood-reblooms-orchard-alex'>>
+              <<wearProp 'apple'>><<lanSwitch 'Alex takes out a pocketknife. “Half each?” <<He>> cuts the apple in <<his>> palm and hands you the bigger piece.' '艾利克斯掏出折刀。“一人一半？”<<He>>把苹果托在掌心切开，大的那块递给了你。'>>
+              <<if $Countryside.orchard.farm.some(tree => tree?.species is 'apple' and tree.harvests gt 0)>>
+                <<lanSwitch ' “Next time you pick some, leave a few in the kitchen. I’ll make a crumble.”' '“下回摘苹果，记得留几个在厨房。我给你烤苹果酥。”'>>
+              <<elseif isLoveInterest('Alex')>>
+                <<lanSwitch ' You offer to swap. “Too late.” Alex takes a great bite out of <<his>> half.' '你想跟艾利克斯换一块。“晚了。”<<He>>一口就咬掉了大半。'>>
+              <</if>><<glove 'Alex'>>
+            <</replace>>
+            <<run updateMoment()>>
+          <</if>>
+        <</if>>
+      <</lanLink>><<glove 'Alex'>><br>
+    <</if>>
+  </div>
+<<else>>
+  <<lanSwitch 'Alex is back at work.' '艾利克斯已经回去干活了。'>><br>
+<</if>>
+<br><<getouticon>><<lanLink ['Fruit garden', '果圃'] 'Deadwood Reblooms Orchard'>>
+  <<if !$nextPassage and !$nextPassageCheck and !$eventforced>>
+    <<endevent>><<set $eventskip to 1>>
+  <</if>>
+<</lanLink>>

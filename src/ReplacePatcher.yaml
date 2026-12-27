@@ -233,3 +233,20 @@
   fileName: 'passage-override.js'
   from: 'if (V.passout'
   before: "if (maplebirch.get('MoreTransformations')?.undead.active && ['cold', 'heat'].includes(V.passout)) delete V.passout;\n\t\t\t"
+
+# 原版厨房自动选择替代项，并用同样的可用量区分缺货食谱。
+- fileName: 'ingame.js'
+  from: 'V.foodstuff[mainIngredient]?.amount <= 0'
+  to: "(maplebirch.get('Countryside')?.inventory.available(mainIngredient) ?? V.foodstuff[mainIngredient]?.amount) <= 0"
+
+- fileName: 'ingame.js'
+  from: 'ingredient => V.foodstuff[ingredient]?.amount > 0'
+  to: "ingredient => (maplebirch.get('Countryside')?.inventory.available(ingredient) ?? V.foodstuff[ingredient]?.amount) > 0"
+
+- fileName: 'ingame.js'
+  from: 'let count = V.foodstuff[mainIngredient].amount;'
+  to: "let count = maplebirch.get('Countryside')?.inventory.available(mainIngredient) ?? V.foodstuff[mainIngredient].amount;"
+
+- fileName: 'ingame.js'
+  from: 'count += V.foodstuff[ingredient]?.amount || 0;'
+  to: "count += maplebirch.get('Countryside')?.inventory.available(ingredient) ?? V.foodstuff[ingredient]?.amount ?? 0;"

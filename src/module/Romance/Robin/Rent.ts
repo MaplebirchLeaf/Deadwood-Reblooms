@@ -90,7 +90,7 @@ export default class RobinRent {
       !V.Romance.robin.self_rent &&
       V.Romance.robin.lemonade >= 2 &&
       V.Romance.robin.chocolate >= 2 &&
-      this.robin.income >= 1500 &&
+      this.robin.estimate.income >= 1500 &&
       C.npc.Robin.dom >= 60 &&
       C.npc.Robin.trauma <= 40 &&
       this.robin.funds >= this.debt + 401
@@ -115,7 +115,7 @@ export default class RobinRent {
     return (
       this.bothDue &&
       !V.Romance.robin.both_rent &&
-      this.robin.income >= Math.max(5000, Math.ceil(this.pcRent / 100) + 1000) &&
+      this.robin.estimate.income >= Math.max(5000, Math.ceil(this.pcRent / 100) + 1000) &&
       C.npc.Robin.dom >= 80 &&
       C.npc.Robin.love >= 60 &&
       C.npc.Robin.trauma <= 30
@@ -123,7 +123,7 @@ export default class RobinRent {
   }
 
   public get canRebel(): boolean {
-    return this.bothDue && !V.Romance.robin.rebellion && this.robin.income >= 4000 && C.npc.Robin.dom >= 85 && C.npc.Robin.trauma <= 30;
+    return this.bothDue && !V.Romance.robin.rebellion && this.robin.estimate.income >= 4000 && C.npc.Robin.dom >= 85 && C.npc.Robin.trauma <= 30;
   }
 
   /** 正式反抗仍需罗宾在孤儿院，并有足够自信面对贝利。 */

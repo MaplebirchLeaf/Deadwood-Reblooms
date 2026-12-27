@@ -287,10 +287,10 @@ export default class Finance implements Module {
     this.market.advance(Finance.day);
   }
 
-  public advance(): void {
+  public advance(through = Finance.day): void {
     const state = V.Finance?.real_estate;
     if (!state || V.replayScene || V.statFreeze) return;
-    const today = Finance.day;
+    const today = Math.min(through, Finance.day);
     if (today < state.last_managed_day) return;
     this.underworld.settle();
     this.realEstate.residents.prune();
@@ -302,8 +302,11 @@ export default class Finance implements Module {
       // 没有房产也要推进个人债务。具体到期日仍由各账户自己的 V 游标决定。
       state.last_managed_day = today - 1;
     }
-    // 逐日补账，让当天到账的租金与公司货款可以支付同一天的工资和债务。
+    const orchard = this.core.get('Countryside')?.orchard;
+    const first = orchard?.firstShift ?? 0;
     for (let day = state.last_managed_day + 1; day <= today; day++) {
+      // 先结清此前的班次，今天的分红只够支付今天起的开销。
+      if (orchard && orchard.state.day < first + day) orchard.advance(first + day);
       this.underworld.cool();
       this.politics.advance(day);
       this.realEstate.settle(day);
@@ -311,6 +314,7 @@ export default class Finance implements Module {
       this.industry.advance(day);
       this.realEstate.mortgage.advanceThrough(day);
       this.market.advance(day);
+      if (orchard?.state.partnership.agreed) orchard.partnership.settle(day);
       this.bank.settle(day);
       this.collection.mature(day);
       this.company.suite.advance(day);

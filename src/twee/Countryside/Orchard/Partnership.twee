@@ -1,0 +1,77 @@
+:: Deadwood Reblooms Farm Partnership Widgets [widget]
+<<widget 'deadwood-reblooms-farm-partnership'>>
+  <<if $alexFarm.stage lt 7 or $alexFarm.assault.daysUntilNext is undefined or C.npc.Alex.init isnot 1>><<exit>><</if>>
+  <<set _farm_partnership to _orchard_plan.partnership>>
+  <<if !_farm_partnership.state.agreed and !_orchard_plan.atDesk>><<exit>><</if>>
+  <<set _alex_at_desk to _orchard_plan.atDesk>>
+  <<if !_farm_partnership.state.agreed>>
+    <<language>>
+      <<option 'EN'>>
+        "You know the spare eggs and milk in the fridge?" Alex asks. "Fancy selling what we don’t use? We’ll put some by for the farm and go halves on the rest.<<if $Countryside.orchard.unlocked.farm>> Anything you make off your trees is yours, of course.<</if>>"
+      <<option 'CN'>>
+        “冰箱里吃不完的鸡蛋、牛奶什么的，你愿不愿意帮忙卖掉？”艾利克斯问。“给农场留够开销，剩下的咱俩平分。<<if $Countryside.orchard.unlocked.farm>>果圃那边另算，卖果子的钱你自己收着。<</if>>”
+    <</language>><br><br>
+    <<icon 'orchard/farm-ledger.png'>><<lanLink ['Go halves with Alex', '和艾利克斯合伙'] 'Farm Upgrades'>>
+      <<farm_work_update>>
+      <<if _orchard_plan.atDesk>>
+        <<run _farm_partnership.agree()>>
+      <</if>>
+    <</lanLink>><br><br>
+  <<else>>
+    <<icon 'orchard/farm-ledger.png'>><strong class='gold'><<lanSwitch 'Farm accounts' '农场账目'>></strong><br>
+    <<deadwood-reblooms-farm-accounts>><br>
+    <<if _alex_at_desk>>
+      <<set _farm_report to _farm_partnership.state.report>>
+      <<if _farm_report and _farm_report.day lte Time.days and Time.days - _farm_report.day lt 7>>
+        <<if _farm_report.dividend gt 0>>
+          <<lanSwitch '“Your half came to <<printmoney _farm_report.dividend>>.” Alex points to the sum beside your name.' '“这是你那份。”艾利克斯指给你看。你名字底下写着<<printmoney _farm_report.dividend>>。'>>
+        <<else>>
+          <<lanSwitch '“Nothing to split this week,” Alex says.' '“这周没余钱分了。”艾利克斯说。'>>
+        <</if>><br><br>
+      <<elseif _farm_partnership.state.treasury gt 0 and _farm_partnership.state.treasury lte _farm_partnership.state.reserve>>
+        <<lanSwitch 'Alex taps the last figure. "Leave that for seed."' '艾利克斯点了点最后一行数字。“留着买种子吧。”'>><br><br>
+      <</if>>
+    <</if>>
+    <div id='deadwood-reblooms-farm-partnership-note'></div>
+    <<if _alex_at_desk and _farm_partnership.state.partner_cash gt 0>>
+      <<lanSwitch "Alex's cash: " '艾利克斯手头的钱：'>><<printmoney _farm_partnership.state.partner_cash>><br>
+      <<icon 'finance/working-reserve.png'>><<lanLink ['Ask Alex to put the money back in', '请艾利克斯垫付这笔钱']>>
+        <<farm_work_update>>
+        <<if _orchard_plan.atDesk and !$combat and _farm_partnership.reinvest()>>
+          <<run updateMoment('Countryside'); Dynamic.render('deadwood-reblooms-farm-partnership')>>
+          <<replace '#deadwood-reblooms-farm-partnership-note'>>
+            <<lanSwitch 'Alex puts the money back in the tin. "Pay me back when you can."' '艾利克斯把钱放回铁盒里。“等手头宽裕了再还我吧。”'>><br><br>
+          <</replace>>
+        <<else>>
+          <<run Dynamic.render('deadwood-reblooms-farm-partnership')>>
+        <</if>>
+      <</lanLink>><br><br>
+    <</if>>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-farm-surplus'>>
+  <<set _farm_market to maplebirch.get('Countryside').orchard.market>>
+  <<set _farm_proceeds to _farm_market.surplus>>
+  <<if _farm_proceeds gt 0>>
+    <<icon 'orchard/farm-produce.png'>><<lanLink ['Sell all for the farm (0:10)', '替农场卖掉余货 (0:10)'] 'Farm Stock'>>
+      <<if _farm_market.surplus gt 0>>
+        <<pass 10>>
+        <<run _farm_market.sellSurplus()>>
+      <</if>>
+    <</lanLink>> | <<printmoney _farm_proceeds>><br><br>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-farm-partnership-journal'>>
+  <<if $Countryside?.orchard?.partnership.agreed>>
+    <<set _journal_partnership to $Countryside.orchard.partnership>>
+    <li>
+      <<lanSwitch 'Alex’s farm, cash in the till: ' '艾利克斯的农场周转金：'>><<printmoney _journal_partnership.treasury>>
+      <<set $_jobs to maplebirch.get('Countryside').orchard.projects.pending.length>>
+      <<if $_jobs>>
+        · <<lanSwitch 'Jobs left: ' '待办工程：'>><<= $_jobs>>
+      <</if>>
+    </li>
+  <</if>>
+<</widget>>

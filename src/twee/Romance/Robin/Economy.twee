@@ -703,7 +703,7 @@
 
 :: Deadwood Reblooms Robin Shop
 <<set $outside to 0>><<set $location to 'deadwood_reblooms_robin_shop'>><<effects>><<endevent>>
-<<set _shop to maplebirch.get('Romance').robin.shop, _present to _shop.present>>
+<<set _shop to maplebirch.get('Romance').robin.shop, _present to _shop.present, _shop_orchard to maplebirch.get('Countryside')?.orchard>>
 <<set _robin_attendant_key to _shop.attendantKey>>
 <<if _present>>
   <<npc Robin>><<person1>>
@@ -751,6 +751,9 @@
 <<if _shop.canCustomerPay(300)>>
   <<foodicon 'cocoa'>><<lanLink ['Buy hot chocolate (0:15)', '买热巧克力 (0:15)'] 'Deadwood Reblooms Robin Shop Buy Hot Chocolate'>><</lanLink>> <span class='gold'>£3</span><<lstress>><<ltrauma>><br>
   <<foodicon 'mintlemonade'>><<lanLink ['Buy mint lemonade (0:15)', '买薄荷柠檬水 (0:15)'] 'Deadwood Reblooms Robin Shop Buy Lemonade'>><</lanLink>> <span class='gold'>£3</span><<lstress>><<ltrauma>><br>
+  <<if _shop_orchard?.state.apricot_servings gt 0>>
+    <<foodstufficon 'deadwood_reblooms_apricot_juice'>><<lanLink ['Buy apricot juice (0:15)', '买杏汁 (0:15)'] 'Deadwood Reblooms Robin Shop Apricot Juice'>><</lanLink>> <span class='gold'>£3</span><<lstress>><<ltrauma>><br>
+  <</if>>
 <</if>>
 <<if _shop.canCustomerPay(400)>>
   <<foodicon 'chilledfruit'>><<lanLink ['Buy chilled fruit (0:15)', '买冰镇水果 (0:15)'] 'Deadwood Reblooms Robin Shop Buy Fruit'>><</lanLink>> <span class='gold'>£4</span><<lstress>><<ltrauma>><br>
@@ -776,6 +779,12 @@
       <<option 'CN'>>
         <<= $per_npc[_restocker].name>>把存货单放到收银机旁。“到货了我来清点。你能帮忙搬箱子吗？”
     <</language>><br>
+  <</if>>
+<</if>>
+<<if _shop_orchard?.shop.open>>
+  <<icon 'orchard/contract.png'>><<lanLink ['Discuss fruit orders', '商量水果供货'] 'Deadwood Reblooms Orchard Robin Order'>><</lanLink>><br>
+  <<if _shop_orchard.winery.available and _shop_orchard.winery.state.installed and C.npc.Robin.trauma lt 80>>
+    <<icon 'orchard/winery.png'>><<lanLink ['Discuss fruit wine', '商量果酒供货'] 'Deadwood Reblooms Orchard Robin Wine'>><</lanLink>><br>
   <</if>>
 <</if>>
 <<if _shop.canWork>>
@@ -1429,8 +1438,8 @@
         <</if>>
       <</if>>
   <</language>>
-  <<if _robin_regular.shop_orders gte 3 and maplebirch.get('Countryside')?.orchard.shop.extraSales gt 0>>
-    <br><br><<lanSwitch 'Robin checks the fruit drinks on the order pad. "The fruit you brought is going down well," <<he>> says, showing you the list before the next customer calls.' '罗宾看了看单子上的果饮。“你送来的水果，客人挺喜欢的。”<<he>>把单子转给你看，下一位客人已经在柜台前招手。'>>
+  <<if _robin_regular.shop_orders gte 3 and maplebirch.get('Countryside')?.orchard.shop.extraSales() gt 0>>
+    <br><br><<lanSwitch '“Where do you get your fruit?” someone in the queue asks.<br>Robin points at you. “Ask the grower.”' '“你们家的水果在哪儿买的？”队里有人问。<br>罗宾指了指你。“正好，种水果的人就在这儿。”'>>
   <</if>>
   <br><br><span class='green'><<lanSwitch 'Robin pays you £10 and puts £20 in the till. You’ve used one crate of ingredients.' '罗宾分给你 £10，往收银机里放了 £20。你们用掉了一箱新品原料。'>></span>
   <<pass 60>>

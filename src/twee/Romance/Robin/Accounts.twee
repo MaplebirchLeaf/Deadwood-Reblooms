@@ -17,7 +17,8 @@
   <br><br>
 <</if>>
 <<deadwood-reblooms-dynamicblock 'deadwood-reblooms-robin-accounts'>>
-  <<lanSwitch 'Expected this week: ' '本周预计收入：'>><<printmoney `_robin_info.income * 100`>><br>
+  <<set _estimate to _robin_info.estimate>>
+  <<lanSwitch 'Robin’s expected income: ' '罗宾本周预计收入：'>><<printmoney `_estimate.income * 100`>><br>
   <<lanSwitch 'Last week: ' '上周收入：'>><<printmoney `$Romance.robin.weekly_income * 100`>><br>
   <<lanSwitch 'Savings: ' '积蓄：'>><<printmoney `_robin_info.funds * 100`>>
   <<if _robin_info.rent.due gt 0>>
@@ -65,8 +66,18 @@
   <</if>>
   <<if $Romance.robin.shop>>
     <br><br><<lanSwitch 'Shop working money: ' '店铺周转金：'>><<printmoney $Romance.robin.investment.treasury>><br>
-    <<lanSwitch 'Weekly profit: ' '每周净利润：'>><<printmoney `_robin_info.shop.weeklyProfit * 100`>>
-    <br><<lanSwitch 'Crates of ingredients: ' '原料箱：'>><<print $Romance.robin.shop_stock>>
+    <<lanSwitch 'Expected shop profit: ' '本周店铺预计净利润：'>><<printmoney `_estimate.profit * 100`>>
+    <br><<lanSwitch 'Special ingredients (crates): ' '新品原料（箱）：'>><<print $Romance.robin.shop_stock>>
+    <<if maplebirch.get('Countryside')?.orchard.winery.state.shop_enabled>>
+      <br><<lanSwitch 'Bottles in the shop: ' '酒柜存酒：'>><<= maplebirch.get('Countryside').orchard.winery.shopStock>>
+    <</if>>
+    <<if maplebirch.get('Countryside')?.debug.test is 'orchard-week'>>
+      <br><span class='lblue'>DEBUG</span> · <<if Time.weekDay is 7 and Time.hour is 23 and Time.minute is 55>>
+        <<lanLink ['Wait until Sunday (0:10)', '等到周日 (0:10)'] $passage>><<pass 10>><</lanLink>>
+      <<else>>
+        <<lanLink ['Skip a week', '跳过一周'] $passage>><<run Time.timeTravel(new DateTime(Time.date).addDays(7))>><</lanLink>>
+      <</if>>
+    <</if>>
     <<set _fund to $Romance.robin.investment>>
     <<if $location is 'deadwood_reblooms_robin_shop' and _fund.agreed>>
       <<if _fund.restricted gt 0>><br><<lanSwitch 'Reserved for the shop: ' '银行专款：'>><<printmoney _fund.restricted>><</if>>

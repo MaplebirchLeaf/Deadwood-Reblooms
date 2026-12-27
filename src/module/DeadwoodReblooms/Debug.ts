@@ -12,23 +12,41 @@ const tab = 'deadwood-reblooms-debug';
 export default class Debug {
   public static readonly groups = new Map<string, DebugGroup>();
   private static active: string;
-  private static scene?: { module: string; passages: RegExp; restore?: () => void };
+  private static scene?: { module: string; passages: RegExp; restore?: () => void; preview: number };
 
   public static start(module: string, passages: RegExp, restore?: () => void): void {
-    this.scene = { module, passages, restore };
+    this.scene = { module, passages, restore, preview: Date.now() };
   }
 
-  public static isolate(module: string, passages: RegExp, keys: string[], names: string[]): void {
+  public static isolate(module: string, passages: RegExp, keys?: string[], names: string[] = []): void {
+    // 跨日、跨周会改动原版各处进度，保留当前页和调试菜单，退出时还原其余变量。
+    const scope = () => keys ?? Object.keys(V).filter(key => !key.startsWith('debug') && !['passage', 'passagePrev', 'options', 'saveDetails'].includes(key));
     const date = new DateTime(Time.date);
-    const before = clone(Object.fromEntries(keys.filter(key => Object.hasOwn(V, key)).map(key => [key, V[key]])));
+    const before = clone(
+      Object.fromEntries(
+        scope()
+          .filter(key => Object.hasOwn(V, key))
+          .map(key => [key, V[key]])
+      )
+    );
     const people = names.map(name => [name, clone(C.npc[name])] as const);
     this.start(module, passages, () => {
-      for (const key of keys) if (!Object.hasOwn(before, key)) delete V[key];
+      for (const key of scope()) if (!Object.hasOwn(before, key)) delete V[key];
       Object.assign(V, before);
       for (const [name, npc] of people) Object.assign(C.npc[name], npc);
       Time.setDate(date);
-      maplebirch.SugarCube.Wikifier.wikifyEval(`<<run updateMoment(...${JSON.stringify(keys)}, "NPCName", "timeStamp")>>`);
+      maplebirch.SugarCube.Wikifier.wikifyEval('<<run updateMoment()>>');
     });
+  }
+
+  // 预览换季只重建原版天气和雾，跳过 timeTravel 的房租、行情和收成结算。
+  public static date(date: DateTime): void {
+    Time.setDate(date);
+    V.weatherObj.keypointsArr = [];
+    V.weatherObj.fogKeypoints = [];
+    Weather.WeatherGeneration.generate(date);
+    Weather.FogGeneration.generateFogKeypoints(V.weatherObj.keypointsArr);
+    Weather.set('clear', true, 180);
   }
 
   public static stop(): void {
@@ -86,8 +104,12 @@ export default class Debug {
     $(document).on(':passagestart.deadwood-reblooms-debug', () => {
       if (this.scene && (!V.debug || !this.scene.passages.test(maplebirch.SugarCube.State.passage))) this.stop();
     });
-    maplebirch.on(':onLoad', () => {
-      this.scene = undefined;
+    // 同一预览中存读档仍能还原现场。载入其他存档时丢弃快照。
+    maplebirch.on(':onSave', ({ saveObj }) => {
+      if (this.scene?.restore) saveObj.deadwood_reblooms_preview = this.scene.preview;
+    });
+    maplebirch.on(':onLoad', ({ saveObj }) => {
+      if (this.scene?.preview !== saveObj.deadwood_reblooms_preview) this.scene = undefined;
     });
     maplebirch.tool.macro.before('debug', () => {
       const cache = setup.debugMenu.cacheDebugDiv;
