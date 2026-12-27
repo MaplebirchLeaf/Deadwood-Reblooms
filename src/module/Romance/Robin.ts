@@ -307,9 +307,9 @@ class Robin {
     this.core.on(
       ':passagestart',
       passage => {
-        this.sync();
-        const temple = V.Romance.robin?.temple;
+        const temple = V.Romance?.robin.temple;
         if (!temple) return;
+        this.sync();
         if (temple.vigil_attending && !passage.title.startsWith('Temple Vigil')) {
           temple.vigil_attending = false;
           temple.vigil_with_robin = false;

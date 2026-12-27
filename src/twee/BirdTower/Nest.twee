@@ -1,0 +1,107 @@
+:: Deadwood Reblooms BirdTower Childrens Home
+<<getChildrenIds `{location: "otherNest", excludeUnhatched: true}` "both">>
+<<set _childrenIds to _childrenIds.filter(id => $childRecords[id].species is "hawk")>>
+<<language>>
+  <<option 'EN'>>
+    You stand beside the new nest built for <<if _childrenIds.length gte 2>>the children<<else>>the child<</if>>. The outer branches form a low rim around the lining of cloth, hide and feathers. A gap between this nest and the larger one lets you move around without stepping on the bedding.
+  <<option 'CN'>>
+    你来到<<if _childrenIds.length gte 2>>孩子们<<else>>孩子<</if>>的新巢旁。粗枝围起一道低低的巢沿，里面垫着布料、皮革和羽毛。它与大巢之间留着空隙，走动时不必踩上铺好的垫料。
+<</language>>
+<<if $BirdTower.ring.kept and _childrenIds.includes($orphanHawkChildId)>>
+  <<language>>
+    <<option 'EN'>>
+      <<deadwood-reblooms-chick-icon "Gold Ring">>The ring is still tucked into <<childname $orphanHawkChildId>>'s spot among the lining.
+    <<option 'CN'>>
+      <<deadwood-reblooms-chick-icon "Gold Ring">>那枚戒指仍收在<<childname $orphanHawkChildId>>的位置，藏在巢里的垫料间。
+  <</language>>
+<</if>>
+<<if Time.dayState isnot "night" and (!$daily.childrenHomeEvent or !$daily.childrenHomeEvent.includes("otherNest")) and maplebirch.get('DeadwoodReblooms').random.int(1) is 1>>
+  <<cleareventpool>>
+  <<deadwood-reblooms-birdtower-events "otherNest" $passage>>
+  <<if _eventpool.length>>
+    <<run ($daily.childrenHomeEvent ??= []).push("otherNest")>>
+    <<runeventpool>>
+    <<exit>>
+  <</if>>
+<</if>>
+<br><br>
+<<childViewerDisplay _childrenIds>>
+<br><br>
+<<getouticon>><<lanLink ["Return", "返回"] "Bird Tower">>
+  <<unset $childViewerPage>>
+<</lanLink>>
+
+:: Deadwood Reblooms BirdTower Build OtherNest
+<<if $bird.state is "home">><<npc "Great Hawk">><<person1>><</if>>
+<<set _tower to maplebirch.get('BirdTower')>>
+<<run _tower.beginScene(_tower.relocate())>>
+<<if !$BirdTower.scene.ids.length>>
+  <<language>>
+    <<option 'EN'>>
+      The new nest stays empty for now.
+    <<option 'CN'>>
+      新巢暂时还空着。
+  <</language>>
+  <br><br>
+  <<getouticon>><<lanLink ["Return", "返回"] "Bird Tower">>
+    <<unset $childViewerPage>><<endevent>>
+  <</lanLink>>
+  <<exit>>
+<</if>>
+<<childSelect $BirdTower.scene.actors[0]>>
+<<if $bird.state isnot "home">>
+  <<lanSwitch 'You lay a circle of sticks beside the nest. <<childname>> hops into the middle. You make the circle a little wider.' '你在巢边用树枝围了个圈。<<childname>>往里一跳。你又把圈往外扩了扩。'>>
+<<elseif $bird.activity is "sleep" or $bird.injured>>
+  <<lanSwitch 'You lay the first sticks a few feet from the nest. <<childname>> drags them back to where <<your_bird_text>> is lying. You try again, this time right beside the nest. <<childname>> leaves them there.' '你在离巢几步远的地方摆了几根树枝。<<childname>>一根根拖了回去，堆到<<your_bird_text>>身边。你干脆挨着大巢重新摆了一遍。这回<<childname>>没再动。'>>
+<<else>>
+  <<language>>
+    <<option 'EN'>>
+      You carry an armful of sticks to the far corner of the tower. By the time you come back for the next load, <<your_bird_text>> has put the first lot back in the nest.
+    <<option 'CN'>>
+      你抱了一捆树枝到高塔另一头。等你回来搬第二捆，<<your_bird_text>>已经把头一捆全给搬回巢里了。
+  <</language>><br><br>
+  <<if $worn.face.type.includes('gag')>>
+    <<lanSwitch 'You point to <<childname>>, then trace another circle on the floor.' '你指指<<childname>>，又在地上画了个圈。'>>
+  <<else>>
+    <<switch $speech_attitude>>
+      <<case 'meek'>>
+        <<lanSwitch '"I thought we could make another nest. If that’s all right?"' '“我想再搭个巢。行、行吗？”'>>
+      <<case 'bratty'>>
+        <<lanSwitch '"You can sleep with a foot in your face if you like. I’m building another nest."' '“你乐意让爪子踩着脸睡就自己睡吧。我要再搭个巢。”'>>
+      <<default>>
+        <<lanSwitch '"It’s getting a bit cramped in there." You point to <<childname>>. "How about a nest of <<childhis>> own?"' '“巢里有点挤了。”你指了指<<childname>>。“给<<childhim>>搭个小巢怎么样？”'>>
+    <</switch>>
+  <</if>><br>
+  <<if $monster is 1>>
+    <<lanSwitch '"Over there?" <<bhe>> looks across the tower. "Too far."' '“那边？”<<bhe>>朝高塔另一头望了望。“太远了。”'>>
+  <<else>>
+    <<lanSwitch '<<bHe>> looks across the tower, then pulls <<childname>> in under a wing.' '<<bHe>>望了一眼高塔另一头，伸出翅膀把<<childname>>往怀里拢了拢。'>>
+  <</if>>
+  <<lanSwitch 'You try a spot just beside the big nest. This time <<bhe>> helps.' '你把树枝挪到大巢旁边。这回<<bhe>>也来帮忙了。'>>
+<</if>>
+<br><br>
+<<language>>
+  <<option 'EN'>>
+    You lash the wood together and weave sticks through the gaps. <<childname>> keeps tugging on one of them. You move it over a little. <<childHe>> tugs again. This time it holds.
+  <<option 'CN'>>
+    你把木头绑在一起，往缝里编树枝。<<childname>>偏盯上了其中一根，咬着往外拔。你换了个位置插好。<<childHe>>又拔了一回，这下拔不动了。
+<</language>> <<stress -6>><<trauma -6>><<lstress>><<ltrauma>>
+<<if $BirdTower.scene.ids.length gt 1>>
+  <br>
+  <<childSelect $BirdTower.scene.actors[1]>>
+  <<lanSwitch '<<childname>> watches you sew the lining, catching the loose end of the thread each time it swings past.' '你缝垫布时，<<childname>>一直守在旁边。线头一晃过来，<<childhe>>就伸爪去抓。'>>
+<</if>>
+<<if $BirdTower.scene.ids.length gt 2>>
+  <<childSelect $BirdTower.scene.actors[2]>>
+  <<lanSwitch '<<childname>> jumps into the pile of feathers. You spend the next few minutes picking them out of your hair.' '<<childname>>一头扎进羽毛堆里。你光是摘头发上的羽毛就花了好几分钟。'>>
+<</if>>
+<br><br>
+<<childSelect $BirdTower.scene.actors[0]>>
+<<lanSwitch 'You lie down in the old nest. A moment later a little head peeps over the rim of the new one. You can just reach <<childname>> from here.' '你躺回大巢里。没过多久，新巢边上就探出个小脑袋。你伸出手，刚好能摸到<<childname>>。'>>
+<<tiredness -6>><<ltiredness>>
+<br><br>
+<<lanLink ['Continue', '继续'] 'Bird Tower Build'>>
+  <<deadwood-reblooms-birdtower-story-clear>>
+  <<endevent>>
+<</lanLink>>
+<br>

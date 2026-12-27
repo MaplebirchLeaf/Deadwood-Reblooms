@@ -260,11 +260,17 @@
     <<case 'Whitney'>>
       <<lanSwitch 'Whitney borrows your pen and feeds a folded slip into the complaints box. “What did you put?” <span class="pink">“You’ve got a key, haven’t you?”</span> The ink is still wet. “Too much bloody paperwork.”' '惠特尼借了你的笔，写了张纸条，折好塞进申诉箱。“你写了什么？”<span class="pink">“你手里不就有钥匙吗？”</span>纸条上的墨水还没干。“破表格太他妈多了。”'>>
   <</switch>><br>
-  <<if hasSexStat('promiscuity', 2)>>
+  <<if maplebirch.get('LifeSimulation').school.acceptsInvite(_guest) and hasSexStat('promiscuity', 2)>>
     <br>
-    <<loveicon>><<lanLink ['Lock the door', '锁上门'] 'Deadwood Reblooms School Council Private Sex'>>
+    <<loveicon>><<lanLink ['Ask for some privacy', '问对方愿不愿意亲近'] 'Deadwood Reblooms School Council Private Sex'>>
       <<set $sexstart to 1>>
     <</lanLink>><<promiscuityLabel 2>><br>
+  <<elseif _guest is 'Robin' and C.npc.Robin.trauma gte 20>>
+    <<lanSwitch '“Can you leave the door open? Thanks.”' '“门能开着吗？谢谢。”'>><br>
+  <<elseif _guest is 'Kylar' and C.npc.Kylar.rage gte 60>>
+    <<lanSwitch '“Who else do you let in here?” Kylar turns the rota back over.' '“你还让谁进过这间屋子？”凯拉尔又把值勤表翻了回来。'>><br>
+  <<elseif _guest is 'Sydney' and _sydneyStatus.includes('pure')>>
+    <<lanSwitch 'You tick the box. Sydney takes the seat beside you and opens a book.' '你在方框里打了勾。悉尼在你身边坐下，翻开了书。'>><br>
   <</if>>
 <</if>>
 <br><<getouticon>><<lanLink ['Return to the student council room', '返回学生会室'] 'Deadwood Reblooms School Council'>><<set $LifeSimulation.school.council.private_with to null>><</lanLink>>
@@ -272,7 +278,8 @@
 :: Deadwood Reblooms School Council Private Sex
 <<set $outside to 0, $location to 'school'>><<schooleffects>><<effects>>
 <<set _guest to $LifeSimulation.school.council.private_with>>
-<<if !_guest>>
+<<if !_guest or ($sexstart is 1 and ($LifeSimulation.school.council.private_day isnot Time.days or !maplebirch.get('LifeSimulation').school.acceptsInvite(_guest) or !hasSexStat('promiscuity', 2)))>>
+  <<set $sexstart to 0, $LifeSimulation.school.council.private_with to null>>
   <span class='blue'><<lanSwitch 'There is nobody here.' '这里没有人。'>></span><br><br>
   <<getouticon>><<lanLink ['Return to the student council room', '返回学生会室'] 'Deadwood Reblooms School Council'>><</lanLink>>
 <<else>>
@@ -284,7 +291,7 @@
   <<maninit>><<set $enemytrust += 500>>
   <<set $enemyarousalmax to 600>>
   <<strip>><<npcexpose>>
-  <<lanSwitch 'You turn the key in the lock.' '你把门锁上了。'>><br><br>
+  <<lanSwitch '“Are you sure?” <<He>> nods and turns the key.' '“你确定吗？”<<He>>点点头，伸手锁上了门。'>><<promiscuityMessage 2>><br><br>
 <<elseif $combat isnot 1 or $NPCList[0]?.fullDescription isnot _guest>>
   <<lanSwitch 'There is nothing left to continue here.' '这里已经没有可继续的事了。'>><br><br>
   <<set $LifeSimulation.school.council.private_with to null>>
@@ -292,8 +299,7 @@
   <<exit>>
 <</if>>
 <<person1>>
-<<set $enemyanger to 0>>
-<<effects>><<effectsman>><<man>><<stateman>>
+<<effectsman>><<man>><<stateman>>
 <br><br><<actionsman>>
 <<if _combatend or $consensual isnot 1>>
   <span id='next'><<lanLink ["Next","继续"] 'Deadwood Reblooms School Council Private Finish'>><</lanLink>></span><<nexttext>>
@@ -307,16 +313,14 @@
 <<set _guest to $LifeSimulation.school.council.private_with>>
 <<if _guest and $combat is 1 and $NPCList[0]?.fullDescription is _guest>>
   <<person1>>
-  <<if maplebirch.combat.climax>>
-    <<ejaculation>><<npcincr _guest lust -20>><<llust _guest>><<npcincr _guest love 1>><<glove _guest>>
-  <<elseif $enemyhealth lte 0>>
+  <<if $enemyhealth lte 0>>
     <<npcincr _guest love -1>><<llove _guest>>
-  <<else>>
-    <<npcincr _guest love 1>><<glove _guest>>
-  <</if>>
-  <<if $consensual isnot 1>>
+    <<lanSwitch '“Ow! Stop!” You pull away. <<He>> unlocks the door.' '“疼！停下！”你赶紧松手。<<He>>打开了门锁。'>>
+  <<elseif $consensual isnot 1 or $finish is 1>>
     <<lanSwitch 'You step apart. Someone is talking in the corridor.' '你们各自退开。走廊里有人在说话。'>>
   <<else>>
+    <<if maplebirch.combat.climax>><<ejaculation>><<npcincr _guest lust -20>><<llust _guest>><</if>>
+    <<npcincr _guest love 1>><<glove _guest>>
     <<switch _guest>>
       <<case 'Robin'>>
         <<lanSwitch 'Robin tucks the exercise book under an arm. <span class="pink">“I’ll try not to lose it on the way out.”</span>' '罗宾把练习册夹在胳膊底下。<span class="pink">“希望这回别一出门又给弄丢了。”</span>'>>

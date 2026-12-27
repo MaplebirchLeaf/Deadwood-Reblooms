@@ -1,0 +1,199 @@
+:: Deadwood Reblooms BirdTower Moor Screech
+<<effects>>
+<<if $pain gte 95>>
+  <<set $phase to 1>>
+<<elseif $stress gte ($stressmax / 5) * 3>>
+  <<set $phase to 2>>
+<<elseif $trauma gte ($traumamax / 5) * 3>>
+  <<set $phase to 3>>
+<<elseif $tiredness gte (C.tiredness.max / 5) * 3>>
+  <<set $phase to 4>>
+<<else>>
+  <<set $phase to 0>>
+<</if>>
+<<if $harpy lt 6 and maplebirch.get('MoreTransformations')?.raven.omen>>
+  <<lanSwitch 'You croak a greeting. A familiar chirp answers from overhead.' '你仰头发出一声鸦叫，头顶传来熟悉的啾鸣。'>>
+<<elseif $phase is 1>>
+  <<lanSwitch 'You try to screech, but it hurts to breathe. All you manage is a chirp.' '你想长啸一声，一吸气就疼，只挤出一声短促的啾鸣。'>>
+<<elseif $phase is 4>>
+  <<lanSwitch 'You muster what little breath you have left and call out.' '你攒了口气，朝天叫了一声。'>>
+<<else>>
+  <<lanSwitch 'You let out a piercing call.' '你仰头长啸一声。'>>
+<</if>>
+<<lanSwitch 'A shadow races across the grass. You spread your arms just in time to catch <<deadwood-reblooms-chicks>>.' '一道影子掠过草地。你刚来得及张开双臂，<<deadwood-reblooms-chicks>>就扑进了你怀里。'>>
+<br><br>
+<<if $phase>>
+  <<switch $phase>>
+    <<case 1>>
+      <<lanSwitch 'You flinch. The weight lifts at once, leaving only the brush of feathers against your cheek.' '你疼得缩了一下，怀里立刻一轻，只剩几根羽毛蹭着你的脸。'>> <<llpain>><<pain -50>>
+    <<case 2>>
+      <<lanSwitch 'You bury your face in soft feathers and let out a long breath.' '你把脸埋进柔软的羽毛里，长长地出了口气。'>> <<llstress>><<stress -20>>
+    <<case 3>>
+      <<lanSwitch 'It takes you a moment to realise you’re rocking gently back and forth, humming a lullaby.' '过了一会儿，你才发觉自己正轻轻摇晃着身子，嘴里哼着摇篮曲。'>> <<lltrauma>><<trauma -20>>
+    <<case 4>>
+      <<lanSwitch 'You settle down in the grass. A gentle tug at your hair wakes you a few minutes later.' '你在草地上坐下来。几分钟后，有什么轻轻扯了扯你的头发，把你弄醒了。'>> <<lltiredness>><<tiredness -20>>
+  <</switch>>
+  <<if Weather.bodyTemperature lt 37.5>>
+    <span class="green"><<lanSwitch 'You warm up under a blanket of feathers.' '羽毛盖在身上，暖和多了。'>></span>
+    <<set Weather.bodyTemperature to 37.5>>
+  <<elseif Weather.bodyTemperature gt 38>>
+    <span class="green"><<lanSwitch 'The damp feathers cool your skin.' '湿漉漉的羽毛贴在皮肤上，凉快了些。'>></span>
+    <<set Weather.bodyTemperature to 38>>
+  <</if>>
+  <<pass 10>>
+<<else>>
+  <<lanSwitch 'You scratch a spot under <<childname>>’s chin and get a soft trill in reply.' '你挠了挠<<childname>>的下巴，听见一声轻快的啾鸣。'>>
+<</if>>
+<br><br>
+<<lanLink ['Ask to go home together', '问要不要一起回家'] 'Deadwood Reblooms BirdTower Moor Home'>><</lanLink>><br>
+<<lanLink ['Hug (0:05)', '抱一抱 (0:05)'] 'Deadwood Reblooms BirdTower Moor Hug'>>
+  <<if $harpy gte 6>><<transform bird 1>><</if>>
+  <<pass 5>><<stress -6>><<trauma -6>>
+<</lanLink>><<ltrauma>><<lstress>><br>
+
+:: Deadwood Reblooms BirdTower Moor Home
+<<effects>>
+<<switch $speech_attitude>>
+  <<case "bratty">>
+    <<language>>
+      <<option 'EN'>>
+        "Want me to give <<deadwood-reblooms-chicks 'you'>> a lift?"
+      <<option 'CN'>>
+        “要不要我捎<<deadwood-reblooms-chicks 'you'>>一程？”
+    <</language>>
+  <<case "meek">>
+    <<language>>
+      <<option 'EN'>>
+        "Shall we go home together?"
+      <<option 'CN'>>
+        “我们一起回家吧？”
+    <</language>>
+  <<case "neutral">>
+    <<language>>
+      <<option 'EN'>>
+        "Will you come back with me?"
+      <<option 'CN'>>
+        “要和我一起回去吗？”
+    <</language>>
+<</switch>>
+<<language>>
+  <<option 'EN'>>
+    You ruffle <<deadwood-reblooms-chicks 'their'>> feathers and point towards the tower.
+  <<option 'CN'>>
+    你揉了揉<<deadwood-reblooms-chicks>>的羽毛，指向高塔。
+<</language>>
+<br><br>
+<<if !maplebirch.get('BirdTower').selectTrait("clumsy") and maplebirch.get('DeadwoodReblooms').random.int(0, 1)>>
+  <<run _bird_candidate_ids.push(maplebirch.get('DeadwoodReblooms').random.pick($BirdTower.hunt.ids))>>
+<</if>>
+<<if _bird_candidate_ids.length>>
+  <<lanSwitch 'You start towards the tower with <<childrenNames _bird_candidate_ids>>.' '你和<<childrenNames _bird_candidate_ids>>一同往高塔走去。'>>
+  <<if _bird_candidate_ids.length lt $BirdTower.hunt.ids.length>>
+    <<lanSwitch 'Behind you, the hunt goes on.' '身后不时传来捕猎的叫声。'>>
+  <</if>>
+  <br><br>
+  <<set _time to Math.ceil((100 - $moor) / 5 * 2)>>
+  <<lanLink `lanSwitch('Return to the tower', '返回高塔') + ' ' + printTime(_time, true)` 'Deadwood Reblooms BirdTower Moor Return'>>
+    <<set $BirdTower.scene.moor_ids to _bird_candidate_ids>>
+    <<for _id range _bird_candidate_ids>>
+      <<set $childRecords[_id].development.activity to "rest">>
+      <<run delete $childRecords[_id].development.timer, delete $childRecords[_id].development.hunt_loot>>
+    <</for>>
+    <<deadwood-reblooms-birdtower-hunt-clear>><<pass _time>><<endevent>>
+  <</lanLink>><br>
+<<else>>
+  <<lanSwitch 'The grass rustles. You wave as <<deadwood-reblooms-chicks>> dive<<if $BirdTower.hunt.ids.length is 1>>s<</if>> after the sound.' '草丛里一有动静，<<deadwood-reblooms-chicks>>就飞过去追了。你朝空中挥挥手。'>>
+  <br><br>
+  <<lanLink ['Continue', '继续'] 'Moor'>>
+    <<deadwood-reblooms-birdtower-hunt-clear>><<set $eventskip to 1>><<endevent>>
+  <</lanLink>><br>
+<</if>>
+
+:: Deadwood Reblooms BirdTower Moor Hug
+<<effects>>
+<<if $phase is 1>>
+  <<lanSwitch 'You shift your weight until the ache eases. A soft chirrup sounds beside your ear.' '你换了个姿势，等疼劲过去。耳边传来一声轻轻的啾鸣。'>>
+<<elseif $BirdTower.hunt.ids.length gt 1>>
+  <<lanSwitch 'You try to get an arm round each of them. A wing brushes your nose and you sneeze.' '你想把小鹰们都搂住。一截翅尖扫过鼻子，惹得你打了个喷嚏。'>>
+<<elseif $cmonster>>
+  <<lanSwitch 'You pull <<childname>> close. <<childHe>> wraps both arms round your neck and tucks <<childhis>> face against your shoulder.' '你抱紧<<childname>>。<<childHe>>搂住你的脖子，把脸埋进你肩窝里。'>>
+<<else>>
+  <<lanSwitch 'You stroke <<childname>>’s back. <<childHe>> tucks <<childhis>> beak under your chin.' '你顺着<<childname>>的背羽往下摸。<<childHe>>把喙藏进了你的下巴底下。'>>
+<</if>>
+<br><br>
+<<lanSwitch 'A few minutes later, a flurry of wings leaves you with an armful of loose feathers.' '几分钟后，翅膀一阵扑腾。你低头一看，怀里只剩下几根散落的羽毛。'>>
+<br><br>
+<<rng 10 'deadwood'>>
+<<if $rng is 1>>
+  <<for _id range $BirdTower.hunt.ids>>
+    <<set _chick to $childRecords[_id]>>
+    <<if _chick.features.monster isnot "monster" or _chick.development.trait isnot "clever" or _chick.development.firstWord or getChildDays(_id) lt 200>><<continue>><</if>>
+    <<set _family to getPregnancyOf(_chick)>>
+    <<set _mother to _family.carrier is "pc" or (_family.donor isnot "pc" and $player.gender_appearance isnot "m")>>
+    <<set _chick.development.firstWord to _mother ? lanSwitch("Mama", "妈妈") : lanSwitch("Dada", "爸爸")>>
+    <<language>>
+      <<option 'EN'>>
+        "Bye, <<childFirstWord _id>>!" You spin round. <<childname _id>> is already high above you. <span class="teal">When did <<childhe _id>> learn to say that?</span>
+      <<option 'CN'>>
+        “<<childFirstWord _id>>，拜拜！”你猛地回过头。<<childname _id>>已经飞得老高。<span class="teal"><<childHe _id>>什么时候学会说话了？</span>
+    <</language>><br><br>
+    <<break>>
+  <</for>>
+<</if>>
+<<lanLink ['Continue', '继续'] 'Moor'>>
+  <<endevent>>
+  <<set $eventskip to 1>>
+  <<deadwood-reblooms-birdtower-hunt-clear>>
+<</lanLink>>
+<br>
+
+:: Deadwood Reblooms BirdTower Moor Bath
+<<effects>>
+<<lanSwitch 'You settle down in the heather. The splashing stops. Several heads turn your way.' '你在石南丛里坐下。水声停了，几颗小脑袋齐刷刷转向你。'>>
+<<lanSwitch ' You wave, and a moment later the water is flying again.' '你挥挥手，潭里又溅起了水花。'>><<trauma -5>><<ltrauma>>
+<br><br>
+<<if maplebirch.get('BirdTower').selectTrait("dominant")>>
+  <<childSelect _bird_candidate_ids[0]>>
+  <<lanSwitch '<<childname>> stands guard on the bank. A wingful of water catches <<childhim>> square in the face. <<childHe>> leaps in after the culprit.' '<<childname>>还在岸边放哨。不知谁扇了一翅膀水，正泼在<<childhim>>脸上。<<childHe>>一下蹦进潭里，追着那只小鹰满潭跑。'>>
+  <<lstress>><<stress -5>><br><br>
+<</if>>
+<<childSelect `maplebirch.get('DeadwoodReblooms').random.pick($BirdTower.hunt.ids)`>>
+<<lanSwitch 'A little silver fish wriggles in <<childname>>’s ' '一条银色的小鱼在<<childname>>'>><<if $cmonster>><<lanSwitch 'hands' '手里'>><<else>><<lanSwitch 'beak' '喙间'>><</if>><<lanSwitch '. The others crowd round. It slips free and disappears between their feet.' '扭来扭去。其他小鹰围过来看。小鱼一挣，从爪子底下溜走了。'>>
+<<lanSwitch ' This time they spread out. One by one they come up with fish of their own and gulp them down.' '这回小鹰们散开了，没多久就各自捉到一条，仰起头吞了下去。'>>
+<<for _id range $BirdTower.hunt.ids>>
+  <<set _chick to $childRecords[_id].development>>
+  <<set _chick.fed_daily to Math.min(2, _chick.fed_daily + 1), _chick.hunt_loot to "nothing">>
+<</for>>
+<<if $bird.state is "hunting" and currentSkillValue("skulduggery") gte ($transformationParts.traits.sharpEyes is "disabled" ? 800 : 600)>>
+  <<npc "Great Hawk">><br><br>
+  <<lanSwitch 'A broad shadow slides across the water. High above the pool, ' '水面上掠过一道宽大的影子。你抬头一看，'>><span class="green"><<your_bird_text>></span><<lanSwitch ' is circling. Each time a chick dives, <<bhis>> head dips too.' '正在水潭上空盘旋。每有一只小鹰扎进水里，<<bhe>>也跟着低一下头。'>>
+  <<lstress>><<stress -5>>
+<</if>>
+<br><br>
+<<lanLink ['Continue', '继续'] 'Moor'>>
+  <<deadwood-reblooms-birdtower-hunt-clear>>
+  <<set $eventskip to 1>>
+  <<endevent>>
+<</lanLink>>
+<br>
+
+:: Deadwood Reblooms BirdTower Moor Return
+<<set $location to "tower", $moor to 100>>
+<<setTowerTemp>><<effects>><<bird_schedule>>
+<<lanSwitch 'You follow ' '你跟着'>><<childrenNames $BirdTower.scene.moor_ids>><<lanSwitch ' back to the tower.' '回到高塔。'>>
+<<if $bird.state is "home" and $bird.activity isnot "sleep">>
+  <<npc "Great Hawk">>
+  <<if $monster is 1>>
+    <<lanSwitch '"There you are, <<wife>>." The harpy brushes a few sprigs of heather from your hair. "Good hunt?"' '“回来了，<<wife>>。”哈比替你摘掉发间的几枝石南花。“抓到什么了？”'>>
+  <<else>>
+    <<lanSwitch '<<your_bird_text "cap">> greets you with a low chirp and picks a sprig of heather out of your hair.' '<<your_bird_text "cap">>低鸣一声，从你发间啄出一枝石南花。'>>
+  <</if>>
+<<else>>
+  <<lanSwitch 'You step quietly past the nest.' '你轻手轻脚地绕过鸟巢。'>>
+<</if>>
+<br><br>
+<<set $BirdTower.scene.moor_ids to []>>
+<<lanLink ['Continue', '继续'] 'Bird Tower'>>
+  <<endevent>>
+<</lanLink>>
+<br>

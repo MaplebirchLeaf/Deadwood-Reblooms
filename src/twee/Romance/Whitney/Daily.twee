@@ -17,10 +17,9 @@
   <</if>>
 <</widget>>
 
-<!-- 白天的码头：原版夜间关门并有保安巡逻，因此只在白天开放。 -->
 <<widget 'deadwood-reblooms-whitney-pier-link'>>
-  <<if maplebirch.get('Romance').whitney.atPier(10)>>
-    <<socialiseicon>><<lanLink ['See what Whitney is doing (0:10)', '看看惠特尼在做什么 (0:10)'] 'Deadwood Reblooms Whitney Pier'>><</lanLink>><br><br>
+  <<if maplebirch.get('Romance').whitney.pier>>
+    <<socialiseicon>><<lanLink ['Sit with Whitney (0:10)', '坐到惠特尼身边 (0:10)'] 'Deadwood Reblooms Whitney Pier'>><</lanLink>><br><br>
   <</if>>
 <</widget>>
 
@@ -152,100 +151,61 @@
 <<entranceicon>><<lanLink ['Enter the school', '进入学校'] 'Hallways'>><<endevent>><</lanLink>>
 
 :: Deadwood Reblooms Whitney Pier
-<<set $outside to 1>><<set $location to 'docks'>><<effects>>
+<<set $outside to 1>><<set $location to 'mer_pier'>><<effects>>
 <<if $nextPassage or $nextPassageCheck or $combat or $replayScene or $statFreeze>><<exit>><</if>>
-<<if !maplebirch.get('Romance').whitney.atPier(10)>>
-  <<lanSwitch 'Whitney is not around.' '惠特尼不在这附近。'>>
-<<else>>
-  <<pass 10>>
-  <<if $nextPassage or $nextPassageCheck or $combat or $replayScene or $statFreeze or $location isnot 'docks' or $passage isnot 'Deadwood Reblooms Whitney Pier'>><<exit>><</if>>
-  <<if !maplebirch.get('Romance').whitney.atPier()>>
-    <<lanSwitch 'Whitney is no longer around.' '惠特尼已经离开了。'>>
-  <<else>>
+<<if maplebirch.get('Romance').whitney.pier>>
   <<set $Romance.whitney.pier_day to Time.days>>
   <<npc Whitney>><<person1>>
-  <<language>>
-    <<option 'EN'>>
-      <<if Weather.precipitation is 'rain'>>
-        Whitney sits on a crate under the warehouse awning, bouncing a pebble off the wall. "Get under here, <<bitch>>. You’re making me cold just looking at you." <<He>> shifts along the crate.
-      <<elseif Time.season is 'winter'>>
-        Whitney’s got <<his>> collar up round <<his>> ears. <<He>> skips a stone across the water and shoves both hands back in <<his>> pockets. "What? You want a go?"
-      <<else>>
-        Whitney sits at the end of the pier, chucking stones into the sea. "Following me now, are you?" <<He>> hasn’t even turned round.
-      <</if>>
-    <<option 'CN'>>
-      <<if Weather.precipitation is 'rain'>>
-        惠特尼坐在仓库的雨棚底下，拿石子往墙上弹。“过来躲雨啊，<<bitch>>。看着你都觉得冷。”<<He>>往木箱那头挪了挪。
-      <<elseif Time.season is 'winter'>>
-        惠特尼把衣领竖到了耳朵边。<<He>>打了个水漂，又把两只手都揣回兜里。“看什么？你也想来一个？”
-      <<else>>
-        惠特尼坐在码头尽头往海里扔石子。“怎么，跟踪我啊？”<<He>>连头都没回。
-      <</if>>
-  <</language>>
+  <<if Weather.precipitation is 'rain'>>
+    <<lanSwitch 'Whitney shoves a bag off the bench with <<his>> foot. "Get in here, <<bitch>>. Oi! Don’t shake it all over me."' '惠特尼一脚把长凳上的包拨到地上。“进来啊，<<bitch>>。喂！别把雨水甩我身上。”'>>
+  <<else>>
+    <<lanSwitch '"You’re standing on my line, <<bitch>>." You lift your foot. Whitney snickers. "Made you look. Sit down."' '“踩着我的鱼线了，<<bitch>>。”你抬起脚，惠特尼嗤地笑了。“还真看啊。坐下。”'>>
+  <</if>>
+  <br>
+  <<lanSwitch 'You sit beside <<him>>. One of <<his>> friends whistles. Whitney gives them the finger.' '你挨着<<him>>坐下。旁边有人吹了声口哨，惠特尼冲那人竖起中指。'>>
   <br><br>
-  <<language>>
-    <<option 'EN'>>
-      You sit beside <<him>>. A few waves slap against the pilings before <<he>> nudges your shin with <<his>> boot. "Say something or piss off."
-      <<if C.npc.Whitney.love gte 25>><<He>> leaves <<his>> boot against yours.<<elseif C.npc.Whitney.dom gte 15>><<He>> raises an eyebrow. "Well?"<</if>>
-    <<option 'CN'>>
-      你挨着<<him>>坐下。海浪拍了几下木桩，<<he>>用靴尖踢了踢你的小腿。“有话快说，没话就滚。”
-      <<if C.npc.Whitney.love gte 25>><<His>>的靴子还抵着你的鞋。<<elseif C.npc.Whitney.dom gte 15>><<He>>挑了挑眉。“哑巴了？”<</if>>
-  <</language>>
-  <br><br>
-  <<lanLink ['Ask Whitney what they are doing here', '问惠特尼在这儿做什么'] 'Deadwood Reblooms Whitney Pier Talk'>><<set $phase to 'whitney-pier-talk'>><</lanLink>><<glove>><<lstress>>
+  <<lanLink ['Ask about the catch', '问问钓到了什么'] 'Deadwood Reblooms Whitney Pier Talk'>><<set $phase to 'whitney-pier-talk'>><</lanLink>><<glove>><<lstress>>
   <<if isLoveInterest('Whitney')>>
-    <br><<lanLink ['Sit close to Whitney for a while', '靠着惠特尼坐一会儿'] 'Deadwood Reblooms Whitney Pier Lean'>><<set $phase to 'whitney-pier-lean'>><</lanLink>><<glove>><<gdom>><<lstress>>
+    <br><<lanLink ['Lean against Whitney', '靠在惠特尼身上'] 'Deadwood Reblooms Whitney Pier Lean'>><<set $phase to 'whitney-pier-lean'>><</lanLink>><<glove>><<gdom>><<lstress>>
   <</if>>
-  <</if>>
+  <br><<lanLink ['Watch the float', '看着浮漂'] 'Mer Pier'>><<pass 10>><<endevent>><</lanLink>>
+<<else>>
+  <<lanSwitch 'Whitney’s gone.' '惠特尼已经走了。'>><br><br>
+  <<lanLink ['Continue', '继续'] 'Mer Pier'>><<endevent>><</lanLink>>
 <</if>>
-<br><br><<getouticon>><<lanLink ['Leave the pier', '离开码头'] 'Docks'>><<endevent>><</lanLink>>
 
 :: Deadwood Reblooms Whitney Pier Talk
-<<set $outside to 1>><<set $location to 'docks'>><<effects>>
-<<if $phase is 'whitney-pier-talk' and $whitneyromance is 1
-  and ['active', 'rescued'].includes(C.npc.Whitney.state)>>
-  <<npc Whitney>><<person1>>
-  <<language>>
-    <<option 'EN'>>
-      <<if Weather.precipitation is 'rain'>>
-        "Getting wet. What does it look like?" Whitney watches rain spill from the roof. A worker hurries past with a sack over their head. <<He>> snorts. "At least somebody had a plan." <<He>> flicks the stone out into the rain.
-      <<elseif Time.season is 'winter'>>
-        "Waiting for the sea to freeze so I can walk home." <<He>> gives you a look. "Fuck’s sake, I’m joking."
-      <<else>>
-        "None of your business." Whitney throws another stone. "It’s quiet here. Was, anyway."
-      <</if>>
-      <<if C.npc.Whitney.love gte 25>>You start to get up. "Did I say you had to go?"<<elseif C.npc.Whitney.dom gte 15>><<He>> stares you down, then turns back to the sea.<</if>>
-    <<option 'CN'>>
-      <<if Weather.precipitation is 'rain'>>
-        “淋雨啊，不然呢？”惠特尼看着雨水从棚顶泼下来。一个工人把麻袋顶在头上，匆匆跑过。<<He>>哼笑一声。“好歹有人动了脑子。”说完，<<he>>把石子弹进雨里。
-      <<elseif Time.season is 'winter'>>
-        “等海结冰啊。冻上了好走回去。”<<He>>看了你一眼。“操，你还真信了？”
-      <<else>>
-        “关你屁事。”惠特尼又扔了颗石子。“图个清静。你一来，全他妈白费了。”
-      <</if>>
-      <<if C.npc.Whitney.love gte 25>>你刚要起身。“我叫你走了吗？”<<elseif C.npc.Whitney.dom gte 15>><<He>>瞪着你，直到你先别开脸，才转回去看海。<</if>>
-  <</language>>
-  <<npcincr Whitney love 1>><<glove>><<stress -1>><<lstress>>
+<<set $outside to 1>><<set $location to 'mer_pier'>><<effects>>
+<<if $phase is 'whitney-pier-talk' and $whitneyromance is 1 and ['active', 'rescued'].includes(C.npc.Whitney.state)>>
   <<unset $phase>>
+  <<npc Whitney>><<person1>>
+  <<lanSwitch '"Had a bite just then. You scared it off."' '“刚才有条鱼咬钩。让你吓跑了。”'>>
+  <br>
+  <<lanSwitch '"Bollocks," one of <<his>> friends says. "You haven’t even put any bait on."' '“放屁。”旁边有人插嘴，“你连饵都没挂。”'>>
+  <<if C.npc.Whitney.love gte 25>>
+    <br><<lanSwitch 'You start to get up. Whitney catches your sleeve. "Did I say you had to go?"' '你刚要起身，惠特尼就拽住了你的袖子。“我叫你走了吗？”'>>
+  <<else>>
+    <br><<lanSwitch 'Whitney reels in the bare hook. "Who asked you?"' '惠特尼收回空钩。“谁他妈问你了？”'>>
+  <</if>>
+  <<npcincr Whitney love 1>><<glove>><<stress -1>><<lstress>><<pass 10>>
 <</if>>
 <br><br>
-<<lanLink ["Continue","继续"] 'Docks'>><<endevent>><</lanLink>>
+<<lanLink ['Continue', '继续'] 'Mer Pier'>><<endevent>><</lanLink>>
 
 :: Deadwood Reblooms Whitney Pier Lean
-<<set $outside to 1>><<set $location to 'docks'>><<effects>>
-<<if $phase is 'whitney-pier-lean' and $whitneyromance is 1
-  and ['active', 'rescued'].includes(C.npc.Whitney.state) and isLoveInterest('Whitney')>>
-  <<npc Whitney>><<person1>>
-  <<language>>
-    <<option 'EN'>>
-      You lean your weight against <<his>> side. Whitney drapes a heavy arm across your shoulders, pulling you in against <<his>> jacket. "<span class="lewd">Comfortable, <<bitch>>?</span>" <<He>> smirks down at you. <<if C.npc.Whitney.lust gte 60>><<His>> hand slides lower under your jacket, fingers digging briefly into your side before <<he>> lets go.<</if>> A dockworker passing with a coil of rope glances over. "<span class="red">What the fuck are you looking at?</span>" Whitney barks, keeping <<his>> arm locked right where it is. When <<he>> finally gets up, <<he>> catches your wrist and hauls you upright too. "Come on."
-      <<if C.npc.Whitney.love gte 25>><<He>> doesn't let go of your wrist right away, walking a few paces beside you before shaking it loose.<</if>>
-    <<option 'CN'>>
-      你把重心靠过去。惠特尼抬起胳膊沉沉地搭在你肩上，把你往<<his>>外套怀里按了按。“<span class="lewd">挺舒服啊，<<bitch>>？</span>”<<He>>低头冲你坏笑。<<if C.npc.Whitney.lust gte 60>><<His>>手顺着外套下摆往里探了半寸，在你腰侧用力捏了一下才松开。<</if>>一个扛着缆绳路过的码头工人朝这边瞟了一眼。“<span class="red">看你妈呢看？</span>”惠特尼冲那人吼了一嗓子，手臂却纹丝不动地揽着你。等终于起身时，<<he>>顺手抓住你的手腕，把你一并拉了起来。“走了。”
-      <<if C.npc.Whitney.love gte 25>><<He>>没有立刻松开你的手腕，而是攥着你并肩走了几步，才装作不经意地甩开。<</if>>
-  <</language>>
-  <<npcincr Whitney love 2>><<glove>><<npcincr Whitney dom 1>><<gdom>><<stress -2>><<lstress>>
+<<set $outside to 1>><<set $location to 'mer_pier'>><<effects>>
+<<if $phase is 'whitney-pier-lean' and $whitneyromance is 1 and ['active', 'rescued'].includes(C.npc.Whitney.state) and isLoveInterest('Whitney')>>
   <<unset $phase>>
+  <<npc Whitney>><<person1>>
+  <<lanSwitch 'Whitney hooks an arm round your shoulders. "Comfortable, <<bitch>>?"' '惠特尼伸手搂住你的肩。“舒服了，<<bitch>>？”'>>
+  <br>
+  <<lanSwitch '"Whitney! Your rod!" The tip bends towards the water. Whitney lunges for the handle, nearly taking you over the rail with <<him>>.' '“惠特尼！鱼竿！”竿梢猛地往下一沉。惠特尼扑过去抓竿，差点把你也带出栏杆。'>>
+  <<if C.npc.Whitney.love gte 25>>
+    <<lanSwitch ' "Got you." <<He>> hauls you back against <<him>>. The fish gets away.' '“抓住了。”<<He>>一把将你捞回怀里。鱼跑了。'>>
+  <<else>>
+    <<lanSwitch ' "Shit." <<He>> pulls you back. "Don’t tell me you’re bad luck as well."' '“操。”<<He>>把你拽了回来。“你该不会还招霉运吧？”'>>
+  <</if>>
+  <<npcincr Whitney love 2>><<glove>><<npcincr Whitney dom 1>><<gdom>><<stress -2>><<lstress>><<pass 10>>
 <</if>>
 <br><br>
-<<lanLink ["Continue","继续"] 'Docks'>><<endevent>><</lanLink>>
+<<lanLink ['Continue', '继续'] 'Mer Pier'>><<endevent>><</lanLink>>

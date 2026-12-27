@@ -14,21 +14,15 @@ class Whitney {
     return this.active && !(V.nextPassage || V.nextPassageCheck || V.combat || V.possessed || V.eventforced || V.replayScene || V.statFreeze || V.frozenValues);
   }
 
-  public atPier(minutes = 0): boolean {
-    const phase = V.daily.fishing?.fishingPier?.whitney?.phase;
+  public get pier(): boolean {
     return (
       this.ready &&
       V.whitneyromance === 1 &&
-      V.location === 'docks' &&
+      V.location === 'mer_pier' &&
       V.exposed <= 0 &&
       V.Romance.whitney.pier_day !== Time.days &&
-      Time.hour >= 9 &&
-      Time.hour * 60 + Time.minute + minutes <= 17 * 60 &&
-      Time.dayState !== 'night' &&
-      !Time.schoolTime &&
-      !isInPark('whitney') &&
-      phase !== 'bet' &&
-      (phase !== 'idle' || ['dusk', 'night'].includes(Weather.dayState))
+      V.daily.fishing?.fishingPier?.whitney?.phase === 'idle' &&
+      !['dusk', 'night'].includes(Weather.dayState)
     );
   }
 

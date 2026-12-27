@@ -12,6 +12,7 @@ import Finance from './Finance';
 import Temple from './Temple';
 import Countryside from './Countryside';
 import Equipment from './Equipment';
+import BirdTower from './BirdTower';
 import MoreTransformations from './MoreTransformations';
 
 maplebirch.define('DeadwoodReblooms', new DeadwoodReblooms(maplebirch), ['var', 'char']);
@@ -29,3 +30,4 @@ maplebirch.define('Temple', new Temple(maplebirch), ['DeadwoodReblooms', 'var', 
 maplebirch.define('MoreTransformations', new MoreTransformations(maplebirch), ['DeadwoodReblooms', 'var', 'char', 'npc', 'combat', 'tool', 'dynamic']);
 maplebirch.define('Countryside', new Countryside(maplebirch), ['DeadwoodReblooms', 'var', 'npc', 'tool', 'dynamic']);
 maplebirch.define('Equipment', new Equipment(maplebirch), ['DeadwoodReblooms', 'var', 'char', 'tool', 'dynamic']);
+maplebirch.define('BirdTower', new BirdTower(maplebirch), ['DeadwoodReblooms', 'var', 'npc', 'tool', 'dynamic']);

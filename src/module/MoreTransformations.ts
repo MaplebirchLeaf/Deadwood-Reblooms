@@ -1,6 +1,6 @@
 import type { Module } from '@scml-dol-maplebirch/types';
 import yaml from '@/assets/State/MoreTransformations.yaml';
-import convertShrine from '@/migrations/MoreTransformations';
+import convertTransformations from '@/migrations/MoreTransformations';
 import Achievements from './MoreTransformations/Achievements';
 import Shrine, { type ShrineState } from './MoreTransformations/Shrine';
 import Horse from './MoreTransformations/Horse';
@@ -43,7 +43,7 @@ export default class MoreTransformations implements Module {
     const { core, defaults } = this;
     core.on(':variable', source => {
       core.utils.fill(V, { MoreTransformations: defaults });
-      if (source === 'backComp') convertShrine(V.MoreTransformations.shrine);
+      if (source === 'backComp') convertTransformations(V.MoreTransformations);
     });
     core.dynamic.Time.add('onDay', 'deadwood-reblooms-transformations', {
       exact: true,

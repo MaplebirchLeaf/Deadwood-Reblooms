@@ -1,0 +1,45 @@
+:: Deadwood Reblooms BirdTower Journal Widgets [widget]
+
+<<widget 'deadwood-reblooms-birdtower-journal'>>
+  <<set _tower to maplebirch.get('BirdTower')>>
+  <<if !_tower or !$BirdTower>><<exit>><</if>>
+  <<set _tower_nest to $BirdTower.nest, _tower_ring to $BirdTower.ring>>
+  <<set _chicks to _tower.at('tower'), _new_nest to $bird?.upgrades?.otherNest>>
+  <<set _first_flight to _chicks.some(child => child.development.grow_hint_subadult is 1)>>
+  <<set _first_hunt to _chicks.some(child => child.development.grow_hint_immature is 1 and child.development.grow_hint_subadult isnot 1)>>
+  <<if !_first_flight and !_first_hunt and _tower_nest.windbreak is 'unseen' and _new_nest is undefined and !_tower_ring.hint>><<exit>><</if>>
+  <hr>''<<lanSwitch 'Bird Tower' '高塔'>>''
+  <ul class='journal'>
+    <<if _tower_nest.windbreak is 'planned'>>
+      <li><<lanSwitch 'You need 2 wood and 1 fabric to build a windbreak for the chicks.' '给小鹰搭挡风栖台需要 2 份木材和 1 份布料。'>></li>
+    <<elseif _tower_nest.windbreak is 'built'>>
+      <li><<if _tower_nest.auto_feed>>
+        <<lanSwitch 'When you return, the Great Hawk can feed the chicks from the tower’s stock once a day.' '回塔时，巨鹰可以用巢里的潜伏者替你喂一顿，每天一次。'>>
+      <<else>>
+        <<lanSwitch 'You can feed the chicks under the windbreak.' '你可以在挡风栖台下喂小鹰。'>>
+      <</if>></li>
+    <</if>>
+    <<if _first_flight>>
+      <li><<lanSwitch 'A chick is ready to fly. On a dry day, visit the perch while the Great Hawk is singing or preening.' '有只小鹰要试飞了。挑个不下雨的日子，趁巨鹰唱歌或理羽时去栖木看看。'>></li>
+    <</if>>
+    <<if _first_hunt>>
+      <li><<lanSwitch 'A chick is ready to hunt. Once you can fly, ask the Great Hawk to go hunting on a dry day.' '有只小鹰该学狩猎了。等你学会飞行，挑个不下雨的日子约巨鹰出猎。'>></li>
+    <</if>>
+    <<if _new_nest>>
+      <li><<lanSwitch 'Chicks in the new nest: ' '新巢里的小鹰：'>><<= _tower.at('otherNest').length>></li>
+    <<elseif _new_nest is 0>>
+      <li><<lanSwitch 'You can build a second nest for the older chicks.' '长大的小鹰挤在一起，得给它们另搭一个巢了。'>></li>
+    <</if>>
+    <<set _party_size to $BirdTower.hunt.leader is null ? 0 : _tower.party.length>>
+    <<if _party_size>>
+      <li><<lanSwitch 'Chicks hunting with you: ' '跟你出猎的小鹰：'>><<= _party_size>></li>
+    <<elseif !_tower.falconer and _tower.adoptee?.development.location is 'otherNest' and $bird?.hunts?.unlocked>>
+      <li><<lanSwitch 'Your adopted chick may follow you when you set off to hunt alone.' '你独自出猎时，收养的小鹰也许会跟来。'>></li>
+    <</if>>
+    <<if _tower_ring.hint is 1>>
+      <li><<lanSwitch 'Your adopted chick is still clutching the ring you found in the old nest.' '收养的小鹰还攥着你们在旧巢找到的戒指。'>></li>
+    <<elseif _tower_ring.hint is 2>>
+      <li><<lanSwitch 'You took a gold ring from the old nest.' '你从旧巢带回了一枚金戒指。'>></li>
+    <</if>>
+  </ul>
+<</widget>>

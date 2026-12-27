@@ -1,0 +1,156 @@
+:: Deadwood Reblooms BirdTower Hunt Lurkers Lot
+<<effects>><<childSelect $BirdTower.hunt.leader>>
+<<lanSwitch 'You circle above the lurkers. One has strayed from the group. Two more are huddled together.' '你在潜伏者上方盘旋。一只落了单，另有两只紧挨在一起。'>>
+<<if maplebirch.get('BirdTower').leaderTrait is "dominant">>
+  <<lanSwitch ' <<childname>> already has an eye on the straggler.' '<<childname>>已经盯上了落单的那只。'>>
+<<else>>
+  <<lanSwitch ' <<childname>> glances back at you.' '<<childname>>回头看了你一眼。'>>
+<</if>>
+<br><br>
+<<set _single_lurker_difficulty to 600 - maplebirch.get('BirdTower').party.length * 50>>
+<<set _double_lurker_difficulty to 1200 - maplebirch.get('BirdTower').party.length * 50>>
+<<lanLink ["Hunt the one on its own", "狩猎落单的那只"] "Deadwood Reblooms BirdTower Hunt Lurkers Lot Single">><</lanLink>><<dancedifficulty 1 _single_lurker_difficulty>>
+<br>
+<<lanLink ["Hunt the two huddled together", "狩猎凑在一起的两只"] "Deadwood Reblooms BirdTower Hunt Lurkers Lot Double">><</lanLink>><<dancedifficulty 300 _double_lurker_difficulty>>
+<br>
+<<lanLink ["Hunt the whole group", "狩猎一整群"] "Deadwood Reblooms BirdTower Hunt Lurkers Lot Group">><</lanLink>><<dancedifficulty 600 1200>><<tendingdifficulty 1 700>>
+<br>
+
+:: Deadwood Reblooms BirdTower Hunt Lurkers Lot Single
+<<effects>><<childSelect $BirdTower.hunt.leader>>
+<<lanSwitch 'You fold your wings and dive. <<childname>> gets there first, snatching up the lone lurker. The others scatter.' '你收拢翅膀，俯冲下去。<<childname>>抢先抓住了落单的那只，其余的潜伏者一哄而散。'>>
+<br><br>
+<<deadwood-reblooms-birdtower-hunt-result 'single'>>
+<<if $danceSuccess>>
+  <<lanSwitch 'You bank sharply and <span class="green">catch another</span> just as it reaches cover.' '你急转身，赶在另一只钻进草丛前<span class="green">抓住了它。</span>'>>
+  <<deadwood-reblooms-birdtower-hunt-take 2>>
+<<else>>
+  <<lanSwitch '<span class="red">You come up empty-handed.</span> <<childname>> chirps and offers you <<childhis>> catch.' '<span class="red">你扑了个空。</span><<childname>>轻轻叫了一声，把刚抓到的猎物递给你。'>>
+  <<deadwood-reblooms-birdtower-hunt-take 1>>
+<</if>>
+<br><br>
+<<deadwood-reblooms-birdtower-hunt-companion-loot>>
+<<deadwood-reblooms-birdtower-hunt-return>>
+
+:: Deadwood Reblooms BirdTower Hunt Lurkers Lot Double
+<<effects>><<childSelect $BirdTower.hunt.leader>>
+<<lanSwitch 'You tip a wing to signal you’ll go first.' '你侧了侧翅膀，示意这回你先上。'>>
+<<if maplebirch.get('BirdTower').leaderTrait is "dominant">>
+  <<lanSwitch ' <<childname>> squawks in protest, but falls in behind you.' '<<childname>>不满地叫了一声，还是跟在了你身后。'>>
+<</if>>
+<br><br>
+<<deadwood-reblooms-birdtower-hunt-result 'double'>>
+<<if $danceSuccess>>
+  <<lanSwitch '<span class="green">You catch both lurkers before they can bolt.</span> A third leaps into the air, straight into <<childname>>’s talons.' '<span class="green">两只潜伏者还没来得及跑，就被你一手一只抓住了。</span>第三只跳起来，正落进<<childname>>的爪子里。'>>
+  <<deadwood-reblooms-birdtower-hunt-take 3>>
+<<else>>
+  <<lanSwitch 'One of the lurkers leaps at your face. You swerve and <span class="red">hit the ground hard.</span>' '一只潜伏者迎面扑来。你急忙闪开，<span class="red">重重地摔在地上。</span>'>>
+  <<if _hunt_result and !_hunt_result.base>><<set _hunt_result.base to true>><<pain 3>><</if>><<gpain>>
+  <<lanSwitch ' <<childname>> drives the lurkers back long enough for you to get up.' '<<childname>>扑过去赶开了潜伏者。你趁机爬了起来。'>>
+<</if>>
+<br><br>
+<<deadwood-reblooms-birdtower-hunt-companion-loot>>
+<<deadwood-reblooms-birdtower-hunt-return>>
+
+:: Deadwood Reblooms BirdTower Hunt Lurkers Lot Group
+<<effects>><<childSelect $BirdTower.hunt.leader>>
+<<lanSwitch 'You tip a wing to signal you’ll go first.' '你侧了侧翅膀，示意这回你先上。'>>
+<<if maplebirch.get('BirdTower').leaderTrait is "dominant">>
+  <<lanSwitch ' <<childname>> squawks in protest, but falls in behind you.' '<<childname>>不满地叫了一声，还是跟在了你身后。'>>
+<</if>>
+<br><br>
+<<deadwood-reblooms-birdtower-hunt-result 'group'>>
+<<if $danceSuccess and $tendingSuccess>>
+  <<language>>
+    <<option 'EN'>>
+      <span class="green">Your shriek stops them in their tracks.</span> You snatch up two and pin a third underfoot. A fourth springs clean over your head, straight into <<childname>>’s talons.
+    <<option 'CN'>>
+      <span class="green">一声尖啸，潜伏者全都僵在原地。</span>你一手抓起一只，脚下还踩了一只。第四只从你头顶跃过，正落进<<childname>>的爪子里。
+  <</language>>
+  <<deadwood-reblooms-birdtower-hunt-take 4>>
+<<else>>
+  <<lanSwitch 'One of the lurkers leaps at your face. You swerve and <span class="red">hit the ground hard.</span>' '一只潜伏者迎面扑来。你急忙闪开，<span class="red">重重地摔在地上。</span>'>>
+  <<if _hunt_result and !_hunt_result.base>><<set _hunt_result.base to true>><<pain 3>><</if>><<gpain>>
+  <<lanSwitch ' <<childname>> drives the lurkers back long enough for you to get up.' '<<childname>>扑过去赶开了潜伏者。你趁机爬了起来。'>>
+<</if>>
+<br><br>
+<<deadwood-reblooms-birdtower-hunt-companion-loot>>
+<<deadwood-reblooms-birdtower-hunt-return>>
+
+:: Deadwood Reblooms BirdTower Hunt Lurkers Few
+<<effects>><<childSelect $BirdTower.hunt.leader>>
+<<lanSwitch 'The lurker darts from bush to bush. You’ll have to catch it on the ground.' '潜伏者在灌木丛里钻来钻去。你得落到地上才能抓住它。'>>
+<<if maplebirch.get('BirdTower').leaderTrait is "clever">>
+  <<lanSwitch ' <<childname>> hangs back to watch you.' '<<childname>>停在后头，看你怎么抓。'>>
+<<else>>
+  <<lanSwitch ' <<childname>> flexes <<childhis>> talons, eyes fixed on the bushes.' '<<childname>>屈伸着爪子，紧盯着灌木丛。'>>
+<</if>>
+<br><br>
+<<set _lurker_athletics_minimum to Math.max(0, $bird.hunts.weight - maplebirch.get('BirdTower').party.length) * 50>>
+<<set _lurker_athletics_maximum to (_lurker_athletics_minimum + 500)>>
+<<set $skulduggerydifficulty to 500>>
+<<if maplebirch.get('BirdTower').leaderTrait isnot "clever">>
+  <<lanLink ["Let your child hunt", "让你的孩子捕猎"] "Deadwood Reblooms BirdTower Hunt Lurkers Few Chick">><</lanLink>>
+  <br>
+<</if>>
+<<lanLink ["Ambush", "伏击"] "Deadwood Reblooms BirdTower Hunt Lurkers Few Ambush">><</lanLink>><<skulduggerydifficulty>>
+<br>
+<<lanLink ["Chase", "追赶"] "Deadwood Reblooms BirdTower Hunt Lurkers Few Chase">><</lanLink>><<athleticsdifficulty _lurker_athletics_minimum _lurker_athletics_maximum>>
+<br>
+
+:: Deadwood Reblooms BirdTower Hunt Lurkers Few Chick
+<<effects>><<childSelect $BirdTower.hunt.leader>>
+<<switch $speech_attitude>>
+  <<case "bratty">>
+    <<lanSwitch '"Get it, <<childname>>! Quick!"' '“快，<<childname>>！抓住它！”'>>
+  <<case "meek">>
+    <<lanSwitch '"D-do you want to try, <<childname>>?"' '“<<childname>>，你、你想试试吗？”'>>
+  <<default>>
+    <<lanSwitch '"Go on, <<childname>>. Show me."' '“去吧，<<childname>>。让我瞧瞧你的本事。”'>>
+<</switch>>
+<br><br>
+<<lanSwitch '<<childname>> dives with a shriek. The lurker bolts.' '<<childname>>尖叫着俯冲下去，潜伏者拔腿就跑。'>>
+<<if maplebirch.get('BirdTower').leaderTrait is "clumsy">>
+  <<lanSwitch 'It doubles back. <<childname>> tries to turn and lands face first in the mud.' '它突然折返。<<childname>>急着掉头，一头栽进了泥里。'>>
+<<else>>
+  <<lanSwitch 'A pair of talons snaps shut just behind it as it vanishes down a crack in the rocks.' '它一头钻进石缝，身后的利爪抓了个空。'>>
+<</if>>
+<br><br>
+<<lanSwitch 'You can still hear <<childname>> complaining as you fly off together.' '你带着<<childname>>飞出老远，还能听见<<childhe>>委屈地叫。'>>
+<br><br>
+<<deadwood-reblooms-birdtower-hunt-return "airborne">>
+
+:: Deadwood Reblooms BirdTower Hunt Lurkers Few Ambush
+<<effects>><<childSelect $BirdTower.hunt.leader>>
+<<deadwood-reblooms-birdtower-hunt-result 'ambush'>>
+<<lanSwitch 'You wait for the lurker to curl up for a nap, then creep up behind it.' '你等潜伏者蜷起身子打起盹，才轻手轻脚地绕到它身后。'>>
+<<if $skulduggerysuccess is 1>>
+  <<if $alexFarm.stage gte 10>>
+    <<lanSwitch ' It wakes up <span class="green">tangled in your net.</span>' '等它醒过来，<span class="green">已经被网罩住了。</span>'>>
+    <<if maplebirch.get('BirdTower').leaderTrait is "clever">>
+      <<lanSwitch ' <<childname>> hooks a talon through the mesh and pulls. You catch the net just before it tears.' '<<childname>>伸出爪子，勾住网眼往外拽。你赶紧把网抢了回来，差点让<<childhe>>扯破了。'>>
+    <</if>>
+  <<else>>
+    <<lanSwitch ' It stirs. <span class="green">You pin it down</span> before it can get up. <<childname>> lands beside you and peeks between your fingers.' '它动了一下。没等它起身，<span class="green">你就一把按住了它。</span><<childname>>落在你身边，凑过来往你指缝里瞧。'>>
+  <</if>>
+  <br><br>
+  <<deadwood-reblooms-birdtower-hunt-take 1>>
+<<else>>
+  <<lanSwitch ' <span class="red">You pounce on bare rock.</span> <<childname>> pokes a talon into a crack. Something squeaks just out of reach.' '<span class="red">你扑了个空。</span><<childname>>正把爪子往石缝里探。底下传来吱吱声，爪尖却怎么也够不着。'>>
+  <br><br>
+<</if>>
+<<deadwood-reblooms-birdtower-hunt-return>>
+
+:: Deadwood Reblooms BirdTower Hunt Lurkers Few Chase
+<<effects>><<childSelect $BirdTower.hunt.leader>>
+<<deadwood-reblooms-birdtower-hunt-result 'chase'>>
+<<lanSwitch 'The lurker bolts the moment you land. You give chase, <<childname>> swooping low overhead.' '你刚落地，潜伏者就拔腿跑了。你在后面追，<<childname>>贴着你的头顶飞了过去。'>>
+<<if $athleticsSuccess>>
+  <<lanSwitch ' It doubles back to dodge the talons and <span class="green">runs straight into your arms.</span>' '它急忙掉头躲开利爪，<span class="green">一头撞进了你怀里。</span>'>>
+  <br><br>
+  <<deadwood-reblooms-birdtower-hunt-take 1>>
+<<else>>
+  <<lanSwitch ' <span class="red">You lose sight of it in the heather.</span> By the time you catch your breath, <<childname>> is still circling the same bush.' '潜伏者钻进石南丛，<span class="red">转眼就没影了。</span>等你喘匀了气，<<childname>>还在那丛石南上方打转。'>>
+  <br><br>
+<</if>>
+<<deadwood-reblooms-birdtower-hunt-return>>

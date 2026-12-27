@@ -1,0 +1,642 @@
+:: Deadwood Reblooms BirdTower Hunt Accept
+<<language>>
+  <<option 'EN'>>
+    You nod. You have to hurry to keep up with <<deadwood-reblooms-chicks>> on the way to the perch.
+  <<option 'CN'>>
+    你刚点头，<<deadwood-reblooms-chicks>>就抢在你前头扑上了栖木。
+<</language>>
+<<if ($bird.activity is "sing" or $bird.activity is "groom") and $bird.state is "home">>
+  <br><br>
+  <<if $monster is 1>>
+    <<if $bird.injured gte 1>>
+      <<lanSwitch '"I would come too." <<bHe>> tries to stretch <<bhis>> injured wing and winces. "Next time. Good hunting, <<wife>>."' '“我也想去。”<<bHe>>试着伸了伸受伤的翅膀，疼得缩了回去。“下次吧。祝你们打猎顺利，<<wife>>。”'>>
+    <<elseif Time.dayState is "night">>
+      <<set $daily.birdNightWarning to true>>
+      <<lanSwitch '"Dark out," <<bhe>> warns. "Keep close together."' '“天黑了。”<<bhe>>叮嘱道。“都跟紧了。”'>>
+    <<else>>
+      <<lanSwitch '"Good hunting, <<wife>>." <<bHe>> calls after you. "Bring them back soon."' '“祝你打猎顺利，<<wife>>。”<<bhe>>又在身后喊了一声。“早点带孩子回来。”'>>
+    <</if>>
+  <<else>>
+    <<lanSwitch 'The <<beasttype>> calls to you. A flurry of high, piping cries answers from the perch.' '<<beasttype>>朝你叫了一声，栖木上立刻响起一阵尖细的应和声。'>>
+  <</if>>
+<</if>>
+<br><br>
+<<lanSwitch 'You leap from the tower. Little wings beat hard behind you.' '你从塔上一跃而下，身后响起急促的拍翅声。'>>
+<br><br>
+<<lanLink ["Continue", "继续"] "Deadwood Reblooms BirdTower Hunt Goal">>
+  <<endevent>>
+<</lanLink>>
+<br>
+
+:: Deadwood Reblooms BirdTower Hunt Refuse
+<<language>>
+  <<option 'EN'>>
+    You shake your head. A claw snags your sleeve. You have to prise it loose before you can leave.
+  <<option 'CN'>>
+    你摇摇头。袖子一紧，一只爪子勾住了你。你好不容易才把袖子扯出来。
+<</language>>
+<br><br>
+<<lanLink ["Continue", "继续"] "Bird Hunt Start Alone">>
+  <<deadwood-reblooms-birdtower-hunt-clear>>
+<</lanLink>>
+<br>
+
+:: Deadwood Reblooms BirdTower Hunt Goal
+<<set $outside to 1>>
+<<set $location to "moor">>
+<<effects>><<flight_effects>>
+<<if !$bird.hunts.loot>>
+  <<set $bird.hunts.duo to false>>
+  <<unset $BirdTower.hunt.result>>
+  <<set $bird.hunts.loot to {}>>
+  <<set $bird.hunts.lootAmount to 0>>
+  <<set $bird.hunts.weight to (Weather.precipitation is "rain" ? 1 : 0)>>
+  <<set $bird.hunts.goal to "">>
+  <<set $bird.hunts.direction to "">>
+  <<set $bird.hunts.distanceNorth to 0>>
+  <<set $bird.hunts.distanceEast to 0>>
+  <<set $bird.hunts.timer to 0>>
+  <<set $moor to 40>>
+  <<run maplebirch.get('BirdTower').pickLeader()>>
+<</if>>
+<<childSelect $BirdTower.hunt.leader>>
+<<if $phase is 1>>
+  <<language>>
+    <<option 'EN'>>
+      You decide to look for something else to hunt.
+    <<option 'CN'>>
+      你决定另找其他目标。
+  <</language>>
+<<elseif $phase is 2>>
+  <<language>>
+    <<option 'EN'>>
+      You ask your children whether you can hunt something else.
+    <<option 'CN'>>
+      你问你的孩子，你们能否猎点其他东西。
+  <</language>>
+<<else>>
+  <<language>>
+    <<option 'EN'>>
+      You ride the wind high in the sky.
+    <<option 'CN'>>
+      你乘着风飞在高空中。
+  <</language>>
+  <<if Weather.precipitation is "rain">>
+    <<lanSwitch 'The rain makes flying harder, but you press on.' '雨让飞行变得吃力，但你还是坚持着。'>><<gtiredness>><<tiredness 2>>
+  <</if>>
+<</if>>
+<br><br>
+<<language>>
+  <<option 'EN'>>
+    What do you plan to hunt?
+  <<option 'CN'>>
+    你打算猎点什么？
+<</language>>
+<br>
+<<if $bird.hunts.lurkers is true>>
+  <<lanLink ["Lurkers", "潜伏者"] "Deadwood Reblooms BirdTower Hunt Direction">>
+    <<set $bird.hunts.goal to "lurkers">>
+  <</lanLink>>
+  <br>
+<</if>>
+<<if $bird.hunts.materials is true>>
+  <<lanLink ["Materials", "材料"] "Deadwood Reblooms BirdTower Hunt Direction">>
+    <<set $bird.hunts.goal to "materials">>
+  <</lanLink>>
+  <br>
+<</if>>
+<<if $bird.hunts.valuables is true>>
+  <<lanLink ["Valuables", "贵重物品"] "Deadwood Reblooms BirdTower Hunt Direction">>
+    <<set $bird.hunts.goal to "valuables">>
+  <</lanLink>>
+  <br>
+<</if>>
+<<lanLink ["Let <<deadwood-reblooms-chicks 'them'>> choose", "让小鹰选"] "Deadwood Reblooms BirdTower Hunt Direction">>
+  <<set $bird.hunts.goal to "babyhawk">>
+<</lanLink>>
+<br>
+<<set $phase to 0>>
+
+:: Deadwood Reblooms BirdTower Hunt Direction
+<<effects>><<flight_effects>><<childSelect $BirdTower.hunt.leader>>
+<<if $bird.hunts.goal is "babyhawk">>
+  <<lanSwitch '"You lead. I’ll follow."' '“你带路，我跟着。”'>>
+  <<switch maplebirch.get('BirdTower').leaderTrait>>
+    <<case "dominant">>
+      <<lanSwitch ' You barely get the words out before <<childname>> shoots past you.' '话音未落，<<childname>>就从你身旁蹿了过去。'>>
+    <<case "clever">>
+      <<lanSwitch ' <<childname>> circles twice, then dips a wing and heads for a patch of tall grass.' '<<childname>>在空中绕了两圈，忽然一偏翅膀，朝一片高草飞去。'>>
+    <<default>>
+      <<lanSwitch ' <<childname>> keeps looking back until you catch up.' '<<childname>>飞出一小段就回头看你，直到你跟了上来。'>>
+  <</switch>>
+<<else>>
+  <<switch $bird.hunts.goal>>
+    <<case "lurkers">>
+      <<lanSwitch '"Keep an eye on the grass. A lurker can be right under you before you see it."' '“盯着草丛。潜伏者就在你脚底下，你都未必能看见。”'>>
+    <<case "materials">>
+      <<lanSwitch '"We need a few things for the nest. See any fallen branches?"' '“巢里还缺点东西。瞧见地上的树枝了吗？”'>>
+    <<case "valuables">>
+      <<lanSwitch '"Call me if you see anything shiny."' '“看到什么亮闪闪的东西就叫我。”'>>
+  <</switch>>
+  <<switch maplebirch.get('BirdTower').leaderTrait>>
+    <<case "dominant">>
+      <<lanSwitch '<<childname>> is already pulling ahead. You whistle to get <<childhis>> attention.' '<<childname>>已经冲到了前头。你打了声口哨，让<<childhim>>回头。'>>
+    <<case "clever">>
+      <<lanSwitch '<<childname>> tilts <<childhis>> head, waiting for a signal.' '<<childname>>歪着头，等你发话。'>>
+    <<default>>
+      <<lanSwitch '<<childname>> comes up alongside you.' '<<childname>>飞到你身旁。'>>
+  <</switch>>
+<</if>>
+<br><br>
+<<deadwood-reblooms-birdtower-hunt-options "depart">>
+
+:: Deadwood Reblooms BirdTower Hunt Event
+<<effects>><<flight_distance_check>><<deadwood-reblooms-birdtower-hunt-chance>><<flight_effects>><<endevent>><<childSelect $BirdTower.hunt.leader>>
+<<set _heading to lanSwitch($bird.hunts.direction, {north:"北", east:"东", south:"南", west:"西"}[$bird.hunts.direction])>>
+<<if $bird.hunts.goal is "babyhawk">>
+  <<lanSwitch 'You follow ' '你跟着'>><<deadwood-reblooms-chicks>><<lanSwitch ' to the ' '往'>><<print _heading>><<lanSwitch '.' '飞。'>>
+<<else>>
+  <<lanSwitch 'You fly ' '你们一起往'>><<print _heading>><<lanSwitch ' together.' '飞。'>>
+<</if>>
+<<if Weather.precipitation is "rain">>
+  <<lanSwitch 'It’s hard to see through the rain.' '雨里看不清地面。'>>
+<<elseif Weather.precipitation is "snow">>
+  <<lanSwitch 'The snow obscures your view.' '雪挡住了你的视线。'>>
+<</if>>
+<<if $daily.birdHuntPhysique is undefined>>
+  <<set $daily.birdHuntPhysique to 0>>
+  <<physique 1>>
+<<elseif $daily.birdHuntPhysique lt 3>>
+  <<set $daily.birdHuntPhysique++>>
+  <<physique 1>>
+<</if>>
+<br><br>
+<<cleareventpool>>
+<<if $stress gte $stressmax or isPregnancyEnding()>>
+  <<deadwood-reblooms-birdtower-hunt-return>>
+<<elseif _distanceTotal is 0>>
+  <<lanSwitch 'You can see the castle directly below. <span class="blue">You’ll have to fly further afield.</span>' '城堡就在你脚下。<span class="blue">得再飞远些。</span>'>>
+  <br><br>
+  <<endevent>>
+  <<deadwood-reblooms-birdtower-hunt-return "airborne">>
+<<elseif $daily.huntRemyCampNorth is $bird.hunts.distanceNorth and $daily.huntRemyCampEast is $bird.hunts.distanceEast>>
+  <<if $daily.huntRemyAlerted>>
+    <<lanSwitch 'You approach a camp you have raided before. ' '你们接近了曾经袭击过的营地。'>><span class="red"><<lanSwitch 'The people here are very alert, their eyes fixed on the sky.' '这里的人非常警惕，眼睛一直盯着天空。'>></span>
+    <br><br>
+    <<if maplebirch.get('BirdTower').selectTrait("clever")>>
+      <<childname _bird_candidate_ids[0]>><<lanSwitch "'s feathers puff up, and they let out a warning shriek. The people on the ground immediately begin carefully searching for the source." '羽毛炸起，发出一声警戒的尖啸。地面上的人立刻警惕地四处搜寻起声源。'>>
+      <br><br>
+    <</if>>
+    <<lanSwitch 'You decide you had better keep ' '你认为你最好带着'>><<deadwood-reblooms-chicks>><<lanSwitch ' away from them.' '离他们远点。'>>
+    <br><br>
+    <<endevent>>
+    <<set $phase to 2>>
+    <<deadwood-reblooms-birdtower-hunt-return "airborne">>
+  <<elseif $daily.huntRemyBurnt>>
+    <<language>>
+      <<option 'EN'>>
+        A smoldering camp lies below you. The sight brings you relief, but you will not find anything else today.
+      <<option 'CN'>>
+        闷烧的营地在你下方。这个景象让你感到宽慰，但你今天不会再找到任何东西了。
+    <</language>>
+    <br><br>
+    <<if maplebirch.get('BirdTower').selectTrait("sympathy")>>
+      <<childname _bird_candidate_ids[0]>><<lanSwitch ' stares curiously at the burning tents. You pat ' '好奇地盯着燃烧着的帐篷。你拍了拍'>><<childhim _bird_candidate_ids[0]>><<lanSwitch ' on the head.' '的脑袋。'>>
+      <br><br>
+    <</if>>
+    <<endevent>>
+    <<deadwood-reblooms-birdtower-hunt-return "airborne">>
+  <<else>>
+    <<set _camp to maplebirch.get('BirdTower').recognisesCamp>>
+    <<if $daily.huntRemyCamp>>
+      <<if _camp>>
+        <<lanSwitch "You’re back over the camp of Remy’s men." '你又飞到了雷米手下的营地上空。'>>
+      <<else>>
+        <<lanSwitch 'You recognise the tents below.' '你认出了底下那几顶帐篷。'>>
+      <</if>>
+    <<else>>
+      <<set $daily.huntRemyCamp to true>>
+      <<lanSwitch 'A group of people sit outside a row of tents. One of them gets up and reaches for a net.' '一排帐篷前坐着几个人。其中一个站起身，伸手去拿网。'>>
+      <<if _camp>><span class="red"><<lanSwitch ' You recognise the uniforms. Remy’s men.' '你认出了那身制服。是雷米的手下。'>></span><</if>>
+    <</if>>
+    <br><br>
+    <<childname $BirdTower.hunt.leader>><<lanSwitch ' begins to circle over the tents.' '开始在帐篷上空盘旋。'>>
+    <br><br>
+    <<lanLink ["Avoid them", "避开他们"] "Deadwood Reblooms BirdTower Hunt Ignore">>
+      <<endevent>>
+    <</lanLink>>
+    <br>
+  <</if>>
+<<elseif $daily.emptyCampNorth is $bird.hunts.distanceNorth and $daily.emptyCampEast is $bird.hunts.distanceEast>>
+  <<if Time.dayState isnot "night">>
+    <<if $daily.emptyCamp>>
+      <<language>>
+        <<option 'EN'>>
+          You are above the abandoned camp.
+        <<option 'CN'>>
+          你在废弃营地的上空。
+      <</language>>
+    <<else>>
+      <<language>>
+        <<option 'EN'>>
+          You see an open clearing with a smoking fire pit in the middle. Trash and other items are scattered around. It looks like someone stayed here. They may have left behind things useful to you.
+        <<option 'CN'>>
+          你看到一个开阔空地，中间有一个冒烟的火坑。垃圾和其他物品散落在四周。看起来有人曾在这里逗留过。他们可能留下了一些对你有用的东西。
+      <</language>>
+    <</if>>
+    <br><br>
+    <<if $daily.emptyCampLoot is 0>>
+      <span class="purple"><<lanSwitch 'It has already been picked clean.' '已经被洗劫一空了。'>></span>
+      <br><br>
+    <<else>>
+      <<lanLink ["Land (0:02)", "着陆 (0:02)"] "Deadwood Reblooms BirdTower Hunt Scavenge Party Site">>
+        <<endevent>>
+        <<bird_pass 2>>
+      <</lanLink>>
+      <br><br>
+    <</if>>
+  <<else>>
+    <<language>>
+      <<option 'EN'>>
+        You see a bonfire blazing in an open clearing, surrounded by crowds of people who seem to be dancing and enjoying themselves. There are too many people here now for you to approach.
+      <<option 'CN'>>
+        你看到一片开阔的空地上篝火熊熊，周围围满了人，他们似乎在跳舞和享乐。现在这里的人太多，你无法靠近。
+    <</language>>
+    <br><br>
+    <<lanSwitch 'The moving figures seem to confuse your children quite a bit. ' '这些移动的人影似乎让你的孩子感到相当迷惑。'>><<lanSwitch 'They circle the column of smoke above the bonfire a few times.' '他们绕着篝火上空的烟柱飞行了几圈。'>>
+    <br>
+    <<language>>
+      <<option 'EN'>>
+        The people are busy with their party and have not noticed you.
+      <<option 'CN'>>
+        这些人正忙于派对，没有发现你们。
+    <</language>>
+    <br>
+    <<if maplebirch.get('BirdTower').selectTrait("sympathy")>>
+      <<childrenNames _bird_candidate_ids>><<lanSwitch ' sing softly beside you, following the music from the crowd.' '在你身边轻轻地跟着人群中的音乐声鸣唱。'>><<lstress>><<stress -5>>
+    <</if>>
+    <br><br>
+  <</if>>
+  <<deadwood-reblooms-birdtower-hunt-return "airborne">>
+<<elseif ($bird.hunts.distanceNorth is -3 and $bird.hunts.distanceEast is 3) or ($bird.hunts.distanceNorth is -3 and $bird.hunts.distanceEast is -3)>>
+  <<language>>
+    <<option 'EN'>>
+      There's a tall pillar of stone at the top of a hill nearby. The bottom is completely overgrown, but a path manages to cleave through the underbrush.
+    <<option 'CN'>>
+      附近一座山顶上有一根高高的石柱。石柱底部完全被茂密的植物覆盖，其间一条小路穿过了灌木丛。
+  <</language>>
+  <<if Time.dayState is "night">>
+    <<language>>
+      <<option 'EN'>>
+        It would make a good ambush point, but it's too dark.
+      <<option 'CN'>>
+        这是个伏击的好地方，但现在太暗了。
+    <</language>>
+    <br><br>
+  <<else>>
+    <<language>>
+      <<option 'EN'>>
+        It would be a good place to set up an ambush.
+      <<option 'CN'>>
+        这是个伏击的好地方。
+    <</language>>
+    <br><br>
+    <<lanLink ["Land (0:02)", "着陆 (0:02)"] "Bird Hunt Ambush Point">>
+      <<endevent>>
+      <<bird_pass 2>>
+    <</lanLink>>
+    <br>
+  <</if>>
+  <<deadwood-reblooms-birdtower-hunt-return "airborne">>
+<<else>>
+  <<addinlineevent "babyhawk_hunt_nothing" _flight_hunt_chance.nothing>>
+    <<rng 3 'deadwood'>>
+    <<lanSwitch 'You fly on for a while without spotting anything. ' '你又飞了一阵，还是一无所获。'>>
+    <<switch $rng>>
+      <<case 1>>
+      <<case 2>>
+        <<switch Weather.precipitation>>
+          <<case "none">>
+            <<if !Weather.overcast>>
+              <<switch Time.dayState>>
+                <<case "dawn">>
+                  <<lanSwitch 'The first light on the horizon wakes you up a little.' '天边泛起了鱼肚白，你也清醒了些。'>><<stress -6>><<lstress>>
+                <<case "day">>
+                  <<lanSwitch 'You glide through the air, enjoying the warm sunlight.' '你在空中滑翔着，享受着温暖的阳光。'>><<stress -6>><<lstress>>
+                <<case "dusk">>
+                  <<lanSwitch 'The last light of sunset blankets the moor.' '日落余晖笼罩着荒原。'>><<stress -6>><<lstress>>
+                <<case "night">>
+                  <<lanSwitch 'Night has fallen over the moor, yet it is unexpectedly peaceful.' '荒原已经入夜了，却出乎意料的安宁。'>><<stress -6>><<lstress>>
+              <</switch>>
+            <<else>>
+              <<lanSwitch 'A strong gust sweeps past, letting you glide steadily for a few minutes.' '一阵强风拂过，让你安稳地滑行了几分钟。'>><<stress -6>><<lstress>>
+            <</if>>
+          <<case "rain">>
+            <<lanSwitch 'The rain stings your face. Beside you, <<childname $BirdTower.hunt.leader>> snaps at the drops.' '雨点打得你脸疼。身旁的<<childname $BirdTower.hunt.leader>>张着嘴去接雨。'>><<stress 6>><<gstress>>
+          <<case "snow">>
+            <<lanSwitch 'Snow hides the ground. <<childname $BirdTower.hunt.leader>> gives a shake, scattering snow from <<childhis $BirdTower.hunt.leader>> wings into your face.' '雪下得连地面都看不清了。<<childname $BirdTower.hunt.leader>>抖了抖翅膀，扬了你一脸雪。'>><<stress -6>><<trauma -3>><<lstress>><<ltrauma>>
+        <</switch>>
+      <<case 3>>
+        <<if $BirdTower.hunt.ids.length gt 1>>
+          <<lanSwitch "You glide along behind the children as they chase each other's tails." '小鹰们在半空中追逐着彼此的尾巴。你展翅滑翔，跟在后头。'>>
+        <<else>>
+          <<lanSwitch 'You bank to the left. <<childname $BirdTower.hunt.leader>> follows. You bank to the right. So does <<childhe $BirdTower.hunt.leader>>.' '你往左一偏，<<childname $BirdTower.hunt.leader>>也跟着往左偏。你又往右一偏，<<childhe $BirdTower.hunt.leader>>也照做了。'>>
+        <</if>><<trauma -3>><<ltrauma>>
+    <</switch>>
+    <br><br>
+    <<endevent>>
+    <<set $phase to 2>>
+    <<deadwood-reblooms-birdtower-hunt-return "airborne">>
+  <</addinlineevent>>
+  <<addinlineevent "babyhawk_hunt_camp" _flight_hunt_chance.materials>>
+    <<language>>
+      <<option 'EN'>>
+        You notice the remains of a campsite. Perhaps there is still something worth taking.
+      <<option 'CN'>>
+        你注意到一处废弃的营地。或许还留着值得带走的东西。
+    <</language>>
+    <br><br>
+    <<lanLink ["Search the area (0:05)", "搜索这片地区 (0:05)"] "Deadwood Reblooms BirdTower Hunt Camp">>
+      <<bird_pass 5>>
+    <</lanLink>>
+    <br>
+    <<lanLink ["Ignore", "无视"] "Deadwood Reblooms BirdTower Hunt Ignore">>
+      <<endevent>>
+    <</lanLink>>
+    <br>
+  <</addinlineevent>>
+  <<addinlineevent "babyhawk_hunt_dead_tree" _flight_hunt_chance.materials>>
+    <<lanSwitch 'You find a tree that has lost all its leaves. Though it looks old and withered, its branches still look healthy enough to use for your nest. ' '你发现了一棵叶子掉光的树。虽然它看着枯老凋零，但树枝还算结实，可以用来筑巢。 '>>
+    <br><br>
+    <<lanLink ["Land (0:05)", "着陆 (0:05)"] "Deadwood Reblooms BirdTower Hunt Dead Tree">>
+      <<bird_pass 5>>
+    <</lanLink>>
+    <br>
+    <<lanLink ["Ignore", "无视"] "Deadwood Reblooms BirdTower Hunt Ignore">>
+      <<endevent>>
+    <</lanLink>>
+    <br>
+  <</addinlineevent>>
+  <<addinlineevent "babyhawk_hunt_sticks" _flight_hunt_chance.materials>>
+    <<language>>
+      <<option 'EN'>>
+        You notice a pile of thick branches.
+      <<option 'CN'>>
+        你注意到一堆粗大的树枝。
+    <</language>>
+    <br><br>
+    <<lanLink ["Land (0:05)", "着陆 (0:05)"] "Deadwood Reblooms BirdTower Hunt Sticks">>
+      <<bird_pass 5>>
+    <</lanLink>>
+    <br>
+    <<lanLink ["Ignore", "无视"] "Deadwood Reblooms BirdTower Hunt Ignore">>
+      <<endevent>>
+    <</lanLink>>
+    <br>
+  <</addinlineevent>>
+  <<addinlineevent "babyhawk_hunt_leaves" _flight_hunt_chance.materials>>
+    <<lanSwitch 'You find a large patch of fallen leaves on the ground.' '你发现地上有一大片散落的叶子。'>>
+    <<if Time.season is "winter" or Time.season is "autumn">>
+      <<lanSwitch 'Among the withered branches, these leaves stand out especially and look very high quality.' '这些叶子在枯萎的枝叶间显得尤其突出，看起来质量很高。'>>
+    <</if>>
+    <<lanSwitch 'These leaves would be very suitable for building a nest.' '这些叶子会很适合用来建巢的。'>>
+    <br><br>
+    <<lanLink ["Land (0:05)", "着陆 (0:05)"] "Deadwood Reblooms BirdTower Hunt Leaves">>
+      <<bird_pass 5>>
+    <</lanLink>>
+    <br>
+    <<lanLink ["Ignore", "无视"] "Deadwood Reblooms BirdTower Hunt Ignore">>
+      <<endevent>>
+    <</lanLink>>
+    <br>
+  <</addinlineevent>>
+  <<set _bird_hunt_weight to _flight_hunt_chance.materials - Math.floor($bird.hunts.distanceEast / 2)>>
+  <<addinlineevent "babyhawk_hunt_underbrush" _bird_hunt_weight>>
+    <<language>>
+      <<option 'EN'>>
+        You notice a clump of withered branches and leaves. Perhaps materials could be gathered from it easily.
+      <<option 'CN'>>
+        你注意到一簇枯萎的枝叶。也许能从这里面轻松收集到材料。
+    <</language>>
+    <br><br>
+    <<lanLink ["Land (0:05)", "着陆 (0:05)"] "Deadwood Reblooms BirdTower Hunt Underbrush">>
+      <<bird_pass 5>>
+    <</lanLink>>
+    <br>
+    <<lanLink ["Ignore", "无视"] "Deadwood Reblooms BirdTower Hunt Ignore">>
+      <<endevent>>
+    <</lanLink>>
+    <br>
+  <</addinlineevent>>
+  <<set _bird_hunt_weight to _flight_hunt_chance.materials + Math.floor($bird.hunts.distanceEast / 2)>>
+  <<addinlineevent "babyhawk_hunt_flowers" _bird_hunt_weight>>
+    <<language>>
+      <<option 'EN'>>
+        You notice a brightly coloured patch of flowers.
+      <<option 'CN'>>
+        你注意到一片颜色鲜亮的花丛。
+    <</language>>
+    <br><br>
+    <<lanLink ["Land (0:05)", "着陆 (0:05)"] "Deadwood Reblooms BirdTower Hunt Flowers">>
+      <<bird_pass 5>>
+    <</lanLink>>
+    <br>
+    <<lanLink ["Ignore", "无视"] "Deadwood Reblooms BirdTower Hunt Ignore">>
+      <<endevent>>
+    <</lanLink>>
+    <br>
+  <</addinlineevent>>
+  <<addinlineevent "babyhawk_hunt_lurkers_1" _flight_hunt_chance.lurkers>>
+    <<if maplebirch.get('BirdTower').leaderTrait is "dominant">>
+      <<childname $BirdTower.hunt.leader>><<lanSwitch ' lets out a small screech to get your attention. You see some lurkers on the grass. They seem to be resting. ' '发出一声小小的尖鸣，引起你的注意。你看见草地上有些潜伏者。它们似乎正在休息。 '>><<childHe $BirdTower.hunt.leader>><<lanSwitch ' lets out another low screech, signalling a desire to attack.' '发出另一声压低的尖鸣，表明想要发动袭击。'>>
+    <<else>>
+      <<language>>
+        <<option 'EN'>>
+          You find some lurkers on the grass. They seem to be resting.
+        <<option 'CN'>>
+          你发现草地上有些潜伏者。它们似乎正在休息。
+      <</language>>
+    <</if>>
+    <br><br>
+    <<lanLink ["Hunt them (0:05)", "狩猎它们 (0:05)"] "Deadwood Reblooms BirdTower Hunt Lurkers Lot">>
+      <<bird_pass 5>>
+    <</lanLink>>
+    <br>
+    <<lanLink ["Ignore them", "无视它们"] "Deadwood Reblooms BirdTower Hunt Ignore">>
+      <<endevent>>
+    <</lanLink>>
+    <br>
+  <</addinlineevent>>
+  <<addinlineevent "babyhawk_hunt_lurkers_2" _flight_hunt_chance.lurkers>>
+    <<language>>
+      <<option 'EN'>>
+        You notice a lone lurker moving along.
+      <<option 'CN'>>
+        你注意到有只潜伏者孤零零地前进着。
+    <</language>>
+    <br><br>
+    <<lanLink ["Hunt (0:05)", "狩猎 (0:05)"] "Deadwood Reblooms BirdTower Hunt Lurkers Few">>
+      <<bird_pass 5>>
+    <</lanLink>>
+    <br>
+    <<lanLink ["Ignore", "无视"] "Deadwood Reblooms BirdTower Hunt Ignore">>
+      <<endevent>>
+    <</lanLink>>
+    <br>
+  <</addinlineevent>>
+  <<addinlineevent "babyhawk_hunt_shiny" _flight_hunt_chance.valuables>>
+    <<lanSwitch 'A shining glint in the mire catches your eye' '泥沼里有一个闪光的亮点吸引了你的目光'>>
+    <<if maplebirch.get('BirdTower').selectTrait("clever")>>
+      <<lanSwitch " and " "和">><<childrenNames _bird_candidate_ids>><<lanSwitch "'s attention" "的目光">>
+    <</if>>
+    <<lanSwitch "." "。">>
+    <br><br>
+    <<lanLink ["Investigate (0:05)", "调查 (0:05)"] "Deadwood Reblooms BirdTower Hunt Shiny">>
+      <<bird_pass 5>>
+    <</lanLink>>
+    <br>
+    <<lanLink ["Ignore", "无视"] "Deadwood Reblooms BirdTower Hunt Ignore">>
+      <<endevent>>
+    <</lanLink>>
+    <br>
+  <</addinlineevent>>
+  <<addinlineevent "babyhawk_hunt_shiny_pond" _flight_hunt_chance.valuables>>
+    <<if maplebirch.get('BirdTower').selectTrait("clever")>>
+      <<childrenNames _bird_candidate_ids>><<lanSwitch ' let out a small screech at the ground.' '冲着地面发出一声小小的尖鸣。'>>
+    <</if>>
+    <<lanSwitch 'You notice something glinting deep in the pond. Perhaps there is something interesting beneath the surface. ' '你发现池塘深处有东西在一闪一闪。也许水面之下有什么有趣的东西。 '>>
+    <br><br>
+    <<lanLink ["Prepare to dive (0:05)", "准备下水 (0:05)"] "Deadwood Reblooms BirdTower Hunt Pond Dive">>
+      <<bird_pass 5>>
+      <<set $phase to 0>>
+    <</lanLink>>
+    <br>
+    <<lanLink ["Ignore", "无视"] "Deadwood Reblooms BirdTower Hunt Ignore">>
+      <<endevent>>
+    <</lanLink>>
+    <br>
+  <</addinlineevent>>
+  <<addinlineevent "babyhawk_hunt_animals_1" _flight_hunt_chance.other>>
+    <<rng 2 'deadwood'>><<set _beastGen to ($rng is 1 ? "cat" : "fox")>>
+    <<if _beastGen is "cat">>
+      <<beastNEWinit 1 cat>>
+    <<else>>
+      <<beastNEWinit 1 fox>>
+    <</if>>
+    <<lanSwitch 'You spot a lone ' '你发现下方有只孤零零的'>><<beasttype>><<lanSwitch ' below.' '。'>>
+    <<rng 100 'deadwood'>>
+    <<if $rng gte 60>>
+      <<set $phase to 1>>
+      <<bHes>>
+      <<if $monster isnot 1>>
+        <<lanSwitch " carrying something in <<bhis>> mouth." "嘴里叼着什么。">>
+      <<else>>
+        <<lanSwitch " holding something." "拿着什么东西。">>
+      <</if>>
+    <</if>>
+    <br><br>
+    <<if maplebirch.get('BirdTower').selectTrait("sympathy")>>
+      <<childrenNames _bird_candidate_ids>><<lanSwitch ' chirp eagerly and circle around you, as if hoping you will stop to watch the ' '热切地叽喳叫，在你身边盘旋飞行，似乎希望你停下来观察'>><<beasttype>><<lanSwitch '.' '。'>><br><br>
+    <</if>>
+    <<lanLink ["Watch (0:05)", "观察 (0:05)"] "Deadwood Reblooms BirdTower Hunt Animal Watch">>
+      <<trauma -3>>
+      <<bird_pass 5>>
+    <</lanLink>><<ltrauma>>
+    <br>
+    <<lanLink ["Land (0:05)", "着陆 (0:05)"] "Deadwood Reblooms BirdTower Hunt Animal Land">>
+      <<bird_pass 5>>
+    <</lanLink>>
+    <br>
+    <<lanLink ["Screech", "尖叫"] "Deadwood Reblooms BirdTower Hunt Animal Screech">>
+      <<stress -3>>
+    <</lanLink>><<lstress>>
+    <br>
+    <<lanLink ["Ignore", "无视"] "Deadwood Reblooms BirdTower Hunt Ignore">>
+      <<endevent>>
+    <</lanLink>>
+    <br>
+  <</addinlineevent>>
+  <<addinlineevent "bird_hunt_animals_2" _flight_hunt_chance.other>>
+    <<beastNEWinit 1 fox>><<beastPARTNERinit 1 fox 0>>
+    <<lanSwitch 'Two <<beastsplural>> are rolling about in the grass. From up here, you can’t tell if they’re playing or fighting.' '两只<<beastsplural>>在草丛里滚作一团。离得太远，你看不清是在玩，还是打起来了。'>>
+    <br><br>
+    <<if maplebirch.get('BirdTower').selectTrait("sympathy")>>
+      <<childrenNames _bird_candidate_ids>><<lanSwitch ' stare at them intently, seeming very interested.' '目不转睛地盯着它们，似乎很感兴趣。'>><br><br>
+    <</if>>
+    <<lanLink ["Land nearby (0:05)", "在附近落地 (0:05)"] "Deadwood Reblooms BirdTower Hunt Foxes Land">>
+      <<bird_pass 5>>
+    <</lanLink>>
+    <br>
+    <<lanLink ["Screech", "尖叫"] "Deadwood Reblooms BirdTower Hunt Animal Screech">>
+      <<stress -3>>
+      <<set $phase to 4>>
+    <</lanLink>><<lstress>>
+    <br>
+    <<lanLink ["Ignore", "无视"] "Deadwood Reblooms BirdTower Hunt Ignore">>
+      <<endevent>>
+    <</lanLink>>
+    <br>
+  <</addinlineevent>>
+  <<set _bird_hunt_weight to Math.floor($bird.hunts.distanceNorth / 2)>>
+  <<addinlineevent "babyhawk_hunt_people_watch" _bird_hunt_weight>>
+    <<language>>
+      <<option 'EN'>>
+        You spot two people walking across the moor.
+      <<option 'CN'>>
+        你发现两个人在荒原上走着。
+    <</language>>
+    <br><br>
+    <<if maplebirch.get('BirdTower').selectTrait("sympathy")>>
+      <<lanSwitch '<<childname _bird_candidate_ids[0]>> dips lower for a better look.' '<<childname _bird_candidate_ids[0]>>又往下飞了一截，想看个仔细。'>><br><br>
+    <</if>>
+    <<lanLink ["Follow (0:10)", "跟上 (0:10)"] "Deadwood Reblooms BirdTower Hunt People Watching">>
+      <<bird_pass 10>>
+    <</lanLink>>
+    <br>
+    <<lanLink ["Ignore", "无视"] "Deadwood Reblooms BirdTower Hunt Ignore">>
+      <<endevent>>
+    <</lanLink>>
+    <br>
+  <</addinlineevent>>
+  <<if !$daily.birdPlaneChase>>
+    <<addinlineevent "babyhawk_hunt_plane" _flight_hunt_chance.other>>
+      <<set $daily.birdPlaneChase to true>>
+      <<language>>
+        <<option 'EN'>>
+          You hear a drone overhead and look up. A plane. <<childname>> spots it too. You hear an excited shriek, and a wingtip brushes your ear.
+        <<option 'CN'>>
+          头顶传来一阵轰鸣。你抬头一看，是架飞机。<<childname>>也瞧见了。耳边一声尖叫，翅尖擦着你的耳朵扫了过去。
+      <</language>>
+      <br><br>
+      <<lanLink ["Give chase (0:05)", "追上去 (0:05)"] "Deadwood Reblooms BirdTower Hunt Plane Chase">><<bird_pass 5>><</lanLink>>
+      <br>
+      <<lanLink ["Ignore", "无视"] "Deadwood Reblooms BirdTower Hunt Ignore">><<endevent>><</lanLink>>
+      <br>
+    <</addinlineevent>>
+  <</if>>
+  <<if !$BirdTower.seen.orphan_nest and (_distanceNorthSouth gte 4 or _distanceEastWest gte 4) and maplebirch.get('BirdTower').hasOrphan>>
+    <<set _chance to 1>>
+    <<if $BirdTower.hunt.leader is $orphanHawkChildId>>
+      <<set _chance += 1>>
+    <</if>>
+    <<if $bird.hunts.goal is "babyhawk">>
+      <<set _chance += 1>>
+    <</if>>
+    <<addinlineevent "babyhawk_hunt_orphan" _chance>>
+      <<childSelect $orphanHawkChildId>>
+      <<language>>
+        <<option 'EN'>>
+          <<childname>> gives a sharp cry and dives towards a patch of scrub. You can see no sign of prey.
+        <<option 'CN'>>
+          <<childname>>忽然尖叫一声，朝一片灌木丛俯冲下去。你没瞧见底下有什么猎物。
+      <</language>>
+      <br><br>
+      <<lanLink ["Follow (0:05)", "跟上去 (0:05)"] "Deadwood Reblooms BirdTower Hunt OrphanHawk Nest">>
+        <<set $BirdTower.seen.orphan_nest to true>>
+        <<bird_pass 5>>
+      <</lanLink>>
+      <br>
+    <</addinlineevent>>
+  <</if>>
+  <<runeventpool>>
+<</if>>

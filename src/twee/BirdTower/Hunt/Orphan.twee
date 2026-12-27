@@ -1,0 +1,96 @@
+:: Deadwood Reblooms BirdTower Hunt OrphanHawk Nest
+<<effects>><<childSelect $orphanHawkChildId>>
+<<language>>
+  <<option 'EN'>>
+    You land beside the bushes. <<childname>> is already up to <<childhis>> eyes in a tangle of twigs. Each time you pull a branch out, <<childhe>> dives a little deeper.<br>
+    A few of the twigs are still woven together. You recognise the crooked tree above you. <span class="blue">This is where you found <<childhim>>.</span>
+  <<option 'CN'>>
+    你落在灌木丛旁。<<childname>>一头扎进了乱枝堆里。你扒掉一根树枝，<<childhe>>就往里钻一点。<br>
+    几根细枝还编在一起。你抬头认出了那棵歪脖子树。<span class="blue">当初你就是在这儿捡到<<childhim>>的。</span>
+<</language>>
+<br><br>
+<<switch $speech_attitude>>
+  <<case "bratty">>
+    <<lanSwitch '"What have you got stashed in there, then?"' '“在里头藏了什么宝贝啊？”'>>
+  <<case "meek">>
+    <<lanSwitch '"D-do you miss it here?"' '“你、你想家了吗？”'>>
+  <<default>>
+    <<lanSwitch '"Did you leave something in the nest?"' '“有东西落在巢里了？”'>>
+<</switch>>
+<<lanSwitch 'You crouch down to help.' '你蹲下来帮忙。'>>
+<<if maplebirch.get('BirdTower').party.length gt 1>>
+  <<lanSwitch 'The others join in, scattering twigs everywhere.' '其他孩子也凑过来帮忙，扒得树枝满地都是。'>>
+<</if>>
+<br><br>
+<<lanLink ["Search the nest (0:05)", "翻找旧巢 (0:05)"] "Deadwood Reblooms BirdTower Hunt OrphanHawk Nest 2">>
+  <<bird_pass 5>>
+<</lanLink>><br>
+
+:: Deadwood Reblooms BirdTower Hunt OrphanHawk Nest 2
+<<effects>><<childSelect $orphanHawkChildId>>
+<<language>>
+  <<option 'EN'>>
+    All you turn up is a handful of beetles. <<childname>> flies up to a high branch. You call <<childhis>> name twice. <<childHe>> keeps looking out over the moor.<br>
+    You remember the new arrivals at the orphanage. Some would sit by the window till it got dark.
+  <<option 'CN'>>
+    你只翻出几只甲虫。<<childname>>飞上了高处的树枝。你喊了两声，<<childhe>>还是望着远处的荒原。<br>
+    你想起孤儿院里那些刚来的孩子。有几个也这样，坐在窗边，一坐就坐到天黑。
+<</language>> <<gtrauma>><<trauma 3>>
+<br><br>
+<<if maplebirch.get('BirdTower').selectTrait("sympathy")>>
+  <<run _bird_candidate_ids.delete($orphanHawkChildId)>>
+  <<if _bird_candidate_ids.length>>
+    <<lanSwitch 'There’s a rustle of wings as <<childrenNames _bird_candidate_ids>> settle beside <<childhim>>.' '翅膀扑棱了几下，<<childrenNames _bird_candidate_ids>>也飞上枝头，挨着<<childhim>>停了下来。'>><br>
+  <</if>>
+<</if>>
+<<lanSwitch 'The ground gives way a little under your heel. You scrape back the loose earth between the roots.' '脚后跟往下一陷。你蹲下来，拨开树根间的浮土。'>>
+<<set _only_chick to maplebirch.get('BirdTower').count is 1>>
+<<set _antique to !_only_chick and $museumAntiques.antiques.antiquegoldring is "notFound">>
+<<if _only_chick>>
+  <<deadwood-reblooms-chick-icon "Gold Ring">>
+  <<language>>
+    <<option 'EN'>>
+      A pair of folded wings is engraved on a <span class="gold">gold band</span>. You hold it up. <<childname>> comes down for a closer look. The stone is the exact colour of <<childhis>> eyes.
+    <<option 'CN'>>
+      一枚<span class="gold">金戒指</span>，戒身上刻着一对收拢的翅膀。你把戒指举起来，<<childname>>立刻飞下来，凑到你手边。那颗宝石的颜色跟<<childhis>>的眼睛一模一样。
+  <</language>> <<lltrauma>><<trauma -10>>
+<<elseif _antique>>
+  <<lanSwitch 'You find a <span class="gold">gold ring</span> set with a black stone.' '你摸到一枚镶着黑宝石的<span class="gold">金戒指</span>。'>>
+<<else>>
+  <<lanSwitch 'You find a little brass ring set with a bead of dark glass.' '你摸到一枚小小的黄铜戒指，上面嵌着一颗深色玻璃珠。'>>
+<</if>>
+<br><br>
+<<lanSwitch 'You close your hand over the ring. <<childname>> nudges your fingers apart, chirping impatiently.' '你一合拢手掌，<<childname>>就急得直叫，一个劲儿地拱你的手指。'>>
+<br><br>
+<<if _antique>>
+  <<lanLink ["Keep the ring", "收下戒指"] "Deadwood Reblooms BirdTower Hunt OrphanHawk RingForAntique">>
+    <<run maplebirch.get('BirdTower').settleOrphanRing('antique')>>
+  <</lanLink>><br>
+<</if>>
+<<lanLink ["Let your child keep it", "把戒指留给孩子"] "Deadwood Reblooms BirdTower Hunt OrphanHawk RingForToy">>
+  <<run maplebirch.get('BirdTower').settleOrphanRing(_only_chick ? 2 : 1)>>
+<</lanLink>><br>
+
+:: Deadwood Reblooms BirdTower Hunt OrphanHawk RingForAntique
+<<effects>>
+<<if $BirdTower.ring.taken>>
+  <<wearProp "antique gold ring">>
+  <<lanSwitch 'You rub the dirt off the gold. Tiny bunches of grapes surround the black gemstone. <span class="gold">It looks valuable.</span>' '你擦去戒指上的泥，黑宝石周围露出一串串细小的葡萄纹。<span class="gold">这枚金戒指看起来很值钱。</span>'>>
+  <br><br>
+<</if>>
+<<deadwood-reblooms-birdtower-hunt-return>>
+
+:: Deadwood Reblooms BirdTower Hunt OrphanHawk RingForToy
+<<effects>><<childSelect $orphanHawkChildId>>
+<<if $BirdTower.ring.kept>>
+  <<language>>
+    <<option 'EN'>>
+      You open your hand. <<if $cmonster>><<childname>> slips the ring onto a finger and holds it up for you to admire.<<else>><<childname>> takes the ring in <<childhis>> beak and tucks it carefully into one talon.<</if>>
+      You get a soft trill in your ear.
+    <<option 'CN'>>
+      你摊开手。<<if $cmonster>><<childname>>把戒指往指头上一套，伸到你眼前给你看。<<else>><<childname>>叼起戒指，小心地用爪子攥住。<</if>>
+      耳边响起一声轻快的啾鸣。
+  <</language>>
+  <br><br>
+<</if>>
+<<deadwood-reblooms-birdtower-hunt-return>>

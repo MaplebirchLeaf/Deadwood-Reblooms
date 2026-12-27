@@ -1,3 +1,4 @@
+import type { BirdTowerState } from '../src/module/BirdTower';
 import type { HandItem, HandSlot } from '../src/module/Equipment/Hands';
 import type { CarryState } from '../src/module/Equipment/Carry';
 import type { CountrysideState } from '../src/module/Countryside';
@@ -35,6 +36,7 @@ declare module 'twine-sugarcube/userdata' {
     Finance: FinanceState;
     Countryside: CountrysideState;
     Equipment: CarryState;
+    BirdTower: BirdTowerState;
     LifeSimulation: LifeSimulationState;
     Temple: TempleState;
     MoreTransformations: MoreTransformationsState;

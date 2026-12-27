@@ -1,0 +1,121 @@
+:: Deadwood Reblooms BirdTower Daily Events [widget]
+/*args[0] - location, args[1] - passageExit*/
+<<widget "deadwood-reblooms-birdtower-events">>
+  <<if _args[0] and maplebirch.get('BirdTower').selectActive(_args[0])>>
+    <<set $childPassageExit to _args[1]>>
+    <<if _bird_candidate_ids.length is 1 or maplebirch.get('DeadwoodReblooms').random.int(0, 100) gt 40>>
+      <<addevent "deadwood-reblooms-birdtower-single-event">>
+    <<else>>
+      <<addevent "deadwood-reblooms-birdtower-group-event">>
+    <</if>>
+  <</if>>
+<</widget>>
+<<widget "deadwood-reblooms-birdtower-care">>
+  <<set _grounded to $childSelected.development.stage is 'Fledgling' or $childSelected.development.grow_hint_subadult>>
+  <<set _hawk_nearby to $bird.state is 'home' and $bird.activity isnot 'sleep' and !$bird.injured>>
+  <<if _hawk_nearby>><<npc "Great Hawk">><</if>>
+<</widget>>
+<<widget "deadwood-reblooms-birdtower-care-links">>
+  <<if $cmonster is 1 and $lactating is 1 and $settings.breastFeedingEnabled and $milk_amount gte 1>>
+    <<lanLink ["Breast feed (0:30)", "哺乳 (0:30)"] "Deadwood Reblooms BirdTower BreastFeed">>
+      <<set $pregnancyStats.childBreastfedInteractions++>>
+      <<pass 30>>
+    <</lanLink>>
+    <br>
+  <</if>>
+  <<lanLink ["Cuddle (0:30)", "拥抱 (0:30)"] "Deadwood Reblooms BirdTower Cuddle">>
+    <<pass 30>>
+  <</lanLink>>
+  <br>
+  <<if !$worn.face.type.includes('gag')>>
+    <<lanLink ["Talk (0:30)", "说话 (0:30)"] "Deadwood Reblooms BirdTower Talk">><<pass 30>><</lanLink>><br>
+  <</if>>
+  <<lanLink ["Play (0:30)", "玩耍 (0:30)"] "Deadwood Reblooms BirdTower Play">>
+    <<pass 30>>
+  <</lanLink>>
+<</widget>>
+<<widget "deadwood-reblooms-birdtower-single-event">>
+  <<set _bird_child_id to maplebirch.get('DeadwoodReblooms').random.pick(_bird_candidate_ids)>>
+  <<childSelect _bird_child_id>><br><br>
+  <<switch $childRecords[_bird_child_id].development.stage>>
+    <<case "Fledgling" "Subadult">>
+      <<if maplebirch.get('DeadwoodReblooms').random.int(0,1) is 1>>
+        <<lanSwitch '<<childname>> hops into your arms. As you pat <<childhis>> back, a pair of wings flutters against your wrists.' '<<childname>>一下蹦进你怀里。你拍拍<<childhis>>的背，一双翅膀扑棱着扫过你的手腕。'>><br><br>
+        <<deadwood-reblooms-birdtower-care-links>>
+      <<else>>
+        <<language>>
+          <<option 'EN'>>
+            You see <<childname>> in the nest, head down, pecking at something. As soon as you come close, <<childhe>> sits up straight and <<childgiggles>>.
+          <<option 'CN'>>
+            你看到<<childname>>正在鸟巢里低头啄弄着什么。你一靠近，<<childhe>>立马坐正，<<childgiggles>>。
+        <</language>>
+        <<if maplebirch.get('DeadwoodReblooms').random.int(20) is 1>>
+          <<language>>
+            <<option 'EN'>>
+              Behind <<childhim>>, a few twigs are sticking out of a fresh hole in the nest.
+            <<option 'CN'>>
+              <<childHe>>身后好几根树枝翘了起来，巢底多了个小窟窿。
+          <</language>>
+        <<else>>
+          <<language>>
+            <<option 'EN'>>
+              <<childHe>> looks happy to see you!
+            <<option 'CN'>>
+              <<childHe>>见到你似乎很开心！
+          <</language>>
+          <<stress -12>><<llstress>>
+        <</if>>
+        <br><br>
+        <<lanLink ["Continue", "继续"] $childPassageExit>>
+          <<unset $childPassageExit>>
+          <<endevent>>
+        <</lanLink>>
+      <</if>>
+    <<case "Immature">>
+      <<if maplebirch.get('DeadwoodReblooms').random.int(0,1) is 1>>
+        <<lanSwitch 'You look around for <<childname>>. A pair of wings closes over your eyes from behind.' '你正四下找<<childname>>，一双翅膀从背后蒙住了你的眼睛。'>><br><br>
+        <<deadwood-reblooms-birdtower-care-links>>
+      <<else>>
+        <<switch $childRecords[_bird_child_id].development.trait>>
+          <<case "clumsy">>
+            <<lanSwitch '<<childname>> scrambles over the rim to greet you. One foot catches in the lining. You catch <<childhim>> before <<childhe>> tips out.' '<<childname>>急着爬出来迎你，一只脚却绊在了垫布上。你赶紧伸手接住了<<childhim>>。'>>
+          <<case "sympathy">>
+            <<lanSwitch '<<childname>> makes room for you in the nest, patting the bedding with one wing until you sit down.' '<<childname>>往旁边挪了挪，拿翅膀拍着空出来的地方，直到你坐下。'>>
+          <<case "clever">>
+            <<lanSwitch '<<childname>> watches you tuck a loose twig back into the nest. When you lean back, <<childhe>> pulls it out and waits.' '<<childname>>看你把一根松动的树枝塞回巢里。你刚直起腰，<<childhe>>又把它拔了出来，眼巴巴地看着你。'>>
+          <<case "dominant">>
+            <<lanSwitch '<<childname>> gives a sharp cry. You tap the rim of the nest. <<childHe>> tries again, louder. You let <<childhim>> win.' '<<childname>>尖叫了一声。你敲了敲巢沿。<<childHe>>又叫了一声，比刚才还响。这回你认输了。'>>
+        <</switch>>
+        <<stress -12>><<llstress>>
+        <br><br>
+        <<lanLink ["Continue", "继续"] $childPassageExit>>
+          <<unset $childPassageExit>>
+          <<endevent>>
+        <</lanLink>>
+      <</if>>
+    <<default>>
+      <<hawkSingles _bird_child_id>>
+  <</switch>>
+  <br>
+<</widget>>
+<<widget "deadwood-reblooms-birdtower-group-event">>
+  <br><br>
+  <<set $_first to maplebirch.get('DeadwoodReblooms').random.pluck(_bird_candidate_ids)>>
+  <<set $_second to maplebirch.get('DeadwoodReblooms').random.pluck(_bird_candidate_ids)>>
+  <<switch maplebirch.get('DeadwoodReblooms').random.int(0,3)>>
+    <<case 0>>
+      <<lanSwitch '<<childname $_first>> and <<childname $_second>> are rolling about in the nest. They pause, eye each other, then <<childname $_first>> starts smoothing the feathers on the back of <<childname $_second>>’s head.' '<<childname $_first>>和<<childname $_second>>在巢里滚成一团。闹够了，两只小鹰对望了一会儿。<<childname $_first>>凑过去，替<<childname $_second>>理起了脑后的羽毛。'>>
+    <<case 1>>
+      <<lanSwitch '<<childname $_first>> has <<childname $_second>> pinned down and is pulling out tufts of down. You separate them. They keep screeching at each other over your knees.' '<<childname $_first>>把<<childname $_second>>按在巢底，一撮一撮地拔毛。你赶紧把两只小鹰分开。隔着你的膝盖，两边还在对着叫。'>>
+      <<gstress>><<stress 6>>
+    <<case 2>>
+      <<lanSwitch '<<childname $_first>> and <<childname $_second>> have got their claws tangled. The more they flap, the worse it gets. You ease them apart. <<childname $_second>> hops away and starts preening as though nothing happened.' '<<childname $_first>>和<<childname $_second>>的爪子勾在了一起，越扑腾缠得越紧。你好不容易把爪子掰开，<<childname $_second>>一跳到旁边就若无其事地理起了羽毛。'>>
+    <<case 3>>
+      <<set $_find to either(lanSwitch('a tuft of red fox fur', '一撮红狐毛'),lanSwitch('a handful of ginger cat fur', '一团橘猫毛'),lanSwitch('a long vine', '一根长藤'),lanSwitch('the crooked end of a walking stick', '一截弯弯的手杖柄'),lanSwitch('a length of pointed metal', '半截带尖的铁杆'))>>
+      <<lanSwitch '<<childname $_first>> and <<childname $_second>> are huddled over something. You lean in for a look. Where on earth did they get ' '<<childname $_first>>和<<childname $_second>>脑袋凑着脑袋。你探头一看，巢里多了'>><<= $_find>><<lanSwitch '?' '。这是从哪儿弄来的？'>>
+  <</switch>>
+  <br><br>
+  <<lanLink ["Continue", "继续"] $childPassageExit>>
+    <<unset $childPassageExit>><<endevent>>
+  <</lanLink>>
+<</widget>>

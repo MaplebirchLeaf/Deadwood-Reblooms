@@ -1,0 +1,193 @@
+:: Deadwood Reblooms BirdTower Widgets [widget]
+
+<<widget "deadwood-reblooms-chicks">>
+  <<set $_chicks to $BirdTower.hunt.ids.length ? $BirdTower.hunt.ids : $BirdTower.scene.ids>>
+  <<switch _args[0]>>
+    <<case "you">>
+      <<if $_chicks.length gt 1>><<lanSwitch "you all" "你们">><<else>><<lanSwitch "you" "你">><</if>>
+    <<case "them">>
+      <<if $_chicks.length gt 1>><<lanSwitch "them" "他们">><<else>><<childhim $_chicks[0]>><</if>>
+    <<case "their">>
+      <<if $_chicks.length gt 1>><<lanSwitch "their" "他们的">><<else>><<childhis $_chicks[0]>><</if>>
+    <<default>>
+      <<if $_chicks.length gt 1>><<lanSwitch "the children" "孩子们">><<else>><<childname $_chicks[0]>><</if>>
+  <</switch>>
+<</widget>>
+
+<<widget "deadwood-reblooms-birdtower-story-clear">>
+  <<set $BirdTower.scene.ids to [], $BirdTower.scene.actors to []>>
+<</widget>>
+
+<<widget "deadwood-reblooms-chick-icon">>
+  <<if !$options.images>><<exit>><</if>>
+  <<switch _args[0]>>
+    <<case "children">>
+      <<set _nest_children to maplebirch.get('BirdTower').at('otherNest')>>
+      <<if !_nest_children.length>>
+        <<icon "bird-tower/tower.png">>
+      <<elseif _nest_children.length gte 2>>
+        <<set _first_nest_child to _nest_children[0].features>>
+        <<set _second_nest_child to _nest_children[1].features>>
+        <<if _first_nest_child.monster is _second_nest_child.monster>>
+          <<if _first_nest_child.monster is "monster">>
+            <<set _child_icon_filter_1 = "filter: " + setup.colours.getSkinCSSFilter(_first_nest_child.skinColour)>>
+            <<set _child_icon_filter_2 = "filter: " + setup.colours.getSkinCSSFilter(_second_nest_child.skinColour)>>
+            <span class="icon-container">
+              <<icon "bird-tower/child-harpies.png">>
+              <span @style="_child_icon_filter_1">
+                <<icon "bird-tower/child-harpies-skin2.png">>
+              </span>
+              <span @style="_child_icon_filter_2">
+                <<icon "bird-tower/child-harpies-skin1.png">>
+              </span>
+            </span>
+          <<else>>
+            <<icon "bird-tower/child-hawks.png">>
+          <</if>>
+        <<else>>
+          <<set _child_icon_filter = "filter: " + (_first_nest_child.monster is "monster" ? setup.colours.getSkinCSSFilter(_first_nest_child.skinColour) : setup.colours.getSkinCSSFilter(_second_nest_child.skinColour))>>
+          <span class="icon-container">
+            <<icon "bird-tower/child-birds.png">>
+            <span @style="_child_icon_filter">
+              <<icon "bird-tower/child-birds-skin.png">>
+            </span>
+          </span>
+        <</if>>
+      <<else>>
+        <<if _nest_children[0].features.monster is "monster">>
+          <<set _child_icon_filter = "filter: " + setup.colours.getSkinCSSFilter(_nest_children[0].features.skinColour)>>
+          <span class="icon-container">
+            <<icon "bird-tower/child-harpy.png">>
+            <span @style="_child_icon_filter">
+              <<icon "bird-tower/child-harpy-skin.png">>
+            </span>
+          </span>
+        <<else>>
+          <<icon "bird-tower/child-hawk.png">>
+        <</if>>
+      <</if>>
+    <<case "Gold Ring">>
+      <<if $BirdTower.ring.hint is 2>>
+        <<icon "antiques/antique-gold-ring.png">>
+      <<else>>
+        <<set _eye_colour to $BirdTower.ring.kept is 1 ? 'grey' : $childRecords[$orphanHawkChildId]?.features?.eyeColour>>
+        <span class="icon-container">
+          <<icon "bird-tower/gold-ring.png">>
+          <span @class="'eye-' + ((_eye_colour is 'pc' ? $eyeselect : _eye_colour) || 'hazel').replace(/ /g, '-')"><<icon "bird-tower/gold-ring-gem.png">></span>
+        </span>
+      <</if>>
+    <<default>>
+      <<icon "bird-tower/tower.png">>
+  <</switch>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-birdtower-hunters-return'>>
+  <<set $_returned to maplebirch.get('BirdTower').returned>>
+  <<set $_ids to $_returned.map(child => child.id)>>
+  <<if $_ids.length>>
+    <<childSelect $_ids[0]>>
+    <span class="teal"><<childrenNames $_ids>><<lanSwitch " came back." "回来了。">></span>
+    <<set $_loot to $_returned.filter(child => child.loot !== 'nothing')>>
+    <<= $_ids.length gt 1 ? lanSwitch("They", "他们") : "<<childHe>>">>
+    <<if $_loot.length>>
+      <<lanSwitch " brought back " "带回了">><<deadwood-reblooms-birdtower-hunters-loot $_loot>><<lanSwitch "." "。">>
+    <<else>>
+      <<lanSwitch " brought nothing back this time." "这次什么也没带回来。">>
+      <<if $_ids.length is 1>><<lanSwitch " You pat " "你摸了摸">><<childhis>><<lanSwitch " head." "的头。">><</if>>
+    <</if>>
+    <br><br>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-birdtower-hunters-loot'>>
+  <<set $_returned to _args[0]>>
+  <<set $_total to $_returned.length>>
+  <<for $_i to 0; $_i lt $_total; $_i++>>
+    <<set $_loot to $_returned[$_i].loot>>
+    <<switch $_loot>>
+      <<case "junk">>
+        <<birdicon "junk">><<lanSwitch "some glittering junk" "亮闪闪的杂物">>
+      <<case "leaves">><<birdicon $_loot>><<lanSwitch "large leaves" "大树叶">>
+      <<case "sticks">><<birdicon $_loot>><<lanSwitch "small branches" "小树枝">>
+      <<case "fabric">><<birdicon $_loot>><<lanSwitch "fabric" "布料">>
+      <<case "wood">><<birdicon $_loot>><<lanSwitch "wood" "木材">>
+      <<case "watch" "ring" "necklace" "bracelet">>
+        <<deadwood-reblooms-birdtower-hunters-valuable $_loot>>
+      <<case "lurkers">>
+        <<birdicon "lurkers">><<lanSwitch "a lurker" "潜伏者">>
+    <</switch>>
+    <<if $_i isnot $_total-1>>
+      <<lanSwitch ", " "、">>
+    <</if>>
+  <</for>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-birdtower-hunters-valuable'>>
+  <<birdicon _args[0]>><<print lanSwitch(_args[0].replace("watch", "a watch").replace("ring", "a ring").replace("necklace", "a necklace").replace("bracelet", "a bracelet"), _args[0].replace("watch", "手表").replace("ring", "指环").replace("necklace", "项链").replace("bracelet", "手链"))>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-birdtower-moor-events'>>
+  <<set _moor_ids to maplebirch.get('BirdTower').startHunt('moor')>>
+  <<if !_moor_ids.length>><<exit>><</if>>
+  <<childSelect _moor_ids[0]>>
+  <<if $moor gte 100>>
+    <<lanSwitch 'A familiar cry makes you look up. You spot ' '一声熟悉的鸣叫引得你抬起头。你看见'>><<childrenNames _moor_ids>><<lanSwitch ' setting off from the top of the tower.' '从塔顶飞了出来。'>>
+  <<elseif _moor_ids.length is 2 and random(1)>>
+    <<deadwood-reblooms-birdtower-moor-pair _moor_ids[0] _moor_ids[1]>><<lstress>><<stress -5>>
+  <<elseif _moor_ids.length gt 2 and $moor gte 51 and $moor lte 60 and Weather.temperature gt 0 and random(1)>>
+    <<lanSwitch 'Water splashes over the bank. You climb a rise and spot ' '一阵水花溅上岸来。你爬上小坡，看见'>><<childrenNames _moor_ids>><<lanSwitch ' splashing about in one of the pools.' '正在水潭里扑腾。'>><<lstress>><<stress -5>>
+    <<set _moor_watch to true>>
+    <br><br>
+    <<lanLink ['Watch (0:10)', '观察 (0:10)'] 'Deadwood Reblooms BirdTower Moor Bath'>><<pass 10>><</lanLink>>
+    <br>
+  <<else>>
+    <<lanSwitch 'A shadow skims the heather. You look up and see ' '一道影子掠过石南丛。你抬头看见'>><<childrenNames _moor_ids>><<lanSwitch ' circling overhead.' '正在头顶盘旋。'>><<lstress>><<stress -5>>
+    <<if ($harpy gte 6 or maplebirch.get('MoreTransformations')?.raven.omen) and !$daily.no_sing and !$worn.face.type.includes('gag')>>
+      <<set _moor_watch to true>>
+      <br><br>
+      <<lanLink ['Call out', '呼唤'] 'Deadwood Reblooms BirdTower Moor Screech'>><</lanLink>><<if $harpy gte 6>><<harpy>><</if>>
+      <br>
+    <</if>>
+  <</if>>
+  <<if !_moor_watch>><br><br><</if>>
+  <<lanLink ['Continue', '继续'] 'Moor'>>
+    <<deadwood-reblooms-birdtower-hunt-clear>><<set $eventskip to 1>><<endevent>>
+  <</lanLink>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-birdtower-moor-pair'>>
+  <<set $_first to _args[0], $_second to _args[1]>>
+  <<set $_a to $childRecords[$_first].development, $_b to $childRecords[$_second].development>>
+  <<if $_a.trait is $_b.trait>>
+    <<switch $_a.trait>>
+      <<case 'clumsy'>>
+        <<lanSwitch 'The lurker in <<childname $_first>>’s talons catches on a branch. It drops straight onto <<childname $_second>>’s head.' '<<childname $_first>>抓着一只潜伏者飞过树梢。树枝一勾，潜伏者正好掉在<<childname $_second>>头上。'>>
+        <<lanSwitch ' After a noisy scramble they land on the same branch and tear it in two.' '扑腾了好一阵，两只小鹰总算在同一根树枝上站稳，把猎物撕成两半分着吃了。'>>
+        <<for $_chick range [$_a, $_b]>>
+          <<set $_chick.fed_daily to Math.min(2, $_chick.fed_daily + 0.5), $_chick.hunt_loot to 'nothing'>>
+        <</for>>
+      <<case 'sympathy'>>
+        <<lanSwitch '<<childname $_first>> lands on a branch. <<childname $_second>> tries to do the same, but lands on <<childname $_first>> instead.' '<<childname $_first>>落在树枝上。<<childname $_second>>也想落上去，结果一屁股坐在了<<childname $_first>>背上。'>>
+        <<lanSwitch ' By the time <<childname $_first>> turns to peck, <<childname $_second>> is already in the next tree.' '等<<childname $_first>>扭头去啄，<<childname $_second>>早就飞到旁边那棵树上去了。'>>
+      <<case 'clever'>>
+        <<lanSwitch '<<childname $_first>> skims the ground, flushing two lurkers into the open. <<childname $_second>> dives from above. They come up with one apiece.' '<<childname $_first>>贴着地面掠过，把两只潜伏者赶出了草丛。<<childname $_second>>从高处俯冲下来。再飞起来时，两只小鹰各抓了一只。'>>
+        <<set $_a.hunt_loot to 'lurkers', $_b.hunt_loot to 'lurkers'>>
+      <<case 'dominant'>>
+        <<lanSwitch '<<childname $_first>> and <<childname $_second>> tumble out of the sky in a flurry of claws and feathers. You run towards them. They pull apart just above the heather and fly off in opposite directions.' '<<childname $_first>>和<<childname $_second>>在半空中扭成一团，直往下掉。你拔腿就跑。眼看就要栽进石南丛里，两只小鹰忽然松开爪子，各自飞远了。'>>
+    <</switch>>
+  <<else>>
+    <<set $_traits to ['dominant','clever','sympathy','clumsy']>>
+    <<set $_first_leads to $_traits.indexOf($_a.trait) lt $_traits.indexOf($_b.trait)>>
+    <<set $_leader to $_first_leads ? $_first : $_second, $_other to $_first_leads ? $_second : $_first>>
+    <<switch $childRecords[$_leader].development.trait>>
+      <<case 'dominant'>>
+        <<lanSwitch '<<childname $_leader>> dives. <<childname $_other>> follows a moment too late and comes up empty. Each time <<childname $_other>> gets close, <<childname $_leader>> tucks the lurker out of reach.' '<<childname $_leader>>一头扎进草丛。<<childname $_other>>慢了一拍，扑了个空。每回<<childname $_other>>刚凑过去，<<childname $_leader>>就把爪里的潜伏者往旁边一藏。'>>
+        <<set $childRecords[$_leader].development.hunt_loot to 'lurkers', $childRecords[$_other].development.hunt_loot to 'nothing'>>
+      <<case 'clever'>>
+        <<lanSwitch 'Something glints in the mud. <<childname $_leader>> spots it too and calls to <<childname $_other>>. A moment later a bracelet and a necklace are swinging from their talons.' '泥里有什么东西闪了一下。<<childname $_leader>>也看到了，冲<<childname $_other>>叫了两声。没一会儿，两只小鹰就从泥里捞出一只手镯和一条项链，挂在爪子上晃来晃去。'>>
+        <<set $_a.hunt_loot to 'bracelet', $_b.hunt_loot to 'necklace'>>
+      <<default>>
+        <<lanSwitch '<<childname $_leader>> slows down to let <<childname $_other>> catch up. As soon as they’re level, <<childname $_other>> takes a nip at <<childname $_leader>>’s tail feathers and the chase is on.' '<<childname $_leader>>放慢了些，等<<childname $_other>>跟上来。刚一追平，<<childname $_other>>就朝<<childname $_leader>>的尾羽啄了一口。两只小鹰一前一后追着飞远了。'>>
+    <</switch>>
+  <</if>>
+<</widget>>

@@ -29,7 +29,7 @@ class Romance implements Module {
     });
   }
   public loadInit(): void {
-    this.kylar.lostLamb.loadInit();
+    if (V.Romance) this.kylar.lostLamb.loadInit();
   }
   public preInit(): void {
     for (const { id, ...config } of feats) this.core.tool.patch.feats.add(id, config);

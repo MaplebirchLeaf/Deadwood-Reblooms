@@ -1,0 +1,539 @@
+:: Deadwood Reblooms BirdTower Integration [widget]
+<<widget "deadwood-reblooms-birdtower-activity-return">>
+  <<set _small_nest to $childRecords[$childActivityEvent?.childid]?.development.location is "otherNest">>
+  <<lanLink ["Next", "继续"] `_small_nest ? "Deadwood Reblooms BirdTower Childrens Home" : "Childrens Home"`>>
+    <<if _small_nest>><<unset $exitPassage>><</if>>
+    <<unset $childActivityEvent>>
+    <<endevent>>
+  <</lanLink>>
+<</widget>>
+<<widget 'deadwood-reblooms-birdtower-nest-links'>>
+  <<if !$possessed and !$statFreeze and !$replayScene>><<deadwood-reblooms-birdtower-fledgling>><</if>>
+  <<set _windbreak to maplebirch.get('BirdTower').windbreak>>
+  <<if _windbreak.notice()>>
+    <br><<language>>
+      <<option 'EN'>>
+        Rain blows in through a crack in the wall. The Great Hawk spreads a wing over the chicks. There's room on the ledge for a <span class="teal">windbreak</span>.
+      <<option 'CN'>>
+        雨水从石缝里飘进来，巨鹰张开翅膀护住小鹰。巢边的石台上正好能搭个<span class="teal">挡风栖台</span>。
+    <</language>><br><br>
+  <<elseif _windbreak.feedOnReturn()>>
+    <<lanSwitch 'The Great Hawk tears strips of meat off a lurker. The chicks crowd under the windbreak for a bite.' '巨鹰正把潜伏者的肉撕成小条。小鹰挤在挡风栖台下，争着伸长脖子来接。'>><br><br>
+  <</if>>
+  <<if $bird.state is "home" and ["rest", "sing", "groom"].includes($bird.activity) and hasSexStat("deviancy", 3)>>
+    <<birdicon "preen">><<lanLink ["Tease <<your_bird_text>> while preening (0:15)", "理羽时挑逗<<your_bird_text>> (0:15)"] "Deadwood Reblooms BirdTower Nest Preen">>
+      <<bird_pass 15>>
+    <</lanLink>><<deviancyLabel 3>><<glove "Great Hawk">><<ggarousal>><br>
+  <</if>>
+  <<if maplebirch.get('BirdTower').at('otherNest').length>>
+    <<deadwood-reblooms-chick-icon "children">><<lanLink ["Check on the new nest", "看看新巢"] "Deadwood Reblooms BirdTower Childrens Home">><</lanLink>><br>
+  <</if>>
+  <<if _windbreak.available>>
+    <<icon 'bird-tower/windbreak.png'>><<lanLink ['Go to the windbreak', '去挡风栖台'] 'Deadwood Reblooms BirdTower Windbreak'>><</lanLink>><br>
+  <</if>>
+<</widget>>
+
+<<widget "deadwood-reblooms-birdtower-hunt-invitation">>
+  <<if maplebirch.get('BirdTower').startHunt().length>>
+    <<childSelect $BirdTower.hunt.ids[0]>>
+    <<language>>
+      <<option 'EN'>>
+        A flurry of wings makes you look round. <<childrenNames $BirdTower.hunt.ids>> <<if $BirdTower.hunt.ids.length is 1>>lands beside you and peers<<else>>land beside you and peer<</if>> over the edge of the perch. Looks like you'll have company on the hunt.
+      <<option 'CN'>>
+        身后传来扑棱翅膀的声音。你回头一看，<<childrenNames $BirdTower.hunt.ids>>落到你身边，探头往栖木下望。看来这回也想跟你去狩猎。
+    <</language>><br><br>
+    <<deadwood-reblooms-chick-icon 'children'>><<lanLink ["Take <<deadwood-reblooms-chicks 'them'>> hunting", "带小鹰去狩猎"] "Deadwood Reblooms BirdTower Hunt Accept">>
+      <<bird_fly_reveal_wings>>
+    <</lanLink>><br>
+    <<refuseicon>><<lanLink ["Refuse", "拒绝"] "Deadwood Reblooms BirdTower Hunt Refuse">><</lanLink>>
+    <<exitAll>>
+  <</if>>
+<</widget>>
+
+<<widget "deadwood-reblooms-birdtower-hunt-loot">>
+  <<set _bird_adoptee to maplebirch.get('BirdTower').trainAdoptee()>>
+  <<if _bird_adoptee>>
+    <<language>>
+      <<option 'EN'>>
+        When you bank towards the perch, <<childname _bird_adoptee.childId>> turns with you before you even call.
+      <<option 'CN'>>
+        你收翅转向栖木。还没等你招呼，<<childname _bird_adoptee.childId>>已经跟了上来。
+    <</language>> <span class='green'>| + <<= maplebirch.t('deadwood-reblooms:birdtower:trait:falconer:name')>></span><br><br>
+  <</if>>
+  <<set _birdtower_fed to maplebirch.get('BirdTower').hungryParty(_args[0])>>
+  <<if _birdtower_fed gt 0>>
+    <<language>>
+      <<option 'EN'>>
+        You set aside some of the catch for <<childrenNames _bird_candidate_ids>>.
+      <<option 'CN'>>
+        你把一部分猎物分给了<<childrenNames _bird_candidate_ids>>。
+    <</language>>
+    <br><br>
+  <</if>>
+  <<if $BirdTower.ring.hint>>
+    <<deadwood-reblooms-chick-icon "Gold Ring">>
+    <<if $BirdTower.ring.hint is 1>>
+      <<language>>
+        <<option 'EN'>>
+          You watch <<childname $orphanHawkChildId>> place the ring into their own nest.
+        <<option 'CN'>>
+          你看到<<childname $orphanHawkChildId>>把那枚戒指放进了自己的巢里。
+      <</language>>
+    <<else>>
+      <<language>>
+        <<option 'EN'>>
+          A gold ring.
+        <<option 'CN'>>
+          一枚金戒指。
+      <</language>>
+    <</if>>
+    <<set $BirdTower.ring.hint to 0>>
+    <br><br>
+  <</if>>
+<</widget>>
+<<widget "deadwood-reblooms-birdtower-moor-event">>
+  <!-- 白天、荒原深处、每日一次、十分之一概率遇上小鹰正在单独狩猎 -->
+  <<if Time.dayState isnot "night" and $moor gte 21 and !$BirdTower.daily.moor_event and maplebirch.get('BirdTower').at('otherNest').some(child => child.development.activity isnot "hunting") and maplebirch.get('DeadwoodReblooms').random.int(1,10) is 1>>
+    <<set $BirdTower.daily.moor_event to true>>
+    <<deadwood-reblooms-birdtower-moor-events>>
+    <<exitAll>>
+  <</if>>
+<</widget>>
+<<widget "deadwood-reblooms-birdtower-pool-link">>
+  <<if $bird.activity is 'bathe' and $bird.state is 'home' and $syndromebird gte 1 and $daily.birdWash is undefined and $bird.upgrades.pot is 3 and getBirdBurnTime() gt 0>>
+    <<skinicon "masturbate">><<lanLink ["Masturbate in the rainwater pool", "在雨水池里自慰"] "Deadwood Reblooms BirdTower Masturbation Help">><</lanLink>>
+    <br><br>
+  <</if>>
+<</widget>>
+<<widget "deadwood-reblooms-birdtower-child-activity">>
+  <<switch $childRecords[_args[0]].development.activity>>
+    <<case "beg">>
+      <<language>>
+        <<option 'EN'>>
+          <<childHe>> is in the nest,
+        <<option 'CN'>>
+          <<childHe>>在巢里
+      <</language>>
+      <<set _rng to maplebirch.get('DeadwoodReblooms').random.int(1,4)>>
+      <<language>>
+        <<option 'EN'>>
+          <<childcry _rng>>. As you come closer, <<childhe>> lifts <<childhis>> head and opens <<childhis>> beak wide at you.
+        <<option 'CN'>>
+          <<childcry _rng>>。你一靠近，<<childhe>>便抬起头朝你张大了嘴。
+      <</language>>
+      <br>
+      <<if $bird.materials.lurkers gte 1 and maplebirch.get('BirdTower').needsFood($childRecords[_args[0]])>>
+        <<birdicon 'lurkers'>><<lanLink ["Feed your child a lurker (0:15)", "喂孩子一只潜伏者 (0:15)"] "Deadwood Reblooms BirdTower Activity Events">>
+          <<set $childActivityEvent to {event:"begHawk", childid:_args[0], roll:maplebirch.get('DeadwoodReblooms').random.int(1,4)}>>
+          <<if $childActivityEvent.roll isnot 4 and !maplebirch.get('BirdTower').feed(_args[0]).length>>
+            <<set $childActivityEvent.roll to 4>>
+          <</if>>
+          <<pass 15>>
+          <<deadwood-reblooms-birdtower-resolve-activity>>
+        <</lanLink>>
+      <<elseif $bird.materials.lurkers lt 1>>
+        <span class="blue"><<lanSwitch 'There are no lurkers left in the nest.' '巢里的潜伏者已经吃完了。'>></span>
+      <</if>>
+    <<case "GreatHawk">>
+      <<if $bird.state is "home" and ["build","brood","rest"].includes($bird.activity)>>
+        <<npc "Great Hawk">>
+        <<switch $bird.activity>>
+          <<case "build">>
+            <<language>>
+              <<option 'EN'>>
+                <<childHe>> follows <<your_bird_text>> around while <<bhe>> builds the nest.
+              <<option 'CN'>>
+                <<childHe>>跟在正在筑巢的<<your_bird_text>>身后。
+            <</language>>
+            <br>
+            <<investigateicon>><<lanLink ["Watch them (0:15)", "看看他们 (0:15)"] "Deadwood Reblooms BirdTower Activity Events">>
+              <<pass 15>>
+              <<set $childActivityEvent to {event:"Hawk_build", childid:_args[0]}>>
+              <<deadwood-reblooms-birdtower-resolve-activity>>
+            <</lanLink>>
+          <<case "brood">>
+            <<if $childRecords[_args[0]].development.location is "tower">>
+              <<language>>
+                <<option 'EN'>>
+                  <<childHe>> is trying to squirm under <<your_bird_text>> while <<bhe>> broods.
+                <<option 'CN'>>
+                  <<childHe>>正试图钻进孵蛋的<<your_bird_text>>身下。
+              <</language>>
+            <<else>>
+              <<language>>
+                <<option 'EN'>>
+                  <<childHe>> watches <<your_bird_text>> brooding with curiosity.
+                <<option 'CN'>>
+                  <<childHe>>好奇地看着正在孵蛋的<<your_bird_text>>。
+              <</language>>
+            <</if>>
+            <br>
+            <<loveicon 'hug'>><<lanLink ["Pick your child up (0:15)", "抱起孩子 (0:15)"] "Deadwood Reblooms BirdTower Activity Events">>
+              <<pass 15>>
+              <<set $childActivityEvent to {event:"Hawk_brood", childid:_args[0]}>>
+              <<deadwood-reblooms-birdtower-resolve-activity>>
+            <</lanLink>>
+          <<case "rest">>
+            <<language>>
+              <<option 'EN'>>
+                <<your_bird_text>> is softly <<= $monster ? "saying something" : "chirping">> to <<childhim>>.
+              <<option 'CN'>>
+                <<your_bird_text>>正在对<<childhim>>轻声<<= $monster ? "说些什么" : "唧唧叫">>。
+            <</language>>
+            <br>
+            <<investigateicon>><<lanLink ["Observe them (0:15)", "观察他们 (0:15)"] "Deadwood Reblooms BirdTower Activity Events">>
+              <<pass 15>>
+              <<set $childActivityEvent to {event:"Hawk_rest", childid:_args[0]}>>
+              <<deadwood-reblooms-birdtower-resolve-activity>>
+            <</lanLink>>
+        <</switch>>
+      <<else>>
+        <<language>>
+          <<option 'EN'>>
+            <<childHe>> is in the nest, <<print either(lanSwitch("resting", "休息"),lanSwitch("spacing out", "发呆"),lanSwitch("curiously looking around", "好奇地观察四周"),lanSwitch("dozing off", "打瞌睡"))>>.
+          <<option 'CN'>>
+            <<childHe>>在巢里<<print either("休息","发呆","好奇地观察四周","打瞌睡")>>。
+        <</language>>
+      <</if>>
+    <<case "weather">>
+      <<if Weather.temperature lte -15 and getBirdBurnTime() lte 0>>
+        <<language>>
+          <<option 'EN'>>
+            <<childHe>> is shivering in the nest.
+          <<option 'CN'>>
+            <<childHe>>在巢里瑟瑟发抖。
+        <</language>>
+        <br>
+        <<icon 'bird-tower/warm-nest.png'>><<lanLink ["Help keep your child warm (0:15)", "帮孩子保暖 (0:15)"] "Deadwood Reblooms BirdTower Activity Events">>
+          <<pass 15>>
+          <<set $childActivityEvent to {event:"Hawk_weather_cold", childid:_args[0]}>>
+          <<deadwood-reblooms-birdtower-resolve-activity>>
+        <</lanLink>>
+      <<elseif Weather.temperature gte 30>>
+        <<language>>
+          <<option 'EN'>>
+            <<childHe>> is panting in the nest with <<childhis>> beak open.
+          <<option 'CN'>>
+            <<childHe>>在巢里张着嘴巴喘气。
+        <</language>>
+        <br>
+        <<icon 'bird-tower/rain-pool.png'>><<lanLink ["Help cool your child down (0:15)", "帮孩子降温 (0:15)"] "Deadwood Reblooms BirdTower Activity Events">>
+          <<pass 15>>
+          <<set $childActivityEvent to {event:"Hawk_weather_hot", childid:_args[0]}>>
+          <<deadwood-reblooms-birdtower-resolve-activity>>
+        <</lanLink>>
+      <<else>>
+        <<language>>
+          <<option 'EN'>>
+            <<childHe>> is looking out at the sky from the nest.
+          <<option 'CN'>>
+            <<childHe>>在巢里向外看着天空。
+        <</language>>
+        <br>
+        <<icon 'bird-tower/warm-nest.png'>><<lanLink ["Stay with your child (0:15)", "陪伴孩子 (0:15)"] "Deadwood Reblooms BirdTower Activity Events">>
+          <<pass 15>>
+          <<set $childActivityEvent to {event:"Hawk_weather_mild", childid:_args[0]}>>
+          <<deadwood-reblooms-birdtower-resolve-activity>>
+        <</lanLink>>
+      <</if>>
+    <<case "GoldRing">>
+      <<language>>
+        <<option 'EN'>>
+          <<childHe>> is in the nest, playing with the ring.
+        <<option 'CN'>>
+          <<childHe>>正在巢里把玩着那枚戒指。
+      <</language>>
+    <<case "Fledgling_fly">>
+      <<language>>
+        <<option 'EN'>>
+          <<childHe>> is flapping <<childhis>> wings in the nest.
+        <<option 'CN'>>
+          <<childHe>>正在巢里扑打着翅膀。
+      <</language>>
+      <br>
+      <<icon 'bird-tower/wingbeat.png'>><<lanLink ["Help your child try to fly (0:15)", "帮孩子尝试飞行 (0:15)"] "Deadwood Reblooms BirdTower Activity Events">>
+        <<pass 15>>
+        <<set $childActivityEvent to {event:"Fledgling_fly", childid:_args[0]}>>
+        <<deadwood-reblooms-birdtower-resolve-activity>>
+      <</lanLink>>
+    <<case "explore">>
+      <<language>>
+        <<option 'EN'>>
+          <<childHe>> is not in the nest.
+        <<option 'CN'>>
+          <<childHe>>不在巢里。
+      <</language>>
+      <br>
+      <<investigateicon>><<lanLink ["Look for your child (0:15)", "寻找孩子 (0:15)"] "Deadwood Reblooms BirdTower Activity Events">>
+        <<pass 15>>
+        <<set $childActivityEvent to {event:"explore", childid:_args[0], roll:maplebirch.get('DeadwoodReblooms').random.int(1,4)}>>
+        <<if $childActivityEvent.roll is 1>>
+          <<set $childActivityEvent.fed to maplebirch.get('BirdTower').feed(_args[0]).length gt 0>>
+        <</if>>
+        <<deadwood-reblooms-birdtower-resolve-activity>>
+      <</lanLink>>
+    <<case "Fledgling_preen">>
+      <<language>>
+        <<option 'EN'>>
+          <<childHe>> is struggling with <<childhis>> wings.
+        <<option 'CN'>>
+          <<childHe>>正在跟自己的翅膀较劲。
+      <</language>>
+      <br>
+      <<icon 'bird-tower/preen-wing.png'>><<lanLink ["Help your child preen (0:15)", "帮孩子整理羽毛 (0:15)"] "Deadwood Reblooms BirdTower Activity Events">>
+        <<pass 15>>
+        <<set $childActivityEvent to {event:"Fledgling_preen", childid:_args[0]}>>
+        <<deadwood-reblooms-birdtower-resolve-activity>>
+      <</lanLink>>
+    <<case "Fledgling_perch">>
+      <<language>>
+        <<option 'EN'>>
+          <<childHe>> stares out at the perch.
+        <<option 'CN'>>
+          <<childHe>>向外看着栖木。
+      <</language>>
+      <br>
+      <<icon 'bird-tower/ledge.png'>><<lanLink ["Take your child to the perch (0:15)", "带孩子去栖木上 (0:15)"] "Deadwood Reblooms BirdTower Activity Events">>
+        <<pass 15>>
+        <<set $childActivityEvent to {event:"Fledgling_perch", childid:_args[0]}>>
+        <<deadwood-reblooms-birdtower-resolve-activity>>
+      <</lanLink>>
+    <<case "Subadult_fly">>
+      <<language>>
+        <<option 'EN'>>
+          <<childHe>> is practising flight near the tower.
+        <<option 'CN'>>
+          <<childHe>>正在高塔附近练习飞行。
+      <</language>>
+      <br>
+      <<icon 'bird-tower/wingbeat.png'>><<lanLink ["Watch over your child (0:15)", "看着孩子练飞 (0:15)"] "Deadwood Reblooms BirdTower Activity Events">>
+        <<pass 15>>
+        <<set $childActivityEvent to {event:"Subadult_fly", childid:_args[0]}>>
+        <<deadwood-reblooms-birdtower-resolve-activity>>
+      <</lanLink>>
+    <<case "Subadult_preen">>
+      <<language>>
+        <<option 'EN'>>
+          <<childHe>> is preening <<childhis>> feathers.
+        <<option 'CN'>>
+          <<childHe>>正在梳理自己的羽毛。
+      <</language>>
+      <br>
+      <<icon 'bird-tower/preen-wing.png'>><<lanLink ["Help your child preen (0:15)", "帮孩子整理羽毛 (0:15)"] "Deadwood Reblooms BirdTower Activity Events">>
+        <<pass 15>>
+        <<set $childActivityEvent to {event:"Subadult_preen", childid:_args[0]}>>
+        <<deadwood-reblooms-birdtower-resolve-activity>>
+      <</lanLink>>
+    <<case "Subadult_perch">>
+      <<language>>
+        <<option 'EN'>>
+          <<childHe>> is heading for the perch.
+        <<option 'CN'>>
+          <<childHe>>正在向栖木走去。
+      <</language>>
+      <br>
+      <<walkicon>><<lanLink ["Follow your child (0:15)", "跟上孩子 (0:15)"] "Deadwood Reblooms BirdTower Activity Events">>
+        <<pass 15>>
+        <<set $childActivityEvent to {event:"Subadult_perch", childid:_args[0]}>>
+        <<deadwood-reblooms-birdtower-resolve-activity>>
+      <</lanLink>>
+    <<case "rest">>
+      <<switch $childRecords[_args[0]].development.trait>>
+        <<case "clumsy">>
+          <<language>>
+            <<option 'EN'>>
+              <<childHe>> is in the nest, <<print either(lanSwitch("resting", "休息"),lanSwitch("gazing at the sky", "望着天空"),lanSwitch("peeking out at you", "探头探脑地望着你"),lanSwitch("spacing out", "发呆"),lanSwitch("dozing off", "打瞌睡"))>>.
+            <<option 'CN'>>
+              <<childHe>>在巢里<<print either("休息","望着天空","探头探脑地望着你","发呆","打瞌睡")>>。
+          <</language>>
+        <<case "sympathy">>
+          <<language>>
+            <<option 'EN'>>
+              <<childHe>> is in the nest, <<print either(lanSwitch("resting", "休息"),lanSwitch("gazing at the sky", "望着天空"),lanSwitch("curiously looking around", "好奇地观察四周"),lanSwitch("spacing out", "发呆"),lanSwitch("dozing off", "打瞌睡"))>>.
+            <<option 'CN'>>
+              <<childHe>>在巢里<<print either("休息","望着天空","好奇地观察四周","发呆","打瞌睡")>>。
+          <</language>>
+        <<case "clever">>
+          <<language>>
+            <<option 'EN'>>
+              <<childHe>> is in the nest, <<print either(lanSwitch("resting", "休息"),lanSwitch("gazing at the sky", "望着天空"),lanSwitch("watching you as you walk about", "望着你，看着你走来走去"),lanSwitch("playing with a twig in <<childhis>> beak", "衔着树枝玩耍"),lanSwitch("curled up asleep", "团成一团睡觉"))>>.
+            <<option 'CN'>>
+              <<childHe>>在巢里<<print either("休息","望着天空","望着你，看着你走来走去","衔着树枝玩耍","团成一团睡觉")>>。
+          <</language>>
+        <<case "dominant">>
+          <<language>>
+            <<option 'EN'>>
+              <<childHe>> is in the nest, <<print either(lanSwitch("resting", "休息"),lanSwitch("gazing at the sky", "望着天空"),lanSwitch("wrecking the place and pulling out several twigs", "扯坏鸟巢，拔掉了好几根小树枝"),lanSwitch("sharpening <<childhis>> claws", "磨爪"),lanSwitch("curled up asleep", "团成一团睡觉"))>>.
+            <<option 'CN'>>
+              <<childHe>>在巢里<<print either("休息","望着天空","扯坏鸟巢，拔掉了好几根小树枝","磨爪","团成一团睡觉")>>。
+          <</language>>
+        <<default>>
+          <<language>>
+            <<option 'EN'>>
+              <<childHe>> is in the nest, <<print either(lanSwitch("resting", "休息"),lanSwitch("spacing out", "发呆"),lanSwitch("curiously looking around", "好奇地观察四周"),lanSwitch("dozing off", "打瞌睡"))>>.
+            <<option 'CN'>>
+              <<childHe>>在巢里<<print either("休息","发呆","好奇地观察四周","打瞌睡")>>。
+          <</language>>
+      <</switch>>
+    <<case "hunting">>
+      <<language>>
+        <<option 'EN'>>
+          <<childHe>> is out hunting.
+        <<option 'CN'>>
+          <<childHe>>正在外面狩猎。
+      <</language>>
+  <</switch>>
+<</widget>>
+<<widget "deadwood-reblooms-birdtower-child-feeding">>
+  <<set _chick to $childRecords[_args[0]]>>
+  <<if _chick.species isnot "hawk" or !childIsBorn(_chick)>><<exit>><</if>>
+  <<if _chick.development.fed_daily>>
+    <<lanSwitch "Meals today:" "今日进食：">> <<= Number(_chick.development.fed_daily.toFixed(2))>> / 2<br>
+  <</if>>
+  <<if $cheatsEnabled or $debug>>
+    <<if _chick.development.stage>>
+      <<lanSwitch "Stage:" "阶段：">>
+      <<switch _chick.development.stage>>
+        <<case 'Hatchling'>><<lanSwitch 'Hatchling' '刚破壳'>>
+        <<case 'Nestling'>><<lanSwitch 'Nestling' '雏鹰'>>
+        <<case 'Fledgling'>><<lanSwitch 'Fledgling' '换羽期'>>
+        <<case 'Subadult'>><<lanSwitch 'Subadult' '亚成体'>>
+        <<case 'Immature'>><<lanSwitch 'Immature' '幼鹰'>>
+      <</switch>><br>
+    <</if>>
+    <<if _chick.development.trait>>
+      <<lanSwitch "Trait:" "性情：">>
+      <<switch _chick.development.trait>>
+        <<case 'clumsy'>><<lanSwitch 'Clumsy' '笨拙'>>
+        <<case 'sympathy'>><<lanSwitch 'Caring' '体贴'>>
+        <<case 'clever'>><<lanSwitch 'Clever' '机灵'>>
+        <<case 'dominant'>><<lanSwitch 'Dominant' '强势'>>
+      <</switch>><br>
+    <</if>>
+  <</if>>
+<</widget>>
+<<widget "deadwood-reblooms-birdtower-child-growth">>
+  <<if $childRecords[_args[0]].development.size_hint>>
+    <<language>>
+      <<option 'EN'>>
+        <span class="teal">Thanks to the rich meals lately, <<childname _args[0]>> seems to have grown a little bigger.</span>
+      <<option 'CN'>>
+        <span class="teal">近来吃得好，<<childname _args[0]>>的个头好像大了一圈。</span>
+    <</language>>
+    <br>
+    <<run delete $childRecords[_args[0]].development.size_hint>>
+  <</if>>
+<</widget>>
+<<widget "deadwood-reblooms-birdtower-nest-upgrade">>
+  <<set $_upgrade to _args[0]>>
+  <<switch $bird.upgrades.otherNest>>
+    <<case 0>>
+      <<language>>
+        <<option 'EN'>>
+          <span class="red">No spare nest (0)</span>: your children sleep in the same nest as you. It is a little cramped.
+        <<option 'CN'>>
+          <span class="red">没有备用巢 (0)</span>：你的孩子和你们睡在一个巢里。有点挤。
+      <</language>>
+      <<set $_upgrade.passage to "Deadwood Reblooms BirdTower Build OtherNest">>
+      <<set $_upgrade.timeTaken to 60>>
+      <<set $_upgrade.materialsUsed to {
+        wood: 4,
+        fabric: 4,
+        sticks: 8,
+        leaves: 8,
+        leather: 8,
+        feathers: 8,
+      }>>
+      <<set $_upgrade.upgradesRequired to {
+        tools: 1
+      }>>
+      <<set $_upgrade.activityRequired to ["build","brood","rest","sleep"]>>
+      <<set $_upgrade.housekeeping to 300>>
+    <<case 1>>
+      <<language>>
+        <<option 'EN'>>
+          <span class="green">A small nest (1)</span>: a temporary home for the children.
+        <<option 'CN'>>
+          <span class="green">小小的巢 (1)</span>：给孩子们的临时居所。
+      <</language>>
+  <</switch>>
+<</widget>>
+<<widget "deadwood-reblooms-birdtower-hunt-trespasser">>
+  <<if !$BirdTower.seen.nestling_danger and $bird.trespasser and $bird.hunts.duo is true and $bird.materials.lurkers gt 3 and $dateCount.GreatHawkHunts gte 20 and $bird.hunts.timer gte 45 and (_distanceNorthSouth gte 4 or _distanceEastWest gte 4) and maplebirch.get('BirdTower').at('tower').some(child => ['Nestling','Hatchling'].includes(child.development.stage))>>
+    <<addinlineevent "babyhawk_hunt_trespasser" 2>>
+      <<set $BirdTower.seen.nestling_danger to true>>
+      <<beastNEWinit 1 hawk>><<npc "Great Hawk" 2>><<person2>>
+      <<if $NPCList[1].monster is "monster">>
+        <<set $monster to 1>>
+        <<set $NPCList[0].monster to "monster">>
+        <<set $NPCList[0].type to "harpy">>
+      <<else>>
+        <<set $monster to 0>>
+        <<set $NPCList[0].monster to "">>
+        <<set $NPCList[0].type to "hawk">>
+      <</if>>
+      <<lanSwitch 'The feathers on the back of <<your_bird_text>>’s neck bristle.' '<<your_bird_text>>后颈的羽毛突然竖了起来。'>>
+      <<if $monster is 1>>
+        <<lanSwitch ' "The nest!" <<bhe 1>> screeches, wheeling round.' '“巢！”<<bhe 1>>尖叫一声，猛地掉头。'>>
+      <<else>>
+        <<lanSwitch ' With a shrill cry, <<bhe 1>> wheels round and heads straight for the tower.' '<<bhe 1>>厉啸一声，掉头直奔高塔。'>>
+      <</if>>
+      <br><br>
+      <<lanSwitch 'You squint. A speck to the south of the tower is getting closer to the nest. ' '你眯起眼睛。高塔南边有个小黑点，正飞向鸟巢。'>>
+      <<language>>
+        <<option 'EN'>>
+          <span class="red">It is another <<beasttype>>.</span>
+        <<option 'CN'>>
+          <span class="red">是另一只<<beasttype>>。</span>
+      <</language>>
+      <br>
+      <<language>>
+        <<option 'EN'>>
+          There’s no one at the tower to guard the nest.
+        <<option 'CN'>>
+          巢里的小鹰还不会飞，塔里没人护着它们。
+      <</language>>
+      <<ggstress>><<stress 8>>
+      <br><br>
+      <<language>>
+        <<option 'EN'>>
+          <<bHe 1>> pulls ahead. You beat your wings hard to keep up.
+        <<option 'CN'>>
+          <<bHe 1>>越飞越快。你拼命扇动翅膀，才勉强跟上。
+      <</language>>
+      <br><br>
+      <<flight_time_check _returnTime "silent">>
+      <<set _flightTime to Math.floor(_flightTime / 2)>>
+      <<set _hoursPassed to Math.floor(_flightTime / 60)>>
+      <<set _minutesPassed to _flightTime % 60>>
+      <<birdicon 'tower'>><<lanLink `["Return to the castle" + " (" + getTimeString(_hoursPassed, _minutesPassed) + ")", "返回城堡" + " (" + getTimeString(_hoursPassed, _minutesPassed) + ")"]` "Deadwood Reblooms BirdTower Hunt Trespasser">>
+        <<set $fatigueMod to _fatigueMod>>
+        <<set $flightTime to _flightTime>>
+        <<bird_pass _flightTime>>
+        <<set $phase to 0>>
+      <</lanLink>>
+      <<print _fatigueText>>
+      <br>
+    <</addinlineevent>>
+  <</if>>
+<</widget>>
+<<widget "deadwood-reblooms-birdtower-hunt-ambush">>
+  <<if !$bird.hunts.duo and $BirdTower.hunt.leader isnot null>>
+    <<if $BirdTower.hunt.ids.length gt 1>>
+      <<language>>
+        <<option 'EN'>>
+          Your children crowd onto the stone beside you, jostling for footing. You spread your wings and shoo them down behind the rim.
+        <<option 'CN'>>
+          小鹰们争着落脚，在石柱上挤成一团。你用翅膀把它们拢到身后。
+      <</language>>
+    <<else>>
+      <<language>>
+        <<option 'EN'>>
+          Your child settles beside you, peering over the edge.
+        <<option 'CN'>>
+          小鹰落在你身边，探头往石柱下瞧。
+      <</language>>
+    <</if>>
+    <br><br>
+  <</if>>
+<</widget>>

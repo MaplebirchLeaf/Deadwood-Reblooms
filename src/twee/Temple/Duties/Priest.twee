@@ -95,20 +95,33 @@
 
 :: Deadwood Reblooms Priest Rota
 <<deadwood-reblooms-temple-duty-place>>
-<<if $Temple?.duties?.duty_day is Math.floor(Time.days) and $Temple.duties.note is 'priest_rota'>>
+<<if $Temple?.duties?.duty_day is Math.floor(Time.days) and ['priest_rota', 'priest_rota_sydney'].includes($Temple.duties.note)>>
+  <<set _withSydney to $Temple.duties.note is 'priest_rota_sydney'>>
+  <<if _withSydney>><<run statusCheck('Sydney')>><</if>>
   <<switch $Temple.duties.rota?.policy>>
     <<case 'record'>>
       <<lanSwitch '“Let them finish,” Jordan says. “I’ll have a word with them when they come out.”' '“等他们告解完吧。”约旦说，“他们出来后，我去跟他们谈谈。”'>><<ggggrace>>
     <<case 'cover'>>
       <<lanSwitch 'You find an attendant in the hall willing to take the watch. “Best give me both lamps. The wind keeps blowing them out by the gate.”' '大厅里有位侍从愿意替班。“两盏灯都给我吧。铁门那儿风大，老把灯吹灭。”'>><<gggrace>>
+      <<if _withSydney>>
+        <br><<lanSwitch '“I’ll show you which key it is.” Sydney hurries after the attendant, keys rattling at <<nnpc_his Sydney>> waist.' '“我告诉你用哪把钥匙。”悉尼赶上侍从，腰间的钥匙叮当直响。'>><<glove 'Sydney'>>
+      <</if>>
     <<case 'shelve'>>
       <<lanSwitch 'You mark both as present. From the hall, the two lamps hanging by the gate could almost pass for a patrol.' '你给两个名字都打上勾，把灯挂到铁门旁。从大厅往外望，还真像有人守着。'>><<llgrace>>
+      <<if _withSydney>>
+        <br>
+        <<if _sydneyStatus.includes('corrupt')>>
+          <<lanSwitch '“There.” Sydney steps back to admire the two lamps. “Our most punctual pair.”' '悉尼退后两步，打量着那两盏灯。“瞧，数这两位最准时。”'>><<glove 'Sydney'>>
+        <<else>>
+          <<lanSwitch '“And if someone needs help?” Sydney takes one of the lamps down again.' '“那要是有人求救呢？”悉尼又把一盏灯取了下来。'>><<llove 'Sydney'>>
+        <</if>>
+      <</if>>
   <</switch>><br><br>
 <<elseif _dutyOffice and _dutyToday and $temple_rank is 'priest' and Time.hour lt 17>>
-  <<set _sydney to maplebirch.get('Temple').duties.present('Sydney')>>
-  <<set _minutes to _sydney and $sydney.rank is 'priest' ? 45 : 60>>
+  <<set _withSydney to maplebirch.get('Temple').duties.present('Sydney')>>
+  <<set _minutes to _withSydney and $sydney.rank is 'priest' ? 45 : 60>>
   <<set _duration to ' ' + printTime(_minutes, true)>>
-  <<if _sydney>><<run statusCheck('Sydney')>><</if>>
+  <<if _withSydney>><<run statusCheck('Sydney')>><</if>>
   <<language>>
     <<option 'EN'>>
       <<if !$Temple.duties.rota>>
@@ -116,7 +129,7 @@
       <<else>>
         There are two lamps and nobody to carry them. You can hear the little bell from where you stand.
       <</if>>
-      <<if _sydney>>
+      <<if _withSydney>>
         <br><br>
         <<if _sydneyStatus.includes('corrupt')>>“They did say we’re meant to keep the garden lit.” Sydney lifts a lamp off a hook. “Did they say we had to stay with it?”
         <<else>>Sydney leaves the two names blank. “We were told not to ask what happens in there. We can still send someone else to the garden.”<</if>>
@@ -127,7 +140,7 @@
       <<else>>
         钩上挂着两盏灯，没人来拿。站在你这儿，正好能听见告解室的小铃。
       <</if>>
-      <<if _sydney>>
+      <<if _withSydney>>
         <br><br>
         <<if _sydneyStatus.includes('corrupt')>>“他们是说过，花园不能没灯。”悉尼从钩上取下一盏，“可他们说过，灯旁边非得有人吗？”
         <<else>>悉尼没去填空下的两个名字。“里面的事不能问。我们总还能派别人去花园吧。”<</if>>
@@ -139,13 +152,14 @@
       <<case 'cover'>><<set _label to ['Send help from the hall', '去大厅找人替班']>>
       <<case 'shelve'>><<set _label to ['Mark them present', '算他们都到了']>>
     <</switch>>
-    <<capture _policy _sydney>>
+    <<capture _policy _withSydney>>
       <<deadwood-reblooms-temple-duty-action `_label.map(label => label + _duration)` _minutes 'Deadwood Reblooms Priest Rota'>>
         <<if _dutyOffice and _dutyToday and $temple_rank is 'priest'>>
+          <<set _withSydney to _withSydney and maplebirch.get('Temple').duties.present('Sydney')>>
           <<set $Temple.duties.rota to { day: Math.floor(Time.date.timeStamp / 86400), policy: _policy }>>
-          <<deadwood-reblooms-temple-duty-finish 'priest_rota' `_policy is 'shelve' ? -2 : (_policy is 'record' ? 5 : 3)` 6000>>
+          <<deadwood-reblooms-temple-duty-finish `_withSydney ? 'priest_rota_sydney' : 'priest_rota'` `_policy is 'shelve' ? -2 : (_policy is 'record' ? 5 : 3)` 6000>>
           <<housekeeping 1>>
-          <<if _sydney and maplebirch.get('Temple').duties.present('Sydney')>>
+          <<if _withSydney>>
             <<if _policy is 'cover'>>
               <<if $sydney.rank is 'monk'>><<set $Temple.duties.sydney_trained to true>><</if>><<npcincr Sydney love 2>>
             <<elseif _policy is 'shelve'>>
@@ -180,7 +194,16 @@
       <<lanSwitch '“I’ll take the other lamp,” Robin offers. “You can have the one that stays lit.”' '“另一盏给我吧。”罗宾说，“你拿那盏不容易灭的。”'>>
     <</if>>
   <</if>>
-  <<if maplebirch.get('Temple').duties.present('Sydney')>><<run _partners.push('Sydney')>><</if>>
+  <<if maplebirch.get('Temple').duties.present('Sydney')>>
+    <<run _partners.push('Sydney')>><<run statusCheck('Sydney')>><br><br>
+    <<if _fight>>
+      <<lanSwitch '“Wait.” Sydney catches your sleeve. “Look at the latch.”' '“等等。”悉尼拉住你的衣袖。“看门闩。”'>>
+    <<elseif _sydneyStatus.includes('corrupt')>>
+      <<lanSwitch '“No one’s come back out.” Sydney peers through the hedge. “Shall we spoil their fun?”' '“一个出来的都没有。”悉尼往树篱里望了望。“去扫扫他们的兴？”'>>
+    <<else>>
+      <<lanSwitch 'Sydney counts the tracks. “That’s odd. Has anyone come out?”' '悉尼数了数地上的脚印。“奇怪。你见着有人出来吗？”'>>
+    <</if>>
+  <</if>>
   <br><br>
   <<set _target to _fight ? 'Deadwood Reblooms Priest Guard Combat' : 'Deadwood Reblooms Priest Guard'>>
   <<for _partner range _partners>>
@@ -202,6 +225,21 @@
     <<lanSwitch 'You follow the prints round the hedge. On the other side they lead straight back to the gate. You trim the wick on your way in.' '你沿着脚印绕过树篱。另一头的脚印一路通回铁门。进门前，你顺手剪了剪灯芯。'>><<lstress>>
   <</if>>
   <<ggggrace>>
+  <<if _patrol.partner is 'Sydney'>>
+    <br>
+    <<if _patrol.stage is 'won'>>
+      <<lanSwitch 'Sydney tries the latch twice. “I’ll stay here until the next watch arrives.”' '悉尼试了两遍门闩。“我留在这儿，等下一班来。”'>>
+    <<else>>
+      <<lanSwitch '“Oh.” Sydney puts a foot beside the last print. A nick in the heel matches. “That’ll be me, then.”' '“噢。”悉尼把脚挨着最后一个脚印放下。鞋跟缺了一角，正好对上。“这行是我踩的。”'>>
+    <</if>><<glove 'Sydney'>>
+  <<elseif _patrol.partner is 'Robin'>>
+    <br>
+    <<if _patrol.stage is 'won'>>
+      <<lanSwitch '“Are you hurt?” Robin holds the lamp up to your face.' '“你受伤了吗？”罗宾把灯举到你面前。'>>
+    <<else>>
+      <<lanSwitch 'Robin blows out the lamp. “I’m glad you came with me.”' '罗宾吹灭了灯。“幸好有你陪我。”'>>
+    <</if>><<glove 'Robin'>>
+  <</if>>
   <br><br>
 <</if>>
 <<getouticon>><<lanLink ['Return', '返回'] `_patrol?.from ?? 'Temple Cloister'`>>

@@ -1,0 +1,145 @@
+:: Deadwood Reblooms BirdTower FirstFlight Stay
+<<set _watch_flight to true>>
+<<include "Deadwood Reblooms BirdTower FirstFlight">>
+
+:: Deadwood Reblooms BirdTower FirstFlight
+<<childSelect $BirdTower.scene.actors[0]>>
+<<if _watch_flight>>
+  <<if $worn.face.type.includes('gag')>>
+    <<lanSwitch 'You sit back and wave <<childname>> on.' '你往后坐了坐，朝<<childname>>挥挥手。'>>
+  <<else>>
+    <<switch $speech_attitude>>
+      <<case "bratty">><<lanSwitch '"No pushing," you warn. "I’ll be watching."' '“不许推啊。”你说。“我可看着呢。”'>>
+      <<case "meek">><<lanSwitch '"I’ll wait here. Don’t go too far."' '“我在这儿等你们，别飞太远啊。”'>>
+      <<default>><<lanSwitch '"Go on. I can see you from here."' '“去吧，我在这儿看得见。”'>>
+    <</switch>>
+  <</if>><br>
+  <<lanSwitch '<<your_bird_text "cap">> springs off the perch and turns to face <<childname>>.' '<<your_bird_text "cap">>从栖木上跃起，转过身来，正对着<<childname>>。'>>
+<<else>>
+  <<bird_fly_reveal_wings>>
+  <<if $worn.face.type.includes('gag')>>
+    <<lanSwitch 'You squeeze in beside <<your_bird_text>> and stretch your wings.' '你挤到<<your_bird_text>>身边，伸展开翅膀。'>>
+  <<else>>
+    <<switch $speech_attitude>>
+      <<case "bratty">><<lanSwitch '"Leave some room for me." You squeeze past <<your_bird_text>>.' '“给我腾点地方。”你从<<your_bird_text>>身边挤过去。'>>
+      <<case "meek">><<lanSwitch '"Can I come too?" You slip an arm round <<your_bird_text>>.' '“我也能去吗？”你伸手搂住<<your_bird_text>>。'>>
+      <<default>><<lanSwitch '"I’m coming. I wouldn’t miss this."' '“我也去。头一回学飞，我可不能错过。”'>>
+    <</switch>>
+  <</if>><br>
+  <<lanSwitch 'You take off together. You can almost reach out and touch <<childname>> on the perch.' '你们一同飞离栖木。隔得这么近，你一伸手就能碰到<<childname>>。'>>
+<</if>><br><br>
+<<switch $childRecords[$BirdTower.scene.actors[0]].development.trait>>
+  <<case "clumsy">>
+    <<lanSwitch '<<childHe>> lets go with one foot. The other catches on the wood and <<childhe>> tips head first over the edge.' '<<childHe>>刚松开一只爪子，另一只却勾住了木头，一头栽了下去。'>>
+  <<case "sympathy">>
+    <<lanSwitch '<<your_bird_text "cap">> calls softly. <<childname>> answers, gives a little hop and drops out of sight.' '<<your_bird_text "cap">>轻轻叫了一声。<<childname>>也叫了一声，往前一跳，没了影。'>>
+  <<case "clever">>
+    <<lanSwitch '<<childHe>> waits. Just as the wind lifts the tips of <<childhis>> wings, <<childhe>> lets go.' '<<childHe>>等了一会儿。风刚托起翅尖，<<childhe>>就松开了爪子。'>>
+  <<case "dominant">>
+    <<lanSwitch 'Before <<your_bird_text>> can finish calling, <<childname>> is already in a steep dive.' '<<your_bird_text>>一声还没叫完，<<childname>>已经俯冲了下去。'>>
+<</switch>>
+<<if _watch_flight>>
+  <<lanSwitch 'You lean out as far as you dare. There, just above the grass. <<your_bird_text "cap">> has a wing under <<childname>>.' '你探出身子，低头往下找。看见了，就在草尖上。<<your_bird_text "cap">>伸出一边翅膀，托住了<<childname>>。'>>
+<<else>>
+  <<lanSwitch 'You dive after <<childhim>>. A few feet above the grass you spread your wings. Out of the corner of your eye you see <<childname>> do the same.' '你赶紧跟着俯冲下去。眼看就要碰到草尖，你张开双翼，瞥见一旁的<<childname>>也张开了翅膀。'>>
+<</if>><br>
+<<lanSwitch 'Up and up <<childhe>> goes, past the perch, past the top of the tower. <span class="teal"><<childHe>>’s flying.</span>' '<<childHe>>越飞越高，飞过栖木，飞过塔顶。<span class="teal"><<childHe>>会飞了。</span>'>><<trauma -12>><<lltrauma>>
+<br><br>
+<<if $BirdTower.scene.ids.length gt 1>>
+  <<set _next_chick to $BirdTower.scene.actors[1], _other_chick to $BirdTower.scene.actors[2]>>
+  <<if $BirdTower.scene.ids.length gte 4 or (_other_chick isnot undefined and ["clumsy","dominant"].includes($childRecords[_next_chick].development.trait) and $childRecords[_next_chick].development.trait is $childRecords[_other_chick].development.trait)>>
+    <<lanSwitch 'The others all jump at once. Two pairs of wings collide. <<childname _next_chick>> and <<childname _other_chick>> tumble towards the ground.' '其余的小鹰一下子全跳了下去。两双翅膀撞在一起，<<childname _next_chick>>和<<childname _other_chick>>打着转往下掉。'>>
+    <<if _watch_flight>>
+      <<stress 3>><<gstress>><br>
+      <<lanSwitch 'You grip the perch. <<your_bird_text "cap">> dives beneath them and comes up with one on each wing.' '你死死抓住栖木。<<your_bird_text "cap">>从下方一掠而过，一边翅膀托起了一只。'>>
+    <<else>>
+      <<lanSwitch 'You catch one and <<your_bird_text>> catches the other. They’re off again before you can get a good look at them.' '你和<<your_bird_text>>一人接住一只。还没来得及看看摔着没有，两只又飞走了。'>>
+    <</if>>
+  <<else>>
+    <<if _other_chick isnot undefined>><<lanSwitch '<<childname _next_chick>> and <<childname _other_chick>> jump next.' '接着，<<childname _next_chick>>和<<childname _other_chick>>也跳了下去。'>><<else>><<lanSwitch '<<childname _next_chick>> follows.' '<<childname _next_chick>>也跟着跳了下去。'>><</if>>
+    <<for _id range $BirdTower.scene.actors.slice(1)>>
+      <<switch $childRecords[_id].development.trait>>
+        <<case "clumsy">><<lanSwitch '<<childname _id>> comes up with a tuft of grass between <<childhis _id>> toes.' '<<childname _id>>飞回来时，爪子里还攥着一把草。'>>
+        <<case "dominant">><<lanSwitch 'A few hard wingbeats take <<childname _id>> out in front.' '<<childname _id>>使劲扑腾了几下，抢到了最前头。'>>
+        <<case "clever">><<lanSwitch '<<childname _id>> catches the updraught along the wall, hardly flapping at all.' '<<childname _id>>借着塔壁旁的风往上滑，几乎没扇一下翅膀。'>>
+        <<case "sympathy">><<lanSwitch '<<childname _id>> calls until <<childname>> turns back to fly alongside <<childhim _id>>.' '<<childname _id>>叫个不停，直到<<childname>>掉头飞回来，和<<childhim _id>>并排飞。'>>
+      <</switch>>
+    <</for>>
+  <</if>><br><br>
+<</if>>
+<<if $monster is 1>>
+  <<lanSwitch '"Look, <<wife>>!" the harpy calls. "Higher than me!"' '“<<wife>>，快看！”哈比喊道。“飞得比我还高！”'>>
+<<else>>
+  <<lanSwitch '<<your_bird_text "cap">> stretches out <<bhis>> neck and gives a long, proud screech.' '<<your_bird_text "cap">>伸长脖子，得意地长啸一声。'>>
+<</if>>
+<<if $worn.face.type.includes('gag')>>
+  <<lanSwitch 'You wave until <<childname>> spots you.' '你使劲挥手，直到<<childname>>朝你看过来。'>>
+<<elseif $harpy gte 6>>
+  <<lanSwitch 'You screech back. <<childname>> shrieks loud enough to drown you both out.' '你也跟着啸了一声。<<childname>>一开嗓，倒把你们俩的声音都盖过去了。'>>
+<<elseif maplebirch.get('MoreTransformations')?.raven.omen and !$daily.no_sing>>
+  <<lanSwitch 'Your cheer comes out as a low croak. <<childname>> tries to copy you and squeaks instead.' '你一张嘴，发出了低低的鸦鸣。<<childname>>有样学样，叫到一半就破了音。'>>
+<<else>>
+  <<lanSwitch 'You cheer. <<childname>> dips a wing and comes round for another pass.' '你大声喝彩。<<childname>>压低一边翅膀，又绕着你飞了一圈。'>>
+<</if>><<trauma -12>><<lltrauma>>
+<br><br>
+<<earnFeat "Deadwood Reblooms Our First Flight">>
+<<if _watch_flight>>
+  <<lanSwitch 'You hold out your arms. <<childname>> misses the perch by a foot and lands against your chest. By the time you reach the nest, <<childhe>>’s fast asleep.' '你张开双臂。<<childname>>没踩着栖木，一头撞进你怀里。你还没走到巢边，<<childhe>>已经睡着了。'>>
+  <<if $BirdTower.scene.ids.length gt 1>><<lanSwitch '<<your_bird_text "cap">> shepherds the rest home.' '<<your_bird_text "cap">>把其余的小鹰也赶了回来。'>><</if>><br><br>
+  <<lanLink ['Continue', '继续'] 'Deadwood Reblooms BirdTower FirstFlight End'>><</lanLink>><br>
+<<else>>
+  <<glideicon>><<lanLink ['Keep flying together (0:10)', '一起再飞一会儿 (0:10)'] 'Deadwood Reblooms BirdTower FirstFlight Back'>><<bird_pass 10>><</lanLink>><br>
+<</if>>
+
+:: Deadwood Reblooms BirdTower FirstFlight Back
+<<childSelect $BirdTower.scene.actors[0]>>
+<<lanSwitch 'You dip your left wing. <<childname>> dips <<childhis>>. You bank to the right. So does <<childname>>.' '你压低左翼，<<childname>>也压低左翼。你往右拐，<<childname>>也跟着往右拐。'>><br>
+<<lanSwitch 'On the way back you feel a weight settle on your shoulders. A pair of claws pricks your skin.' '回去的路上，你肩上一沉，一双爪子扎得你发痒。'>><<tiredness 60>><<gggtiredness>>
+<br><br>
+<<lanSwitch 'You turn your head. <<childname>> already has <<childhis>> eyes closed.' '你扭头一看，<<childname>>连眼睛都闭上了。'>>
+<<if $BirdTower.scene.ids.length gt 1>><<lanSwitch '<<your_bird_text "cap">> brings up the rear with the others.' '<<your_bird_text "cap">>领着其余的小鹰跟在后面。'>><</if>>
+<br><br>
+<<lanLink ['Return to the nest (0:10)', '回巢 (0:10)'] 'Deadwood Reblooms BirdTower FirstFlight End'>><<bird_pass 10>><</lanLink>><br>
+
+:: Deadwood Reblooms BirdTower FirstFlight End
+<<if $monster is 1>>
+  <<lanSwitch 'You tuck <<childname>> into the nest. The harpy leans in. "Did you see how high?" <<bHe>> glances down and lowers <<bhis>> voice. "Tomorrow, higher."' '你把<<childname>>安顿在巢里。哈比凑过来。“看见飞了多高吗？”<<bHe>>低头看了一眼，压低声音。“明天还能飞得更高。”'>>
+<<else>>
+  <<lanSwitch 'As you tuck <<childname>> into the nest, <<your_bird_text>> nuzzles your cheek. You can feel the low rumble in <<bhis>> throat.' '你把<<childname>>安顿在巢里。<<your_bird_text>>蹭了蹭你的脸颊。你能感觉到<<bhis>>喉咙里低鸣的震颤。'>>
+<</if>><<npcincr "Great Hawk" love 2>><<glove>><br>
+<<lanSwitch 'You sit together on the perch, tucked beneath <<bhis>> wing.' '你们在栖木上坐下。<<bHe>>用一边翅膀拥住你。'>><br>
+<<if !$BirdTower.seen.subadult>>
+  <<set $BirdTower.seen.subadult to true>>
+  <<if $monster is 1>>
+    <<language>>
+      <<option 'EN'>>
+        <<your_bird_text "cap">> is still watching the sky. You run your fingers through <<bhis>> feathers.
+        <br>
+        "My first flight. I went so far I couldn't see my family." The harpy draws you closer. "When I turned round, there they were. Right behind me." <<bHe>> rests <<bhis>> chin on your shoulder. "For a long time there was no one there."
+        <br><br>
+        You lean back against <<bhim>>.
+      <<option 'CN'>>
+        <<your_bird_text "cap">>还在望着天。你伸手理了理<<bhis>>的羽毛。
+        <br>
+        “我第一次飞的时候，飞得太远，看不见家人了。”哈比搂紧了你。“一回头，原来都跟着我呢。”<<bHe>>把下巴搁在你肩上。“后来有好长一段日子，回头也看不见谁了。”
+        <br><br>
+        你往<<bhis>>怀里靠了靠。
+    <</language>>
+  <<else>>
+    <<language>>
+      <<option 'EN'>>
+        <<your_bird_text "cap">> is still looking out over the moor. You smooth a ruffled feather on <<bhis>> breast.
+        <br>
+        The great hawk turns and works the tip of <<bhis>> beak through your hair. <<bHe>> takes particular care over a tangle behind your ear.
+        <br><br>
+        By the time <<bhe>> finishes, you're half asleep.
+      <<option 'CN'>>
+        <<your_bird_text "cap">>还在眺望荒原。你替<<bhim>>捋平胸前一根翘起来的羽毛。
+        <br>
+        巨鹰扭过头来，用喙尖替你梳头。梳到耳后打结的那一绺时，<<bhe>>格外小心。
+        <br><br>
+        等<<bhe>>梳完，你都快睡着了。
+    <</language>>
+  <</if>><<tiredness -6>><<ltiredness>><br>
+<</if>>
+<<deadwood-reblooms-birdtower-story-clear>><<bird_perch_options>>

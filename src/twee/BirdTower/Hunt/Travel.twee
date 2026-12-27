@@ -1,0 +1,221 @@
+:: Deadwood Reblooms BirdTower Hunt Passout
+<<effects>>
+<<npc "Great Hawk">><<person1>>
+<<if isPregnancyEnding()>>
+  <<language>>
+    <<option 'EN'>>
+      The whole face of the <<beasttype>> is right in front of you.
+    <<option 'CN'>>
+      你的面前是<<beasttype>>的整张脸。
+  <</language>>
+  <<if $monster is 1>>
+    <<language>>
+      <<option 'EN'>>
+        <<bHe>> says something to you, but the words sound incomprehensible.
+      <<option 'CN'>>
+        <<bHe>>对你说了些什么，但那些单词听起来令人费解。
+    <</language>>
+  <<else>>
+    <<language>>
+      <<option 'EN'>>
+        <<bHe>> looks at you with curious, concerned eyes.
+      <<option 'CN'>>
+        <<bHe>>用好奇和关切的眼神看着你。
+    <</language>>
+  <</if>>
+  <br><br>
+  <<language>>
+    <<option 'EN'>>
+      <<bHis>> wings begin to beat faster, and your stomach churns. When you open your eyes again, you see the hospital below and feathers at the edge of your vision.
+      You blink, and in that instant you feel yourself suddenly begin to drop. Your feet touch the pavement. A powerful gust follows, and the <<beasttype>> is gone.
+    <<option 'CN'>>
+      <<bHis>>翅膀开始更快地拍动，你感到胃里一阵翻腾。再次睁开眼睛时，你看到了下方的医院，以及视野边缘的羽毛。
+      你一眨眼，那一瞬间你感觉自己突然开始降低。你的脚碰到了人行道。一股强烈的气流随之而来，<<beasttype>>消失了。
+  <</language>>
+  <br><br>
+  <<flight_hunt_end>>
+  <<lanLink ["Continue", "继续"] "Pregnancy Birth Hospital Passout">>
+    <<set $stress -= 5000>>
+    <<endevent>>
+  <</lanLink>>
+  <br>
+<<else>>
+  <<language>>
+    <<option 'EN'>>
+      When you open your eyes again, you are back at the tower. The <<beasttype>> and <<deadwood-reblooms-chicks>> are gathered around you.
+    <<option 'CN'>>
+      你再次睁开眼睛时，你已经回到了高塔。<<beasttype>>和<<deadwood-reblooms-chicks>>围在你身边。
+  <</language>>
+  <<set $location to "tower">>
+  <<set $stress -= 5000>>
+  <<if $monster is 1>>
+    <<language>>
+      <<option 'EN'>>
+        "<<Wife>>! What happened? I heard <<deadwood-reblooms-chicks>> crying out, and I saw you suddenly... drop. It was as if the sky had thrown you down."
+      <<option 'CN'>>
+        “<<Wife>>！发生什么了？我听见<<deadwood-reblooms-chicks>>的叫声，看到你突然……掉了下去。就像是天空突然把你扔了下来一样。”
+    <</language>>
+  <<else>>
+    <<language>>
+      <<option 'EN'>>
+        <<bHe>> and <<deadwood-reblooms-chicks>> begin chirping urgently, clearly panicked.
+      <<option 'CN'>>
+        <<bHe>>和<<deadwood-reblooms-chicks>>开始急切地喳喳叫，显得十分惊慌。
+    <</language>>
+  <</if>>
+  <<language>>
+    <<option 'EN'>>
+      You tell them you’re fine. <<childname $BirdTower.hunt.leader>> nuzzles you.
+    <<option 'CN'>>
+      你说自己没事。<<childname $BirdTower.hunt.leader>>用脑袋蹭了蹭你。
+  <</language>>
+  <<if $monster is 1>>
+    <<language>>
+      <<option 'EN'>>
+        "Are you sure?" <<bhe>> is still very concerned.
+      <<option 'CN'>>
+        “你确定吗？”<<bhe>>依然十分关切。
+    <</language>>
+  <<else>>
+    <<language>>
+      <<option 'EN'>>
+        <<bHe>> looks a little relieved, but still worried.
+      <<option 'CN'>>
+        <<bHe>>看起来稍微安心了些，但还是很担忧。
+    <</language>>
+  <</if>>
+  <<flight_hunt_end>>
+  <br><br>
+  <<lanLink ["Reassure the Great Hawk", "安抚巨鹰"] "Bird Hunt Passout 2">>
+    <<set $phase to 0>>
+    <<npcincr "Great Hawk" dom 1>>
+  <</lanLink>><<gdom>>
+  <br>
+  <<lanLink ["Brush it off", "敷衍过去"] "Bird Hunt Passout 2">>
+    <<set $phase to 1>>
+    <<npcincr "Great Hawk" dom -1>>
+  <</lanLink>><<ldom>>
+  <br>
+<</if>>
+
+:: Deadwood Reblooms BirdTower Hunt Return Ask
+<<effects>><<childSelect $BirdTower.hunt.leader>>
+<<language>>
+  <<option 'EN'>>
+    You tell <<deadwood-reblooms-chicks>> that you want to return to the castle.
+  <<option 'CN'>>
+    你告诉<<deadwood-reblooms-chicks>>，你想回城堡了。
+<</language>>
+<br><br>
+<<if $BirdTower.ring.hint is 1 and maplebirch.get('BirdTower').hasOrphan>>
+  <<language>>
+    <<option 'EN'>>
+      <<childname $orphanHawkChildId>> screeches happily in reply, the ring clutched tight in <<childhis $orphanHawkChildId>> talons.
+    <<option 'CN'>>
+      <<childname $orphanHawkChildId>>高兴地尖鸣回应你，爪子里还紧紧攥着那枚戒指。
+  <</language>>
+<<elseif $bird.hunts.lootAmount is 0>>
+  <<if maplebirch.get('BirdTower').leaderTrait is "dominant">>
+    <<language>>
+      <<option 'EN'>>
+        <<childname>> screeches loudly in complaint; it seems <<childhe>> still wants to keep hunting. Regardless, you set off on the way home.
+      <<option 'CN'>>
+        <<childname>>大声尖鸣抱怨，看起来<<childhe>>还想继续狩猎。无论如何，你们踏上返程。
+    <</language>>
+    <<set $childRecords[$BirdTower.hunt.leader].development.activity to "hunting">>
+    <<set $childRecords[$BirdTower.hunt.leader].development.timer to 30>>
+  <<elseif maplebirch.get('BirdTower').leaderTrait is "clever">>
+    <<language>>
+      <<option 'EN'>>
+        <<childname>> gives a small grumble; with empty talons, <<childhe>> still wants to keep hunting. You set off on the way home.
+      <<option 'CN'>>
+        <<childname>>发出小小的抱怨声，<<childhe>>两爪空空，还想继续狩猎。你们踏上返程。
+    <</language>>
+  <<else>>
+    <<language>>
+      <<option 'EN'>>
+        Empty-taloned, <<deadwood-reblooms-chicks 'them'>> answer your call with frustration. You set off on the way home.
+      <<option 'CN'>>
+        两爪空空，<<deadwood-reblooms-chicks 'them'>>回应你的叫声里带上了沮丧。你们踏上返程。
+    <</language>>
+  <</if>>
+<<elseif $bird.hunts.timer lte 30>>
+  <<language>>
+    <<option 'EN'>>
+      <<deadwood-reblooms-chicks 'them'>> chirp and twitter, unwilling to head back so soon. You set off on the way home with the grumbling <<deadwood-reblooms-chicks>>.
+    <<option 'CN'>>
+      <<deadwood-reblooms-chicks 'them'>>唧唧喳喳地叫着，不想这么快就回去。你带着不断抱怨的<<deadwood-reblooms-chicks>>踏上了返程。
+  <</language>>
+<<else>>
+  <<language>>
+    <<option 'EN'>>
+      <<deadwood-reblooms-chicks 'them'>> screech in reply, and you set off on the way home.
+    <<option 'CN'>>
+      <<deadwood-reblooms-chicks 'them'>>尖鸣着回应你，你们踏上返程。
+  <</language>>
+<</if>>
+<br><br>
+<<lanLink ["Continue", "继续"] "Bird Hunt Return">>
+  <<endevent>>
+<</lanLink>>
+<br>
+
+:: Deadwood Reblooms BirdTower Hunt Plane Chase
+<<effects>><<childSelect $BirdTower.hunt.leader>>
+<<set _fast to maplebirch.get('BirdTower').leaderTrait is "clever">>
+<<if currentSkillValue('athletics') gte (_fast ? 600 : 400)>>
+  <<lanSwitch 'A few hard wingbeats bring you alongside <<childname>>.' '你使劲扇了几下翅膀，赶到<<childname>>身旁。'>>
+<<else>>
+  <<lanSwitch 'By the time you catch up with <<childname>>, your shoulders ache.' '等你赶上<<childname>>，两边肩膀已经酸得抬不起来了。'>>
+<</if>>
+<<if _fast>>
+  <<lanSwitch ' The plane dwindles to a speck. <<childname>> banks sharply, trying to cut it off.' '飞机已经小得只剩个点。<<childname>>还拐了个急弯，想抄近路拦住它。'>>
+  <br><br>
+  <<lanSwitch '“Nearly had it,” you tell <<childhim>>. <<childHe>> gives a short, indignant squawk.' '“差一点就抓到了。”你说。<<childname>>冲你叫了一声，听着很不服气。'>>
+<<else>>
+  <<lanSwitch ' The plane disappears into the distance. <<childname>> settles on a branch, panting. You land beside <<childhim>> for a rest.' '飞机飞得没影了。<<childname>>落在一根树枝上，直喘气。你也挨着<<childhim>>歇了会儿。'>>
+  <<ltiredness>><<tiredness -6>>
+<</if>>
+<br><br>
+<<deadwood-reblooms-birdtower-hunt-return "airborne">>
+
+:: Deadwood Reblooms BirdTower Hunt Ignore
+<<effects>><<flight_distance_check>>
+<<if $bird.hunts.goal is "babyhawk">>
+  <<language>>
+    <<option 'EN'>>
+      You tell <<deadwood-reblooms-chicks>> to ignore it, then look away.
+    <<option 'CN'>>
+      你告诉<<deadwood-reblooms-chicks>>无视它，然后看向了别处。
+  <</language>>
+  <br><br>
+  <<if ["clever", "dominant"].includes(maplebirch.get('BirdTower').leaderTrait)>>
+    <<language>>
+      <<option 'EN'>>
+        <<childname $BirdTower.hunt.leader>> screeches in response.
+      <<option 'CN'>>
+        <<childname $BirdTower.hunt.leader>>尖鸣着回应。
+    <</language>>
+  <<else>>
+    <<language>>
+      <<option 'EN'>>
+        <<deadwood-reblooms-chicks>> screech in response.
+      <<option 'CN'>>
+        <<deadwood-reblooms-chicks>>尖鸣着回应。
+    <</language>>
+  <</if>>
+<<else>>
+  <<language>>
+    <<option 'EN'>>
+      You decide to ignore it and look away.
+    <<option 'CN'>>
+      你们决定无视它，然后看向别处。
+  <</language>>
+<</if>>
+<br><br>
+<<endevent>>
+<<deadwood-reblooms-birdtower-hunt-return "airborne">>
+
+:: Deadwood Reblooms BirdTower Hunt Exit
+<<effects>>
+<<deadwood-reblooms-birdtower-hunt-return>>

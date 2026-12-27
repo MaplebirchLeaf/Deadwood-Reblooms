@@ -2,7 +2,7 @@ export default function (maplebirch: typeof window.maplebirch): void {
   maplebirch.tool.addTo(
     'BeforeLinkZone',
     { widget: 'deadwood-reblooms-whitney-aftercare-link', passage: 'School Front Courtyard' },
-    { widget: 'deadwood-reblooms-whitney-pier-link', passage: 'Docks' },
+    { widget: 'deadwood-reblooms-whitney-pier-link', passage: 'Mer Pier' },
     { widget: 'deadwood-reblooms-whitney-school-link', passage: 'School Rear Courtyard' }
   );
   // 原版开锁选项按巧手显示，最后一个链接始终是返回牢房。

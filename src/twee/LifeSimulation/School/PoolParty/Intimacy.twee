@@ -30,24 +30,19 @@
   <<if _choices>><br><</if>>
 <</widget>>
 
-<<widget 'deadwood-reblooms-pool-party-sex-loop'>>
-  <<set _loop to _args[0]>>
-  <<effects>><<effectsman>><<man>><<stateman>>
-  <br><br>
-  <<actionsman>>
-  <<if _combatend>>
-    <<endcombat>>
-    <span id='next'><<lanLink ['Next', '继续'] 'School Pool'>><</lanLink>></span><<nexttext>>
-  <<else>>
-    <span id='next'><<lanLink ['Next', '继续'] _loop>><</lanLink>></span><<nexttext>>
+<<widget 'deadwood-reblooms-pool-party-offer'>>
+  <<if hasSexStat('promiscuity', _args[0])>>
+    <br><br>
+    <<set _level to _args[0]>><<capture _level>><<loveicon>><<lanLink ['Get intimate', '进一步亲近'] 'Deadwood Reblooms Pool Party Together Sex'>>
+      <<set $sexstart to 1, $phase to _level>>
+    <</lanLink>><</capture>><<promiscuityLabel _args[0]>>
   <</if>>
-  <br>
 <</widget>>
 
 <<widget 'deadwood-reblooms-pool-party-witness'>>
   <<set _pool to maplebirch.get('LifeSimulation').pool_party>>
   <<set $LifeSimulation.pool_party.selected to null>>
-  <<set _witnesses to _pool.witnesses(_args.slice(1))>>
+  <<set _witnesses to _pool.witnesses(_args)>>
   <<if _witnesses.includes('Kylar')>>
     <br><span class='pink'><<lanSwitch 'Kylar watches from the poolside.' '凯拉尔站在池边，盯着你。'>></span>
   <</if>>
@@ -55,7 +50,6 @@
     <<if _name is 'Kylar'>><<gksuspicion>><<else>><<llove _name>><</if>>
     <<if _name is 'Robin' and C.npc.Robin.trauma gte 40>><<grtrauma>><</if>>
   <</for>><br><br>
-  <<deadwood-reblooms-pool-party-sex-loop _args[0]>>
 <</widget>>
 
 :: Deadwood Reblooms Pool Party Together
@@ -67,12 +61,11 @@
 <<elseif !_pool.once('with:' + _pool_partner)>>
   <span class='blue'><i><<lanSwitch 'You have already spent time together tonight.' '今晚已经一起待过了。'>></i></span>
 <<else>>
-  <<run statusCheck(_pool_partner)>>
   <<switch _pool_partner>>
     <<case 'Robin'>>
       <<if C.npc.Robin.trauma gte 40>>
         <<lanSwitch 'A bottle smashes behind you. Robin jumps. “Can we go round the other side?” You sit together on the steps, away from the broken glass.' '身后传来酒瓶摔碎的声音。罗宾吓了一跳。“咱们去另一头好吗？”你们绕开碎玻璃，在池边的台阶上坐了下来。'>>
-        <<npcincr Robin trauma 1>><<grtrauma>><<npcincr Robin love 1>><<glove 'Robin'>>
+        <<npcincr Robin love 1>><<glove 'Robin'>>
       <<else>>
         <<lanSwitch 'Robin scoots over to make room on the step. “Bet I can hold my breath longer than you.” You start counting. Robin pinches your nose. “You too, silly.”' '罗宾往旁边挪了挪，给你腾出半级台阶。“打赌吗？我比你憋得久。”你刚开始数，罗宾就捏住了你的鼻子。“笨蛋，你也得下水啊。”'>>
         <<npcincr Robin love 2>><<glove 'Robin'>>
@@ -85,24 +78,14 @@
       <<npcincr Kylar love 2>><<glove 'Kylar'>><<npcincr Kylar rage -2>><<lksuspicion>>
     <<case 'Sydney'>>
       <<lanSwitch 'You find a quiet spot by the floats. “You should have heard me when I saw that fence,” Sydney says. “I was quite sure nobody could climb it.”' '你们在浮板旁找了个清静的角落。“刚才看见那道围栏时，我还想呢。”悉尼说。“这么高，怎么可能有人翻得过去。”'>>
-      <<npcincr Sydney purity -5>><<lspurity>>
+      <<npcincr Sydney love 1>><<glove 'Sydney'>>
   <</switch>>
-  <<clearnpc>><<npc _pool_partner>><<person1>>
-  <<consensual>><<set $consensual to 1>><<neutral 1>>
-  <<set $enemyno to 1>><<set $enemynomax to 1>><<maninit>><<npcexpose>>
-  <<set $enemytrust += 800>><<set $enemyarousalmax to 600>>
-  <<deadwood-reblooms-pool-party-witness 'Deadwood Reblooms Pool Party Together Sex' _pool_partner>>
+  <<if _pool_partner isnot 'Robin' or C.npc.Robin.trauma lt 40>>
+    <<deadwood-reblooms-pool-party-offer 2>>
+  <</if>>
 <</if>>
 <<if !$combat>>
   <br><br><<getouticon>><<lanLink ['Back to the pool', '回到泳池'] 'School Pool'>><<set $LifeSimulation.pool_party.selected to null>><</lanLink>>
-<</if>>
-
-:: Deadwood Reblooms Pool Party Together Sex
-<<set $outside to 0>><<set $location to 'pool'>><<schooleffects>><<effects>>
-<<if !$combat>>
-  <<getouticon>><<lanLink ['Back to the pool', '回到泳池'] 'School Pool'>><<set $LifeSimulation.pool_party.selected to null>><</lanLink>>
-<<else>>
-  <<deadwood-reblooms-pool-party-sex-loop 'Deadwood Reblooms Pool Party Together Sex'>>
 <</if>>
 
 :: Deadwood Reblooms Pool Party Group
@@ -114,27 +97,11 @@
   <span class='blue'><i><<lanSwitch 'You have already done this tonight.' '今晚已经一起待过了。'>></i></span>
 <<else>>
   <<lanSwitch 'Whitney’s friends are passing a ball back and forth. “Heads up!” Whitney shouts, just too late. The ball bounces off your forehead. They howl with laughter.' '惠特尼的朋友们在水里传球。“当心！”惠特尼喊晚了一步。球砸在你脑门上，弹了回去。那群人笑成一团。'>>
-  <!-- 匿名学生占 0-2，惠特尼占 3，所以传 4。 -->
-  <<clearnpc>><<generatey1>><<generatey2>><<generatey3>><<npc Whitney 4>><<person1>>
-  <<consensual>><<set $consensual to 1>><<neutral 1>>
-  <<set $enemyno to 4>><<set $enemynomax to 4>><<maninit>><<npcexpose>>
-  <<set $enemytrust += 600>><<set $enemyarousalmax to 1200>>
-  <<deadwood-reblooms-pool-party-witness 'Deadwood Reblooms Pool Party Group Sex' Whitney>>
+  <<deadwood-reblooms-pool-party-offer 5>>
 <</if>>
 <<if !$combat>>
   <br><br><<getouticon>><<lanLink ['Back to the pool', '回到泳池'] 'School Pool'>><<set $LifeSimulation.pool_party.selected to null>><</lanLink>>
 <</if>>
-
-<!-- 混场回合循环。 -->
-
-:: Deadwood Reblooms Pool Party Group Sex
-<<set $outside to 0>><<set $location to 'pool'>><<schooleffects>><<effects>>
-<<if !$combat>>
-  <<getouticon>><<lanLink ['Back to the pool', '回到泳池'] 'School Pool'>><</lanLink>>
-<<else>>
-  <<deadwood-reblooms-pool-party-sex-loop 'Deadwood Reblooms Pool Party Group Sex'>>
-<</if>>
-
 
 :: Deadwood Reblooms Pool Party Kylar Group
 <<set $outside to 0>><<set $location to 'pool'>><<schooleffects>><<effects>>
@@ -145,25 +112,58 @@
 <<elseif !_pool.once('with:Kylar:' + _mate)>>
   <span class='blue'><i><<lanSwitch 'You have already spent time together tonight.' '你们三个今晚已经一起待过了。'>></i></span>
 <<else>>
-  <<run statusCheck('Kylar')>><<run statusCheck(_mate)>>
   <<lanSwitch 'Kylar catches your eye as you approach. “I saved you a place.” There’s barely room between the two of them. Kylar shifts along the edge of the pool, inch by inch.' '你刚走过去，凯拉尔就招呼你。“给你留了位置。”两人之间只剩一条缝。凯拉尔沿着池边挪了一点，又挪了一点。'>>
-  <<clearnpc>><<npc Kylar 1>><<npc _mate 2>><<person1>>
-  <<consensual>><<set $consensual to 1>><<neutral 1>>
-  <<set $enemyno to 2>><<set $enemynomax to 2>><<maninit>><<npcexpose>>
-  <<set $enemytrust += 900>><<set $enemyarousalmax to 1100>>
-  <<npcincr Kylar dom -1>><<ldom>>
-  <<deadwood-reblooms-pool-party-witness 'Deadwood Reblooms Pool Party Kylar Group Sex' Kylar _mate>>
+  <<deadwood-reblooms-pool-party-offer 3>>
 <</if>>
 <<if !$combat>>
   <br><br><<getouticon>><<lanLink ['Back to the pool', '回到泳池'] 'School Pool'>><<set $LifeSimulation.pool_party.selected to null>><</lanLink>>
 <</if>>
 
-<!-- 凯拉尔多人场的回合循环。 -->
-
-:: Deadwood Reblooms Pool Party Kylar Group Sex
-<<set $outside to 0>><<set $location to 'pool'>><<schooleffects>><<effects>>
+:: Deadwood Reblooms Pool Party Together Sex
+<<set $outside to 0, $location to 'pool'>><<schooleffects>><<effects>>
+<<if $sexstart is 1>>
+  <<set $sexstart to 0, _pool to maplebirch.get('LifeSimulation').pool_party, _mate to $LifeSimulation.pool_party.selected>>
+  <<if hasSexStat('promiscuity', $phase)>>
+    <<if $phase is 2 and _mate and _pool.canTogether(_mate) and (_mate isnot 'Robin' or C.npc.Robin.trauma lt 40)>>
+      <<clearnpc>><<npc _mate>><<person1>>
+      <<set $enemyno to 1>>
+    <<elseif $phase is 3 and _pool.kylarPartners.includes(_mate)>>
+      <<clearnpc>><<npc Kylar 1>><<npc _mate 2>><<person1>>
+      <<set $enemyno to 2>>
+    <<elseif $phase is 5 and _pool.canTogether('Whitney')>>
+      <<clearnpc>><<generatey1>><<generatey2>><<generatey3>><<npc Whitney 4>><<person1>>
+      <<set $enemyno to 4>>
+    <<else>>
+      <<set $phase to 0>>
+    <</if>>
+    <<if $phase>>
+      <<promiscuityMessage $phase>>
+      <<set $enemynomax to $enemyno>>
+      <<consensual>><<set $consensual to 1>><<neutral 1>><<maninit>>
+      <<switch $phase>>
+        <<case 2>><<deadwood-reblooms-pool-party-witness _mate>>
+        <<case 3>><<deadwood-reblooms-pool-party-witness 'Kylar' _mate>>
+        <<case 5>><<deadwood-reblooms-pool-party-witness 'Whitney'>>
+      <</switch>>
+    <</if>>
+  <</if>>
+<</if>>
 <<if !$combat>>
   <<getouticon>><<lanLink ['Back to the pool', '回到泳池'] 'School Pool'>><<set $LifeSimulation.pool_party.selected to null>><</lanLink>>
-<<else>>
-  <<deadwood-reblooms-pool-party-sex-loop 'Deadwood Reblooms Pool Party Kylar Group Sex'>>
+  <<exit>>
 <</if>>
+<<effectsman>><<man>><<stateman>>
+<br><br><<actionsman>>
+<<if _combatend or $consensual isnot 1>>
+  <span id='next'><<lanLink ['Next', '继续'] 'Deadwood Reblooms Pool Party Finish'>><</lanLink>></span><<nexttext>>
+<<else>>
+  <span id='next'><<lanLink ['Next', '继续'] $passage>><</lanLink>></span><<nexttext>>
+<</if>>
+
+:: Deadwood Reblooms Pool Party Finish
+<<effects>>
+<<if $combat is 1>>
+  <<if $enemyhealth gt 0 and maplebirch.combat.climax>><<ejaculation>><</if>>
+  <<clotheson>><<endcombat>>
+<</if>>
+<<lanLink ['Next', '继续'] 'School Pool'>><<endevent>><</lanLink>>

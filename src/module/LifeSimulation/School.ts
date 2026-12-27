@@ -212,7 +212,7 @@ class School {
     let loveChange = effect.love;
     if (outcome === 'mediate') {
       if (target === 'Robin' && C.npc.Robin.trauma >= 20) loveChange = 1;
-      if (target === 'Sydney' && C.npc.Sydney.love >= 40 && C.npc.Sydney.corruption >= 30 && C.npc.Sydney.purity < 50) loveChange = 2;
+      if (target === 'Sydney' && this.acceptsInvite(target)) loveChange = 2;
       if (target === 'Kylar' && C.npc.Kylar.rage >= 60) loveChange = 1;
       if (target === 'Whitney' && (C.npc.Whitney.love >= 25 || V.whitneyromance === 1)) loveChange = 1;
     }
@@ -243,12 +243,17 @@ class School {
     return accepted ? 'accepted' : 'refused';
   }
 
-  private acceptsInvite(student: SchoolStudent): boolean {
+  private get corruptSydney(): boolean {
+    window.statusCheck('Sydney');
+    return T.sydneyStatus.includes('corrupt');
+  }
+
+  public acceptsInvite(student: SchoolStudent): boolean {
     switch (student) {
       case 'Robin':
         return C.npc.Robin.love >= 40 && C.npc.Robin.trauma < 20;
       case 'Sydney':
-        return C.npc.Sydney.love >= 40 && C.npc.Sydney.corruption >= 30 && C.npc.Sydney.purity < 50;
+        return C.npc.Sydney.love >= 40 && this.corruptSydney;
       case 'Kylar':
         return C.npc.Kylar.love >= 30 && C.npc.Kylar.rage < 60;
       case 'Whitney':
@@ -258,7 +263,7 @@ class School {
 
   public prefersRevealingOutfit(student: SchoolStudent): boolean {
     if (student === 'Whitney') return true;
-    return student === 'Sydney' && this.present(student) && (C.npc.Sydney.corruption ?? 0) >= 30 && (C.npc.Sydney.purity ?? 0) < 50;
+    return student === 'Sydney' && this.present(student) && this.corruptSydney;
   }
 
   public present(student: SchoolStudent): boolean {

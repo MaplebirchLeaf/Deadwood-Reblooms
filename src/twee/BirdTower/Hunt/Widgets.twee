@@ -1,0 +1,333 @@
+:: Deadwood Reblooms BirdTower Hunt Widgets [widget]
+
+<!-- 首轮由初始化调用，之后只随继续动作结算，重绘正文不重复扣血。 -->
+<<widget 'deadwood-reblooms-birdtower-hunt-strike'>>
+  <<if $combat is 1 and $enemytype is 'beast' and $enemyhealth gt 0 and !$nextPassage and !$nextPassageCheck>>
+    <<set $enemyhealth -= maplebirch.get('BirdTower').party.length * _args[0]>>
+  <</if>>
+<</widget>>
+
+<!-- 同一狩猎步只判定、入账一次。跨日或重绘不重新抽取猎物。 -->
+<<widget "deadwood-reblooms-birdtower-hunt-result">>
+  <<set _hunt_result to null>>
+  <<if !$bird.hunts.loot or $combat or $replayScene or $statFreeze>><<exit>><</if>>
+  <<set $_hunt_mark to [$bird.hunts.timer, $bird.hunts.distanceNorth, $bird.hunts.distanceEast].join(':')>>
+  <<if $BirdTower.hunt.result?.mark isnot $_hunt_mark>>
+    <<set $BirdTower.hunt.result to {mark: $_hunt_mark, prey: null, dance: null, tending: null, base: false, left: 0, companion: false}>>
+  <</if>>
+  <<set _hunt_result to $BirdTower.hunt.result>>
+  <<if _args[0] is 'ambush'>>
+    <<if _hunt_result.skulduggery is undefined>>
+      <<skulduggerycheck 'silent'>>
+      <<set _hunt_result.skulduggery to $skulduggerysuccess>>
+    <</if>>
+    <<set $skulduggerysuccess to _hunt_result.skulduggery>>
+  <<elseif _args[0] is 'chase'>>
+    <<if _hunt_result.athletics is undefined>><<set _hunt_result.athletics to $athleticsSuccess>><</if>>
+    <<set $athleticsSuccess to _hunt_result.athletics>>
+  <<elseif _args[0] and _hunt_result.dance is null>>
+    <<switch _args[0]>>
+      <<case 'single'>><<dancedifficulty 1 `600 - maplebirch.get('BirdTower').party.length * 50` true>>
+      <<case 'double'>><<dancedifficulty 300 `1200 - maplebirch.get('BirdTower').party.length * 50` true>>
+      <<case 'group'>><<dancedifficulty 600 1200 true>><<tendingdifficulty 1 700 true>>
+    <</switch>>
+    <<set _hunt_result.dance to !!$danceSuccess, _hunt_result.tending to !!$tendingSuccess>>
+  <</if>>
+  <<if ['single', 'double', 'group'].includes(_args[0])>><<set $danceSuccess to _hunt_result.dance, $tendingSuccess to _hunt_result.tending>><</if>>
+<</widget>>
+
+<<widget "deadwood-reblooms-birdtower-hunt-take">>
+  <<if !_hunt_result or $combat or $replayScene or $statFreeze>><<exit>><</if>>
+  <<if !_hunt_result.base>>
+    <<set _hunt_result.base to true>>
+    <<set $_hunt_taken to Math.min(_args[0], Math.max(0, Math.floor(maplebirch.get('BirdTower').capacity - $bird.hunts.weight)))>>
+    <<set _hunt_result.left to _args[0] - $_hunt_taken>>
+    <<if $_hunt_taken gt 0>><<flight_hunt_get 'lurkers' $_hunt_taken>><</if>>
+  <</if>>
+  <<if _hunt_result.left gt 0>><<lanSwitch 'You leave behind what you cannot carry.' '你放下了带不走的猎物。'>><</if>>
+<</widget>>
+
+<<widget "deadwood-reblooms-birdtower-hunt-companion-loot">>
+  <<deadwood-reblooms-birdtower-hunt-result>>
+  <<if !_hunt_result>><<exit>><</if>>
+  <<if _hunt_result.prey is null>><<set _hunt_result.prey to maplebirch.get('BirdTower').prey>><</if>>
+  <<set $_prey to _hunt_result.prey>>
+  <<if !_hunt_result.companion>>
+    <<set $_room to Math.max(0, Math.floor(maplebirch.get('BirdTower').capacity - $bird.hunts.weight))>>
+    <<set $_prey.left to Math.max(0, $_prey.caught.length - $_room)>>
+    <<set $_prey.caught to $_prey.caught.slice(0, $_room)>>
+  <</if>>
+  <<if !$_prey.followers.length>><<exit>><</if>>
+  <<if $_prey.caught.length>>
+    <<childrenNames $_prey.caught>>
+    <<if $_prey.caught.length is 1>>
+      <<lanSwitch ' flies back with a lurker, calling proudly.' '抓着一只潜伏者飞了回来，得意地叫了一声。'>>
+    <<else>>
+      <<lanSwitch ' fly back with a lurker apiece, each trying to outdo the others in volume.' '各抓着一只潜伏者飞了回来，一个叫得比一个响。'>>
+    <</if>>
+    <<if !_hunt_result.companion>><<flight_hunt_get "lurkers" $_prey.caught.length>><</if>>
+  <<elseif !$_prey.left>>
+    <<lanSwitch 'You hear a plaintive cry. ' '你听见一声委屈的鸣叫。'>><<childrenNames $_prey.followers>>
+    <<if $_prey.followers.length is 1>>
+      <<lanSwitch ' comes back empty-taloned.' '空着爪子飞了回来。'>>
+    <<else>>
+      <<lanSwitch ' come back empty-taloned.' '全都空着爪子飞了回来。'>>
+    <</if>>
+  <</if>>
+  <<set _hunt_result.companion to true>>
+  <<if $_prey.left gt 0>><<lanSwitch ' You let the rest go.' '你把多余的猎物放走了。'>><</if>>
+  <br><br>
+<</widget>>
+
+<<widget "deadwood-reblooms-birdtower-scavenge-options">>
+  <<if $daily.emptyCampLoot is undefined or $bird.hunts.weight gte maplebirch.get('BirdTower').capacity or $stress gte $stressmax or isPregnancyEnding() or $pain gte 90 or $bird.hunts.timer gte 90>>
+    <<deadwood-reblooms-birdtower-hunt-return>>
+  <<elseif $daily.emptyCampLoot lte 0>>
+    <<lanSwitch 'All that’s left is a pile of ash.' '只剩一堆灰了。'>>
+    <br><br>
+    <<deadwood-reblooms-birdtower-hunt-return>>
+  <<else>>
+    <<if $daily.emptyCampLoot is 1>>
+      <<lanSwitch 'One last pile of rubbish lies under the trees.' '树底下还有最后一堆垃圾。'>>
+      <br><br>
+    <</if>>
+    <<set _time to Math.max(1, 10 - maplebirch.get('BirdTower').party.length * 2)>>
+    <<lanLink `(_args[0] ? lanSwitch('Search', '翻找') : lanSwitch('Keep searching', '继续翻找')) + ' ' + printTime(_time, true)` "Deadwood Reblooms BirdTower Hunt Scavenge">>
+      <<bird_pass _time>>
+    <</lanLink>>
+    <br><br>
+    <<getouticon>><<lanLink ["Leave", "离开"] "Deadwood Reblooms BirdTower Hunt Scavenge Leave">><</lanLink>>
+    <br>
+  <</if>>
+<</widget>>
+
+<<widget "deadwood-reblooms-birdtower-hunt-clear">>
+  <<run maplebirch.get("BirdTower").resetHunt()>>
+<</widget>>
+
+<<widget "deadwood-reblooms-birdtower-hunt-chance">>
+  <<if $bird.hunts.goal isnot "babyhawk">><<flight_hunt_chance>><<exit>><</if>>
+  <<rng 'deadwood'>>
+  <<switch maplebirch.get('BirdTower').leaderTrait>>
+    <<case 'dominant'>><<set $rng += 40>>
+    <<case 'clever'>><<set $rng += 20>>
+    <<default>><<set $rng -= 10>>
+  <</switch>>
+  <<if $rng gte 80>>
+    <<set $bird.hunts.goal to "lurkers">>
+  <<elseif $rng gte 60>>
+    <<set $bird.hunts.goal to "valuables">>
+  <<elseif $rng gte 20>>
+    <<set $bird.hunts.goal to "materials">>
+  <<else>>
+    <<set $bird.hunts.goal to "other">>
+  <</if>>
+  <<flight_hunt_chance>>
+  <<set _flight_hunt_chance[$bird.hunts.goal] += maplebirch.get('BirdTower').party.length - 1 - Math.floor(currentSkillValue("skulduggery") / 500)>>
+  <<set $bird.hunts.goal to "babyhawk">>
+<</widget>>
+
+<<widget "deadwood-reblooms-birdtower-hunt-options">>
+  <<flight_distance_check>><<flight_time_check 20 "silent">>
+  <<set _follow to $bird.hunts.goal is "babyhawk">>
+  <<if !_follow and _args[0] isnot "depart">>
+    <<set _landmarks to []>>
+    <<if _distanceNorthSouth gte 4 or _distanceEastWest gte 4>>
+      <<lanSwitch 'The tower is out of sight.' '这里已经看不见高塔了。'>><br>
+    <<elseif !_distanceTotal>>
+      <<lanSwitch 'The moor stretches out before you.' '前方是一片辽阔的荒原。'>><br>
+    <<else>>
+      <<run _landmarks.push([0, 0, "The tower lies to the ", "是高塔"])>>
+    <</if>>
+    <<if $daily.huntRemyCampNorth isnot undefined>>
+      <<run _landmarks.push([$daily.huntRemyCampNorth, $daily.huntRemyCampEast, "Smoke rises to the ", "有烟升起"])>>
+    <</if>>
+    <<if $daily.emptyCamp>>
+      <<run _landmarks.push([$daily.emptyCampNorth, $daily.emptyCampEast, "There’s an abandoned camp to the ", "有座废弃的营地"])>>
+    <</if>>
+    <<for _east range [-3, 3]>>
+      <<run _landmarks.push([-3, _east, "A boulder crowns a hill to the ", "的山头上有块巨石"])>>
+    <</for>>
+    <<for _landmark range _landmarks>>
+      <<set _north to _landmark[0] - $bird.hunts.distanceNorth, _east to _landmark[1] - $bird.hunts.distanceEast>>
+      <<if (!_north and !_east) or ((_landmark[0] or _landmark[1]) and Math.max(Math.abs(_north), Math.abs(_east)) gt 1)>><<continue>><</if>>
+      <<language>>
+        <<option 'EN'>>
+          <<= _landmark[2] + (_north > 0 ? "north" : _north < 0 ? "south" : "") + (_east > 0 ? "east" : _east < 0 ? "west" : "")>>.
+        <<option 'CN'>>
+          <<= (_east > 0 ? "东" : _east < 0 ? "西" : "") + (_north > 0 ? "北" : _north < 0 ? "南" : "") + "面" + _landmark[3]>>。
+      <</language>><br>
+    <</for>>
+    <<if $bird.hunts.distanceNorth is 5>>
+      <<language>>
+        <<option 'EN'>>
+          Farmland stretches to the north. It is the border of your territory.
+        <<option 'CN'>>
+          农田延伸至北方，那里是你们领地的边境。
+      <</language>>
+      <br>
+      <<if maplebirch.get('BirdTower').selectTrait("sympathy") and !$BirdTower.hunt.shown.north>>
+        <<set $BirdTower.hunt.shown.north to true>>
+        <<childrenNames _bird_candidate_ids>><<lanSwitch ' peek about behind you, seemingly very interested in the various creatures moving in the farmland.' '在你的身后探头探脑，似乎对农田里移动的各种生物很感兴趣。'>>
+        <br>
+      <</if>>
+    <<elseif $bird.hunts.distanceEast is 5>>
+      <<language>>
+        <<option 'EN'>>
+          If you keep flying east, you may enter dangerous territory you do not know.
+        <<option 'CN'>>
+          再往东就出了你熟悉的地界。
+      <</language>>
+      <br>
+      <<if maplebirch.get('BirdTower').selectTrait("dominant") and !$BirdTower.hunt.shown.east>>
+        <<set $BirdTower.hunt.shown.east to true>>
+        <<language>>
+          <<option 'EN'>>
+            <<childrenNames _bird_candidate_ids>> focus intently on the moor below their talons, searching for prey. <<= _length gt 1 ? "They" : "<<childhe _bird_candidate_ids[0]>>" >> will find new hunting grounds one day, but not now.
+          <<option 'CN'>>
+            <<childrenNames _bird_candidate_ids>>专心致志地盯着爪下的荒原寻找猎物。<<= _length gt 1 ? "他们" : "<<childhe _bird_candidate_ids[0]>>" >>终有一天会找到新的猎场，但不是现在。
+        <</language>>
+        <br>
+      <</if>>
+    <<elseif $bird.hunts.distanceNorth is -5>>
+      <<language>>
+        <<option 'EN'>>
+          The farther south you fly, the more your sense of direction fades. Perhaps it would be wise to turn back.
+        <<option 'CN'>>
+          越往南，越难辨清方向。也许该回头了。
+      <</language>>
+      <br>
+      <<if maplebirch.get('BirdTower').selectTrait("clever") and !$BirdTower.hunt.shown.south>>
+        <<set _nervous_child to _bird_candidate_ids[maplebirch.get('DeadwoodReblooms').random.int(0, _length - 1)]>>
+        <<set $BirdTower.hunt.shown.south to true>>
+        <<language>>
+          <<option 'EN'>>
+            <<childname _nervous_child>> seems a little nervous, <<childhis _nervous_child>> feathers puff up slightly as they stare farther across the moor.
+          <<option 'CN'>>
+            <<childname _nervous_child>>似乎有些紧张，<<childhis _nervous_child>>的羽毛微微蓬起，盯着荒原的更远方。
+        <</language>>
+        <<if _length gt 1>>
+          <<language>>
+            <<option 'EN'>>
+              <<childrenNames `_bird_candidate_ids.filter(id => id !== _nervous_child)`>> chirp to soothe <<childhim _nervous_child>>.
+            <<option 'CN'>>
+              <<childrenNames `_bird_candidate_ids.filter(id => id !== _nervous_child)`>>叽喳叫着安抚<<childhim _nervous_child>>。
+          <</language>>
+        <</if>>
+        <br>
+      <</if>>
+    <<elseif $bird.hunts.distanceEast is -5>>
+      <<if $bogProgress gte 1>>
+        <<language>>
+          <<option 'EN'>>
+            The bog stretches to the west, and the forest lies farther beyond it.
+          <<option 'CN'>>
+            沼泽延伸至西面，森林在沼泽另一端的更远处。
+        <</language>>
+      <<else>>
+        <<language>>
+          <<option 'EN'>>
+            The forest stretches to the west.
+          <<option 'CN'>>
+            森林延伸至西面。
+        <</language>>
+      <</if>>
+      <br>
+      <<if maplebirch.get('BirdTower').selectTrait("clumsy") and !$BirdTower.hunt.shown.west>>
+        <<set $BirdTower.hunt.shown.west to true>>
+        <<language>>
+          <<option 'EN'>>
+            <<childrenNames _bird_candidate_ids>> gaze curiously at the dense forest. Perhaps its tangled woods are just right for little <<= _length gt 1 ? "ones" : "<<childname _bird_candidate_ids[0]>>" >> to practice flying.
+          <<option 'CN'>>
+            <<childrenNames _bird_candidate_ids>>好奇地望着茂密的森林。也许错综复杂的林间正适合小小的<<= _length gt 1 ? "他们" : "<<childname _bird_candidate_ids[0]>>" >>练习飞行呢。
+        <</language>>
+        <br>
+      <</if>>
+    <</if>>
+  <</if>>
+  <<set _directions to {north:[1,0,"North","北"], east:[0,1,"East","东"], south:[-1,0,"South","南"], west:[0,-1,"West","西"]}>>
+  <<set _routes to []>>
+  <<for _direction, _step range _directions>>
+    <<set _north to $bird.hunts.distanceNorth + _step[0], _east to $bird.hunts.distanceEast + _step[1]>>
+    <<if Math.max(Math.abs(_north), Math.abs(_east)) lte 5 and (!_follow or _north or _east)>>
+      <<run _routes.push(_direction)>>
+    <</if>>
+  <</for>>
+  <<if _follow>>
+    <<set _routes to [maplebirch.get('DeadwoodReblooms').random.pick(_routes)]>>
+  <<else>>
+    <<lanSwitch 'Which direction will you fly?' '你要朝哪个方向飞？'>><br>
+  <</if>>
+  <<for _direction range _routes>>
+    <<set _step to _directions[_direction]>>
+    <<set _label to _follow ? lanSwitch("Follow", "跟上去") : lanSwitch(_step[2], _step[3])>>
+    <<capture _direction _step _fatigueMod _flightTime>>
+      <<lanLink `_label + " (" + getTimeString(_hoursPassed, _minutesPassed) + ")"` "Deadwood Reblooms BirdTower Hunt Event">>
+        <<set $bird.hunts.direction to _direction>>
+        <<set $bird.hunts.distanceNorth += _step[0], $bird.hunts.distanceEast += _step[1]>>
+        <<set $fatigueMod to _fatigueMod, $flightTime to _flightTime>>
+        <<bird_pass _flightTime>><<endevent>>
+      <</lanLink>>
+    <</capture>><<print _fatigueText>><br>
+  <</for>>
+  <<if _args[0] is "depart">><<exit>><</if>>
+  <br>
+  <<lanLink ["Hunt something else", "换个目标"] "Deadwood Reblooms BirdTower Hunt Goal">>
+    <<endevent>><<set $phase to $bird.hunts.goal is "babyhawk" ? 2 : 1>>
+  <</lanLink>><br>
+  <<flight_time_check _returnTime "silent">>
+  <<set _destination to _follow ? "Deadwood Reblooms BirdTower Hunt Return Ask" : "Bird Hunt Return">>
+  <<birdicon 'tower'>><<lanLink `lanSwitch("Return to the castle", "返回城堡") + " (" + getTimeString(_hoursPassed, _minutesPassed) + ")"` _destination>>
+    <<set $fatigueMod to _fatigueMod, $flightTime to _flightTime>>
+    <<bird_pass _flightTime>><<endevent>><<set $phase to 1>>
+  <</lanLink>><<print _fatigueText>><br>
+<</widget>>
+
+<<widget "deadwood-reblooms-birdtower-hunt-return">>
+  <<childSelect $BirdTower.hunt.leader>>
+  <<if $stress gte $stressmax or isPregnancyEnding()>>
+    <<flight_distance_check>>
+    <<language>>
+      <<option 'EN'>>
+        Your wings give out. You hear a shrill cry from <<deadwood-reblooms-chicks>>, then only the rush of wind in your ears.<br>
+        <span class="red">Your vision goes black.</span> Something catches you just as you start to tumble.
+      <<option 'CN'>>
+        你的翅膀使不上劲了。身后传来<<deadwood-reblooms-chicks>>的尖叫，接着耳边只剩下风声。<br>
+        <span class="red">你眼前一黑。</span>刚往下栽，就有什么东西接住了你。
+    <</language>>
+    <br><br>
+    <<lanLink ["Continue (?:??)", "继续 (?:??)"] "Deadwood Reblooms BirdTower Hunt Passout">>
+      <<bird_pass _returnTime>>
+    <</lanLink>>
+    <br>
+  <<elseif $bird.hunts.weight gte maplebirch.get('BirdTower').capacity or $pain gte 90 or $bird.hunts.timer gte 90>>
+    <<if $pain gte 90>>
+      <<lanSwitch 'You wince as <<childname>> brushes past you. <span class="red">You’re in too much pain to keep hunting.</span>' '<<childname>>轻轻蹭了你一下，你就疼得直抽气。<span class="red">伤得太重，没法再打猎了。</span>'>>
+    <<elseif $bird.hunts.timer gte 90>>
+      <<lanSwitch 'You look back. <<childname>> is struggling to keep up, barely clearing the treetops. <span class="blue">Time to head home.</span>' '你回过头。<<childname>>已经跟不上了，爪子都快擦到树梢。<span class="blue">该回家了。</span>'>>
+    <<else>>
+      <<lanSwitch 'You can’t carry any more.' '你再也拿不下了。'>>
+    <</if>>
+    <br><br>
+    <<flight_distance_check>><<flight_time_check _returnTime "silent">>
+    <<birdicon 'tower'>><<lanLink `lanSwitch("Return to the castle", "返回城堡") + " (" + getTimeString(_hoursPassed, _minutesPassed) + ")"` "Bird Hunt Return">>
+      <<set $phase to 0, $fatigueMod to _fatigueMod, $flightTime to _flightTime>>
+      <<bird_pass _flightTime>><<endevent>>
+    <</lanLink>><<print _fatigueText>><br>
+  <<else>>
+    <<if !_args[0]>><<lanSwitch 'You gain height again.' '你重新飞上高空。'>><</if>>
+    <<if Time.dayState is "dusk" and $bird.hunts.timer gte 60 and !$daily.birdNightWarning>>
+      <<set $daily.birdNightWarning to true>>
+      <<lanSwitch 'The sun is setting.' '太阳快落山了。'>>
+      <<if maplebirch.get('BirdTower').selectTrait("clumsy")>>
+        <<childname _bird_candidate_ids[0]>><<lanSwitch ' chirps uneasily.' '不安地叫了几声。'>>
+      <</if>>
+    <<elseif $bird.hunts.timer gte 50>>
+      <<lanSwitch '<<childname>> is beginning to tire.' '<<childname>>飞得有些吃力了。'>>
+    <</if>>
+    <<endevent>>
+    <<if !_args[0] or $bird.hunts.timer gte 50>><br><br><</if>>
+    <<deadwood-reblooms-birdtower-hunt-options>>
+  <</if>>
+  <<if _loot>><<wearProp _loot>><</if>>
+<</widget>>

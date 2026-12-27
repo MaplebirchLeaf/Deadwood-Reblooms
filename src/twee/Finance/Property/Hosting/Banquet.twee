@@ -23,6 +23,7 @@
   <</if>>
   <<run maplebirch.get('Finance').realEstate.enter()>><<effects>>
   <<set _departed to _banquet.guests.check(), _seated to _banquet.guests.seated>>
+  <<if _seated.includes('Sydney')>><<run statusCheck('Sydney')>><</if>>
   <<if $Finance.real_estate.banquet.stage is 'reception'>>
     <<set _absent to $Finance.real_estate.banquet.accepted.filter(name => !$Finance.real_estate.banquet.arrived.includes(name))>>
     <<if _absent.length>>
@@ -139,16 +140,16 @@
     <<case 'Sydney'>>
       <<language>>
         <<option 'EN'>>
-          Sydney thanks you for the invitation, then checks the clock. "I can stay until evening prayers." <<nnpc_He 'Sydney'>> folds the napkin carefully before taking a seat.
+          <<if _sydneyStatus.includes('corrupt')>>Sydney glances at the clock. "Good. Plenty of time before prayers. What are we drinking?"<<else>>"Thank you for having me." Sydney checks the time. "I have to be back for evening prayers. I hope you don’t mind."<</if>>
         <<option 'CN'>>
-          悉尼感谢了你的邀请，随即看了眼钟。“我能待到晚祷之前。”<<nnpc_he 'Sydney'>>仔细折好餐巾，才在桌边坐下。
+          <<if _sydneyStatus.includes('corrupt')>>悉尼看了眼钟。“还好，离晚祷还早。咱们喝什么？”<<else>>“谢谢你请我来。”悉尼看了眼钟。“我还得回去做晚祷。要是提前走，你不会介意吧？”<</if>>
       <</language>>
     <<case 'Avery'>>
       <<language>>
         <<option 'EN'>>
-          Avery lets you receive <<nnpc_him 'Avery'>> at your own door. "A change of venue," <<nnpc_he 'Avery'>> says, taking in the room before returning <<nnpc_his 'Avery'>> attention to you. "Let's see what you've arranged."
+          <<if $averyragerevealed gte 1 and C.npc.Avery.rage gte 20>>"I trust you’ve given some thought to the seating." Avery picks up a place card. "Where will you be?"<<else>>"My turn to be the guest, is it?" Avery offers you <<nnpc_his 'Avery'>> coat. "Lead the way."<</if>>
         <<option 'CN'>>
-          艾弗里让你在自己的门口迎接<<nnpc_him 'Avery'>>。“换了个地方。”<<nnpc_he 'Avery'>>打量房间，随后将注意力转回你身上。“让我看看你安排了什么。”
+          <<if $averyragerevealed gte 1 and C.npc.Avery.rage gte 20>>“座位都安排妥当了吧。”艾弗里拿起一张座位卡。“你坐哪儿？”<<else>>“今天轮到我做客了？”艾弗里把外套递给你。“请带路。”<</if>>
       <</language>>
     <<case 'Remy'>>
       <<language>>
@@ -183,17 +184,18 @@
 
 <<widget 'deadwood-reblooms-banquet-reaction'>>
   <<if $Finance.real_estate.banquet.topic is 'singing'>>
+    <<if _args[0] is 'Kylar'>><<set $_home to maplebirch.get('Finance').realEstate.residents.address('Kylar')?.id is _property.id>><</if>>
     <<language>>
       <<option 'EN'>>
         <<switch _args[0]>>
           <<case 'Robin'>>
             Robin cups <<nnpc_his 'Robin'>> drink in both hands. <<if C.npc.Robin.trauma gte 20>><<nnpc_He 'Robin'>> waits for the others to finish clapping before giving you a little smile.<<elseif $Finance.real_estate.banquet.result is 'good'>>"I know that one," <<nnpc_he 'Robin'>> says. "Could we sing it together sometime?"<<else>>"You can sit by me now," <<nnpc_he 'Robin'>> says, moving a cup aside for you.<</if>>
           <<case 'Kylar'>>
-            Kylar watches you rather than the listeners. "You could sing at mine too. Just for me." <<nnpc_He 'Kylar'>> reaches for your hand when you come back to the table.
+            <<if C.npc.Kylar.rage gte 40 and _seated.length gt 1>>"Who were you looking at when you sang that bit?" Kylar leans in. "I was over here."<<elseif $_home>>"You could sing it again later. When it’s just us." Kylar starts humming the tune.<<else>>"W-would you sing that one for me again?" Kylar looks down at <<nnpc_his 'Kylar'>> plate. "Just for me?"<</if>>
           <<case 'Whitney'>>
             <<if $Finance.real_estate.banquet.result is 'good'>>Whitney taps the last beat against the glass. "Not bad. Where'd you learn that, slut?"<<else>>Whitney whistles, grinning at you. "Ran out of breath there. Sit down before you start another."<</if>>
           <<case 'Sydney'>>
-            Sydney starts to hum the refrain, then stops when <<nnpc_he 'Sydney'>> notices you listening. <<if C.npc.Sydney.purity gte 50>><<nnpc_He 'Sydney'>> blushes. "That last line stays with you."<<else>>"Next time, let us choose one too," <<nnpc_he 'Sydney'>> says, smiling across the table.<</if>>
+            Sydney hums the chorus. <<if _sydneyStatus.includes('corrupt')>>"I know a different version. I’d better wait till we’re alone to teach you."<<elseif _sydneyStatus.includes('pure')>><<nnpc_He 'Sydney'>> blushes when you join in. "Was I that loud?"<<else>>"Whose song is that? I’ve heard it before."<</if>>
           <<case 'Avery'>>
             Avery leaves a moment of silence before setting <<nnpc_his 'Avery'>> glass down. <<if $Finance.real_estate.banquet.result is 'good'>>"You've been practising. I can hear it."<<else>>"A shorter set would have been enough. Come back to the table."<</if>>
           <<case 'Remy'>>
@@ -210,11 +212,11 @@
           <<case 'Robin'>>
             罗宾双手捧着饮料。<<if C.npc.Robin.trauma gte 20>><<nnpc_he 'Robin'>>等其他人鼓完掌，才朝你露出一个小小的笑容。<<elseif $Finance.real_estate.banquet.result is 'good'>>“这首我也会。”<<nnpc_he 'Robin'>>说，“改天，能一起唱吗？”<<else>>“现在可以坐我旁边了。”<<nnpc_he 'Robin'>>挪开一只杯子，给你腾出地方。<</if>>
           <<case 'Kylar'>>
-            凯拉尔一直看着你，没有留意其他听众。“也能去我那儿唱。只唱给我听。”你回到桌边时，<<nnpc_he 'Kylar'>>伸手找你的手。
+            <<if C.npc.Kylar.rage gte 40 and _seated.length gt 1>>“唱到那句的时候，你在看谁？”凯拉尔凑过来。“我坐在这儿呢。”<<elseif $_home>>“晚点再唱一遍吧。等只剩咱们俩的时候。”凯拉尔已经哼上了。<<else>>“能、能再唱一遍吗？”凯拉尔低头看着盘子。“只唱给我听？”<</if>>
           <<case 'Whitney'>>
             <<if $Finance.real_estate.banquet.result is 'good'>>惠特尼在杯上敲了敲最后的拍子。“还行。上哪儿学的，骚货？”<<else>>惠特尼朝你吹了声口哨，咧嘴笑着。“刚才没气了吧。别接着唱了，坐下。”<</if>>
           <<case 'Sydney'>>
-            悉尼开始低声哼副歌，发现你在听，便停下来。<<if C.npc.Sydney.purity gte 50>><<nnpc_he 'Sydney'>>红了脸。“最后那一句，听完还留在耳边。”<<else>>“下次，也让我们点一首。”<<nnpc_he 'Sydney'>>隔着桌子朝你笑。<</if>>
+            悉尼哼起了副歌。<<if _sydneyStatus.includes('corrupt')>>“我会唱另一版。等没别人的时候再教你。”<<elseif _sydneyStatus.includes('pure')>>你跟着哼了两句，<<nnpc_he 'Sydney'>>脸红了。“我唱得有那么响吗？”<<else>>“这首歌是谁唱的？我以前听过。”<</if>>
           <<case 'Avery'>>
             艾弗里留了一会儿安静，才放下酒杯。<<if $Finance.real_estate.banquet.result is 'good'>>“练过了。我听得出来。”<<else>>“唱短些就够了。回来坐吧。”<</if>>
           <<case 'Remy'>>
@@ -498,9 +500,9 @@
 <<if _seated.includes('Sydney')>>
   <<language>>
     <<option 'EN'>>
-      Sydney checks the time again. "Thank you. I should get back before prayers." You leave the way to the door clear.
+      Sydney checks the clock. <<if _sydneyStatus.includes('corrupt')>>"If I run, I can still beat Jordan to the hall." <<nnpc_He 'Sydney'>> grabs <<nnpc_his 'Sydney'>> bag. "Don’t tell anyone I said that."<<else>>"Oh, I’d better be off. Thank you for supper." <<nnpc_He 'Sydney'>> carries <<nnpc_his 'Sydney'>> plate to the kitchen on the way out.<</if>>
     <<option 'CN'>>
-      悉尼又看了眼时间。“谢谢，我该在晚祷前回去了。”你没有挡住去门口的路。
+      悉尼又看了眼钟。<<if _sydneyStatus.includes('corrupt')>>“跑回去的话，我还能比约旦早到大厅。”<<nnpc_he 'Sydney'>>抓起包。“别跟人说是我说的。”<<else>>“噢，我得走了。谢谢你的晚餐。”临走前，<<nnpc_he 'Sydney'>>顺手把盘子送回了厨房。<</if>>
   <</language>><br><br>
 <</if>>
 <<socialiseicon>><<lanLink ['See your guests out (0:15)', '送别宾客 (0:15)'] 'Deadwood Reblooms Property Banquet End'>>
