@@ -1,15 +1,11 @@
 import Holdem, { DEFAULT_HOLDEM_STATE, type HoldemState } from '../../Finance/Casino/Holdem';
-import defaults from '../Defaults';
 import type Finance from '../../Finance';
 
 export const privateCardsPassage = 'Deadwood Reblooms Company Cards';
 
 export interface PrivateCardsState {
-  active: boolean;
-  closed: boolean;
-  day: number;
-  mode: 'play' | 'watch';
-  hands: number;
+  day: number | null;
+  mode: 'play' | 'watch' | null;
   bank_payment: boolean;
   table?: HoldemState;
 }
@@ -21,7 +17,7 @@ export default class PrivateCards extends Holdem {
   }
 
   public override get state(): HoldemState {
-    return (V.Finance.company.avery.cards.table ??= clone(DEFAULT_HOLDEM_STATE));
+    return V.Finance.company.avery.cards.table!;
   }
 
   public override get watching(): boolean {
@@ -60,8 +56,13 @@ export default class PrivateCards extends Holdem {
     );
   }
 
+  public get invited(): boolean {
+    const { cards } = V.Finance.company.avery;
+    return !cards.mode && cards.day !== Math.floor(Time.days) && this.finance.core.passage.title === 'Avery Cards 6' && this.present && V.exposed <= 0 && V.stress < V.stressmax;
+  }
+
   public override get available(): boolean {
-    return this.present && V.Finance.company.avery.cards.active && [privateCardsPassage, 'Avery Cards 6'].includes(this.finance.core.passage.title) && V.exposed <= 0 && V.stress < V.stressmax;
+    return !!V.Finance.company.avery.cards.mode && this.present && [privateCardsPassage, 'Avery Cards 6'].includes(this.finance.core.passage.title) && V.exposed <= 0 && V.stress < V.stressmax;
   }
 
   public override get canAct(): boolean {
@@ -69,20 +70,17 @@ export default class PrivateCards extends Holdem {
   }
 
   public override get canDeal(): boolean {
-    return super.canDeal && V.Finance.company.avery.cards.hands < 1 && (this.watching || !window.pcAreArmsBound('any'));
+    return super.canDeal && this.state.phase === 'ready' && (this.watching || !window.pcAreArmsBound('any'));
   }
 
-  public enter(): boolean {
-    const { cards } = V.Finance.company.avery;
-    if (!this.present || this.finance.core.passage.title !== 'Avery Cards 6') return false;
-    if (cards.active) return true;
-    if (cards.closed && cards.day === Math.floor(Time.days)) return false;
-    Object.assign(cards, clone(defaults.company.avery.cards), { table: clone(DEFAULT_HOLDEM_STATE), active: true, day: Math.floor(Time.days) });
+  public enter(mode: 'watch' | 'play'): boolean {
+    if (!this.invited) return false;
+    Object.assign(V.Finance.company.avery.cards, { mode, table: clone(DEFAULT_HOLDEM_STATE) });
     return true;
   }
 
   public override join(amount: number): boolean {
-    if ((!this.watching && window.pcAreArmsBound('any')) || !super.join(amount)) return false;
+    if ((this.watching ? this.state.joined : window.pcAreArmsBound('any')) || !super.join(amount)) return false;
     this.state.button = this.names.indexOf('Bailey') - 1;
     if (this.watching) return true;
     const bank = V.Finance.bank;
@@ -96,12 +94,6 @@ export default class PrivateCards extends Holdem {
     return true;
   }
 
-  public override deal(): boolean {
-    if (!super.deal()) return false;
-    V.Finance.company.avery.cards.hands++;
-    return true;
-  }
-
   protected override record(stake: number, payout: number): void {
     this.finance.core.get('Finance')?.casino.record('holdem', stake, payout, '', 'private');
   }
@@ -109,14 +101,15 @@ export default class PrivateCards extends Holdem {
   /** 中断与主动离席均只兑回一次，旁观者没有买入，也不会领取桌上的钱。 */
   public close(): boolean {
     const { cards } = V.Finance.company.avery;
-    if (!cards.active || V.replayScene || V.statFreeze || V.frozenValues) return false;
+    if (!cards.mode || V.replayScene || V.statFreeze || V.frozenValues) return false;
     const amount = this.watching ? 0 : super.cashOut();
     if (amount > 0) {
       if (cards.bank_payment) this.finance.creditBankPennies(amount);
       this.finance.core.SugarCube.Wikifier.wikifyEval(`<<money ${amount} 'privateCards' {recordOnly: ${cards.bank_payment}}>>`);
     }
-    cards.active = false;
-    cards.closed = true;
+    cards.mode = null;
+    cards.bank_payment = false;
+    delete cards.table;
     cards.day = Math.floor(Time.days);
     this.finance.refresh();
     return true;

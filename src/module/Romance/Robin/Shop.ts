@@ -91,7 +91,7 @@ export default class RobinShop {
 
   /** 店员带来的额外周销售，单位英镑。 */
   public get staffSales(): number {
-    return this.employeeKeys.reduce((sales, key) => {
+    return V.Romance.robin.shop_roster.reduce((sales, key) => {
       const npc = V.per_npc?.[key];
       return sales + (npc?.shop_orphan ? 400 + Math.min(2, Math.floor((npc.shop_experience ?? 0) / 2)) * 150 : 700);
     }, 0);
@@ -99,7 +99,7 @@ export default class RobinShop {
 
   /** 店员工资，单位英镑。 */
   public get staffWages(): number {
-    return Math.min(MAX_SHOP_STAFF, V.Romance.robin.shop_staff || 0) * 350;
+    return V.Romance.robin.shop_roster.length * 350;
   }
 
   public get canHireStaff(): boolean {
@@ -107,7 +107,7 @@ export default class RobinShop {
       this.robin.available &&
       maplebirch.npc.Schedule.get('Robin').location === 'shop' &&
       V.Romance.robin.shop &&
-      V.Romance.robin.shop_staff < MAX_SHOP_STAFF &&
+      V.Romance.robin.shop_roster.length < MAX_SHOP_STAFF &&
       this.affords(350) &&
       Time.hour >= 9 &&
       Time.hour < 21 &&
@@ -119,22 +119,12 @@ export default class RobinShop {
 
   /** 下一份应聘表对应的人选，离开再查看时仍是同一个人。 */
   public get applicantKey(): string {
-    return `deadwood_reblooms_robin_shop_${V.Romance.robin.shop_applicant === 'orphan' ? 'orphan' : 'staff'}_${V.Romance.robin.shop_staff}`;
-  }
-
-  /** 名单只含已聘人员，尚未接受的应聘者继续保留自己的记录。 */
-  public get employeeKeys(): string[] {
-    return Array.from({ length: Math.min(MAX_SHOP_STAFF, V.Romance.robin.shop_staff) }, (_, index) => V.Romance.robin.shop_roster[index] ?? `deadwood_reblooms_robin_shop_staff_${index}`);
-  }
-
-  /** 正式雇员名单不包含尚未聘用的应聘者。 */
-  public get employees(): string[] {
-    return this.employeeKeys.map(key => V.per_npc?.[key]?.name).filter((name): name is string => typeof name === 'string');
+    return `deadwood_reblooms_robin_shop_${V.Romance.robin.shop_applicant === 'orphan' ? 'orphan' : 'staff'}_${V.Romance.robin.shop_roster.length}`;
   }
 
   /** 两位雇员按日轮班，同一天重复进店不会换人。 */
   public get attendantKey(): string | null {
-    const keys = this.employeeKeys.filter(key => V.per_npc?.[key] && (!V.per_npc[key].shop_orphan || !Time.schoolDay || Time.hour >= 16));
+    const keys = V.Romance.robin.shop_roster.filter(key => V.per_npc?.[key] && (!V.per_npc[key].shop_orphan || !Time.schoolDay || Time.hour >= 16));
     return keys.length ? keys[Time.days % keys.length] : null;
   }
 
@@ -142,8 +132,7 @@ export default class RobinShop {
     const key = this.applicantKey;
     const npc = V.per_npc?.[key];
     if (!this.canHireStaff || !npc || !this.spend(350)) return false;
-    V.Romance.robin.shop_roster = [...this.employeeKeys, key];
-    V.Romance.robin.shop_staff++;
+    V.Romance.robin.shop_roster.push(key);
     npc.shop_experience ??= npc.shop_orphan ? 0 : 4;
     npc.shop_paid_weeks = 0;
     npc.shop_paid_week = V.Romance.robin.week;
@@ -153,7 +142,7 @@ export default class RobinShop {
 
   /** 店员工资已由周收入扣除，这里只记实际领薪与熟练度，不重复扣钱。 */
   private payroll(): void {
-    for (const key of this.employeeKeys) {
+    for (const key of V.Romance.robin.shop_roster) {
       const npc = V.per_npc?.[key];
       if (!npc || npc.shop_paid_week === V.Romance.robin.week) continue;
       npc.shop_paid_week = V.Romance.robin.week;

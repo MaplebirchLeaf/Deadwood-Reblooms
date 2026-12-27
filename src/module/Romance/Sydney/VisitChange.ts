@@ -12,9 +12,9 @@ export default class VisitChange {
   }
 
   public get reminder(): 'visit' | 'visit_pending' | undefined {
-    const { invited, visit_day, visit_met_day, visit_change } = V.Romance.sydney.estate;
+    const { access, visit_day, visit_change } = V.Romance.sydney.estate;
     const tonight = this.sydney.estateVisitTonight && Time.hour !== 6;
-    if (!invited || !this.sydney.available || visit_met_day === visit_day || !(tonight || visit_day > Time.days)) return;
+    if (!access || !this.sydney.available || (tonight && this.sydney.today.met) || !(tonight || visit_day > Time.days)) return;
     // 待回复期间保留原约日期，用于改约和超时判断。
     if (tonight && this.held) return visit_change?.status ? undefined : 'visit_pending';
     return 'visit';

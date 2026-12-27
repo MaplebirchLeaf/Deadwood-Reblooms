@@ -15,8 +15,6 @@ import type { RobinTempleState } from './Robin/Temple';
 
 /** 气球摊位的走向，resolved 表示该支线已经收束。 */
 export type BalloonRoute = 'none' | 'cooperate' | 'compete' | 'resolved';
-/** 医生游戏的进度。0 未入门，1 已玩过，2 会由罗宾主动提出。 */
-export type DoctorStage = 0 | 1 | 2;
 /** 罗宾店铺的开办阶段。 */
 export type ShopStage = 'none' | 'planning' | 'applied' | 'site' | 'inspected' | 'permitted';
 
@@ -39,7 +37,6 @@ export interface RobinState {
   loan: number;
   shop_stock: number;
   shop_receipt: { assistant: string; price: number } | null;
-  shop_staff: number;
   shop_applicant: 'adult' | 'orphan';
   shop_roster: string[];
   shop_flowers: boolean;
@@ -60,7 +57,6 @@ export interface RobinState {
   fish_sold_today: number;
   fish_earnings_today: number;
   fish_selection: string;
-  flower_selection: string;
   fish_amount: number;
   fish_return: 'stall' | 'shop';
   fish_date_day: number;
@@ -81,16 +77,13 @@ export interface RobinState {
   tutor_day: number;
   tutor_lessons: number;
   tutor_week: number[];
-  tutor_subject: number;
   shop_day: number;
-  stall_taste_day: number;
   shop_taste_day: number;
   shop_purchase_turn: number;
   sale_event_day: number;
   school_drinks_day: number;
   school_wake_day: number;
   doctor: {
-    stage: DoctorStage;
     day: number;
     count: number;
     active: boolean;

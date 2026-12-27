@@ -59,7 +59,6 @@ export default class RobinTutoring {
   private record(day: number): void {
     V.Romance.robin.tutor_day = day;
     V.Romance.robin.tutor_lessons++;
-    V.Romance.robin.tutor_subject = (V.Romance.robin.tutor_lessons - 1) % 3;
     V.Romance.robin.tutor_week.push(day);
   }
 

@@ -1,213 +1,131 @@
 :: Deadwood Reblooms Casino Lounge
 <<set _casino to maplebirch.get('Finance').casino>>
 <<run _casino.enter()>><<effects>>
-<<if _casino.available>>
-  <<lanSwitch 'Warm air thick with smoke and whisky hits you in the face. The velvet chairs are deep enough to swallow you whole. A red-eyed punter squeezes the last two chips in his fist, mouthing the bets he’d have won.' '烟味混着威士忌的热气扑了你一脸。丝绒软椅坐下去就陷得人不想起来。隔壁的赌客熬红了眼，攥着最后两枚筹码，嘴里念叨着刚才那几把要是押了能赢多少。'>><br><br>
-  <<lanSwitch 'Behind the curtain two regulars are kissing. One of them catches you looking and leaves the gap open.' '帘子后头，两个熟客正搂在一起接吻。其中一个瞧见你在看，偏把那道缝留着。'>><br><br>
-<<else>>
-  <<lanSwitch '“Try taking root somewhere else, love. They’ll be charging you rent in here.”' '“亲爱的，换个地儿歇吧。再坐下去，这儿可该收房租了。”'>><br><br>
+<<if $phase is 'watch' and _casino.available and $Finance.casino.watch?.joined>>
+  <<if !_casino.watch.state.log.length>>
+    <<lanSwitch 'Marlow catches you leaning over the table. “Watching’s free. Touch the cards and you’re buying the whole table a round.”' '马洛见你探过头来，冲你一乐。“看牌不要钱。手敢碰上去，这桌的酒可就归你请了。”'>><br><br>
+  <<elseif !_casino.watch.active>>
+    <<lanSwitch 'Marlow takes the house cut and pushes the rest of the pot across the felt.' '马洛扣下抽水，把剩下的筹码沿着桌布推了过去。'>><br><br>
+  <</if>>
+  <<deadwood-reblooms-casino-watch-table>>
+  <<getouticon>><<lanLink ['Step away from the table', '离开牌桌'] $passage>>
+    <<set $phase to 0>>
+    <<if !_casino.watch.active>><<unset $Finance.casino.watch>><</if>>
+  <</lanLink>>
+  <<exit>>
 <</if>>
-<<include 'Deadwood Reblooms Casino Lounge Options'>>
 
-:: Deadwood Reblooms Casino Lounge Options
-<<set _casino to maplebirch.get('Finance').casino>>
+<<set _order to $phase, $phase to 0>>
+<<if _order is 'server' and _casino.available>>
+  <<if $exposed gt 0 or $worn.upper.reveal gte 500 or $worn.lower.reveal gte 500>>
+    <<lanSwitch 'The server looks you up and down. “Lose a bet, did you? Tell me you kept enough for a drink.”' '服务员把你从头打量到脚。“打赌输了？好歹给自己留了点酒钱吧？”'>>
+  <<elseif $Finance.casino.chips gte 100000 or ($worn.upper.type.includes('formal') and $worn.lower.type.includes('formal'))>>
+    <<lanSwitch '“I’ve been saving this seat for you.” A minute ago there was a man sitting in it.' '“这位子一直给您留着呢。”你记得一分钟前这儿还坐着个男人。'>>
+  <<elseif $Finance.casino.chips lt 200 and $money lt 200>>
+    <<lanSwitch '“Water, then?” The server has already turned to the next customer.' '“那就白水？”没等你答话，服务员就招呼起了下一位客人。'>>
+  <<else>>
+    <<lanSwitch '“Two quid for the whisky. Take my advice and quit while you can still afford it.”' '“酒两镑，劝你一句不收钱。趁还喝得起，收手吧。”'>>
+  <</if>><br><br>
+  <<if ($Finance.casino.chips gte 200 or $money gte 200) and !(playerIsPregnant() and playerAwareTheyArePregnant())>>
+    <<foodicon 'whisky'>><<lanLink ['Order a whisky (£2 0:10)', '点杯威士忌 (£2 0:10)'] $passage>>
+      <<if $Finance.casino.chips gte 200>><<run _casino.adjustChips(-200)>><<else>><<money -200>><</if>>
+      <<pass 10>><<drunk 60>><<stress -5>><<tiredness -2>>
+      <<if !$nextPassage and !$nextPassageCheck>>
+        <<if $Finance.casino.daily.lounge_gossip>>
+          <<set $phase to 'whisky'>>
+        <<else>>
+          <<set $phase to 'gossip', $Finance.casino.daily.lounge_gossip to true>><<awareness 1>>
+        <</if>>
+      <</if>>
+    <</lanLink>><<gdrunk>><<lstress>><<ltiredness>><br>
+  <</if>>
+  <<icon 'casino/water.png'>><<lanLink ['Ask for water (0:10)', '要杯清水 (0:10)'] $passage>>
+    <<pass 10>><<stress -2>>
+    <<if !$nextPassage and !$nextPassageCheck>><<set $phase to 'water'>><</if>>
+  <</lanLink>><<lstress>><br>
+  <<if $Finance.casino.chips gte 500 or $money gte 500>>
+    <<icon 'casino/chips.png'>><<lanLink ['Leave a tip (£5 0:05)', '给小费 (£5 0:05)'] $passage>>
+      <<if $Finance.casino.chips gte 500>><<run _casino.adjustChips(-500)>><<else>><<money -500>><</if>>
+      <<pass 5>><<stress -4>><<control 2>>
+      <<if !$nextPassage and !$nextPassageCheck>>
+        <<if random(1, 2) is 1>><<set $phase to 'snack'>><<tiredness -3>><<else>><<set $phase to 'tip'>><</if>>
+      <</if>>
+    <</lanLink>><<lstress>><<gcontrol>><br>
+  <</if>>
+  <<if hasSexStat('promiscuity', 2)>>
+    <<loveicon>><<lanLink ['Flirt with the server (0:05)', '调戏服务员 (0:05)'] $passage>>
+      <<pass 5>><<arousal 200>><<stress -3>>
+      <<if $speech_attitude is 'bratty'>><<def 1>><<elseif $speech_attitude is 'meek'>><<sub 1>><</if>>
+      <<if !$nextPassage and !$nextPassageCheck>>
+        <<if $Finance.casino.daily.lounge_flirt>>
+          <<set $phase to 'flirt'>>
+        <<else>>
+          <<set $phase to 'chip', $Finance.casino.daily.lounge_flirt to true>><<run _casino.adjustChips(500)>>
+        <</if>>
+      <</if>>
+    <</lanLink>><<promiscuityLabel 2>><<garousal>><<lstress>><br>
+  <</if>>
+  <br><<getouticon>><<lanLink ['Never mind', '算了'] $passage>><</lanLink>>
+  <<exit>>
+<</if>>
+
+<<switch _order>>
+  <<case 'gossip' 'whisky' 'water'>>
+    <<if _order is 'water'>>
+      <<lanSwitch 'You drain the glass. The two men beside you are still arguing.' '你喝完一杯水，旁边两个人还在争个没完。'>>
+    <<else>>
+      <<wearProp 'whisky'>>
+      <<lanSwitch 'The whisky burns all the way down. There’s a lull in the music.' '一口酒烧到胃里。乐声一停，你听清了旁边那桌的谈话。'>>
+    <</if>><br><br>
+    <<switch random(1, 3)>>
+      <<case 1>>
+        <<lanSwitch '“Three hundred quid he lost at sic bo. Won half of it back on the slots.” “And how much did he put in the bloody machine?”' '“那人玩骰宝输了三百镑，转头拉老虎机又赢回来一半。”“那他往那破机器里塞了多少？”'>>
+      <<case 2>>
+        <<lanSwitch '“Caught a bloke palming a card at Marlow’s table last week. He got down those stairs quicker than I’ve ever managed on my feet.”' '“上礼拜有个人在马洛那桌藏牌。好家伙，我用脚下楼都没他滚得快。”'>>
+      <<case 3>>
+        <<lanSwitch '“Where’s that lot from the docks?” “Police are down there opening crates. Fancy a hand while we wait?”' '“码头那帮人呢？”“警察在那儿开箱查货。反正等着也是等着，来一局？”'>>
+    <</switch>>
+    <<if _order isnot 'water'>><<gdrunk>><<ltiredness>><</if>><<lstress>><<if _order is 'gossip'>><<gawareness>><</if>>
+  <<case 'tip' 'snack'>>
+    <<lanSwitch 'You leave £5 on the tray. The server pockets it before the manager turns round.' '你把 £5 放在托盘上。趁领班还没回头，服务员赶紧把钱揣进了兜里。'>><br>
+    <<lanSwitch '“Cheers. See that lot over there? By midnight they’ll be calling without looking at their cards.”' '“谢了。瞧见那桌人了没？一到半夜，他们连牌都懒得看就跟注了。”'>><<lstress>><<gcontrol>>
+    <<if _order is 'snack'>>
+      <<wearProp 'nuts'>><br><<lanSwitch 'You help yourself to the salted nuts they’ve left you.' '服务员留了碟咸坚果给你。你抓了一把吃。'>><<ltiredness>>
+    <</if>>
+  <<case 'chip' 'flirt'>>
+    <<lanSwitch 'You brush the server’s wrist as you reach for a glass. “When’s your break?”' '你伸手去拿杯子，指尖擦过服务员的手腕。“你什么时候能歇会儿？”'>><br>
+    <<lanSwitch '“Depends.” They glance over your shoulder at the manager. “How good are you at blocking the view?”' '“那得看你了。”服务员越过你的肩膀看了眼领班。“能帮我挡着点儿吗？”'>>
+    <<if $speech_attitude is 'bratty'>><<lanSwitch ' “Let them look.”' '“让领班看呗。”'>><<elseif $speech_attitude is 'meek'>><<lanSwitch ' You look down and smile.' '你低下头笑了笑。'>><</if>><br><br>
+    <<if _order is 'chip'>>
+      <<lanSwitch 'They slip a <span class="gold">£5 chip</span> into your hand. “Someone left it on a saucer. Don’t spend it all in one spin.”' '一枚<span class="gold">£5 筹码</span>滑进你手心。“刚才有人落在碟子上的。别一把全扔进老虎机了。”'>>
+    <<else>>
+      <<lanSwitch 'The manager turns round. The server picks up your glass, takes a sip and hastily sets it down.' '领班转过身来。服务员端起你的杯子喝了一口，赶紧又放了回去。'>>
+    <</if>><<garousal>><<lstress>>
+  <<default>>
+    <<if _casino.available>>
+      <<lanSwitch 'The lounge reeks of smoke and whisky. A bleary-eyed punter sinks into the velvet beside you, clutching his last two chips. “I knew I should’ve bet small.”' '休息区里尽是烟味和威士忌味。旁边的赌客熬红了眼，整个人陷在丝绒软椅里，手里攥着最后两枚筹码。“早知道就该押小。”'>><br><br>
+      <<lanSwitch 'Behind the curtain two regulars are kissing. One of them catches you looking and leaves the gap open.' '帘子后头，两个熟客正搂在一起接吻。其中一个瞧见你在看，偏把那道缝留着。'>>
+    <<else>>
+      <<lanSwitch '“Try taking root somewhere else, love. They’ll be charging you rent in here.”' '“亲爱的，换个地儿歇吧。再坐下去，这儿可该收房租了。”'>>
+    <</if>>
+<</switch>><br><br>
+
 <<if _casino.available>>
   <<icon 'casino/watch-hand.png'>>
-  <<if _casino.watch.active>>
-    <<lanLink ['Continue watching the hand', '继续看刚才的牌局'] 'Deadwood Reblooms Casino Lounge Watch'>><</lanLink>>
+  <<if $Finance.casino.watch and _casino.watch.active>>
+    <<lanLink ['Continue watching the hand', '继续看刚才的牌局'] $passage>><<set $phase to 'watch'>><</lanLink>>
   <<else>>
-    <<lanLink ['Watch a hand (0:10)', '在旁边看一局 (0:10)']>>
-      <<set _watch_source to $passage>>
-      <<run _casino.watch.join(_casino.watch.buyIns[0])>>
-      <<run _casino.watch.deal()>>
+    <<lanLink ['Watch a hand (0:10)', '在旁边看一局 (0:10)'] $passage>>
       <<pass 10>>
-      <<if $passage is _watch_source and !$nextPassage and !$nextPassageCheck>>
-        <<goto 'Deadwood Reblooms Casino Lounge Watch'>>
+      <<if !$nextPassage and !$nextPassageCheck and _casino.watch.join(_casino.watch.buyIns[0]) and _casino.watch.deal()>>
+        <<set $phase to 'watch'>>
       <</if>>
     <</lanLink>>
   <</if>><br>
-  <<socialiseicon>><<lanLink ['Talk to a server', '与服务员交谈'] 'Deadwood Reblooms Casino Lounge Talk'>><</lanLink>><br><br>
+  <<socialiseicon>><<lanLink ['Talk to a server', '与服务员交谈'] $passage>><<set $phase to 'server'>><</lanLink>><br><br>
 <</if>>
 <<if _casino.open>>
   <<getouticon>><<lanLink ['Back to the tables', '回到赌桌旁'] 'Deadwood Reblooms Finance Casino'>><</lanLink>>
 <<else>>
   <<deadwood-reblooms-casino-exit>>
 <</if>>
-
-:: Deadwood Reblooms Casino Lounge Watch
-<<run maplebirch.get('Finance').casino.enter()>><<effects>>
-<<if !maplebirch.get('Finance').casino.open>>
-  <<lanSwitch 'The dealer has already packed the cards away.' '荷官已经把牌收起来了。'>><br><br>
-  <<deadwood-reblooms-casino-exit>><<exit>>
-<</if>>
-<<if maplebirch.get('Finance').casino.watch.state.joined>>
-  <<if !maplebirch.get('Finance').casino.watch.state.log.length>>
-    <<lanSwitch 'Marlow deals three punters in and catches you leaning over. “Watching’s free. Touch the cards and you’re buying the whole table a round.”' '马洛给三位赌客发了牌，见你探过头来，冲你一乐。“看牌不要钱。手敢碰上去，这桌的酒可就归你请了。”'>>
-  <<elseif maplebirch.get('Finance').casino.watch.active>>
-    <<language>>
-      <<option 'EN'>>
-        You stay beside the table, watching the customers place their bets. Marlow waits for the next player to act.
-      <<option 'CN'>>
-        你继续站在桌旁，看着客人们下注。马洛等着下一位客人行动。
-    <</language>>
-  <<else>>
-    <<language>>
-      <<option 'EN'>>
-        The hand is over. The customers wait as Marlow counts out the pot.
-      <<option 'CN'>>
-        这局已经结束。客人们等着马洛清点底池里的筹码。
-    <</language>>
-  <</if>><br><br>
-  <<deadwood-reblooms-casino-watch-table>>
-  <<if !maplebirch.get('Finance').casino.watch.active>>
-    <<language>>
-      <<option 'EN'>>
-      Marlow counts out the <span class='gold'>table fee</span> and pushes the remaining chips to the winners. The customers gather their cards for the next deal.
-      <<option 'CN'>>
-      马洛点出<span class='gold'>抽水</span>，把剩下的筹码推给赢家。客人们把牌交回来，等着下一次发牌。
-    <</language>><br><br>
-  <</if>>
-<<else>>
-  <<language>>
-    <<option 'EN'>>
-      Nobody is playing at this table. You step back into the lounge.
-    <<option 'CN'>>
-      这张桌子上还没人玩牌。你退回休息区。
-  <</language>><br><br>
-<</if>>
-<<getouticon>><<lanLink ['Return to the lounge', '返回休息区'] 'Deadwood Reblooms Casino Lounge'>><</lanLink>><br>
-
-:: Deadwood Reblooms Casino Lounge Talk
-<<run maplebirch.get('Finance').casino.enter()>><<effects>>
-<<set _casino to maplebirch.get('Finance').casino>>
-<<if _casino.available>>
-  <<if $exposed gt 0 or $worn.upper.reveal gte 500 or $worn.lower.reveal gte 500>>
-    <<lanSwitch 'The server looks you up and down. “Lose a bet, did you? Tell me you kept enough for a drink.”' '侍者把你从头打量到脚。“打赌输了？好歹给自己留了点酒钱吧？”'>>
-  <<elseif $Finance.casino.chips gte 100000 or ($worn.upper.type.includes('formal') and $worn.lower.type.includes('formal'))>>
-    <<lanSwitch '“I’ll keep this seat for you.” The server had a paying customer in it a minute ago.' '“这位子我给您留着。”一分钟前，这儿还坐着个刚付过钱的客人。'>>
-  <<elseif $Finance.casino.chips lt 200 and $money lt 200>>
-    <<lanSwitch '“Water, then?” The server has already turned to the next customer.' '“还是白水吧？”没等你答话，侍者就招呼起了下一位客人。'>>
-  <<else>>
-    <<lanSwitch '“Two quid for the whisky. Take my advice and quit while you can still afford it.”' '“酒两镑，劝你一句不收钱。趁还喝得起，收手吧。”'>>
-  <</if>><br><br>
-  <<if ($Finance.casino.chips gte 200 or $money gte 200) and !(playerIsPregnant() and playerAwareTheyArePregnant())>>
-    <<foodicon 'whisky'>><<lanLink ['Order a whisky (£2 0:10)', '点杯威士忌 (£2 0:10)'] 'Deadwood Reblooms Casino Lounge Drink'>>
-      <<if $Finance.casino.chips gte 200>>
-        <<run _casino.adjustChips(-200)>>
-      <<else>>
-        <<money -200>>
-      <</if>>
-      <<set $phase to 'drink'>>
-      <<pass 10>><<drunk 60>><<stress -5>><<tiredness -2>>
-    <</lanLink>><<gdrunk>><<lstress>><<ltiredness>><br>
-  <</if>>
-  <<icon 'casino/water.png'>><<lanLink ['Ask for water (0:10)', '要杯清水 (0:10)'] 'Deadwood Reblooms Casino Lounge Drink'>>
-    <<set $phase to 'water'>>
-    <<pass 10>><<stress -2>>
-  <</lanLink>><<lstress>><br>
-  <<if $Finance.casino.chips gte 500 or $money gte 500>>
-    <<icon 'casino/chips.png'>><<lanLink ['Leave a tip (£5 0:05)', '给小费 (£5 0:05)'] 'Deadwood Reblooms Casino Lounge Tip'>>
-      <<if $Finance.casino.chips gte 500>>
-        <<run _casino.adjustChips(-500)>>
-      <<else>>
-        <<money -500>>
-      <</if>>
-      <<pass 5>><<stress -4>><<control 2>>
-      <<if random(1, 2) is 1>><<set $phase to 'snack'>><<tiredness -3>><</if>>
-    <</lanLink>><<lstress>><<gcontrol>><br>
-  <</if>>
-  <<if hasSexStat('promiscuity', 2)>>
-    <<loveicon>><<lanLink ['Flirt with the server (0:05)', '调戏服务员 (0:05)'] 'Deadwood Reblooms Casino Lounge Flirt'>>
-      <<pass 5>><<arousal 200>><<stress -3>>
-      <<if $speech_attitude is 'bratty'>><<def 1>><<elseif $speech_attitude is 'meek'>><<sub 1>><</if>>
-    <</lanLink>><<promiscuityLabel 2>><<garousal>><<lstress>><br>
-  <</if>><br>
-<<else>>
-  <<lanSwitch '“I’ve been off the clock ten minutes. You buying me one?”' '“我都下班十分钟了。怎么，这杯你请我？”'>><br><br>
-<</if>>
-<<getouticon>><<lanLink ['Leave the server to work', '让对方继续工作'] 'Deadwood Reblooms Casino Lounge'>><</lanLink>><br>
-
-:: Deadwood Reblooms Casino Lounge Drink
-<<run maplebirch.get('Finance').casino.enter()>><<effects>>
-<<language>>
-  <<option 'EN'>>
-    <<if $phase is 'drink'>>
-      The whisky burns all the way down. Over the music you catch a snatch of conversation.<br><br>
-    <<else>>
-      The cold water clears your head. You can make out the conversation next to you.<br><br>
-    <</if>>
-    <<switch random(1, 3)>>
-      <<case 1>>
-        At the next chair over, two regulars trade notes in low voices. "Did you see the fellow in the silk coat earlier? Dropped three hundred at Sic Bo before midnight, swore the shaker's wrist was cursed, then won half of it back on a lucky seven at the slots."
-      <<case 2>>
-        “Caught a bloke palming a card at Marlow’s table last week. He got down those stairs quicker than I’ve ever managed on my feet.”
-      <<case 3>>
-        A pair of guests nursing their glasses talk about Connudatus. "Dockside patrols have been checking crates late at night this week. Half the smuggler crowd is lying low in the side alleys instead of flashing cash upstairs."
-    <</switch>>
-  <<option 'CN'>>
-    <<if $phase is 'drink'>>
-      一口酒烧到胃里。乐声歇了片刻，几句闲话传进你耳朵里。<br><br>
-    <<else>>
-      凉水下肚，脑子清醒了些。旁边的人在聊什么，你也听清了。<br><br>
-    <</if>>
-    <<switch random(1, 3)>>
-      <<case 1>>
-        隔壁椅子上，两个熟客正压低声音聊着。“看见刚才那个穿丝绸外套的家伙没？半夜前在骰宝桌输了三百镑，骂荷官手腕邪门，结果转头去拉老虎机，一连三个七赢回了一半。”
-      <<case 2>>
-        “上礼拜有个人在马洛那桌藏牌。好家伙，我用脚下楼都没他滚得快。”
-      <<case 3>>
-        两个端着酒杯的客人正说起康努达塔斯街的风声。“这周码头那边半夜老查货箱，那帮跑私货的这几天都在暗巷里猫着，不敢上楼来撒钱了。”
-    <</switch>>
-<</language>>
-<<if $phase is 'drink'>>
-  <<wearProp 'whisky'>><<gdrunk>><<lstress>><<ltiredness>>
-  <<if !$Finance.casino.daily.lounge_gossip>><<set $Finance.casino.daily.lounge_gossip to 1>><<awareness 1>><<gawareness>><</if>>
-<<else>>
-  <<lstress>>
-<</if>>
-<<unset $phase>><br><br>
-<<include 'Deadwood Reblooms Casino Lounge Options'>>
-
-:: Deadwood Reblooms Casino Lounge Tip
-<<run maplebirch.get('Finance').casino.enter()>><<effects>>
-<<wearProp 'nuts'>>
-<<language>>
-  <<option 'EN'>>
-    You leave £5 on the tray. The server pockets it before the manager turns round.<br>
-    "Cheers. Come back after midnight if you fancy a game." They leave you a dish of salted nuts. "By then half the poker table will call without looking at their cards. At sic bo they all go for the long odds."
-  <<option 'CN'>>
-    你把 £5 放在托盘上。趁领班还没回头，服务员赶紧把钱揣进了兜里。<br>
-    “谢了。想玩牌，过了午夜再来。”对方给你留了碟咸坚果。“那帮人喝到这时候，连牌都懒得看就跟注。玩骰宝的，净挑赔率高的押。”
-<</language>>
-<<lstress>><<gcontrol>>
-<<if $phase is 'snack'>><<ltiredness>><<unset $phase>><</if>><br><br>
-<<include 'Deadwood Reblooms Casino Lounge Options'>>
-
-:: Deadwood Reblooms Casino Lounge Flirt
-<<run maplebirch.get('Finance').casino.enter()>><<effects>>
-<<set _first_flirt to !$Finance.casino.daily.lounge_flirt>>
-<<if _first_flirt>>
-  <<set $Finance.casino.daily.lounge_flirt to 1>>
-  <<run maplebirch.get('Finance').casino.adjustChips(500)>>
-<</if>>
-<<language>>
-  <<option 'EN'>>
-    You brush the server’s wrist as you reach for a glass. “When’s your break?”<br>
-    “Depends.” They look over your shoulder at the manager. “How good are you at blocking the view?”
-    <<if $speech_attitude is 'bratty'>> "Let them look."<<elseif $speech_attitude is 'meek'>> You drop your eyes, smiling quickly.<</if>><br><br>
-    <<if _first_flirt>>
-      Before stepping back, their thumb grazes your palm and leaves a stray <span class='gold'>£5 chip</span> tucked between your fingers. "Someone left it on a saucer. Don't spend it all in one spin."
-    <<else>>
-      They linger a second longer, letting their shoulder brush yours before slipping back into the aisle with a sideways smile.
-    <</if>>
-  <<option 'CN'>>
-    你伸手去拿杯子，指尖擦过服务员的手腕。“你什么时候能歇会儿？”<br>
-    “现在就行。”服务员越过你的肩膀看了眼领班。“能帮我挡着点儿吗？”
-    <<if $speech_attitude is 'bratty'>>“看就看呗。”<<elseif $speech_attitude is 'meek'>>你垂下眼笑了笑。<</if>><br><br>
-    <<if _first_flirt>>
-      退开之前，对方的拇指在你掌心一刮，把一枚<span class='gold'>£5 筹码</span>塞进你指缝里。“刚才有人落在碟子上的。别一把全扔进老虎机了。”
-    <<else>>
-      对方又多停了一秒，肩膀擦着你的胳膊晃过，随即侧过脸冲你笑了一下，退回过道。
-    <</if>>
-<</language>><<garousal>><<lstress>><br><br>
-<<include 'Deadwood Reblooms Casino Lounge Options'>>

@@ -77,10 +77,11 @@ export default class CountrysideDebug {
     V.alexFarm.stage = 12;
     V.alexFarm.upgrades.woodland = 1;
     Object.assign(V.alexFarm.assault, { fight: false, happenedWhilePcAway: false, daysUntilNext: 2 });
-    if (['berries', 'orchard-harvest'].includes(scene) && this.countryside.core.get('MoreTransformations')) {
+    const forms = this.countryside.core.get('MoreTransformations');
+    if (forms && ['berries', 'orchard-harvest'].includes(scene)) {
       const { shrine } = V.MoreTransformations;
       shrine.stage = 3;
-      Object.assign(shrine.wish, { kind: 'harvest', day: Time.days, ready: false, returned: false, shared: true });
+      Object.assign(shrine.wish, { kind: 'harvest', day: forms.day, status: 'pending', shared: true });
     }
     if (scene.startsWith('orchard-')) return new OrchardDebug(this.countryside).prepare(scene);
     const stamp = Time.date.timeStamp;

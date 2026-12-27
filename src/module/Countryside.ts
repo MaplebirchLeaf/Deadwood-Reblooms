@@ -1,6 +1,7 @@
 import type { Module } from '@scml-dol-maplebirch/types';
 import yaml from '@/assets/State/Countryside.yaml';
 import achievements from '@/assets/Countryside/achievements.json';
+import convertOrchard from '@/migrations/Countryside';
 import Gardens from './Finance/Property/Gardens';
 import Apiary, { type ApiaryGarden, type ApiaryState } from './Countryside/Apiary';
 import Berries, { type BerryState } from './Countryside/Berries';
@@ -52,8 +53,9 @@ export default class Countryside implements Module {
 
   public preInit(): void {
     const { core, defaults } = this;
-    core.on(':variable', () => {
+    core.on(':variable', source => {
       core.utils.fill(V, { Countryside: defaults });
+      if (source === 'backComp') convertOrchard(V.Countryside.orchard);
       this.orchard.growth.expand();
     });
     this.orchard.preInit();

@@ -1,0 +1,166 @@
+:: Deadwood Reblooms Sirris Estate Bathroom
+<<set $outside to 0>><<set $location to 'sirris_estate'>><<effects>>
+<<deadwood-reblooms-sirris-estate-presence>>
+<<if $phase is 'sirris-wash'>>
+  <<unset $phase>><<wash>>
+  <<if _sydney_today.bath>><<set _sydney_today.bath to 'done'>><</if>>
+  <<lanSwitch 'You wash, dry yourself with a clean towel, and put your clothes back on.' '你洗净身体，用干净的毛巾擦干，再穿好衣服。'>><<clotheson>>
+<<elseif $phase is 'sirris-book'>>
+  <<unset $phase>>
+  <<if _sydney_at_estate and _sydney_today.bath is 'Sydney'>>
+    <<set _sydney_today.bath to 'done'>>
+    <<npc Sydney>><<person1>>
+    <<lanSwitch 'You hand Sydney the book without stepping across the threshold. "I thought I had lost it," <<he>> says, smiling as <<he>> takes it.' '你站在门槛外，把书递给悉尼。“我还以为弄丢了。”<<he>>接过书，朝你笑了笑。'>>
+    <<npcincr Sydney love 1>><<glove>>
+  <<else>>
+    <<lanSwitch 'The bathroom is empty. You leave the book where it is.' '浴室里已经没人。你把书留在原处。'>>
+  <</if>>
+<<elseif $phase is 'sirris-towel'>>
+  <<unset $phase>>
+  <<if _sirris_at_estate and _sydney_today.bath is 'Sirris'>>
+    <<set _sydney_today.bath to 'done'>>
+    <<lanSwitch 'You tell Sirris the towel is on the shelf and step away from the door. The latch clicks behind you. "Thank you," Sirris calls. "There is fresh soap in the cupboard by the stairs if you want to bathe next."' '你告诉西里斯毛巾就在搁板上，随后退离门口。身后传来门锁轻响。“谢谢。”西里斯隔着门说，“你想接着洗的话，楼梯旁的橱柜里有新肥皂。”'>>
+    <<npcincr Sirris love 1>><<glove 'Sirris'>>
+  <<else>>
+    <<lanSwitch 'You have already said it. The towel is still on the shelf.' '你已经说过了。毛巾还在搁板上。'>>
+  <</if>>
+<<else>>
+  <<if !$Romance.sydney.estate.access or (!_sydney_at_estate and !_sirris_at_estate)>>
+    <<lanSwitch 'The house is quiet. You leave the bathroom door closed.' '屋里很安静。你没有推开浴室门。'>>
+  <<else>>
+    <<if !_sydney_today.bath
+      and Time.hour gte 18 and Time.hour lt 23
+      and (_sydney_at_estate or _sirris_at_estate)>>
+      <<if _sydney_at_estate and _sirris_at_estate>>
+        <<set _sydney_today.bath to (maplebirch.get('DeadwoodReblooms').random.int(1, 2) is 1) ? 'Sydney' : 'Sirris'>>
+      <<elseif _sydney_at_estate>>
+        <<set _sydney_today.bath to 'Sydney'>>
+      <<elseif _sirris_at_estate>>
+        <<set _sydney_today.bath to 'Sirris'>>
+      <</if>>
+    <</if>>
+    <<language>>
+      <<option 'EN'>>
+        You stop outside the bathroom. A clean towel waits on a shelf beside the door. Warm air carries the scent of soap and the bath products from Sirris's shop.
+      <<option 'CN'>>
+        你在浴室门外停下。门边的搁板上放着干净的毛巾，暖湿的空气里有肥皂和西里斯店里洗浴用品的气味。
+    <</language>>
+  <</if>>
+<</if>>
+<<if $Romance.sydney.estate.access and (_sydney_at_estate or _sirris_at_estate)>>
+  <br><br>
+  <<if _sydney_today.bath is 'Sydney' and _sydney_at_estate>>
+    <<npc Sydney>><<person1>>
+    <<lanSwitch 'Water runs behind the closed door. Sydney calls out when <<he>> hears your steps.' '关着的门后传来水声。悉尼听见你的脚步，隔着门唤了你一声。'>><br><br>
+    <<socialiseicon 'ask'>><<lanLink ["Answer Sydney","回应悉尼"] 'Deadwood Reblooms Sirris Estate Sydney Bath Meeting'>><</lanLink>><br>
+    <<bathroomicon 'bath'>><<lanLink ["Wait for Sydney, then bathe (0:40)","等悉尼洗完再洗 (0:40)"] 'Deadwood Reblooms Sirris Estate Bathroom'>><<set $phase to 'sirris-wash'>><<pass 40>><<strip>><</lanLink>>
+  <<elseif _sydney_today.bath is 'Sirris' and _sirris_at_estate>>
+    <<npc Sirris>><<person1>>
+    <<lanSwitch 'Sirris is using the bath. Hearing your steps, Sirris asks who is outside the closed door.' '西里斯正在洗浴。听见你的脚步，西里斯隔着门问是谁。'>><br><br>
+    <<socialiseicon 'ask'>><<lanLink ["Answer Sirris through the door","隔着门回应西里斯"] 'Deadwood Reblooms Sirris Estate Sirris Bath Meeting'>><</lanLink>><br>
+    <<bathroomicon 'bath'>><<lanLink ["Wait for Sirris, then bathe (0:40)","等西里斯洗完再洗 (0:40)"] 'Deadwood Reblooms Sirris Estate Bathroom'>><<set $phase to 'sirris-wash'>><<pass 40>><<strip>><</lanLink>>
+  <<else>>
+    <<bathroomicon 'bath'>><<lanLink ["Bathe alone (0:20)","独自洗浴 (0:20)"] 'Deadwood Reblooms Sirris Estate Bathroom'>><<set $phase to 'sirris-wash'>><<pass 20>><<strip>><</lanLink>>
+  <</if>>
+<</if>>
+<br><br><<getouticon>><<lanLink ["Return to the hall","返回门厅"] 'Deadwood Reblooms Sirris Estate Hall'>><<endevent>><</lanLink>>
+
+:: Deadwood Reblooms Sirris Estate Sydney Bath Meeting
+<<set $outside to 0>><<set $location to 'sirris_estate'>><<effects>>
+<<deadwood-reblooms-sirris-estate-presence>>
+<<if !_sydney_at_estate
+  or _sydney_today.bath isnot 'Sydney'>>
+  <<lanSwitch 'Sydney has finished bathing and gone upstairs.' '悉尼已经洗完，上楼去了。'>>
+<<else>>
+  <<npc Sydney>><<person1>><<run statusCheck('Sydney')>>
+  <<lanSwitch '“Would you mind passing me my book?” Sydney asks through the door. “It’s on the shelf, under the towels.”' '“能把我的书递给我吗？”悉尼隔着门问，“在架子上，毛巾底下。”'>>
+  <br><br>
+  <<lanLink ["Pass Sydney the book","把书递给悉尼"] 'Deadwood Reblooms Sirris Estate Bathroom'>><<set $phase to 'sirris-book'>><</lanLink>><<glove>>
+  <<if isLoveInterest('Sydney')>>
+    <br><<lanLink ["Ask Sydney if you may stay","问悉尼能否留下"] 'Deadwood Reblooms Sirris Estate Sydney Bath Together'>><</lanLink>>
+  <</if>>
+<</if>>
+<br><br><<getouticon>><<lanLink ["Close the door gently","轻轻带上门"] 'Deadwood Reblooms Sirris Estate Hall'>><<set _sydney_today.bath to 'done'>><<endevent>><</lanLink>>
+
+:: Deadwood Reblooms Sirris Estate Sydney Bath Together
+<<set $outside to 0>><<set $location to 'sirris_estate'>><<effects>>
+<<deadwood-reblooms-sirris-estate-presence>>
+<<if !_sydney_at_estate or !isLoveInterest('Sydney')
+  or _sydney_today.bath isnot 'Sydney'>>
+  <<lanSwitch 'You have already finished here. There is nothing more to do.' '你已经收拾好了。这里没有别的事可做。'>>
+<<else>>
+  <<npc Sydney>><<person1>><<run statusCheck('Sydney')>>
+  <<language>>
+    <<option 'EN'>>
+      You ask before stepping inside. Sydney sets the book out of reach of the water.
+      <<if _sirris_at_estate>>
+        "<<nnpc_Mum 'Sirris'>> is downstairs," <<he>> says, closing the door carefully.
+      <<else>>
+        "It's quiet tonight," <<he>> says, and waits for your answer.
+      <</if>>
+      <<if _sydneyStatus.includes('Lust')>><<He>> steps closer as soon as the latch clicks, <<his>> eyes dark and fixed on yours.<<elseif _sydneyStatus.includes('pure')>><<He>> folds <<his>> hands neatly in front of <<him>>, waiting with a soft, earnest look.<<elseif _sydneyStatus.includes('corrupt')>><<He>> rests a hip against the sink counter and watches you with a teasing glint in <<his>> eyes.<</if>>
+    <<option 'CN'>>
+      你站在门外先问了一声。悉尼把书放到水溅不到的地方。
+      <<if _sirris_at_estate>>
+        “<<nnpc_Mum 'Sirris'>>在楼下。”<<he>>说，轻轻关好门。
+      <<else>>
+        “今晚家里很安静。”<<he>>说，等你回答。
+      <</if>>
+      <<if _sydneyStatus.includes('Lust')>>门栓刚合上，<<he>>就往前走近半步，眼神沉沉地落在你脸上。<<elseif _sydneyStatus.includes('pure')>><<He>>乖乖把手交叠在身前，神色柔和又认真地等着你。<<elseif _sydneyStatus.includes('corrupt')>><<He>>把胯骨靠在洗手台边，眼底带着几分戏谑地打量你。<</if>>
+  <</language>>
+  <br><br>
+  <<lanLink ["Bathe together (0:20)","一起洗浴 (0:20)"] 'Deadwood Reblooms Sirris Estate Sydney Bath Wash'>><<pass 20>><<strip>><</lanLink>><<glove>><<lstress>><br>
+  <<if hasSexStat('promiscuity', 1)>>
+    <<lanLink ["Kiss Sydney","吻悉尼"] 'Deadwood Reblooms Sydney Bath Intimacy'>><<set _sydney_today.bath to 'done'>><<set $sexstart to 1>><<strip>><</lanLink>><<promiscuityLabel 1>><<kissvirginitywarning>><<NPCVirginityWarning 'Sydney' 'kiss'>><br>
+  <</if>>
+<</if>>
+<br><<lanLink ["Stop here","到此为止"] 'Deadwood Reblooms Sirris Estate Hall'>><<set _sydney_today.bath to 'done'>><<endevent>><</lanLink>>
+
+:: Deadwood Reblooms Sirris Estate Sydney Bath Wash
+<<set $outside to 0>><<set $location to 'sirris_estate'>><<effects>>
+<<set maplebirch.get('Romance').sydney.today.bath to 'done'>>
+<<npc Sydney>><<person1>><<run statusCheck('Sydney')>><<wash>>
+<<language>>
+  <<option 'EN'>>
+    Sydney tests the water before offering you the soap. You wash together.
+    <<if _sydneyStatus.includes('Lust')>>
+      With the door shut against the hall, <<his>> hands stray more boldly across your shoulders and waist as <<he>> helps rinse away the suds.
+    <<elseif _sydneyStatus.includes('pure')>>
+      <<He>> carefully avoids looking while you rinse, only glancing back once you've wrapped yourself in a towel.
+    <<elseif _sydneyStatus.includes('corrupt')>>
+      <<He>> trails a wet finger down the back of your neck just to make you shiver, laughing softly before handing over the towel.
+    <</if>>
+    <<He>> makes sure you have a dry towel before opening the door again.
+  <<option 'CN'>>
+    悉尼先试了试水温，才把肥皂递给你。你们一起洗浴。
+    <<if _sydneyStatus.includes('Lust')>>
+      门把走廊隔在外面，<<he>>帮你冲掉泡沫时，手掌顺着肩背滑到腰侧，比平时大胆了许多。
+    <<elseif _sydneyStatus.includes('pure')>>
+      你冲洗时<<he>>小心翼翼地避开视线，直到你裹好毛巾才敢转过头来。
+    <<elseif _sydneyStatus.includes('corrupt')>>
+      <<He>>故意用沾着水的手指从你后颈滑下去，把你激得一颤，笑着才把毛巾递过来。
+    <</if>>
+    开门前，<<he>>确认你手边有干毛巾。
+<</language>>
+<<npcincr Sydney love 1>><<glove>><<stress -3>><<lstress>><<clotheson>>
+<br><br><<lanLink ["Next", "继续"] 'Deadwood Reblooms Sirris Estate Hall'>><<endevent>><</lanLink>>
+
+:: Deadwood Reblooms Sirris Estate Sirris Bath Meeting
+<<set $outside to 0>><<set $location to 'sirris_estate'>><<effects>>
+<<deadwood-reblooms-sirris-estate-presence>>
+<<if !_sirris_at_estate
+  or _sydney_today.bath isnot 'Sirris'>>
+  <<lanSwitch 'You have already answered. The water runs on behind the door.' '你已经应过声了。门后的水声还在响。'>>
+  <br><br><<lanLink ["Next", "继续"] 'Deadwood Reblooms Sirris Estate Hall'>><<endevent>><</lanLink>>
+<<else>>
+  <<npc Sirris>><<person1>>
+  <<language>>
+    <<option 'EN'>>
+      You answer from the hall. The water stops. "Oh, it's you," Sirris says through the closed door. "I thought I'd brought a towel in with me. Is there one outside? I'll be out in a moment."
+    <<option 'CN'>>
+      你站在走廊里应了一声。水声停了。“原来是你。”西里斯隔着门说，“我还以为把毛巾带进来了。门外有一条吗？我一会儿就出来。”
+  <</language>>
+  <br><br>
+  <<lanLink ["Tell Sirris the towel is outside","告诉西里斯毛巾就在门外"] 'Deadwood Reblooms Sirris Estate Bathroom'>><<set $phase to 'sirris-towel'>><</lanLink>><<glove 'Sirris'>>
+  <br><<lanLink ["Leave Sirris to bathe in private","让西里斯独自洗浴"] 'Deadwood Reblooms Sirris Estate Hall'>><<set _sydney_today.bath to 'done'>><<endevent>><</lanLink>>
+<</if>>

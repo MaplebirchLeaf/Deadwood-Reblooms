@@ -41,7 +41,6 @@ export interface OrchardState extends Record<OrchardSite, (OrchardTree | null)[]
   farm_contract: OrchardContract | null;
   contract_day: number;
   contracts_completed: number;
-  contract_result: boolean;
   restock_credit: number;
   regular_day: number;
   regular_visits: number;

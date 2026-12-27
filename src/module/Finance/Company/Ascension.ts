@@ -6,10 +6,7 @@ type Clue = 'bank' | 'salon' | 'freight' | 'paper' | 'road' | 'bailey' | 'incens
 export interface CompanyAscensionState {
   clues: Clue[];
   prepared_day: number;
-  proposed: boolean;
-  accepted: boolean;
-  ascended: boolean;
-  recognized: boolean;
+  stage: 'idle' | 'proposed' | 'accepted' | 'ascended' | 'recognized';
   pulse: 'alone' | 'both' | 'refused' | null;
 }
 
@@ -34,7 +31,7 @@ export default class CompanyAscension {
       extra: { passage: ['Skyscraper Ascend 3'] }
     });
     core.dynamic.State.add('gate', ':deadwood-reblooms-ascension-fall', {
-      cond: () => V.Finance.company.ascension.accepted && !V.replayScene && !V.statFreeze,
+      cond: () => V.Finance.company.ascension.stage === 'accepted' && !V.replayScene && !V.statFreeze,
       action: () => this.withdraw(),
       extra: { passage: ['Skyscraper Fall'] }
     });
@@ -46,24 +43,29 @@ export default class CompanyAscension {
     core.dynamic.State.add('append', ':deadwood-reblooms-ascension-grant', {
       cond: () => this.canAwaken,
       action: () => {
-        V.Finance.company.ascension.ascended = true;
+        V.Finance.company.ascension.stage = 'ascended';
       },
       extra: { passage: ['Skyscraper Ascend'] }
     });
     core.dynamic.State.add('gate', ':deadwood-reblooms-ascension-recognition', {
-      cond: () => this.active && !V.Finance.company.ascension.recognized && V.avery_fate === 'ascended',
+      cond: () => this.active && V.Finance.company.ascension.stage === 'ascended' && V.avery_fate === 'ascended',
       forceExit: () => !V.Finance.company.ascension.pulse,
       output: 'deadwood-reblooms-ascension-recognition',
       extra: { passage: ['Skyscraper Ascend 2'] }
     });
   }
 
+  public get awakened(): boolean {
+    const stage = V.Finance?.company?.ascension?.stage;
+    return stage === 'ascended' || stage === 'recognized';
+  }
+
   public get active(): boolean {
-    return V.Finance?.company?.ascension?.ascended === true && !V.alternateCharacter && !V.frozenValues && !V.statFreeze && !V.replayScene;
+    return this.awakened && !V.alternateCharacter && !V.frozenValues && !V.statFreeze && !V.replayScene;
   }
 
   public get pulse(): CompanyAscensionState['pulse'] {
-    return this.active && V.avery_fate === 'ascended' && V.Finance.company.ascension.recognized ? V.Finance.company.ascension.pulse : null;
+    return this.active && V.avery_fate === 'ascended' && V.Finance.company.ascension.stage === 'recognized' ? V.Finance.company.ascension.pulse : null;
   }
 
   public get canRebuke(): boolean {
@@ -107,17 +109,20 @@ export default class CompanyAscension {
   public get canPropose(): boolean {
     const { ascension } = V.Finance.company;
     return (
-      this.company.avery.ceremony && this.backing && (this.company.finance.debug.inRitual || (ascension.prepared_day >= 0 && Math.floor(Time.days) > ascension.prepared_day)) && !ascension.proposed
+      this.company.avery.ceremony &&
+      this.backing &&
+      (this.company.finance.debug.inRitual || (ascension.prepared_day >= 0 && Math.floor(Time.days) > ascension.prepared_day)) &&
+      ascension.stage === 'idle'
     );
   }
 
   public get negotiation(): boolean {
-    return this.company.avery.ceremony && V.Finance.company.ascension.proposed && !V.Finance.company.ascension.accepted && V.NPCList?.[1]?.fullDescription === 'Remy';
+    return this.company.avery.ceremony && V.Finance.company.ascension.stage === 'proposed' && V.NPCList?.[1]?.fullDescription === 'Remy';
   }
 
   public get canAwaken(): boolean {
     const state = V.Finance?.company.ascension;
-    return !!state?.accepted && !state.ascended && !V.alternateCharacter && !V.replayScene && !V.statFreeze && !V.frozenValues && V.avery_fate === 'ascended' && V.fake_artefact !== 'Avery';
+    return state?.stage === 'accepted' && !V.alternateCharacter && !V.replayScene && !V.statFreeze && !V.frozenValues && V.avery_fate === 'ascended' && V.fake_artefact !== 'Avery';
   }
 
   public prepare(): boolean {
@@ -128,19 +133,18 @@ export default class CompanyAscension {
 
   public propose(): boolean {
     if (!this.canPropose) return false;
-    V.Finance.company.ascension.proposed = true;
+    V.Finance.company.ascension.stage = 'proposed';
     return true;
   }
 
   public accept(): boolean {
     if (!this.negotiation || !this.backing || !this.steady) return false;
-    V.Finance.company.ascension.accepted = true;
+    V.Finance.company.ascension.stage = 'accepted';
     return true;
   }
 
   public withdraw(): void {
-    if (this.active || V.replayScene || V.statFreeze || V.frozenValues) return;
-    V.Finance.company.ascension.proposed = false;
-    V.Finance.company.ascension.accepted = false;
+    if (this.awakened || V.replayScene || V.statFreeze || V.frozenValues) return;
+    V.Finance.company.ascension.stage = 'idle';
   }
 }

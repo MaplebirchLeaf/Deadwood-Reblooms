@@ -152,6 +152,7 @@ function partners(...names: string[]) {
 
 function sydney(scene: string, target: string) {
   const s = V.Romance.sydney;
+  s.daily = { day: Time.days };
   const lunch = ['transfer', 'transferLibrary', 'canteen'].includes(scene);
   V.sydneyScience = lunch || scene === 'hint' ? 0 : 1;
   V.schoolstate = lunch ? 'lunch' : 'first';
@@ -165,18 +166,18 @@ function sydney(scene: string, target: string) {
   if (target === 'Sydney Science Event') V.eventPoolOverride = scene === 'partner' ? 'scienceGroup' : scene === 'note' ? 'scienceSydneyTease' : 'scienceDelinquents';
   if (scene === 'reschedule') {
     V.adultshopopeningsydney = false;
-    Object.assign(s.estate, { invited: true, visit_day: Time.days, visit_change: { from: Time.days, to: Time.days + 1 } });
+    Object.assign(s.estate, { access: 'invited', visit_day: Time.days, visit_change: { from: Time.days, to: Time.days + 1 } });
   }
   if (scene === 'sgarden') {
     V.phase = 'sydney-garden-work';
-    s.garden_day = Time.days;
+    s.daily.garden = true;
   }
   if (scene === 'quarters') {
     V.phase = 'sydney-quarters-work';
-    s.quarters_day = Time.days;
+    s.daily.quarters = true;
   }
   if (scene === 'strial') {
-    s.trial_talk_day = Time.days;
+    s.daily.trial_talk = true;
     V.phase = 'sydney-trial-talk';
     V.sydney.rank = 'initiate';
   }
@@ -184,6 +185,8 @@ function sydney(scene: string, target: string) {
     V.adultshopclerk = 1;
     C.npc.Sirris.love = 70;
   }
+  if (scene === 'sidepath' || scene === 'kitchen') V.sydneySeen.pushUnique('Kylar manor');
+  if (scene === 'family' || scene === 'dinner' || scene === 'talk') V.phase = scene === 'talk' ? 'sirris-chat' : 'sirris-' + scene;
   if (scene === 'estudy') {
     V.science = 600;
     maplebirch.npc.memory('Sirris').delete('deadwood-reblooms:diagram');
@@ -208,11 +211,11 @@ function sydney(scene: string, target: string) {
 
   V.sydneyLate = scene === 'late' ? 1 : 0;
   if (scene === 'halloween' || scene === 'morning') {
-    s.robin_halloween_year = s.whitney_halloween_year = s.kylar_halloween_year = Time.year;
-    if (scene === 'morning') s.halloween_year = s.halloween_rest_year = Time.year;
+    s.halloween = { year: Time.year, stage: scene === 'morning' ? 'rest' : 'kylar' };
   }
-  if (target.startsWith('Sirris') && !['invitation', 'sirris'].includes(scene)) Object.assign(s.estate, { invited: true, visited: scene !== 'gate', visit_day: Time.days });
-  s.dorm_invited = scene !== 'sinvite';
+  if (target.startsWith('Sirris') && !['invitation', 'sirris'].includes(scene)) Object.assign(s.estate, { access: scene === 'gate' ? 'invited' : 'visited', visit_day: Time.days });
+  if (scene === 'sidepath') s.daily.met = true;
+  s.dorm = scene === 'sinvite' ? '' : 'invited';
   sydneySchedule();
 }
 
@@ -396,8 +399,8 @@ export default function preview(scene: string): string | undefined {
     Object.assign(robin.investment, { agreed: true, next_settlement: Time.days + 3 });
     Object.assign(robin.temple, { stage: 'promised', temple_promised: 'Robin', faith_transition: 'doubt', hospital_stage: 'waiting', spear_seen: true });
     robin.temple.secret.stage = 'travelling';
-    sydney.dorm_invited = true;
-    Object.assign(sydney.estate, { invited: true, visit_day: Time.days + 1, visit_change: { from: Time.days, to: Time.days + 1, status: 'accepted' } });
+    sydney.dorm = 'invited';
+    Object.assign(sydney.estate, { access: 'invited', visit_day: Time.days + 1, visit_change: { from: Time.days, to: Time.days + 1, status: 'accepted' } });
     whitney.aftercare_day = whitney.pier_day = Time.days;
     Object.assign(kylar.lost_lamb, { endings: ['stay', 'verdict', 'main'], date: new DateTime(Time.startDate.year, 9, 3).timeStamp, note: 'stay-rain-hub', doubt: 15, notice: 5 });
     // 直接提供一条已存在的记忆，预览期间不触发 :npcMemory。

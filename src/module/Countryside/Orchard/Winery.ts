@@ -29,7 +29,6 @@ export interface WineryState {
   sold: number;
   ledger: { day: number; recipe: WineRecipe; amount: number; income: number; source: 'wholesale' | 'robin'; fee?: number }[];
   automation: {
-    installed: boolean;
     ready_at: number;
     bottle: boolean;
     recipe: WineRecipe | null;
@@ -202,7 +201,7 @@ export default class Winery {
   public plan(day: number, finance: Finance) {
     const { automation, batches, installed } = this.state;
     const shift = day * 86400 + terms.automation_hour * 3600;
-    if (!installed || !automation.installed || !automation.recipe || day <= automation.report.day || shift < automation.ready_at) return;
+    if (!installed || !automation.ready_at || !automation.recipe || day <= automation.report.day || shift < automation.ready_at) return;
     const { ingredient } = terms.recipes.find(item => item.id === automation.recipe)!;
     const afford = finance.payment.budget('orchard');
     let slots = terms.barrel_capacity - batches.length;
@@ -224,7 +223,7 @@ export default class Winery {
   public advance(day: number, interrupted: boolean): void {
     const line = this.state.automation;
     const shift = day * 86400 + terms.automation_hour * 3600;
-    if (!this.state.installed || !line.installed || shift > Time.date.timeStamp || shift < line.ready_at || day < line.report.day) return;
+    if (!this.state.installed || !line.ready_at || shift > Time.date.timeStamp || shift < line.ready_at || day < line.report.day) return;
     const today = day === Math.floor(Time.date.timeStamp / 86400);
     const stopped = !this.available ? 'unavailable' : interrupted ? 'suspended' : null;
     const expenses = this.state.expenses;

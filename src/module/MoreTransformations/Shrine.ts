@@ -6,7 +6,7 @@ type Text = Record<'EN' | 'CN', string>;
 type Topic = Record<'ask' | 'tell' | 'listen', { label: Text; text: Text }> & { intro: Text };
 
 export interface ShrineState {
-  daily: { harvest: boolean; flirt: boolean; bath_intrusion: '' | 'intruded' | 'apologised'; wish: boolean; sneak: boolean; shopping: '' | 'basket' | 'biscuits' };
+  daily: { harvest: boolean; flirt: boolean; bath_intrusion: '' | 'intruded' | 'apologised'; sneak: boolean; shopping: '' | 'basket' | 'biscuits' };
   stage: number;
   feeds: number;
   forest: number;
@@ -30,7 +30,6 @@ export interface ShrineState {
   rain_at: number;
   bathed_at: number;
   favour: number;
-  favour_result: string;
   favour_late: boolean;
   promise: number;
   walks: number;
@@ -43,10 +42,8 @@ export interface ShrineState {
     count: number;
     kind: string;
     day: number;
-    ready: boolean;
-    returned: boolean;
+    status: 'none' | 'pending' | 'ready' | 'returned' | 'left' | 'used';
     shared: boolean;
-    pledge: string;
   };
   harvests: number;
 }
@@ -61,14 +58,14 @@ export default class Shrine {
   }
 
   public get inscribe(): boolean {
-    const { daily, wish } = V.MoreTransformations.shrine;
-    return !daily.wish && V.money >= 100 && (!wish.kind || wish.returned);
+    const { wish } = V.MoreTransformations.shrine;
+    return V.money >= 100 && wish.day !== this.forms.day && wish.status !== 'pending' && wish.status !== 'ready';
   }
 
   public fulfil(kind: 'peace' | 'study' | 'harvest'): void {
     const { stage, wish } = V.MoreTransformations.shrine;
-    if (stage !== 3 || wish.kind !== kind || wish.returned || wish.ready || V.combat || V.statFreeze || V.frozenValues || V.replayScene || V.possessed || V.nextPassage || V.nextPassageCheck) return;
-    if (kind !== 'peace' || this.forms.day > wish.day) wish.ready = true;
+    if (stage !== 3 || wish.kind !== kind || wish.status !== 'pending' || V.combat || V.statFreeze || V.frozenValues || V.replayScene || V.possessed || V.nextPassage || V.nextPassageCheck) return;
+    if (kind !== 'peace' || this.forms.day > wish.day) wish.status = 'ready';
   }
 
   /** 月羽只谈看得见的变化。镜中藏起的部件也不触发外貌对白。 */

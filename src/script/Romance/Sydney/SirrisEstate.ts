@@ -3,36 +3,45 @@ export default function (maplebirch: typeof window.maplebirch): void {
     name: ["Sydney's mirror", '悉尼的镜子'],
     link: ["Climb through Sydney's mirror", '从悉尼的镜子爬出去'],
     exit: 'Deadwood Reblooms Deviancy Mirror Sirris',
-    available: () => V.Romance.sydney.estate.invited && isLoveInterest('Sydney') && maplebirch.get('Romance')!.sydney.estatePresence.sydney
+    available: () => !!V.Romance.sydney.estate.access && isLoveInterest('Sydney') && maplebirch.get('Romance')!.sydney.estatePresence.sydney
   });
 
-  maplebirch.tool.patch.location.configure(
-    'sirris_estate',
+  const { location } = maplebirch.tool.patch;
+  location.add('sirris_estate_outside', { parent: 'danube', outside: true });
+  location.add('sirris_estate', { parent: 'sirris_estate_outside', outside: false });
+
+  // 侧栏沿用同一栋房子的窗灯，室内和温室不绘制地面雨雾。
+  const house = {
+    folder: 'sirris-estate',
+    base: {
+      default: { condition: () => !Weather.isSnow && !Weather.lightsOn, image: 'base.png' },
+      snow: { condition: () => Weather.isSnow && !Weather.lightsOn, image: 'snow.png' },
+      night: { condition: () => !Weather.isSnow && Weather.lightsOn, image: 'base-night.png' },
+      snowNight: { condition: () => Weather.isSnow && Weather.lightsOn, image: 'snow-night.png' }
+    },
+    // 原版按底部对齐：32×32 灯光层的窗户比 32×38 底图上移 6 像素。
+    emissive: {
+      sydney: {
+        image: 'emissive-upstairs.png',
+        condition: () => Weather.lightsOn && maplebirch.get('Romance')!.sydney.estatePresence.sydney,
+        color: '#fbff86dd',
+        size: 4,
+        intensity: 0.8
+      },
+      sirris: {
+        image: 'emissive-ground.png',
+        condition: () => Weather.lightsOn && maplebirch.get('Romance')!.sydney.estatePresence.sirris,
+        color: '#fbff86dd',
+        size: 4,
+        intensity: 0.8
+      }
+    }
+  };
+  location.configure('sirris_estate', { ...house, weather: { rainSplashEnabled: false, fogEnabled: false } }, { overwrite: true });
+  location.configure(
+    'sirris_estate_outside',
     {
-      folder: 'sirris-estate',
-      base: {
-        default: { condition: () => !Weather.isSnow && !Weather.lightsOn, image: 'base.png' },
-        snow: { condition: () => Weather.isSnow && !Weather.lightsOn, image: 'snow.png' },
-        night: { condition: () => !Weather.isSnow && Weather.lightsOn, image: 'base-night.png' },
-        snowNight: { condition: () => Weather.isSnow && Weather.lightsOn, image: 'snow-night.png' }
-      },
-      // 原版按底部对齐：32×32 灯光层的窗户比 32×38 底图上移 6 像素。
-      emissive: {
-        sydney: {
-          image: 'emissive-upstairs.png',
-          condition: () => Weather.lightsOn && maplebirch.get('Romance')!.sydney.estatePresence.sydney,
-          color: '#fbff86dd',
-          size: 4,
-          intensity: 0.8
-        },
-        sirris: {
-          image: 'emissive-ground.png',
-          condition: () => Weather.lightsOn && maplebirch.get('Romance')!.sydney.estatePresence.sirris,
-          color: '#fbff86dd',
-          size: 4,
-          intensity: 0.8
-        }
-      },
+      ...house,
       weather: {
         fogDistributionCurve: 1,
         rainSplashEnabled: true,

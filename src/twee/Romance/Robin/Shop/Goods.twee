@@ -1,0 +1,178 @@
+:: Deadwood Reblooms Robin Shop Goods Widgets [widget]
+
+<!-- 原版 updateclothingshop 按 $shopName + 'Shop-main' 调用商店主菜单。 -->
+<<widget 'deadwood-reblooms-robin-shop-main'>>
+  <<if $tryOn.autoReset isnot false or $shopName isnot 'deadwoodRobin'>>
+    <<tryOnReset>>
+  <</if>>
+  <<unset $tempDisable>>
+  <<set $shopName to 'deadwoodRobin'>><<unset $shopListStartCount>><<unset $clothes_choice>><<set $shopPage to 0>>
+  <div id='tryonstats-div'><<tryOnStats>></div>
+  <div id='warmth-description' class='hidden'><<warmthscale>><<warmth_description>></div>
+  <<HandheldShop>>
+  <<run linkifyDivs('.button-back-to-shop')>>
+<</widget>>
+
+:: Deadwood Reblooms Robin Shop Other Goods
+<<set $outside to 0>><<set $location to 'deadwood_reblooms_robin_shop'>><<effects>><<npc Robin>><<person1>>
+<<lanSwitch 'There’s a second counter under the window.' '窗下还有一张小柜台。'>>
+<br><br><span class='gold'><<lanSwitch 'Flowers' '鲜花'>></span><br>
+<<if !$Romance.robin.shop_flowers>>
+  <<if maplebirch.npc.Schedule.get('Robin').location is 'shop' and maplebirch.get('Romance').robin.shop.affords(100)>>
+    <<foodstufficon 'daisy'>><<lanLink ['Set up a flower counter for £100 (0:30)', '布置鲜花柜台 £100 (0:30)'] 'Deadwood Reblooms Robin Shop Arrange Flowers'>><</lanLink>><br>
+  <</if>>
+<<else>>
+  <<for _flower_type range maplebirch.get('Romance').robin.flowers.types>>
+    <<if $Romance.robin.flower_stock[_flower_type] gt 0>>
+      <<capture _flower_type>>
+        <<foodstufficon _flower_type>><span class='green'> <<print setup.foodstuff[_flower_type].singular>></span>
+        <<if maplebirch.get('Romance').robin.shop.canCustomerPay(maplebirch.get('Romance').robin.flowers.price(_flower_type) * 100)>>
+          <<lanLink ['Buy this flower (0:05)', '购买这一枝鲜花 (0:05)'] 'Deadwood Reblooms Robin Shop Buy Flower'>><<set $phase to _flower_type>><</lanLink>>
+        <</if>>
+        <span class='gold'>£<<print maplebirch.get('Romance').robin.flowers.price(_flower_type)>></span><br>
+      <</capture>>
+    <</if>>
+  <</for>>
+  <<if maplebirch.get('Romance').robin.flowers.stockTotal lte 5 and maplebirch.npc.Schedule.get('Robin').location is 'shop' and maplebirch.get('Romance').robin.shop.affords(15)>>
+    <<icon 'robin/flower-supply.png'>><<lanLink ['Order ten daisies for £15 (0:30)', '向花商补进十枝雏菊 £15 (0:30)'] 'Deadwood Reblooms Robin Shop Restock Flowers'>><</lanLink>><br>
+  <</if>>
+  <<if maplebirch.get('Romance').robin.flowers.stockTotal lte 20 and maplebirch.npc.Schedule.get('Robin').location is 'shop'>>
+    <<for _flower_type range maplebirch.get('Romance').robin.flowers.types>>
+      <<if $foodstuff[_flower_type].amount gte 10 and maplebirch.get('Romance').robin.shop.affords(setup.foodstuff[_flower_type].shop.sell_price / 10)>>
+        <<capture _flower_type>>
+          <<foodstufficon _flower_type>><span class='green'> <<print setup.foodstuff[_flower_type].singular>></span>
+          <<lanLink ['Supply ten flowers (0:15)', '交付十枝鲜花 (0:15)'] 'Deadwood Reblooms Robin Shop Supply Flowers'>><<set $phase to _flower_type>><</lanLink>>
+          <span class='gold'>£<<print setup.foodstuff[_flower_type].shop.sell_price / 10>></span><br>
+        <</capture>>
+      <</if>>
+    <</for>>
+  <</if>>
+<</if>>
+<br><span class='gold'><<lanSwitch 'Popcorn' '爆米花'>></span><br>
+<<if !$Romance.robin.shop_popcorn>>
+  <<if maplebirch.npc.Schedule.get('Robin').location is 'shop' and maplebirch.get('Romance').robin.shop.affords(150)>>
+    <<icon 'robin/popcorn-machine.png'>><<lanLink ['Buy a popcorn machine for £150 (1:00)', '添置爆米花机 £150 (1:00)'] 'Deadwood Reblooms Robin Shop Arrange Popcorn'>><</lanLink>><br>
+  <</if>>
+<<elseif ($popcorn or 0) gte 3>>
+  <span class='blue'><i><<lanSwitch 'You can carry only three bags of popcorn.' '你最多只能携带三袋爆米花。'>></i></span><br>
+<<elseif maplebirch.get('Romance').robin.shop.canCustomerPay(700)>>
+  <<foodicon 'popcorn'>><<lanLink ['Buy popcorn (0:02)', '购买爆米花 (0:02)'] 'Deadwood Reblooms Robin Shop Buy Popcorn'>><</lanLink>> <span class='gold'>£7</span><br>
+<</if>>
+<br><span class='gold'><<lanSwitch 'Balloons' '气球'>></span><br>
+<<if $Romance.robin.shop_balloons and Time.dayState isnot 'night'>>
+  <<gifticon 'balloons'>><<lanLink ['Balloons and toys', '气球和玩具'] 'Deadwood Reblooms Robin Shop Balloon Shelf'>><<set $tryOn.autoReset to true>><</lanLink>><br>
+<<elseif $Romance.robin.shop_balloons>>
+  <span class='blue'><<lanSwitch 'The balloon display closes at dusk. The drink counter remains open.' '天黑后就不能选气球了。还可以买喝的。'>></span><br>
+<<elseif ['cooperate', 'resolved'].includes($Romance.robin.balloon)>>
+  <<if maplebirch.npc.Schedule.get('Robin').location is 'shop' and maplebirch.get('Romance').robin.shop.affords(100)>>
+    <<gifticon 'balloons'>><<lanLink ['Agree balloon supplies for £100 (0:30)', '与气球摊约定供货 £100 (0:30)'] 'Deadwood Reblooms Robin Shop Arrange Balloons'>><</lanLink>><br>
+  <</if>>
+<<else>>
+  <span class='blue'><<lanSwitch 'Robin would need an agreement with the beach seller before carrying their goods.' '罗宾得先与海滩摊主谈妥，才能代售对方的商品。'>></span><br>
+<</if>>
+<br><br>
+<<getouticon>><<lanLink ['Return inside the shop', '返回店内'] 'Deadwood Reblooms Robin Shop'>><</lanLink>>
+
+:: Deadwood Reblooms Robin Shop Arrange Flowers
+<<set $outside to 0>><<set $location to 'deadwood_reblooms_robin_shop'>><<effects>><<npc Robin>><<person1>>
+<<if maplebirch.get('Romance').robin.flowers.add()>>
+  <<pass 30>><<lanSwitch 'Robin sets ten daisies in the new flower cooler. “I’ve left this bit for yours.”' '罗宾把十枝雏菊放进新买的保鲜柜。“这边空着，留给你种的花。”'>>
+  <br><span class='gold'><<lanSwitch 'Flower sales are now included in the weekly estimate.' '鲜花销售现已计入每周预估收入。'>></span>
+<<else>><<lanSwitch 'Robin cannot set up the flower counter today.' '罗宾今天没法布置鲜花柜台。'>><</if>>
+<br><br>
+<<getouticon>><<lanLink ['Back to the other goods', '返回其他商品'] 'Deadwood Reblooms Robin Shop Other Goods'>><</lanLink>>
+
+:: Deadwood Reblooms Robin Shop Restock Flowers
+<<set $outside to 0>><<set $location to 'deadwood_reblooms_robin_shop'>><<effects>><<npc Robin>><<person1>>
+<<if maplebirch.get('Romance').robin.flowers.restock()>>
+  <<pass 30>><<lanSwitch 'Robin trims the stems of ten fresh daisies and puts them in water.' '罗宾剪短十枝雏菊的花茎，插进水里。'>>
+<<else>><<lanSwitch 'The flower display does not need an order today.' '鲜花柜台今天不需要补货。'>><</if>>
+<br><br>
+<<getouticon>><<lanLink ['Back to the other goods', '返回其他商品'] 'Deadwood Reblooms Robin Shop Other Goods'>><</lanLink>>
+
+:: Deadwood Reblooms Robin Shop Supply Flowers
+<<set $outside to 0>><<set $location to 'deadwood_reblooms_robin_shop'>><<effects>><<npc Robin>><<person1>>
+<<set _flower_type to $phase>><<unset $phase>>
+<<if maplebirch.get('Romance').robin.flowers.sellToShop(_flower_type)>>
+  <<pass 15>><<lanSwitch 'Robin counts ten stems, checks their condition and pays you the same price you could get at the market. <<He>> puts your name beside the batch before placing it in the display.' '罗宾数过十枝花，检查花枝的新鲜程度，按你在市场能拿到的价格付了货款。<<He>>在这批花旁写上你的名字，才把它们放进花柜。'>>
+  <br><span class='gold'><<lanSwitch 'The payment is already in your cash.' '货款已计入你的现金。'>></span>
+<<else>><<lanSwitch 'There are not enough suitable flowers or business funds for this delivery.' '这次送货缺少合适的鲜花或营业资金。'>><</if>>
+<br><br>
+<<getouticon>><<lanLink ['Back to the other goods', '返回其他商品'] 'Deadwood Reblooms Robin Shop Other Goods'>><</lanLink>>
+
+:: Deadwood Reblooms Robin Shop Buy Flower
+<<set $outside to 0>><<set $location to 'deadwood_reblooms_robin_shop'>><<effects>>
+<<set _flower_type to $phase>><<unset $phase>>
+<<set _flower_price to maplebirch.get('Romance').robin.flowers.price(_flower_type) * 100>>
+<<if maplebirch.get('Romance').robin.flowers.buyFromShop(_flower_type)>>
+  <<money `-_flower_price` 'shopping'>><<pass 5>><<lanSwitch 'The attendant wraps the stem in paper so it will not bruise on the way home. You can find it with your other flowers.' '店员给花枝包上一层纸，免得路上碰伤。它已经放进你的鲜花库存。'>>
+  <<deadwood-reblooms-robin-sale-event>>
+<<elseif !($Romance.robin.flower_stock[_flower_type] gt 0)>>
+  <<language>>
+    <<option 'EN'>>
+      That flower has sold out.
+    <<option 'CN'>>
+      这种花已经卖完了。
+  <</language>>
+<<elseif !maplebirch.get('Romance').robin.shop.canCustomerPay(_flower_price)>>
+  <span class='red'>
+    <<language>>
+      <<option 'EN'>>
+        You cannot afford this flower.
+      <<option 'CN'>>
+        你买不起这枝花。
+    <</language>>
+  </span>
+<<else>>
+  <<language>>
+    <<option 'EN'>>
+      The flower counter cannot complete the sale now. Come back during opening hours.
+    <<option 'CN'>>
+      鲜花柜台现在没法完成这笔交易。请在营业时间再来。
+  <</language>>
+<</if>>
+<br><br><<getouticon>><<lanLink ['Back to the other goods', '返回其他商品'] 'Deadwood Reblooms Robin Shop Other Goods'>><</lanLink>>
+
+:: Deadwood Reblooms Robin Shop Arrange Popcorn
+<<set $outside to 0>><<set $location to 'deadwood_reblooms_robin_shop'>><<effects>><<npc Robin>><<person1>>
+<<if maplebirch.get('Romance').robin.shop.addPopcorn()>>
+  <<pass 60>><<lanSwitch 'Robin and you fit a small popcorn machine behind the counter. <<He>> tests a batch, then writes down how long it takes before the kernels scorch. The first warm bags are ready for sale.' '你和罗宾在柜台后装好一台小爆米花机。<<He>>试做一锅，记下玉米粒开始焦糊前的火候。第一批热乎乎的爆米花可以出售了。'>>
+  <br><span class='gold'><<lanSwitch 'Popcorn sales are now included in the weekly estimate.' '爆米花销售现已计入每周预估收入。'>></span>
+<<else>>
+  <<lanSwitch 'Robin cannot buy the popcorn machine today.' '罗宾今天没法添置爆米花机。'>><</if>>
+  <br><br>
+  <<getouticon>><<lanLink ['Back to the other goods', '返回其他商品'] 'Deadwood Reblooms Robin Shop Other Goods'>><</lanLink>>
+
+:: Deadwood Reblooms Robin Shop Buy Popcorn
+<<set $outside to 0>><<set $location to 'deadwood_reblooms_robin_shop'>><<effects>>
+<<if $Romance.robin.shop and $Romance.robin.shop_popcorn and Time.hour gte 9 and Time.hour lt 21 and maplebirch.get('Romance').robin.shop.canCustomerPay(700) and ($popcorn or 0) lt 3>>
+  <<money -700 'shopping'>><<run maplebirch.get('Romance').robin.shop.partnership.receive(700)>><<set $popcorn to ($popcorn or 0) + 1>><<pass 2>>
+  <<lanSwitch 'The attendant folds the top of a warm bag of popcorn and hands it to you. You tuck it away for later.' '店员把一袋热爆米花封好递给你。你把它收好，留着待会儿吃。'>>
+  <<deadwood-reblooms-robin-sale-event>>
+<<else>>
+  <<lanSwitch 'You cannot carry or buy another bag right now.' '现在没法再买或携带一袋爆米花。'>><</if>>
+  <br><br>
+  <<getouticon>><<lanLink ['Back to the other goods', '返回其他商品'] 'Deadwood Reblooms Robin Shop Other Goods'>><</lanLink>>
+
+:: Deadwood Reblooms Robin Shop Arrange Balloons
+<<set $outside to 0>><<set $location to 'deadwood_reblooms_robin_shop'>><<effects>><<npc Robin>><<person1>>
+<<if maplebirch.get('Romance').robin.shop.addBalloons()>>
+  <<pass 30>><<lanSwitch 'The balloon seller agrees to let Robin buy a few balloons and toys at a time. “Just don’t set up on my patch.”' '海滩上的摊主答应少量批给罗宾一些气球和玩具。“可别跑来跟我抢摊位啊。”'>>
+  <br><span class='gold'><<lanSwitch 'Partner goods are now included in the weekly estimate.' '代售商品现已计入每周预估收入。'>></span>
+<<else>>
+  <<lanSwitch 'The supplier agreement is not ready.' '目前还谈不成这份供货协议。'>>
+<</if>>
+<br><br>
+<<getouticon>><<lanLink ['Back to the other goods', '返回其他商品'] 'Deadwood Reblooms Robin Shop Other Goods'>><</lanLink>>
+
+:: Deadwood Reblooms Robin Shop Balloon Shelf
+<<set $outside to 0>><<set $location to 'deadwood_reblooms_robin_shop'>><<effects>>
+<<if $Romance.robin.shop and $Romance.robin.shop_balloons and Time.hour gte 9 and Time.hour lt 21 and Time.dayState isnot 'night'>>
+  <<run setup.clothes.handheld.filter(item => item.shop.includes('stall')).forEach(item => item.shop.pushUnique('deadwoodRobin'))>>
+  <<lanSwitch 'The balloon seller supplies this shelf. Robin leaves the original tags on the balloons and small handheld toys so you can choose their colours.' '这些气球由海滩摊主供货。罗宾保留了气球与手持玩具的原标签，方便你挑选颜色。'>>
+  <div id='clothingShop-div' class='main-shop-div'><<deadwood-reblooms-robin-shop-main>></div>
+<<else>>
+  <<lanSwitch 'The balloon shelf is unavailable.' '现在无法挑选气球。'>>
+<</if>>
+<br><br>
+<<getouticon>><<lanLink ['Back to the other goods', '返回其他商品'] 'Deadwood Reblooms Robin Shop Other Goods'>><<if $shopName is 'deadwoodRobin' and $tryOn.autoReset is false>><<clothingReset>><</if>><<set $tryOn.autoReset to true>><</lanLink>>

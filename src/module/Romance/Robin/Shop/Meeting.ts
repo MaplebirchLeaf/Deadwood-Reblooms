@@ -44,7 +44,17 @@ export default class Meeting {
   }
 
   public get solo(): boolean {
-    return Time.hour >= this.start && Time.hour + 1 < this.end && this.available;
+    if (Time.hour < this.start || Time.hour + 1 >= this.end || C.npc.Robin.dom < 60 || C.npc.Robin.trauma >= 50 || !this.available) return false;
+    switch (V.Romance.robin.shop_stage) {
+      case 'planning':
+        return this.robin.shop.canPaySetup(500);
+      case 'applied':
+        return C.npc.Robin.dom >= 70 && this.robin.shop.canPaySetup(1500);
+      case 'inspected':
+        return true;
+      default:
+        return false;
+    }
   }
 
   public get booked(): boolean {

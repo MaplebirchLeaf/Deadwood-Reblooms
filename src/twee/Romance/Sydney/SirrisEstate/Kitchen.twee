@@ -1,0 +1,143 @@
+:: Deadwood Reblooms Sirris Estate Kitchen
+<<set $outside to 0>><<set $location to 'sirris_estate'>><<effects>>
+<<deadwood-reblooms-sirris-estate-presence>>
+<<if _sydney_at_estate>>
+  <<npc Sydney>><<person1>>
+<<elseif _sirris_at_estate>>
+  <<npc Sirris>><<person1>>
+<</if>>
+<<if $phase is 'sirris-tea'>>
+  <<unset $phase>>
+  <<language>>
+    <<option 'EN'>>
+      <<if ['rain', 'snow'].includes(Weather.precipitation) or Time.season is 'winter'>>
+        You warm the teapot first, steep strong black tea with a slice of ginger, and set out thick mugs so nobody's hands stay cold.
+      <<elseif Time.season is 'summer'>>
+        You brew a light pot to cool, rinse the glasses, and slice a lemon from the pantry dish so the afternoon feels less stifling.
+      <<elseif Math.floor(Time.days) % 2 is 0>>
+        You fill the kettle, wipe down the counter beside the biscuit tin, and set out the mismatched mugs so everyone at home gets a cup.
+      <<else>>
+        You warm the pot, measure loose leaves into the strainer, and plate the shortbread Sirris brought back from town.
+      <</if>>
+      <br><br>
+      <<if _sydney_at_estate>>
+        Sydney nudges a biscuit toward you. "<span class='teal'>You helped. You get the first one.</span>"
+      <<elseif _sirris_at_estate>>
+        Sirris takes a cup and thanks you for saving <<nnpc_him 'Sirris'>> a little work.
+      <<else>>
+        You leave the remaining tea in the pot for when they return.
+      <</if>>
+    <<option 'CN'>>
+      <<if ['rain', 'snow'].includes(Weather.precipitation) or Time.season is 'winter'>>
+        你先温热茶壶，泡了一壶浓红茶并切进几片姜，再摆上厚实的马克杯，好让每个人捂在手里都暖和。
+      <<elseif Time.season is 'summer'>>
+        你泡了一壶清淡的茶放凉，冲净玻璃杯，又从碗架上拿了颗柠檬切片，好散一散午后的闷热。
+      <<elseif Math.floor(Time.days) % 2 is 0>>
+        你给水壶添满水，擦净饼干盒旁的台面，把不成套的杯子摆好，屋里的人每人都能分到一杯。
+      <<else>>
+        你烫过茶壶，往滤网里添了散茶，把西里斯从镇上带回来的黄油酥饼装盘端出来。
+      <</if>>
+      <br><br>
+      <<if _sydney_at_estate>>
+        悉尼把一块饼干推到你面前。“<span class='teal'>你帮了忙，第一块归你。</span>”
+      <<elseif _sirris_at_estate>>
+        西里斯接过茶，谢你替<<nnpc_him 'Sirris'>>省了一会儿工夫。
+      <<else>>
+        你把剩下的茶留在壶里，等他们回来再喝。
+      <</if>>
+  <</language>>
+  <<lstress>>
+<<else>>
+  <<language>>
+    <<option 'EN'>>
+      A kettle stands on the stove. Three mismatched mugs dry by the sink, and a list of groceries is pinned above the counter. The kitchen is warm enough to fog the window overlooking the garden.
+      <br><br>
+      <<if _sydney_at_estate and _sirris_at_estate>>
+        Sydney is putting the mugs away while Sirris searches a cupboard for biscuits.
+      <<elseif _sydney_at_estate>>
+        Sydney offers to put the kettle on while you look for the tea.
+      <<elseif _sirris_at_estate>>
+        Sirris has left the kettle ready to boil.
+      <<else>>
+        The kettle has cooled. No one is in the kitchen.
+      <</if>>
+      <<if _sydney_at_estate and $sydneySeen?.includes('Kylar manor')>>
+        <br><br>
+        Sydney finds an old recipe for <span class='gold'>apple crumble</span> tucked into the shopping list. "I used to ask my <<sydneyOtherParent>> to make this," <<he>> says. <<He>> folds the paper carefully and puts it back.
+      <</if>>
+    <<option 'CN'>>
+      炉上放着水壶，三只不成套的杯子晾在水槽旁。橱柜上钉着采购清单。厨房暖得让朝向花园的窗户蒙上一层雾。
+      <br><br>
+      <<if _sydney_at_estate and _sirris_at_estate>>
+        悉尼正把杯子收起来，西里斯则在橱柜里翻找饼干。
+      <<elseif _sydney_at_estate>>
+        悉尼说<<he>>来烧水，让你找找茶叶放在哪里。
+      <<elseif _sirris_at_estate>>
+        西里斯已经把水壶准备好了。
+      <<else>>
+        水壶已经凉了。厨房里没有人。
+      <</if>>
+      <<if _sydney_at_estate and $sydneySeen?.includes('Kylar manor')>>
+        <br><br>
+        悉尼从采购清单里抽出一张旧食谱，上面写着<span class='gold'>苹果酥</span>的做法。“小时候，我总缠着我<<sydneyOtherParent>>做这个。”<<he>>说。<<He>>小心叠好纸，又把它放了回去。
+      <</if>>
+  <</language>>
+<</if>>
+<br><br>
+<<if _can_bake>>
+  <<icon 'tending/apple-crumble.png'>>
+  <<lanLink ['Make apple crumble with Sydney (0:30)', '和悉尼做苹果酥 (0:30)'] 'Deadwood Reblooms Sirris Estate Recipe'>><</lanLink>><br>
+<</if>>
+<<if !_sydney_today.estate_kitchen>>
+  <<icon 'orchard/tea-tray.png'>>
+  <<lanLink ['Help prepare tea (0:15)', '帮忙准备茶点 (0:15)'] 'Deadwood Reblooms Sirris Estate Kitchen'>><<set $phase to 'sirris-tea'>>
+    <<if !_sydney_today.estate_kitchen>>
+      <<set _sydney_today.estate_kitchen to true>>
+      <<stress -2>>
+      <<pass 15>>
+    <</if>>
+  <</lanLink>><br>
+<</if>>
+<<if _can_bake or !_sydney_today.estate_kitchen>><br><</if>>
+<<icon 'sirris/glasshouse.png'>><<lanLink ['Back garden and glasshouse (0:01)', '后花园与温室 (0:01)'] 'Deadwood Reblooms Sirris Estate Garden'>><<pass 1>><<endevent>><</lanLink>><br>
+<br>
+<<getouticon>><<lanLink ["Return to the hall","返回门厅"] 'Deadwood Reblooms Sirris Estate Hall'>><<endevent>><</lanLink>>
+
+:: Deadwood Reblooms Sirris Estate Recipe
+<<set $outside to 0>><<set $location to 'sirris_estate'>><<effects>>
+<<deadwood-reblooms-sirris-estate-presence>>
+<<npc Sydney>><<person1>><<run statusCheck('Sydney')>>
+<<if !_can_bake>>
+  <<lanSwitch 'Sydney is not free to cook with you now.' '悉尼现在没空和你一起做点心。'>>
+<<else>>
+  <span id='deadwood-reblooms-sirris-recipe'>
+    <<language>>
+      <<option 'EN'>>
+        Sydney lays the old recipe beside two apples and a chipped mixing bowl. The paper is soft from being unfolded so often. "I remember the smell better than the measurements," <<he>> says. Flour dusts the end of <<his>> sleeve.
+        <br><br>
+        <<if _sirris_at_estate>>
+          Sirris calls from the living room that there is enough butter in the cold cupboard. Sydney looks relieved to have someone else remember that part.
+        <<else>>
+          The house is quiet. Sydney reads each line aloud while you find the ingredients.
+        <</if>>
+      <<option 'CN'>>
+        悉尼把旧食谱摊在两只苹果和一只缺了口的搅拌碗旁。纸被翻得很软。“分量我记不清了。”<<he>>说，“但味道还记得。”面粉沾在<<his>>袖口上。
+        <br><br>
+        <<if _sirris_at_estate>>
+          西里斯从客厅提醒你们，冷柜里还有黄油。悉尼松了口气，幸好有人记得放在哪里。
+        <<else>>
+          屋里很安静。悉尼一行行读着做法，你照着找齐材料。
+        <</if>>
+    <</language>>
+    <br><br>
+    <<lanLink ['Follow the recipe carefully', '按食谱慢慢烤']>>
+      <<set _sirris_recipe_style to 'careful'>>
+      <<replace '#deadwood-reblooms-sirris-recipe'>><<deadwood-reblooms-sirris-recipe-finish 'careful'>><</replace>>
+    <</lanLink>><br>
+    <<lanLink ['Let Sydney choose the seasoning', '让悉尼决定调味']>>
+      <<set _sirris_recipe_style to 'sydney'>>
+      <<replace '#deadwood-reblooms-sirris-recipe'>><<deadwood-reblooms-sirris-recipe-finish 'sydney'>><</replace>>
+    <</lanLink>>
+  </span>
+<</if>>
+<br><br><<getouticon>><<lanLink ["Return to the kitchen", "返回厨房"] 'Deadwood Reblooms Sirris Estate Kitchen'>><<endevent>><</lanLink>>

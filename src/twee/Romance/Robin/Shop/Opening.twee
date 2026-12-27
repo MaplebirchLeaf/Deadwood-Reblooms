@@ -1,0 +1,203 @@
+:: Deadwood Reblooms Robin Shop Opening Widgets [widget]
+
+<<widget 'deadwood-reblooms-robin-shop-meeting' 'container'>>
+  <<if maplebirch.get('Romance').robin.shop.meeting.here and Time.hour * 60 + Time.minute + _args[0] lt maplebirch.get('Romance').robin.shop.meeting.end * 60>>
+    <<print _contents>>
+  <<else>>
+    <span class='blue'><<lanSwitch 'You cannot handle this together right now. Arrange to meet Robin while Robin is free at home, and leave enough time before closing.' '现在没法一起办理这件事。先趁罗宾在家有空时约好见面，并留够关门前办事的时间。'>></span>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-robin-shop-link'>>
+  <<set _shop_here to maplebirch.get('Romance').robin.shop.meeting.here>>
+  <<if _shop_here and $Romance.robin.shop_stage is 'applied'>>
+    <<icon 'robin/robin-shop.png'>><<lanLink ['Inspect a vacant Cliff Street shop with Robin', '和罗宾查看峭壁街空铺'] 'Deadwood Reblooms Robin Shop Site'>><</lanLink>><br>
+  <<elseif _shop_here and $Romance.robin.shop_stage is 'site' and Time.hour + 3 lt maplebirch.get('Romance').robin.shop.meeting.end>>
+    <<icon 'robin/robin-shop.png'>><<lanLink ['Prepare the shop for inspection with Robin', '陪罗宾准备店铺检查'] 'Deadwood Reblooms Robin Shop Inspection'>><</lanLink>><br>
+  <<elseif _shop_here and $Romance.robin.shop_stage is 'permitted' and Time.hour + 3 lt maplebirch.get('Romance').robin.shop.meeting.end>>
+    <<icon 'robin/robin-shop.png'>><<lanLink ['Prepare to open with Robin', '与罗宾准备开业'] 'Deadwood Reblooms Robin Shop Opening'>><</lanLink>><br>
+  <</if>>
+  <<if $Romance.robin.shop and $Romance.robin.asylum.status isnot 'admitted' and $robin.punishment.current is 'none' and Time.hour gte 9 and Time.hour lt 21 and $exposed lte 0>>
+    <<icon 'robin/robin-shop.png'>><<lanLink ['Visit the drinks shop', '去饮品店'] 'Deadwood Reblooms Robin Shop'>><</lanLink>><br>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-robin-shop-permit-link'>>
+  <<set _shop_here to maplebirch.get('Romance').robin.shop.meeting.here>>
+  <<if _shop_here and $Romance.robin.shop_stage is 'planning' and Time.hour * 60 + Time.minute + 20 lt 17 * 60>>
+    <<icon 'robin/business-permit.png'>><<lanLink ['Apply for the shop permit with Robin', '与罗宾申请饮品店许可'] 'Deadwood Reblooms Robin Shop Application'>><</lanLink>><br>
+  <<elseif _shop_here and $Romance.robin.shop_stage is 'inspected'>>
+    <<icon 'robin/business-permit.png'>><<lanLink ['Get the trading permit with Robin', '与罗宾领取经营许可'] 'Deadwood Reblooms Robin Shop Permit'>><</lanLink>><<gdom>><<glove>><br>
+  <</if>>
+<</widget>>
+
+:: Deadwood Reblooms Robin Shop Proposal
+<<set $outside to 0>><<set $location to 'home'>><<effects>><<npc Robin>><<person1>>
+<<if $Romance.robin.shop_stage is 'planning'>>
+  <<lanSwitch '“Have you seen the empty shop on Cliff Street?” Robin turns over a leaflet. <<He>>’s drawn a little striped awning over the window.' '“你见过峭壁街那间空铺子吗？”罗宾把一张传单翻过来。背面画着间小店，窗上搭了块条纹雨篷。'>>
+  <br>
+  <<if C.npc.Robin.dom gte 60 and C.npc.Robin.trauma lt 50>>
+    <<lanSwitch '"I can take this to Quinn myself," Robin says. "Could you look it over first, though? I think I’ve put something in the wrong box."' '“我自己去找奎恩就行。你先帮我看看这张表行吗？我怕填错格子。”'>>
+  <<else>>
+    <<lanSwitch '“Would you come with me to see Quinn? I’ve been in twice.” Robin folds the leaflet in half. “Well, as far as the door.”' '“你能陪我去找奎恩吗？我都去过两回了。”罗宾把传单对折起来。“嗯……走到门口了。”'>>
+  <</if>>
+  <br><br>
+  <<lanSwitch 'You point at the drawing. “Where’s the door?”<br>“Oh.” Robin rubs out one of the windows.' '你指了指画上的店。“门呢？”<br>“啊。”罗宾低头擦掉了一扇窗。'>>
+<</if>>
+<br><br><<robinoptions>>
+
+:: Deadwood Reblooms Robin Shop Application
+<<set $outside to 0>><<set $location to 'townhall'>><<effects>><<npc Robin>><<person1>>
+<<deadwood-reblooms-robin-shop-meeting 20>>
+<<lanSwitch '“Cliff Street?” Quinn leans out of the office. “Which of you will be running it?”' '“峭壁街那间？”奎恩从办公室里探出头。“你们俩谁看店？”'>>
+<br><br>
+<<if maplebirch.get('Romance').robin.shop.canPaySetup(500)>>
+  <<icon 'robin/business-permit.png'>><<lanLink ['Let Robin explain (£500 0:20)', '让罗宾说明计划 (£500 0:20)'] 'Deadwood Reblooms Robin Shop Application Result'>><<set $phase to 'Robin'>><<pass 20>><</lanLink>><br>
+  <<socialiseicon 'ask'>><<lanLink ['Answer for Robin (£500 0:20)', '替罗宾回答 (£500 0:20)'] 'Deadwood Reblooms Robin Shop Application Result'>><<set $phase to 'PC'>><<pass 20>><</lanLink>>
+  <<if currentSkillValue('maths') gte 300 or currentSkillValue('english') gte 300>>
+    <br><<icon 'robin/business-permit.png'>><<lanLink ['Help with the form (£500 0:20)', '帮罗宾填表 (£500 0:20)'] 'Deadwood Reblooms Robin Shop Application Result'>><<set $phase to 'skills'>><<pass 20>><</lanLink>>
+  <</if>>
+<<else>>
+  <span class='blue'><<lanSwitch 'The application needs <<printmoney 50000>>. Robin wants enough left for the next week\'s obligations.' '申请要花<<printmoney 50000>>。罗宾还想给下周的开支留出余地。'>></span>
+<</if>>
+<</deadwood-reblooms-robin-shop-meeting>>
+<br><br><<getouticon>><<lanLink ['Leave the town hall', '离开市政厅'] 'Cliff Street'>><<endevent>><</lanLink>>
+
+:: Deadwood Reblooms Robin Shop Application Result
+<<set _speaker to $phase>><<unset $phase>>
+<<set $outside to 0>><<set $location to 'townhall'>><<effects>><<npc Robin>><<person1>>
+<<if ['Robin', 'PC', 'skills'].includes(_speaker) and (_speaker isnot 'skills' or currentSkillValue('maths') gte 300 or currentSkillValue('english') gte 300)
+  and maplebirch.get('Romance').robin.shop.meeting.here
+  and maplebirch.get('Romance').robin.shop.applyForPermit()>>
+  <<if _speaker is 'Robin'>>
+    <<if C.npc.Robin.dom gte 60 and C.npc.Robin.trauma lt 50>>
+      <<lanSwitch '“I will. I run both stalls.” Robin points to the last page. “Those are the days I worked on my own.”' '“我。两个摊子都是我在管。”罗宾指了指最后一页。“这几天都是我自己出摊的。”'>>
+    <<else>>
+      <<lanSwitch 'Robin looks at you. You wait. "I will," <<he>> says at last. "I run both stalls. Um. Could you turn to the back?"' '罗宾看了你一眼。你等着<<him>>开口。“我。”<<he>>终于说，“两个摊子都是我在管。那个……能翻到最后一页吗？”'>>
+    <</if>><br><br>
+    <<lanSwitch '“Only three cups on Saturday?”<br><br>“It hailed.”<br><br>Quinn looks up. “And you stayed?” Robin nods. Quinn stamps the form.' '“星期六才卖了三杯？”<br><br>“那天下冰雹。”<br><br>奎恩抬起头。“你还在那儿卖？”罗宾点点头。奎恩给表格盖了章。'>>
+    <<npcincr Robin dom 3>><<npcincr Robin love 2>><<gdom>><<glove>>
+  <<elseif _speaker is 'skills'>>
+    <<if currentSkillValue('maths') gte 300>>
+      <<lanSwitch 'You tap the entry beneath the cost of the lemons. "Oh! That’s the deposit on the crate. We get it back." <<He>> crosses out the second entry, then walks Quinn through the rest. The clerk stamps the form.' '你指了指柠檬钱底下的那笔开销。“啊！这笔是箱子的押金。还回去就能拿回来的。”罗宾划掉第二笔，接着把余下的账逐笔讲给奎恩听。职员在表上盖了章。'>>
+    <<else>>
+      <<lanSwitch 'You draw a line through “the undersigned” and write “I” above it. Robin laughs. "I thought you had to put that."<br><br>"You don’t," says Quinn. "Now, which of you is it?"<br><br>"Me." Robin signs. The clerk stamps the form.' '你划掉“下列签署人”，在上面写了个“我”。罗宾笑了。“我还以为非得那么写呢。”<br><br>“用不着。”奎恩说，“那么，这个‘我’是谁？”<br><br>“是我。”罗宾签了名，职员在表上盖了章。'>>
+    <</if>>
+    <<npcincr Robin dom 2>><<npcincr Robin love 2>><<gdom>><<glove>>
+  <<else>>
+    <<lanSwitch 'You tell Quinn that Robin will run the shop. When Quinn asks about the rent you answer that too. By the time the clerk stamps the form, Quinn is putting the pen in your hand.<br><br>"I’ll sign it." Robin takes the pen from you. Outside the office <<he>> asks, "Did you think I’d get it wrong?"' '你说店归罗宾管。奎恩问起房租，你也答了。等职员盖好章，奎恩顺手把笔递给了你。<br><br>“我来签。”罗宾从你手里接过笔。出了办公室，<<he>>才问你：“你是怕我答错吗？”'>>
+    <<npcincr Robin dom -2>><<ldom 'Robin'>>
+  <</if>>
+<<else>>
+  <<lanSwitch 'The application cannot be submitted yet.' '现在还不能提交申请。'>>
+<</if>>
+<br><br><<getouticon>><<lanLink ['Leave the town hall', '离开市政厅'] 'Cliff Street'>><<endevent>><</lanLink>>
+
+:: Deadwood Reblooms Robin Shop Site
+<<set $outside to 1>><<set $location to 'deadwood_reblooms_robin_shop'>><<effects>><<npc Robin>><<person1>>
+<<deadwood-reblooms-robin-shop-meeting 0>>
+<<lanSwitch 'The shop on Cliff Street is hardly wider than its window. You can see the path to the beach through it. Robin ducks behind the counter and comes up smiling. “There’s a sink!”<br><br>The landlord wants a £1,500 deposit.' '峭壁街的铺子窄得只比橱窗宽一点。隔着玻璃能看见去海滩的小路。罗宾钻到柜台后头，笑着探出头来。“这儿有水槽！”<br><br>房东要收 £1,500 押金。'>>
+<br><br>
+<<if maplebirch.get('Romance').robin.shop.canPaySetup(1500)>>
+  <<shopicon 'register'>><<lanLink ['Pay the deposit for the shop £1,500', '付店铺押金 £1,500'] 'Deadwood Reblooms Robin Shop Site Result'>><</lanLink>>
+<<else>>
+  <span class='blue'><<lanSwitch 'Robin wants to save the <<printmoney 150000>> deposit and keep the next week\'s obligations covered before signing.' '罗宾想先攒够<<printmoney 150000>>押金，再留够下周的开支，才肯签租约。'>></span>
+<</if>>
+<</deadwood-reblooms-robin-shop-meeting>>
+<br><br><<getouticon>><<lanLink ['Return to Cliff Street', '返回峭壁街'] 'Cliff Street'>><<endevent>><</lanLink>>
+
+:: Deadwood Reblooms Robin Shop Site Result
+<<set $outside to 1>><<set $location to 'deadwood_reblooms_robin_shop'>><<effects>><<npc Robin>><<person1>>
+<<if maplebirch.get('Romance').robin.shop.meeting.here and maplebirch.get('Romance').robin.shop.secureSite()>>
+  <<lanSwitch 'You hold the notice against the window while Robin sticks it up. Outside, a passer-by stops to read it. “When do you open?”<br><br>“Soon,” Robin calls through the glass.' '你把告示按在玻璃上，罗宾来贴胶带。外头有个路人停下来看了看。“什么时候开张？”<br><br>“快了！”罗宾隔着玻璃喊道。'>>
+<<else>>
+  <<lanSwitch 'You cannot reserve the shop yet.' '现在还不能留住这间铺子。'>>
+<</if>>
+<br><br><<getouticon>><<lanLink ['Return to Cliff Street', '返回峭壁街'] 'Cliff Street'>><<endevent>><</lanLink>>
+
+:: Deadwood Reblooms Robin Shop Inspection
+<<set $outside to 0>><<set $location to 'deadwood_reblooms_robin_shop'>><<effects>><<npc Robin>><<person1>>
+<<deadwood-reblooms-robin-shop-meeting 180>>
+<<lanSwitch '“If the sink goes here I can wash the press without getting water in the cocoa.” Robin measures the gap again. “Could you give me a hand with the fridge? It’s a bit heavy.”' '“水槽装在这儿，洗榨汁机的时候就不会把水溅进可可粉里了。”罗宾又量了量空当。“能帮我抬一下冷藏柜吗？有点沉。”'>>
+<br><<lanSwitch 'The sink, fridge and shelving will cost £1,400. The inspector is due once they’re fitted.' '水槽、冷藏柜和储物架一共要花 £1,400。装好后，检查员就会上门。'>>
+<br><br>
+<<if maplebirch.get('Romance').robin.shop.canPaySetup(1400)>>
+  <<icon 'robin/shop-fittings.png'>><<lanLink ['Fit out the shop for inspection £1,400 (3:00)', '装修验收 £1,400 (3:00)'] 'Deadwood Reblooms Robin Shop Inspection Result'>><<pass 180>><</lanLink>><<gdom>>
+<<else>>
+  <span class='blue'><<lanSwitch 'Robin needs more savings to prepare the shop for inspection.' '罗宾还需要多攒些钱，才能把店铺布置妥当。'>></span>
+<</if>>
+<</deadwood-reblooms-robin-shop-meeting>>
+<br><br><<getouticon>><<lanLink ['Return to Cliff Street', '返回峭壁街'] 'Cliff Street'>><<endevent>><</lanLink>>
+
+:: Deadwood Reblooms Robin Shop Inspection Result
+<<set $outside to 0>><<set $location to 'deadwood_reblooms_robin_shop'>><<effects>><<npc Robin>><<person1>>
+<<if maplebirch.get('Romance').robin.shop.meeting.here and maplebirch.get('Romance').robin.shop.payInspection()>>
+  <<if currentSkillValue('science') gte 300>>
+    <<lanSwitch 'You help Robin fit the fridge. Every time you open it, <span class="green">the thermometer by the door creeps up.</span> You move it further in.' '你帮罗宾装好冷藏柜。柜门一开，<span class="green">门边的温度计读数就往上蹿。</span>你把它往里挪了挪。'>><<scienceskill 1>><<gscience>>
+  <<else>>
+    <<lanSwitch 'You hold the fridge steady while Robin tightens the last bolt.' '你扶稳冷藏柜，罗宾拧紧最后一颗螺栓。'>>
+  <</if>><br><br>
+  <<lanSwitch '“How do you keep the milk cold?” the inspector asks.<br>“In there.” Robin opens the fridge. “Do you want to see the thermometer? I can take the shelf out if...”<br>“That’ll do. You’ve passed.”<br>“We have?” Robin turns to you. “We have!”' '“牛奶怎么冷藏？”检查员问。<br>“放这儿。”罗宾打开柜门。“要看温度计吗？要是看不清，我可以把架子……”<br>“不用了。合格了。”<br>“真的？”罗宾转过头来。“咱们过了！”'>>
+  <<npcincr Robin dom 3>><<gdom>>
+<<else>>
+  <<lanSwitch 'The shop is not ready for inspection.' '店铺还没准备好接受检查。'>>
+<</if>>
+<br><br><<getouticon>><<lanLink ['Return to Cliff Street', '返回峭壁街'] 'Cliff Street'>><<endevent>><</lanLink>>
+
+:: Deadwood Reblooms Robin Shop Permit
+<<set $outside to 0>><<set $location to 'townhall'>><<effects>><<npc Robin>><<person1>>
+<<if maplebirch.get('Romance').robin.shop.meeting.here and maplebirch.get('Romance').robin.shop.collectPermit()>>
+  <<lanSwitch 'Robin slides the signed inspection form across the counter.' '罗宾把签过字的检查表递进窗口。'>><br>
+  <<lanSwitch 'Robin runs a finger down the permit. "There’s my name." <<He>> turns it round for you. "And yours. Look."' '罗宾的手指顺着经营许可上的字往下滑。“这是我的名字。”<<He>>把纸转过来给你看。“瞧，底下是你的。”'>>
+  <<npcincr Robin dom 2>><<npcincr Robin love 1>><<gdom>><<glove>>
+<<else>>
+  <<lanSwitch 'The permit is not ready yet.' '许可还没有办好。'>>
+<</if>>
+<br><br><<getouticon>><<lanLink ['Leave the town hall', '离开市政厅'] 'Cliff Street'>><<endevent>><</lanLink>>
+
+:: Deadwood Reblooms Robin Shop Opening
+<<set $outside to 0>><<set $location to 'deadwood_reblooms_robin_shop'>><<effects>><<npc Robin>><<person1>>
+<<deadwood-reblooms-robin-shop-meeting 180>>
+<<if $Romance.robin.shop_stage is 'permitted' and maplebirch.get('Romance').robin.shop.canPaySetup(4000)>>
+  <<lanSwitch 'The permit hangs beside the till. Robin taps the last figure on the order form. “Four thousand for the rest. If we order it now, we can open today.”' '经营许可挂在收银机旁。罗宾指着订货单末尾的数字。“剩下这些一共四千镑。现在订，今天就能开张。”'>>
+  <br><br><<shopicon 'register'>><<lanLink ['Open the shop with Robin for £4,000 (3:00)', '和罗宾一起开店 £4,000 (3:00)'] 'Deadwood Reblooms Robin Shop Opening Result'>><<pass 180>><</lanLink>><<glove>><<gdom>><<ghope>>
+<<else>>
+  <<lanSwitch 'Robin is still saving for the opening stock and equipment.' '罗宾还在攒开业所需的设备和原料费。'>>
+<</if>>
+<</deadwood-reblooms-robin-shop-meeting>>
+<br><br><<getouticon>><<lanLink ['Return to Cliff Street', '返回峭壁街'] 'Cliff Street'>><<endevent>><</lanLink>>
+
+:: Deadwood Reblooms Robin Shop Opening Result
+<<set $outside to 0>><<set $location to 'deadwood_reblooms_robin_shop'>><<effects>><<npc Robin>><<person1>>
+<<if maplebirch.get('Romance').robin.shop.meeting.here and maplebirch.get('Romance').robin.shop.open()>>
+  <<earnFeat 'Deadwood Reblooms Robin Shop Open'>>
+  <<lanSwitch 'Robin turns the sign to OPEN. “I told everyone back home there’s paid work here if they want it. Think they’ll come?”' '罗宾把门牌翻到“营业”那面。“我跟院里的大伙儿说了，来店里帮忙有工钱拿。你说他们会来吗？”'>>
+  <br><br><span class='green'><<lanSwitch 'Robin hands you the second key. "Ready, partner?"' '罗宾把第二把钥匙递给你。“准备好了吗，合伙人？”'>></span>
+  <br><span class='gold'><<lanSwitch 'You and Robin own half of the shop each.' '你与罗宾各持有店铺的一半。'>></span>
+  <<npcincr Robin love 5>><<npcincr Robin dom 5>><<hope 3>><<glove>><<gdom>><<ghope>>
+<<else>>
+  <<lanSwitch 'The shop is not ready to open yet.' '开店的准备还没完成。'>>
+<</if>>
+<br><br><<getouticon>><<lanLink ['Return to Cliff Street', '返回峭壁街'] 'Cliff Street'>><<endevent>><</lanLink>>
+
+:: Deadwood Reblooms Robin Shop Errand
+<<set _stage to $phase>><<unset $phase>>
+<<set $outside to 0, $location to 'home'>><<effects>><<npc Robin>><<person1>>
+<<set _shop to maplebirch.get('Romance').robin.shop>>
+<<if _stage is $Romance.robin.shop_stage and _shop.meeting.solo and
+  ((_stage is 'planning' and _shop.applyForPermit()) or
+   (_stage is 'applied' and _shop.secureSite()) or
+   (_stage is 'inspected' and _shop.collectPermit()))>>
+  <<switch _stage>>
+    <<case 'planning'>>
+      <<lanSwitch 'Robin comes back an hour later and thrusts a sheet of paper under your nose. “Read the bit at the bottom.”<br><br>It’s a list of vacant shops. There’s a circle round the one on Cliff Street.' '一小时后，罗宾回来，把一张纸举到你眼前。“快看最底下。”<br><br>纸上列着几间空铺。峭壁街那间已经被圈了起来。'>>
+    <<case 'applied'>>
+      <<lanSwitch 'Robin holds out a closed fist. “Guess.” Before you can answer, a key falls out and lands on your foot. “Sorry!”' '罗宾把攥紧的拳头伸到你面前。“猜猜看。”你还没开口，一把钥匙先掉了下来，砸在你脚背上。“对不起！”'>>
+    <<case 'inspected'>>
+      <<lanSwitch 'Robin comes home with the permit tucked inside a schoolbook. “I didn’t want to crease it. Where shall we hang it?”' '罗宾把许可证夹在课本里带了回来。“怕弄皱了。咱们把它挂哪儿好？”'>>
+  <</switch>>
+  <<npcincr Robin dom 2>><<gdom>><<pass 60>>
+<<else>>
+  <<lanSwitch 'Robin can’t go out just now.' '罗宾这会儿走不开。'>>
+<</if>>
+<<if !$nextPassage and !$nextPassageCheck and !$combat>><br><br><<robinoptions>><</if>>

@@ -1,0 +1,151 @@
+:: Deadwood Reblooms Robin Tutor Widgets [widget]
+
+<<widget 'deadwood-reblooms-robin-tutor-clue'>>
+  <<if C.npc.Robin.init is 1 and $robin.punishment.current is 'none' and $robin.hurt.daysLeft is 0
+    and $Romance.robin.asylum.status isnot 'admitted' and Time.schoolDay and Time.hour gte 16 and Time.hour lt 21
+    and !maplebirch.npc.memory('Robin').has('deadwood-reblooms:tutor') and !$Romance.robin.tutor
+    and ($Romance.robin.lemonade gt 0 or $Romance.robin.chocolate gt 0)
+    and C.npc.Robin.dom gte 40>>
+    <<npcRemember 'Robin' 'deadwood-reblooms:tutor'>>
+    <<lanSwitch 'A younger orphan shows you an exercise book. Robin explained the difficult questions after school, and the child wants another lesson. Tucked inside is a notice from a family on Danube Street looking for a tutor.' '一个年幼的孩子拿着练习册给你看。罗宾放学后替孩子讲过几道难题，孩子还想再听一次。书页里夹着一张多瑙河街的家教启事。'>>
+    <br><br>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-robin-tutor-link'>>
+  <<if maplebirch.get('Romance').robin.tutoring.canTeach>>
+    <<icon 'school/exercise-book.png'>><<lanLink `lanSwitch("Join Robin's tutoring lesson", '陪罗宾做家教') + ' ' + printTime(maplebirch.get('Romance').robin.tutoring.remaining, true)` 'Deadwood Reblooms Robin Tutoring'>><</lanLink>><br>
+  <</if>>
+<</widget>>
+
+:: Deadwood Reblooms Robin Tutor Proposal
+<<set $outside to 0>><<set $location to 'home'>><<effects>><<npc Robin>><<person1>>
+<<if maplebirch.get('Romance').robin.tutoring.start()>>
+  <<lanSwitch 'Robin reads the notice. "What if they don’t understand the way I explain things?"' '罗宾看完那张启事，问你：“万一我讲了半天，人家还是听不懂呢？”'>><br>
+  <<lanSwitch '"Draw a pie. That’s what our maths teacher does."' '“那就画个馅饼。数学老师不就这么教的吗？”'>><br>
+  <<lanSwitch '"That only works for fractions!" Robin laughs. "All right. I’ll give it a go."' '“那只能教分数！”罗宾笑了。“好吧，我去试试。”'>>
+  <br><br>
+  <<lanSwitch 'The family on Danube Street agrees to a trial lesson after school.' '多瑙河街那户人家答应让罗宾放学后去试讲一堂课。'>>
+  <<npcincr Robin dom 3>><<gdom>>
+<<else>>
+  <<lanSwitch 'Robin wants to prepare a little longer.' '罗宾还想多做些准备。'>>
+<</if>>
+<br><br><<robinoptions>>
+
+:: Deadwood Reblooms Robin Tutoring
+<<set $outside to 0>><<set $location to 'town'>><<effects>><<npc Robin>><<person1>>
+<<if maplebirch.get('Romance').robin.tutoring.canTeach>>
+  <<if $per_npc.deadwood_reblooms_robin_tutor_pupil>>
+    <<loadNPC 1 'deadwood_reblooms_robin_tutor_pupil'>>
+  <<else>>
+    <<generateNPC 2 t>><<saveNPC 1 'deadwood_reblooms_robin_tutor_pupil'>>
+  <</if>>
+  <<if $per_npc.deadwood_reblooms_robin_tutor_parent>>
+    <<loadNPC 2 'deadwood_reblooms_robin_tutor_parent'>>
+  <<else>>
+    <<generateNPC 3 a>><<saveNPC 2 'deadwood_reblooms_robin_tutor_parent'>>
+  <</if>>
+  <<set _robin_tutor_met to $NPCList[1].name_known is 1 and $NPCList[2].name_known is 1>>
+  <<language>>
+    <<option 'EN'>>
+      <<if not _robin_tutor_met>>
+        The parent opens the door and introduces the family. "I'm <<= $NPCList[2].name>>. This is <<= $NPCList[1].name>>." You follow Robin into a small kitchen.
+        <<if $Romance.robin.tutor_lessons gt 0>>The exercise book is already open. Robin shows you the question they were working on last time, then leaves room for you at the table.
+        <<else>>Robin sets the lesson plan beside the exercise book and asks where the homework became difficult.<</if>>
+        The parent stays nearby while you settle in.
+      <<else>>
+        <<= $NPCList[2].name>> lets you in. <<= $NPCList[1].name>> has the exercise book ready.
+        <<if $NPCList[1].tutor_confidence gte 3>>The pupil turns back a page. "I got this far on my own." Robin checks it before turning to the unfinished question.
+        <<else>>Robin checks the last corrections. The pupil points out a question left blank rather than waiting to be asked.<</if>>
+        <<if $NPCList[2].tutor_visits gte 3>>The parent leaves tea on the table and returns to the next room.
+        <<else>>The parent pauses in the doorway, listening as the lesson begins.<</if>>
+      <</if>>
+    <<option 'CN'>>
+      <<if not _robin_tutor_met>>
+        家长开了门。“我叫<<= $NPCList[2].name>>，这是<<= $NPCList[1].name>>。”你跟着罗宾走进一间小厨房。
+        <<if $Romance.robin.tutor_lessons gt 0>>练习册已经摊开。罗宾指给你看上回讲到的题，又在桌旁为你腾出位置。
+        <<else>>罗宾把教案放在练习册旁，问起作业是从哪里开始看不懂的。<</if>>
+        等你坐下时，家长仍在旁边陪着。
+      <<else>>
+        <<= $NPCList[2].name>>把你迎进门。<<= $NPCList[1].name>>已经准备好练习册。
+        <<if $NPCList[1].tutor_confidence gte 3>>孩子指了指写满字的那一页。“这些是我自己做的。”罗宾看完，翻到下一页，指了指空着的几道题。
+        <<else>>罗宾翻到上次留的作业。学生没等罗宾开口，就指了指空着的一道题。<</if>>
+        <<if $NPCList[2].tutor_visits gte 3>>家长把茶水放在桌上，回了隔壁房间。
+        <<else>>家长在门边停了一会，听着你们开始讲课。<</if>>
+      <</if>>
+  <</language>>
+  <<set $NPCList[1].name_known to 1>><<set $NPCList[2].name_known to 1>>
+  <<saveNPC 1 'deadwood_reblooms_robin_tutor_pupil'>><<saveNPC 2 'deadwood_reblooms_robin_tutor_parent'>>
+  <<person1>>
+  <br><br>
+  <<socialiseicon 'ask'>><<lanLink ['Let Robin teach and help when needed', '让罗宾主讲，帮忙提个醒'] 'Deadwood Reblooms Robin Tutor Result'>><<set $phase to 'lead'>><</lanLink>><br>
+  <<socialiseicon>><<lanLink ['Work through the problem with Robin', '和罗宾一起讲题'] 'Deadwood Reblooms Robin Tutor Result'>><<set $phase to 'together'>><</lanLink>>
+  <<if maplebirch.get('Romance').robin.tutoring.skilled>>
+    <<switch $Romance.robin.tutor_lessons % 3>>
+      <<case 0>><<set _example to ['Divide up a pie', '分馅饼']>>
+      <<case 1>><<set _example to ['Read the letter aloud', '把信念出来']>>
+      <<case 2>><<set _example to ['Try it with a cold glass', '拿只冰杯子试试']>>
+    <</switch>>
+    <br><<icon 'school/exercise-book.png'>><<lanLink _example 'Deadwood Reblooms Robin Tutor Result'>><<set $phase to 'skills'>><</lanLink>>
+  <</if>>
+<<else>>
+  <<lanSwitch 'The lesson has already ended, or Robin is not teaching today.' '今天的课程已经结束，或者罗宾今天没有上课。'>>
+<</if>>
+<br><br><<getouticon>><<lanLink ['Return to Danube Street', '返回多瑙河街'] 'Danube Street'>><<endevent>><</lanLink>>
+
+:: Deadwood Reblooms Robin Tutor Result
+<<set _approach to $phase, _subject to $Romance.robin.tutor_lessons % 3>><<unset $phase>>
+<<set $outside to 0>><<set $location to 'town'>><<effects>>
+<<if $NPCList[0].fullDescription isnot 'Robin'>>
+  <<npc Robin>>
+<</if>>
+<<person1>>
+<<if maplebirch.get('Romance').robin.tutoring.teach(_approach)>>
+  <<if _subject is 0>>
+    <<lanSwitch '“A quarter’s bigger than a third. Four’s bigger than three.” Robin looks at you over the exercise book. “I think we’re going to need that pie.”' '“四分之一比三分之一大。四比三大嘛。”罗宾从练习册上方看了你一眼。“看来真得画个馅饼了。”'>>
+  <<elseif _subject is 1>>
+    <<lanSwitch '“Why’s he waiting at the gate if he doesn’t want her to come?” Robin turns back to the letter. “Let’s see what he actually wrote.”' '“他不想让她来，干吗还站在门口等？”罗宾往前翻到那封信。“咱们看看他信里是怎么写的。”'>>
+  <<else>>
+    <<lanSwitch 'There’s a drawing of a glass of iced water. “Where did the drops on the outside come from?” Robin asks. “Did the glass leak?”' '练习册上画着一杯冰水。“那杯子外头的小水珠是哪儿来的？”罗宾问。“杯子漏了？”'>>
+  <</if>><br><br>
+  <<if _approach is 'lead'>>
+    <<if C.npc.Robin.dom gte 60>>
+      <<lanSwitch 'You lean over to help. Robin gives your foot a nudge under the table. A moment later the child pipes up with the right answer. “See?” Robin whispers.' '你刚凑过去，罗宾就在桌底下轻轻碰了碰你的脚。过了一会儿，孩子自己说出了答案。“你看。”罗宾小声说。'>>
+    <<else>>
+      <<lanSwitch 'Robin looks your way again. You give a little nod. “Go on,” Robin tells the child. “I nearly put that down too.” This time you both get an explanation.' '罗宾又望向你。你点点头。“接着说呀，”罗宾对孩子说，“我刚才也差点儿这么写了。”这回孩子连为什么都讲了。'>>
+    <</if>>
+    <<npcincr Robin dom 2>><<npcincr Robin love 1>><<gdom>><<glove>>
+  <<elseif _approach is 'skills'>>
+    <<if _subject is 0>>
+      <<lanSwitch 'You draw two identical pies and cut one into thirds, the other into quarters. “Which slice do you want?” The child points. “That one.” “Good,” says Robin. “Have my quarter too. How much have you got now?”' '你画了两个一样大的馅饼，一个分三块，一个分四块。“你想吃哪块？”孩子指了指大的那块。“好，”罗宾说，“我这四分之一也给你。那你一共吃了多少？”'>><<mathsskill 1>><<gmaths>>
+    <<elseif _subject is 1>>
+      <<lanSwitch '“Don’t come,” you read. “It’s miles to walk in the rain.” Robin covers the last sentence with a hand. “Now read it.” “Oh! He’s worried she’ll get wet.”' '“别来了，”你念道，“这么大的雨，你还得走好几里路。”罗宾用手遮住后一句。“现在再念念看。”孩子恍然大悟。“哦！他是怕她淋雨。”'>><<englishskill 1>><<genglish>>
+    <<else>>
+      <<lanSwitch 'You fetch a cold glass from the fridge and set it on the table. Robin wipes a finger through the mist on the side. “But it’s empty!” The child reaches for a pencil.' '你从冰箱里取了只冰凉的玻璃杯放在桌上。罗宾用指尖在杯壁的白雾上划了一道。“可这里头都没水呀！”孩子抓起铅笔。'>><<scienceskill 1>><<gscience>>
+    <</if>>
+    <<npcincr Robin love 2>><<npcincr Robin dom 1>><<glove>><<gdom>>
+  <<else>>
+    <<lanSwitch 'You give the wrong answer on purpose. Robin opens <<his>> mouth to correct you, but the child gets there first. By the time you’re allowed to pick up the pencil again, Robin is laughing into <<his>> sleeve.' '你故意答错。罗宾刚张开嘴，孩子已经抢着纠正你了。等孩子终于肯把铅笔还给你，罗宾正捂着嘴偷笑。'>>
+    <<npcincr Robin love 2>><<glove>>
+  <</if>>
+  <br><br>
+  <<if $Romance.robin.tutor_lessons is 1>>
+    <span class='green'><<lanSwitch '“Could you do Tuesdays and Thursdays? Twenty pounds a lesson.” Robin gets out <<his>> timetable. “I can be here by 17:30.”' '“周二、周四能来吗？一堂课二十镑。”罗宾掏出课表看了看。“我 17:30 能到。”'>></span><br><br>
+  <<elseif $Romance.robin.tutor_lessons is 3>>
+    <span class='green'><<lanSwitch '“Come and see! I did this one on my own.” Robin slides the book across the table so the parent can see.' '“快来看！这道是我自己做的。”罗宾把练习册转了个向，好让家长看清楚。'>></span><<npcincr Robin dom 2>><<gdom>><br><br>
+  <<elseif $Romance.robin.tutor_lessons is 6>>
+    <span class='green'><<language>>
+      <<option 'EN'>>
+        The parent asks for another lesson before the weekend. Robin checks <<his>> own timetable,
+        then writes Friday beneath Tuesday and Thursday. "Same time. If there's no school, we'll leave it until term starts again."
+      <<option 'CN'>>
+        家长问能不能在周末前再上一课。罗宾翻了翻课表，在周二、周四下面添上周五。
+        “还是那个时间。学校放假就先停，开学再来。”
+    <</language>></span><<npcincr Robin dom 3>><<gdom>><br><br>
+  <</if>>
+  <span class='blue'><<lanSwitch 'You get <<printmoney 750>> for helping out. Robin slips an extra <<printmoney 800>> into the tin for the stalls.' '你分到<<printmoney 750>>。罗宾往摆摊用的零钱盒里又放了<<printmoney 800>>。'>></span>
+  <<pass `maplebirch.get('Romance').robin.tutoring.remaining`>>
+<<else>>
+  <<lanSwitch 'The lesson will have to wait.' '这堂课得改天再上了。'>>
+<</if>>
+<br><br><<getouticon>><<lanLink ['Return to Danube Street', '返回多瑙河街'] 'Danube Street'>><<endevent>><</lanLink>>

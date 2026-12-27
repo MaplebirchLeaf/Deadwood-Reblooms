@@ -9,7 +9,7 @@
 
 <<widget 'deadwood-reblooms-orchard-winery-automation-status'>>
   <<set _wine_line_module to maplebirch.get('Countryside')?.orchard.winery>>
-  <<if !_wine_line_module?.state.automation.installed>><<exit>><</if>>
+  <<if !_wine_line_module?.state.automation.ready_at>><<exit>><</if>>
   <<set _wine_line to _wine_line_module.state.automation>>
   <<if _wine_line.ready_at gt Time.date.timeStamp>>
     <span class='blue'><<lanSwitch 'The bottling equipment is being fitted.' '封瓶设备正在安装。'>></span><br>
@@ -32,7 +32,7 @@
 <<widget 'deadwood-reblooms-orchard-winery-automation'>>
   <<set _wine_line_module to maplebirch.get('Countryside').orchard.winery>><<set _wine_line to _wine_line_module.state.automation>>
   <br><span class='gold'><<lanSwitch 'Bottling equipment and regular deliveries' '封瓶设备与定期配送'>></span><br>
-  <<if !_wine_line.installed>>
+  <<if !_wine_line.ready_at>>
     <<lanSwitch 'With an electric press and a bottling bench, you can leave the winery to bottle the wine and start the next batch.' '装好电动压榨机和封瓶台后，酿酒间就能按你选的配方自动酿酒、装瓶。'>><br>
     <<lanSwitch 'Equipment: ' '设备费用：'>><span class='gold'><<printmoney _wine_line_module.terms.automation_cost>></span><br>
     <<if !_wine_line_module.skilled>>
@@ -43,10 +43,10 @@
     <<elseif _wine_line_module.canOperate and (maplebirch.get('Finance')?.payment.canPay(_wine_line_module.terms.automation_cost, 'orchard') ?? $money gte _wine_line_module.terms.automation_cost)>>
       <<icon 'orchard/bottling-line.png'>><<lanLink ['Fit the press and bottling bench (1:00)', '安装压榨与封瓶设备 (1:00)']>>
         <<set _wine_line_module to maplebirch.get('Countryside').orchard.winery>><<set _wine_line to _wine_line_module.state.automation>>
-        <<if _wine_line_module.canOperate and _wine_line_module.skilled and !_wine_line.installed
+        <<if _wine_line_module.canOperate and _wine_line_module.skilled and !_wine_line.ready_at
           and (maplebirch.get('Finance')?.payment.canPay(_wine_line_module.terms.automation_cost, 'orchard') ?? $money gte _wine_line_module.terms.automation_cost)>>
           <<money `-_wine_line_module.terms.automation_cost` 'orchard'>>
-          <<set _wine_line.installed to true, _wine_line.ready_at to Time.date.timeStamp + _wine_line_module.terms.automation_minutes * 60>>
+          <<set _wine_line.ready_at to Time.date.timeStamp + _wine_line_module.terms.automation_minutes * 60>>
           <<set _wine_line.expenses += _wine_line_module.terms.automation_cost, _wine_line_module.state.expenses += _wine_line_module.terms.automation_cost>>
           <<pass _wine_line_module.terms.automation_minutes>><<updatesidebarmoney>>
           <<deadwood-reblooms-orchard-winery-refresh>>
@@ -82,7 +82,7 @@
       <label><<checkbox '_wine_plan.supply' false true autocheck>><<lanSwitch 'Deliver spare bottles to Robin\'s shop' '将多余瓶装酒送到罗宾饮品店'>></label><br>
       <<icon 'orchard/contract.png'>><<lanLink ['Save plan', '保存安排']>>
         <<set _wine_line_module to maplebirch.get('Countryside').orchard.winery>><<set _wine_line to _wine_line_module.state.automation>>
-        <<if _wine_line_module.canOperate and _wine_line.installed and _wine_line.ready_at lte Time.date.timeStamp and typeof _wine_plan.bottle is 'boolean' and typeof _wine_plan.supply is 'boolean'
+        <<if _wine_line_module.canOperate and _wine_line.ready_at and _wine_line.ready_at lte Time.date.timeStamp and typeof _wine_plan.bottle is 'boolean' and typeof _wine_plan.supply is 'boolean'
           and (_wine_plan.recipe is '' or _wine_line_module.terms.recipes.some(recipe => recipe.id === _wine_plan.recipe))>>
           <<run maplebirch.get('Countryside').orchard.advance()>>
           <<set _wine_line.bottle to _wine_plan.bottle, _wine_line.recipe to _wine_plan.recipe || null, _wine_line.supply to _wine_plan.supply>>

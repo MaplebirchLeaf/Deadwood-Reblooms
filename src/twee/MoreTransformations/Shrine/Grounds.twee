@@ -24,12 +24,12 @@
       <</if>>
     <</if>>
   <</lanLink>></span><br>
-  <<if _shrine.wish.ready and !_shrine.wish.returned>>
+  <<if _shrine.wish.status is 'ready'>>
     <<icon 'raven-shrine/plaque-rack.png'>><<lanLink ['Give thanks (0:05)', '还愿 (0:05)'] 'Deadwood Reblooms Raven Shrine Wish Returned'>>
       <<deadwood-reblooms-raven-shrine-write-wish 'return'>>
     <</lanLink>><<lstress>><br>
   <<else>>
-    <<if _shrine.wish.kind and !_shrine.wish.returned and _shrine_module.day gt _shrine.wish.day>>
+    <<if _shrine.wish.status is 'pending' and _shrine_module.day gt _shrine.wish.day>>
       <<icon 'raven-shrine/wooden-plaques.png'>><<lanLink ['Turn your plaque over (0:05)', '翻转绘马 (0:05)'] 'Deadwood Reblooms Raven Shrine Wish Returned'>>
         <<deadwood-reblooms-raven-shrine-write-wish 'pledge'>>
       <</lanLink>><br>
@@ -91,8 +91,8 @@
 
 :: Deadwood Reblooms Raven Shrine Wish Returned
 <<effects>><<deadwood-reblooms-raven-shrine-presence>>
-<<if _shrine_safe and _shrine.stage is 3 and $location is 'forest_raven_shrine' and _shrine.scene is 'wish' and _shrine.step is 'returned' and _shrine.wish.returned>>
-  <<if _shrine.wish.pledge>>
+<<if _shrine_safe and _shrine.stage is 3 and $location is 'forest_raven_shrine' and _shrine.scene is 'wish' and _shrine.step is 'returned' and ['left', 'returned'].includes(_shrine.wish.status)>>
+  <<if _shrine.wish.status is 'left'>>
     <<language>>
       <<option 'EN'>>
         You turn the plaque over. There is a little painted horse on the other side. You leave the words you wrote before where they are. Under the horse you write, “I’ll leave a cord for whoever comes after me.”
@@ -104,26 +104,18 @@
         你从木架底下的盒子里找出一段干绳，裁到合适的长度，放在铅笔旁边。那支笔已经被人用得快握不住了。你把笔尖转过去，朝着那段绳子。
     <</language>><br><br>
   <<else>>
-    <<language>>
-      <<option 'EN'>>
-        You find your plaque and read the words you left here.
-        <<switch _shrine.wish.kind>>
-          <<case 'peace'>>Your legs are still a little unsteady from the climb. You write, “I made it back.”
-          <<case 'study'>>You can still hear the bell at the end of the lesson. For once you were awake when it rang. You write, “I stayed.”
-          <<case 'harvest'>>You shade in the little bowl you drew, adding a few strokes above the rim for good measure.
-        <</switch>>
-      <<option 'CN'>>
-        你找到自己的绘马，重读那天留下的字。
-        <<switch _shrine.wish.kind>>
-          <<case 'peace'>>爬完台阶，腿还有些发软。你补了一句「我回来了」。
-          <<case 'study'>>你还记得那堂课的铃声。这回铃响时，你是醒着的。你写道「我坐到了最后」。
-          <<case 'harvest'>>你拿铅笔把那只空碗填满，想了想，又往碗沿上添了几笔，堆得冒了尖。
-        <</switch>>
-    <</language>><<lstress>><br><br>
+    <<switch _shrine.wish.kind>>
+      <<case 'peace'>>
+        <<lanSwitch 'Your legs are still shaking from the climb. You find your plaque and add, “I made it back.”' '爬完台阶，腿还有些发软。你找到自己的绘马，补上一句「我回来了」。'>>
+      <<case 'study'>>
+        <<lanSwitch 'Under “Let me stay awake till the bell,” you write, “I did.”' '你在「让我撑到下课再睡」底下添了一行小字。「撑住了。」'>>
+      <<case 'harvest'>>
+        <<lanSwitch 'You find the empty bowl you drew on your plaque. You fill it with fruit, then balance two more on the rim.' '你找出画着空碗的绘马，给碗里添满了果子。碗沿上还能再搁两颗。'>>
+    <</switch>><<lstress>><br><br>
   <</if>>
   <<if _shrine_person and C.npc.Tsukihan.init is 1>>
     <<npc Tsukihan>><<person1>>
-    <<if _shrine.wish.pledge>>
+    <<if _shrine.wish.status is 'left'>>
       <<lanSwitch 'Tsukihan spots the cord by the pencil. “I’ll put it somewhere the rain can’t reach.” <<He>> looks at the plaque, then back at you. “The writing can stay as it is.”' '月羽看见了铅笔边的挂绳。“我把它挪到雨淋不着的地方。”说着又看了眼绘马。“字就照你写的留着吧。”'>>
     <<elseif _shrine.wish.shared>>
       <<lanSwitch '"So it went well?" Tsukihan sets the brush aside and listens to your news. <<He>> smiles before you finish.' '“成了？”月羽放下刷子。你还没说完，<<he>>已经笑了。'>>
@@ -137,26 +129,26 @@
 :: Deadwood Reblooms Raven Shrine Grounds Widgets [widget]
 
 <<widget 'deadwood-reblooms-raven-shrine-write-wish'>>
-  <<set $_wish_kind to _args[0], $_wish_finish to ['return', 'pledge'].includes(_args[0])>>
+  <<set $_wish_kind to _args[0], $_wish_finish to _args[0] is 'return' ? 'ready' : _args[0] is 'pledge' ? 'pending' : ''>>
   <<deadwood-reblooms-raven-shrine-context>>
   <<if !_shrine_safe or _shrine.stage isnot 3 or $location isnot 'forest_raven_shrine' or pcAreArmsBound('any')>><<exit>><</if>>
   <<if $_wish_finish>>
-    <<if $passage isnot 'Deadwood Reblooms Raven Shrine Grounds' or _shrine.wish.returned or _shrine.wish.ready isnot ($_wish_kind is 'return')>><<exit>><</if>>
-    <<if $_wish_kind is 'pledge' and (!_shrine.wish.kind or _shrine_module.day lte _shrine.wish.day)>><<exit>><</if>>
+    <<if $passage isnot 'Deadwood Reblooms Raven Shrine Grounds' or _shrine.wish.status isnot $_wish_finish>><<exit>><</if>>
+    <<if $_wish_kind is 'pledge' and _shrine_module.day lte _shrine.wish.day>><<exit>><</if>>
   <<elseif !['peace', 'study', 'harvest'].includes($_wish_kind) or $passage isnot 'Deadwood Reblooms Raven Shrine Wish' or !_shrine_module.shrine.inscribe>><<exit>>
   <</if>>
   <<set $_wish_source to $passage, _shrine.scene to '', _shrine.step to ''>><<pass 5>><<deadwood-reblooms-raven-shrine-context>>
   <<if !_shrine_safe or _shrine.stage isnot 3 or $location isnot 'forest_raven_shrine' or $passage isnot $_wish_source or pcAreArmsBound('any')>><<exit>><</if>>
   <<if $_wish_finish>>
-    <<if _shrine.wish.returned or _shrine.wish.ready isnot ($_wish_kind is 'return')>><<exit>><</if>>
-    <<set _shrine.wish.returned to true, _shrine.wish.pledge to ($_wish_kind is 'pledge' ? 'left' : ''), _shrine.scene to 'wish', _shrine.step to 'returned'>>
-    <<if !_shrine.wish.pledge>>
+    <<if _shrine.wish.status isnot $_wish_finish>><<exit>><</if>>
+    <<set _shrine.wish.status to ($_wish_kind is 'pledge' ? 'left' : 'returned'), _shrine.scene to 'wish', _shrine.step to 'returned'>>
+    <<if _shrine.wish.status is 'returned'>>
       <<stress -3>>
     <</if>>
   <<else>>
     <<if !_shrine_module.shrine.inscribe>><<exit>><</if>>
-    <<money -100>><<stress -2>><<set $MoreTransformations.shrine.daily.wish to true, _shrine.wish.count += 1>>
-    <<set _shrine.wish.kind to $_wish_kind, _shrine.wish.day to _shrine_module.day, _shrine.wish.ready to false, _shrine.wish.returned to false, _shrine.wish.shared to false, _shrine.wish.pledge to ''>>
+    <<money -100>><<stress -2>><<set _shrine.wish.count += 1>>
+    <<set _shrine.wish.kind to $_wish_kind, _shrine.wish.day to _shrine_module.day, _shrine.wish.status to 'pending', _shrine.wish.shared to false>>
     <<set _shrine.scene to 'wish', _shrine.step to 'written'>>
   <</if>>
 <</widget>>

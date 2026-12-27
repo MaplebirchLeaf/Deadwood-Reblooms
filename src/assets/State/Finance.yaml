@@ -1,9 +1,9 @@
 # 金额以便士计。未发生的日、周、夜次通常为负数，空值表示尚无对应记录。
-# 默认房贷期限取自房贷条款。
+# 每处住宅按房产编号管理。默认贷款期限由 Defaults.ts 从房贷条款读取。
 real_estate:
   # 湖畔上次守夜的夜次，跨午夜仍算同一夜。
   lake_watch_night: -1
-  # 已取得产权的房产编号。
+  # 按编号记录产权。true 为持有，false 为曾持有，回购时沿用原定修缮日期。
   owned: {}
   # 当前进入的房产编号。
   visiting: null
@@ -27,23 +27,19 @@ real_estate:
   invitation: null
   # 待显示的入住、拒绝或搬离结果。
   household_message: null
-  # 当前拜访的住户。
+  # 玩家选定的主卧住户。对方离家后不自动换人。
   meeting_resident: null
   # 当晚已触发的居家互动。
   daily_evening: []
   # 当天是否已触发夜间醒来事件。
   daily_night_wake: false
-  # 最近一次滑翔惊吓的日期。
-  glide_scared_day: -1
   # 正在布置的房产。
   furniture_property: null
   # 正在布置的房间。
   furniture_room: bedroom
   # 家具目录当前分类。
   furniture_category: bed
-  # 从阳台滑翔后的落点。
-  flight_street: High Street
-  # 同处一室的住户。
+  # 当前房间内的同行者，供洗浴等居家活动读取。
   room_companion: null
   # 单独使用的房间。
   solo_room: null
@@ -196,11 +192,11 @@ brokerage:
   opened: false
   # 可用现金。
   cash: 0
-  # 各证券持有股数。
+  # 各证券总持股，含未交割、已质押和已挂卖单的股份。
   holdings: {}
-  # 待交割股份及可用日期。
+  # 本交易日买入的股份及下一交易日 available_day，到期后才计入可售股数。
   unsettled: null
-  # 各证券持仓成本。
+  # 各证券剩余持仓的总成本，卖出时按股数比例扣减。
   costs: {}
   # 已实现盈亏。
   realised: 0
@@ -214,7 +210,7 @@ brokerage:
     next_id: 1
     # 最近一次撮合的交易时段。
     last_session: -1
-    # 当前有效委托。
+    # 未成交的限价单。卖单占用相应股数，撤单后释放。
     active: []
     # 历史记录。
     history: []
@@ -272,15 +268,15 @@ industry:
   distribution:
     # 是否签订独家供应协议。
     exclusive: false
-    # 独立渠道累计销量。
+    # 通过中间商和商店售出的药片总盒数，用于判断大院是否施压。
     independent_sales: 0
-    # 复合产品累计销量。
+    # 交给大院的药片总盒数。
     compound_sales: 0
     # 施压结束日期。
     pressure_until: 0
     # 已触发的最高施压等级。
     pressure_level: 0
-    # 尚未折算为世界腐化的销量。
+    # 售出药片含有的不足一瓶的药剂量，累满一瓶时计入原版售药统计和城镇腐化。
     corruption_remainder: 0
     # 哈珀受聘的厂址。
     harper_site: null
@@ -526,25 +522,19 @@ company:
     site_visited: false
     # 是否已收到邀请。
     invited: false
-    # 是否受邀加入私人牌局。
+    # 在贝利家是否明确拒绝充当赌注，决定最后一局的收场。
     cards_guest: false
-    # 是否在牌局拒绝饮品。
+    # 是否拒绝替牌桌上的客人倒酒。
     cards_refused_drinks: false
-    # 是否受邀前往艾弗里的庄园。
+    # 以访客身份进入艾弗里的庄园，不改变住址或租金安排。
     mansion_guest: false
     # 私人牌桌首次入座时创建，和赌馆旁观、玩家牌桌分别结算。
     cards:
-      # 私人牌局是否进行中。
-      active: false
-      # 是否已散局。
-      closed: false
-      # 私人牌局所在日期。
-      day: -1
-      # 参与方式，旁观或入座。
-      mode: watch
-      # 已进行的牌局数。
-      hands: 0
-      # 是否用银行账户结算。
+      # 最近一次离桌的游戏日，中途退出也算当日已玩过。
+      day: null
+      # play 入座，watch 旁观。离桌后清空模式及整副牌。每次只发一局，进度见 table.phase。
+      mode: null
+      # 买入时的付款方式，余筹按原渠道兑回。
       bank_payment: false
   # 套房合同与探访。
   suite:
@@ -564,17 +554,12 @@ company:
   ascension:
     # 玩家亲眼见过的线索，供仪式前后回忆，不是上楼条件。
     clues: []
-    # 准备仪式的日期。
+    # 向艾弗里问起名单的日期。次日才能提议，拒绝后仍保留这次谈话。
     prepared_day: -1
-    # 是否已提出仪式计划。
-    proposed: false
-    # 是否已接受仪式计划。
-    accepted: false
-    # 是否已经飞升。
-    ascended: false
-    # 是否已被接纳为奥利加之子。
-    recognized: false
-    # 顶楼答复哈珀时，谁让医生把过脉。
+    # idle 未提议，proposed 听哈珀说明，accepted 同意对视，ascended 已飞升，recognized 获奥利加之子接纳。
+    # 只献上许愿石或坠楼回到 idle。只有飞升后才生效，获接纳后仍有效。
+    stage: idle
+    # 哈珀把脉的答复。alone 仅自己，both 与艾弗里，refused 拒绝，空值表示还未作答。
     pulse: null
   # 当前执行的合同。
   contract: null
@@ -675,7 +660,7 @@ last_result: null
 
 # 赌馆、筹码与牌局。
 casino:
-  # 当日连续结果、读骰和休息室互动，午夜重置。
+  # 连续结果、读骰和休息区互动按日计算。00:00 重置，区别于 04:00 结束的营业夜。
   daily: {}
   # 二十一点牌桌。
   blackjack:
@@ -683,11 +668,11 @@ casino:
     venue: arcade
     # 举办牌局的住宅。
     property: null
-    # 同行者。
+    # 住宅牌局中担任庄家的住户。
     companion: null
-    # 配对玩家。
+    # 住宅三人局的另一名住户。
     partner: null
-    # 读完报纸后的返回地点。
+    # 离开二十一点牌桌时返回的地点。
     return_passage: Arcade
     # 剩余牌堆。
     deck: []
@@ -717,7 +702,7 @@ casino:
     intimacy_declined: false
   # 德州扑克牌桌。
   holdem:
-    # 看牌的初始状态也供二十一点和三张牌复用。
+    # 出千记录。二十一点和炸金花各自复制初值，不共用进行中的记录。
     trick:
       # 本局是否已经使用。
       used: false
@@ -828,7 +813,7 @@ casino:
   shifts: 0
   # 成功完成的班次数。
   good_shifts: 0
-  # 上次确定来客名单的夜次。
+  # 上次进场时的营业夜。换夜后重抽来客，清除旁观牌局、怀疑和被抓次数。
   guest_night: -1
   # 当夜大厅气氛对应的描述编号。
   atmosphere: 0
@@ -860,7 +845,7 @@ casino:
     night_profit: 0
     # 单夜最高净收益。
     best_night_profit: 0
-    # 当夜已净赢的牌种，凌晨四点换夜，重复赢同一牌种只计一次。
+    # 当夜已净赢的牌种，04:00 换夜，重复赢同一牌种只计一次。
     winning_games: []
     # 本轮连续获胜局数。
     win_streak: 0

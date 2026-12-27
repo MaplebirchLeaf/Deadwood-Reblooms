@@ -156,8 +156,7 @@ export default class TransformationDebug {
           orchard.unlock('shrine', true);
           Object.assign(orchard.state.shrine[0]!, { species: 'pear', growth: orchard.species.pear.mature_days, fruit: [{ type: 'pear', amount: 4 }] });
         }
-        Object.assign(shrine.wish, { kind: 'harvest', count: 1, day: this.forms.day, shared: true });
-        shrine.daily.wish = true;
+        Object.assign(shrine.wish, { kind: 'harvest', count: 1, day: this.forms.day, status: 'pending', shared: true });
         return 'Deadwood Reblooms Raven Shrine Garden';
       }
       case 'moon': {

@@ -1,6 +1,7 @@
 import type { Module } from '@scml-dol-maplebirch/types';
 import yaml from '@/assets/State/Romance.yaml';
 import feats from '@/assets/Romance/achievements.json';
+import convertRomance from '@/migrations/Romance';
 import Robin from './Romance/Robin';
 import Kylar from './Romance/Kylar';
 import Whitney from './Romance/Whitney';
@@ -22,7 +23,10 @@ class Romance implements Module {
     this.robin = new Robin(core, this.defaults.equipment, this.defaults.weekly_profit);
     this.sydney = new Sydney(core);
     this.kylar = new Kylar(core);
-    this.core.on(':variable', () => this.core.utils.fill(V, { Romance: this.defaults.state }));
+    this.core.on(':variable', source => {
+      this.core.utils.fill(V, { Romance: this.defaults.state });
+      if (source === 'backComp') convertRomance(V.Romance);
+    });
   }
   public loadInit(): void {
     this.kylar.lostLamb.loadInit();

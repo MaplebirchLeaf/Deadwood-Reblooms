@@ -415,6 +415,7 @@ class Casino {
     V.bus = 'connudatus';
     const night = this.night;
     if (casino.guest_night !== night) {
+      delete casino.watch;
       casino.guest_night = night;
       casino.suspicion = 0;
       casino.cheating_caught = 0;

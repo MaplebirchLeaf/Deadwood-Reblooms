@@ -1,53 +1,22 @@
 import VisitChange from './Sydney/VisitChange';
 
+type Visit = '' | 'invited' | 'visited';
+
 export interface SydneyState {
-  robin_halloween_year: number;
-  whitney_halloween_year: number;
-  kylar_halloween_year: number;
-  halloween_year: number;
-  christmas_year: number;
-  halloween_rest_year: number;
-  christmas_rest_year: number;
-  sirris_halloween_visit_year: number;
-  science_notes_day: number;
-  dorm_invited: boolean;
-  dorm_visited: boolean;
-  dorm_scene: string;
+  halloween: { year: number; stage: '' | 'robin' | 'whitney' | 'kylar' | 'sydney' | 'rest' | 'morning' };
   halloween_talk_year: number;
+  christmas_year: number;
+  christmas_rest_year: number;
   christmas_talk_year: number;
-  read_day: number;
-  talk_day: number;
-  tease_day: number;
-  wardrobe_day: number;
-  garden_day: number;
-  quarters_day: number;
-  temple_bath_day: number;
-  bath_return: string;
-  trial_talk_day: number;
-  touch_day: number;
-  touch_part: string;
-  night_wake_day: number;
+  dorm: Visit;
+  dorm_scene: string;
+  daily: { day: number; [activity: string]: number | boolean | string };
   estate: {
     visit_change?: { from: number; to: number; status?: 'accepted' | 'declined' | 'closed'; sirris_told?: boolean };
-    invited: boolean;
-    visited: boolean;
+    access: Visit;
     visit_day: number;
-    visit_met_day: number;
     family_talk: string;
     kylar_talk: string;
-    study_day: number;
-    study_insight: boolean;
-    garden_day: number;
-    kitchen_day: number;
-    room_day: number;
-    tease_day: number;
-    recipe_day: number;
-    bath_visit_day: number;
-    bath_visitor: string;
-    sirris_talk_day: number;
-    dinner_day: number;
-    garden_rain_day: number;
-    upstairs_tension_day: number;
   };
 }
 class Sydney {
@@ -82,19 +51,26 @@ class Sydney {
     return this.lunch && V.daily.school.lunchEaten === 1 && V.sydneyromance === 1 && !V.daily.sydney.crawl && V.sydneySeen.includes('deadwood-reblooms:canteen') && hasSexStat('promiscuity', 1);
   }
 
+  public get today(): SydneyState['daily'] {
+    const state = V.Romance.sydney;
+    if (state.daily.day !== Time.days) state.daily = { day: Time.days };
+    return state.daily;
+  }
+
+  public get halloween(): SydneyState['halloween']['stage'] {
+    const { year, stage } = V.Romance.sydney.halloween;
+    return year === Time.year ? stage : '';
+  }
+
   private get halloweenNight(): boolean {
     return (Time.month === 10 && Time.monthDay === 31 && Time.hour >= 21) || (Time.month === 11 && Time.monthDay === 1 && Time.hour < 7);
   }
 
   public get canVisitHalloween(): boolean {
-    const state = V.Romance.sydney;
     return (
       this.halloweenNight &&
       this.available &&
-      state.robin_halloween_year === Time.year &&
-      state.whitney_halloween_year === Time.year &&
-      state.kylar_halloween_year === Time.year &&
-      state.halloween_year !== Time.year &&
+      this.halloween === 'kylar' &&
       !V.combat &&
       !V.possessed &&
       !V.replayScene &&
@@ -128,10 +104,11 @@ class Sydney {
   /** 已经约定的神殿行程也决定同住当晚的去向。 */
   public get templeStay(): 'waiting' | 'halloween' | 'morning' | 'christmas' | 'chores' | undefined {
     const state = V.Romance.sydney;
-    if (state.halloween_year === Time.year && state.sirris_halloween_visit_year !== Time.year) {
+    const stage = this.halloween;
+    if (stage === 'sydney' || stage === 'rest') {
       if (this.halloweenNight) return 'halloween';
       if (Time.month === 11 && Time.monthDay === 1 && Time.hour >= 7 && Time.hour < 10) return 'morning';
-    } else if (this.halloweenNight && state.kylar_halloween_year === Time.year && state.halloween_year !== Time.year) return 'waiting';
+    } else if (this.halloweenNight && stage === 'kylar') return 'waiting';
     if (state.christmas_rest_year === Time.year && ((Time.month === 12 && Time.monthDay === 25 && Time.hour >= 21) || (Time.month === 12 && Time.monthDay === 26 && Time.hour < 6))) return 'christmas';
     if (this.visitChange.held && (Time.hour >= 21 || Time.hour < 6)) return 'chores';
   }
@@ -145,7 +122,7 @@ class Sydney {
       if (stay && (stay !== 'chores' || ['temple', 'home'].includes(location))) {
         location = 'temple';
         if (stay === 'chores' || stay === 'waiting') activity ??= stay === 'chores' && (Time.hour >= 23 || Time.hour < 6) ? 'sleep' : 'pray';
-        else activity = (stay === 'halloween' && V.Romance.sydney.halloween_rest_year === Time.year) || stay === 'christmas' ? 'sleep' : 'pray';
+        else activity = (stay === 'halloween' && this.halloween === 'rest') || stay === 'christmas' ? 'sleep' : 'pray';
       } else if (this.estateVisitActive && ['temple', 'home'].includes(location)) location = 'home';
       else location = this.core.get('Finance')!.realEstate.residents.location('Sydney', location);
     }

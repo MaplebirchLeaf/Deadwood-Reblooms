@@ -87,7 +87,7 @@
 <!-- 在原版调酒、第一局和随机谈话之后插入一次普通牌局。原版 drink / skill 与最后一局均不重置。 -->
 <<widget 'deadwood-reblooms-private-cards-link'>>
   <<set _private_cards to maplebirch.get('Finance').company.avery.cards>>
-  <<if _private_cards.present and !$Finance.company.avery.cards.active and !($Finance.company.avery.cards.closed and $Finance.company.avery.cards.day is Math.floor(Time.days))>>
+  <<if _private_cards.invited>>
     <<if maplebirch.get('Finance').company.avery.peer>>
       <<language>>
         <<option 'EN'>>
@@ -96,19 +96,14 @@
           你正盯着桌上的筹码，艾弗里问：“给你搬把椅子？”<br>贝利停下洗牌的手。“就一局。钱你自己出。”
       <</language>><br><br>
     <</if>>
-    <<if _private_cards.funds gte _private_cards.buyIns[0] and !pcAreArmsBound('any') and $exposed lte 0 and $stress lt $stressmax>>
+    <<if _private_cards.funds gte _private_cards.buyIns[0] and !pcAreArmsBound('any')>>
       <<lanLink ['Ask to join one hand', '要求加入一局'] 'Deadwood Reblooms Company Cards'>>
-        <<if maplebirch.get('Finance').company.avery.cards.enter()>><<set $Finance.company.avery.cards.mode to 'play'>><</if>>
+        <<run _private_cards.enter('play')>>
       <</lanLink>><br>
     <</if>>
-    <<if $exposed lte 0 and $stress lt $stressmax>>
-      <<lanLink ['Watch a hand (0:02)', '旁观一局 (0:02)'] 'Deadwood Reblooms Company Cards'>>
-        <<if maplebirch.get('Finance').company.avery.cards.enter()>>
-          <<set $Finance.company.avery.cards.mode to 'watch'>>
-          <<if maplebirch.get('Finance').company.avery.cards.join(50000) and maplebirch.get('Finance').company.avery.cards.deal()>><<pass 2>><</if>>
-        <</if>>
-      <</lanLink>><br>
-    <</if>>
+    <<lanLink ['Watch a hand (0:02)', '旁观一局 (0:02)'] 'Deadwood Reblooms Company Cards'>>
+      <<if _private_cards.enter('watch') and _private_cards.join(_private_cards.buyIns[0]) and _private_cards.deal()>><<pass 2>><</if>>
+    <</lanLink>><br>
   <</if>>
 <</widget>>
 
@@ -174,9 +169,9 @@
 
 :: Deadwood Reblooms Company Cards
 <<effects>><<set _private_cards to maplebirch.get('Finance').company.avery.cards>>
-<<if !$Finance.company.avery.cards.active or !_private_cards.present>>
+<<if !$Finance.company.avery.cards.mode or !_private_cards.present>>
   <<lanSwitch 'The table is no longer available.' '这张牌桌已经无法继续。'>><br>
-  <<deadwood-reblooms-private-cards-leave>><<exit>>
+  <<lanLink ['Next', '继续'] 'Avery Cards 7'>><</lanLink>><<exit>>
 <</if>>
 <<if _private_cards.active and !_private_cards.watching>>
   <<wearProp 'cards' `$cardcover.colour.replace('-', ' ')`>>

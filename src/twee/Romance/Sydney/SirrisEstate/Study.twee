@@ -1,0 +1,147 @@
+:: Deadwood Reblooms Sirris Estate Study
+<<set $outside to 0>><<set $location to 'sirris_estate'>><<effects>>
+<<deadwood-reblooms-sirris-estate-presence>>
+<<if _sirris_at_estate>>
+  <<npc Sirris>><<person1>>
+<<elseif _sydney_at_estate>>
+  <<npc Sydney>><<person1>>
+<</if>>
+<<set _science_insight to $phase is 'sirris-correction'>>
+<<if _science_insight or $phase is 'sirris-papers'>>
+  <<unset $phase>>
+  <<if _science_insight and _sirris_at_estate>><<run maplebirch.npc.memory('Sirris').add('deadwood-reblooms:diagram')>><</if>>
+  <<language>>
+    <<option 'EN'>>
+      You sort the marked reports by class. A diagram of a plant cell has slipped in among the shop invoices.
+      <<if _science_insight>>
+        <br><br>
+        One label on the diagram points to the wrong part. You mark it lightly in pencil before putting the page down.
+      <</if>>
+      <br><br>
+      <<if _sirris_at_estate>>
+        <<if _science_insight>>
+          "There it is," Sirris says. "I’ve been through that pile twice." <<He>> checks the stack again, then notices your correction. <span class='teal'>"You're right. I missed that."</span>
+        <<else>>
+          "There it is," Sirris says. "I’ve been through that pile twice." <<He>> thanks you and checks the stack again.
+        <</if>>
+      <<elseif _sydney_at_estate>>
+        Sydney laughs when <<he>> sees the stray page. "That happens every week. Thank you."
+      <<else>>
+        You leave the stray page on top of the sorted papers for Sirris to find.
+      <</if>>
+    <<option 'CN'>>
+      你按班级把改好的实验报告分成几摞，又从店里的发票中抽出一张植物细胞图。
+      <<if _science_insight>>
+        <br><br>
+        图上有一处标注指错了地方。你拿铅笔改好，才把纸放下。
+      <</if>>
+      <br><br>
+      <<if _sirris_at_estate>>
+        <<if _science_insight>>
+          “原来在这儿。”西里斯说，“我刚才明明翻过两遍了。”<<He>>检查了一遍那叠纸，看到了你的修改。<span class='teal'>“你说得对，这里是我标错了。”</span>
+        <<else>>
+          “原来在这儿。”西里斯说，“我刚才明明翻过两遍了。”<<He>>向你道谢，又检查了一遍那叠纸。
+        <</if>>
+      <<elseif _sydney_at_estate>>
+        悉尼看到夹错的那一页，笑出了声。“每周都这样。谢谢你。”
+      <<else>>
+        你把找出来的那页纸放在整理好的讲义上，留给西里斯回来时查看。
+      <</if>>
+  <</language>>
+  <<gscience>>
+<<else>>
+  <<language>>
+    <<option 'EN'>>
+      A row of school notebooks sags under its own weight. The desk faces the garden. A magnifying glass holds down a loose sheet of diagrams.
+      <br><br>
+      <<if _sydney_today.estate_study>>
+        The papers you sorted are stacked neatly at one end of the desk.
+      <<elseif _sirris_at_estate>>
+        Sirris looks up from a student's work. "I was meant to finish these before coming home," <<he>> says. "Would you check my diagram?"
+        <<if $scienceprojectwon is 1>>
+          <br><br>
+          "I remember your science fair display," <<he>> adds, sliding the drawing toward you. <span class='teal'>"You have a good eye for this."</span>
+        <</if>>
+      <<elseif _sydney_at_estate>>
+        Sydney points to the drawings. "<<nnpc_Mum 'Sirris'>> says you can understand a thing better once you've drawn it."
+      <<else>>
+        No one is at the desk. A lesson plan lies open beside the drawings.
+      <</if>>
+    <<option 'CN'>>
+      书架上，学校的笔记本挤得东倒西歪。书桌正对着花园，一把放大镜压着张画满示意图的纸。
+      <br><br>
+      <<if _sydney_today.estate_study>>
+        你整理过的讲义整齐地摞在桌角。
+      <<elseif _sirris_at_estate>>
+        西里斯从学生的作业上抬起头。“我本该回家前就改完的。”<<he>>说，“要不要帮我看看这张图？”
+        <<if $scienceprojectwon is 1>>
+          <br><br>
+          “我记得你在科学展上的作品。”<<he>>把图纸推向你，<span class='teal'>“你看这个很在行。”</span>
+        <</if>>
+      <<elseif _sydney_at_estate>>
+        悉尼指着那些图。“<<nnpc_Mum 'Sirris'>>总说，能画出来，才算真的看明白了。”
+      <<else>>
+        书桌旁没有人。一本教案摊开放在示意图旁。
+      <</if>>
+  <</language>>
+<</if>>
+<br><br>
+<<if !_sydney_today.estate_study>>
+  <<icon 'sirris/science-papers.png'>>
+  <<lanLink ['Sort the science papers (0:20)', '整理桌上的科学讲义 (0:20)'] 'Deadwood Reblooms Sirris Estate Study'>>
+    <<if !_sydney_today.estate_study>>
+      <<set _sydney_today.estate_study to true>>
+      <<set $phase to currentSkillValue('science') gte 500 ? 'sirris-correction' : 'sirris-papers'>>
+      <<if $phase is 'sirris-correction'>><<scienceskill 2>><<else>><<scienceskill 1>><</if>>
+      <<pass 20>>
+    <</if>>
+  <</lanLink>><br>
+<</if>>
+<<set _can_prepare to maplebirch.get('LifeSimulation') and $LifeSimulation.school.role isnot 'student'
+  and (_sirris_at_estate or _sydney_at_estate)
+  and $LifeSimulation.school.study_session_day isnot Time.days>>
+<<if _can_prepare>>
+  <<scienceicon>><<lanLink ['Prepare an after-school session (0:30)', '准备学生会的课后讲解 (0:30)'] 'Deadwood Reblooms Sirris School Project'>><<pass 30>><</lanLink>><br>
+<</if>>
+<<if !_sydney_today.estate_study or _can_prepare>><br><</if>>
+<<getouticon>><<lanLink ["Return to the hall","返回门厅"] 'Deadwood Reblooms Sirris Estate Hall'>><<endevent>><</lanLink>>
+
+:: Deadwood Reblooms Sirris School Project
+<<set $outside to 0>><<set $location to 'sirris_estate'>><<effects>>
+<<deadwood-reblooms-sirris-estate-presence>>
+<<if !maplebirch.get('LifeSimulation') or $LifeSimulation.school.role is 'student' or (!_sirris_at_estate and !_sydney_at_estate)>>
+  <<lanSwitch 'The study is empty. You leave the lesson plan where it is.' '书房里没有人。你把教案留在原处。'>><br><br>
+<<else>>
+  <<set _science_ready to currentSkillValue('science') gte 500>>
+  <<if maplebirch.get("LifeSimulation").school.organiseStudySession(_science_ready)>>
+    <<if _sirris_at_estate>>
+      <<npc Sirris>><<person1>>
+    <<else>>
+      <<npc Sydney>><<person1>>
+    <</if>>
+    <<language>>
+      <<option 'EN'>>
+        You spread a draft for an after-school session across the desk.
+        <<if _sirris_at_estate>>
+          Sirris points out which diagrams the younger students have already seen.
+        <<else>>
+          Sydney finds the relevant temple notes and marks two passages to explain in plain words.
+        <</if>>
+      <<option 'CN'>>
+        你把课后讲解的草稿铺在桌上。
+        <<if _sirris_at_estate>>
+          西里斯指出低年级学生已经学过哪些图示。
+        <<else>>
+          悉尼翻出神殿的相关笔记，圈了两处需要用简单说法解释的地方。
+        <</if>>
+    <</language>><br><br>
+    <<if _science_ready>>
+      <span class='teal'><<lanSwitch 'You catch an error in the experiment notes and correct it before the session is announced.' '你发现实验笔记里有一处错误，在活动公布前改好了。'>></span>
+      <<scienceskill 1>><<gscience>><br>
+    <<else>>
+      <<lanSwitch 'You leave a gap in your notes for the part you’re still unsure of.' '有一处你也没弄懂，只好先在讲稿上空了几行。'>><br>
+    <</if>>
+    <<deadwood-reblooms-school-feedback>>
+  <</if>>
+<</if>>
+<br><br><<getouticon>><<lanLink ['Return to the study', '返回书房'] 'Deadwood Reblooms Sirris Estate Study'>><<endevent>><</lanLink>>

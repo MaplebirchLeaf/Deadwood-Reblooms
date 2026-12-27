@@ -37,16 +37,16 @@
   <span class='blue'><<lanSwitch 'Sitting at the offering box also relieves 3 tiredness.' '参拜时还会减轻 3 点疲劳。'>></span><br><br>
 <</if>>
 <<if _shrine_safe and Time.hour gte 9 and Time.hour lt 18>>
-  <<if _shrine.wish.pledge is 'left'>>
+  <<if _shrine.wish.status is 'left'>>
     <<lanSwitch 'A visitor is trying to thread a frayed cord through a new plaque. It unravels each time they touch it.' '一位来客试着把磨散的挂绳穿进新绘马，绳头一碰就松开。'>><br>
     <<socialiseicon>><<lanLink ['Show them the spare cord', '让来客看看备用的挂绳'] 'Deadwood Reblooms Raven Shrine'>>
       <<deadwood-reblooms-raven-shrine-context>>
       <<if _shrine_safe and _shrine.stage is 3 and $passage is 'Deadwood Reblooms Raven Shrine' and $location is 'forest_raven_shrine'
-        and Time.hour gte 9 and Time.hour lt 18 and _shrine.wish.pledge is 'left'>>
-        <<set _shrine.wish.pledge to 'used', _shrine.scene to 'wish', _shrine.step to 'visitor'>>
+        and Time.hour gte 9 and Time.hour lt 18 and _shrine.wish.status is 'left'>>
+        <<set _shrine.wish.status to 'used', _shrine.scene to 'wish', _shrine.step to 'visitor'>>
       <</if>>
     <</lanLink>><br><br>
-  <<elseif _shrine.wish.pledge is 'used' and _shrine.scene is 'wish' and _shrine.step is 'visitor'>>
+  <<elseif _shrine.wish.status is 'used' and _shrine.scene is 'wish' and _shrine.step is 'visitor'>>
     <<language>>
       <<option 'EN'>>
         The visitor takes the dry cord you left. Their first knot comes undone. They try it again, and this time the plaque stays up. From where you stand, you can see only the painted side.
@@ -219,10 +219,7 @@
   <<set _shrine_question to _shrine_confession_ready ? ['Talk in private', '和月羽单独谈谈']
     : _shrine.promise gte 0 ? ['About the strawberries', '提起草莓'] : ['See what Tsukihan wants', '问月羽有什么事']>>
   <<socialiseicon 'ask'>><<lanLink _shrine_question 'Deadwood Reblooms Raven Shrine Favour'>>
-    <<deadwood-reblooms-raven-shrine-context>>
-    <<if _shrine_person and C.npc.Tsukihan.init is 1 and (_shrine_confession_ready or _shrine.promise gte 0 or C.npc.Tsukihan.love gte 10 and _shrine.favour isnot _shrine_module.day)>>
-      <<set _shrine.favour_result to ''>>
-    <</if>>
+    <<set _shrine.scene to 'favour', _shrine.step to ''>>
   <</lanLink>><br>
 <</if>>
 <<if C.npc.Tsukihan.love gte 10 and _shrine.tea isnot _shrine_module.day and _shrine_minutes gt 15 and !pcAreArmsBound('both') and !$daily.no_sing and !$worn.face.type.includes('gag')>>

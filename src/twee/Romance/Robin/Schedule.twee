@@ -1,5 +1,75 @@
 :: Deadwood Reblooms Robin Schedule Widgets [widget]
 
+<<widget 'deadwood-reblooms-robin-room-links'>>
+  <<if C.npc.Robin.init is 1 and $robin.punishment.current is 'none' and $Romance.robin.asylum.status isnot 'admitted'>>
+    <<if maplebirch.get('Romance').robin.tutoring.canStart>>
+      <<icon 'school/exercise-book.png'>><<lanLink ['Suggest tutoring to Robin', '建议罗宾去做家教'] 'Deadwood Reblooms Robin Tutor Proposal'>><</lanLink>><<gdom>><br>
+    <</if>>
+    <<if maplebirch.get('Romance').robin.shop.canPlan>>
+      <<icon 'robin/robin-shop.png'>><<lanLink ['Suggest opening a shop', '提议开家店'] 'Deadwood Reblooms Robin Shop Proposal'>>
+        <<if maplebirch.get('Romance').robin.shop.canPlan>><<set $Romance.robin.shop_stage to 'planning'>><</if>>
+      <</lanLink>><br>
+    <</if>>
+    <<set _meeting to maplebirch.get('Romance').robin.shop.meeting>>
+    <<if _meeting.available>>
+      <<capture _meeting>>
+        <<socialiseicon>><<linkreplace `_meeting.venue is 'townhall' ? lanSwitch('Meet Robin at the town hall today', '约好今天在市政厅碰面') : lanSwitch('Meet Robin at the shop today', '约好今天在铺子碰面')`>>
+          <<if _meeting.available>>
+            <<run setRobinLocationOverride(_meeting.venue, numbersBetween(Math.max(_meeting.start, Time.hour), _meeting.end - 1))>><<run updateMoment('robin')>>
+            <<if _meeting.venue is 'townhall'>>
+              <<if Time.schoolDay and Time.hour lt 16>>
+                <<lanSwitch '"I’ll take the papers to school with me. Meet me at the town hall at 16:00. There’s always a queue."' '“那我把申请表带去学校。16:00 在市政厅见，好吗？那儿老是排长队。”'>>
+              <<elseif Time.hour lt _meeting.start>>
+                <<lanSwitch '“Meet me by the front desk at ' '“那就说好了，'>><<= _meeting.start>>:00<<lanSwitch '.”' ' 在柜台前碰面。”'>>
+              <<else>>
+                <<lanSwitch '"I’ll get in line. Look for me by the front desk."' '“我先去排队。你到了就往柜台那边找，我会朝你招手的。”'>>
+              <</if>>
+            <<else>>
+              <<if Time.hour lt _meeting.start>>
+                <<lanSwitch '“Cliff Street, ' '“峭壁街，'>><<= _meeting.start>>:00<<lanSwitch '. I’ll wait outside.”' '，我在店门口等你。”'>>
+              <<else>>
+                <<lanSwitch '“I’ll wait for you outside the shop.”' '“我去店门口等你。”'>>
+              <</if>>
+            <</if>>
+          <</if>>
+        <</linkreplace>><br>
+      <</capture>>
+    <<elseif $robin.locationOverride?.location is _meeting.venue and maplebirch.npc.Schedule.get('Robin').location is 'orphanage' and !$Romance.robin.shop and $Romance.robin.shop_stage isnot 'none'>>
+      <<socialiseicon 'ask'>><<linkreplace `_meeting.booked ? lanSwitch('Put it off for today', '今天先不去了') : lanSwitch('Ask about the missed meeting', '提起今天没碰上面的事')`>>
+        <<if _meeting.booked>>
+          <<lanSwitch '"All right. I’ll leave the papers here, then."' '“好啊。那我就不带这些表格了。”'>>
+        <<elseif _meeting.venue is 'townhall'>>
+          <<lanSwitch '“They shut the window,” Robin says. “Next time let’s go together. I’ll bring something to eat in the queue.”' '“窗口都关了。”罗宾说。“下回咱俩一块儿去吧。我带点吃的，排队的时候吃。”'>>
+        <<else>>
+          <<lanSwitch '“I thought I saw you across the street. Good thing I didn’t wave.” Robin blushes. “Another day?”' '“我还以为街对面那个人是你呢。幸好没招手。”罗宾有些脸红。“咱们改天再去？”'>>
+        <</if>>
+        <<run _meeting.finish()>><<run updateMoment('robin')>>
+      <</linkreplace>><br>
+    <</if>>
+    <<if $Romance.robin.shop_stage isnot 'none' or $Romance.robin.shop or $Romance.robin.loan gt 0 or ($Romance.robin.weekly_income gt 0 and Memories.Robin.has(Time.season is 'winter' ? 'firstHotChocolateStandVisit' : 'firstLemonadeStandVisit'))>>
+      <<socialiseicon 'ask'>><<lanLink ['Ask how business is going', '问问最近的生意'] 'Deadwood Reblooms Robin Accounts'>><</lanLink>><br>
+    <</if>>
+
+    <<if _meeting.solo>>
+      <<switch $Romance.robin.shop_stage>>
+        <<case 'planning'>>
+          <<icon 'robin/business-permit.png'>><<set _errand to ['Let Robin apply alone (1:00)', '让罗宾独自申请 (1:00)']>>
+        <<case 'applied'>>
+          <<icon 'robin/robin-shop.png'>><<set _errand to ['Let Robin inspect alone (1:00)', '让罗宾独自看铺 (1:00)']>>
+        <<case 'inspected'>>
+          <<icon 'robin/business-permit.png'>><<set _errand to ['Let Robin collect the permit (1:00)', '让罗宾独自领证 (1:00)']>>
+      <</switch>>
+      <<lanLink _errand 'Deadwood Reblooms Robin Shop Errand'>><<set $phase to $Romance.robin.shop_stage>><</lanLink>><<gdom>><br>
+    <</if>>
+
+    <<deadwood-reblooms-robin-rent-room-links>>
+    <<deadwood-reblooms-robin-rebellion-hall-link>>
+    <<deadwood-reblooms-robin-meteor-link 'orphanage'>>
+    <<deadwood-reblooms-robin-doctor-room-links>>
+    <<deadwood-reblooms-robin-anonymous-gift-link>>
+  <</if>>
+<</widget>>
+
 <<widget 'deadwood-reblooms-robin-room-note'>>
   <<lanSwitch 'There is a note on Robin’s door.' '罗宾的门上留了张纸条。'>>
   <<switch _args[0]>>

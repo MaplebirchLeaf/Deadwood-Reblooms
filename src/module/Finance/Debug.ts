@@ -30,7 +30,7 @@ export default class FinanceDebug {
       sample.adrian.till = 'covered';
       Object.assign(sample.company, { name: lanSwitch('Riverside Supply', '河畔商行'), office: true, rent_day: day + 4, agreement: true });
       Object.assign(sample.company.avery, { invited: true, date_state: 'scheduled', date_day: day + 1 });
-      sample.company.ascension.ascended = sample.company.ascension.recognized = true;
+      sample.company.ascension.stage = 'recognized';
       sample.company.suite.signed = true;
       for (const site of this.finance.industry.terms.sites) {
         const factory = sample.industry.factories[site.id];
@@ -134,14 +134,45 @@ export default class FinanceDebug {
   public start(test: string): string | undefined {
     Debug.stop();
     if (test === 'avery-dinner') return this.dinner();
+    if (test === 'lounge') {
+      Debug.isolate('Lounge', /^Deadwood Reblooms (?:Casino Lounge|Finance Casino)$/);
+      Time.setTime(23, 55);
+      V.Finance.casino = structuredClone(defaults.casino);
+      V.Finance.casino.chips = 1000;
+      Object.assign(V, { id: 1, money: 1000, stress: 0, promiscuity: 60, phase: 0 });
+      return 'Deadwood Reblooms Casino Lounge';
+    }
+    if (test === 'glide' || test === 'flight') {
+      Debug.isolate('Finance', /^Deadwood Reblooms Property /);
+      const attempt = test === 'glide';
+      const id = attempt ? 'danube' : 'high';
+      V.Finance.real_estate = structuredClone(defaults.real_estate);
+      V.Finance.real_estate.owned[id] = true;
+      this.finance.realEstate.managementFor(id);
+      this.finance.realEstate.visit(id);
+      Object.assign(V, {
+        harpy: attempt ? 0 : 6,
+        birdbuild: attempt ? 0 : 100,
+        angel: attempt ? 6 : 0,
+        angelbuild: attempt ? 100 : 0,
+        birdFly: attempt ? 0 : 1,
+        birdGlide: 0,
+        plucked: 0,
+        pain: 0,
+        willpower: V.willpowermax,
+        phase: 0
+      });
+      delete V.daily.glideScared;
+      return attempt ? 'Deadwood Reblooms Property Balcony' : 'Deadwood Reblooms Property Outdoor';
+    }
     if (['centre', 'private', 'bank-payment', 'securities-order', 'casino'].includes(test)) return this.counter(test);
     if (test.startsWith('ritual')) return this.ritual(test);
     if (test === 'rebuke') {
-      const { ascended } = V.Finance.company.ascension;
+      const { stage } = V.Finance.company.ascension;
       Debug.start('Finance', /^Hypnotist Test Tentacles$/, () => {
-        V.Finance.company.ascension.ascended = ascended;
+        V.Finance.company.ascension.stage = stage;
       });
-      V.Finance.company.ascension.ascended = true;
+      V.Finance.company.ascension.stage = 'ascended';
       V.molestationstart = 1;
       return 'Hypnotist Test Tentacles';
     }
@@ -197,7 +228,7 @@ export default class FinanceDebug {
       V.Finance.company.board.listed_day ??= day;
       V.Finance.company.board.appointment_day ??= day;
       board.dividends.start();
-      V.Finance.company.ascension.ascended = V.Finance.company.ascension.recognized = true;
+      V.Finance.company.ascension.stage = 'recognized';
       V.Finance.company.shareholders.board = true;
       brokerage.opened = bank.opened = true;
       brokerage.holdings.AVY = (brokerage.holdings.AVY ?? 0) + Math.max(0, Math.floor(V.Finance.market.shares.AVY.total / 2) + 1 - shareholders.held);
@@ -396,7 +427,7 @@ export default class FinanceDebug {
       Object.assign(V, { id: 1, stress: 0, exposed: 0, avery_fate: 'ascended' });
       V.alexFarm.stage = 9;
       industry.current.laboratory.installed = true;
-      Object.assign(state.ascension, { ascended: true, recognized: true, pulse: 'refused' });
+      Object.assign(state.ascension, { stage: 'recognized', pulse: 'refused' });
       if (test === 'ritual-harper' || test === 'ritual-still') {
         Wikifier.wikifyEval('<<initnpc "Harper">><<endevent>>');
         Object.assign(C.npc.Harper, { init: 1, state: 'active' });
@@ -423,7 +454,7 @@ export default class FinanceDebug {
     Object.assign(V, { avery_tower: { intro: 1, stage: 3, progress: 100, effects: [] }, avery_fate: '', fake_artefact: false, silenceNotifications: true, willpower: V.willpowermax });
     if (test === 'ritual-pulse') {
       V.avery_fate = 'ascended';
-      Object.assign(state.ascension, { proposed: true, accepted: true, ascended: true });
+      state.ascension.stage = 'ascended';
       return 'Skyscraper Ascend 2';
     }
     return 'Skyscraper Party 11';

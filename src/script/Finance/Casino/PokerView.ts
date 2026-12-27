@@ -7,7 +7,7 @@ import { privateCardsPassage } from '../../../module/Finance/Company/PrivateCard
 
 const holdemPassage = 'Deadwood Reblooms Finance Holdem';
 const threeCardPassage = 'Deadwood Reblooms Finance Three Card';
-const watchPassage = 'Deadwood Reblooms Casino Lounge Watch';
+const watchPassage = 'Deadwood Reblooms Casino Lounge';
 interface CashTableView {
   widget: string;
   action: (action: string, amount: number) => boolean;
@@ -63,7 +63,7 @@ class TableView {
       return;
     }
     if (this.mode === 'watch') {
-      if ((this.game as Holdem).next() && this.core.passage.title === watchPassage) this.core.SugarCube.Engine.play(watchPassage);
+      if (this.core.passage.title === watchPassage && V.phase === 'watch' && (this.game as Holdem).next()) this.core.SugarCube.Engine.play(watchPassage);
       else this.root.inert = false;
       return;
     }

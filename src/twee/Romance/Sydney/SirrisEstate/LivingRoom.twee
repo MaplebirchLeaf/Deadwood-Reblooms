@@ -1,0 +1,185 @@
+:: Deadwood Reblooms Sirris Estate Living Room
+<<set $outside to 0>><<set $location to 'sirris_estate'>><<effects>>
+<<deadwood-reblooms-sirris-estate-presence>>
+<<set _living_action to $phase>>
+<<if typeof _living_action is 'string' and _living_action.startsWith('sirris-')>><<unset $phase>><</if>>
+<<if _living_action is 'sirris-chat' and _sirris_at_estate and !_sydney_today.estate_sirris_talk>>
+  <<set _sydney_today.estate_sirris_talk to true>>
+  <<npc Sirris>><<person1>>
+  <<if maplebirch.npc.memory('Sirris').has('deadwood-reblooms:diagram')>>
+    <<lanSwitch 'Sirris fishes a sheet of paper out of the pile. “Look. I’ve moved the arrow, like you said. One of these days I’ll get round to buying a rubber.”' '西里斯从纸堆里抽出一张纸。“你瞧，箭头照你说的改好了。哪天真得记着买块橡皮。”'>>
+    <<run maplebirch.npc.memory('Sirris').delete('deadwood-reblooms:diagram')>>
+  <<elseif $Romance.sydney.estate.family_talk>>
+    <<lanSwitch '“I put the pen down this time,” Sirris says, nodding at the pile of marking. “Sydney wanted to know if I’d finished. I said no. We had a nice long talk.”' '“这回我把笔放下了。”西里斯朝那摞卷子点点头。“悉尼问我改完了没有。我说还没呢。后来我们聊了好久。”'>>
+  <<elseif $adultshopclerk>>
+    <<lanSwitch '“Do you remember where we put the till rolls?” Sirris asks. <<He>> follows your gaze to a little stack beside the sofa. “Ah. Right. Don’t let me forget those.”' '“你记得收银纸放哪儿了吗？”西里斯顺着你的视线望向沙发边上的几卷纸。“噢。在这儿。走的时候提醒我一声。”'>>
+  <<elseif $scienceprojectwon is 1>>
+    <<lanSwitch '“I have a favour to ask. May I tell next year’s class about your science fair project?” Sirris grins. “I promise I won’t let them copy it.”' '“有件事想征求你的意见。明年上课，我能跟学生讲讲你在科学展上做的项目吗？”西里斯笑了。“放心，绝不许他们照抄。”'>>
+  <<else>>
+    <<lanSwitch 'Sirris offers you a biscuit. “Careful with that tin. The lid’s a bit…” It slips from your hand and lands on the rug. “That’s why I moved the rug.”' '西里斯请你吃饼干。“小心，那个盖子有点……”盖子从你手里滑了出去，落在地毯上。“所以我才把地毯挪到这儿来。”'>>
+  <</if>>
+  <<stress -2>><<lstress>>
+<<elseif _living_action is 'sirris-dinner' and _sirris_at_estate and !_sydney_today.estate_dinner>>
+  <<set _sydney_today.estate_dinner to true>>
+  <<npc Sirris>><<person1>>
+  <<if _sydney_at_estate>><<npc Sydney 2>><<run statusCheck('Sydney')>><</if>>
+  <<language>>
+    <<option 'EN'>>
+      <<if _sydney_at_estate>>
+        You bring the plates in from the kitchen. Sirris dishes out the stew while Sydney tries to make room for the bread. "Elbows in, please," Sirris says. All three of you move at once.
+        <br><br>
+        Sirris asks how your week’s been. While you’re answering, Sydney slips the last roast potato onto your plate. "I was saving that," Sirris says.
+        <<if isLoveInterest('Sydney') and _sydneyStatus.includes('corrupt')>>
+          "So was I," Sydney replies. Under the table, <<nnpc_his 'Sydney'>> foot finds yours.
+        <<else>>
+          Sydney starts to put it back. "For our guest," Sirris adds. "You got there first."
+        <</if>>
+      <<else>>
+        Sirris sets two bowls on the table. "Sydney’s not back yet. Here, have some bread."
+        <br><br>
+        You reach for the ladle. "Mind you leave some for Sydney." Sirris lifts the lid of a second, much smaller pot. "That’s mine."
+      <</if>>
+    <<option 'CN'>>
+      <<if _sydney_at_estate>>
+        你从厨房端来盘子。西里斯盛着炖菜，悉尼还在找地方放面包篮。“麻烦收一下胳膊。”西里斯说。你们三个同时缩了缩胳膊。
+        <br><br>
+        西里斯问你这周过得怎么样。你正说着，悉尼把最后一块烤土豆拨进了你盘里。“那块我留着呢。”西里斯说。
+        <<if isLoveInterest('Sydney') and _sydneyStatus.includes('corrupt')>>
+          “我也是啊。”悉尼说。桌子底下，<<nnpc_his 'Sydney'>>的脚尖碰了碰你的鞋。
+        <<else>>
+          悉尼连忙伸叉子来够。“给客人留的。”西里斯接着说。“你倒比我快。”
+        <</if>>
+      <<else>>
+        西里斯在桌上摆好两只碗。“悉尼还没回来。来，掰点面包。”
+        <br><br>
+        你刚拿起汤勺，西里斯就叮嘱道：“记得给悉尼留点。”<<He>>掀开旁边那口小锅的盖子。“我的在这儿。”
+      <</if>>
+  <</language>>
+  <<stress -4>><<lstress>>
+  <<if _sydney_at_estate and isLoveInterest('Sydney')>><<npcincr Sydney love 1>><<glove 'Sydney'>><</if>>
+  <<endevent>>
+<<elseif _living_action is 'sirris-sofa' and _sydney_at_estate and isLoveInterest('Sydney') and !_sydney_today.estate_tease
+  and !$nextPassage and !$nextPassageCheck and !$combat and !$statFreeze and !$frozenValues>>
+  <<set _sydney_today.estate_tease to true, _flirting to C.npc.Sydney.love gte 40 and C.npc.Sydney.lust gte 10>>
+  <<npc Sydney>><<person1>><<run statusCheck('Sydney')>>
+  <<if !_flirting>>
+    <<lanSwitch 'Sydney makes room beside the arm of the sofa and turns the book so you can see both pages. “Tell me when you get to the bottom.”' '悉尼往沙发扶手那边挪了挪，把书摊到你们中间。“这页看完了跟我说。”'>>
+  <<else>>
+    <<language>>
+      <<option 'EN'>>
+        <<if _sirris_at_estate>>
+          Sirris turns back to the papers on the table. You lean close to Sydney and brush a finger against <<his>> hand where it rests beside the books. <<He>> tries to keep reading.
+        <<else>>
+          You take the empty place beside Sydney on the sofa. When <<he>> reaches for a book, you catch <<his>> hand and keep it in yours.
+        <</if>>
+        <br><br>
+        <<if _sydneyStatus.includes('pure')>>
+          Sydney's cheeks warm. "<span class='teal'>You could have just asked me to sit with you</span>," <<he>> whispers, but makes no effort to move away.
+        <<elseif _sydneyStatus.includes('corrupt')>>
+          Sydney hooks a finger around yours. "<span class='lewd'>You're making it difficult to behave</span>," <<he>> murmurs, letting the book fall shut.
+        <<else>>
+          Sydney smiles over the top of <<his>> book. "I was waiting to see how long you'd last," <<he>> says.
+        <</if>>
+      <<option 'CN'>>
+        <<if _sirris_at_estate>>
+          西里斯低头继续看桌上的讲义。你悄悄挨近悉尼，轻碰<<his>>搭在书边的手。<<He>>装作还在读书。
+        <<else>>
+          你在沙发上悉尼身边的空位坐下。<<He>>伸手拿书时，你握住<<his>>手，没有松开。
+        <</if>>
+        <br><br>
+        <<if _sydneyStatus.includes('pure')>>
+          悉尼的脸渐渐红了。“<span class='teal'>你想让我陪着，直接说就好。</span>”<<he>>小声说，却没有挪开。
+        <<elseif _sydneyStatus.includes('corrupt')>>
+          悉尼用手指勾住你的手。“<span class='lewd'>你这样，我可很难装作没事。</span>”<<he>>低声说，任那本书合上了。
+        <<else>>
+          悉尼从书上方望着你笑。“我还在等你什么时候忍不住呢。”<<he>>说。
+        <</if>>
+    <</language>>
+    <<npcincr Sydney lust 2>><<ggslust>>
+  <</if>>
+  <<npcincr Sydney love 1>><<glove>>
+<<elseif _living_action is 'sirris-family' and _sydney_at_estate and _sirris_at_estate and isLoveInterest('Sydney') and !$Romance.sydney.estate.family_talk>>
+  <<npc Sydney 1>><<person1>><<npc Sirris 2>><<person2>><<run statusCheck('Sydney')>>
+  <<lanSwitch '“What are you going to do when you finish school, Sydney?” Sirris asks, marking a cross in red ink.' '“悉尼，毕业以后有什么打算？”西里斯问，手里的红笔在纸上打了个叉。'>><br><br>
+  <<if _sydneyStatus.includes('pure')>>
+    <<lanSwitch '“I’d like to spend more time at the temple. If they’ll have me.”' '“我想多去神殿帮忙。要是他们愿意的话。”'>>
+  <<elseif _sydneyStatus.includes('corrupt')>>
+    <<lanSwitch '“Sleep in.” Sydney leans over to see the paper. “How many marks do I get for that?”' '“睡懒觉。”悉尼探过身去看那张卷子。“这答案给几分？”'>>
+  <<else>>
+    <<lanSwitch '“I haven’t decided yet. I can still help at the shop, if that’s what you mean.”' '“还没想好呢。店里要是缺人，我还是能去帮忙的。”'>>
+  <</if>><br><br>
+  <<lanSwitch '“I was wondering how often you’d come home for supper. Once you leave school I’ll have to go to confession to hear your voice.”<br><br>“I did come home for supper last time. You were…” Sydney looks at the pile of papers. Sirris looks at you.' '“我就想知道，你以后还常不常回家吃晚饭。等你毕了业，我想听听你的声音，恐怕得去忏悔室排队了。”<br><br>“上回我就回来吃了呀。你那时候在……”悉尼看了看那摞卷子。西里斯转头看向你。'>><br><br>
+  <<lanLink ['Let Sydney finish speaking', '让悉尼把话说完'] 'Deadwood Reblooms Sirris Estate Living Room'>><<set $phase to 'sirris-answer'>>
+    <<if !$Romance.sydney.estate.family_talk>>
+      <<set $Romance.sydney.estate.family_talk to 'listen'>>
+      <<npcincr Sydney love 1>><<npcincr Sirris love 1>>
+    <</if>>
+  <</lanLink>><br>
+  <<lanLink ['Ask Sirris to put the pen down', '请西里斯先放下笔'] 'Deadwood Reblooms Sirris Estate Living Room'>><<set $phase to 'sirris-answer'>>
+    <<if !$Romance.sydney.estate.family_talk>>
+      <<set $Romance.sydney.estate.family_talk to 'support'>>
+      <<npcincr Sydney love 1>><<npcincr Sirris love 1>>
+    <</if>>
+  <</lanLink>>
+  <<exit>>
+<<elseif _living_action is 'sirris-answer'>>
+  <<endevent>><<npc Sydney>><<person1>>
+  <<if $Romance.sydney.estate.family_talk is 'listen'>>
+    <<lanSwitch '“You said you had one more paper to mark. I kept your plate in the oven till the peas went hard.”<br><br>“I did wonder what happened to those peas.” Sirris caps the pen. “Sorry, Sydney. Next time, come and take this off me.”<br><br>“You’ll only get another one.” Sydney holds out a hand. “I know where you keep the box.”' '“你说还剩一张就批完了。我把你那份留在烤箱里，豌豆都烤硬了。”<br><br>“我还纳闷那豌豆是怎么回事呢。”西里斯盖上笔帽。“对不起，悉尼。下回你来把笔拿走吧。”<br><br>“你肯定又去拿一支。”悉尼伸出手。“我知道你把那盒笔藏在哪儿。”'>>
+  <<else>>
+    <<lanSwitch 'You ask Sirris to put the pen down.<br><br>“Just let me finish this one.”<br><br>“That!” Sydney points at the paper. “That’s what you said on Sunday!”<br><br>Sirris looks down at the half-marked paper and starts to laugh. “Oh dear. And here I was thinking you were keeping Sydney away.” <<nnpc_He "Sirris">> puts the pen away. “Will you both stay a little longer?”' '你请西里斯先把笔放一放。<br><br>“等我批完这张。”<br><br>“就是这句！”悉尼指着卷子。“星期天你也是这么说的！”<br><br>西里斯低头看着批了一半的卷子，忍不住笑了。“哎呀，我还以为是你把悉尼拐跑了呢。”<<nnpc_He "Sirris">>收起笔。“你们俩能再坐一会儿吗？”'>>
+  <</if>>
+  <<glove 'Sydney'>><<glove 'Sirris'>>
+<<else>>
+  <<if _sydney_at_estate>>
+    <<npc Sydney>><<person1>>
+  <<elseif _sirris_at_estate>>
+    <<npc Sirris>><<person1>>
+  <</if>>
+  <<language>>
+    <<option 'EN'>>
+      A worn sofa faces the windows of the living room. School papers lie on the low table beside an unfinished shopping list. There is room for guests, but Sydney's books have claimed one end of the sofa.
+      <br><br>
+      <<if _sirris_at_estate and _sydney_at_estate>>
+        Sirris has three papers left to mark. Sydney sets a shopping list on top of the pile and gets a neat red tick beside "tea". "Glad you approve," Sydney says. Sirris reads it again and laughs.
+      <<elseif _sirris_at_estate>>
+        Sirris sets a cup on the table for you, then sits among the school papers.
+      <<elseif _sydney_at_estate>>
+        Sydney sits beside you and puts <<his>> book face down so you can talk.
+      <</if>>
+    <<option 'CN'>>
+      客厅的窗边放着一张坐旧的沙发。矮桌上，学校讲义压着尚未写完的购物单。这里有招待客人的地方，沙发的一端却被悉尼的书占去了。
+      <br><br>
+      <<if _sirris_at_estate and _sydney_at_estate>>
+        西里斯还有三张卷子没批。悉尼把购物单往卷子上一搁，“茶叶”旁边立刻多了个端端正正的红勾。“那我就买啦。”西里斯这才低头细看，笑出了声。
+      <<elseif _sirris_at_estate>>
+        西里斯为你放下一杯茶，自己在讲义旁坐了下来。
+      <<elseif _sydney_at_estate>>
+        悉尼在你身边坐下，合上书，准备陪你说话。
+      <</if>>
+  <</language>>
+<</if>>
+<br><br>
+<<set _until_bed to (23 - Time.hour) * 60 - Time.minute>>
+<<set _can_chat to _sirris_at_estate and _until_bed gt 15 and !_sydney_today.estate_sirris_talk>>
+<<set _can_dine to _sirris_at_estate and Time.hour gte 17 and Time.hour lt 22 and !_sydney_today.estate_dinner>>
+<<set _with_sydney to _sydney_at_estate and isLoveInterest('Sydney')>>
+<<set _can_talk to _with_sydney and _sirris_at_estate and _until_bed gt 10 and !$Romance.sydney.estate.family_talk>>
+<<set _can_sit to _with_sydney and !_sydney_today.estate_tease>>
+<<if _can_chat>>
+  <<socialiseicon>>
+  <<lanLink ['Chat with Sirris (0:15)', '陪西里斯聊一会儿 (0:15)'] 'Deadwood Reblooms Sirris Estate Living Room'>><<set $phase to 'sirris-chat'>><<pass 15>><</lanLink>><br>
+<</if>>
+<<if _can_dine>>
+  <<icon 'property/shared-meal.png'>>
+  <<lanLink ['Stay for dinner (0:30)', '留下吃晚饭 (0:30)'] 'Deadwood Reblooms Sirris Estate Living Room'>><<set $phase to 'sirris-dinner'>><<pass 30>><</lanLink>><br>
+<</if>>
+<<if _can_talk>>
+  <<socialiseicon 'ask'>>
+  <<lanLink ['Talk about the future (0:10)', '与两人谈谈将来 (0:10)'] 'Deadwood Reblooms Sirris Estate Living Room'>><<set $phase to 'sirris-family'>><<pass 10>><</lanLink>><br>
+<</if>>
+<<if _can_sit>>
+  <<loveicon>><<lanLink ['Sit beside Sydney (0:10)', '挨着悉尼坐一会儿 (0:10)'] 'Deadwood Reblooms Sirris Estate Living Room'>><<set $phase to 'sirris-sofa'>><<pass 10>><</lanLink>><br>
+<</if>>
+<<if _can_chat or _can_dine or _can_talk or _can_sit>><br><</if>>
+<<getouticon>><<lanLink ["Return to the hall","返回门厅"] 'Deadwood Reblooms Sirris Estate Hall'>><<endevent>><</lanLink>>

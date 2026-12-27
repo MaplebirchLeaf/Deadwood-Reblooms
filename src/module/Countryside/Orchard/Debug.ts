@@ -131,7 +131,7 @@ export default class Debug {
         state.contract_day = Time.days;
         state.farm_contract = { type: 'apple', amount: 50, ...contracts.quote('apple', 50)!, deadline: Time.days + trade.contract_days, status: 'pending' };
         winery.state.installed = true;
-        Object.assign(winery.state.automation, { installed: true, ready_at: stamp, bottle: true, recipe: 'cider' });
+        Object.assign(winery.state.automation, { ready_at: stamp, bottle: true, recipe: 'cider' });
         winery.state.batches.push({ id: winery.state.next_id++, recipe: 'cider', bottles: winery.terms.bottles_per_batch, ready_at: stamp + 3600 });
         Time.setTime(9, 5);
         orchard.advance();
@@ -166,7 +166,7 @@ export default class Debug {
           robin.investment.treasury = robin.investment.reserve;
           winery.state.stock.cider = winery.terms.shop_supply_quantity;
           winery.state.batches.push({ id: winery.state.next_id++, recipe: 'cider', bottles: winery.terms.bottles_per_batch, ready_at: Time.date.timeStamp });
-          Object.assign(winery.state.automation, { installed: true, supply: true });
+          Object.assign(winery.state.automation, { ready_at: Time.date.timeStamp - 86400, supply: true });
           orchard.advance();
           return 'Deadwood Reblooms Orchard Winery';
         }

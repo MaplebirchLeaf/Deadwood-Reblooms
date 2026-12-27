@@ -1,0 +1,206 @@
+:: Deadwood Reblooms Robin Shop Counter Widgets [widget]
+
+<!-- 补货只由点击执行。交接结束后复核原班人手与营业时间，再动用经营资金。 -->
+<<widget 'deadwood-reblooms-robin-restock'>>
+  <<if $statFreeze or $replayScene or $frozenValues>><<exit>><</if>>
+  <<set $_shop to maplebirch.get('Romance').robin.shop>>
+  <<if $Romance.robin.shop_receipt and $Romance.robin.shop_stock gt 0>><<exit>><</if>>
+  <<set $Romance.robin.shop_receipt to null>>
+  <<set $_assistant to $_shop.restocker()>>
+  <<if $passage isnot 'Deadwood Reblooms Robin Shop' or !$_assistant>><<exit>><</if>>
+  <<set $_day to Time.days, $_started to Time.date.timeStamp>>
+  <<pass 30>>
+  <<if $passage isnot 'Deadwood Reblooms Robin Shop' or Time.days isnot $_day or Time.date.timeStamp lt $_started + 1800>><<exit>><</if>>
+  <<set $_price to $_shop.restockPrice>>
+  <<if $_shop.restock($_assistant)>>
+    <<set $Romance.robin.shop_receipt to {assistant: $_assistant is 'Robin' ? 'Robin' : $per_npc[$_assistant].name, price: $_price}>>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-robin-sale-event'>>
+  <<if $Romance.robin.sale_event_day is Time.days>><<exit>><</if>>
+  <<set $Romance.robin.sale_event_day to Time.days>><br><br>
+  <<switch maplebirch.get('DeadwoodReblooms').random.int(1, 3)>>
+    <<case 1>>
+      <<lanSwitch 'One of the younger orphans stands on tiptoe to point at the menu. "That one’s mine. I drew the lemons."' '孤儿院的一个小孩踮起脚，指着菜单给你看。“这个是我画的。那几个柠檬。”'>>
+    <<case 2>>
+      <<lanSwitch '"Two straws, please." A couple at the counter take their drink over to the window.' '“麻烦给两根吸管。”柜台前的一对情侣端着一杯饮料去了窗边。'>>
+    <<case 3>>
+      <<lanSwitch 'A customer asks what’s in the syrup. The attendant turns the jar round so they can read the label.' '有人问糖浆里放了什么。店员把罐子转了个面，指给对方看。'>>
+  <</switch>>
+<</widget>>
+
+:: Deadwood Reblooms Robin Shop
+<<set $outside to 0>><<set $location to 'deadwood_reblooms_robin_shop'>><<effects>><<endevent>>
+<<set _shop to maplebirch.get('Romance').robin.shop, _present to _shop.present, _shop_orchard to maplebirch.get('Countryside')?.orchard>>
+<<set _robin_attendant_key to _shop.attendantKey>>
+<<if _present>>
+  <<npc Robin>><<person1>>
+  <<if !$Romance.robin.shop_stock>>
+    <<lanSwitch 'Robin tips a crate on its side. A single lemon rolls out. "Oh. I thought we had another box." <<He>> checks under the counter.' '罗宾把木箱一倒，滚出来一个柠檬。“咦？我记得还有一箱的。”<<He>>弯腰往柜台底下看了看。'>>
+  <<else>>
+    <<lanSwitch 'Robin waves at you through the shop window. "Come round this side," <<he>> says as you walk in. "Look what the kids drew for the menu."' '隔着橱窗，罗宾就朝你挥起手来。“快过来。”你刚进门，罗宾就把菜单翻了个面。“你看，院里的孩子画的。”'>>
+  <</if>>
+<<elseif _robin_attendant_key>>
+  <<loadNPC 0 _robin_attendant_key>><<person1>>
+  <<lanSwitch 'The bell above the door rings. <<He>> looks up from the till and waves you over.' '门上的铃铛响了。<<He>>从收银机后抬起头，招呼你过去。'>>
+<<else>>
+  <<lanSwitch 'A temp is serving drinks. Beside the till is a sign in Robin’s handwriting. “Help wanted.”' '今天看店的是个临时工。收银机旁立着块小牌子，上面是罗宾的字。“招人。”'>>
+<</if>>
+<<if _robin_attendant_key>>
+  <br><<lanSwitch 'On the till today' '今天收银'>> · <span class='blue'><<= $per_npc[_robin_attendant_key].name>></span>
+  <<if $per_npc[_robin_attendant_key].shop_orphan>>
+    <br><<language>>
+      <<option 'EN'>>
+        <<if $per_npc[_robin_attendant_key].shop_experience lt 2>>You recognise your fellow orphan behind the counter. The recipe card is propped against the jars, its corners already sticky. A finger traces a line on the card as you wait.
+        <<elseif $per_npc[_robin_attendant_key].shop_experience lt 4>>Your fellow orphan handles the till without calling Robin over. The customer has barely put a note down before the change is in their hand.
+        <<else>>Your fellow orphan passes a finished drink across the counter, then catches a younger helper reaching for the wrong jar. "That one's cocoa. Look at the label."<</if>>
+        <<if $per_npc[_robin_attendant_key].shop_paid_weeks gt 0 and !$per_npc[_robin_attendant_key].shop_wage_seen>>
+          <br><br>A folded payslip lies beside the till. "It's all there," your fellow orphan tells you quietly. "I counted it twice. The others didn't believe me until I showed them."
+        <</if>>
+      <<option 'CN'>>
+        <<if $per_npc[_robin_attendant_key].shop_experience lt 2>>柜台后是和你同住孤儿院的熟面孔。配方卡支在原料罐旁，边角已经有些发黏。你等着的时候，只见一根手指还在卡片上逐行往下移。
+        <<elseif $per_npc[_robin_attendant_key].shop_experience lt 4>>你的同伴已经不用叫罗宾过来帮忙找零了。客人刚放下钞票，零钱就递到了手里。
+        <<else>>你的同伴把做好的饮料递过柜台，又拦住伸手拿错罐子的年幼帮手。“那罐是可可，看一下标签。”<</if>>
+        <<if $per_npc[_robin_attendant_key].shop_paid_weeks gt 0 and !$per_npc[_robin_attendant_key].shop_wage_seen>>
+          <br><br>一张折好的工资单放在收银机旁。“真的全给了。”你的同伴压低声音告诉你。“我数了两遍。他们一开始还不信，拿给他们看才信。”
+        <</if>>
+    <</language>>
+    <<if $per_npc[_robin_attendant_key].shop_paid_weeks gt 0>>
+      <<set $per_npc[_robin_attendant_key].shop_wage_seen to true>>
+    <</if>>
+  <</if>>
+<</if>>
+<br><br>
+<<if _shop.canCustomerPay(200)>>
+  <<foodicon 'lemonade'>><<lanLink ['Buy lemonade (0:15)', '买柠檬水 (0:15)'] 'Deadwood Reblooms Robin Shop Order'>><<set $phase to 'lemonade'>><</lanLink>> <span class='gold'>£2</span><<lstress>><<ltrauma>><br>
+<<else>>
+  <span class='blue'><<lanSwitch 'You can’t afford anything on the menu.' '菜单上的东西你都买不起。'>></span><br>
+<</if>>
+<<if _shop.canCustomerPay(300)>>
+  <<foodicon 'cocoa'>><<lanLink ['Buy hot chocolate (0:15)', '买热巧克力 (0:15)'] 'Deadwood Reblooms Robin Shop Order'>><<set $phase to 'cocoa'>><</lanLink>> <span class='gold'>£3</span><<lstress>><<ltrauma>><br>
+  <<foodicon 'mintlemonade'>><<lanLink ['Buy mint lemonade (0:15)', '买薄荷柠檬水 (0:15)'] 'Deadwood Reblooms Robin Shop Order'>><<set $phase to 'mintlemonade'>><</lanLink>> <span class='gold'>£3</span><<lstress>><<ltrauma>><br>
+  <<if _shop_orchard?.state.apricot_servings gt 0>>
+    <<foodstufficon 'deadwood_reblooms_apricot_juice'>><<lanLink ['Buy apricot juice (0:15)', '买杏汁 (0:15)'] 'Deadwood Reblooms Robin Shop Apricot Juice'>><</lanLink>> <span class='gold'>£3</span><<lstress>><<ltrauma>><br>
+  <</if>>
+<</if>>
+<<if _shop.canCustomerPay(400)>>
+  <<foodicon 'chilledfruit'>><<lanLink ['Buy chilled fruit (0:15)', '买冰镇水果 (0:15)'] 'Deadwood Reblooms Robin Shop Order'>><<set $phase to 'chilledfruit'>><</lanLink>> <span class='gold'>£4</span><<lstress>><<ltrauma>><br>
+  <<foodicon 'spicedcocoa'>><<lanLink ['Buy spiced cocoa (0:15)', '买香料可可 (0:15)'] 'Deadwood Reblooms Robin Shop Order'>><<set $phase to 'spicedcocoa'>><</lanLink>> <span class='gold'>£4</span><<lstress>><<ltrauma>><br>
+<</if>>
+<<if _shop.canCustomerPay(500)>>
+  <<foodicon 'cocoabiscuit'>><<lanLink ['Buy cocoa biscuits (0:15)', '买可可饼干 (0:15)'] 'Deadwood Reblooms Robin Shop Order'>><<set $phase to 'cocoabiscuit'>><</lanLink>> <span class='gold'>£5</span><<lstress>><<ltrauma>><br>
+<</if>>
+<<icon 'robin/shop-drinks.png'>><<lanLink ['More drinks', '更多饮品'] 'Deadwood Reblooms Robin Shop More Drinks'>><</lanLink>><br>
+<<icon 'robin/shop-goods.png'>><<lanLink ['Flowers and extras', '鲜花与小商品'] 'Deadwood Reblooms Robin Shop Other Goods'>><</lanLink>><br>
+<<deadwood-reblooms-robin-fish-link 'shop'>>
+<br>
+<<lanSwitch 'Special ingredients (crates): ' '新品原料（箱）：'>><span class='blue'><<print $Romance.robin.shop_stock>></span><br>
+<<set _restocker to _shop.restocker()>>
+<<if _restocker>>
+  <<icon 'robin/ingredient-crates.png'>><<lanLink ['Restock three crates (0:30)', '补三箱原料 (0:30)'] 'Deadwood Reblooms Robin Shop Restock'>>
+    <<deadwood-reblooms-robin-restock>>
+  <</lanLink>> <span class='gold'><<printmoney `_shop.restockPrice * 100`>></span><br>
+  <<if _restocker isnot 'Robin'>>
+    <<language>>
+      <<option 'EN'>>
+        <<= $per_npc[_restocker].name>> puts the stock sheet beside the till. "I can check the delivery. Give me a hand with the crates?"
+      <<option 'CN'>>
+        <<= $per_npc[_restocker].name>>把存货单放到收银机旁。“到货了我来清点。你能帮忙搬箱子吗？”
+    <</language>><br>
+  <</if>>
+<</if>>
+<<if _shop_orchard?.shop.open>>
+  <<icon 'orchard/contract.png'>><<lanLink ['Discuss fruit orders', '商量水果供货'] 'Deadwood Reblooms Orchard Robin Order'>><</lanLink>><br>
+  <<if _shop_orchard.winery.available and _shop_orchard.winery.state.installed and C.npc.Robin.trauma lt 80>>
+    <<icon 'orchard/winery.png'>><<lanLink ['Discuss fruit wine', '商量果酒供货'] 'Deadwood Reblooms Orchard Robin Wine'>><</lanLink>><br>
+  <</if>>
+<</if>>
+<<if _shop.canWork>>
+  <<robinicon `Time.season is 'winter' ? 'cocoa' : 'lemonade'`>><<lanLink ['Offer help (1:00)', '提供帮助 (1:00)'] 'Deadwood Reblooms Robin Shop Shift'>><</lanLink>><br>
+<</if>>
+<<if maplebirch.get('LifeSimulation')?.school.canSupplyDrinks>>
+  <<icon 'robin/council-drinks.png'>><<lanLink ['Order drinks for the council (0:20)', '给学生会订饮料 (0:20)'] 'Deadwood Reblooms Robin School Drinks'>><</lanLink>> <span class='gold'>£20</span><<glove>><br>
+<</if>>
+<<if _shop.tasting>>
+  <<icon 'robin/tasting-cup.png'>><<lanLink ['Try the special (0:05)', '尝尝新品 (0:05)'] 'Deadwood Reblooms Robin Shop Taste'>><</lanLink>> <span class='gold'>£3</span><<lstress>><br>
+<</if>>
+<<if $Romance.robin.shop_roster.length lt 2 and _present>>
+  <<icon 'robin/staff-applications.png'>><<lanLink ['Review applications', '看应聘资料'] 'Deadwood Reblooms Robin Shop Staff'>>
+    <<set $Romance.robin.shop_applicant to 'adult'>>
+  <</lanLink>><br>
+  <<socialiseicon 'ask'>><<lanLink ['Ask about hiring an orphan', '商量请院里的伙伴帮工'] 'Deadwood Reblooms Robin Shop Staff'>>
+    <<set $Romance.robin.shop_applicant to 'orphan'>>
+  <</lanLink>><br>
+<</if>>
+<<if _shop.canTrainStaff>>
+  <<icon 'robin/shop-training.png'>><<lanLink ['Show the new hire the ropes (0:30)', '带新店员上手 (0:30)'] 'Deadwood Reblooms Robin Shop Staff Training'>><</lanLink>><<glove>><br>
+<</if>>
+<<if isLoveInterest('Robin') and C.npc.Robin.trauma lt 50
+  and _present and Time.hour gte 19 and Time.hour lt 21>>
+  <<loveicon 'hug'>><<lanLink ['Slip into the stockroom with Robin (0:02)', '和罗宾到储藏室偷闲 (0:02)'] 'Deadwood Reblooms Robin Private Invite'>>
+    <<set $Romance.robin.intimacy_site to 'shop'>><<pass 2>>
+  <</lanLink>><br>
+<</if>>
+<<icon 'robin/robin-ledger.png'>><<lanLink ['View earnings', '查看收入'] 'Deadwood Reblooms Robin Accounts'>><</lanLink>>
+<br><br><<getouticon>><<lanLink ['Return to Cliff Street', '返回峭壁街'] 'Cliff Street'>><<endevent>><</lanLink>>
+
+:: Deadwood Reblooms Robin School Drinks
+<<set $outside to 0>><<set $location to 'deadwood_reblooms_robin_shop'>><<effects>>
+<<if maplebirch.get('LifeSimulation').school.supplyDrinks()>>
+  <<pass 20>>
+  <<npc Robin>><<person1>>
+  <<language>>
+    <<option 'EN'>>
+      “Tell them to bring the bottles back, will you?” Robin slips a folded cloth between two that keep knocking together. “Last time I had to fish one out of a bin.”
+    <<option 'CN'>>
+      “记得叫他们把瓶子还回来，好吗？”两只瓶子碰得叮当响，罗宾往中间塞了块布。“有一回我还得去翻垃圾桶。”
+  <</language>><<npcincr Robin love 1>><<glove>><br><br>
+  <span class='gold'><<lanSwitch '£20 is paid from your bank account.' '银行账户支付了 £20。'>></span><br>
+  <<deadwood-reblooms-school-feedback>>
+<<else>>
+  <<lanSwitch 'Robin cannot prepare the order today.' '罗宾今天没法准备这份订单。'>><br>
+<</if>>
+<br><<getouticon>><<lanLink ['Return inside the shop', '返回店内'] 'Deadwood Reblooms Robin Shop'>><</lanLink>>
+
+:: Deadwood Reblooms Robin Shop Restock
+<<set $outside to 0>><<set $location to 'deadwood_reblooms_robin_shop'>><<effects>>
+<<if $Romance.robin.shop_receipt>>
+  <<language>>
+    <<option 'EN'>>
+      <<if $Romance.robin.shop_receipt.assistant is 'Robin'>>“That’s two. Where’s the third?” You lift the top crate off the other one. “Oh.” Robin laughs and ticks the last box on the delivery slip.
+      <<else>><<= $Romance.robin.shop_receipt.assistant>> holds the door for you as you carry the crates in. You put the fruit in the fridge and stack the cocoa and spices on the shelf.<</if>>
+    <<option 'CN'>>
+      <<if $Romance.robin.shop_receipt.assistant is 'Robin'>>“一箱、两箱……还有一箱呢？”你把摞在上头的小箱子搬了下来。“噢，底下还有一箱。”罗宾笑了，在单子上打了最后一个勾。
+      <<else>><<= $Romance.robin.shop_receipt.assistant>>替你扶着门。你把箱子搬进去，水果放冰箱，可可和香料放架子上。<</if>>
+  <</language>>
+  <br><br><span class='gold'><<lanSwitch 'Three ingredient crates are ready. Paid from the shop account: ' '三箱原料都搬进来了。店里付了'>><<printmoney `$Romance.robin.shop_receipt.price * 100`>></span><br><br>
+<<else>>
+  <<lanSwitch 'The order could not be completed. No payment was taken and no new ingredients were stocked.' '这次补货没能办成，没有扣款，也没有新原料入库。'>><br><br>
+<</if>>
+
+<<getouticon>><<lanLink ['Return inside the shop', '返回店内'] 'Deadwood Reblooms Robin Shop'>><</lanLink>>
+
+:: Deadwood Reblooms Robin Shop Taste
+<<set $outside to 0>><<set $location to 'deadwood_reblooms_robin_shop'>><<effects>><<npc Robin>><<person1>>
+<<if maplebirch.get('Romance').robin.shop.tasting>>
+  <<set $Romance.robin.shop_taste_day to Time.days>><<money -300 'shopping'>><<run maplebirch.get('Romance').robin.shop.partnership.receive(300)>><<pass 5>>
+  <<if maplebirch.get('MoreTransformations')?.undead.active>>
+    <<language>>
+      <<option 'EN'>>
+        You admit that you cannot taste it. Robin puts the recipe aside. "That's all right. Stay a bit, if you want." <<He>> pulls a chair away from the window for you.
+      <<option 'CN'>>
+        你坦言自己尝不出味道。罗宾放下配方。“没关系。想待一会儿就坐吧。”<<He>>替你把椅子从窗边拉开。
+    <</language>>
+  <<elseif maplebirch.get('DeadwoodReblooms').random.int(1, 2) is 1>>
+
+    <<lanSwitch 'You take a sip of cocoa. “Too much cinnamon?” Robin asks. You try to answer. “Oh! Sorry. Too hot?” <<He>> slides you a glass of water.' '你刚喝了一口热可可，罗宾就问：“肉桂放多了？”你张了张嘴。“啊，烫着了？对不起！”<<He>>赶紧把水杯推给你。'>>
+  <<else>>
+
+    <<lanSwitch 'Something tickles your nose as you finish the lemonade. Robin reaches over and picks a mint leaf off the tip. “I was wondering where that went.”' '柠檬水喝到见底，鼻尖有点痒。罗宾伸手替你摘下一片薄荷叶。“我还纳闷呢，刚放进去怎么就没了。”'>>
+  <</if>>
+  <<stress -2>><<lstress>>
+<<else>>
+  <<lanSwitch 'The tasting is over for today.' '今天的试饮已经结束。'>>
+<</if>>
+<br><br><<getouticon>><<lanLink ['Return inside the shop', '返回店内'] 'Deadwood Reblooms Robin Shop'>><</lanLink>>

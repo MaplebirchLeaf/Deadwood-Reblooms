@@ -39,7 +39,7 @@ export default function Achievements(core: typeof maplebirch): void {
   award('finance-board-seat-feat', 'Deadwood Reblooms Board Seat', () => V.Finance.company.shareholders.board);
   // 控股按当前已交割的股份计算。
   award('finance-controlling-stake-feat', 'Deadwood Reblooms Controlling Stake', () => finance.company.shareholders.controller);
-  award('finance-one-of-us-feat', 'Deadwood Reblooms One of Us', () => V.Finance.company.ascension.recognized);
+  award('finance-one-of-us-feat', 'Deadwood Reblooms One of Us', () => V.Finance.company.ascension.stage === 'recognized');
   award('finance-comeback-feat', 'Deadwood Reblooms Comeback', () => finance.margin.recovered);
   award('finance-right-of-way-feat', 'Deadwood Reblooms Right of Way', () => V.Finance.politics.rural_clash_state.resolution === 'settlement');
   award('finance-on-the-record-feat', 'Deadwood Reblooms On the Record', () => V.Finance.scandal.resolved_tags.some(tag => tag.startsWith('public:')));

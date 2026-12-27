@@ -40,11 +40,9 @@ export interface RealEstateState {
   meeting_resident: string | null;
   daily_evening: string[];
   daily_night_wake: boolean;
-  glide_scared_day: number;
   furniture_property: PropertyId | null;
   furniture_room: FurnitureRoom;
   furniture_category: FurnitureKind;
-  flight_street: string;
   room_companion: string | null;
   solo_room: 'bedroom' | 'bathroom' | null;
   pool_clothing: 'clothed' | 'nude' | 'swimwear';
@@ -305,12 +303,6 @@ class RealEstate {
     return true;
   }
 
-  /** 只有露天泳池会把场景判为室外，浴室与卧室始终在室内。 */
-  public intimacyOutside(place: IntimacyPlace): boolean {
-    if (place !== 'pool') return false;
-    return !!this.facilities.find(facility => facility.id === 'pool')?.outdoor;
-  }
-
   /** 记下已答应三人局的两位恋人及地点，交给亲密场景读取。 */
   public requestPair(names: readonly string[], place: IntimacyPlace): boolean {
     if (!this.pairEligible(names, place) || !this.placeOpen(place)) return false;
@@ -440,7 +432,8 @@ class RealEstate {
   public enter(room?: PropertyRoom): void {
     const floor = room && this.floorOf(room);
     if (floor) V.Finance.real_estate.floor = floor;
-    V.outside = 0;
+    const openPool = room === 'pool' && this.current?.extensions.find(facility => facility.id === 'pool')?.outdoor;
+    V.outside = room === 'outdoor' || room === 'balcony' || openPool ? 1 : 0;
     V.location = 'deadwood_reblooms_home';
     V.bus = 'deadwood_reblooms_home';
   }

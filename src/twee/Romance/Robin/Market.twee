@@ -1,5 +1,105 @@
 :: Deadwood Reblooms Robin Market Widgets [widget]
 
+<<widget 'deadwood-reblooms-robin-lemonade-links'>>
+  <<if !maplebirch.get('Romance').robin.available>><<exit>><</if>>
+  <<deadwood-reblooms-robin-menu 'lemonade'>>
+  <<if maplebirch.get('Romance').robin.fishing.canAddGrill>>
+    <<icon 'robin/portable-grill.png'>><<lanLink ['Buy a grill with Robin £30 (0:30)', '和罗宾买烤架 £30 (0:30)'] 'Deadwood Reblooms Robin Fish Grill'>><</lanLink>><br>
+  <</if>>
+  <<deadwood-reblooms-robin-fish-link 'stall'>>
+  <<if $Romance.robin.lemonade gte 1 and isLoveInterest('Robin') and C.npc.Robin.trauma lt 50
+    and maplebirch.npc.Schedule.get('Robin').location is 'beach'
+    and Time.hour gte 9 and Time.hour lt 17>>
+    <<brothelicon>><<lanLink ['Tease Robin beneath the lemonade stall (0:02)', '在柠檬水摊下逗罗宾 (0:02)'] 'Deadwood Reblooms Robin Private Invite'>>
+      <<set $Romance.robin.intimacy_site to 'lemonade'>><<pass 2>>
+    <</lanLink>><br>
+  <</if>>
+  <<if maplebirch.npc.Schedule.get('Robin').location is 'beach' and Time.hour gte 9 and Time.hour lt 16 and Weather.precipitation is 'none' and $exposed is 0 and C.npc.Robin.love gte 20 and $Romance.robin.fish_date_day isnot Time.days and canStartFishing()>>
+    <<fishingRodIcon>><<lanLink ['Go fishing with Robin (0:10)', '和罗宾一起钓鱼 (0:10)'] 'Deadwood Reblooms Robin Fishing Date'>><</lanLink>><br>
+  <</if>>
+  <<if maplebirch.get('Romance').robin.canSwim>>
+    <<swimicon>><<lanLink ['Swim with Robin (1:00)', '和罗宾一起游泳 (1:00)'] 'Deadwood Reblooms Robin Swim Date'>><</lanLink>><br>
+  <</if>>
+  <<deadwood-reblooms-robin-meteor-link 'beach'>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-robin-lemonade-help'>>
+  <<if maplebirch.get('Romance').robin.balloon.compete()>>
+    <<if $Romance.robin.balloon is 'resolved'>>
+      <<lanSwitch '“That’s three to you, Robin!” the balloon seller calls as the queue thins. “I give up.”' '刚才那阵忙完，卖气球的朝罗宾喊道：“第三回了，算你厉害！我认输。”'>>
+    <<else>>
+      <<lanSwitch 'You hear the balloon seller call over the heads of the queue. “All right, Robin, you win today!”' '隔着排队的人群，你听见卖气球的喊：“行啦，罗宾，今天算你赢！”'>>
+    <</if>><br><br>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-robin-wren-close'>>
+  <<if maplebirch.get('Romance').robin.market.canTalk>>
+    <<socialiseicon>><<linkreplace `lanSwitch('Stop for Wren', '停下来和伦恩说两句')`>>
+      <<if maplebirch.get('Romance')?.robin.market.talk()>>
+        <<run updateMoment()>>
+        <<language>>
+          <<option 'EN'>>
+            Wren falls into step with you at the corner. The jug tilts in Robin's hands and Wren steadies it from below. "Careful with the handle, Ro."
+            <br><br>
+            "I've got it. You can let go." Robin gets a better grip and hands you the bag of cups. Wren gives the orphanage windows a glance. "If the stand's short, you know where to find me."
+            <br><br>
+            <<if $Romance.robin.self_rent or C.npc.Robin.dom gte 60>>
+              "I'll ask if I change my mind," Robin says. "Leave it with me till then."
+            <<else>>
+              Robin looks down at the jug. "I'd rather get this lot put away first. Can it wait?"
+            <</if>>
+            Wren takes <<nnpc_his 'Wren'>> hand from the jug. "Course."
+            <br><br>
+            As Robin goes on ahead, you ask what that was about.
+            <<if C.npc.Wren.love gte 40>>
+              "There are quicker ways to earn, that's all." Wren shrugs. "Ro's sensible enough to ask what else comes with the money."
+            <<else>>
+              "Ask Robin." Wren straightens the folded lip of your bag. "Mind the cups."
+            <</if>>
+            You catch up to Robin at the steps.
+          <<option 'CN'>>
+            伦恩在街角跟上你们。罗宾手里的玻璃壶一歪，伦恩伸手从底下托住。“罗宾，抓稳壶把。”
+            <br><br>
+            “你松手，我拿得住。”罗宾换了个手势，把装杯子的包递给你。伦恩瞥了一眼孤儿院的窗户。“摊子要是赚不够，你知道去哪儿找我。”
+            <br><br>
+            <<if $Romance.robin.self_rent or C.npc.Robin.dom gte 60>>
+              “改主意了我会找你。”罗宾说，“先让我自己想吧。”
+            <<else>>
+              罗宾低头看了看玻璃壶。“我想先把这些收了。能晚点再说吗？”
+            <</if>>
+            伦恩松开托着玻璃壶的手。“行啊。”
+            <br><br>
+            等罗宾先走一步，你问伦恩刚才说的是什么。
+            <<if C.npc.Wren.love gte 40>>
+              “有些活来钱快，就这么回事。”伦恩耸耸肩。“罗宾心里有数，会先问清楚拿了钱还得搭上什么。”
+            <<else>>
+              “你去问罗宾。”伦恩替你拢了拢包口。“杯子可别掉了。”
+            <</if>>
+            你在台阶前追上了罗宾。
+        <</language>>
+      <</if>>
+    <</linkreplace>><br>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-robin-chocolate-links'>>
+  <<if maplebirch.get('Romance').robin.market.interrupted>><<exit>><</if>>
+  <<deadwood-reblooms-robin-menu 'chocolate'>>
+  <<if $Romance.robin.chocolate gte 1 and isLoveInterest('Robin') and C.npc.Robin.trauma lt 50
+    and maplebirch.npc.Schedule.get('Robin').location is 'park' and Time.hour gte 9 and Time.hour lt 17>>
+    <<brothelicon>><<lanLink ['Tease Robin beneath the cocoa stall (0:02)', '在热巧克力摊下逗罗宾 (0:02)'] 'Deadwood Reblooms Robin Private Invite'>>
+      <<set $Romance.robin.intimacy_site to 'chocolate'>><<pass 2>>
+    <</lanLink>><br>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-robin-balloon-links'>>
+  <<if maplebirch.get('Romance').robin.balloon.ready>>
+    <<socialiseicon 'ask'>><<lanLink ['Discuss the balloon stall', '谈谈与气球摊的生意'] 'Deadwood Reblooms Robin Balloon Talk'>><</lanLink>><br>
+  <</if>>
+<</widget>>
+
 <<widget 'deadwood-reblooms-robin-menu'>>
   <<set _drink_stand to _args[0]>>
   <<if !$Romance.robin[_drink_stand] or !maplebirch.get('Romance').robin.serving>><<exit>><</if>>
@@ -58,3 +158,27 @@
 <<else>>
   <<getouticon>><<lanLink ['Leave', '离开'] `_beach ? 'Beach' : 'Park'`>><<endevent>><</lanLink>>
 <</if>>
+
+:: Deadwood Reblooms Robin Balloon Talk
+<<set $outside to 1>><<set $location to 'beach'>><<effects>><<npc Robin>><<person1>>
+<<lanSwitch '“Half my customers are carrying your cups,” the balloon seller tells Robin. “We ought to put up a sign between us.” Robin grins. “Or we could see who sells more.”' '“来我这儿买气球的，一半都端着你的杯子。”摊主对罗宾说，“要不咱俩合挂一块招牌？”罗宾笑了。“要不比比谁卖得多？”'>>
+<br><br>
+<<icon 'robin/balloon-partnership.png'>><<lanLink ['Share a sign', '合挂招牌'] 'Deadwood Reblooms Robin Balloon Cooperate'>><</lanLink>><<gdom>><br>
+<<socialiseicon>><<lanLink ['See who sells more', '比比谁卖得多'] 'Deadwood Reblooms Robin Balloon Compete'>><</lanLink>><<gdom>>
+<br><br><<getouticon>><<lanLink ['Return to the balloon stall', '返回气球摊'] 'Balloon Stand'>><</lanLink>>
+
+:: Deadwood Reblooms Robin Balloon Cooperate
+<<set $outside to 1>><<set $location to 'beach'>><<effects>><<npc Robin>><<person1>>
+<<if maplebirch.get('Romance').robin.balloon.choose('cooperate')>>
+  <<lanSwitch 'Robin and the balloon seller prop a bright new shared sign between their stalls, the paint barely dry. "Now nobody misses either of us," Robin says, stepping back to admire it with a pleased grin as the first customers glance from the balloons to the cold drinks. They shake on checking the extra takings together at the end of each week.' '罗宾和气球摊主在两个摊位之间立起一块崭新的共同招牌，上面的油漆还散发着微味。“这下谁都不会漏掉我们哪一边了。”罗宾退后一步，满意地笑着打量。刚有客人买完气球，便顺着牌子朝冰饮这边望来。两人击掌约定，周末一块儿算算多挣了多少。'>>
+  <<npcincr Robin dom 2>><<gdom>>
+<</if>>
+<br><br><<getouticon>><<lanLink ['Return to the beach', '返回海滩'] 'Beach'>><<endevent>><</lanLink>>
+
+:: Deadwood Reblooms Robin Balloon Compete
+<<set $outside to 1>><<set $location to 'beach'>><<effects>><<npc Robin>><<person1>>
+<<if maplebirch.get('Romance').robin.balloon.choose('compete')>>
+  <<lanSwitch '“First to three wins,” says the balloon seller. “And you can have help.” Robin turns to you. “You heard that, right?”' '“先赢三回的算赢，”卖气球的说，“你还可以找人帮忙。”罗宾马上转过头来看你。“你也听见了吧？”'>>
+  <<npcincr Robin dom 2>><<gdom>>
+<</if>>
+<br><br><<getouticon>><<lanLink ['Return to the beach', '返回海滩'] 'Beach'>><<endevent>><</lanLink>>

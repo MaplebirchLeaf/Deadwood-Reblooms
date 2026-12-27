@@ -1,0 +1,330 @@
+:: Deadwood Reblooms Sirris Estate Widgets [widget]
+
+<!-- 悉尼恋人或与西里斯熟识的店员，可以分别获得登门邀请。 -->
+<<widget 'deadwood-reblooms-sirris-estate-invitation-link'>>
+  <<if isLoveInterest('Sydney')
+    and $sydneySeen.includes('parent')
+    and !$Romance.sydney.estate.access>>
+    <<socialiseicon 'ask'>>
+    <<lanLink ["Ask to visit Sirris's home", '询问能否去西里斯家坐坐'] 'Deadwood Reblooms Sirris Estate Invitation'>><</lanLink>><br>
+  <</if>>
+  <<if $adultshopclerk and C.npc.Sirris.love gt 50
+    and !isLoveInterest('Sydney') and !$Romance.sydney.estate.access>>
+    <<socialiseicon 'ask'>>
+    <<lanLink ["Ask Sirris if you may visit","问西里斯能否登门拜访"] 'Deadwood Reblooms Sirris Estate Sirris Invitation'>><</lanLink>><br>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-sirris-estate-evening-check'>>
+  <<sydneySchedule>>
+  <<set _can_arrange_sirris_visit to $Romance.sydney.estate.access
+    and isLoveInterest('Sydney')
+    and _sydney_working
+    and maplebirch.get('Romance').sydney.visitChange.free
+    and !(maplebirch.get('Finance').realEstate.outings.live and $Finance.real_estate.outings.plan?.name is 'Sydney')
+    and !$replayScene and !$statFreeze and !$combat and !$possessed
+    and !$nextPassage and !$nextPassageCheck and !$eventforced
+    and $stress lt $stressmax
+    and $exposed lte 0>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-sydney-visit-followup'>>
+  <<if $NPCList?.[0]?.fullDescription isnot 'Sydney' or $combat or $eventforced>><<exit>><</if>>
+  <<set _visit_followup to maplebirch.get('Romance')?.sydney.visitChange.meet()>>
+  <<if !_visit_followup>><<exit>><</if>>
+  <p><<switch _visit_followup>>
+    <<case 'declined'>>
+      <<lanSwitch '“Next time I’ll check whose turn it is to mop before I ask you round.”' '“下回我先看看轮到谁拖地，再叫你来。”'>>
+    <<case 'silent'>>
+      <<lanSwitch '“Did anyone tell you I got held up? I kept thinking of you standing on the step.” Sydney pauses. “I hope you didn’t wait long.”' '“有人告诉你我走不开吗？我老想着，万一你还在门口站着呢。”悉尼顿了顿。“没让你等太久吧？”'>>
+    <<case 'sirris'>>
+      <<lanSwitch '“<<nnpc_Mum "Sirris">> said you came round. I’m sorry I missed you. Did you get a cup of tea?”' '“<<nnpc_Mum "Sirris">>说你那晚来过。抱歉，没能赶回去。有人给你泡茶吗？”'>>
+    <<case 'missed'>>
+      <<lanSwitch '“I put a second cup out that night. Ended up drinking both.” Sydney gives a little laugh. “Couldn’t sleep afterwards.”' '“那晚我泡了两杯茶，最后都让我喝了。”悉尼笑了一下。“躺下半天都没睡着。”'>>
+  <</switch>></p>
+<</widget>>
+
+<!-- 只在悉尼确实待在宿舍的晚间提供约定。 -->
+<<widget 'deadwood-reblooms-sirris-estate-evening-link'>>
+  <<silently>><<deadwood-reblooms-sirris-estate-evening-check>><</silently>>
+  <<if _sydney_working and maplebirch.get('Romance').sydney.visitChange.reminder is 'visit_pending'>>
+    <<lanSwitch '“I have to stay until the floor’s clean. Could you come round on ' '“我得留下来把地拖完。你'>><<deadwood-reblooms-date `Time.startDate.addDays($Romance.sydney.estate.visit_change.to)`>><<lanSwitch ' instead?” Sydney asks.' '再来我家，行吗？”悉尼问。'>><br><br>
+    <<socialiseicon>><<lanLink ['Agree to the new date', '答应改天再去'] 'Temple Quarters'>><<run maplebirch.get('Romance').sydney.visitChange.answer(true)>><</lanLink>><br>
+    <<refuseicon>><<lanLink ['Call it off', '这回先算了'] 'Temple Quarters'>><<run maplebirch.get('Romance').sydney.visitChange.answer(false)>><</lanLink>><br>
+  <<elseif _can_arrange_sirris_visit>>
+    <<socialiseicon 'ask'>><<lanLink ["Ask Sydney to visit Sirris's house tonight (0:10)", '约悉尼今晚回西里斯家 (0:10)'] 'Deadwood Reblooms Sirris Estate Evening Invitation'>>
+      <<deadwood-reblooms-sirris-estate-evening-check>>
+      <<if _can_arrange_sirris_visit>>
+        <<set $Romance.sydney.estate.visit_day to Time.days>>
+        <<unset $Romance.sydney.estate.visit_change>>
+        <<pass 10>>
+      <</if>>
+    <</lanLink>><br>
+  <</if>>
+<</widget>>
+
+<!-- 街道入口随原版地点列表显示，不插入特殊事件或遭遇战页面。 -->
+<<widget 'deadwood-reblooms-sirris-estate-street-link'>>
+  <<if $Romance.sydney.estate.access and $exposed lte 0>>
+    <<icon 'sirris/manor.png'>><<lanLink ["Sirris's house (0:05)", '西里斯家 (0:05)'] 'Deadwood Reblooms Sirris Estate Gate'>>
+      <<pass 5>>
+    <</lanLink>><br>
+  <</if>>
+<</widget>>
+
+<!-- 原版日程把 Sydney 的一部分时段标为 home。已搬去玩家住宅时不再出现在此处。 -->
+<<widget 'deadwood-reblooms-sirris-estate-presence'>>
+  <<set _sydney_today to maplebirch.get('Romance').sydney.today>>
+  <<set _estate_presence to maplebirch.get('Romance').sydney.estatePresence>>
+  <<set _sydney_at_estate to _estate_presence.sydney>>
+  <!-- 西里斯教科学课且经营商店。只在晚上，或无课的商店休息日安排在家。 -->
+  <<set _sirris_at_estate to _estate_presence.sirris>>
+  <<set _can_bake to _sydney_at_estate and Time.hour gte 21 and isLoveInterest('Sydney')
+    and $sydneySeen?.includes('Kylar manor') and !_sydney_today.estate_recipe>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-sirris-recipe-finish'>>
+  <<set _sirris_recipe_style to _args[0] or _sirris_recipe_style>>
+  <<if _can_bake>>
+    <<set _sydney_today.estate_recipe to true>>
+    <<if _sirris_recipe_style is 'careful'>>
+      <<if currentSkillValue('housekeeping') gte 400>>
+        <<lanSwitch 'You rub the cold butter into the flour. By the time Sydney has sliced the last apple, the topping is ready. “How did you know when to stop?” Sydney dips a finger into the crumbs to feel them.' '你用指尖把冷黄油揉进面粉。悉尼刚切完最后一片苹果，你手里的酥粒也好了。“怎么知道揉到这儿就行？”悉尼伸手捻了一点试试。'>>
+      <<else>>
+        <<lanSwitch 'Sydney cuts the apples while you level off each spoonful of flour. You nearly tip in the salt. “Other jar.” Sydney nudges the sugar towards you with an elbow.' '悉尼切苹果，你照着单子，把每一勺面粉都刮平。你差点倒成了盐。“旁边那罐。”悉尼用胳膊肘把糖推过来。'>>
+      <</if>>
+      <<housekeeping 1>><<ghousekeeping>>
+    <<else>>
+      <<lanSwitch 'Sydney adds a little extra cinnamon, tastes the filling and asks you to try it. The crumble comes out uneven at the edges, but Sydney takes the first bite with a shy smile.' '悉尼多撒了一点肉桂，尝过馅料，又让你尝尝。苹果酥的边缘烤得不太齐整，悉尼却红着脸先吃了一口。'>>
+      <<npcincr Sydney love 2>><<glove>>
+    <</if>>
+    <br><br>
+    <<if _sydneyStatus.includes('pure')>>
+      <span class='teal'><<lanSwitch 'Sydney saves the recipe under a clean plate, ready for another day.' '悉尼把食谱压在干净的盘子下，留着下次再做。'>></span>
+    <<elseif _sydneyStatus.includes('corrupt')>>
+      <span class='lewd'><<lanSwitch 'Sydney brushes a crumb from your lip with a finger, then licks it away.' '悉尼用手指抹去你唇边的碎屑，又舔了舔指尖。'>></span>
+    <</if>>
+    <<stress -3>><<lstress>><<pass 30>>
+  <<else>>
+    <<lanSwitch 'The kitchen is quiet again.' '厨房又安静了下来。'>>
+  <</if>>
+<</widget>>
+
+:: Deadwood Reblooms Sirris Estate Invitation
+<<set $outside to 0>><<set $location to 'adult_shop'>><<effects>>
+<<npc Sirris>><<person1>><<run statusCheck('Sydney')>>
+<<if !isLoveInterest('Sydney') or !$sydneySeen.includes('parent')>>
+  <<lanSwitch 'Sirris is busy with the shop. You leave the question for another day.' '西里斯正忙着照看店铺。你暂时没有提起拜访的事。'>>
+<<else>>
+  <<set $Romance.sydney.estate.access to $Romance.sydney.estate.access || 'invited'>>
+  <<language>>
+    <<option 'EN'>>
+      Sirris puts down a stack of science papers when you ask about visiting. There's a pencil mark on <<his>> thumb.
+      <br><br>
+      "I bring work home often enough. Sydney says I leave it on every table." <<He>> rubs the mark and makes it worse.
+      <br><br>
+      "The house is behind a white gate on <span class='teal'>Danube Street</span>. Come by when one of us is home. I'd like to know you somewhere quieter than this shop."
+      <<if _sydneyStatus.includes('pure')>>
+        <br><br>
+        "And don't worry about what to say," <<he>> adds. "Sydney has already told me you listen."
+      <<elseif _sydneyStatus.includes('corrupt')>>
+        <br><br>
+        "Sydney might tell you I ask too many questions," <<he>> adds, smiling. "I'm still going to ask some."
+      <</if>>
+    <<option 'CN'>>
+      你问能否登门拜访。西里斯放下手中那叠科学课讲义，拇指上还沾着一道铅笔灰。
+      <br><br>
+      “我总把工作带回家。悉尼说，家里每张桌子都堆着我的东西。”<<He>>搓了搓手指，那道印子反倒蹭开了。
+      <br><br>
+      “<span class='teal'>多瑙河街</span>有一扇白色大门。我们在家的时候，你可以过来。这里太吵了，我也想找个安静地方和你说话。”
+      <<if _sydneyStatus.includes('pure')>>
+        <br><br>
+        “不用担心聊什么。”<<he>>又说，“悉尼告诉我，你肯听<<nnpc_him 'Sydney'>>说话。”
+      <<elseif _sydneyStatus.includes('corrupt')>>
+        <br><br>
+        “悉尼大概会说我问得太多。”<<he>>笑道，“但我还是会问几句的。”
+      <</if>>
+  <</language>>
+<</if>>
+<br><br>
+<<getouticon>><<lanLink ["Return to the shop","返回店铺"] 'Adult Shop Approach Sirris'>><<endevent>><</lanLink>>
+
+:: Deadwood Reblooms Sirris Estate Sirris Invitation
+<<set $outside to 0>><<set $location to 'adult_shop'>><<effects>>
+<<npc Sirris>><<person1>>
+<<if !$adultshopclerk or C.npc.Sirris.love lte 50 or isLoveInterest('Sydney')>>
+  <<lanSwitch 'Sirris is busy at the counter. You leave the question for another day.' '西里斯正忙着照看柜台。你暂时没有提起拜访的事。'>>
+<<else>>
+  <<set $Romance.sydney.estate.access to $Romance.sydney.estate.access || 'invited'>>
+  <<language>>
+    <<option 'EN'>>
+      Sirris glances over at the counter when you ask if you might visit. "You've spent enough evenings helping here," <<he>> says. "It would be nice to talk without a queue."
+      <br><br>
+      "Look for the white gate on <span class='teal'>Danube Street</span>. Come by when the lights are on. The house can use company."
+    <<option 'CN'>>
+      你问西里斯能否登门拜访。<<He>>瞥了一眼柜台。“你帮了这么多晚的忙，”<<he>>说，“也该找个没人排队的时候，好好聊一回了。”
+      <br><br>
+      “就在<span class='teal'>多瑙河街</span>，白色大门那户。看见屋里亮灯就进来吧。家里也该有客人坐坐。”
+  <</language>>
+<</if>>
+<br><br><<getouticon>><<lanLink ["Return to the shop","返回店铺"] 'Adult Shop Approach Sirris'>><<endevent>><</lanLink>>
+
+:: Deadwood Reblooms Sirris Estate Evening Invitation
+<<set $outside to 0>><<set $location to 'temple'>><<temple_effects>><<effects>>
+<<if maplebirch.get('Romance').sydney.estateVisitTonight>>
+  <<npc Sydney>><<person1>>
+  <<language>>
+    <<option 'EN'>>
+      You ask Sydney if you can come by the house tonight. "Let me finish up here first." Sydney slides a book back onto the shelf. "Come by <span class='gold'>after 21:00</span>, all right? <<nnpc_Mum 'Sirris'>> will be glad to see you."
+    <<option 'CN'>>
+      你问今晚能不能去西里斯家找悉尼。“等我把这儿的事忙完。”悉尼把手里的书放回架上。“<span class='gold'>21:00 以后</span>来，好吗？<<nnpc_Mum 'Sirris'>>见到你会高兴的。”
+  <</language>>
+<<else>>
+  <<lanSwitch 'You cannot arrange a visit with Sydney right now.' '现在没法和悉尼约好见面。'>>
+<</if>>
+<br><br><<templeicon 'quarters'>><<lanLink ['Return to the temple quarters', '返回神殿宿舍'] 'Temple Quarters'>><<endevent>><</lanLink>>
+
+:: Deadwood Reblooms Sirris Estate Gate
+<<set $outside to 1>><<set $location to 'sirris_estate_outside'>><<effects>>
+<<deadwood-reblooms-sirris-estate-presence>>
+<<if !$Romance.sydney.estate.access>>
+  <<lanSwitch 'The gate is closed. You do not know who lives behind it.' '大门紧闭。你不知道里面住着谁。'>>
+  <br><br>
+<<else>>
+  <<set _leaving_house to ['Deadwood Reblooms Sirris Estate Garden', 'Deadwood Reblooms Sirris Estate Hall'].includes($passagePrev)>>
+  <<language>>
+    <<option 'EN'>>
+      Beyond the white gate, a gravel path forks at the foot of the steps. One branch runs round the side of the house.
+      <br><br>
+      <<if $sydneySeen?.includes('Kylar manor')>>
+        You remember the thorny bushes around <span class='blue'>Kylar's manor</span>. This garden has not been left to grow wild.
+        <br><br>
+      <</if>>
+      <<if _sydney_at_estate>>
+        <<if _leaving_house>>You can hear someone moving about upstairs.
+        <<elseif Time.hour lt 6>>You tap on the door. "Just a second." Sydney’s whisper barely carries through the wood.
+        <<elseif Time.dayState is 'night'>>You ring the bell. Sydney pulls back an upstairs curtain and waves you in.
+        <<else>>Sydney spots you from an upstairs window. "It’s open!"<</if>>
+      <<elseif _sirris_at_estate>>
+        <<if _leaving_house>>You hear Sirris turn the radio up.<<else>>You ring the bell. "Coming!" Sirris calls from inside.<</if>>
+      <<else>>
+        <span class='blue'>You ring the bell. No one answers.</span>
+      <</if>>
+    <<option 'CN'>>
+      白色大门内，碎石路在台阶前分了岔。一条小径沿着屋侧绕向后院。
+      <br><br>
+      <<if $sydneySeen?.includes('Kylar manor')>>
+        你想起<span class='blue'>凯拉尔庄园</span>外那些带刺的灌木。这里的花草没有任其疯长。
+        <br><br>
+      <</if>>
+      <<if _sydney_at_estate>>
+        <<if _leaving_house>>楼上传来脚步声。
+        <<elseif Time.hour lt 6>>你轻轻敲了敲门。“稍等。”隔着门板，你勉强听得清悉尼的低语。
+        <<elseif Time.dayState is 'night'>>门铃一响，悉尼就掀开楼上的窗帘，朝你招手。
+        <<else>>悉尼从楼上的窗口看见了你。“门没锁！”<</if>>
+      <<elseif _sirris_at_estate>>
+        <<if _leaving_house>>屋里收音机的声音大了些。<<else>>你按了门铃。“来了！”屋里传来西里斯的声音。<</if>>
+      <<else>>
+        <span class='blue'>你按了门铃，没人应门。</span>
+      <</if>>
+  <</language>><br><br>
+  <<if _sydney_at_estate or _sirris_at_estate>>
+    <<icon 'sirris/hall.png'>><<lanLink ["Enter Sirris's home (0:01)", '走进西里斯家 (0:01)'] 'Deadwood Reblooms Sirris Estate Hall'>><<pass 1>><<endevent>><</lanLink>><br>
+    <<if $Romance.sydney.estate.access is 'visited' and (!_sydney_at_estate or $sydneySeen.includes('parent')) and !maplebirch.get('Romance').sydney.visitChange.reminder>>
+      <<icon 'sirris/glasshouse.png'>><<lanLink ['Walk round to the back garden (0:01)', '沿小径去后花园 (0:01)'] 'Deadwood Reblooms Sirris Estate Garden'>><<pass 1>><<endevent>><</lanLink>><br>
+    <</if>>
+    <br>
+  <</if>>
+<</if>>
+<<danubeicon>><<lanLink ['Return to Danube Street (0:05)', '返回多瑙河街 (0:05)'] 'Danube Street'>><<pass 5>><<endevent>><</lanLink>>
+
+:: Deadwood Reblooms Sirris Estate Hall
+<<set $outside to 0>><<set $location to 'sirris_estate'>><<effects>>
+<<deadwood-reblooms-sirris-estate-presence>>
+<<if _sirris_at_estate>>
+  <<npc Sirris>><<person1>>
+<<elseif _sydney_at_estate>>
+  <<npc Sydney>><<person1>>
+<</if>>
+<<if !$Romance.sydney.estate.access or (!_sydney_at_estate and !_sirris_at_estate)>>
+  <<lanSwitch 'The house is quiet. You step back outside and pull the door shut.' '屋里安静得很。你退回门外，把门带上了。'>><br><br>
+  <<getouticon>><<lanLink ['Walk back to the gate', '走向大门'] 'Deadwood Reblooms Sirris Estate Gate'>><<endevent>><</lanLink>>
+<<else>>
+  <<if _sydney_at_estate and !$sydneySeen.includes('parent')>>
+    <<lanSwitch '“<<nnpc_Mum "Sirris">> said you might be coming,” Sydney says.' '“<<nnpc_Mum "Sirris">>说你可能会来。”悉尼说。'>>
+    <<if _sirris_at_estate>><<sydneySirrisResemble>><</if>>
+    <<run $sydneySeen.pushUnique('parent')>><br><br>
+  <</if>>
+  <<if $Romance.sydney.estate.access isnot 'visited'>>
+    <<set $Romance.sydney.estate.access to 'visited'>>
+    <<if _sydney_at_estate and Time.hour lt 6>>
+      <<lanSwitch 'Sydney opens the door just wide enough to let you in. "Mind the box. I nearly went over it myself." <<He>> eases the door shut behind you.' '悉尼把门开了条缝，让你侧身进来。“小心脚下的箱子。我刚才差点就绊了一跤。”<<He>>轻轻带上门。'>>
+    <<else>>
+      <<language>>
+        <<option 'EN'>>
+          Coats hang beside a bookcase in the hall. There’s a pair of muddy gardening gloves on the bottom shelf. A box from the shop sticks out from under the stairs.
+          <br><br>
+          <<if _sirris_at_estate>>
+            "Mind the box." Sirris nudges it under the stairs. "I keep meaning to take that back to the shop."
+          <<else>>
+            Sydney opens the door and lets you in. "<<nnpc_Mum 'Sirris'>> left the light on for me," <<he>> says, moving the box from your path.
+          <</if>>
+        <<option 'CN'>>
+          门厅的书架旁挂着几件外套，最底下一层搁着一双沾泥的园艺手套。楼梯底下露出半截店里的货箱。
+          <br><br>
+          <<if _sirris_at_estate>>
+            “当心箱子。”西里斯把它往楼梯底下推了推。“老想着把它带回店里，每回出门都忘。”
+          <<else>>
+            悉尼为你开门。“<<nnpc_Mum 'Sirris'>>给我留了灯。”<<he>>说着，把挡路的箱子搬到一旁。
+          <</if>>
+      <</language>>
+    <</if>>
+  <<else>>
+    <<lanSwitch 'A pair of muddy gardening gloves hangs from the coat rack.' '衣帽架上挂着一双沾泥的园艺手套。'>>
+  <</if>>
+  <<if _sydney_at_estate>>
+    <br><br>
+    <<npc Sydney>><<person1>><<run statusCheck('Sydney')>>
+    <<set _visit_estate to $Romance.sydney.estate>>
+    <<if maplebirch.get('Romance').sydney.estateVisitActive and !_sydney_today.met and !$replayScene and !$statFreeze and !$frozenValues>>
+      <<set _kept_visit to maplebirch.get('Romance').sydney.visitChange.rescheduled, _sydney_today.met to true>>
+    <</if>>
+    <<if _kept_visit>>
+      <<unset _visit_estate.visit_change>>
+      <<lanSwitch 'There are two cups on the hall table. Sydney hands you the warm one. “There. I actually got to make yours this time. Milk?”' '前厅的桌上放着两只杯子。悉尼把还暖着的那只递给你。“这回总算给你泡上了。加奶吗？”'>>
+    <<elseif Time.hour lt 6>>
+      <<lanSwitch 'Sydney puts a finger to <<his>> lips and points upstairs.' '悉尼竖起食指抵在唇边，朝楼上指了指。'>>
+    <<else>>
+      <<language>>
+        <<option 'EN'>>
+          <<if _sydneyStatus.includes('pure')>>
+            Sydney closes the book in <<his>> hands. "I was going to show you the garden," <<he>> says. <span class='teal'>"I'm glad you came."</span>
+          <<elseif isLoveInterest('Sydney') and _sydneyStatus.includes('corrupt')>>
+            Sydney leans over the banister. "You found us." <<He>> smiles. <span class='lewd'>"I can show you my room later."</span>
+          <<else>>
+            Sydney comes down the stairs with a book in <<his>> hands. "There you are," <<he>> says, smiling.
+          <</if>>
+        <<option 'CN'>>
+          <<if _sydneyStatus.includes('pure')>>
+            悉尼合上手里的书。“我正想带你看看花园。”<<he>>说，<span class='teal'>“你来了真好。”</span>
+          <<elseif isLoveInterest('Sydney') and _sydneyStatus.includes('corrupt')>>
+            悉尼倚在楼梯扶手边。“你找到这里啦。”<<He>>笑了，<span class='lewd'>“待会儿我可以带你看我的房间。”</span>
+          <<else>>
+            悉尼拿着书走下楼梯。“你来啦。”<<he>>笑着说。
+          <</if>>
+      <</language>>
+    <</if>>
+    <<deadwood-reblooms-sydney-visit-followup>>
+  <<elseif _sirris_at_estate and maplebirch.get('Romance').sydney.visitChange.door()>>
+    <br><br><<lanSwitch '“Come in. Just me, I’m afraid. Sydney rang from the temple earlier. Someone’s tracked mud all through the quarters.” Sirris nods towards the kitchen. “Cup of tea?”' '“进来吧，就我一个。悉尼从神殿打过电话，说是有人把泥一路踩进了宿舍。”西里斯朝厨房偏了偏头。“喝杯茶吗？”'>>
+  <</if>>
+  <br><br>
+  <<icon 'sirris/living-room.png'>><<lanLink ['Living room', '客厅'] 'Deadwood Reblooms Sirris Estate Living Room'>><<endevent>><</lanLink>><br>
+  <<icon 'sirris/study.png'>><<lanLink ['Study', '书房'] 'Deadwood Reblooms Sirris Estate Study'>><<endevent>><</lanLink>><br>
+  <<kitchenicon 'stove'>><<lanLink ["Kitchen", "厨房"] 'Deadwood Reblooms Sirris Estate Kitchen'>><<endevent>><</lanLink>><br>
+  <<bathroomicon 'bath'>><<lanLink ["Bathroom", "浴室"] 'Deadwood Reblooms Sirris Estate Bathroom'>><<endevent>><</lanLink>><br>
+  <br>
+  <<bedroomicon>><<lanLink ["Go upstairs to Sydney's room", '上楼去悉尼的房间'] 'Deadwood Reblooms Sirris Estate Sydney Room'>><<endevent>><</lanLink>><br>
+  <br>
+  <<getouticon>><<lanLink ['Return to the front garden (0:01)', '返回前花园 (0:01)'] 'Deadwood Reblooms Sirris Estate Gate'>><<pass 1>><<endevent>><</lanLink>>
+<</if>>

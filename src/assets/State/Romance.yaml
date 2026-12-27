@@ -1,4 +1,6 @@
+# 仅 state 写入 V.Romance。设备价格和经营参数由模块读取。
 state:
+  # 惠特尼的日常互动按游戏日限次，-1 表示尚未发生。
   whitney:
     # 救援后在学校谈话的日期。
     aftercare_day: -1
@@ -8,6 +10,7 @@ state:
     music_day: -1
     # 在喷泉边相处的日期。
     park_day: -1
+  # 凯拉尔的日常、庄园和梦境分别推进。
   kylar:
     # 上次在庄园打游戏的游戏日。
     game_day: -1
@@ -65,8 +68,11 @@ state:
       talk_vow: ''
       # 入梦前掌握的线索。
       known:
+        # 已听主教讲过祭坛往事。
         bishop: false
+        # 格威岚提过凯拉尔的父母。
         gwylan: false
+        # 已听过奥利加的来历。
         auriga: false
       # 听过主教对奥利加的解释。
       auriga_heard: false
@@ -76,135 +82,82 @@ state:
       gwylan_talk: false
       # 向主教问过庄园。
       bishop_talk: false
+  # 悉尼的邀请长期有效，节日约定按年份区分，日常活动只留当天的记录。
   sydney:
-    # 年份与日期标记阻止节庆和日常对话重复触发，dorm_scene 只记录神殿宿舍当前入口。
-    # 年份初始为 0，天数初始为 -1。
-    # 罗宾万圣节剧情已推进到的年份。
-    robin_halloween_year: 0
-    # 惠特尼万圣节剧情已推进到的年份。
-    whitney_halloween_year: 0
-    # 与凯拉尔度过万圣夜的年份。
-    kylar_halloween_year: 0
-    # 悉尼万圣节剧情已推进到的年份。
-    halloween_year: 0
-    # 圣诞节剧情已推进到的年份。
-    christmas_year: 0
-    # 万圣节留宿已发生的年份。
-    halloween_rest_year: 0
-    # 圣诞节留宿已发生的年份。
-    christmas_rest_year: 0
-    # 西里斯庄园万圣节探访已发生的年份。
-    sirris_halloween_visit_year: 0
-    # 上次在解剖示范后借阅课堂笔记的游戏日。
-    science_notes_day: -1
-    # 是否已收到神殿宿舍的邀请。
-    dorm_invited: false
-    # 是否已到访过神殿宿舍。
-    dorm_visited: false
-    # 神殿宿舍当前入口标识，决定从哪个场景进入。
-    dorm_scene: bed
-    # 万圣节对话已推进到的年份。
+    # 万圣夜须按顺序去见罗宾、惠特尼、凯拉尔和悉尼。留宿后到次日见过西里斯才结束。
+    halloween:
+      # 10 月 31 日当晚的年份，次日早晨仍属这一场。
+      year: 0
+      # 已完成的最后一站。rest 表示已留宿，morning 表示西里斯已来过。
+      stage: ''
+    # 留宿期间的谈话与是否留宿分开记，玩家可以直接睡到早上。
     halloween_talk_year: 0
-    # 圣诞节对话已推进到的年份。
+    # 上次陪悉尼过圣诞的年份。
+    christmas_year: 0
+    # 答应留宿才会改变悉尼当晚至次日 6:00 的日程。
+    christmas_rest_year: 0
+    # 上次在宿舍聊圣诞的年份，不留宿也能聊。
     christmas_talk_year: 0
-    # 上次阅读事件的游戏日。
-    read_day: -1
-    # 上次交谈事件的游戏日。
-    talk_day: -1
-    # 上次调戏事件的游戏日。
-    tease_day: -1
-    # 上次衣柜事件的游戏日。
-    wardrobe_day: -1
-    # 上次花园事件的游戏日。
-    garden_day: -1
-    # 上次宿舍事件的游戏日。
-    quarters_day: -1
-    # 上次神殿沐浴事件的游戏日。
-    temple_bath_day: -1
-    # 沐浴后返回的地点标识。
-    bath_return: temple
-    # 上次试炼对话的游戏日。
-    trial_talk_day: -1
-    # 上次触碰事件的游戏日。
-    touch_day: -1
-    # 上次触碰的部位标识，空串表示未发生。
-    touch_part: ''
-    # 神殿宿舍与西里斯庄园共用一次夜醒机会，故合并为一个游标。
-    night_wake_day: -1
-    # 西里斯庄园的邀请、初访和每日互动随当前存档保存。
+    # 宿舍和西里斯家的准入进度均为空、invited（受邀）、visited（到访）三种。
+    dorm: ''
+    # 同一场景可从床铺、屏风等处开始，结束时仍需知道来处。
+    dorm_scene: bed
+    # 按 Time.days 换日。只写今天做过的事，跨午夜留宿不会刷新。
+    # 庄园活动加 estate_，与神殿花园等同名活动分开。touch 记部位，bath 记浴室里的人，离开后为 done。
+    daily:
+      # 游戏日变化时整组替换，未做过的事不占字段。
+      day: -1
+    # 西里斯家。登门许可与单次预约互不影响。
     estate:
-      # 是否已受邀。
-      invited: false
-      # 是否已初访。
-      visited: false
-      # 约定到访的游戏日。只有当面答应改期后才更新。
+      # 首次从正门进去后才可以走侧径。
+      access: ''
+      # 约好哪天见面。临时改约先记在 visit_change，答应后才改这里。
       visit_day: -1
-      # 悉尼在约定时段接待过玩家的游戏日。
-      visit_met_day: -1
-      # 上次家人对话的标识。
+      # 在客厅听悉尼说完，或请西里斯放下笔。
       family_talk: ''
-      # 上次凯拉尔相关对话的标识。
+      # 在后花园谈起凯拉尔时的回应。
       kylar_talk: ''
-      # 上次书房事件的游戏日。
-      study_day: -1
-      # 最近一次整理讲义时，是否在获得经验前发现了科学错误。
-      study_insight: false
-      # 上次花园事件的游戏日。
-      garden_day: -1
-      # 上次厨房事件的游戏日。
-      kitchen_day: -1
-      # 上次房间事件的游戏日。
-      room_day: -1
-      # 上次调戏事件的游戏日。
-      tease_day: -1
-      # 上次食谱事件的游戏日。
-      recipe_day: -1
-      # 上次沐浴探访的游戏日。
-      bath_visit_day: -1
-      # 上次沐浴时的访客标识，空串表示无人。
-      bath_visitor: ''
-      # 上次与西里斯单独闲聊的游戏日。
-      sirris_talk_day: -1
-      # 上次在庄园吃晚饭的游戏日。
-      dinner_day: -1
-      # 上次雨雪天在温室躲雨的游戏日。
-      garden_rain_day: -1
-      # 上次"西里斯就在楼下"楼上互动的游戏日。
-      upstairs_tension_day: -1
+  # 罗宾的个人收支、店铺、同伴活动和神殿进度。
   robin:
-    # 玩家和罗宾合开店铺，双方各占一半。
+    # 店铺合伙款均以便士计，双方各占一半。罗宾的个人储备另用英镑。
     investment:
       # 是否已同意合伙。
       agreed: false
-      # 店铺现金与分红前须留足的周转金，单位为便士。
+      # 店铺现有资金，含尚未动用的专款。
       treasury: 0
+      # 结算后留在店里的最低周转金。
       reserve: 100000
-      # 玩家与罗宾各自垫付的款项。
+      # 分红前先留足尚未还清的垫款。
       loans:
+        # 尚未还给玩家的垫款。
         pc: 0
+        # 尚未还给罗宾的垫款。
         partner: 0
-      # 暂不能分配的金额。
+      # 银行划入、尚未用于开店或经营的专款，也计入玩家垫款。
       restricted: 0
-      # 累计投入和已返还的本金。
+      # 玩家累计投入的现金，不含银行专款。
       contributed: 0
+      # 累计归还给玩家的本金。
       returned: 0
-      # 本期收入与支出。
+      # 累计营业收入，不含双方垫款。
       income: 0
+      # 累计营业支出，不含还款和分红。
       expenses: 0
-      # 待领分红。
+      # 已付给玩家的累计分红。
       dividends: 0
-      # 罗宾可支配的现金。
+      # 待转入罗宾个人储备的还款和分红。
       partner_cash: 0
-      # 下次结算日与上期结算结果。
+      # 最早可以分红的游戏日，到期后按周日结账。
       next_settlement: -1
+      # 最近结算日、当时累计收支及当周每人的分红，首次结算前为空。
       report: null
     # 帮过忙的摊位，每次添置设备后清除相应记录。
     helped: []
     # 罗宾在神殿的入会、值勤和誓约。
     temple:
-      # 当前阶段。
+      # 入殿考验、入会和立誓的进度。
       stage: none
-      # 玩家是否与罗宾完成了承诺仪式。
+      # 与罗宾立誓后记为 Robin，原版悉尼誓约单独保留。
       temple_promised: ''
       # 距下次例行检查的天数。
       chastity_timer: 30
@@ -214,7 +167,7 @@ state:
       exam_day: -1
       # 上次和罗宾准备考验的日期。
       prepared_day: -1
-      # 短暂会面占用的时间和原版日程。
+      # 陪同前的原版日程，结束后恢复。
       visit_override: null
       # 交谈前的住处，结束后用于返回。
       talk_home: null
@@ -228,7 +181,7 @@ state:
         sydney: false
         # 是否已回应。
         replied: false
-      # 累计完成的勤务。
+      # 累计完成的勤务。attendance 首次出勤时才记录当天已给的最高分。
       service: 0
       # 罗宾在神殿积累的恩典。
       grace: 0
@@ -274,7 +227,7 @@ state:
       dual_promise: false
       # 湖底誓约的调查、仪式和共梦。
       secret:
-        # 当前阶段。
+        # 湖底誓约从调查到仪式结束的进度。
         stage: none
         # 已经在抄写室比对异教残页和旧誓词。
         folio: false
@@ -306,7 +259,7 @@ state:
           active: false
           # 发生日期。
           day: -1
-          # 当前阶段。
+          # 共梦进行到的场景。
           stage: 0
           # 本阶段已完成的回合数。
           round: 0
@@ -358,7 +311,7 @@ state:
       transformation_kind: ''
       # 上次捐款日期。
       donation_day: -1
-      # 捐款金额。
+      # 这次捐款的便士数，结果页读取后清零。
       donation_amount: 0
       # 是否已谈过锁扣。
       clasp_discussed: false
@@ -370,33 +323,31 @@ state:
       choir: false
       # 上次与罗宾合练圣歌的日期。
       choir_day: -1
-    # 柠檬水摊位的改造等级。
+    # 柠檬水摊的设备等级，与热巧克力摊分别升级。
     lemonade: 0
-    # 巧克力摊位的改造等级。
+    # 热巧克力摊的设备等级。
     chocolate: 0
     # 家教业务是否已开办。
     tutor: false
     # 店铺是否已开张。
     shop: false
-    # 店铺开办所处的阶段。
+    # 依次为 none、planning、applied、site、inspected、permitted。领证后仍需另行开张。
     shop_stage: none
-    # 提交开店申请的游戏日。
+    # 提交申请的游戏日，次日起才能验店。
     shop_application_day: -1
-    # 店铺验收的游戏日。
+    # 验店的游戏日，次日起才能领证。
     shop_inspection_day: -1
-    # 银行是否已提供开店支持。
+    # 玩家是否已经从银行存款垫付过开店款。
     shop_bank_supported: false
     # 玩家为摊位或店铺垫付的借款（英镑），PC 的 $money 使用便士。
     loan: 0
-    # 店铺库存量。
+    # 新品原料的箱数。帮工用一箱，售罄后一次补三箱。
     shop_stock: 0
-    # 最近一次补货的协助者与实付英镑，结果页只读取收据。
+    # 补货时在场的店员或罗宾与实付金额（英镑），结果页只读。
     shop_receipt: null
-    # 店铺雇员数。
-    shop_staff: 0
     # 当前查看的应聘来源，孤儿院应聘者与外来店员分别保存。
     shop_applicant: adult
-    # 已聘人员的持久 NPC 键，按聘用顺序保存。
+    # 按入职顺序保存已聘店员的 $per_npc 键，工资和轮班只看这份名单。
     shop_roster: []
     # 店铺是否经营鲜花。
     shop_flowers: false
@@ -408,7 +359,7 @@ state:
     shop_balloons: false
     # 气球支线当前走向。
     balloon: none
-    # 气球小游戏累计胜场。
+    # 帮忙卖柠檬水时赢过气球摊的次数，满三次结束比试。
     balloon_wins: 0
     # 上次气球小游戏发生的游戏日。
     balloon_day: -1
@@ -424,20 +375,23 @@ state:
     fish_cooked: false
     # 柠檬水摊是否添置了便携烤架，店铺使用自身的厨房设备。
     fish_grill: false
-    # 当日鲜鱼售出数量，供摊位与店铺共用。
+    # 上次卖烤鱼的游戏日，新一天首次出售时清空当日累计。
     fish_sold_day: -1
+    # 这一天已经卖出的份数，摊位和店铺合计最多三份。
     fish_sold_today: 0
     # 当日烤鱼销售中罗宾的净收入，单位英镑。
     fish_earnings_today: 0
-    # 本次交付的鱼种、数量与返回地点。
+    # 正在查看做法的鱼种。
     fish_selection: ''
-    # 鲜花摊当前选中的花种，与 fish_selection 同构，供店铺进货使用。
-    flower_selection: ''
+    # 本次选中的烤鱼份数，确认出售时再检查库存和当日余量。
     fish_amount: 1
+    # 交鱼后回到摊位（stall）或店铺（shop）。
     fish_return: stall
-    # 和罗宾在海滩钓鱼的游戏日、进行状态及开始时的累计渔获。
+    # 上次在海滩和罗宾钓鱼的游戏日。
     fish_date_day: -1
+    # 经原版钓鱼流程返回时，是否还有罗宾同行的后续。
     fish_date_active: false
+    # 出发时的累计渔获，用来判断本次有没有钓到鱼。
     fish_date_catch_start: 0
     # 上次结算所在的周序号，-1 表示尚未结算。
     week: -1
@@ -472,21 +426,17 @@ state:
       work_day: -1
     # 已处理家教日程的最新游戏日。
     tutor_day: -1
-    # 家教累计课时。
+    # 家教累计课时。按上课前的次数依次轮换数学、语文、科学。
     tutor_lessons: 0
-    # 本周实际完成的家教日期。
+    # 本周已授课的游戏日，玩家陪同和罗宾独自授课都只记一次。
     tutor_week: []
-    # 当前家教科目索引。
-    tutor_subject: 0
     # 上次看店的游戏日。
     shop_day: -1
-    # 摊位、店铺与校园各自限一次，日期标记由当前存档保存，不占用原版 $daily。
-    # 上次摊位试吃的游戏日。
-    stall_taste_day: -1
     # 上次店铺试吃的游戏日。
     shop_taste_day: -1
+    # 上次付款的 SugarCube 回合，重绘订单页时不再扣款或耗时。
     shop_purchase_turn: -1
-    # 上次促销活动的游戏日。
+    # 上次触发店内顾客闲谈的游戏日。
     sale_event_day: -1
     # 上次校园饮品事件的游戏日。
     school_drinks_day: -1
@@ -494,11 +444,9 @@ state:
     school_wake_day: -1
     # 医生游戏：PC 教罗宾玩的那个游戏。
     doctor:
-      # 罗宾学到哪一步。
-      stage: 0
       # 上次提出邀请的游戏日，用于限制每天一次。
       day: -1
-      # 累计玩过的次数，玩够两次罗宾就会自己开口。
+      # 已完成的次数，满两次后解锁交换角色。
       count: 0
       # 已进入互动、尚未结算的这一次游戏。
       active: false
@@ -530,8 +478,9 @@ state:
       tentacle_day: -1
       # 已度过的触手遭遇次数，用于区分第一场与之后。
       tentacle_wave: 0
-      # 本次平原探索的步数与伏击判定。
+      # 本次在触手平原走过的步数。
       tentacle_steps: 0
+      # 这次探索是否触发了伏击。
       tentacle_ambush: false
       # 本次寻找期间已经安慰罗宾的次数，每次遭遇后限一次。
       tentacle_close: 0

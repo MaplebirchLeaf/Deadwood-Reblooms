@@ -194,7 +194,7 @@
     <<if _shrine_promise lt 0 and _shrine.favour is _shrine_module.day>><<exit>><</if>>
     <<if $_shrine_favour_fruit and !_shrine_module.shrine.strawberries>><<exit>><</if>>
   <</if>>
-  <<set _shrine.favour to _shrine_module.day, _shrine.favour_result to $_shrine_favour, _shrine.favour_late to _shrine_promise gte 0 and _shrine_module.day gt _shrine_promise>>
+  <<set _shrine.favour to _shrine_module.day, _shrine.scene to 'favour', _shrine.step to $_shrine_favour, _shrine.favour_late to _shrine_promise gte 0 and _shrine_module.day gt _shrine_promise>>
   <<set $_shrine_favour_love to 0, $_shrine_favour_will to 0>>
   <<switch $_shrine_favour>>
     <<case 'stay'>>
@@ -207,7 +207,7 @@
       <<set $_shrine_favour_will to -2>>
     <<case 'deliver'>>
       <<tending_give 'strawberry' -1>><<set $_shrine_favour_love to _shrine.favour_late ? 1 : 2, $_shrine_favour_will to -1, _shrine.promise to -1>>
-      <<if _shrine.favour_late>><<set _shrine.favour_result to 'late'>><</if>>
+      <<if _shrine.favour_late>><<set _shrine.step to 'late'>><</if>>
     <<case 'apology'>>
       <<set $_shrine_favour_love to _shrine.favour_late ? -1 : 0, $_shrine_favour_will to -2, _shrine.promise to -1>>
   <</switch>>
@@ -227,7 +227,7 @@
       <<getouticon>><<lanLink [_shrine_return is 'veranda' ? 'Return to the veranda' : _shrine_return is 'pond' ? 'Return to the pond' : 'Return to the courtyard', _shrine_return is 'veranda' ? '回到廊下' : _shrine_return is 'pond' ? '回到池边' : '返回神社庭院'] `_shrine_return is 'veranda' ? 'Deadwood Reblooms Raven Shrine Veranda' : _shrine_return is 'pond' ? 'Deadwood Reblooms Raven Shrine Pond' : 'Deadwood Reblooms Raven Shrine'`>>
         <<deadwood-reblooms-raven-shrine-context>>
         <<if _shrine_travel and _shrine.stage is 3 and $location is 'forest_raven_shrine'>>
-          <<set _shrine.scene to '', _shrine.step to '', _shrine.favour_result to ''>><<endevent>>
+          <<set _shrine.scene to '', _shrine.step to ''>><<endevent>>
         <</if>>
       <</lanLink>><br>
     <</capture>>
@@ -269,51 +269,6 @@
   <</if>>
   <<if maplebirch.get('Finance')?.realEstate.residents.members('lakeside').includes('Tsukihan')>>
     <<lanSwitch ' Tsukihan spends the night at Forest Lake Manor.' '月羽晚上住在森林湖庄园。'>>
-  <</if>>
-<</widget>>
-
-<<widget 'deadwood-reblooms-raven-shrine-journal'>>
-  <<set _shrine_module to maplebirch.get('MoreTransformations')>>
-  <<if _shrine_module and $MoreTransformations?.shrine>>
-    <<set _shrine_note to $MoreTransformations.shrine>>
-    <<if (_shrine_note.feeds gt 0 and _shrine_note.stage is 0) or _shrine_note.stage is 1 or _shrine_note.stage is 2 or _shrine_note.promise gte 0 or (_shrine_note.wish.ready and !_shrine_note.wish.returned)>>
-      <li>
-        <<switch _shrine_note.stage>>
-          <<case 0>>
-            <<if _shrine_note.feeds gte 3>>
-              <<lanSwitch 'A raven has a letter for you.' '有只渡鸦要给你送信。'>>
-            <<elseif $MoreTransformations.raven.fed is _shrine_module.day>>
-              <<lanSwitch 'The ravens have eaten today. Come back tomorrow.' '渡鸦今天已经吃过了，明天再来。'>>
-            <<else>>
-              <<lanSwitch 'Look for the ravens and feed them again.' '去找渡鸦，再喂它们一次。'>>
-            <</if>>
-          <<case 1>>
-            <<lanSwitch 'Take the ravens’ letter to Gwylan at the forest shop.' '把渡鸦的信带给森林商店的格威岚。'>>
-          <<case 2>>
-            <<if Weather.bloodMoon>>
-              <<lanSwitch 'Look for the split beech in the forest after the blood moon passes.' '等血月过去，再去森林里找那棵分叉的山毛榉。'>>
-            <<else>>
-              <<lanSwitch 'Look for the split beech past the old churchyard turnoff.' '过了老教堂墓地岔口，留意那棵分叉的山毛榉。'>>
-            <</if>>
-          <<case 3>>
-            <<if _shrine_note.promise gte 0>>
-              <<if _shrine_module.day gt _shrine_note.promise or _shrine_module.day is _shrine_note.promise and Time.hour gte 18>>
-                <span class='red'><<lanSwitch 'The day you promised to bring strawberries has passed. Speak with Tsukihan at the shrine.' '约好送草莓的日子已经过了。去神社和月羽说说吧。'>></span>
-              <<else>>
-                <<capture _shrine_note>><<language>>
-                  <<option 'EN'>>
-                    You promised to bring Tsukihan a portion of strawberries by 18:00 on <span @class='_shrine_note.promise is _shrine_module.day ? "pink" : "gold"'><<deadwood-reblooms-journal-date _shrine_note.promise>></span>.
-                  <<option 'CN'>>
-                    你答应在<span @class='_shrine_note.promise is _shrine_module.day ? "pink" : "gold"'><<deadwood-reblooms-journal-date _shrine_note.promise>></span>18:00前给月羽带一份草莓。
-                <</language>><</capture>>
-              <</if>>
-            <</if>>
-            <<if _shrine_note.wish.ready and !_shrine_note.wish.returned>>
-              <<if _shrine_note.promise gte 0>><br><</if>><<lanSwitch 'Your wish has come true. You can return to the shrine to give thanks.' '绘马上的心愿已实现，可以回神社还愿。'>>
-            <</if>>
-        <</switch>>
-      </li>
-    <</if>>
   <</if>>
 <</widget>>
 

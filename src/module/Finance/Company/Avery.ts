@@ -1,5 +1,5 @@
 import type Company from './Company';
-import PrivateCards, { type PrivateCardsState } from './PrivateCards';
+import PrivateCards, { privateCardsPassage, type PrivateCardsState } from './PrivateCards';
 
 export interface CompanyAveryState {
   talk_day: number;
@@ -53,7 +53,7 @@ export default class CompanyAvery {
       }
       this.advanceDate();
       // 原版继续控制酒类、最后一局及离场，支线中断只结清自带的筹码。
-      if (V.Finance.company.avery.cards.active && !['Avery Cards 6', 'Deadwood Reblooms Company Cards'].includes(core.passage.title)) this.cards.close();
+      if (V.Finance.company.avery.cards.mode && !['Avery Cards 6', privateCardsPassage].includes(core.passage.title)) this.cards.close();
     });
   }
 

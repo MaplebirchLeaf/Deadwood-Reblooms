@@ -2,9 +2,9 @@
 
 <!-- 罗宾路线的三种收尾共用同一段引导，原版选择与结算保持不变。 -->
 <<widget 'deadwood-reblooms-halloween-robin-guide'>>
-  <<deadwood-reblooms-halloween-visit 'robin_halloween_year'>>
+  <<if !maplebirch.get('Romance').sydney.halloween>><<deadwood-reblooms-halloween-visit 'robin'>><</if>>
   <<set $_whitney_halloween_time to Time.month is 10 and Time.monthDay is 31 and (Time.hour lt 23 or (Time.hour is 23 and Time.minute lte 54))>>
-  <<if $_whitney_halloween_time and $halloween is 1 and $halloween_whitney_proposed isnot 1 and !$kylar.halloween.wentUpstairsWithPc and $Romance.sydney.whitney_halloween_year isnot Time.year and C.npc.Whitney.init is 1 and C.npc.Whitney.state isnot 'dungeon' and !$possessed and !$replayScene and !$statFreeze>>
+  <<if $_whitney_halloween_time and $halloween is 1 and $halloween_whitney_proposed isnot 1 and !$kylar.halloween.wentUpstairsWithPc and maplebirch.get('Romance').sydney.halloween is 'robin' and C.npc.Whitney.init is 1 and C.npc.Whitney.state isnot 'dungeon' and !$possessed and !$replayScene and !$statFreeze>>
     <br><br>
     <<language>>
       <<option 'EN'>>
@@ -17,9 +17,9 @@
 
 <<widget 'deadwood-reblooms-halloween-kylar-guide'>>
   <!-- 入口仅接在惠特尼路线收尾，拒绝同行不记为完成拜访。 -->
-  <<if $Romance.sydney.robin_halloween_year is Time.year>><<deadwood-reblooms-halloween-visit 'whitney_halloween_year'>><</if>>
+  <<if maplebirch.get('Romance').sydney.halloween is 'robin'>><<deadwood-reblooms-halloween-visit 'whitney'>><</if>>
   <<set _kylar_halloween_time to (Time.month is 10 and Time.monthDay is 31) or (Time.month is 11 and Time.monthDay is 1 and (Time.hour lt 5 or (Time.hour is 5 and Time.minute lte 54)))>>
-  <<if _kylar_halloween_time and $Romance.sydney.robin_halloween_year is Time.year and $Romance.sydney.whitney_halloween_year is Time.year and ($kylar.halloween.invitedPcToPark or C.npc.Kylar.love gte 60) and !$kylar.halloween.metPcInPark and C.npc.Kylar.init is 1 and C.npc.Kylar.state is 'active' and !$possessed and !$replayScene and !$statFreeze>>
+  <<if _kylar_halloween_time and maplebirch.get('Romance').sydney.halloween is 'whitney' and ($kylar.halloween.invitedPcToPark or C.npc.Kylar.love gte 60) and !$kylar.halloween.metPcInPark and C.npc.Kylar.init is 1 and C.npc.Kylar.state is 'active' and !$possessed and !$replayScene and !$statFreeze>>
     <br><br>
     <<if Time.month is 10 and Time.hour lt 21>>
       <<language>>
@@ -43,13 +43,13 @@
 
 <<widget 'deadwood-reblooms-halloween-visit'>>
   <<if !$replayScene and !$statFreeze and ((Time.month is 10 and Time.monthDay is 31) or (Time.month is 11 and Time.monthDay is 1 and Time.hour lt 7))>>
-    <<set $Romance.sydney[_args[0]] to Time.year>>
+    <<set $Romance.sydney.halloween to { year: Time.year, stage: _args[0] }>>
   <</if>>
 <</widget>>
 
 <<widget 'deadwood-reblooms-halloween-kylar-visit'>>
-  <<if $Romance.sydney.robin_halloween_year is Time.year and $Romance.sydney.whitney_halloween_year is Time.year and $kylar.halloween.metPcInPark>>
-    <<deadwood-reblooms-halloween-visit 'kylar_halloween_year'>>
+  <<if maplebirch.get('Romance').sydney.halloween is 'whitney' and $kylar.halloween.metPcInPark>>
+    <<deadwood-reblooms-halloween-visit 'kylar'>>
     <<if maplebirch.get('Romance').sydney.canVisitHalloween and (Time.month is 10 or Time.hour lt 6 or Time.minute lt 50)>>
       <br><br>
       <<lanSwitch 'The streets are still loud. You could stop at the temple on the way back and see if Sydney is still up.' '街上还闹着。回去的路上可以到神殿看看，悉尼或许还没歇下。'>>
@@ -79,7 +79,7 @@
 <!-- 在选择留下时记下最后一站，跨过清晨或读档都不会重复发放。 -->
 <<widget 'deadwood-reblooms-sydney-halloween-settle'>>
   <<if maplebirch.get('Romance').sydney.canVisitHalloween>>
-    <<deadwood-reblooms-halloween-visit 'halloween_year'>>
+    <<deadwood-reblooms-halloween-visit 'sydney'>>
     <<npcincr Sydney love 1>><<stress -2>>
     <<earnFeat 'Deadwood Reblooms Four Halloween Visits'>>
     <<set _halloween_minutes to _args[0]>><<pass _halloween_minutes>>
@@ -89,7 +89,7 @@
 <<widget 'deadwood-reblooms-sydney-halloween-rest'>>
   <<if _festival_night>>
     <<if _dorm_access>>
-      <<templeicon 'quarters'>><<lanLink ['Go to the quarters with Sydney (0:01)', '跟悉尼去宿舍 (0:01)'] 'Deadwood Reblooms Sydney Dorm'>><<set $Romance.sydney.dorm_invited to true, $Romance.sydney.halloween_rest_year to Time.year>><<pass 1>><</lanLink>><br>
+      <<templeicon 'quarters'>><<lanLink ['Go to the quarters with Sydney (0:01)', '跟悉尼去宿舍 (0:01)'] 'Deadwood Reblooms Sydney Dorm'>><<set $Romance.sydney.dorm to $Romance.sydney.dorm || 'invited', $Romance.sydney.halloween.stage to 'rest'>><<pass 1>><</lanLink>><br>
     <</if>>
     <<templeicon 'pew'>><<lanLink ['Stay with Sydney until morning', '陪悉尼坐到天亮'] 'Deadwood Reblooms Sydney Halloween Morning'>><<pass _minutes_until_sirris>><</lanLink>><br>
   <<elseif _sirris_morning>>
@@ -587,7 +587,7 @@
 :: Deadwood Reblooms Sydney Halloween Morning
 <<set $outside to 0>><<set $location to 'temple'>><<temple_effects>><<effects>>
 <<npc Sydney 1>><<person1>><<npc Sirris 2>><<person2>><<run statusCheck('Sydney')>>
-<<set $Romance.sydney.sirris_halloween_visit_year to Time.year>>
+<<set $Romance.sydney.halloween.stage to 'morning'>>
 <<language>>
   <<option 'EN'>>
     A car pulls up outside the temple. Sydney is still folding the blanket when Sirris comes up the steps.

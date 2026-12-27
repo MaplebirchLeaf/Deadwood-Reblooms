@@ -1,0 +1,130 @@
+:: Deadwood Reblooms Robin Shop Shift Widgets [widget]
+
+<<widget 'deadwood-reblooms-robin-shop-regular'>>
+  <<if $per_npc.deadwood_reblooms_robin_shop_regular>>
+    <<loadNPC 1 'deadwood_reblooms_robin_shop_regular'>>
+  <<else>>
+    <<generateNPC 2 a>>
+    <<set $NPCList[1].drinkPreference to maplebirch.get('DeadwoodReblooms').random.int(1, 2) is 1 ? 'lemonade' : 'cocoa'>>
+    <<saveNPC 1 'deadwood_reblooms_robin_shop_regular'>>
+  <</if>>
+<</widget>>
+
+:: Deadwood Reblooms Robin Shop Shift
+<<set $outside to 0>><<set $location to 'deadwood_reblooms_robin_shop'>><<effects>><<npc Robin>><<person1>>
+<<if maplebirch.get('Romance').robin.shop.canWork>>
+  <<set _robin_regular_met to $per_npc.deadwood_reblooms_robin_shop_regular?.name_known is 1>>
+  <<deadwood-reblooms-robin-shop-regular>>
+  <<set _robin_regular to $per_npc?.deadwood_reblooms_robin_shop_regular>>
+  <<if !_robin_regular_met>>
+    <<lanSwitch '“Have you two met?” Robin asks. “This is <<= _robin_regular.name>>.”' '“你俩见过吗？”罗宾问。“这位是<<= _robin_regular.name>>。”'>>
+  <<else>>
+    <<lanSwitch 'You spot <<= _robin_regular.name>> at the head of the queue.' '排在最前面的是<<= _robin_regular.name>>。'>>
+  <</if>>
+  <<if _robin_regular.shop_orders gte 3>>
+    <<lanSwitch '“The usual, please.”' '“老样子。”'>>
+  <<elseif _robin_regular.drinkPreference is 'lemonade'>>
+    <<lanSwitch '“Lemonade, please. Easy on the sugar.”' '“一杯柠檬水，少放点糖。”'>>
+  <<else>>
+    <<lanSwitch '“Hot chocolate, please. Just a little sugar.”' '“热巧克力。糖放一点就好。”'>>
+  <</if>>
+  <br><br>
+  <<lanSwitch '“I was going to put a special on,” Robin says. Two more customers join the queue. “Could you take the till?”' '“我还想做点特饮呢。”说话间，队尾又来了两个人。“你能帮我收钱吗？”'>>
+  <<set $NPCList[1].name_known to 1>><<saveNPC 1 'deadwood_reblooms_robin_shop_regular'>>
+  <br><br>
+  <<icon 'robin/shop-drinks.png'>><<lanLink ["Help Robin make the special", '帮罗宾做特饮'] 'Deadwood Reblooms Robin Shop Shift Result'>><<set $phase to 'special'>><</lanLink>><br>
+  <<shopicon 'register'>><<lanLink ['Take the till', '帮忙收银'] 'Deadwood Reblooms Robin Shop Shift Result'>><<set $phase to 'till'>><</lanLink>>
+<<else>>
+  <<lanSwitch 'The queue has cleared.' '店里的客人已经散了。'>>
+<</if>>
+<br><br><<getouticon>><<lanLink ['Return inside the shop', '返回店内'] 'Deadwood Reblooms Robin Shop'>><</lanLink>>
+
+:: Deadwood Reblooms Robin Shop Shift Result
+<<set _shift to $phase>><<unset $phase>>
+<<set $outside to 0>><<set $location to 'deadwood_reblooms_robin_shop'>><<effects>><<npc Robin>><<person1>>
+<<if ['special', 'till'].includes(_shift) and maplebirch.get('Romance').robin.shop.work(_shift is 'special')>>
+  <<deadwood-reblooms-robin-shop-regular>>
+  <<set _robin_regular to $per_npc?.deadwood_reblooms_robin_shop_regular>>
+  <<if _shift is 'special'>>
+    <<if _robin_regular.shop_specials gt 1>>
+      <<lanSwitch '“Same as last time?” Robin asks. The customer grins. “I was hoping you’d ask.”' '“还要上回那种吗？”罗宾问。客人笑了。“就等你这句话呢。”'>>
+    <<else>>
+      <<lanSwitch '“Can we try something a bit different?” Robin asks. “If you don’t like it, I’ll make you another.”' '“今天换个喝法行吗？”罗宾问。“要是不喜欢，我再给你做一杯。”'>>
+    <</if>>
+    <<npcincr Robin dom 2>><<gdom>>
+  <<else>>
+    <<set _clerk to $per_npc[maplebirch.get('Romance').robin.shop.attendantKey]>>
+    <<language>>
+      <<option 'EN'>>
+        You take the till and call out the orders to Robin.
+        <<if _clerk?.shop_orphan>>
+          <<if _clerk.shop_experience gte 4>>
+            “Two lemonades for the lady by the...” Robin looks round. Your fellow orphan is already setting the glasses down in front of her. “Oh. Thanks!”
+          <<else>>
+            “Wait, they’ve already paid!” Robin catches up with your fellow orphan. “They spilt the first one. I said I’d make them another.”
+          <</if>>
+        <<elseif _clerk>>
+          The employee takes over the till. Robin counts the remaining coins with you,
+          then moves a small pile into the float for tomorrow.
+        <<else>>
+          Robin catches you putting a pound coin in with the fifty-pence pieces. "You’re going to be fifty pence short," <<he>> says,
+          trying not to laugh. You sort it out before the next customer reaches the counter.
+        <</if>>
+      <<option 'CN'>>
+        你一边找零，一边把客人点的饮料报给罗宾。
+        <<if _clerk?.shop_orphan>>
+          <<if _clerk.shop_experience gte 4>>
+            “两杯柠檬水，给那边那位……”罗宾一回头，孤儿院的同伴已经把杯子放在人家面前了。“啊，送到了。谢谢！”
+          <<else>>
+            “等等，钱收过啦！”罗宾追上孤儿院的同伴。“客人把头一杯打翻了，我说好给人家补一杯的。”
+          <</if>>
+        <<elseif _clerk>>
+          店员接手收银。罗宾和你数过剩下的硬币，又分出一小堆，留着明天找零。
+        <<else>>
+          罗宾发现你把一英镑的硬币放进了五十便士那堆。“这么找钱，一会儿可就少五十便士了。”罗宾忍着笑说。你赶在下一位客人过来前把硬币捡了出来。
+        <</if>>
+    <</language>>
+    <<npcincr Robin love 2>><<glove>>
+  <</if>>
+  <br><br>
+  <<language>>
+    <<option 'EN'>>
+      <<if _shift is 'special'>>
+        <<if _robin_regular.drinkPreference is 'lemonade'>>Robin crushes mint into the lemonade, keeping the sugar low. <<= _robin_regular.name>> tastes it before answering. "That's refreshing. <<if _robin_regular.shop_specials gt 1>>You remembered the sugar, too.<<else>>I'd have this again. Still tastes of lemon.<</if>>"
+        <<else>>Robin adds a little cinnamon to the cocoa. <<= _robin_regular.name>> takes a cautious sip. "<<if _robin_regular.shop_specials gt 1>>That's better. I can taste the cocoa under the spice.<<else>>Nice, though I wouldn't want any more cinnamon.<</if>>" Robin marks the amount beside the recipe.<</if>>
+      <<else>>
+        You pass <<= _robin_regular.name>> the
+        <<if _robin_regular.drinkPreference is 'lemonade'>>
+          lemonade
+        <<else>>
+          hot chocolate
+        <</if>>
+        Robin made with less sugar.
+        <<if _robin_regular.shop_orders gte 3>>
+          "You know my order by now." They leave their change beside the till and make room for the next customer.
+        <<else>>
+          They check the drink, then thank you for remembering.
+        <</if>>
+      <</if>>
+    <<option 'CN'>>
+      <<if _shift is 'special'>>
+        <<if _robin_regular.drinkPreference is 'lemonade'>>罗宾往柠檬水里压入薄荷，也没多放糖。<<= _robin_regular.name>>尝过才回答。“挺清爽的。<<if _robin_regular.shop_specials gt 1>>糖也没忘了少放。<<else>>下次还想喝这个，柠檬味还在。<</if>>”
+        <<else>>罗宾给可可加了一点肉桂。<<= _robin_regular.name>>小心地抿了一口。“<<if _robin_regular.shop_specials gt 1>>这样好多了，还能尝出可可味。<<else>>不错，不过肉桂别再多放了。<</if>>”罗宾把用量记在配方旁。<</if>>
+      <<else>>
+        你把罗宾调好的<<if _robin_regular.drinkPreference is 'lemonade'>>柠檬水<<else>>热巧克力<</if>>递给<<= _robin_regular.name>>。
+        <<if _robin_regular.shop_orders gte 3>>
+          “你记得啊！”对方把找回的零钱留在柜台上，给下一位客人腾了个地方。
+        <<else>>
+          “嗯，甜度正好。谢谢。”
+        <</if>>
+      <</if>>
+  <</language>>
+  <<if _robin_regular.shop_orders gte 3 and maplebirch.get('Countryside')?.orchard.shop.extraSales() gt 0>>
+    <br><br><<lanSwitch '“Where do you get your fruit?” someone in the queue asks.<br>Robin points at you. “Ask the grower.”' '“你们家的水果在哪儿买的？”队里有人问。<br>罗宾指了指你。“正好，种水果的人就在这儿。”'>>
+  <</if>>
+  <br><br><span class='green'><<lanSwitch 'Robin pays you £10 and puts £20 in the till. You’ve used one crate of ingredients.' '罗宾分给你 £10，往收银机里放了 £20。你们用掉了一箱新品原料。'>></span>
+  <<pass 60>>
+<<else>>
+  <<lanSwitch 'You and Robin will have to mind the shop together another time.' '今天先不和罗宾一起看店了。'>>
+<</if>>
+<br><br><<getouticon>><<lanLink ['Return inside the shop', '返回店内'] 'Deadwood Reblooms Robin Shop'>><</lanLink>>

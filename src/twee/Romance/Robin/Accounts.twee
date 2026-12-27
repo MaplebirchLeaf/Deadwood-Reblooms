@@ -40,20 +40,17 @@
       <br><<icon 'finance/repayment.png'>><<lanLink ["Accept repayment", '收下还款'] 'Deadwood Reblooms Robin Loan Repayment'>><</lanLink>><<gdom>><<glove>>
     <</if>>
   <</if>>
-  <<if $Romance.robin.shop_staff gt 0>><br><br>
-    <span class='blue'><<lanSwitch 'Permanent staff: ' '正式店员：'>><<print $Romance.robin.shop_staff>></span><br>
-    <<if _robin_info.shop.employees.length gt 0>>
-      <<for _robin_employee_key range _robin_info.shop.employeeKeys>>
-        <<if $per_npc[_robin_employee_key]>>
-          <<= $per_npc[_robin_employee_key].name>> ·
-          <<if $per_npc[_robin_employee_key].shop_orphan>>
-            <<if $per_npc[_robin_employee_key].shop_experience lt 2>><span class='blue'><<lanSwitch 'Learning' '学习中'>></span>
-            <<elseif $per_npc[_robin_employee_key].shop_experience lt 4>><span class='teal'><<lanSwitch 'Independent' '能独立值班'>></span>
-            <<else>><span class='green'><<lanSwitch 'Experienced' '熟练'>></span><</if>>
-          <<else>><span class='green'><<lanSwitch 'Experienced' '熟练'>></span><</if>><br>
-        <</if>>
-      <</for>>
-    <</if>>
+  <<if $Romance.robin.shop_roster.length gt 0>><br><br>
+    <span class='blue'><<lanSwitch 'Permanent staff: ' '正式店员：'>><<print $Romance.robin.shop_roster.length>></span><br>
+    <<for _key range $Romance.robin.shop_roster>>
+      <<set _employee to $per_npc[_key]>>
+      <<if _employee>>
+        <<= _employee.name>> ·
+        <<if _employee.shop_orphan and _employee.shop_experience lt 2>><span class='blue'><<lanSwitch 'Learning' '学习中'>></span>
+        <<elseif _employee.shop_orphan and _employee.shop_experience lt 4>><span class='teal'><<lanSwitch 'Independent' '能独立值班'>></span>
+        <<else>><span class='green'><<lanSwitch 'Experienced' '熟练'>></span><</if>><br>
+      <</if>>
+    <</for>>
     <<lanSwitch 'Extra shop sales from staff:' '店员带来的额外销售：'>> <<printmoney `_robin_info.shop.staffSales * 100`>><br>
     <<lanSwitch 'Weekly wages:' '每周工资：'>> <<printmoney `_robin_info.shop.staffWages * 100`>>
   <</if>>
@@ -137,3 +134,40 @@
 <<else>>
   <<getouticon>><<lanLink ['Return to Robin\'s room', '返回罗宾的房间'] "Robin's Room Entrance">><</lanLink>>
 <</if>>
+
+:: Deadwood Reblooms Robin Bank Support
+<<set $outside to 0>><<effects>>
+<<if maplebirch.get('Romance').robin.shop.borrowLoan()>>
+  <<npc Robin>><<person1>>
+  <<lanSwitch 'You lend Robin £2,000 from your account. “All that?” <<He>> looks at you. “You’re sure you can spare it?”' '你从账户里转了 £2,000 给罗宾。“这么多？”<<He>>抬头看你。“那你自己够用吗？”'>>
+  <<npcincr Robin love 2>><<npcincr Robin dom 1>><<glove>><<gdom>>
+<<else>>
+  <<if !maplebirch.get('Romance').robin.shop.present>>
+    <<lanSwitch 'You will need to discuss this loan with Robin in person.' '这笔借款需要当面与罗宾商量。'>>
+  <<else>>
+    <<lanSwitch 'The bank contribution cannot be made now.' '现在无法从银行投入这笔钱。'>>
+  <</if>>
+<</if>>
+<br><br><<getouticon>><<lanLink ['Go back', '返回'] 'Deadwood Reblooms Robin Accounts'>><</lanLink>>
+
+:: Deadwood Reblooms Robin Loan Repayment
+<<set $outside to 0>><<effects>>
+<<set _robin_debt to $Romance.robin.loan>>
+<<if maplebirch.get('Romance').robin.repayPcLoan()>>
+  <<npc Robin>><<person1>>
+  <<lanSwitch 'Robin hands you a thick envelope. Your name’s on the front.' '罗宾递给你一个厚厚的信封，正面写着你的名字。'>>
+  <<if $Romance.robin.shop>>
+    <<lanSwitch '“I was going to put it in the till for you to find. Then I thought, what if I gave it to a customer?”' '“本来想搁收银机里，等你自己发现的。万一找钱的时候给了客人可怎么办？”'>>
+  <<else>>
+    <<lanSwitch '“There. Now you can stop telling me there’s no rush.”' '“给。你可别又说不急着还了。”'>>
+  <</if>>
+  <br><br><span class='gold'><<lanSwitch 'Robin repays' '罗宾归还'>> £<<print _robin_debt>></span>
+  <<npcincr Robin dom 2>><<npcincr Robin love 2>><<gdom>><<glove>>
+<<else>>
+  <<if !maplebirch.get('Romance').robin.shop.present>>
+    <<lanSwitch 'You will have to ask Robin about repayment when you are together.' '等见到罗宾时，再当面谈还款的事吧。'>>
+  <<else>>
+    <<lanSwitch '“I’m still a little short,” Robin says. “Can you give me another week?”' '“还差一点。”罗宾说，“能再等我一个星期吗？”'>>
+  <</if>>
+<</if>>
+<br><br><<getouticon>><<lanLink ['Go back', '返回'] 'Deadwood Reblooms Robin Accounts'>><</lanLink>>

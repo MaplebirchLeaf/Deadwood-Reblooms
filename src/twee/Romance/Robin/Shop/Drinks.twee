@@ -1,0 +1,106 @@
+:: Deadwood Reblooms Robin Shop Drinks Widgets [widget]
+
+<!-- 重绘会重跑购买段落，按存档回合同步保护扣款、耗时与用餐。 -->
+<<widget 'deadwood-reblooms-robin-shop-serve' 'container'>>
+  <<set _shop_price to _args[0]>>
+  <<if $Romance.robin.shop_purchase_turn is State.turns>>
+    <<lanSwitch 'You have already paid for this order.' '这单已经结过账了。'>>
+  <<elseif $Romance.robin.shop and Time.hour gte 9 and Time.hour lt 21 and maplebirch.get('Romance').robin.shop.canCustomerPay(_shop_price)>>
+    <<set $Romance.robin.shop_purchase_turn to State.turns>>
+    <<money `-_shop_price` 'shopping'>><<run maplebirch.get('Romance').robin.shop.partnership.receive(_shop_price)>><<pass 15>>
+
+    <<switch _args[1]>>
+      <<case 'coffee' 'hot_cocoa'>>
+        <<if Weather.bodyTemperature lte 39>><<set Weather.bodyTemperature += 1>><</if>>
+      <<case 'lemonade' 'orange_juice' 'milkshake' 'fruit_salad'>>
+        <<if Weather.bodyTemperature gte 36.5>><<set Weather.bodyTemperature to Math.max(Weather.bodyTemperature - 1, 36.5)>><</if>>
+    <</switch>>
+    <<print _contents>>
+    <<if maplebirch.get('MoreTransformations')?.undead.active>>
+      <br><br><<deadwood-reblooms-taste true>><</deadwood-reblooms-taste>>
+    <<else>>
+      <<stress -6>><<lstress>><<if _args[1] isnot 'coffee'>><<trauma -1>><<ltrauma>><</if>>
+    <</if>>
+    <<deadwood-reblooms-robin-sale-event>>
+  <<else>>
+    <<lanSwitch 'The shop cannot serve this order right now.' '店里现在没法出这一单。'>>
+  <</if>>
+<</widget>>
+
+:: Deadwood Reblooms Robin Shop More Drinks
+<<set $outside to 0>><<set $location to 'deadwood_reblooms_robin_shop'>><<effects>>
+<<set _shop to maplebirch.get('Romance').robin.shop>>
+<<lanSwitch 'A row of glasses is chilling in the fridge. You can smell the coffee from here.' '冷藏柜里冰着一排玻璃杯。你站在这儿都能闻见咖啡香。'>>
+<br><br>
+<<if _shop.canCustomerPay(400)>>
+  <span class='gold'><<lanSwitch 'Fruit drinks' '果味饮品'>></span><br>
+  <<foodicon 'strawberrylemonade'>><<lanLink ['Buy strawberry lemonade (0:15)', '买草莓柠檬水 (0:15)'] 'Deadwood Reblooms Robin Shop Order'>><<set $phase to 'strawberrylemonade'>><</lanLink>> <span class='gold'>£4</span><<lstress>><<ltrauma>><br>
+  <<icon 'tending/orange-juice.png'>><<lanLink ['Buy fresh orange juice (0:15)', '买鲜榨橙汁 (0:15)'] 'Deadwood Reblooms Robin Shop Order'>><<set $phase to 'orange_juice'>><</lanLink>> <span class='gold'>£4</span><<lstress>><<ltrauma>><br>
+  <br><span class='gold'><<lanSwitch 'Coffee and sweets' '咖啡与甜饮'>></span><br>
+  <<foodicon 'coffee'>><<lanLink ["Buy Robin's coffee (0:15)", '买罗宾的咖啡 (0:15)'] 'Deadwood Reblooms Robin Shop Order'>><<set $phase to 'coffee'>><</lanLink>> <span class='gold'>£4</span><<lstress>><br>
+  <<if _shop.canCustomerPay(500)>>
+    <<foodicon 'milkshake'>><<lanLink ['Buy a fruit milkshake (0:15)', '买水果奶昔 (0:15)'] 'Deadwood Reblooms Robin Shop Order'>><<set $phase to 'milkshake'>><</lanLink>> <span class='gold'>£5</span><<lstress>><<ltrauma>><br>
+  <</if>>
+<<else>>
+  <span class='blue'><<lanSwitch 'Drinks start at <<printmoney 400>>.' '饮品<<printmoney 400>>起。'>></span><br>
+<</if>>
+<br><<getouticon>><<lanLink ['Return inside the shop', '返回店内'] 'Deadwood Reblooms Robin Shop'>><</lanLink>>
+
+:: Deadwood Reblooms Robin Shop Order
+<<set _order to $phase>><<unset $phase>>
+<<set $outside to 0, $location to 'deadwood_reblooms_robin_shop'>><<effects>>
+<<switch _order>>
+  <<case 'lemonade'>>
+    <<deadwood-reblooms-robin-shop-serve 200 'lemonade'>>
+      <<wearProp 'lemonade'>>
+      <<lanSwitch 'You roll the glass between your palms. The last of the sugar swirls up from the bottom.' '你转了转手里的玻璃杯，杯底没化开的糖粒翻了上来。'>>
+    <</deadwood-reblooms-robin-shop-serve>>
+  <<case 'cocoa'>>
+    <<deadwood-reblooms-robin-shop-serve 300 'hot_cocoa'>>
+      <<wearProp 'hot cocoa'>>
+      <<lanSwitch 'You blow on the hot chocolate. A little spills over the rim onto your thumb.' '你朝热巧克力吹了口气，几滴溅到了拇指上。'>>
+    <</deadwood-reblooms-robin-shop-serve>>
+  <<case 'mintlemonade'>>
+    <<deadwood-reblooms-robin-shop-serve 300 'lemonade'>>
+      <<wearProp 'lemonade'>>
+      <<lanSwitch 'A mint leaf sticks to your lip. You chew it as you finish your lemonade.' '一片薄荷叶粘在你嘴唇上。你嚼着叶子喝完了柠檬水。'>>
+    <</deadwood-reblooms-robin-shop-serve>>
+  <<case 'chilledfruit'>>
+    <<deadwood-reblooms-robin-shop-serve 400 'fruit_salad'>>
+      <<lanSwitch 'The melon is still icy in the middle. You eat the berries first.' '瓜块中间还冻着。你先把浆果吃了。'>>
+    <</deadwood-reblooms-robin-shop-serve>>
+  <<case 'spicedcocoa'>>
+    <<deadwood-reblooms-robin-shop-serve 400 'hot_cocoa'>>
+      <<wearProp 'hot cocoa'>>
+      <<lanSwitch 'You stir the cinnamon into your cocoa. The nutmeg catches in your throat.' '你把肉桂粉搅进可可里。喝到杯底时，肉豆蔻呛得你咳了一声。'>>
+    <</deadwood-reblooms-robin-shop-serve>>
+  <<case 'cocoabiscuit'>>
+    <<deadwood-reblooms-robin-shop-serve 500 'choc_chip_cookie'>>
+      <<lanSwitch 'The biscuits are still warm. You lick the melted chocolate off your fingers.' '饼干还热着。你舔掉指尖上融化的巧克力。'>>
+    <</deadwood-reblooms-robin-shop-serve>>
+  <<case 'strawberrylemonade'>>
+    <<deadwood-reblooms-robin-shop-serve 400 'lemonade'>>
+      <<wearProp 'strawberry lemonade'>>
+      <<lanSwitch 'A strawberry gets stuck in your straw. You turn it round and suck the fruit out.' '一小块草莓堵住了吸管。你把吸管倒过来，嘬出了那块草莓。'>>
+    <</deadwood-reblooms-robin-shop-serve>>
+  <<case 'orange_juice'>>
+    <<deadwood-reblooms-robin-shop-serve 400 'orange_juice'>>
+      <<lanSwitch 'The oranges go through the press while you wait. You pick a pip out of your glass.' '你看着橙子一个个被榨成汁，端起杯子，挑出一粒橙籽。'>>
+    <</deadwood-reblooms-robin-shop-serve>>
+  <<case 'coffee'>>
+    <<deadwood-reblooms-robin-shop-serve 400 'coffee'>>
+      <<wearProp 'coffee'>>
+      <<lanSwitch 'You sip your coffee by the window. There’s a little cocoa in it.' '你靠在窗边啜了口咖啡。里面还加了点可可。'>>
+    <</deadwood-reblooms-robin-shop-serve>>
+  <<case 'milkshake'>>
+    <<deadwood-reblooms-robin-shop-serve 500 'milkshake'>>
+      <<wearProp 'milkshake'>>
+      <<lanSwitch 'The milkshake is too thick for the straw. You fish the fruit out with a spoon.' '奶昔稠得吸不上来。你拿勺子捞着里面的果肉吃。'>>
+    <</deadwood-reblooms-robin-shop-serve>>
+<</switch>>
+<br><br>
+<<if ['strawberrylemonade', 'orange_juice', 'coffee', 'milkshake'].includes(_order)>>
+  <<getouticon>><<lanLink ['Back to more drinks', '返回更多饮品'] 'Deadwood Reblooms Robin Shop More Drinks'>><</lanLink>>
+<<else>>
+  <<getouticon>><<lanLink ['Return inside the shop', '返回店内'] 'Deadwood Reblooms Robin Shop'>><</lanLink>>
+<</if>>

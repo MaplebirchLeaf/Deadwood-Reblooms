@@ -2,13 +2,13 @@
 <!-- 每次点击重新读取日程。结束后复查同场状态，不提前发放共同劳动收益。 -->
 <<widget 'deadwood-reblooms-sydney-work-check'>>
   <<sydneySchedule>>
-  <<set _work_day to $Romance?.sydney[_args[0] + '_day']>>
+  <<set _worked to maplebirch.get('Romance').sydney.today[_args[0]]>>
   <<set _work_together to maplebirch.get('Romance')?.sydney.available and _sydney_available
     and $location is 'temple' and $sydney_templeWork is _args[0]
     and $exposed lt 1 and !pcAreArmsBound('both') and $stress lt $stressmax
     and !$combat and !$possessed and !$replayScene and !$statFreeze
     and !$nextPassage and !$nextPassageCheck and !$eventforced and !isPregnancyEnding()
-    and (_args[1] is 'followup' ? _work_day is Time.days : _work_day isnot Time.days)>>
+    and (_args[1] is 'followup' ? _worked : !_worked)>>
   <<if _work_together and !_args[1]>>
     <<set _work_together to Time.dayState isnot 'night' and V['temple_' + _args[0]] lt 100
       and (_args[0] is 'garden' ? Time.hour gte 7 and Time.hour lt 10 : Time.hour gte 17 and Time.hour lt 20)>>
@@ -29,7 +29,7 @@
       <<unset _sydney_work_together>>
       <<deadwood-reblooms-sydney-work-check 'garden' true>>
       <<if _work_together and $passage is _sydney_cleaning_source and Time.days is _sydney_cleaning_day>>
-        <<set $Romance.sydney.garden_day to Time.days>>
+        <<set maplebirch.get('Romance').sydney.today.garden to true>>
         <<set $temple_garden to Math.min(100, $temple_garden + 6)>>
         <<grace 1 monk>><<tiredness 6>><<tending 1>>
 
@@ -52,7 +52,7 @@
       <<unset _sydney_work_together>>
       <<deadwood-reblooms-sydney-work-check 'quarters' true>>
       <<if _work_together and $passage is _sydney_cleaning_source and Time.days is _sydney_cleaning_day>>
-        <<set $Romance.sydney.quarters_day to Time.days>>
+        <<set maplebirch.get('Romance').sydney.today.quarters to true>>
         <<set $temple_quarters to Math.min(100, $temple_quarters + 6)>>
         <<grace 1 monk>><<housekeeping 1 1000>>
 
@@ -63,6 +63,7 @@
 <</if>><</widget>>
 
 <<widget 'deadwood-reblooms-sydney-temple-links'>>
+  <<set _sydney_today to maplebirch.get('Romance').sydney.today>>
   <<if !maplebirch.get('Romance')?.sydney.available or !maplebirch.get('DeadwoodReblooms').link('Wolf Street')>><<exit>><</if>>
   <<if _sydney_location is 'late' and Time.schoolDay and $sydneyScience is 1 and !$sydneySeen.includes('science') and $exposed lte 0>>
     <<lanSwitch 'Sydney is fast asleep on a pew, head resting on a school bag.' '悉尼枕着书包，在长椅上睡得正熟。'>>
@@ -70,9 +71,9 @@
     <<set _wake_scene to Time.hour is 9 ? 'Deadwood Reblooms Sydney Science Late Wake' : 'Temple Sydney Wakeup'>>
     <<templeicon 'pew'>><<lanLink ['Wake Sydney', '叫醒悉尼'] _wake_scene>><<endevent>><<npcincr Sydney love 1>><</lanLink>><<glove 'Sydney'>><br><br>
   <<elseif _sydney_available>>
-    <<if $sydney_templeWork is 'anguish' and Time.hour gte 17 and Time.hour * 60 + Time.minute lte 1190 and !$weekly.trialFailed and $exposed lte 0 and $Romance.sydney.trial_talk_day isnot Time.days>>
+    <<if $sydney_templeWork is 'anguish' and Time.hour gte 17 and Time.hour * 60 + Time.minute lte 1190 and !$weekly.trialFailed and $exposed lte 0 and !_sydney_today.trial_talk>>
       <<templeicon 'pew'>><<lanLink ['Sit with Sydney (0:10)', '陪悉尼坐一会儿 (0:10)'] 'Deadwood Reblooms Sydney Trial Talk'>>
-        <<set $Romance.sydney.trial_talk_day to Time.days, $phase to 'sydney-trial-talk'>><<pass 10>>
+        <<set _sydney_today.trial_talk to true, $phase to 'sydney-trial-talk'>><<pass 10>>
       <</lanLink>><br>
     <</if>>
     <<if $christmas is 1 and Time.month is 12 and Time.monthDay is 25 and Time.hour gte 8 and Time.hour lt 22 and $Romance.sydney.christmas_year isnot Time.year>>

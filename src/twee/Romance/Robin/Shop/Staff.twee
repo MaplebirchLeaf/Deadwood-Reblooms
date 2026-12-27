@@ -1,0 +1,138 @@
+:: Deadwood Reblooms Robin Shop Staff
+<<set $outside to 0>><<set $location to 'deadwood_reblooms_robin_shop'>><<effects>><<npc Robin>><<person1>>
+<<if $Romance.robin.shop and $Romance.robin.shop_roster.length lt 2 and maplebirch.npc.Schedule.get('Robin').location is 'shop'
+  and Time.hour gte 9 and Time.hour lt 21 and $exposed lte 0 and $stress lt $stressmax
+  and ($Romance.robin.shop_applicant isnot 'orphan' or !Time.schoolDay or Time.hour gte 16)>>
+  <<set _robin_applicant_key to maplebirch.get('Romance').robin.shop.applicantKey>>
+  <<if $per_npc[_robin_applicant_key]>>
+    <<loadNPC 1 _robin_applicant_key>>
+  <<else>>
+    <<set _robin_applicant_age to $Romance.robin.shop_applicant is 'orphan' ? 't' : 'a'>>
+    <<generateNPC 2 _robin_applicant_age>>
+    <<set $NPCList[1].shop_orphan to $Romance.robin.shop_applicant is 'orphan'>>
+    <<set $NPCList[1].name_known to 1>><<saveNPC 1 _robin_applicant_key>>
+  <</if>>
+  <<language>>
+    <<option 'EN'>>
+      <<person2>><span class='blue'><<personName>></span> is waiting by the counter.<<person1>>
+    <<option 'CN'>>
+      <<person2>><span class='blue'><<personName>></span>正在柜台旁等着。<<person1>>
+  <</language>><br><br>
+  <<if $NPCList[1].shop_orphan>>
+    <<language>>
+      <<option 'EN'>>
+        “We used to do the washing up together at home,” Robin tells you.<br>
+        “You washed. I dried.” <<person2>><<He>> eyes the till. “I could still do that. I’ve never used one of those.”<<person1>><br>
+        “Neither had I. I’ll show you.”
+        <<if C.npc.Robin.dom lt 60>>
+          Robin looks at you. “We could start after school, couldn’t we? It’s quieter then.”
+        <<else>>
+          “Come by after school. You can practise on me before we let you loose on the customers.”
+        <</if>>
+        <br><br>“How much do I get for drying up?”<br>“Same as you get for working the till,” Robin says. “And no swapping halfway through like you used to.”
+      <<option 'CN'>>
+        “以前在孤儿院，我俩一起洗碗。”罗宾告诉你。<br>
+        “你洗，我擦。”<<person2>><<He>>瞄了一眼收银机。“擦杯子我也行。那个我可没用过。”<<person1>><br>
+        “我以前也不会啊。我教你。”
+        <<if C.npc.Robin.dom lt 60>>
+          罗宾看看你。“放学后来行吗？那时候人少些。”
+        <<else>>
+          “放学后过来吧。先拿我当客人，练熟了再上。”
+        <</if>>
+        <br><br>“那光擦杯子能拿多少钱？”<br>“跟收银一样多。”罗宾说。“可别又擦到一半就喊我跟你换啊。”
+    <</language>>
+    <br><br><span class='blue'><<lanSwitch 'Training costs <<printmoney 35000>> once. Weekly wages are <<printmoney 35000>>. Extra weekly sales start at <<printmoney 40000>> and rise to <<printmoney 70000>> with experience.' '培训一次需<<printmoney 35000>>，周薪<<printmoney 35000>>。起初每周增加<<printmoney 40000>>销售额，熟练后提高到<<printmoney 70000>>。'>></span>
+  <<elseif $Romance.robin.shop_roster.length is 0>>
+    <<lanSwitch '“I used to open up at the café. What time do you need me in?”<br>“You can do mornings?” Robin asks. “Even on weekdays?”' '“以前在咖啡馆，早上都是我开的门。你们这儿得几点来？”<br>“你早上有空？”罗宾忙问。“周一到周五也行？”'>>
+  <<else>>
+    <<lanSwitch '“We need someone to cover days off,” Robin says. “How are you with a queue?”<br>“Depends. How long a queue?”' '“我们还缺个能轮班的。”罗宾说。“有时候客人能排到门口，你忙得过来吗？”<br>“就到门口？”'>>
+  <</if>>
+  <<if !$NPCList[1].shop_orphan>>
+    <br><br><span class='blue'><<lanSwitch 'Each experienced employee adds <<printmoney 70000>> in weekly sales and receives <<printmoney 35000>> in weekly wages. Hiring and training cost <<printmoney 35000>> once.' '每名有经验的店员每周增加<<printmoney 70000>>销售额，领取<<printmoney 35000>>周薪。招聘与培训一次需<<printmoney 35000>>。'>></span>
+  <</if>>
+  <<if maplebirch.get('Romance').robin.shop.canHireStaff>>
+    <br><br><<icon 'robin/staff-applications.png'>><<lanLink ['Hire and train an employee', '聘用并培训店员'] 'Deadwood Reblooms Robin Shop Staff Hire'>><</lanLink>> <span class='gold'>£350</span><<gdom>><<glove>>
+  <<else>>
+    <br><span class='blue'><<lanSwitch 'The shop needs enough working money for hiring and training.' '店铺得先备足招聘与培训费用。'>></span>
+  <</if>>
+<<else>>
+  <<if $Romance.robin.shop_applicant is 'orphan' and Time.schoolDay and Time.hour lt 16>>
+    <<lanSwitch 'Your fellow orphans are still at school. Ask Robin again after 16:00.' '同伴们还在学校，16:00 后再和罗宾商量。'>>
+  <<else>>
+    <<lanSwitch 'Review the applications with Robin when Robin is at the shop.' '等罗宾在店里时，再一起查看应聘表。'>>
+  <</if>>
+<</if>>
+<br><br><<getouticon>><<lanLink ['Return inside the shop', '返回店内'] 'Deadwood Reblooms Robin Shop'>><</lanLink>>
+
+:: Deadwood Reblooms Robin Shop Staff Hire
+<<set $outside to 0>><<set $location to 'deadwood_reblooms_robin_shop'>><<effects>><<npc Robin>><<person1>>
+<<if maplebirch.get('Romance').robin.shop.hireStaff()>>
+  <<set _robin_hired_key to $Romance.robin.shop_roster.at(-1)>>
+  <<loadNPC 1 _robin_hired_key>>
+  <<if $NPCList[1].shop_orphan>>
+    <<language>>
+      <<option 'EN'>>
+        Robin ties an apron over your fellow orphan's clothes and runs through a simple order. The first cup has too much syrup. <<person2>>"Sorry," <<he>> says, reaching for it. <<person1>>"We'll use that one to taste the difference," Robin says. "Try the line on the measuring cup."
+        <br><br>By the time the tray is empty, the last drink matches Robin's. Your fellow orphan folds the rota carefully to keep it in a pocket. "Can I tell the others?"
+        <br><br>"Of course." Robin smiles. "If anyone else wants to help, tell them to ask me."
+      <<option 'CN'>>
+        罗宾替你的同伴系好围裙，教人调柠檬水。第一杯糖浆放多了。<<person2>>“对不起。”<<he>>伸手想收走。<<person1>>“这杯留着，尝尝区别。”罗宾说。“再试一次，看量杯上的线。”
+        <br><br>托盘收空时，最后一杯已经和罗宾做的差不多了。你的同伴把班表仔细折好，放进口袋。“能告诉其他人吗？”
+        <br><br>“当然。”罗宾笑了。“还有人想帮忙的话，让他们来问我。”
+    <</language>><<ghope>>
+  <<elseif $Romance.robin.shop_roster.length is 1>>
+    <<lanSwitch 'Robin shows the new hire round. Within minutes the two of them are arguing about how much sugar goes in the lemonade.' '罗宾领着新店员看了一圈。没过几分钟，俩人已经为柠檬水里该放几勺糖争上了。'>>
+  <<else>>
+    <<language>>
+      <<option 'EN'>>
+        “Mind if I start now?” The new hire slips behind the counter. Robin looks up. A queue is forming outside.
+      <<option 'CN'>>
+        “我这就上班，行吗？”新店员绕进柜台。罗宾抬头一看，队伍已经排到门外了。
+    <</language>>
+  <</if>>
+  <br><br><span class='gold'><<lanSwitch 'Hiring and training cost £350.' '招聘和培训花了 £350。'>></span>
+  <<npcincr Robin dom 2>><<npcincr Robin love 1>><<gdom>><<glove>>
+<<else>>
+  <<lanSwitch 'Robin cannot complete the hiring today.' '罗宾今天还没法完成聘用。'>>
+<</if>>
+<br><br><<getouticon>><<lanLink ['Return inside the shop', '返回店内'] 'Deadwood Reblooms Robin Shop'>><</lanLink>>
+
+:: Deadwood Reblooms Robin Shop Staff Training
+<<set $outside to 0>><<set $location to 'deadwood_reblooms_robin_shop'>><<effects>><<npc Robin>><<person1>>
+<<set _robin_training_key to maplebirch.get('Romance').robin.shop.attendantKey>>
+<<set _robin_training_experience to _robin_training_key ? ($per_npc[_robin_training_key].shop_experience or 0) : 0>>
+<<if maplebirch.get('Romance').robin.shop.trainStaff()>>
+  <<loadNPC 1 _robin_training_key>>
+  <<set _robin_training_name to $NPCList[1].name>>
+  <<language>>
+    <<option 'EN'>>
+      <<if _robin_training_experience lt 1>>You rinse cups while Robin shows <<print _robin_training_name>> how to measure syrup. <<person2>><<He>> frowns at the markings, then sets the cup down to check it on a level surface. The next drink goes straight to a customer.
+      <<elseif _robin_training_experience lt 2>>You play a customer who keeps finding more change after the till opens. On your third attempt, <<print _robin_training_name>> beats you to it. “Any more in your other pocket?”
+      <<else>>“Two more hot chocolates!” Robin calls. You peer into the tin. <<print _robin_training_name>> has already rubbed the cocoa special off the board. “Make those two count. That’s the lot.”<</if>>
+      <br><br><<person1>>
+      <<if C.npc.Robin.dom lt 60>>
+        "That helped," Robin says quietly. "I used to need someone to check everything, too."
+      <<else>>
+        “You’ve got it,” Robin says. “Next time I’ll get you to show me.”
+      <</if>>
+      <<if $per_npc[_robin_training_key].shop_experience is 4>>
+        <br><br><<person2>>“I’ll show the next one how to measure the syrup.” <<personName>> sets the measuring cup out on the counter.
+      <</if>>
+    <<option 'CN'>>
+      <<if _robin_training_experience lt 1>>你帮忙洗杯子，罗宾教<<print _robin_training_name>>量糖浆。<<person2>><<He>>皱着眉看刻度，又把量杯放平，蹲到和杯沿齐高。下一杯做好后，直接递给了客人。
+      <<elseif _robin_training_experience lt 2>>你扮成顾客，每次都等钱箱弹开了才说还有零钱。第三回，<<print _robin_training_name>>抢先开了口。“要不你再掏掏另一边的口袋？”
+      <<else>>“再来两杯热巧克力！”罗宾喊道。你探头往罐子里一看，<<print _robin_training_name>>已经把黑板上的可可特饮擦掉了。“可别洒了。就够这两杯了。”<</if>>
+      <br><br><<person1>>
+      <<if C.npc.Robin.dom lt 60>>
+        “帮大忙了。”罗宾轻声说。“我以前也要别人替我检查好多遍。”
+      <<else>>
+        “这不就会了嘛。”罗宾笑了。“下回换你教我。”
+      <</if>>
+      <<if $per_npc[_robin_training_key].shop_experience is 4>>
+        <br><br><<person2>>“下回有人来，我教他们量糖浆吧。”<<personName>>把量杯摆在了柜台上。
+      <</if>>
+  <</language>><<person1>><<npcincr Robin love 1>><<glove>><<pass 30>>
+<<else>>
+  <<lanSwitch 'No training shift is available now. Check the rota with Robin another afternoon.' '现在没有可以一起培训的班次。改天下午再和罗宾看看班表。'>>
+<</if>>
+<br><br><<getouticon>><<lanLink ['Return to the shop', '返回店内'] 'Deadwood Reblooms Robin Shop'>><<endevent>><</lanLink>>
