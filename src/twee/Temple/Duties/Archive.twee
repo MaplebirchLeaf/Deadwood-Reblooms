@@ -60,7 +60,7 @@
       and $Temple.duties.rewards.includes('crate')>>
     <<icon 'temple/delivery-records.png'>>
     <<set _archive_minutes to $temple_calligraphy gte 11 ? 10 : 15>>
-    <<deadwood-reblooms-temple-duty-action `['Compare your crate report with the old receipts', '比对货箱调查报告与旧收据']` _archive_minutes>>
+    <<deadwood-reblooms-temple-duty-action `['Make the bishop’s copy', '给主教誊一份抄本']` _archive_minutes>>
       <<if !$Temple.duties.bishop_checked>>
         <<set $Temple.duties.bishop_checked to true>>
         <<set $Temple.duties.note to 'bishop-checked'>>
@@ -97,15 +97,22 @@
 <</widget>>
 
 <<widget 'deadwood-reblooms-temple-scriptorium-note'>>
+  <<if $temple_rank is 'priest' and $Temple.duties.note isnot 'scriptorium'>>
+    <<lanSwitch 'You show a novice how to read the shelf marks.' '你教一名见习教徒认架上的记号。'>><br>
+  <</if>>
   <<switch $Temple.duties.note>>
     <<case 'scriptorium-both'>>
-      <<lanSwitch 'Sydney reads out the shelf marks. Robin catches a misplaced folio and slips it back into the right bundle.' '悉尼念着架上的记号。罗宾发现有一册放错了，便抽出来放回原处。'>><<glove 'Robin'>><<glove 'Sydney'>>
+      <<lanSwitch '“One missing,” Sydney says. “The red one.”<br>“Under your elbow,” Robin whispers. “I tried to get it out twice.”<br>Sydney goes almost as red as the cover. You take the book before Robin starts to laugh.' '“还少一本。”悉尼说，“红皮的那本。”<br>“你胳膊底下那本？”罗宾小声说，“我抽了两回，没抽出来。”<br>悉尼的脸快赶上书皮红了。你趁罗宾还没笑出声，赶紧把书接了过来。'>><<glove 'Robin'>><<glove 'Sydney'>>
     <<case 'scriptorium-robin'>>
       <<lanSwitch 'Robin holds the ladder while you put the last folio back. "I used to think I was the only one who got lost in here." You show Robin the little shelf marks under the ledge.' '你把最后一册书放回去时，罗宾替你扶着梯子。“我以前还以为就我会在这里迷路。”你指给罗宾看，架子底下还刻着一排小记号。'>>
     <<case 'scriptorium-sydney'>>
-      <<lanSwitch 'Sydney checks the shelf against the catalogue, then stops at a faint mark by the spine. "This one was returned in the wrong sleeve. Shall I leave a note for the next shift?"' '悉尼照着目录一本本找过去，在一本书前停了下来。书脊上有个浅浅的记号。“这册还回来的时候装错了封套。要不要给下一班留张条？”'>>
+      <<lanSwitch '“That one goes on the top shelf,” Sydney says without looking up. “No, the next one along. I can hear the loose board.”' '“那本放最上层。”悉尼头也没抬。“再往旁边挪一格。刚才那块板子一响，我就知道你放错了。”'>>
     <<default>>
-      <<lanSwitch 'You go over the shelf marks with a novice. By the end of the shift, the novice can find the right shelf without pulling half the books down.' '你带着一名见习生认了一遍架上的记号。下值时，对方已经能找准架子，无须把半架书都搬下来。'>>
+      <<if $temple_rank is 'priest'>>
+        <<lanSwitch 'You show a novice how to read the shelf marks. By the end of the shift you can ask for a book and get it on the first try.' '你教一名见习教徒认架上的记号。临走前，你随口报了个书名，对方一找就找着了。'>>
+      <<else>>
+        <<lanSwitch 'The last few books belong on a high shelf. By the time you climb down, your arms ache.' '最后几本都得放到顶层。等你从梯子上爬下来，两条胳膊都酸了。'>>
+      <</if>>
   <</switch>>
   <br><<lanSwitch 'The clerk leaves your allowance by the catalogue.' '侍从把津贴放在目录旁。'>> <<printmoney 1800>><<ggrace>>
 <</widget>>
@@ -116,59 +123,55 @@
     <<option 'EN'>>
       <<switch $Temple.duties.note>>
         <<case 'buildings'>>
-          The plans show an iron drainpipe running behind the lower storeroom wall, with a storm shutter above it. An older note in the margin warns that knocking once travelled down this pipe and frightened the initiates. The next attendant was told to check the shutter and drain before arranging a blessing.
-          <<if $Temple.duties.rewards.includes('echo')>>You lay your own inspection beside the plan. The fastened shutter and the drain are marked together, with the note on the wind filed behind them.<</if>>
+          The iron drainpipe runs from the shutter down behind the storeroom wall. Someone has scrawled in the margin, “If the knocking starts again, try the catch before sending for a priest.”
+          <<if $Temple.duties.rewards.includes('echo')>>You add the date you fastened it.<</if>>
           <<if $Temple.duties.rewards.includes('roots')>>Your sketch of the route past the roots is tucked behind the folio, marking the dry wall beside the steps.<</if>>
         <<case 'deliveries'>>
           Beside a list of damaged crates someone has written, “Seals intact.” A different hand has added, “<span class='gold'>So they were last time. Count what’s inside.</span>”
           <<if $Temple.duties.case?.id is 'crate'>>
             <<if $Temple.duties.case.clues.includes('marks')>>You find the number you copied at the docks. The seal matches. Your finger runs across the page to <span class='purple'>an empty space under “Collected by”</span>.
-            <<else>>You copy the column headings onto a spare sheet. The seals and shipment numbers on the returned crate still need checking at the docks.<</if>>
+            <<else>>You’ll need the seal and the number off the crate at the docks.<</if>>
           <<elseif $Temple.duties.rewards.includes('crate')>>A dockhand signed for the crate when it came back. You turn a page to see who took it away. <span class='purple'>There’s no signature.</span><</if>>
-          <<if $Temple.duties.bishop is 'reported'>>Your copy of the report has a gap just like it where the bishop could have signed.<</if>>
+          <<if $Temple.duties.bishop is 'reported'>>You remember the bishop’s last words at the door. “Leave that line blank.”<</if>>
         <<case 'ward-notes'>>
-          The ink on the old vellum has faded, yet the strokes still meet cleanly across the fold. You copy the ward pattern without filling the missing gap. Beside it, an older hand has written: "<span class='gold'>Keep the gap turned towards the light.</span>" You tuck the sheet beside your lamp strap. It will help you set the light and hold the threshold against whatever creeps through the cracks.
-          <<if $Temple.duties.case?.id is 'roots' and $Temple.duties.case.clues.includes('marks')>>You compare the marks from the roots with the copy, leaving both versions visible where the lines diverge.
-          <<elseif $Temple.duties.rewards.includes('roots')>>The mark you copied near the roots is clipped to the sleeve, ready to compare without drawing either from memory.<</if>>
+          You almost join the ends of the ward before you notice a line of faded ink. “<span class='gold'>Keep the gap turned towards the light.</span>” You lift your pen.
         <<case 'monstrance'>>
           Silver and bronze spikes circle an empty ring, with two bronze tendrils climbing from its foot. The inventory records how the monstrance held the host. The top spike on the drawing is still whole.
           <<if $Temple.duties.manor is 'complete'>>
-            Your delivered description has been filed beside the drawing. The lines Kylar permitted you to copy are marked on a separate sheet, and the crossed-out details remain absent from both copies.
+            You check the description filed alongside it. There’s no mention of Kylar or the manor.
           <<elseif $Temple.duties.manor is 'copied'>>
-            You place the description Kylar permitted beside the old outline. The damaged parts do not line up cleanly, so you leave the difference visible instead of completing the shape for <<nnpc_him 'Kylar'>>.
+            You can still hear Kylar correcting you. “This one was bent.”
           <<elseif _kylarClues.attic>>
             You remember the silver folded inwards at the top of the piece in the attic. You copy the point the way it looks here, before the damage.
           <<elseif _kylarClues.kiln>>
-            You lay the kiln drawing over the page. The two bronze tendrils follow the same curves, and there is a whole spike where the sketch leaves a gap. You copy the outline with the index number, in case you find the piece itself.
+            You lay your drawing from the kiln beside the old one. Every twist of the bronze vines matches, down to the last curl. Only the spike at the top is missing. You trace its outline and note the index number.
           <</if>>
       <</switch>>
     <<option 'CN'>>
       <<switch $Temple.duties.note>>
         <<case 'buildings'>>
-          图纸上，下层储藏室的墙后有一根铁排水管，上方是一扇百叶窗。页边的旧记录提到，敲击声曾沿管道传进来，吓坏了见习教徒。下一班因此被叮嘱，安排祝祷之前，先检查窗扇和排水管。
-          <<if $Temple.duties.rewards.includes('echo')>>你将自己的检查记录放在图旁。固定好的扣件和排水管都标在同一页上，风声与敲击的记录就夹在后面。<</if>>
+          一根铁排水管从百叶窗旁一直通到储藏室的墙后。图纸边上潦草地写着一行字。“要是又听见敲墙声，先看看窗扣，再去请司祭。”
+          <<if $Temple.duties.rewards.includes('echo')>>你在旁边添上扣好百叶窗的日期。<</if>>
           <<if $Temple.duties.rewards.includes('roots')>>你画过的根须间通路收在图纸后面，标出了台阶旁干燥的那一侧。<</if>>
         <<case 'deliveries'>>
           一列破损的货箱旁写着“封印完好”。底下另有一行字，笔迹不同。“<span class='gold'>上回也好好的。打开数数。</span>”
           <<if $Temple.duties.case?.id is 'crate'>>
             <<if $Temple.duties.case.clues.includes('marks')>>你找到了在码头抄下的批号。封印也对得上。手指顺着那一行划到<span class='purple'>“提货人”底下，那里空着</span>。
-            <<else>>你在空白纸上抄下各栏的名称。退回货箱上的封印和运单批号，还得去码头核对。<</if>>
+            <<else>>你还得去码头看看箱子上的封印和批号。<</if>>
           <<elseif $Temple.duties.rewards.includes('crate')>>货箱退回来时，有个码头工人签收了。你翻过一页，想看看后来是谁把它提走的。<span class='purple'>没人签字。</span><</if>>
-          <<if $Temple.duties.bishop is 'reported'>>你留下的那份报告上也空着一栏。原本该是主教签字的地方。<</if>>
+          <<if $Temple.duties.bishop is 'reported'>>你想起门合上前主教说的那句话。“那一栏空着。”<</if>>
         <<case 'ward-notes'>>
-          旧羊皮纸上的墨迹虽已淡去，跨过折痕的笔画却仍能接上。你照着抄下护符图样，没有补上空缺。旁边一行旧笔迹写着：“<span class='gold'>让缺口朝向光。</span>”你把纸夹在灯带旁。下次面对从裂隙中钻出的东西时，它能帮你安置灯火，也能在守住门槛时派上用场。
-          <<if $Temple.duties.case?.id is 'roots' and $Temple.duties.case.clues.includes('marks')>>你把根须旁抄来的标记与图样对照，线条不一样的地方，你把两种样子都留了下来。
-          <<elseif $Temple.duties.rewards.includes('roots')>>你在根须附近抄下的标记就附在封套上，两张可以直接比对，不必凭记忆重画。<</if>>
+          你正要把护符最后一笔连上，忽然瞧见旁边有行褪色的小字。“<span class='gold'>让缺口朝向光。</span>”你赶紧提起笔。
         <<case 'monstrance'>>
           旧图正中是个空环，周围排着银刺和青铜刺，两股铜蔓从底座往上攀。清册记下了圣体匣如何托住圣饼。图上最顶端的尖刺还是完整的。
           <<if $Temple.duties.manor is 'complete'>>
-            交付过的描述已经归在图旁。凯拉尔允许你抄下的线条另记一页，两份副本都没有补上<<nnpc_he 'Kylar'>>划去的细节。
+            你翻了翻归在图旁的那份描述。上面没提凯拉尔，也没提庄园。
           <<elseif $Temple.duties.manor is 'copied'>>
-            你把凯拉尔允许留下的描述放在旧图旁。残损的部分不能完全对上，你保留了差别，没有替<<nnpc_him 'Kylar'>>把形状补齐。
+            你仿佛又听见凯拉尔纠正你。“这根是弯的。”
           <<elseif _kylarClues.attic>>
             你记得阁楼里那件银器的顶端向里折了进去。你依照旧图，描下那根尖刺损坏前的样子。
           <<elseif _kylarClues.kiln>>
-            你把石灰窑带回的草图叠到纸上。两股铜蔓的走向完全一致，草图空着的地方，旧图上有一根完整的尖刺。你把轮廓和索引号一起抄了下来，留到见到实物时比对。
+            你把从石灰窑带回的图搁在旧图旁。铜蔓的每一处弯都对得上，唯独顶端少了一根尖刺。你照着旧图描下它的形状，记下索引号。
           <</if>>
       <</switch>>
   <</language>>

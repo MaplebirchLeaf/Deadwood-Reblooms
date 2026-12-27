@@ -19,31 +19,19 @@
 <</widget>>
 
 <<widget 'deadwood-reblooms-temple-manor-link'>>
+  <<if $Temple?.duties?.manor isnot 'accepted'>><<exit>><</if>>
   <<deadwood-reblooms-temple-duty-check>>
-  <<deadwood-reblooms-temple-kylar-check `$Temple?.duties?.manor is 'accepted' ? 10 : 0`>>
-  <<if _temple_kylar_ready and ['accepted', 'complete'].includes($Temple.duties.manor)
-      and (_temple_kylar_at_home
-        or Array.from(document.querySelectorAll('#passage-content .macro-link[data-passage]'))
-          .some(link => link.dataset.passage === 'Kylar Chat'))>>
-    <<if $Temple.duties.manor is 'complete'>>
-      <<language>>
-        <<option 'EN'>>
-          Kylar notices the corner of your notebook. "You only gave them what we wrote?" You confirm it. <<nnpc_He 'Kylar'>> glances at the copy beside <<nnpc_his 'Kylar'>> keyboard. "Good. Don't let them add anything."
-        <<option 'CN'>>
-          凯拉尔看见你笔记本的一角。“你只给了他们我们写的那些，对吧？”你点头。<<nnpc_He 'Kylar'>>瞥向键盘旁的副本。“那就好。别让他们添别的。”
-      <</language>><br><br>
-    <<else>>
-      <<socialiseicon 'ask'>>
-      <<lanLink ['Discuss the monstrance', '打听圣体匣'] 'Deadwood Reblooms Temple Kylar'>>
-      <</lanLink>>
-      <br>
-    <</if>>
+  <<deadwood-reblooms-temple-kylar-check 10>>
+  <<if _temple_kylar_ready and (_temple_kylar_at_home
+      or Array.from(document.querySelectorAll('#passage-content .macro-link[data-passage]')).some(link => link.dataset.passage === 'Kylar Chat'))>>
+    <<socialiseicon 'ask'>>
+    <<lanLink ['Ask about the monstrance', '问起圣体匣'] 'Deadwood Reblooms Temple Kylar'>><</lanLink>><br>
   <</if>>
 <</widget>>
 
 <<widget 'deadwood-reblooms-temple-manor-check'>>
   <<set _temple_manor_available to _duty_bishop and ($Temple.duties.manor isnot 'none' or ($temple_confessor_intro
-    and ($Temple.duties.rewards.includes('ritual') or ($kylar_manor_secret gte 3 and $Temple.duties.rewards.includes('crate')))))>>
+    and ($Temple.duties.rewards.includes('ritual') or ($kylar.altar.storyStage is 3 and $Temple.duties.rewards.includes('crate')))))>>
   <<set _temple_manor_ready to _temple_manor_available and ['dusk', 'night'].includes(Time.dayState)>>
 <</widget>>
 
@@ -91,43 +79,49 @@
 <<deadwood-reblooms-kylar-clues>>
 <<language>>
   <<option 'EN'>>
-    The <<bishop>> leaves the lamp unlit. Silver glints at <<his>> cuff as <<he>> sets a sheet of paper on the sill.
     <<if $Temple.duties.rewards.includes('ritual')>>
-      <br><br>It's the drawing from the kiln. The bishop taps the gap at the top. “Somebody drew the damage as carefully as the silver. I wonder why they needed it on paper.”
-      <<if _kylarClues.attic>>You describe the silver in the manor attic, down to the bent point. “That makes two accounts of the break,” <<he>> says. “The drawing may have passed through a dozen hands before you found it.”<</if>>
+      You slip the drawing from the kiln through the gap. A silver hook catches the edge of the paper. “A monstrance,” the <<bishop>> says. “What’s happened to the point at the top?”
+      <<if _kylarClues.attic>><br>“It’s bent. You can’t see it from the front.”<br>“Oh? You’ve seen the original?”<</if>>
     <<else>>
-      <br><br>“The silver you saw upstairs at the manor, <<sister>>. Tell me how it was damaged.” You sketch the bent point from memory. <<He>> waits until your pencil stops.
+      “The monstrance we spoke of in the street,” you say. “Do you know how the top spike got bent?”<br>“I was hoping you might tell me, <<sister>>.”
     <</if>>
     <br><br>
     <<if _kylarClues.archive>>
-      “You've seen the old drawing in the scriptorium. Keep it beside this one, so you can see where the line changes.”
+      “I found an old drawing in the scriptorium,” you say. “All the points are there.”<br>“Quite. That was before.”
     <<else>>
-      “Try this reference in the scriptorium. They drew the whole piece for the inventory while it was still intact.”
+      “There’s a drawing in the scriptorium. Here.” A scrap of paper slides under the door. “Ask for this volume.”
     <</if>>
-    <<if _kylarClues.attic>>
-      <<He>> lowers <<his>> voice. “If Kylar will talk to you, bring back a description under seal. Jordan has heard enough about that house. <span class='gold'>Sixty pounds</span> for a description I can use.”
+    <br>
+    <<if $kylar.altar.storyStage is 3>>
+      “Would Kylar remember which way it bent?”
+    <<elseif _kylarClues.attic>>
+      “Was anyone with you? Ask them which way it bent.”
     <<else>>
-      “Should you see the piece itself, bring back what the people who live with it agree to share. I'll pay <span class='gold'>sixty pounds</span> for a description I can use.”
+      “Should you come across the original, find someone who can account for that gap.”
     <</if>>
+    <<He>> pauses. “Bring me a description of the damage, under seal. I’ll give you <span class='gold'>sixty pounds</span> for it.”
   <<option 'CN'>>
-    门后没有点灯。主教把一页纸放到门槛上，袖口的银钩闪了一下。
     <<if $Temple.duties.rewards.includes('ritual')>>
-      <br><br>是石灰窑带回来的那张图。主教用指尖点了点顶上的缺口。“画图的人连断口都描得这么细。我倒想知道，为什么非得把它画下来。”
-      <<if _kylarClues.attic>>你说起庄园阁楼里的银器，还有弯折的那根尖刺。“这下就有两份关于断口的记录了。”主教说，“不过图到你手上以前，可能已经过了十几个人的手。”<</if>>
+      你把石灰窑里找到的图塞进门缝。一只银钩勾住了纸边。“圣体匣。”主教说，“顶上那根尖刺怎么了？”
+      <<if _kylarClues.attic>><br>“弯了。从正面看不见。”<br>“哦？你见过实物？”<</if>>
     <<else>>
-      <br><br>“孩子，说说你在庄园楼上见过的银器，哪里坏了？”你凭记忆画出弯折的尖刺。主教在旁边等你停笔。
+      “上回在街上，您说起过圣体匣。”你说，“顶上那根尖刺是怎么弄弯的？”<br>“<<sister>>，我还指望你告诉我呢。”
     <</if>>
     <br><br>
     <<if _kylarClues.archive>>
-      “抄写室那张旧图，你已经看过了。两张摆在一起，哪道线变过就清楚了。”
+      “我在抄写室找到了旧图。”你说，“上面一根也没少。”<br>“嗯，那是早先画的。”
     <<else>>
-      “用这个索引去抄写室查一查。做清册时，那件东西还是完整的，整件都画了下来。”
+      “抄写室有张旧图。给。”门底下滑出一张纸条。“去借这一卷。”
     <</if>>
-    <<if _kylarClues.attic>>
-      主教压低嗓音。“凯拉尔若肯谈，把同意留下的话封好，交到这里来。那座房子的事，约旦已经听得够多了。这份描述若能用，我付<span class='gold'>六十镑</span>。”
+    <br>
+    <<if $kylar.altar.storyStage is 3>>
+      “凯拉尔还记得那根尖刺往哪边弯吗？”
+    <<elseif _kylarClues.attic>>
+      “当时还有别人在吗？问问看，往哪边弯的？”
     <<else>>
-      “若有机会见到实物，就问问那户人家愿意说多少。这份描述若能用，我付<span class='gold'>六十镑</span>。”
+      “要是找到了实物，打听打听那个缺口是怎么回事。”
     <</if>>
+    主教顿了顿。“写清楚哪儿坏了，封好交给我。我付你<span class='gold'>六十英镑</span>。”
 <</language>>
 <br><br>
 <<deadwood-reblooms-temple-duty-action `['Agree to investigate (0:05)', '答应调查 (0:05)']` 5 'Deadwood Reblooms Temple Monstrance Answer'>>
@@ -149,19 +143,18 @@
 <<endevent>>
 <<loadNPC 0 'bishop'>>
 <<person1>>
-<<deadwood-reblooms-kylar-clues>>
 <<language>>
   <<option 'EN'>>
     <<if $Temple.duties.manor is 'accepted'>>
-      The <<bishop>> tears the reference from the paper. <<if _kylarClues.attic>>“Show Kylar the drawing, if you must. Anything <<nnpc_he 'Kylar'>> crosses out stays out. We understand seals, child.”<<else>>“Keep this until you need it. I am asking you about a piece of silver, <<sister>>. Keep your questions to the silver.”<</if>>
+      “Do you need a name?” you ask.<br>“I asked for a description of the silver, child.” The latch clicks.
     <<else>>
-      The <<bishop>> folds the reference until the writing disappears. "Very well. What was said here stays here."
+      “Very well. What was said here stays here.”
     <</if>>
   <<option 'CN'>>
     <<if $Temple.duties.manor is 'accepted'>>
-      主教撕下写着索引的那一角。<<if _kylarClues.attic>>“必要的话，把图拿给凯拉尔看。划掉的东西就别写进记录了。孩子，我们懂得守密。”<<else>>“先留着，等用得上再拿出来。孩子，我问的是那件银器。追查起来，也只问银器的事。”<</if>>
+      “要署名吗？”你问。<br>“孩子，我只说要你写那件银器。”门闩咔哒一响。
     <<else>>
-      门后的人把便条一折，盖住上面的字。“也好。在这里说的话，就留在这里。”
+      “也好。在这里说的话，就留在这里。”
     <</if>>
 <</language>>
 <br><br>
@@ -194,38 +187,42 @@
 <<person1>>
 <<language>>
   <<option 'EN'>>
-    Kylar watches you close the notebook. "Is it about that thing upstairs?" <<he>> asks. "I told you, I didn't know it was there." <<His>> hand tightens on the desk. "Who have you been talking to?"
-    You open the sketch beside Kylar's keyboard and point to the broken metal at the top.
+    <<if _temple_kylar_from_home>>Kylar squeezes in beside you to see what you’re looking at.<<else>>Kylar pushes the keyboard aside to make room for your drawing.<</if>> “That’s the thing we found in the attic.” <<He>> runs a finger round the spikes. “You’ve drawn it wrong. This one was bent.”
     <<if _kylarClues.kiln>>
-      <br><br>Kylar looks from the gap in the drawing to the fold across it. “They've already got a picture. What do they want from me?” You turn the paper round so Kylar can see the empty back. “Only what you'll let me write here.”
+      <br><br>“That explains the gap.” You show <<him>> the drawing from the kiln. Kylar pulls <<his>> hand back. “Wh-who else has been up there?”<br>“I don’t know. They asked me to find out what happened to it.”
+    <<else>>
+      <br><br>“I copied it at the temple,” you say. “They wanted to ask you about it.”
     <</if>>
     <<if _kylarClues.tape>>
-      <br><br>Kylar stops you before you can turn the page. “D-do they have another tape?” You set down your pencil. “We can start with what's on the desk, if you like.”
+      <br><br>You remember the figure in black moving through the audience on the tape. Someone called Kylar by name.
     <<elseif _kylarClues.letters>>
-      <br><br>You remember finding a letter with Kylar's name in it. You set down the pencil and ask Kylar what <<nnpc_he 'Kylar'>> wants anyone outside the house to read.
+      <br><br>You remember seeing Kylar’s name in one of the letters.
     <<elseif _kylarClues.dream>>
-      <br><br>You remember the closed door in the dream. You wait for Kylar to turn the paper over <<nnpc_himself 'Kylar'>>.
+      <br><br>For a moment you can see the closed door from your dream.
     <<elseif _kylarClues.library>>
-      <br><br>You keep your place in the library notes and show Kylar just the page you copied in the scriptorium. “Start here?” you ask, and Kylar pulls the page closer.
+      <br><br>“Is this for the library?” <<he>> asks. You shake your head.
     <</if>>
+    <br><br>“Who’s asking?” Kylar watches your face. “Tell me.”
   <<option 'CN'>>
-    凯拉尔看着你合上笔记。“是楼上那个东西吗？”<<he>>问，“我说过，我以前不知道它在那里。”<<His>>手在桌沿收紧。“你和谁谈过？”
-    你在凯拉尔的键盘旁打开草图，指向顶端残损的金属。
+    <<if _temple_kylar_from_home>>凯拉尔挨着你坐下，探头看你在看什么。<<else>>凯拉尔把键盘往里推了推，腾出地方让你摊开图。<</if>>“这不就是咱们在阁楼里找到的东西吗？”<<He>>用手指沿着那圈尖刺划过去。“你画错了。这根是弯的。”
     <<if _kylarClues.kiln>>
-      <br><br>凯拉尔看了眼图上的缺口，又看了眼横过图面的折痕。“他们手里都有图了，还要问我什么？”你把纸翻过来，让凯拉尔看空着的背面。“只问你愿意让我写在这里的事。”
+      <br><br>“难怪这儿缺了一根。”你给<<him>>看石灰窑里找到的那张图。凯拉尔一下子缩回了手。“还、还有谁上去过？”<br>“我不知道。他们托我打听那根尖刺的事。”
+    <<else>>
+      <br><br>“我在神殿照着原图描的。”你说，“他们想找你打听这件东西。”
     <</if>>
     <<if _kylarClues.tape>>
-      <br><br>你刚要翻页，凯拉尔就打断了你。“他、他们还有别的录像带吗？”你把笔放下。“你愿意的话，先说桌上的这张图。”
+      <br><br>你想起录像带里那个穿黑衣的人，在观众席里走来走去。有人喊了凯拉尔的名字。
     <<elseif _kylarClues.letters>>
-      <br><br>你想起那封写着凯拉尔名字的信。你放下笔，问凯拉尔愿意让外人看到哪些话。
+      <br><br>你想起有封信里也提到了凯拉尔。
     <<elseif _kylarClues.dream>>
-      <br><br>你想起梦里那扇合上的门，等凯拉尔自己把纸翻过来。
+      <br><br>有那么一瞬间，梦里那扇紧闭的门又出现在你眼前。
     <<elseif _kylarClues.library>>
-      <br><br>你把图书馆的笔记夹好，只将抄写室描下的那一页推过去。“先看这里？”凯拉尔把纸拉近了些。
+      <br><br>“图书馆的人要这个？”<<he>>问。你摇摇头。
     <</if>>
+    <br><br>“谁让你问的？”凯拉尔盯着你。“告诉我。”
 <</language>>
 <br><br>
-<<deadwood-reblooms-temple-duty-action `['Tell Kylar who sent you (0:10)', '告诉凯拉尔是谁让你来的 (0:10)']` 10 'Deadwood Reblooms Temple Kylar Answer'>>
+<<deadwood-reblooms-temple-duty-action `['Tell Kylar about the bishop (0:10)', '告诉凯拉尔是主教 (0:10)']` 10 'Deadwood Reblooms Temple Kylar Answer'>>
   <<deadwood-reblooms-temple-kylar-check>>
   <<if _temple_kylar_ready and $Temple.duties.manor is 'accepted'>>
     <<set $Temple.duties.manor to 'copied'>>
@@ -260,15 +257,15 @@
   <<language>>
     <<option 'EN'>>
       <<if $Temple.duties.manor is 'copied'>>
-        "Just the shape," Kylar says at last. "Nothing about my parents. Nothing about... me." You let <<him>> cross out a line, then read the description back to make sure it says only what <<he>> agreed to share. <<He>> keeps a copy. "Don't let them come here without telling me."
+        “The bishop.”<br>“You went to see the bishop? About m-me?”<br>“About the silver.”<br><br>Kylar makes you read back every word as you write. “Cross that out. They don’t need to know whose house it was.” <<He>> keeps a copy. “If they ask about my parents, you won’t tell them, will you?”<br>“I promise.”
       <<else>>
-        Kylar watches you put the notebook away. "You can still come here, can't you? I don't want them coming here to ask me." You promise to leave it there. <<He>> turns the chair back towards you.
+        “Forget it. I’ll tell them I couldn’t help.” You put the drawing away.<br>Kylar catches your sleeve. “Y-you’ll stay a bit, won’t you? Or was that all you wanted?”
       <</if>>
     <<option 'CN'>>
       <<if $Temple.duties.manor is 'copied'>>
-        “只写形状。”凯拉尔终于说，“别写我的父母。别写……我。”你让<<him>>划掉一行，再把描述读给<<him>>听，确认只留下<<he>>同意交出的内容。<<He>>留下一份副本。“别让他们不告诉我就来这里。”
+        “主教。”<br>“你去见主教了？为、为了我？”<br>“为了那件银器。”<br><br>你每写一句，凯拉尔都要你念出来。“这句划掉。他们不用知道是谁家。”<<He>>自己留了一份。“他们要是问起我爸妈，你不会说的，对吧？”<br>“我保证。”
       <<else>>
-        凯拉尔看着你收起笔记。“你还是能来这里的，对吧？我不想让他们到家里来问我。”你答应就查到这里。<<He>>把椅子转回你这边。
+        “算了，我就说帮不上忙。”你把图收起来。<br>凯拉尔拉住你的袖子。“你、你还会陪我一会儿吧？还是说，你找我就为了这个？”
       <</if>>
   <</language>>
   <br><br>
@@ -289,11 +286,13 @@
 <<person1>>
 <<language>>
   <<option 'EN'>>
-    The <<bishop>> sets your description beside the old drawing and licks <<his>> lips. "Nothing about the blade?" You answer evenly that Kylar agreed to speak only of the silver, and nothing more. "You guard a seal well, <<sister>>. Leave the drawing too."
-    <<He>> slides a purse across the threshold and shuts the ledger before you can read the names on the next page.
+    “Bent inwards,” the <<bishop>> reads aloud. <<if $kylar.altar.storyStage is 3>>“And what did the parents have to say about that?”<<else>>“What was it you crossed out here?”<</if>><br>
+    “You offered sixty pounds for a description of the silver.”<br><br>
+    The <<bishop>> laughs. “So I did, <<sister>>.” <<He>> counts out <span class='gold'><<printmoney 6000>></span> on the sill.<<if $kylar.altar.storyStage is 3>> “Do give Kylar my regards.”<</if>>
   <<option 'CN'>>
-    门后的人把你的记录与旧图并排放好，舔了舔嘴唇。“没提那把刀？”你平静地回答，凯拉尔只肯谈那件银器的形状。“你很懂得守密，<<sister>>。把旧图也留下吧。”
-    <<He>>把钱袋推过门槛。你还没看清下一页的人名，<<he>>就合上了账簿。
+    “向内弯折。”<<bishop>>念道，<<if $kylar.altar.storyStage is 3>>“那孩子的父母怎么说？”<<else>>“这儿划掉的是什么？”<</if>><br>
+    “您说过，写清楚银器的样子，就给我六十英镑。”<br><br>
+    <<bishop>>笑出了声。“我确实说过，<<sister>>。”<<He>>在门槛上数出<span class='gold'><<printmoney 6000>></span>。<<if $kylar.altar.storyStage is 3>>“替我向凯拉尔问好。”<</if>>
 <</language>>
 <br><br>
 <<deadwood-reblooms-temple-confessor-back>>

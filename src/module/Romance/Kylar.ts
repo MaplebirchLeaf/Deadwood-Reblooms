@@ -11,7 +11,6 @@ export interface KylarState {
   yard_intimacy: number;
   sketch_response: '' | 'wait' | 'praise' | 'draw' | 'leave';
   prison_day: number;
-  stalk_day: number;
   manor_moment_day: number;
   manor_visits: number;
   sketch_model_day: number;

@@ -374,14 +374,10 @@ export default class FinanceDebug {
 
   private ritual(test: string): string {
     const { Wikifier } = this.finance.core.SugarCube;
-    Wikifier.wikifyEval('<<freezePlayerStats>>');
-    const before = V.frozenValues;
-    delete V.frozenValues;
-    delete V.statFreeze;
-    Debug.start('Skyscraper', /^(?:Skyscraper |Deadwood Reblooms (?:Company Ascension Proposal|Remy Laboratory$))/, () => {
-      V.frozenValues = before;
-      Wikifier.wikifyEval('<<unfreezePlayerStats>><<run updateMoment()>>');
-    });
+    Debug.isolate('Skyscraper', /^(?:Skyscraper |Deadwood Reblooms (?:Company Ascension Proposal|(?:Remy|Harper) Laboratory$))/);
+    const harper = this.finance.core.npc.memory('Harper');
+    harper.delete('deadwood-reblooms:pulseDiscussed');
+    harper.delete('deadwood-reblooms:stillAtTower');
     if (!V.avery_mansion) Wikifier.wikifyEval('<<avery_mansion_init>>');
     V.Finance = structuredClone(defaults);
     const day = Math.floor(Time.days);
@@ -394,22 +390,34 @@ export default class FinanceDebug {
     state.shareholders.funded_stages = shareholders.terms.tower_stages.map(part => part.stage);
     state.ascension.prepared_day = day - 1;
     if (test !== 'ritual-blind') state.ascension.clues = ['road', 'bank', 'equipment'];
-    if (test === 'ritual-freight') {
+    if (['ritual-freight', 'ritual-bailey', 'ritual-harper', 'ritual-still'].includes(test)) {
       const { industry } = this.finance;
       Time.setTime(11, 0);
+      Object.assign(V, { id: 1, stress: 0, exposed: 0, avery_fate: 'ascended' });
+      V.alexFarm.stage = 9;
+      industry.current.laboratory.installed = true;
+      Object.assign(state.ascension, { ascended: true, recognized: true, pulse: 'refused' });
+      if (test === 'ritual-harper' || test === 'ritual-still') {
+        Wikifier.wikifyEval('<<initnpc "Harper">><<endevent>>');
+        Object.assign(C.npc.Harper, { init: 1, state: 'active' });
+        Memories.Harper.add('metAsDoctor');
+        if (test === 'ritual-still') {
+          state.ascension.pulse = 'alone';
+          harper.add('deadwood-reblooms:stillAtTower');
+        }
+        return 'Deadwood Reblooms Harper Laboratory';
+      }
+      if (test === 'ritual-bailey') state.ascension.clues = ['bailey', 'bank', 'equipment'];
       Wikifier.wikifyEval('<<initnpc "Remy">><<endevent>>');
       Object.assign(C.npc.Remy, { init: 1, state: 'active' });
       Memories.Remy.add('metAtRidingSchool');
       this.finance.core.npc.memory('Remy').delete(industry.laboratory.freight);
-      Object.assign(V, { location: 'riding_school', outside: 1, id: 1, stress: 0, exposed: 0, avery_fate: 'ascended' });
-      V.alexFarm.stage = 9;
-      industry.current.laboratory.installed = true;
+      Object.assign(V, { location: 'riding_school', outside: 1 });
       Object.assign(V.Finance.industry.distribution, {
         pressure_until: day + industry.laboratory.terms.pressure_days,
         pressure_level: 1,
         independent_sales: industry.laboratory.terms.pressure_threshold
       });
-      Object.assign(state.ascension, { ascended: true, recognized: true, pulse: 'refused' });
       return 'Deadwood Reblooms Remy Laboratory';
     }
     Object.assign(V, { avery_tower: { intro: 1, stage: 3, progress: 100, effects: [] }, avery_fate: '', fake_artefact: false, silenceNotifications: true, willpower: V.willpowermax });

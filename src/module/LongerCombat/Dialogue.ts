@@ -32,20 +32,13 @@ export default class Dialogue {
     return round <= early ? 'early' : round <= middle ? 'middle' : 'late';
   }
 
-  private line(prefix: string, previous?: string, spoken: readonly string[] = []): string {
+  private line(prefix: string, previous?: string): string {
     const lines: string[] = [];
     for (let i = 0; this.core.services.translator.has(`${prefix}:${i}`); i++) {
-      const key = `${prefix}:${i}`;
-      const line = this.core.t(key);
-      if (line && !spoken.includes(line)) lines.push(line);
+      const line = this.core.t(`${prefix}:${i}`);
+      if (line) lines.push(line);
     }
-    if (lines.length === 0) return '';
-    const opening = (line: string) => line.split(/[.!?。！？…]/, 1)[0].trim();
-    const openings = spoken.map(opening);
-    const distinct = openings.length ? lines.filter(line => !openings.includes(opening(line))) : lines;
-    const candidates = distinct.length ? distinct : lines;
-    const choices = candidates.filter(line => line !== previous);
-    return this.core.utils.either(choices.length ? choices : candidates) ?? candidates[0];
+    return this.core.utils.either(lines.filter(line => line !== previous)) ?? lines[0] ?? '';
   }
 
   private pairs(npc: NPCBase): Set<string> {
@@ -77,24 +70,26 @@ export default class Dialogue {
     const lines: DialogueHistory = history?.name === name ? history.lines : {};
     const character = name === 'Sydney' ? `Sydney:${(C.npc?.Sydney?.corruption ?? 0) >= 10 ? 'corrupt' : 'pure'}` : name;
     const space = lanSwitch(' ', '');
-    const speech = new Map<string, string>();
+    const personal: string[] = [];
+    const shared: string[] = [];
     for (const pair of this.pairs(npc)) {
       const [organ, target] = pair.split(':');
       const named = `${Dialogue.NPC_KEY}:named:${character}:${organ}:${type}`;
-      const generic = `${Dialogue.NPC_KEY}:${pair}:${type}:${group}`;
-      const pool = organ !== 'anus' && organ !== target && this.core.services.translator.has(`${named}:${stage}:0`) ? named : generic;
-      if (speech.has(pool)) continue;
-      const line = this.line(`${pool}:${stage}`, lines[pool], [...speech.values()]);
-      if (line) speech.set(pool, line);
+      if (organ !== 'anus' && organ !== target && this.core.services.translator.has(`${named}:${stage}:0`)) personal.push(named);
+      else {
+        const generic = `${Dialogue.NPC_KEY}:${pair}:${type}:${group}`;
+        if (this.core.services.translator.has(`${generic}:${stage}:0`)) shared.push(generic);
+      }
     }
-    const [first, second] = speech.values();
-    if (!first) return description;
-    this.lastLines.set(index, { name, lines: { ...lines, ...Object.fromEntries(speech) } });
-    const lead = description ? description + space : '';
-    const speaker = space + npc.pronouns.he + space;
-    if (!second) return `${lead}"${first}"${speaker}${this.core.t(`${Dialogue.NPC_KEY}:says`).trim()}`;
-    const pause = this.line(`${Dialogue.NPC_KEY}:pause`);
-    return `${lead}"${first}"${speaker}${pause}${space}"${second}"`;
+    const pool = this.core.utils.either(personal.length ? personal : shared);
+    if (!pool) return description;
+    const speech = this.line(`${pool}:${stage}`, lines[pool]);
+    if (!speech) return description;
+    lines[pool] = speech;
+    this.lastLines.set(index, { name, lines });
+    const quote = lanSwitch(`"${speech}"`, `“${speech}”`);
+    const speaker = npc.pronouns.he + space + this.core.t(`${Dialogue.NPC_KEY}:says`).trim();
+    return (description ? description + space : '') + quote + space + speaker;
   }
 
   public render(write: (text: string) => void, short: boolean): void {
@@ -108,8 +103,7 @@ export default class Dialogue {
       if (!text) continue;
       if (continued || V.enemyno > 1) {
         const name = lanSwitch(npc.fullDescription, npc.fullDescription_CN) || npc.fullDescription || npc.pronouns?.he || '';
-        const intro = continued ? this.line(`${Dialogue.NPC_KEY}:transition`).replace('{name}', () => name) : name + lanSwitch(': ', '：');
-        write(lanSwitch(' ', '') + intro);
+        write((continued ? '<br>' : '') + name + lanSwitch(': ', '：'));
       }
       write(text);
       continued = true;

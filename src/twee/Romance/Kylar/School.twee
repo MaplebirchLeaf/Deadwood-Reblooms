@@ -4,7 +4,7 @@
   <<set _kylar_school_ready to !!maplebirch.get('Romance')?.kylar and C.npc.Kylar.init is 1
     and C.npc.Kylar.state is 'active' and Time.schoolDay and $location is 'school'
     and ((Time.hour is 12 and Time.minute lt (_args[0] ? 60 : 50)) or (Time.hour gte 15 and Time.hour * 60 + Time.minute lt 17 * 60 - (_args[0] ? 0 : 10)))
-    and maplebirch.npc.Schedule.get('Kylar').current.location is ($bus is 'schoollibrary' ? 'library' : 'rear_courtyard') and $exposed lte 0
+    and maplebirch.npc.Schedule.get('Kylar').location is ($bus is 'schoollibrary' ? 'library' : 'rear_courtyard') and $exposed lte 0
     and !$daily.kylar.deadwood_reblooms_study and !$nextPassage and !$nextPassageCheck and !$combat
     and !$statFreeze and !$replayScene and !$frozenValues and !$eventforced>>
 <</silently>><</widget>>
@@ -39,19 +39,32 @@
 <<if $nextPassage or $nextPassageCheck or $combat>><<exit>><</if>>
 <<set _area to $bus is 'schoollibrary' ? 'library' : 'rear_courtyard'>>
 <<set $outside to _area is 'rear_courtyard' ? 1 : 0>>
-<<if $daily.kylar.deadwood_reblooms_study and maplebirch.npc.Schedule.get('Kylar').current.location is _area and C.npc.Kylar.init is 1 and C.npc.Kylar.state is 'active'>>
+<<if $daily.kylar.deadwood_reblooms_study and maplebirch.npc.Schedule.get('Kylar').location is _area and C.npc.Kylar.init is 1 and C.npc.Kylar.state is 'active'>>
   <<npc Kylar>><<person1>>
+  <<set _memory to maplebirch.npc.memory('Kylar')>>
+  <<set _street to _memory.recall('deadwood-reblooms:followed')>>
+  <<set _reply to ''>>
+  <<if !$replayScene and !$statFreeze and !$frozenValues>>
+    <<set _talk to _memory.recall('deadwood-reblooms:schoolWalk')>>
+    <<if _talk?.at is Time.date.timeStamp>>
+      <<set _reply to _talk.data>>
+    <<elseif _street and _memory.recent('deadwood-reblooms:followed', 7 * 86400) and _memory.record('deadwood-reblooms:schoolWalk', _street.data, _street.id)>>
+      <<set _reply to _street.data>>
+    <<elseif $kylar.owlCamera is 'offered' and _memory.record('deadwood-reblooms:schoolWalk', 'Box', 'box')>>
+      <<set _reply to 'Box'>>
+    <</if>>
+  <</if>>
   <<language>>
     <<option 'EN'>>
       <<if $daily.kylar.deadwood_reblooms_study is 'notes'>>
         You compare the notes you took in English.
         <<if C.npc.Kylar.love gte 50>>
           Kylar turns the page whenever you reach the bottom, then hastily turns it back when you point to a line you haven't finished.
-          "Sorry. I thought—" <<He>> stops and lets you read.
+          "Sorry. I thought..." <<He>> stops and lets you read.
         <<else>>
           Kylar slides <<his>> book towards you without a word. When you ask about a passage, <<he>> points to the next page, still looking down at <<his>> notes.
         <</if>><br><br>
-        You find something one of you missed, and spend a while putting it right. When you close your book, Kylar carefully copies your correction into <<his>> own.
+        You fill in the gaps. By the time you close your book, Kylar has copied your handwriting right down to the dots over the i’s.
       <<else>>
         You pick a long word from the page and see how many shorter words you can make from its letters.
         Kylar writes <<his>> answers behind a cupped hand. "No looking."<br><br>
@@ -63,7 +76,6 @@
           You point to a word with too many letters. <<He>> counts them again, then crosses it out without looking at you.
         <</if>>
       <</if>>
-      <<if isLoveInterest('Kylar')>><br><br>When you reach for your pencil, <<his>> hand closes over yours. <<He>> holds on until you look at <<him>>.<</if>>
     <<option 'CN'>>
       <<if $daily.kylar.deadwood_reblooms_study is 'notes'>>
         你们对照起语文课的笔记。
@@ -73,7 +85,7 @@
         <<else>>
           凯拉尔一声不响地把课本推向你。你问起其中一段，<<he>>指了指下一页，目光仍落在自己的笔记上。
         <</if>><br><br>
-        你们找出几处遗漏，花了些时间补全。你合上课本时，凯拉尔还在认真地把你改过的地方抄进<<his>>自己的笔记。
+        你们补齐了笔记。凯拉尔连你写在 i 上的那个小圈都照着画了。
       <<else>>
         你从课文里挑了一个长单词，和凯拉尔比赛，看谁能用其中的字母拼出更多短词。
         凯拉尔用手遮住答案。“不、不许偷看。”<br><br>
@@ -85,9 +97,60 @@
           你指出一个多用了字母的词。<<He>>重新数了数，低头把它划掉了。
         <</if>>
       <</if>>
-      <<if isLoveInterest('Kylar')>><br><br>你伸手去拿铅笔时，<<his>>手覆了上来。直到你转头看<<him>>，<<he>>也没松开。<</if>>
   <</language>><<glove>><<if $daily.kylar.deadwood_reblooms_study is 'notes'>><<genglish>><<else>><<lstress>><</if>>
-  <<if _area is 'library' and isLoveInterest('Kylar') and hasSexStat('exhibitionism', 2)>>
+  <<language>>
+    <<option 'EN'>>
+      <<if _reply>><br><br>
+        <<switch _reply>>
+          <<case 'Box'>>
+            Kylar draws a little bow in the margin. "Was it the wrapping?"<br>
+            "I said I didn’t want the box."<br>
+            "I know." <<He>> colours in one loop, then the other. "I thought it might be easier if I wasn’t there when you opened it."
+          <<case 'Scold'>>
+            "I ran all the way to the corner," Kylar whispers. "Y-you saw me go."<br>
+            "I told you to stop following me," you remind <<him>>.<br>
+            <<He>> picks at the corner of the page. <<if kylarStatus('Rage')>>"If I see you walking off with someone, am I supposed to just stand there?"<<else>>"I know. I went the long way round."<</if>>
+          <<case 'Leave'>>
+            "Are you still cross with me?" Kylar asks. "You didn't answer me. In the street."<br>
+            <<if !kylarStatus('Calm')>>"D-did you see someone you know? Is that why?"<<else>>"I kept thinking I'd said something. I went over every word."<</if>>
+          <<case 'Stop'>>
+            "When you said you had to go," Kylar whispers, "d-did you have somewhere to be? Or did you just want me to go away?"
+          <<case 'Decline'>>
+            Kylar takes <<his>> hand off your book. "Y-you can say no. I know that."<br>
+            <<He>> looks down. "You'd say no if somebody else asked, wouldn't you?"
+          <<case 'Praise'>>
+            "You knew I was looking out for you." Kylar smiles down at the page. "I-I thought you'd be cross."
+          <<case 'Tease'>>
+            "H-how long did you know I was there?" Kylar asks. "Did you know it was me all along?"
+        <</switch>>
+      <<elseif isLoveInterest('Kylar')>><br><br>When you reach for your pencil, <<his>> hand closes over yours. <<He>> holds on until you look at <<him>>.<</if>>
+    <<option 'CN'>>
+      <<if _reply>><br><br>
+        <<switch _reply>>
+          <<case 'Box'>>
+            凯拉尔在页边画了个蝴蝶结。“是、是包装不好看吗？”<br>
+            “我说过我不要那个盒子。”<br>
+            “我知道。”<<He>>把蝴蝶结左右两边都涂黑了。“要是我不在旁边看着，你会不会就肯拆了？”
+          <<case 'Scold'>>
+            “那天我一口气跑到了街角。”凯拉尔压低了声音。“你、你也看见我跑了呀。”<br>
+            “我说的是别跟着我。”你提醒<<him>>。<br>
+            <<He>>抠着书角。<<if kylarStatus('Rage')>>“那要是我看见你跟别人走了呢？你要我站在那儿看着吗？”<<else>>“我知道。我绕远路走的。”<</if>>
+          <<case 'Leave'>>
+            “你还在生我的气吗？”凯拉尔问。“那天在街上，我问你，你没理我。”<br>
+            <<if !kylarStatus('Calm')>>“是、是不是碰见熟人了？你怕谁看见？”<<else>>“我以为我说错话了。我把说过的话都想了一遍。”<</if>>
+          <<case 'Stop'>>
+            “上次你说你得走了。”凯拉尔小声问。“你、你是真有事，还是想让我走？”
+          <<case 'Decline'>>
+            凯拉尔把手从你的书上挪开。“你、你不愿意当然可以。我知道。”<br>
+            <<He>>低下头。“换了别人问你，你也不会答应的，对吧？”
+          <<case 'Praise'>>
+            “你知道我是怕你出事。”凯拉尔低头看着书，笑了。“我、我还以为你会骂我呢。”
+          <<case 'Tease'>>
+            “你、你什么时候发现我的？”凯拉尔问。“你一开始就知道是我吗？”
+        <</switch>>
+      <<elseif isLoveInterest('Kylar')>><br><br>你伸手去拿铅笔时，<<his>>的手覆了上来。直到你转头看<<him>>，<<he>>也没松开。<</if>>
+  <</language>>
+  <<if !_reply and _area is 'library' and isLoveInterest('Kylar') and hasSexStat('exhibitionism', 2)>>
     <br><br><<loveicon>><<lanLink ["Brush your leg against Kylar's under the table", '在桌下用腿轻蹭凯拉尔'] 'Deadwood Reblooms Kylar School Tease'>><</lanLink>><<exhibitionismLabel 2>><<glust>><<garousal>>
   <</if>>
   <br><br><<kylarOptions "notext">>
@@ -100,7 +163,7 @@
 <<if $nextPassage or $nextPassageCheck or $combat>><<exit>><</if>>
 <<set _area to $bus is 'schoollibrary' ? 'library' : 'rear_courtyard'>>
 <<set $outside to _area is 'rear_courtyard' ? 1 : 0>>
-<<if !$daily.kylar.deadwood_reblooms_study or maplebirch.npc.Schedule.get('Kylar').current.location isnot _area or C.npc.Kylar.init isnot 1 or C.npc.Kylar.state isnot 'active' or !isLoveInterest('Kylar') or !hasSexStat('exhibitionism', 2)>>
+<<if !$daily.kylar.deadwood_reblooms_study or maplebirch.npc.Schedule.get('Kylar').location isnot _area or C.npc.Kylar.init isnot 1 or C.npc.Kylar.state isnot 'active' or !isLoveInterest('Kylar') or !hasSexStat('exhibitionism', 2)>>
   <<lanSwitch 'Kylar has put <<nnpc_his Kylar>> books away. It is time to go.' '凯拉尔已经收起课本。该走了。'>><br><br><<kylarOptionsLeave>>
 <<else>>
   <<npc Kylar>><<person1>>

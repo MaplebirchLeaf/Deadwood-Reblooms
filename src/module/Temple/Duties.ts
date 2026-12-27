@@ -88,11 +88,11 @@ export default class Duties {
   public present(name: TempleGuest): boolean {
     if (name === 'Robin') {
       const robin = maplebirch.get('Romance')?.robin.temple;
-      return !!robin?.available && robin.rank === 'monk' && !V.Romance.robin.temple.punish && maplebirch.npc.Schedule.get('Robin').location === 'temple';
+      return !!robin?.duty.present && robin.rank === 'monk' && !robin.penance.due && !robin.duty.shift;
     }
     if (!this.sydneyAvailable || !['monk', 'priest'].includes(V.sydney?.rank)) return false;
     window.sydneySchedule?.();
-    return T.sydney_location === 'temple' && !['mass', 'anguish', 'sleep'].includes(V.sydney_templeWork);
+    return T.sydney_location === 'temple' && !['mass', 'confess', 'anguish', 'sleep'].includes(V.sydney_templeWork);
   }
 
   public ordain(): boolean {

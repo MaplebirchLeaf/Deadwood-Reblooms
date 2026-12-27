@@ -51,14 +51,14 @@
   <<elseif $Finance.orphanage.robin_bought_out>>
     <<lanSwitch '"Robin’s paid up," Bailey says. "Your turn?"' '“罗宾那份清了。”贝利说。“这回轮到你了？”'>>
   <<elseif $Finance.orphanage.agreed>>
-    <<lanSwitch 'You put the paper on the desk. Bailey glances at Robin’s signature. "Got the money?"' '你把纸放在桌上。贝利瞥了一眼罗宾的签名。“钱呢？”'>>
+    <<lanSwitch '"Robin signed? Good. Where’s the money?"' '“罗宾签了？行。钱呢？”'>>
   <<elseif !_rent.signature or _previous.robin>>
     <<lanSwitch '"I told you how much," Bailey says. "Are you paying or not?"' '“价钱我说过了。”贝利说。“你到底交不交？”'>>
   <</if>>
   <<if _rent.signature>>
     <<if !_previous?.robin>>
       <<if !_previous or _changed>><br><</if>>
-      <<lanSwitch '"And Robin?" you ask. Bailey tears a strip off the bottom of the page and writes a second figure on it.' '“那罗宾呢？”你问。贝利从纸下沿撕了张条，又写下一个数。'>>
+      <<lanSwitch '"And Robin?" you ask. Bailey writes another figure underneath.' '“那罗宾呢？”你问。贝利在底下又写了个数。'>>
     <<else>><br><</if>>
     <<language>>
       <<option 'EN'>>"Get <<nnpc_him 'Robin'>> to sign here first."
@@ -103,14 +103,14 @@
     <<option 'EN'>>
       "You’re going to pay all that? For me?" Robin looks at the scrap of paper. "Where does it say I can keep my room?"<br>
       You turn it over. "Oh." <<He>> reads the back. "<span class='teal'>I was afraid I’d have to move out.</span>"
-      <<if Memories.Robin.has('firstSavingsPayout')>> <<He>> reaches for the drawer where <<he>> keeps <<his>> savings. "Hang on. I wonder how much I’ve got left."<</if>>
+      <<if Memories.Robin.has('firstSavingsPayout')>> "Can I give you what I save, like last time?"<</if>>
     <<option 'CN'>>
       “你要替我交这么多钱？”罗宾把纸条凑到眼前。“可上面没说我还能住这儿呀。”<br>
       你把纸条翻了个面。“哦，在背面。”<<He>>看完才笑了。“<span class='teal'>我还以为得搬走了。</span>”
-      <<if Memories.Robin.has('firstSavingsPayout')>><<He>>伸手去拉平时藏钱的抽屉。“等等，我看看还剩多少。”<</if>>
+      <<if Memories.Robin.has('firstSavingsPayout')>>“那我以后攒的钱，还像上回那样给你，行吗？”<</if>>
   <</language>>
   <br><br>
-  <<lanLink ['Hand Robin the pen', '把笔递给罗宾'] 'Deadwood Reblooms Orphanage Robin Agree'>><</lanLink>><<glove>><br><br>
+  <<lanLink ['Ask Robin to sign', '请罗宾签字'] 'Deadwood Reblooms Orphanage Robin Agree'>><</lanLink>><<glove>><br><br>
 <</if>>
 <<getouticon>><<lanLink ["Return to Robin's room", '返回罗宾的房间'] 'Robin Options'>><<endevent>><</lanLink>><br>
 
@@ -120,11 +120,11 @@
   <<set $Finance.orphanage.agreed to true, $robin.room.visit.doneGreeting to true>>
   <<language>>
     <<option 'EN'>>
-      Robin signs beside <<his>> name and hands you the paper.
-      “Can we make a copy first? In case <<nnpc_he 'Bailey'>> changes it.”
+      <<if Memories.Robin.has('firstSavingsPayout')>>“Keep it this time,” you say.<br><</if>>
+      Robin signs, then adds today’s date. “<<nnpc_He 'Bailey'>> can’t say it was just for this week, can <<nnpc_he 'Bailey'>>?”
     <<option 'CN'>>
-      罗宾签好字，把纸递还给你。
-      “咱们先复印一份吧？万一贝利改了呢。”
+      <<if Memories.Robin.has('firstSavingsPayout')>>“往后你就自己留着吧。”你说。<br><</if>>
+      罗宾签了名，想了想，又在旁边写上今天的日期。“贝利不会说这只算一个星期的吧？”
   <</language>>
   <<npcincr Robin love 2>><<glove>><br><br>
 <</if>>
@@ -137,7 +137,7 @@
 <<elseif $Finance.orphanage.robin_bought_out>>
   <<lanSwitch '"How generous." Bailey hands you Robin’s receipt. "Don’t forget what you owe me."' '“你可真大方。”贝利递给你罗宾的收据。“别忘了你自己还得交。”'>>
 <<elseif $Finance.orphanage.pc_bought_out>>
-  <<lanSwitch 'Bailey signs the receipt and hands it over. "Keep the room. Just don’t come asking for your money back."' '贝利签好收据，递给你。“房间归你了。可别回来找我退钱。”'>>
+  <<lanSwitch '"What are you hanging about for?" Bailey asks. "It’s your room. Go and sit in it."' '“还杵在这儿干什么？”贝利说，“房间归你了，回你屋去。”'>>
   <<if $Finance.orphanage.offer?.robin>>
     <<lanSwitch ' "I’ll collect from Robin as usual."' '“罗宾那份我照收。”'>>
   <</if>>
@@ -153,32 +153,30 @@
   <<npcRemember 'Robin' 'deadwood-reblooms:rentPaid'>><<set $robin.room.visit.doneGreeting to true>>
   <<language>>
     <<option 'EN'>>
-      Robin sits on the edge of the bed with the receipt.
-      "I don’t have to pay again? Ever?" <<He>> checks Bailey’s signature again.
+      “Paid in full,” Robin reads aloud. “Even next week?”<br>
+      “Even next year.”
       <<if $Finance.orphanage.pc_bought_out>>
-        “<span class='teal'>You too? We can have a lie-in at the weekend!</span>”
+        “And yours?” You tell <<him>> that’s paid too. Robin flops back on the bed. “<span class='teal'>We can have a lie-in at the weekend!</span>”
       <<else>>
-        "What about yours?" You tell <<him>> that your rent is still due each week. Robin lowers the receipt. "<span class='teal'>Thank you. I wish yours was on here too.</span>"
-      <</if>>
-      <br><br>
+        “And yours?” You tell <<him>> you still have to pay. Robin shuffles along the bed to make room for you. “Thank you. <span class='teal'>I wish you’d done yours first, though.</span>”
+      <</if>><br><br>
       <<if C.npc.Robin.dom gte 60>>
-        <<He>> puts the receipt safely in a drawer. “If <<nnpc_he 'Bailey'>> comes knocking, I’ll answer.”
+        “Next time <<nnpc_he 'Bailey'>> comes knocking, I’ll answer.” <<He>> grins. “I’ve always wanted to shut the door in <<nnpc_his 'Bailey'>> face.”
       <<else>>
-        "Can I keep this?" <<He>> folds the receipt twice, then smooths it out again. "In case <<nnpc_he 'Bailey'>> forgets."
+        “Can I keep this?” Robin slips it under <<his>> pillow. “I want to read it again in the morning.”
       <</if>>
     <<option 'CN'>>
-      罗宾拿着收据坐到床沿上。
-      “真的不用再交了？”<<He>>又看了一眼贝利的签名。
+      “已付清。”罗宾念出声来。“下星期也不用交了？”<br>
+      “明年都不用交了。”
       <<if $Finance.orphanage.pc_bought_out>>
-        “<span class='teal'>你也不用交了？那咱们周末能睡个懒觉了。</span>”
+        “那你呢？”听说你那份也交清了，罗宾往床上一倒。“<span class='teal'>咱俩周末能睡懒觉了！</span>”
       <<else>>
-        “你那份呢？”你告诉<<him>>，自己的房租还得按周交。罗宾放低了收据。“<span class='teal'>谢谢。我真希望你的名字也在上面。</span>”
-      <</if>>
-      <br><br>
+        “那你呢？”你说你还得交。罗宾往床里边挪了挪，给你腾出地方。“谢谢你。<span class='teal'>可我宁愿你先交自己的。</span>”
+      <</if>><br><br>
       <<if C.npc.Robin.dom gte 60>>
-        <<He>>把收据收进抽屉。“下回贝利来敲门，我去开。”
+        “下回贝利来敲门，我去开。”<<He>>咧嘴一笑。“我早就想当着<<nnpc_him 'Bailey'>>的面把门摔上了。”
       <<else>>
-        “这个能留给我吗？”<<He>>把收据折了两折，又把它摊平。“万一哪天贝利不认了呢。”
+        “这个能留给我吗？”罗宾把它塞到枕头底下。“明早醒了，我还想再看一遍。”
       <</if>>
   <</language>>
   <<npcincr Robin love 3>><<npcincr Robin trauma -5>><<glove>><<lrtrauma>><br><br>
@@ -193,22 +191,22 @@
 <<npc Bailey>><<person1>>
 <<language>>
   <<option 'EN'>>
-    You ask Bailey what would happen if Avery offered to adopt you. <<He>> puts down <<his>> pen and takes your file from the desk drawer.<br><br>
+    You ask Bailey about Avery adopting you.<br>
     <<if $Finance.orphanage.avery_adoption_refused>>
-      Bailey pulls out the refusal you signed. "Still here. Unless you've changed your mind, I'm not signing your papers over to Avery." <<He>> pushes the note towards you. "Want it back?"
+      “You told me to turn <<nnpc_him 'Avery'>> down. In writing.” Bailey raises an eyebrow. “Changed your mind?”
     <<elseif Memories.Bailey.has('metAvery')>>
       "Avery? What’s <<nnpc_he 'Avery'>> offered you?" You tell Bailey you’d rather stay here. "Then write that down. Sign it."
     <<else>>
-      "If that happens, I'll hear the offer," Bailey says. "If you don't want it, put it in writing. I don't want a scene on my doorstep." <<He>> puts a blank sheet and a pen in front of you.
+      "If that happens, I'll hear the offer," Bailey says. "If you don't want it, put it in writing. I don't want a scene on my doorstep."
     <</if>>
   <<option 'CN'>>
-    你问贝利，要是艾弗里提出收养你，该怎么办。<<He>>放下笔，从抽屉里抽出你的档案。<br><br>
+    你问贝利，要是艾弗里提出收养你，该怎么办。<br>
     <<if $Finance.orphanage.avery_adoption_refused>>
-      贝利翻出你先前签过的字条。“还在这里。你要是不改主意，我就不会把你的收养文件签给艾弗里。”<<He>>把字条推到你面前。“想拿回去？”
+      “上回让我回绝艾弗里，白纸黑字写得清清楚楚。”贝利挑了挑眉。“改主意了？”
     <<elseif Memories.Bailey.has('metAvery')>>
       “艾弗里？<<nnpc_He 'Avery'>>许了你什么好处？”你说你宁愿留在这儿。“那就写下来。签上名。”
     <<else>>
-      “真有这回事，我会看报价，”贝利说，“你不乐意，就写清楚。别等人进了门再闹。”<<He>>把一张白纸和一支笔放到你面前。
+      “真有这回事，我会看报价，”贝利说，“你不乐意，就写清楚。别等人进了门再闹。”
     <</if>>
 <</language>>
 <br><br>
@@ -228,15 +226,15 @@
 <<language>>
   <<option 'EN'>>
     <<if $Finance.orphanage.avery_adoption_refused>>
-      You sign the refusal. Bailey stamps it and puts it in the drawer. "Suit yourself. If Avery comes asking, I'll show them this. Don't keep changing your mind."
+      You sign your name. “That’s going to cost me,” Bailey mutters. “Fine. I’ll tell <<nnpc_him 'Avery'>>.”
     <<else>>
-      You ask Bailey to return your earlier refusal note and tear it in half. Bailey shrugs and tosses the scraps into the wastebasket. "Fine. If Avery arrives with a donation to buy custody, don't expect me to turn the money away on your behalf."
+      You tear your note in two. “Good,” Bailey says. “Next time <<nnpc_he 'Avery'>> comes knocking I’ll ask how much.”
     <</if>>
   <<option 'CN'>>
     <<if $Finance.orphanage.avery_adoption_refused>>
-      你在拒绝声明上签好名字。贝利盖上章，把纸塞进抽屉。“随你。艾弗里来问，我就把这个拿出来。别一会儿一个主意。”
+      你签上名字。“这下少赚一笔。”贝利嘟囔道。“行，艾弗里来了我跟<<nnpc_him 'Avery'>>说。”
     <<else>>
-      你从贝利手中要回先前的拒绝字条，当面撕成了两半。贝利耸了耸肩，把纸屑扫进纸篓里。“行。要是艾弗里带着大笔捐赠登门要办收养，可别指望我会替你挡回去。”
+      你把自己写的字条撕成两半。“这就对了。”贝利说，“下回艾弗里来，我问问<<nnpc_he 'Avery'>>肯出多少。”
     <</if>>
 <</language>>
 <br><br>

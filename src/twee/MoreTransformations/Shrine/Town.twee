@@ -8,11 +8,9 @@
 
 <<widget 'deadwood-reblooms-tsukihan-town-link'>>
   <<deadwood-reblooms-tsukihan-town-context>>
-  <<if _shrine_town_ready>>
-    <<if maplebirch.get('DeadwoodReblooms').link('Supermarket')>>
-      <br><<lanSwitch 'You recognise Tsukihan near the supermarket, comparing a shopping list with the packets in a basket. A coil of new cord is tucked beneath one arm.' '超市门口，月羽胳膊底下夹着一捆新绳子，正照着纸条往篮子里数东西。'>><br><br>
-      <<socialiseicon>><<lanLink ['Say hello to Tsukihan', '过去和月羽打招呼'] 'Deadwood Reblooms Raven Shrine Shopping'>><</lanLink>><br>
-    <</if>>
+  <<if _shrine_town_ready and !$MoreTransformations.shrine.daily.shopping and maplebirch.get('DeadwoodReblooms').link('Supermarket')>>
+    <br><<lanSwitch 'You recognise Tsukihan near the supermarket, comparing a shopping list with the packets in a basket. A coil of new cord is tucked beneath one arm.' '超市门口，月羽胳膊底下夹着一捆新绳子，正照着纸条往篮子里数东西。'>><br><br>
+    <<socialiseicon>><<lanLink ['Say hello to Tsukihan', '过去和月羽打招呼'] 'Deadwood Reblooms Raven Shrine Shopping'>><</lanLink>><br>
   <</if>>
 <</widget>>
 
@@ -22,41 +20,43 @@
 <<if _shrine_town_ready>>
   <<npc Tsukihan>><<person1>>
   <<set _shrine_fruit_bags to ['summer', 'autumn'].includes(Time.season)>>
-  <<language>>
-    <<option 'EN'>>
-      Tsukihan looks up from the list. "Oh. You're here too." <<He>> moves the basket off the empty bench so you can stand beside <<him>>.<br><br>
-      <<if _shrine_fruit_bags>>
-        "Lamp oil, soap, bags for the fruit." <<He>> holds a paper bag open to check its seams. "I'd rather find out here if the bottom gives way."
-      <<elseif _shrine.wish.count gte 3>>
-        "Cord, pencils. Someone's taken to sharpening them right down to the end." <<He>> compares two bundles of cord, then puts the softer one in the basket.
-      <<elseif Weather.isSnow>>
-        "Lamp oil, soap, flour. I don't want to carry it all up those steps twice." <<He>> presses a thumb against a packet's damp corner before putting it back.
-      <<else>>
-        "Lamp oil, soap, flour. Things always seem to run out together." <<He>> checks the list again.
-      <</if>> There are biscuits in the basket already.
-    <<option 'CN'>>
-      月羽从采购单上抬起头。“咦，你也在。”<<He>>把篮子从旁边空着的长凳上提起来，给你让了个位置。<br><br>
-      <<if _shrine_fruit_bags>>
-        “灯油、肥皂，还有装果子的袋子。”<<He>>撑开一只纸袋，检查底下的接缝。“要是漏了，在这儿还能换一个。”
-      <<elseif _shrine.wish.count gte 3>>
-        “挂绳，铅笔。有人总用到最后一点才肯换。”<<He>>比较过两捆绳子，把较软的一捆放进篮子。
-      <<elseif Weather.isSnow>>
-        “灯油、肥皂、面粉。不想再爬一趟那些台阶了。”<<He>>用拇指按了按一包东西受潮的边角，把它放了回去。
-      <<else>>
-        “灯油、肥皂、面粉。每次都是一起用完。”<<He>>又核对了一遍单子。
-      <</if>>篮子里已经放了一包饼干。
-  <</language>><br><br>
+  <<if !$MoreTransformations.shrine.daily.shopping>>
+    <<language>>
+      <<option 'EN'>>
+        Tsukihan looks up from the list. "Oh. You're here too." <<He>> holds up the basket for you to see.<br><br>
+        <<if _shrine_fruit_bags>>
+          "Lamp oil, soap, bags for the fruit." <<He>> holds a paper bag open to check its seams. "I'd rather find out here if the bottom gives way."
+        <<elseif _shrine.wish.count gte 3>>
+          "Cord, pencils. Someone's taken to sharpening them right down to the end." <<He>> compares two bundles of cord, then puts the softer one in the basket.
+        <<elseif Weather.isSnow>>
+          "Lamp oil, soap, flour. I don't want to carry it all up those steps twice." <<He>> presses a thumb against a packet's damp corner before putting it back.
+        <<else>>
+          "Lamp oil, soap, flour. Things always seem to run out together." <<He>> checks the list again.
+        <</if>> A packet of biscuits pokes out of the basket.
+      <<option 'CN'>>
+        月羽从采购单上抬起头。“咦，你也在。”<<He>>把篮子提起来给你看。<br><br>
+        <<if _shrine_fruit_bags>>
+          “灯油、肥皂，还有装果子的袋子。”<<He>>撑开一只纸袋，检查底下的接缝。“要是漏了，在这儿还能换一个。”
+        <<elseif _shrine.wish.count gte 3>>
+          “挂绳，铅笔。有人总用到最后一点才肯换。”<<He>>比较过两捆绳子，把较软的一捆放进篮子。
+        <<elseif Weather.isSnow>>
+          “灯油、肥皂、面粉。不想再爬一趟那些台阶了。”<<He>>用拇指按了按一包东西受潮的边角，把它放了回去。
+        <<else>>
+          “灯油、肥皂、面粉。每次都是一起用完。”<<He>>又看了一眼单子。
+        <</if>>篮子里已经放了一包饼干。
+    <</language>><br><br>
+  <</if>>
   <<if $MoreTransformations.shrine.daily.shopping>>
     <<if $MoreTransformations.shrine.daily.shopping is 'basket'>>
       <<language>>
         <<option 'EN'>>
-          You help check off the remaining supplies. Tsukihan notices the basket has become easier to carry only after reaching for the handle. "Thank you. I did buy rather a lot."
+          You take the basket while Tsukihan picks out the last few things. “Thanks. It didn’t feel this heavy when I was putting things in it.” <<He>> takes the other handle.
           <<if _shrine_fruit_bags>><<He>> lays the empty fruit bags on top, where the soap cannot crush them.
-          <<elseif _shrine.donations gte 10000>>"The cloths can stay dry under the new roof now." <<He>> folds the list around the receipt.<</if>>
+          <<elseif _shrine.donations gte 10000>>"The cloths can stay dry under the new roof now." <<He>> pats the folded cloths in the basket.<</if>>
         <<option 'CN'>>
-          你帮着把剩下的东西一件件核对完。月羽伸手去拿提柄，才发现篮子已经到了你手里。“谢谢。好像是买得有点多了。”
+          你接过篮子，让月羽腾出手去拿剩下几样东西。“谢谢。往里装的时候，怎么没觉得有这么沉？”<<He>>提起另一边的把手。
           <<if _shrine_fruit_bags>><<He>>把装果子的空纸袋放到最上面，没让肥皂盒压住。
-          <<elseif _shrine.donations gte 10000>>“换了屋顶，擦干净的布总算不会又淋湿了。”<<He>>把收据夹进采购单。<</if>>
+          <<elseif _shrine.donations gte 10000>>“换了屋顶，擦干净的布总算不会又淋湿了。”<<He>>拍了拍篮子里叠好的布。<</if>>
       <</language>><br><br>
     <<else>>
       <<language>>
@@ -80,7 +80,7 @@
               <<if _shop_choice is 'biscuits'>><<set C.npc.Tsukihan.dom to Math.clamp(C.npc.Tsukihan.dom + 1, 0, 100)>><</if>>
             <</if>>
           <</if>>
-        <</lanLink>><<glove 'Tsukihan'>><br>
+        <</lanLink>><<glove 'Tsukihan'>><<if _shop_choice is 'biscuits'>><<deadwood-reblooms-tsukihan-wilfulness-hint>><</if>><br>
       <</capture>>
     <</for>>
   <</if>>

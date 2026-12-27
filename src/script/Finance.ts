@@ -58,6 +58,9 @@ export default function Finance(maplebirch: typeof window.maplebirch): void {
       ['The Elk’s Gift · no leads', '麋鹿恩赐 · 无线索赴宴', "<<deadwood-reblooms-debug-finance 'ritual-blind'>>"],
       ['The Elk’s Gift · Harper’s question', '麋鹿恩赐 · 哈珀把脉', "<<deadwood-reblooms-debug-finance 'ritual-pulse'>>"],
       ['The Elk’s Gift · night lorries', '麋鹿恩赐 · 雷米的夜班车', "<<deadwood-reblooms-debug-finance 'ritual-freight'>>"],
+      ['The Elk’s Gift · Bailey’s call', '麋鹿恩赐 · 只听过贝利的电话', "<<deadwood-reblooms-debug-finance 'ritual-bailey'>>"],
+      ['The Elk’s Gift · visit Harper after refusing', '麋鹿恩赐 · 拒绝把脉后再见哈珀', "<<deadwood-reblooms-debug-finance 'ritual-harper'>>"],
+      ['The Elk’s Gift · Harper remembers the missing pulse', '麋鹿恩赐 · 哈珀提起那晚没有脉搏的事', "<<deadwood-reblooms-debug-finance 'ritual-still'>>"],
       ['Vote on a dividend', '董事会分红', "<<deadwood-reblooms-debug-finance 'company-dividend'>>"]
     ]
   });

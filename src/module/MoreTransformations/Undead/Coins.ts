@@ -127,7 +127,7 @@ export default class Coins {
     cave.bound = cave.agreed = false;
     cave.returns++;
     const cursed = maplebirch.npc.Transformation.level('Zephyr', 'undead') > 0;
-    cave.scene = cursed && cave.together ? 'cured_together' : 'cured';
+    cave.scene = cursed ? 'cured_together' : 'cured';
     maplebirch.char.transformation.setTransform('undead', 0);
     if (cursed) maplebirch.npc.Transformation.clear('Zephyr', 'undead');
     return true;

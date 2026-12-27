@@ -47,7 +47,7 @@ export default function LifeSimulation(maplebirch: typeof window.maplebirch): vo
     const t = (key: string) => maplebirch.t('deadwood-reblooms:LifeSimulation:history:antique:' + key);
     tool.patch.antiques.add('antiquegoldpriestess', {
       name: 'Golden Priestess Statuette',
-      cn_name: '金制女祭司像',
+      cn_name: '镀金女祭司像',
       icon: 'antiques/antique-golden-priestess.png',
       hint: t('hint'),
       museum: t('museum'),

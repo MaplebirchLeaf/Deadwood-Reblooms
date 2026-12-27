@@ -114,7 +114,7 @@
     <<case 'quiet' 'raven' 'company'>><<stress -2>>
     <<case 'cup'>><<stress -3>>
     <<case 'tease' 'splash'>>
-      <<promiscuityMessage 1>><<set C.npc.Tsukihan.lust to Math.clamp(C.npc.Tsukihan.lust + 3, 0, 100)>>
+      <<set C.npc.Tsukihan.lust to Math.clamp(C.npc.Tsukihan.lust + 3, 0, 100)>>
   <</switch>>
 <</widget>>
 
@@ -124,7 +124,7 @@
   <<if !_shrine_person or _shrine.stage isnot 3 or C.npc.Tsukihan.init isnot 1 or _shrine.scene isnot _shrine_scene or _shrine.step isnot _shrine_previous>><<exit>><</if>>
   <<set $_shrine_pages to { intro: 'Deadwood Reblooms Raven Shrine Intro', work: 'Deadwood Reblooms Raven Shrine Work', tea: 'Deadwood Reblooms Raven Shrine Tea', walk: 'Deadwood Reblooms Raven Shrine Walk', talk: 'Deadwood Reblooms Raven Shrine Talk', kiss: 'Deadwood Reblooms Raven Shrine Together', feelings: 'Deadwood Reblooms Raven Shrine Feelings' }>>
   <<if $passage isnot $_shrine_pages[_shrine_scene] and !(_shrine_scene is 'intro' and $passage is 'Deadwood Reblooms Raven Shrine')>><<exit>><</if>>
-  <<set $_shrine_replies to { intro: ['polite', 'birds', 'quiet'], work: ['tie', 'steps', 'offerings', 'company'], tea: ['learn', 'joke', 'watch'], walk: ['hand', 'along', 'shelter'], talk: ['ask', 'tell', 'listen', 'preen', 'formal', 'lap'], kiss: ['kiss', 'hug', 'stop'], feelings: ['accept', 'wait', 'friend'] }>>
+  <<set $_shrine_replies to { intro: ['polite', 'birds', 'quiet'], work: ['tie', 'steps', 'offerings', 'company'], tea: ['learn', 'joke', 'watch'], walk: ['hand', 'along', 'shelter'], talk: ['ask', 'tell', 'lake', 'temple', 'shop', 'listen', 'preen', 'formal', 'lap'], kiss: ['kiss', 'hug', 'stop'], feelings: ['accept', 'wait', 'friend'] }>>
   <<if _shrine_scene is 'tea' and ['learn', 'joke', 'watch'].includes(_shrine_previous)>>
     <<if !['keep', 'return_paper'].includes($_shrine_reply)>><<exit>><</if>>
   <<elseif _shrine_previous isnot '' or !$_shrine_replies[_shrine_scene]?.includes($_shrine_reply)>><<exit>>
@@ -136,7 +136,9 @@
   <<if _shrine_scene is 'kiss' and ['kiss', 'hug'].includes($_shrine_reply) and (!isLoveInterest('Tsukihan') or C.npc.Tsukihan.love lt 20 or pcAreArmsBound('any'))>><<exit>><</if>>
   <<if _shrine_scene is 'kiss' and $_shrine_reply is 'kiss' and ($daily.no_sing or $worn.face.type.includes('gag'))>><<exit>><</if>>
   <<if _shrine_scene is 'feelings' and (C.npc.Tsukihan.love lt 100 or $daily.no_sing or $worn.face.type.includes('gag') or $_shrine_reply is 'friend' and isLoveInterest('Tsukihan'))>><<exit>><</if>>
-  <<if $_shrine_reply is 'preen'>>
+  <<if $_shrine_reply is 'lake'>>
+    <<if _shrine.topic isnot 'shrine' or !Memories.IvoryWraith.has('foundUnderwaterPrison') or !maplebirch.npc.memory('Tsukihan').add('deadwood-reblooms:lake')>><<exit>><</if>>
+  <<elseif $_shrine_reply is 'preen'>>
     <<if _shrine.topic isnot 'feathers' or !_shrine_module.raven.preen>><<exit>><</if>>
     <<run _shrine_module.raven.groom()>>
   <</if>>
@@ -319,14 +321,12 @@
   <<set _shrine_ctx to _args[0] ?? 'talk'>>
   <<set _shrine_tf_kind to _shrine_module.shrine.form>>
   <<set _shrine_cloth_kind to ''>>
-  <<if !['sex', 'bed'].includes(_shrine_ctx)>>
-    <<if $exposed gte 2>>
-      <<set _shrine_cloth_kind to 'naked'>>
-    <<elseif $exposed is 1>>
-      <<set _shrine_cloth_kind to 'undressed'>>
-    <<elseif isCrossdressing()>>
-      <<set _shrine_cloth_kind to 'crossdress'>>
-    <</if>>
+  <<if _shrine_ctx is 'bed' and _shrine_module.undead.active>>
+    <<lanSwitch '“Your feet!” Tsukihan jumps, then tucks the quilt around them. “Still cold?”' '“你的脚好凉！”月羽吓了一跳，把被角掖到你脚下。“现在呢？”'>><br><br>
+    <<exit>>
+  <</if>>
+  <<if !['sex', 'bed'].includes(_shrine_ctx) and $exposed gt 0>>
+    <<set _shrine_cloth_kind to $exposed gte 2 ? 'naked' : 'undressed'>>
   <<elseif isCrossdressing()>>
     <<set _shrine_cloth_kind to 'crossdress'>>
   <</if>>
@@ -343,7 +343,7 @@
         <<case 'angel' 'fallen' 'demon'>>
           <<lanSwitch 'You try to tuck your wings in. Tsukihan moves over until <<his>> back touches the wall. "There. Try it now."' '你试着收起翅膀。月羽往里挪了挪，直到后背贴上墙。“再试试。”'>>
         <<case 'raven' 'bird'>>
-          <<lanSwitch 'A feather sticks out of the quilt. Tsukihan gives it a tug. "Ow!" "Oh! Sorry. I thought it was loose."' '被子里露出一根羽毛。月羽伸手一拔。“疼！”“啊，对不起！还以为是掉下来的。”'>>
+          <<lanSwitch 'A feather sticks out of the quilt. Tsukihan gives it a tug. "Ow!"<br>"Oh! Sorry. I thought it was loose."' '被子里露出一根羽毛。月羽伸手一拔。“疼！”<br>“啊，对不起！还以为是掉下来的。”'>>
         <<default>>
           <<lanSwitch 'Tsukihan folds a corner of your pillow over. "Better?" You nod and settle back down.' '月羽替你把枕头折了个角。“这样呢？”你点点头，重新躺好。'>>
       <</switch>><br><br>
@@ -387,81 +387,31 @@
     <</if>>
   <</if>>
   <<if _shrine_cloth_kind>>
-    <<language>>
-      <<option 'EN'>>
-        <<switch _shrine_cloth_kind>>
-          <<case 'naked'>>
-            <<if _shrine_ctx is 'home'>>
-              Tsukihan pauses at the sight of your bare skin, then reaches for a spare folded robe from the shelf without a word. "Put this over your shoulders. The mountain draught gets right into the floorboards."
-            <<elseif _shrine_ctx is 'close'>>
-              Tsukihan's red eyes widen a fraction behind the screen, <<his>> ears reddening as <<he>> pulls the edge of <<his>> own outer coat toward you. "You came all the way up like this? At least stay behind the screen until you warm up."
-            <<elseif _shrine_ctx is 'activities'>>
-              Tsukihan drops the cloth onto the board and turns slightly aside, a faint flush rising on <<his>> neck. "You shouldn't be sweeping the steps without clothes on. Wait here, I'll fetch something dry from the house."
-            <<else>>
-              Tsukihan's composure slips for a beat as <<he>> realizes you aren't wearing a stitch. <<He>> quickly drapes a clean cloth across your lap. "The forest path isn't that deserted. Don't catch a chill."
-            <</if>>
-          <<case 'undressed'>>
-            <<if _shrine_ctx is 'home'>>
-              Tsukihan glances at how little you're wearing and nudges the kettle closer to the brazier. "Did you lose your coat on the way up? Sit closer to the warmth."
-            <<elseif _shrine_ctx is 'close'>>
-              Tsukihan looks away for a moment behind the screen, <<his>> fingertips fidgeting with the cushion seam. "You're hardly dressed. Keep close if you're cold."
-            <<elseif _shrine_ctx is 'activities'>>
-              Tsukihan notices your state of undress and hands you the lighter tray instead of sending you near the gate. "Stay under the eaves. No need to let the wind catch you."
-            <<else>>
-              Tsukihan blinks at your sparse clothing, then quietly moves <<his>> seat to block the draught from the gate. "You must be freezing in just that."
-            <</if>>
-          <<case 'crossdress'>>
-            <<if _shrine_ctx is 'sex'>>
-              Tsukihan's fingers linger on the hem of your outfit before loosening it. "That style suits you more than you probably think," <<he>> murmurs.
-            <<elseif _shrine_ctx is 'bed'>>
-              As you slip out of your clothes beside the futon, Tsukihan's gaze softens. "You looked quite good in that today, by the way."
-            <<elseif _shrine_ctx is 'home'>>
-              Tsukihan looks you over once as you step inside, <<his>> expression thoughtful rather than surprised. "It suits you. You wear it as if you meant to."
-            <<elseif _shrine_ctx is 'close'>>
-              Behind the screen, Tsukihan smooths a fold of your sleeve with a faint smile. "I like seeing you wear whatever makes you comfortable."
-            <<elseif _shrine_ctx is 'activities'>>
-              Tsukihan catches you adjusting your hem while you work and nods approvingly. "Mind the edges on the dusty boards. It's too neat to spoil."
-            <<else>>
-              Tsukihan's gaze rests briefly on the cut of your clothes, a quiet smile touching <<his>> mouth. "A different look today. It suits you."
-            <</if>>
-        <</switch>>
-      <<option 'CN'>>
-        <<switch _shrine_cloth_kind>>
-          <<case 'naked'>>
-            <<if _shrine_ctx is 'home'>>
-              月羽看见你赤裸的模样，动作顿了顿，随即一声不吭地从架上取下一件备用的外衣。“披上。山风透进地板缝里，凉得很。”
-            <<elseif _shrine_ctx is 'close'>>
-              屏风后，月羽的红眸睁大了一点，耳尖也跟着泛红，把自己的外袍扯过来遮在你肩上。“你就这样一路走上来的？先待在屏风后头暖一暖。”
-            <<elseif _shrine_ctx is 'activities'>>
-              月羽把手里的布搁在木板上，略微偏开视线，颈侧泛起一点薄红。“光着身子怎么能干活。在这儿等着，我去屋里拿件干衣服。”
-            <<else>>
-              月羽看清你身上寸缕未着，向来沉稳的神色顿了半拍，连忙抽过一块干净的布盖在你膝上。“林间小路也没荒凉到那份上。别着凉了。”
-            <</if>>
-          <<case 'undressed'>>
-            <<if _shrine_ctx is 'home'>>
-              月羽瞥了眼你单薄得近乎失礼的衣着，把炭盆往这边推近了些。“半路丢了外衣么？坐到暖和些的地方来。”
-            <<elseif _shrine_ctx is 'close'>>
-              在屏风后，月羽移开视线停了一瞬，指尖摩挲着坐垫边。“穿得这么少。要是冷，就靠过来些。”
-            <<elseif _shrine_ctx is 'activities'>>
-              月羽留意到你衣不蔽体，便把轻便些的浅盘递给你，没让你往门口走。“就在檐下待着，别让风吹着了。”
-            <<else>>
-              月羽看着你身上寥寥几件衣物，眨了眨眼，随即挪了挪身子替你挡住门口吹来的风。“只穿这点，一定冷坏了吧。”
-            <</if>>
-          <<case 'crossdress'>>
-            <<if _shrine_ctx is 'sex'>>
-              月羽的指尖在你的衣摆上流连片刻，才缓缓替你解开。“这身打扮，比你自己以为的还要衬你。”<<he>>低声道。
-            <<elseif _shrine_ctx is 'bed'>>
-              你在褥子旁褪下衣物时，月羽的目光柔和下来。“说起来，你今天穿那身，很好看。”
-            <<elseif _shrine_ctx is 'home'>>
-              你进门时，月羽上下打量了你一眼，神色里没有惊讶，倒很认真。“很合身。穿着很自然。”
-            <<elseif _shrine_ctx is 'close'>>
-              在屏风后，月羽笑着替你抚平袖口的褶皱。“你穿自己自在的衣服，我看着也高兴。”
-            <<elseif _shrine_ctx is 'activities'>>
-              见你干活时顺手理了理衣摆，月羽赞许地点点头。“小心木板上的灰，别把这么齐整的衣服蹭脏了。”
-            <<else>>
-              月羽打量了一下你衣裳的剪裁，嘴角一弯。“今天换了身打扮。很衬你。”
-            <</if>>
-        <</switch>>
-    <</language>><br><br>
+    <<switch _shrine_cloth_kind>>
+      <<case 'naked'>>
+        <<if _shrine_ctx is 'home'>>
+          <<lanSwitch '“Come in, quickly.” Tsukihan slides the door shut behind you. “What happened to your clothes?”' '“快进来。”月羽在你身后拉上门。“你的衣服呢？”'>>
+        <<elseif _shrine_ctx is 'close'>>
+          <<lanSwitch 'Tsukihan shifts the screen a little. “There. Nobody coming up the steps can see you now.”' '月羽挪了挪屏风。“好了。从石阶上来的人看不见你了。”'>>
+        <<else>>
+          <<lanSwitch '“You came up the front steps like that?” Tsukihan looks past you to see if anyone else is coming.' '“你就这样从正面上来的？”月羽往你身后望了望，看还有没有人跟上来。'>>
+        <</if>>
+      <<case 'undressed'>>
+        <<if _shrine_ctx is 'home'>>
+          <<lanSwitch '“If you get cold, there’s a blanket by the window.”' '“要是冷了，窗边有条毯子。”'>>
+        <<elseif _shrine_ctx is 'activities'>>
+          <<lanSwitch '“Mind the nettles along the path. Look.” Tsukihan shows you a row of little bumps on <<his>> wrist.' '“当心路边的荨麻。瞧。”月羽给你看手腕上的一排小疙瘩。'>>
+        <<else>>
+          <<lanSwitch 'Tsukihan takes the seat nearest the steps, shielding you from view.' '月羽坐在靠石阶的那一侧，替你挡住了外头的视线。'>>
+        <</if>>
+      <<case 'crossdress'>>
+        <<if ['bed', 'sex'].includes(_shrine_ctx)>>
+          <<lanSwitch '“I kept meaning to tell you,” says Tsukihan. “You look nice in that.”' '“一直忘了跟你说，”月羽说，“你穿这身很好看。”'>>
+        <<elseif _shrine_ctx is 'activities'>>
+          <<lanSwitch '“Careful. That nail catches on everything.” Tsukihan bends it flat against the wood with the back of a brush.' '“当心，这颗钉子老挂衣服。”月羽用刷子背把钉子敲平了。'>>
+        <<else>>
+          <<lanSwitch '“Turn round a moment.” Tsukihan picks a bit of cedar bark off your back. “There. I like what you’re wearing.”' '“转过去一下。”月羽从你背上摘下一小片雪松树皮。“好了。这身真好看。”'>>
+        <</if>>
+    <</switch>><br><br>
   <</if>>
 <</widget>>

@@ -15,6 +15,7 @@
   <<exit>>
 <</if>>
 
+<<if _coin_cave.torch gt 0 and _coin_cave.scene isnot 'first_gold'>><<wearProp 'torch'>><</if>>
 <<if _coin_cave.room isnot 'mouth'>>
   <<caveicon 'torch'>><<lanSwitch 'Torchlight: ' '火光：'>>
   <<if _coin_cave.torch gte 70>><span class='green'><<lanSwitch 'Bright' '明亮'>></span>
@@ -46,6 +47,7 @@
   <<case 'cured' 'cured_together'>>
     <<lanSwitch 'The last coin drops into the chest. Your heart gives a painful thump, then another. Warmth returns to your fingers, prickling as you draw breath. You taste salt on your lips.' '最后一枚金币落进箱子。心脏重重地跳了一下，又一下，撞得胸口发疼。手指暖起来，针扎似的发麻。你舔了舔嘴唇。是咸的。'>>
     <<if _coin_cave.together and _coin_cave.scene is 'cured_together'>><br><br><<lanSwitch 'Zephyr gasps and presses a hand to <<his>> throat. "Bloody hell... got me pulse back." <<He>> takes a gulp from <<his>> flask, winces, then laughs. "Now that\'s rum." <<He>> ties the empty pouch shut and steps away from the chest. "Nobody touches the rest."' '泽菲尔倒吸一口气，伸手摸向喉咙。“操……老子又有心跳了。”<<He>>仰头灌了口酒，被呛得皱起脸，随后笑了起来。“这他妈才是酒。”<<He>>扎紧空钱袋，退离石箱。“剩下的谁也不许碰。”'>><</if>>
+    <<if !_coin_cave.together and _coin_cave.scene is 'cured_together'>><br><br><<lanSwitch 'You wonder if Zephyr can taste the rum again.' '不知道泽菲尔现在喝酒，尝不尝得出味道了。'>><</if>>
     <<if _coin_cave.returns is 1>><<lstress>><</if>>
   <<case 'slipped'>><<lanSwitch 'You slip past while the figure faces the other way, marking a route behind the broken pillars.' '趁那道人影转过身，你贴着墙溜了过去，并记住了断柱后的小路。'>>
   <<case 'caught'>><<lanSwitch 'Your boot scrapes the stone. The figure turns towards you.' '你的鞋底擦响了石头。那道人影转向了你。'>><<gstress>>
@@ -211,7 +213,12 @@
     <<lanSwitch 'An open stone chest stands in the middle of the chamber. Dull gold coins lie inside, each stamped with a skull. Behind it, narrow steps lead up towards daylight.' '石室中央放着一只敞开的石箱。暗金色的古币堆在箱底，每枚都刻着骷髅头。箱后有一道窄梯，通向岩顶透着天光的裂缝。'>><br><br>
     <<set _vault to maplebirch.get('MoreTransformations').undead.coins>>
     <<if _coin_cave.together and !_coin_cave.bound and !_coin_cave.returns and !_vault.share>>
-      <<lanSwitch 'Zephyr looks from the skulls to you. “After what ye told me? Help yerself.”' '泽菲尔看了看金币上的骷髅，又看看你。“听你这么一说……你自个儿拿吧。”'>><br><br>
+      <<if _coin_cave.journal>>
+        <<lanSwitch 'You read Zephyr the last entry. “Still no pulse.”' '你把笔记末尾那句念给泽菲尔听。“还是没有脉搏。”'>>
+      <<else>>
+        <<lanSwitch 'You tell Zephyr what the carvings showed. “The ones holding the gold were all skeletons.”' '你把石刻上的情形讲给泽菲尔听。“拿着金币的全是骷髅。”'>>
+      <</if>>
+      <<lanSwitch ' Zephyr takes a step back. “First pick’s yours.”' '泽菲尔往后退了一步。“你先挑。”'>><br><br>
     <</if>>
     <<for _take_count range _vault.choices>><<capture _take_count>>
       <<antiqueicon 'cursed-coin'>><<lanLink `_take_count is 1 ? [_vault.share ? 'Split the gold (take one)' : 'Take one coin', _vault.share ? '分金币（拿一枚）' : '拿一枚金币'] : [_vault.share ? 'Split the gold (take three)' : 'Take three coins', _vault.share ? '分金币（拿三枚）' : '拿三枚金币']` 'Deadwood Reblooms Coin Cave'>>

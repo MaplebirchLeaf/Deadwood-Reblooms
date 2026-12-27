@@ -5,7 +5,7 @@
   <<deadwood-reblooms-raven-home-return>><<exit>>
 <</if>>
 <<if _shrine_home_bathing>>
-  <<lanSwitch 'The sliding door is closed. Water splashes into the tub, then stops while Tsukihan reaches for something inside. A pair of slippers waits outside.' '拉门关着，水声断断续续地响起，又停了一会儿，像是月羽在伸手拿什么东西。门外整齐放着一双拖鞋。'>><br><br>
+  <<lanSwitch 'A pair of slippers sits outside the closed door. You hear water splashing in the tub.' '一双拖鞋摆在门口。隔着拉门，你听见浴缸里哗啦哗啦的水声。'>><br><br>
   <<loitericon>><<lanLink ['Wait in the bedroom (0:' + String(30 - Time.minute).padStart(2, '0') + ')', '回寝室等一会儿 (0:' + String(30 - Time.minute).padStart(2, '0') + ')'] 'Deadwood Reblooms Raven Shrine Room'>>
     <<deadwood-reblooms-raven-home-context>>
     <<if (_shrine_home or _shrine_home_sneaking) and _shrine_home_bathing and $location is 'raven_shrine_house'>><<pass `30 - Time.minute`>><</if>>
@@ -15,9 +15,9 @@
       <<deadwood-reblooms-raven-home-context>>
       <<if (_shrine_home or _shrine_home_sneaking) and _shrine_home_bathing and $location is 'raven_shrine_house' and !$MoreTransformations.shrine.daily.bath_intrusion and !pcAreArmsBound('both')>>
         <<set $MoreTransformations.shrine.daily.bath_intrusion to 'intruded', _shrine.home_action to 'intrude'>>
-        <<if !_shrine_home>><<set C.npc.Tsukihan.love to Math.clamp(C.npc.Tsukihan.love - 2, 0, 100), C.npc.Tsukihan.dom to Math.clamp(C.npc.Tsukihan.dom + 2, 0, 100)>><</if>>
+        <<if _shrine_home_sneaking>><<set C.npc.Tsukihan.love to Math.clamp(C.npc.Tsukihan.love - 2, 0, 100), C.npc.Tsukihan.dom to Math.clamp(C.npc.Tsukihan.dom + 2, 0, 100)>><</if>>
       <</if>>
-    <</lanLink>><<if !_shrine_home>><<llove>><<deadwood-reblooms-tsukihan-wilfulness-hint>><</if>><br>
+    <</lanLink>><<if _shrine_home_sneaking>><<llove>><<deadwood-reblooms-tsukihan-wilfulness-hint>><</if>><br>
   <</if>><br>
   <<getouticon>><<lanLink ['Return to the bedroom', '回到寝室'] 'Deadwood Reblooms Raven Shrine Room'>><</lanLink>><br><<exit>>
 <</if>>
@@ -31,7 +31,7 @@
     干净的毛巾叠在门槛干燥的一侧。拉上门，外面的寝室便看不见了。
 <</language>><br><br>
 <<if _shrine_home and Time.minute gte 40 and _shrine_module.shrine.bath is Time.hour + 1>>
-  <<lanSwitch 'Tsukihan has laid out a change of clothes by the tub. There’s no time for a bath before <<he>> comes in.' '月羽把换洗的衣服搁在了浴缸边。等<<he>>洗完再来吧。'>><br>
+  <<lanSwitch 'Tsukihan has laid out a change of clothes by the tub. There’s no time for a bath before <<he>> comes in.' '月羽的换洗衣服已经放在了浴缸边。现在进去，等<<he>>来了你也洗不完。'>><br>
 <<elseif _shrine_home and !pcAreArmsBound('any')>>
   <<bathroomicon 'bath'>><<lanLink ['Undress and take a bath (0:20)', '脱衣洗澡 (0:20)'] 'Deadwood Reblooms Raven Shrine Bath'>>
     <<deadwood-reblooms-raven-home-context>>
@@ -77,26 +77,26 @@
       <<language>>
         <<option 'EN'>>
           You pull the sliding door open. The water stops at once. Tsukihan draws the curtain across and reaches for the towel hanging beside it.<br><br>
-          <<if C.npc.Tsukihan.dom gte 70>>"Outside. I haven't finished." <<He>> points back through the doorway. "Next time, knock. I will answer."
+          <<if C.npc.Tsukihan.dom gte 70>>"Outside. I haven't finished." <<He>> points back through the doorway. "I’ll call when I’m done."
           <<elseif C.npc.Tsukihan.love gte 70>>"You could have asked." Tsukihan keeps one hand on the curtain. "Not like this. Please wait outside."
           <<else>>"Close the door." Tsukihan waits until you step back. "You weren't invited in here."<</if>>
         <<option 'CN'>>
           你拉开门，里面的水声立刻停了。月羽一把拉上浴帘，伸手去拿旁边挂着的毛巾。<br><br>
-          <<if C.npc.Tsukihan.dom gte 70>>“出去，还没洗完。”<<He>>指向门外。“下回先敲门。我会应的。”
+          <<if C.npc.Tsukihan.dom gte 70>>“出去，还没洗完。”<<He>>指向门外。“洗完了我会叫你。”
           <<elseif C.npc.Tsukihan.love gte 70>>“可以先问我的。”月羽一只手还握着浴帘。“这样不行。先在外面等吧。”
           <<else>>“把门关上。”月羽等你退开。“没请你进这间屋子。”<</if>>
-      <</language>><<if !isLoveInterest('Tsukihan')>><<llove>><<deadwood-reblooms-tsukihan-wilfulness-hint>><</if>><br><br>
-      <<if !isLoveInterest('Tsukihan') and $MoreTransformations.shrine.daily.bath_intrusion is 'intruded'>>
+      <</language>><<if _shrine_home_sneaking>><<llove>><<deadwood-reblooms-tsukihan-wilfulness-hint>><</if>><br><br>
+      <<if _shrine_home_sneaking and $MoreTransformations.shrine.daily.bath_intrusion is 'intruded'>>
         <<socialiseicon>><<lanLink ['Apologise and step back outside', '道歉，退到门外'] 'Deadwood Reblooms Raven Shrine Bath Interrupted'>>
           <<deadwood-reblooms-raven-home-context>>
-          <<if _shrine_home_ready and !isLoveInterest('Tsukihan') and $location is 'raven_shrine_house' and _shrine.home_action is 'intrude' and $MoreTransformations.shrine.daily.bath_intrusion is 'intruded'>>
+          <<if _shrine_home_sneaking and $location is 'raven_shrine_house' and _shrine.home_action is 'intrude' and $MoreTransformations.shrine.daily.bath_intrusion is 'intruded'>>
             <<set _shrine.home_action to 'apologise', $MoreTransformations.shrine.daily.bath_intrusion to 'apologised', C.npc.Tsukihan.love to Math.clamp(C.npc.Tsukihan.love + 1, 0, 100)>>
           <</if>>
         <</lanLink>><<glove>><br><br>
       <</if>>
     <</if>>
   <<else>>
-    <<lanSwitch 'You step back and draw the door shut. "Thank you," Tsukihan says from inside, after a pause. "I will come out when I am ready." A little later, the water starts again.' '你退出来，把门带好。隔了一会儿，月羽才在里面说：“谢谢。洗好了会出来的。”又过了一会儿，水声重新响起。'>><br><br>
+    <<lanSwitch '“Sorry.” You slide the door shut. “Next time, knock,” says Tsukihan. You hear the water start up again.' '“对不起。”你退到外面，拉上了门。“下回记得敲门。”月羽说。里面又响起了水声。'>><br><br>
   <</if>>
 <</if>>
 <<if _shrine_home>>
@@ -128,11 +128,11 @@
           <<pass 30>><<deadwood-reblooms-raven-home-context>>
           <<if _shrine_home and _shrine_home_person and $passage is 'Deadwood Reblooms Raven Shrine Bath Together' and $location is 'raven_shrine_house'
             and _shrine.sex isnot _shrine_module.day and !pcAreArmsBound('any') and !$daily.no_sing and !$worn.face.type.includes('gag')>>
-            <<set _shrine.home_action to 'bath_intimate', _shrine.scene to 'sex', _shrine.step to '', _shrine.sex to _shrine_module.day, $sexstart to 1, _shrine.bathed_at to Time.date.timeStamp>>
+            <<set _shrine.home_action to 'bath_intimate', _shrine.scene to 'sex', _shrine.step to '', _shrine.sex to _shrine_module.day, $sexstart to 1>>
             <<stress -8>><<tiredness 10>><<set C.npc.Tsukihan.love to Math.clamp(C.npc.Tsukihan.love + 2, 0, 100), C.npc.Tsukihan.lust to Math.clamp(C.npc.Tsukihan.lust + 15, 0, 100)>>
           <</if>>
         <</if>>
-      <</lanLink>><<promiscuityLabel 2>><<glove 'Tsukihan'>><<glust 'Tsukihan'>><<lstress>><br>
+      <</lanLink>><<promiscuityLabel 2>><<glove 'Tsukihan'>><<glust 'Tsukihan'>><<lstress>><<gtiredness>><br>
     <</if>>
   <</if>><br>
 <</if>>
@@ -150,7 +150,7 @@
     <<option 'EN'>>
       Warm steam gathers against the wooden walls as you sit on the low stool beside the tub.
       <<if C.npc.Tsukihan.dom gte 70>>
-        Tsukihan takes the washcloth from your hand without asking and starts at your shoulders, <<his>> strokes unhurried and sure. "Sit still," <<he>> murmurs, tipping warm water from the bowl down your back to rinse the soap away.
+        Tsukihan takes the cloth from you and starts at your shoulders. “Sit still.” You’re just turning round when <<he>> pours warm water down your back to rinse off the soap.
       <<elseif C.npc.Tsukihan.dom lte 30>>
         Tsukihan tests the water with <<his>> wrist first, then kneels behind you and lathers the soap carefully between <<his>> palms. "Tell me if it's too hot," <<he>> says softly, <<his>> fingers gentle as <<he>> washes the chill from your shoulders.
       <<else>>
@@ -165,11 +165,11 @@
     <<option 'CN'>>
       温热的水汽漫上木墙，你在浴缸旁的矮凳上坐下。
       <<if C.npc.Tsukihan.dom gte 70>>
-        月羽没多问，直接从你手里接过布巾，顺着肩背不疾不徐地擦洗起来。“别动。”<<He>>低声说着，舀起木盆里的温水顺着你的脊背浇下，冲去泡沫。
+        月羽从你手里接过布巾，从肩头一路擦到背上。“坐好。”你刚想转头，<<he>>就舀了瓢温水，冲掉你背上的泡沫。
       <<elseif C.npc.Tsukihan.dom lte 30>>
         月羽先用手腕试了试水温，才跪坐到你身后，在掌心仔细揉出肥皂沫。“烫了就告诉我。”<<He>>轻声说着，手指放得很轻，替你洗去肩上的寒意。
       <<else>>
-        月羽挨着你坐下，膝盖不时碰在一起，你我分着用肥皂，轮流舀起温水淋洗，谁也没有催着赶时间。
+        月羽挨着你坐下，膝盖不时碰到你的。你俩共用一块肥皂，轮流舀水冲洗。
       <</if>>
       <br><br>
       <<if C.npc.Tsukihan.love gte 50>>

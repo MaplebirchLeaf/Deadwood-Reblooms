@@ -160,11 +160,7 @@ export const insurance = maplebirch.yaml.load(insuranceSource) as {
 
 export const events = maplebirch.yaml.load(eventsSource) as {
   native: Array<{ threshold: number; moves: Partial<Record<string, number>> } & Record<'id' | 'signal' | 'symbol', string>>;
-  linked: Array<{ threshold: number; moves: Partial<Record<string, number>> } & Record<'id' | 'module' | 'signal' | 'symbol', string>>;
-  supplies: {
-    street: { targets: Record<string, string>; milestones: Array<number>; move: number };
-    factory: { default_move: number; move: number; targets: Record<string, string>; milestones: Array<number> };
-  };
+  factory: { default_move: number; move: number; targets: string[]; milestones: number[] };
   companies: Record<string, Array<{ id: string; move: Array<number> }>>;
 };
 
@@ -209,7 +205,7 @@ export const trading = maplebirch.yaml.load(tradingSource) as {
 
 export const pressure = maplebirch.yaml.load(pressureSource) as {
   underworld: { jobs: { crate: { pay: number; heat: number }; dock: { pay: number; heat: number } } } & Record<
-    'daily_cooling' | 'accounting_fee_percent' | 'accounting_cap' | 'accounting_heat' | 'raid_heat' | 'raid_cooldown' | 'ledger_skill' | 'mickey_fee' | 'avery_favour' | 'fine' | 'stop_days',
+    'daily_cooling' | 'accounting_fee_percent' | 'accounting_cap' | 'accounting_heat' | 'raid_heat' | 'raid_cooldown' | 'ledger_skill' | 'avery_favour' | 'fine' | 'stop_days',
     number
   >;
   politics: { rural: Record<'remy_advance' | 'detour_cost' | 'bond' | 'days', number> } & Record<'contribution' | 'negotiated_contribution' | 'negotiation_skill' | 'collection_days', number>;

@@ -8,7 +8,7 @@ export type BanquetTopic = 'conversation' | 'history' | 'business' | 'service' |
 const memoryKey = 'deadwood-reblooms:banquet';
 interface BanquetMemory {
   day: number;
-  result: 'good' | 'mixed' | 'poor' | 'early';
+  result: 'good' | 'mixed' | 'poor' | 'early' | 'cancelled';
 }
 type Stage = 'none' | 'plan' | 'prepared' | 'reception' | 'dinner' | 'farewell' | 'finished';
 
@@ -207,7 +207,7 @@ export default class PropertyBanquet {
         if (!['Robin', 'Kylar', 'Whitney', 'Sydney'].includes(name) || (!window.isLoveInterest(name) && !this.estate.residents.address(name))) continue;
         this.core.npc.memory(name).record(memoryKey, {
           day: Math.floor(Time.days),
-          result: estate.banquet.interrupted || !present.includes(name) ? 'early' : (estate.banquet.result ?? 'poor')
+          result: !present.includes(name) ? 'early' : early ? 'cancelled' : (estate.banquet.result ?? 'poor')
         } satisfies BanquetMemory);
       }
     }

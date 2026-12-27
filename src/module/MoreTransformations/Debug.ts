@@ -128,12 +128,19 @@ export default class TransformationDebug {
       }
       case 'shrine':
       case 'harvest':
+      case 'lake':
       case 'appearance': {
         V.location = 'forest_raven_shrine';
         raven.met = true;
         shrine.feeds = shrine.stage = 3;
         if (scene === 'shrine') return 'Deadwood Reblooms Raven Shrine';
         Object.assign(C.npc.Tsukihan, { init: 1, state: 'active', love: 20 });
+        if (scene === 'lake') {
+          Memories.IvoryWraith.add('foundUnderwaterPrison');
+          maplebirch.npc.memory('Tsukihan').delete('deadwood-reblooms:lake');
+          Object.assign(shrine, { scene: 'talk', topic: 'shrine', talk: this.forms.day });
+          return 'Deadwood Reblooms Raven Shrine Talk';
+        }
         if (scene === 'appearance') {
           tf.setTransform('raven', 4);
           V.plucked = 0;
@@ -162,12 +169,26 @@ export default class TransformationDebug {
       }
       case 'harbour':
         return 'Deadwood Reblooms Coldmoon Harbour';
+      case 'fog':
+      case 'overboard':
+      case 'elin':
       case 'cargo':
       case 'voyage':
       case 'recall':
       case 'raid':
         Object.assign(V, { location: 'pirate_ship', pirate_rank: 1, pirate_status: 1 });
         C.npc.Zephyr.init = 1;
+        if (scene === 'fog' || scene === 'overboard' || scene === 'elin') {
+          harbour.ship = true;
+          if (scene === 'fog') Memories.Zephyr.delete('watchedPossessedPcJumpOverboard');
+          else if (scene === 'overboard') Memories.Zephyr.add('watchedPossessedPcJumpOverboard');
+          else {
+            Object.assign(harbour.zephyr, { stage: 4, memorial: 'spoken' });
+            V.museumAntiques!.antiques.antiquebrasscrewtag = 'found';
+            maplebirch.npc.memory('Zephyr').delete('deadwood-reblooms:elin');
+          }
+          return 'Pirate Zephyr';
+        }
         if (scene === 'cargo') {
           harbour.ship = true;
           Object.assign(harbour.zephyr, { stage: 3, fee: 12000 });
@@ -184,6 +205,7 @@ export default class TransformationDebug {
           Object.assign(harbour.raid, { stage: 'choice', approach: 'bell', day: Math.floor(Time.days), encounters: 1 });
           return 'Deadwood Reblooms Pirate Raid';
         }
+        maplebirch.npc.memory('Zephyr').delete('deadwood-reblooms:landing');
         Object.assign(treasure, { found: true, shortcut: true, guardian: 'cleared', voyage: 'cave' });
         V.pirate_journey = 1;
         return 'Pirate Deck';

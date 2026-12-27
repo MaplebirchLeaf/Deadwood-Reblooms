@@ -87,6 +87,7 @@ export default class RobinRent {
     return (
       this.robin.available &&
       !this.robin.core.get('Finance')!.orphanage.robinFree &&
+      Memories.Robin.has('pcKnowsRobinPaysBailey') &&
       !V.Romance.robin.self_rent &&
       V.Romance.robin.lemonade >= 2 &&
       V.Romance.robin.chocolate >= 2 &&

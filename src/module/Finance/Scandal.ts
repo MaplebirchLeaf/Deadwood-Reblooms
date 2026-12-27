@@ -3,8 +3,8 @@ import Finance from '../Finance';
 import CompanyEvents from './Market/CompanyEvents';
 
 type Source = 'letter' | 'old_guard' | 'shareholder';
-type Evidence = 'exhibitionism' | 'sex' | 'prostitution' | 'casino' | 'freight' | 'heist' | 'vow' | 'transformation';
-type Response = 'pay' | 'landry' | 'mickey' | 'quinn' | 'avery' | 'public';
+type Evidence = 'exhibitionism' | 'sex' | 'prostitution' | 'casino' | 'freight';
+type Response = 'pay' | 'landry' | 'quinn' | 'avery' | 'public';
 
 const notice = 'Deadwood Reblooms Private Notice';
 const centre = 'Deadwood Reblooms Financial Centre';
@@ -82,7 +82,7 @@ export default class Scandal {
       ['sex', (fame?.sex ?? 0) >= this.terms.public_fame],
       ['prostitution', (fame?.prostitution ?? 0) >= this.terms.public_fame]
     ];
-    return evidence.find(([key, exposed]) => exposed && (source !== 'old_guard' || ['freight', 'heist', 'casino'].includes(key)) && !V.Finance.scandal.resolved_tags.includes(`public:${key}`))?.[0];
+    return evidence.find(([key, exposed]) => exposed && (source !== 'old_guard' || ['freight', 'casino'].includes(key)) && !V.Finance.scandal.resolved_tags.includes(`public:${key}`))?.[0];
   }
 
   private get fee(): number {
@@ -117,14 +117,11 @@ export default class Scandal {
   }
 
   public get streetFee(): number {
-    const base = Math.ceil(((V.Finance.scandal.active_threat?.fee ?? 0) * this.terms.street_percent) / 100);
-    return base;
+    return Math.ceil(((V.Finance.scandal.active_threat?.fee ?? 0) * this.terms.street_percent) / 100);
   }
 
-  public get streetContact(): 'landry' | 'mickey' | null {
-    if (!this.finance.eventAvailable || !V.Finance.scandal.active_threat) return null;
-    if (V.passage === landry && C.npc.Landry.love >= this.terms.landry_favour) return 'landry';
-    return null;
+  public get landry(): boolean {
+    return this.finance.eventAvailable && !!V.Finance.scandal.active_threat && V.passage === landry && C.npc.Landry.love >= this.terms.landry_favour;
   }
 
   public get returnPassage(): string {
@@ -142,8 +139,8 @@ export default class Scandal {
     const state = V.Finance.scandal;
     const threat = state.active_threat;
     if (!threat || !this.finance.eventAvailable) return false;
-    const street = response === 'landry' || response === 'mickey';
-    if (street ? this.streetContact !== response : V.passage !== notice) return false;
+    const street = response === 'landry';
+    if (street ? !this.landry : V.passage !== notice) return false;
 
     const returns = street ? V.passage : this.returnPassage;
     if (response === 'pay') {

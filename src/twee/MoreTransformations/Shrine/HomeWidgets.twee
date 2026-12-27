@@ -10,6 +10,7 @@
   <<set _shrine_home_person to _shrine_home_ready and _shrine_tsukihan_location is 'raven_shrine_house'>>
   <<set _shrine_home_bathing to _shrine_home_ready and _shrine_tsukihan_location is 'raven_shrine_bath'>>
   <<set _shrine_home_awake to _shrine_home_person and Time.hour gte 7 and Time.hour lt 22>>
+  <<set _shrine_home_nearby to _shrine_home_person or _shrine_home_bathing or _shrine_person or _shrine_tsukihan_location is 'raven_shrine_garden'>>
   <<set _shrine_bed_company to _shrine_home_person and (Time.hour gte 18 or Time.hour lt 7)>>
   <<set _shrine_knock to _shrine_home_awake and !pcAreArmsBound('both')>>
   <<if _shrine_home_person or _shrine_home_bathing>><<set _shrine_minutes to _shrine_module.shrine.minutes>><</if>>
@@ -46,7 +47,7 @@
     <<set $skulduggerydifficulty to _shrine_home_person ? 500 : 300>><<skulduggerycheck 'silent'>><<skulduggeryuse>>
     <<set $MoreTransformations.shrine.daily.sneak to true, _shrine.home_sneaking to $skulduggerysuccess is 1, _shrine.home_action to $skulduggerysuccess is 1 ? 'sneak' : 'caught'>>
     <<if _shrine.home_sneaking>><<set $location to 'raven_shrine_house', $outside to 0>>
-    <<elseif _shrine_tsukihan_location isnot 'shopping_centre'>><<set C.npc.Tsukihan.love to Math.clamp(C.npc.Tsukihan.love - 3, 0, 100)>><</if>>
+    <<elseif _shrine_home_nearby>><<set C.npc.Tsukihan.love to Math.clamp(C.npc.Tsukihan.love - 3, 0, 100)>><</if>>
     <<endevent>><<exit>>
   <</if>>
   <<if $_home_choice is 'knock'>>
@@ -55,7 +56,7 @@
     <<if !_shrine_home_ready or $passage isnot _home_source or $location isnot 'forest_raven_shrine'>><<exit>><</if>>
     <<if !_shrine_knock>><<exit>><</if>>
     <<if isLoveInterest('Tsukihan') and C.npc.Tsukihan.love gte 30>>
-      <<if !_shrine.home_invited>><<earnFeat 'Deadwood Reblooms Tsukihan Home'>><</if>>
+      <<if !_shrine.home_invited and !$eventforced and !maplebirch.get('DeadwoodReblooms').debug.testing('MoreTransformations')>><<earnFeat 'Deadwood Reblooms Tsukihan Home'>><</if>>
       <<set _shrine.home_invited to true, _shrine.home_action to 'invite'>>
     <<else>>
       <<set _shrine.home_action to 'greet'>>

@@ -88,39 +88,29 @@
 
 :: Deadwood Reblooms Robin Self Rent
 <<set $outside to 0>><<set $location to 'home'>><<effects>><<npc Robin>><<person1>>
-<span id='deadwood-reblooms-robin-self-rent'>
-<<lanSwitch 'Robin lays a stack of notes on the bed. “Go on, count it. I’ve done it three times already.”' '罗宾把一沓钞票放在床上。“你也数数看。我都数过三遍了。”'>>
-<br><span class='blue'>
-  <<lanSwitch 'Robin\'s current rent:' '罗宾当前的房租：'>> <span class='gold'>£<<print maplebirch.get('Romance').robin.rent.due>></span><br>
-  <<lanSwitch 'Outstanding balance:' '旧欠：'>> <span class='gold'>£<<print maplebirch.get('Romance').robin.rent.debt>></span>
-</span>
-<br><br><<lanSwitch '"I want to tell Bailey myself," Robin says. "Could you come with me when I do?"' '“我想自己跟贝利说。”罗宾说。“到时候，你能陪我去吗？”'>>
-<br><br>
-<<if maplebirch.get('Romance').robin.rent.canAcceptSelfRent>>
-  <<socialiseicon 'ask'>>
-  <<lanLink ['Agree to go with Robin', '答应陪罗宾去']>>
-    <<replace '#deadwood-reblooms-robin-self-rent'>>
-      <<if maplebirch.get('Romance').robin.rent.acceptSelfRent()>>
-        <<earnFeat 'Deadwood Reblooms Robin Independent'>>
-        <span class='green'><<lanSwitch 'Robin grins at you. "Next time Bailey asks for my share, send Bailey to me."' '罗宾冲你一笑。“下次贝利来收我那份，你让贝利来找我。”'>></span>
-        <<npcincr Robin dom 5>><<gdom>>
-      <<else>>
-        <<lanSwitch '“Oh. I thought I had enough.”' '“咦？我还以为够了。”'>>
-      <</if>>
-      <br><br><<robinoptions>>
-    <</replace>>
+<<set _rent to maplebirch.get('Romance').robin.rent>>
+<<if $Romance.robin.self_rent>>
+  <span class='green'><<lanSwitch 'Robin grins at you. "Next time Bailey asks for my share, send Bailey to me."' '罗宾冲你一笑。“下次贝利来收我那份，你让贝利来找我。”'>></span><<gdom>>
+<<elseif $phase is 'robin-rent-later'>>
+  <<unset $phase>>
+  <<lanSwitch 'Robin slips the notes under <<his>> pillow. “All right. They’ll keep.”' '罗宾把钱塞回枕头底下。“好吧。反正钱又不会跑。”'>>
+<<elseif _rent.canAcceptSelfRent>>
+  <<lanSwitch 'Robin lays a stack of notes on the bed. “Go on, count it. I’ve done it three times already.”' '罗宾把一沓钞票放在床上。“你也数数看。我都数过三遍了。”'>>
+  <br><span class='blue'>
+    <<lanSwitch "Robin's current rent:" '罗宾当前的房租：'>> <span class='gold'>£<<print _rent.due>></span><br>
+    <<lanSwitch 'Outstanding balance:' '旧欠：'>> <span class='gold'>£<<print _rent.debt>></span>
+  </span>
+  <br><br><<lanSwitch '"I want to tell Bailey myself," Robin says. "Could you come with me when I do?"' '“我想自己跟贝利说。”罗宾说。“到时候，你能陪我去吗？”'>>
+  <br><br>
+  <<socialiseicon 'ask'>><<lanLink ['Agree to go with Robin', '答应陪罗宾去'] 'Deadwood Reblooms Robin Self Rent'>>
+    <<if _rent.acceptSelfRent()>><<earnFeat 'Deadwood Reblooms Robin Independent'>><<npcincr Robin dom 5>><</if>>
   <</lanLink>><<gdom>><br>
-  <<lanLink ['Not yet', '再等等']>>
-    <<replace '#deadwood-reblooms-robin-self-rent'>>
-      <<lanSwitch 'Robin slips the notes under <<his>> pillow. “All right. They’ll keep.”' '罗宾把钱塞回枕头底下。“好吧。反正钱又不会跑。”'>><br><br>
-      <<robinoptions>>
-    <</replace>>
-  <</lanLink>>
+  <<lanLink ['Not yet', '再等等'] 'Deadwood Reblooms Robin Self Rent'>><<set $phase to 'robin-rent-later'>><</lanLink>>
+  <<exit>>
 <<else>>
-  <<lanSwitch '“Oh. I thought I had enough.”' '“咦？我还以为够了。”'>><br><br>
-  <<robinoptions>>
+  <<lanSwitch '“Oh. I thought I had enough.”' '“咦？我还以为够了。”'>>
 <</if>>
-</span>
+<br><br><<robinoptions>>
 
 :: Deadwood Reblooms Robin Both Rent
 <<set $outside to 0>><<set $location to 'home'>><<effects>><<npc Robin>><<person1>>

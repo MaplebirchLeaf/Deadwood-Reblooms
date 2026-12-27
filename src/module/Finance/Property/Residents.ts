@@ -24,7 +24,6 @@ export default class Residents {
   public partner(name: string): boolean {
     if (Debug.testing('RobinHome') && ['Robin', 'Adrian', 'Whitney'].includes(name)) return true;
     if (name === 'Adrian') return Debug.testing('Adrian') || (this.core.npc.memory('Adrian').has('romance') && window.isLoveInterest(name));
-    if (name === 'Remy') return V.Romance?.remy?.romance === true;
     if (name === 'Tsukihan' && (!this.core.get('MoreTransformations') || !V.MoreTransformations.shrine.home_invited)) return false;
     return window.isLoveInterest(name) || (name === 'Avery' && !!V.averyromance && !V.Finance?.company?.avery?.business_only);
   }
@@ -59,7 +58,7 @@ export default class Residents {
     const npc = C.npc[name];
     if (npc?.init !== 1 || !['active', 'rescued'].includes(npc.state)) return false;
     if (name === 'Wren') return npc.state === 'active';
-    if (name === 'Robin') return V.Romance.robin.asylum.status !== 'admitted' && V.robin.punishment.current === 'none' && V.robin.hurt.daysLeft === 0;
+    if (name === 'Robin') return V.Romance?.robin.asylum.status !== 'admitted' && V.robin.punishment.current === 'none' && V.robin.hurt.daysLeft === 0;
     return name !== 'Sydney' || (npc.state === 'active' && V.daily.sydney?.punish !== 1);
   }
 

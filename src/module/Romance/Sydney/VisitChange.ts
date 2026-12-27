@@ -36,7 +36,7 @@ export default class VisitChange {
   }
 
   public answer(coming: boolean): boolean {
-    if (this.reminder !== 'visit_pending' || V.frozenValues) return false;
+    if (!T.sydney_working || this.reminder !== 'visit_pending' || V.frozenValues) return false;
     const change = V.Romance.sydney.estate.visit_change!;
     change.status = coming ? 'accepted' : 'declined';
     V.Romance.sydney.estate.visit_day = coming ? change.to : -1;
@@ -49,9 +49,11 @@ export default class VisitChange {
     if (
       !change ||
       change.sirris_told ||
+      this.reminder !== 'visit_pending' ||
       V.passagePrev !== 'Deadwood Reblooms Sirris Estate Gate' ||
       (Time.hour < 21 && Time.hour >= 6) ||
       this.sydney.core.npc.Schedule.get('Sydney').location !== 'temple' ||
+      V.frozenValues ||
       V.statFreeze ||
       V.replayScene
     )

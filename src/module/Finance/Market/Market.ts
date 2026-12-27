@@ -94,9 +94,7 @@ export default class Market {
       if (
         V.replayScene ||
         V.statFreeze ||
-        !/^(?:Cliff Street$|Ocean Breeze$|Chef |Photo|Farm |Deadwood Reblooms (?:House Floor$|Street (?:Cargo|Bount|Heist)|Transport Taxi|Robin|Orchard|Orphanage|Financial Centre|Factory|Company))/.test(
-          passage.title
-        )
+        !/^(?:Cliff Street$|Ocean Breeze$|Chef |Photo|Farm |Deadwood Reblooms (?:House Floor$|Robin|Orchard|Orphanage|Financial Centre|Factory|Company))/.test(passage.title)
       )
         return;
       this.advance(Finance.day, content);

@@ -34,12 +34,12 @@ export default function Harbour(core: typeof maplebirch): void {
     {
       folder: 'ghost-ship',
       customMapping: () => 'deadwood_reblooms_ghost_ship',
-      // 与囚禁剧情共用昼夜判断，地点图显示原版船形的潜航与浮航外观。
+      // 与囚禁剧情共用昼夜判断，白天潜在水下，入夜浮出水面。
       base: {
         submerged: { condition: () => Weather.dayState !== 'night', image: 'base.png' },
         surfaced: { condition: () => Weather.dayState === 'night', image: 'base-night.png' }
       },
-      emissive: { image: 'emissive.png', condition: () => Weather.dayState === 'night', color: '#a5b9a2', size: 2, intensity: 0.35, blur: 0.2 },
+      emissive: { image: 'emissive.png', condition: () => Weather.dayState === 'night', color: '#a4f4d4', size: 3, intensity: 0.7, blur: 0.2 },
       weather: {
         rainSplashEnabled: false,
         fogEnabled: true,

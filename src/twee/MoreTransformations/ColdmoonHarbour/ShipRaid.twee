@@ -47,8 +47,8 @@
     <<option 'CN'>>
       苍白的手指扣住船舷。一名水手用插销棒砸了下去，骨头咔嚓一响，那只手却还抓着木头。另一个人翻上甲板，衣服往下淌着海水。
       <br><br>
-      <<if _ship_raid.encounters gt 1>>“又来了？”泽菲尔喊道。“给老子砍断绳子！别让他们碰货！”
-      <<else>>“有人登船！”泽菲尔拔出手枪。“守住舱口！别让那帮淹死的贼搬走老子的货！”<</if>>
+      <<if _ship_raid.encounters gt 1>>“又来了？”泽菲尔喊道。“砍断绳子！别让他们碰货！”
+      <<else>>“有人登船！”泽菲尔拔出手枪。“守住舱口！别让那帮水鬼抢了我的货！”<</if>>
       船员们拿着水手刀和插销棒冲上前。一个浪头将两艘船撞在一起，一名水手脚下不稳，跌进两船之间。下面传来挣扎的水声。
   <</language>><br><br>
   <<if _ship_raid.encounters gt 1>>
@@ -131,9 +131,9 @@
 <!-- 仅由战斗的结束链接调用。先保存结果，原版 endcombat 自行清理事件。 -->
 <<widget 'deadwood-reblooms-pirate-raid-end'>>
   <<set _ship_raid to $MoreTransformations?.harbour?.raid>>
-  <<if _ship_raid?.stage is 'fight' and $combat is 1 and $NPCList[0]?.per is 'deadwood_reblooms_ship_undead' and !$possessed and !$nextPassage and !$nextPassageCheck and (Weather.dayState isnot 'night' or $enemyhealth lte 0 or maplebirch.combat.climax or ($alarm is 1 and $rescue gte 1) or $finish is 1 or ($pain gte 100 and $willpowerpain is 0))>>
+  <<if _ship_raid?.stage is 'fight' and $combat is 1 and $NPCList[0]?.per is 'deadwood_reblooms_ship_undead' and !$possessed and !$nextPassage and !$nextPassageCheck and (Weather.dayState isnot 'night' or $enemyhealth lte 0 or maplebirch.combat.climax or ($alarm is 1 and $rescue gte 1) or $finish is 1 or maplebirch.get('MoreTransformations').undead.overwhelmed)>>
     <<if !$replayScene and !$statFreeze and !$frozenValues>>
-      <<set _ship_raid.outcome to $enemyhealth lte 0 ? 'fight_won' : Weather.dayState isnot 'night' ? 'dawn' : $pain gte 100 and $willpowerpain is 0 and !maplebirch.combat.climax and !($alarm is 1 and $rescue gte 1) and $finish isnot 1 ? 'fight_lost' : 'escaped', _ship_raid.stage to 'resolved', _ship_raid.needs_effects to true>>
+      <<set _ship_raid.outcome to $enemyhealth lte 0 ? 'fight_won' : Weather.dayState isnot 'night' ? 'dawn' : maplebirch.get('MoreTransformations').undead.overwhelmed and !maplebirch.combat.climax and !($alarm is 1 and $rescue gte 1) and $finish isnot 1 ? 'fight_lost' : 'escaped', _ship_raid.stage to 'resolved', _ship_raid.needs_effects to true>>
       <<if _ship_raid.outcome is 'fight_won'>>
         <<set _ship_raid.victories += 1>><<pirate_status 3>><<npcincr Zephyr love 1>>
       <</if>>
@@ -196,7 +196,7 @@
       <</if>>
     <</lanLink>><br>
   <<else>>
-    <<getouticon>><<lanLink ['Open your journal', '打开日志']>><<overlayReplace 'journal'>><</lanLink>><br>
+    <<lanLink ['Open your journal', '打开日志']>><<overlayReplace 'journal'>><</lanLink>><br>
   <</if>>
 <</if>>
 
@@ -239,7 +239,7 @@
   <</if>>
   <<if $nextPassage or $nextPassageCheck>>
     <span id='next'><<lanLink ['Next', '继续'] 'Deadwood Reblooms Pirate Raid Fight'>><</lanLink>></span><<nexttext>>
-  <<elseif _combatend or Weather.dayState isnot 'night' or $enemyhealth lte 0 or maplebirch.combat.climax or ($alarm is 1 and $rescue gte 1) or $finish is 1 or ($pain gte 100 and $willpowerpain is 0)>>
+  <<elseif _combatend or Weather.dayState isnot 'night' or $enemyhealth lte 0 or maplebirch.combat.climax or ($alarm is 1 and $rescue gte 1) or $finish is 1 or maplebirch.get('MoreTransformations').undead.overwhelmed>>
     <span id='next'><<lanLink ['Next', '继续'] 'Deadwood Reblooms Pirate Raid Finish'>><<deadwood-reblooms-pirate-raid-end>><</lanLink>></span><<nexttext>>
   <<else>>
     <span id='next'><<lanLink ['Next', '继续'] 'Deadwood Reblooms Pirate Raid Fight'>><</lanLink>></span><<nexttext>>
@@ -251,7 +251,7 @@
 :: Deadwood Reblooms Pirate Raid Finish
 <<set _ship_raid to $MoreTransformations?.harbour?.raid>>
 <<if _ship_raid?.stage is 'resolved' and _ship_raid.outcome is 'fight_lost' and !$combat and !$replayScene and !$statFreeze and !$frozenValues and !$possessed and !$nextPassage and !$nextPassageCheck>>
-  <<include 'Deadwood Reblooms Ghost Ship Capture'>><<exit>>
+  <<set _link to true>><<goto 'Deadwood Reblooms Ghost Ship Capture'>><<exit>>
 <</if>>
 <<if $nextPassage or $nextPassageCheck>>
   <span id='next'><<lanLink ['Next', '继续'] 'Deadwood Reblooms Pirate Raid Finish'>><</lanLink>></span><<nexttext>><<exit>>
@@ -283,11 +283,11 @@
       <<option 'EN'>>
         You take an axe from beside the hatch and run along the rail, dodging hooks as you cut the ropes. The last line parts and whips past your shoulder. The ships pull apart. A pirate clinging to the hull loses its grip and falls between them.
         <br><br>
-        Wind fills the mainsail. The crew knock the remaining hands off the rail with spars and belaying pins. "That's it! Keep her moving!" Zephyr shouts. The captain nods to you, then turns towards the helm.
+        “Keep her moving!” Zephyr shouts. The mainsail fills. “Who cut us loose?”<br><br>A dozen fingers point at you. “Well, give ’em a bloody cheer, then!”
       <<option 'CN'>>
         你抓起舱口旁的短斧，避开铁钩，沿着船舷砍断绳索。最后一根缆绳从你肩旁弹过，两艘船拉开了距离。一个攀在船边的海盗抓了个空，跌进下面的海水中。
         <br><br>
-        海风鼓满主帆。船员们用长杆和插销棒打落剩下的手。“就这样！继续开！”泽菲尔喊道。船长朝你点点头，转身走向舵轮。
+        “别停！”泽菲尔喊道。主帆吃满了风。“谁砍的绳子？”<br><br>十几根手指齐刷刷地指向你。“那还愣着干什么？给人家叫个好啊！”
     <</language>><<ggrespect>><<glove 'Zephyr'>>
   <<case 'ropes_failed'>>
     <<language>>
@@ -347,16 +347,16 @@
 <<if _ship_raid.talked>>
   <<language>>
     <<option 'EN'>>
-      "They stole from me at Coldmoon Harbour, too," Zephyr says, kicking a broken crate into place. "Drowned thieves. Don't ask me where their curse came from."
+      "They stole from me at Coldmoon Harbour, too," Zephyr says, kicking a broken crate into place. "Drowned thieves. If ye want to know what drowned ’em, ask them."
       <<if $MoreTransformations.harbour.zephyr.stage is 2>>"Remember that chest ye promised to find. Red cord round the lid."
-      <<elseif $MoreTransformations.harbour.zephyr.stage is 3>>"Still got me chest? Bring it over once we've cleared this mess."<</if>>
+      <<elseif $MoreTransformations.harbour.zephyr.stage is 3>>“Any luck with me chest?”<br>“I’ve got it.”<br>“Well, don’t leave it lying about. I know me crew.”<</if>>
     <<option 'CN'>>
-      “先前在寒月港湾抢我货的也是他们，”泽菲尔说着，将破木箱踢回原位。“淹死了还改不了偷抢。至于什么诅咒，我可不知道。”
+      “先前在寒月港湾抢我货的也是他们，”泽菲尔说着，将破木箱踢回原位。“淹死了还改不了偷抢。想知道他们是怎么淹死的，你自己问去。”
       <<if $MoreTransformations.harbour.zephyr.stage is 2>>“记得答应替我找的箱子，箱盖上扎着红绳。”
-      <<elseif $MoreTransformations.harbour.zephyr.stage is 3>>“箱子还在你手里吧？收拾完这里就送过来。”<</if>>
+      <<elseif $MoreTransformations.harbour.zephyr.stage is 3>>“我的箱子有下落了没？”<br>“捞上来了。”<br>“那可得收好了。我手底下这帮人，手脚可不干净。”<</if>>
   <</language>><br><br>
 <<elseif !$replayScene and !$statFreeze and !$frozenValues and !$possessed>>
-  <<icon 'coldmoon-harbour/ghost-ship.png'>><<lanLink ["Ask Zephyr about the ship (0:05)", '问泽菲尔那艘船的事 (0:05)'] 'Deadwood Reblooms Pirate Raid Finish'>>
+  <<socialiseicon 'ask'>><<lanLink ["Ask Zephyr about the ship (0:05)", '问泽菲尔那艘船的事 (0:05)'] 'Deadwood Reblooms Pirate Raid Finish'>>
     <<if $MoreTransformations.harbour.raid.stage is 'resolved' and !$MoreTransformations.harbour.raid.talked and $location is 'pirate_ship' and !$combat and !$replayScene and !$statFreeze and !$frozenValues and !$possessed and !$nextPassage and !$nextPassageCheck>>
       <<pass 5>>
       <<if $MoreTransformations.harbour.raid.stage is 'resolved' and !$MoreTransformations.harbour.raid.talked and $passage is 'Deadwood Reblooms Pirate Raid Finish' and $location is 'pirate_ship'

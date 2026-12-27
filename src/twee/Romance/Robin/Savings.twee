@@ -1,85 +1,50 @@
 :: Deadwood Reblooms Robin Savings Widgets [widget]
 <<widget 'deadwood-reblooms-robin-anonymous-gift-link'>>
-  <<if ($Romance?.robin?.anonymous_gift gt 0) and ($Romance.robin.anonymous_gift_day is undefined or Time.days gt $Romance.robin.anonymous_gift_day)
+  <<if $Romance.robin.anonymous_gift gt 0 and Time.days gt $Romance.robin.anonymous_gift_day
     and $robin.hurt.daysLeft is 0 and !$combat and !$possessed and !$replayScene and !$statFreeze
     and !$nextPassage and !$nextPassageCheck and !$eventforced>>
-    <<icon 'robin/savings-note.png'>><<lanLink ["Notice the folded paper in Robin's hands", '注意罗宾手里捏着的折纸'] 'Deadwood Reblooms Robin Anonymous Gift'>><</lanLink>><br>
+    <<icon 'robin/savings-note.png'>><<lanLink ["Ask Robin what’s wrong", '问罗宾怎么了'] 'Deadwood Reblooms Robin Anonymous Gift'>><</lanLink>><br>
   <</if>>
 <</widget>>
 
 :: Deadwood Reblooms Robin Anonymous Gift
-<<set $outside to 0>><<effects>>
+<<set $outside to 0, $location to 'home'>><<effects>>
 <<if $nextPassage or $nextPassageCheck or $combat or $replayScene or $statFreeze>><<exit>><</if>>
 <<npc Robin>><<person1>>
-<<if $phase is 'admit'>>
-  <<set _gift_amount to $Romance.robin.anonymous_gift or 0>>
-  <<set $Romance.robin.anonymous_gift to 0>><<unset $Romance.robin.anonymous_gift_day>><<unset $phase>>
-  <<language>>
-    <<option 'EN'>>
+<<if $Romance.robin.anonymous_gift gt 0 and Time.days gt $Romance.robin.anonymous_gift_day>>
+  <<if $phase is 'robin-gift-admit' or $phase is 'robin-gift-innocent'>>
+    <<unset $Romance.robin.anonymous_gift $Romance.robin.anonymous_gift_day>>
+    <<if $phase is 'robin-gift-admit'>>
+      <<npcRemember 'Robin' 'deadwood-reblooms:admittedGift'>>
       <<if C.npc.Robin.trauma gte 50>>
-        Robin's shoulders drop all at once, as if <<he>> had been bracing for something bad. <<He>> steps forward and hugs you tight, burying <<his>> face against your shoulder for a moment. "You shouldn't have to worry about me like this," <<he>> whispers, though <<his>> grip doesn't loosen. "Thank you. Really."
+        <<lanSwitch '“Oh, it was you.” Robin hugs you so tightly it hurts. “I was scared someone was going to come back and ask for something.”' '“原来是你啊。”罗宾一把抱住你，勒得你有点疼。“我还怕那个人会回来，叫我拿什么东西换呢。”'>>
       <<else>>
-        Robin blinks, then lets out a quiet laugh that sounds half relieved and half touched. <<He>> folds the blank paper neatly and tucks it into <<his>> pocket. "I should have known it was you," <<he>> says warmly. "Thank you for looking out for me, even when I'm asleep."
+        <<lanSwitch '“Thank you.” Robin gives you a hug. “You’ve still got enough for yourself, haven’t you?”' '“谢谢你。”罗宾抱了抱你。“你给自己留够了吧？”'>>
       <</if>>
-    <<option 'CN'>>
-      <<if C.npc.Robin.trauma gte 50>>
-        罗宾的肩膀一下子松了下来，像是刚刚才卸下什么紧绷的防备。<<He>>上前一步紧紧抱住你，把脸埋在你肩窝里停了一会儿。“你明明不需要这么操心我的。”<<he>>小声说，抱着你的手却没有松开，“谢谢你，真的。”
-      <<else>>
-        罗宾眨了眨眼，笑了出来。<<He>>把那张空白纸叠整齐，收进口袋。“我就该猜到是你。”<<he>>说，“连我睡着的时候你都在替我打算，谢谢你。”
-      <</if>>
-  <</language>>
-  <<npcincr Robin love 3>><<npcincr Robin trauma -3>><<gglove>><<ltrauma>>
-  <br><br>
-  <<getouticon>><<lanLink ["Return to Robin's room", '返回罗宾的房间'] "Robin's Room Entrance">><<endevent>><</lanLink>>
-<<elseif $phase is 'innocent'>>
-  <<set $Romance.robin.anonymous_gift to 0>><<unset $Romance.robin.anonymous_gift_day>><<unset $phase>>
-  <<language>>
-    <<option 'EN'>>
+      <<npcincr Robin love 3>><<npcincr Robin trauma -3>><<gglove>><<lrtrauma>>
+    <<else>>
       <<if C.npc.Robin.love gte 40>>
-        Robin watches your face for a second, a small, knowing smile tugging at <<his>> mouth. "Alright, if you say so," <<he>> says softly, smoothing the blank sheet between <<his>> fingers. "Whoever left it under the door, I hope they know it meant a lot."
+        <<lanSwitch '“All right, I won’t ask.” Robin smiles. “If you happen to see whoever it was, will you tell them I said thanks?”' '“好吧，那我就不问了。”罗宾笑了。“要是你碰见塞钱给我的人，替我说声谢谢，好吗？”'>>
       <<else>>
-        Robin nods slowly, though <<he>> still glances from the blank paper to you with gentle curiosity. "If it really wasn't you, I wonder who'd be kind enough to leave it," <<he>> murmurs, carefully putting the notes away.
+        <<lanSwitch '“Well, if someone comes looking for it, tell them I’m here.”' '“要是有人来找，就说我在屋里。”'>>
       <</if>>
-    <<option 'CN'>>
-      <<if C.npc.Robin.love gte 40>>
-        “好吧，那我就不问了。”罗宾笑了。“要是你碰见塞钱给我的人，替我说声谢谢，好吗？这钱可帮了我大忙。”
-      <<else>>
-        罗宾慢半拍地点了点头，目光却还是在那张空白纸和你之间轻轻打了个转。“如果真不是你，也不知道是谁这么好心。”<<he>>低声说着，把纸钞仔细收了起来。
-      <</if>>
-  <</language>>
-  <<npcincr Robin love 1>><<glove>>
-  <br><br>
-  <<getouticon>><<lanLink ["Return to Robin's room", '返回罗宾的房间'] "Robin's Room Entrance">><<endevent>><</lanLink>>
-<<elseif !($Romance?.robin?.anonymous_gift gt 0) or ($Romance.robin.anonymous_gift_day isnot undefined and Time.days lte $Romance.robin.anonymous_gift_day)>>
-  <<lanSwitch 'Robin has already put the folded paper away.' '罗宾已经把那张折起来的纸收好了。'>><br><br>
-  <<getouticon>><<lanLink ["Return to Robin's room", '返回罗宾的房间'] "Robin's Room Entrance">><<endevent>><</lanLink>>
-<<else>>
-  <<set _gift_amount to $Romance.robin.anonymous_gift>>
-  <<language>>
-    <<option 'EN'>>
-      Robin is sitting by the desk with a folded blank sheet of paper in one hand and £<<print _gift_amount>> in crisp notes resting on <<his>> lap.
-      <<if C.npc.Robin.trauma gte 50>>
-        <<His>> fingers are tight around the edges of the paper, and <<he>> looks up with a startled, slightly anxious expression when you step closer. "I found this right inside the door," <<he>> says quietly. "There's no name on it. Did you... did someone leave this for me?"
-      <<elseif C.npc.Robin.love gte 40>>
-        When <<he>> notices you looking, a soft, half-suspicious smile crosses <<his>> face. "I found £<<print _gift_amount>> folded into a blank sheet under my door," <<he>> says, holding up the paper. "Any chance you know how it got there?"
-      <<else>>
-        <<He>> looks up as you come in, holding out the blank paper in confusion. "Someone slipped £<<print _gift_amount>> under my door," <<he>> says, glancing toward the doorframe. "Do you know anything about this?"
-      <</if>>
-    <<option 'CN'>>
-      罗宾坐在书桌旁，手里捏着一张折起来的空白纸，腿上放着整整齐齐的 £<<print _gift_amount>> 纸钞。
-      <<if C.npc.Robin.trauma gte 50>>
-        <<His>>指尖把纸边攥得有些发皱，见你走近，<<he>>抬起头时眼神里还带着几分惊惶和不安。“我在门内侧地上捡到这个。”<<he>>小声开口，“纸上什么名字都没写……这是谁留给我的？”
-      <<elseif C.npc.Robin.love gte 40>>
-        察觉到你的视线，罗宾抬起头，脸上浮起一点带着温柔试探的笑意。“我在门缝底下捡到了包在白纸里的 £<<print _gift_amount>>。”<<he>>扬了扬手里的纸，“你猜，这是谁悄悄塞进来的？”
-      <<else>>
-        你走近时，罗宾有些困惑地抬起头，把那张空白纸拿给你看。“有人从门缝底下塞了 £<<print _gift_amount>> 进来。”<<he>>望了眼门边，“你知道是怎么回事吗？”
-      <</if>>
-  <</language>>
-  <br><br>
-  <<socialiseicon>><<lanLink ['Tell Robin it was you', '告诉罗宾钱是你塞的'] 'Deadwood Reblooms Robin Anonymous Gift'>>
-    <<set $phase to 'admit'>>
-  <</lanLink>><<gglove>><<ltrauma>><br>
-  <<lanLink ['Play innocent and shrug it off', '装作不知情地耸耸肩'] 'Deadwood Reblooms Robin Anonymous Gift'>>
-    <<set $phase to 'innocent'>>
-  <</lanLink>><<glove>>
+      <<npcincr Robin love 1>><<glove>>
+    <</if>>
+    <<unset $phase>><br><br>
+  <<else>>
+    <<lanSwitch '“I found ' '“我在门底下捡到'>><<printmoney `$Romance.robin.anonymous_gift * 100`>><<lanSwitch ' under my door,” Robin says.' '。”罗宾说。'>>
+    <<if maplebirch.npc.memory('Robin').has('deadwood-reblooms:admittedGift')>>
+      <<lanSwitch '“You’ve done that before.” Robin looks up. “Was it you this time too?”' '“你以前给我塞过钱。”罗宾抬眼看你。“这回也是吗？”'>>
+    <<elseif C.npc.Robin.trauma gte 50>>
+      <<lanSwitch 'A floorboard creaks outside. Robin lowers <<his>> voice. “Do you know who it was?”' '门外的地板嘎吱一响，罗宾压低了声音。“你知道是谁吗？”'>>
+    <<elseif C.npc.Robin.love gte 40>>
+      <<lanSwitch 'Robin looks up at you. “I was going to ask everyone, but… was it you?”' '罗宾抬起头来看你。“本来想挨个儿问的。那个……是你吗？”'>>
+    <<else>>
+      <<lanSwitch 'Robin glances out into the hall. “Did you see anyone outside my room?”' '罗宾朝走廊里望了一眼。“你瞧见谁来过我房门口吗？”'>>
+    <</if>><br><br>
+    <<lanLink ['Tell Robin it was you', '告诉罗宾是你放的'] 'Deadwood Reblooms Robin Anonymous Gift'>><<set $phase to 'robin-gift-admit'>><</lanLink>><<gglove>><<lrtrauma>><br>
+    <<lanLink ['Play innocent', '装作不知情'] 'Deadwood Reblooms Robin Anonymous Gift'>><<set $phase to 'robin-gift-innocent'>><</lanLink>><<glove>>
+    <<exit>>
+  <</if>>
 <</if>>
+<<robinoptions>>

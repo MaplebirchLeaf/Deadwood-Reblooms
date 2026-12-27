@@ -9,7 +9,7 @@ export default function Industry(maplebirch: typeof window.maplebirch): void {
         night: { condition: () => !Weather.isSnow && Weather.lightsOn, image: 'base-night.png' },
         snowNight: { condition: () => Weather.isSnow && Weather.lightsOn, image: 'snow-night.png' }
       },
-      emissive: { image: 'emissive.png', condition: () => Weather.lightsOn && maplebirch.get('Finance')?.industry.open === true, color: '#f6d49edd', size: 3, intensity: 0.65 },
+      emissive: { image: 'emissive.png', condition: () => Weather.lightsOn, color: '#f6d49edd', size: 3, intensity: 0.65 },
       weather: {
         fogDistributionCurve: 1,
         rainSplashEnabled: true,

@@ -160,16 +160,16 @@
 <<set $outside to 0>><<set $location to 'temple'>><<temple_effects>><<effects>>
 <<switch $Temple.choir.exercise>>
   <<case 'breath'>>
-    <<language>><<option 'EN'>>You mark the breathing points with a finger.
+    <<language>><<option 'EN'>>You follow the words with a finger.
       <<if maplebirch.get('Temple')?.choir.singing gte 600>>
         You reach the end of the phrase without forcing the last word. The singer beside you closes the book for another attempt. You keep the same pauses, listening for the others to finish before breathing in.
       <<else>>
-        At first you run out of air before the final word. The singer beside you taps the page, and you try again, taking a smaller breath without lifting your shoulders. By the last repetition you reach the ending together.
-      <</if>><<option 'CN'>>你用手指记下换气的位置。
+        You run out of breath on the last word. “Try taking a breath while I hold this one,” the singer beside you suggests. You try it. This time the two of you make it sound like one long note.
+      <</if>><<option 'CN'>>你用手指沿着歌词往下划。
       <<if maplebirch.get('Temple')?.choir.singing gte 600>>
         唱到句尾时，你的气息仍然平稳，没有硬挤出最后一个词。身旁的歌者合上书，再试一遍。你记着同样的停顿，听其他人唱完，才重新吸气。
       <<else>>
-        起初还没唱到最后一个词，气就用尽了。身旁的歌者点了点书页，你再试一次，收住肩膀，轻些吸气。最后一遍，你们终于一起唱到了句尾。
+        唱到最后一个词，你没气了。“这儿我拖长点，你趁机换口气。”身旁的人说。你照着试了一遍。这回听起来，就像你们俩一口气唱完了整句。
       <</if>><</language>><<gtiredness>><<lstress>><<deadwood-reblooms-singing-gain>>
   <<case 'pitch'>>
     <<language>><<option 'EN'>>The starting note hangs in the empty hall.
@@ -196,7 +196,7 @@
       <<else>>
         你留意身旁歌者开口的时机，随后跟着低声部，一起唱到结尾。
       <</if>>
-      排练结束，你把祈祷书沿长椅传回去。<</language>><<gtiredness>><<ggrace>><<deadwood-reblooms-singing-gain>>
+      排练结束，你把赞美诗集递给身旁的人。<</language>><<gtiredness>><<ggrace>><<deadwood-reblooms-singing-gain>>
   <<default>>
     <<language>>
       <<option 'EN'>>
@@ -230,7 +230,8 @@
 <<silently>>
   <<sydneySchedule>>
   <<if C.npc.Sydney?.init is 1>><<run statusCheck('Sydney')>><</if>>
-  <<set _sydney_mass_present to _sydney_location is 'temple' and C.npc.Sydney?.init is 1 and C.npc.Sydney.state is 'active'
+  <<set _sydney_mass_present to $sydneySeen?.includes('mass') and $sydney.rank isnot 'priest'
+    and _sydney_location is 'temple' and C.npc.Sydney?.init is 1 and C.npc.Sydney.state is 'active'
     and $daily.sydney.punish isnot 1 and !$Romance?.robin?.temple?.punish?.joint>>
 <</silently>>
 <<if maplebirch.get('Temple')?.choir?.active and $Temple.choir.shift.round lt 3>>
@@ -243,42 +244,13 @@
       <<case 'lost'>>
         <<language>><<option 'EN'>><span class='red'>You miss the entrance.</span> Jordan keeps the service moving while the choir covers the silence.<<option 'CN'>><span class='red'>你没赶上第一句。</span>约旦没停，身旁的人替你唱了下去。<</language>><<gtiredness>><<gstress>><<deadwood-reblooms-singing-gain>>
     <</switch>>
-    <<if _sydney_mass_present>>
+    <<if _sydney_mass_present and $Temple.choir.shift.result is 'lost' and !maplebirch.get('Romance')?.robin?.temple?.choir.mass>>
       <br>
-      <<language>>
-        <<option 'EN'>>
-          <<if $Temple.choir.shift.result is 'lost'>>
-            <<if _sydneyStatus.includes('corrupt')>>
-              Sydney catches your eye from the front row and taps the beat quietly against <<nnpc_his 'Sydney'>> hymnbook so you can slip right back in.
-            <<else>>
-              Sydney mouths the next line clearly from <<nnpc_his 'Sydney'>> place, giving you a gentle nod until you recover your footing.
-            <</if>>
-          <<elseif isLoveInterest('Sydney')>>
-            <<if _sydneyStatus.includes('corrupt')>>
-              Sydney listens with a knowing smile, watching you longer than the altar.
-            <<else>>
-              Sydney's eyes brighten as <<nnpc_he 'Sydney'>> listens, clasping <<nnpc_his 'Sydney'>> hymnbook tightly with a proud smile.
-            <</if>>
-          <<else>>
-            Sydney follows the hymn from the front pews, nodding along in time with the choir.
-          <</if>>
-        <<option 'CN'>>
-          <<if $Temple.choir.shift.result is 'lost'>>
-            <<if _sydneyStatus.includes('corrupt')>>
-              前排的悉尼迎上你的视线，指尖在祈祷书封面上轻叩出节拍，好让你顺畅接回下一句。
-            <<else>>
-              悉尼在座位上清楚地用口型带出下一句歌词，朝你点点头，等你稳住气息。
-            <</if>>
-          <<elseif isLoveInterest('Sydney')>>
-            <<if _sydneyStatus.includes('corrupt')>>
-              悉尼噙着笑听着，看你的时间比看圣坛还长。
-            <<else>>
-              悉尼听得眼睛一亮，双手紧捧着祈祷书，冲你弯起嘴角，满脸骄傲。
-            <</if>>
-          <<else>>
-            悉尼坐在前排长椅里跟着翻动书页，随着唱诗班的节奏点头。
-          <</if>>
-      <</language>>
+      <<if _sydneyStatus.includes('corrupt')>>
+        <<lanSwitch 'Sydney catches your eye and taps out the beat on the cover of a hymnbook.' '悉尼见你看过来，便在赞美诗集的封皮上给你打起了拍子。'>>
+      <<else>>
+        <<lanSwitch 'From the front pew, Sydney mouths the first few words of the next line.' '前排的悉尼朝你做口型，提醒你下一句怎么唱。'>>
+      <</if>>
     <</if>>
     <<if maplebirch.get('Romance')?.robin?.temple?.choir.mass>>
       <<if $Temple.choir.shift.robin_effect is 'steady'>>
@@ -306,24 +278,13 @@
     <<case 0>>
       <<if maplebirch.get('Romance')?.robin.temple>><<deadwood-reblooms-robin-temple-mass-presence 'opening'>><</if>>
       <<if _sydney_mass_present>>
-        <<language>>
-          <<option 'EN'>>
-            <<if _sydneyStatus.includes('corrupt')>>
-              Sydney stands near the front pew with a half-folded hymnbook, glancing back toward the choir loft with a quiet, teasing glint in <<nnpc_his 'Sydney'>> eyes.
-            <<elseif isLoveInterest('Sydney')>>
-              Sydney takes a seat near the front and looks up toward you in the choir, offering a warm, encouraging smile before Jordan raises a hand.
-            <<else>>
-              Sydney is already seated in the front row with <<nnpc_his 'Sydney'>> hymnbook open, waiting attentively for the opening note.
-            <</if>>
-          <<option 'CN'>>
-            <<if _sydneyStatus.includes('corrupt')>>
-              悉尼站在前排长椅旁，手里半合着祈祷书，朝唱诗班这边望来时，眼里带着些安静的打趣。
-            <<elseif isLoveInterest('Sydney')>>
-              悉尼在前排坐下，抬头望向唱诗班里的你，在约旦抬手前朝你温和地笑了笑，像是在给你鼓劲。
-            <<else>>
-              悉尼早已在前排坐定，摊开祈祷书，神情专注地等着开场起音。
-            <</if>>
-        <</language>><br><br>
+        <<if _sydneyStatus.includes('corrupt')>>
+          <<lanSwitch 'Sydney holds a hymnbook up to hide a yawn. Catching you looking, <<nnpc_he "Sydney">> winks over the top of it.' '悉尼举起赞美诗集，躲在后面打了个哈欠。见你瞧着，<<nnpc_he "Sydney">>从书后探出头，冲你眨了眨眼。'>>
+        <<elseif isLoveInterest('Sydney')>>
+          <<lanSwitch 'Sydney saves you a seat in the front pew out of habit. Then <<nnpc_he "Sydney">> spots you among the singers and laughs.' '悉尼习惯性地在前排给你占了个座。等<<nnpc_he "Sydney">>在唱诗班里看见你，自己也笑了起来。'>>
+        <<else>>
+          <<lanSwitch 'Sydney is sharing a hymnbook with someone in the front pew.' '前排的悉尼正和邻座合看一本赞美诗集。'>>
+        <</if>><br><br>
       <</if>>
       <<lanSwitch 'Jordan closes the doors. The last of the congregation shuffle along the pews to make room.' '约旦关上门。长椅上的人往里挪了挪，给迟来的人腾出位子。'>>
       <<switch $Temple.choir.shift.mass>>

@@ -3,7 +3,7 @@ import Finance from '../Finance';
 import Industry from './Industry/Industry';
 
 type Freight = keyof typeof terms.underworld.jobs;
-type Response = 'ledger' | 'mickey' | 'avery' | 'quinn' | 'fine';
+type Response = 'ledger' | 'avery' | 'quinn' | 'fine';
 const pub = 'Deadwood Reblooms Underworld';
 const inspection = 'Deadwood Reblooms Factory Inspection';
 
@@ -147,8 +147,7 @@ export default class Underworld {
   public resolve(response: Response): boolean {
     const { underworld } = V.Finance;
     const raid = underworld.raid;
-    if (!raid || !this.finance.eventAvailable) return false;
-    if (response === 'mickey' || V.passage !== inspection) return false;
+    if (!raid || !this.finance.eventAvailable || V.passage !== inspection) return false;
     if (response === 'ledger') {
       const skill = this.evasion;
       if (skill < this.terms.ledger_skill) return false;

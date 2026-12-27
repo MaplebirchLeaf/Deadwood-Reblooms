@@ -56,9 +56,9 @@ export default class Exhibition {
     if (answer === 'late') return true;
 
     const legend = project.draft === 'legend';
-    const display = project.archive + project.museum + (legend ? 18 : 25) + (project.ruin === 2 ? 12 : 0);
+    const display = project.archive + project.museum + (legend ? 18 : 25);
     const turnout = { guard: 0, sabotage: 10, caught: -10, crowd: legend ? 10 : 5 };
-    const judging = { evidence: project.ruin === 2 || project.archive === 30 ? 12 : 4, speech: 15, stumble: -20, credit: 8 };
+    const judging = { evidence: project.archive === 30 ? 12 : 4, speech: 15, stumble: -20, credit: 8 };
     const penalty = this.reversed ? (action === 'guard' ? 6 : 12) : 0;
     project.final = Math.max(0, Math.min(100, display + turnout[action] + judging[answer]) - penalty);
     if (project.final >= 90) project.status = 'won';

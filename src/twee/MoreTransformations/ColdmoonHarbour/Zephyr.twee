@@ -15,9 +15,26 @@
       <</if>>
     <</lanLink>><<gglove>><<if $pirate_rank is 1>><<ggrespect>><</if>><br>
   <<else>>
-    <<if $passage is 'Pirate Zephyr'>><<socialiseicon 'ask'>><</if>><<lanLink ['Ask about Coldmoon Harbour', '打听寒月港湾'] 'Deadwood Reblooms Coldmoon Harbour Zephyr'>>
+    <<set $_topic to ['Ask about Coldmoon Harbour', '打听寒月港湾']>>
+    <<if $MoreTransformations.harbour.zephyr.memorial is 'spoken'>>
+      <<set $_tag to $museumAntiques.antiques.antiquebrasscrewtag>>
+      <<if maplebirch.npc.memory('Zephyr').history('deadwood-reblooms:elin').some(entry => entry.id is $_tag)>><<exit>><</if>>
+      <<switch $_tag>>
+        <<case 'notFound'>><<set $_topic to ['Tell Zephyr who answered the roll', '说起点名时的应答声']>>
+        <<case 'found'>><<set $_topic to ['Show Zephyr Elin’s tag', '给泽菲尔看艾琳的铜牌']>>
+        <<case 'museum'>><<set $_topic to ['Tell Zephyr about the exhibit', '说起博物馆里的铜牌']>>
+        <<default>><<exit>>
+      <</switch>>
+    <</if>>
+    <<if $passage is 'Pirate Zephyr'>>
+      <<if $_tag is 'found'>><<icon 'antiques/antique-brass-crew-tag.png'>><<else>><<socialiseicon 'ask'>><</if>>
+    <</if>><<lanLink $_topic 'Deadwood Reblooms Coldmoon Harbour Zephyr'>>
       <<set _job to $MoreTransformations.harbour.zephyr, _job.origin to $passage>>
-      <<if _job.stage is 0>><<set _job.stage to 1>><</if>>
+      <<if _job.stage is 0>>
+        <<set _job.stage to 1>>
+      <<elseif _job.memorial is 'spoken'>>
+        <<run maplebirch.npc.memory('Zephyr').record('deadwood-reblooms:elin', undefined, $museumAntiques.antiques.antiquebrasscrewtag)>>
+      <</if>>
     <</lanLink>><br>
   <</if>>
 <</widget>>
@@ -40,20 +57,32 @@
     <<case 1>>
       <<language>>
         <<option 'EN'>>
-          You tell Zephyr about the ship in the fog. <<He>> stops smiling. "Torn black sails? Crew dripping seawater? Aye, I know that lot. Keep an eye on yer belongings around them."
+          <<if _harbour.raid.encounters>>
+            “That ship that came alongside us. D’you know where she puts in?”<br>
+            “Coldmoon Harbour. Next time they come aboard I’ll have the bastards pay passage.”
+          <<else>>
+            You describe the ship you saw through the fog at Coldmoon Harbour.<br>
+            “Black sails, full of holes?” You nod. “Aye, I’ve had dealings with that lot.”
+          <</if>>
           <br><br>
           <<if Memories.Zephyr.has('watchedPossessedPcJumpOverboard')>>
-            "And don't go following anything that calls from the water." <<He>> taps the telescope at <<his>> hip. "I'm not fishing ye out every time."
+            Zephyr holds <<his>> thumb and forefinger an inch apart. “That close to catching ye last time ye went over the rail. Next time give me a bit of bloody warning.”
           <<else>>
             "Keep watch over the rail when the sea turns red. And leave the voices in the water alone."
           <</if>>
           <br><br>
           "They took a chest off me last time. Small, with red cord round the lid." Zephyr holds <<his>> hands a foot apart. "It's got the papers that say the rest of the cargo's mine. They drag everything under the old quay steps when they come in. Find the chest and I'll pay ye."
         <<option 'CN'>>
-          你向泽菲尔提起雾中的船。<<He>>收起笑容。“破黑帆？船员浑身淌水？老子知道那帮家伙。碰上他们，记得看紧自己的东西。”
+          <<if _harbour.raid.encounters>>
+            “那晚靠上来的船，你知道它停在哪儿吗？”<br>
+            “寒月港湾。那帮混蛋再敢上我的船，我可要收船钱了。”
+          <<else>>
+            你跟泽菲尔提起了在寒月港湾见到的那艘船。<br>
+            “黑帆，破了好几个洞？”你点点头。“嗯，跟那帮家伙打过交道。”
+          <</if>>
           <br><br>
           <<if Memories.Zephyr.has('watchedPossessedPcJumpOverboard')>>
-            “还有，再听见水底下有东西叫你，别跟着走。”<<He>>拍了拍腰间的望远镜。“可别指望我每次都去捞你。”
+            “上回你跳海，我差这么点就抓住你了。”泽菲尔伸出两根手指比了比。“下回好歹先吱一声。”
           <<else>>
             “血月那晚，留神船舷外头。水底下有什么动静，也别随便跟过去。”
           <</if>>
@@ -63,9 +92,9 @@
       <<if $spear_vessel is 'Zephyr'>>
         <<language>>
           <<option 'EN'>>
-            "Ye've found something I wanted before. Let's see ye do it again." <<His>> grin returns. "Any other treasures of mine, leave 'em be."
+            “Ye managed to bring me that spear. A little box ought to be easy enough.”
           <<option 'CN'>>
-            “以前找我要的东西，你办得挺利索。这回也让我瞧瞧本事。”<<He>>又笑了起来。“不过，我别的宝贝，见了可别乱碰。”
+            “那杆矛你都能给我弄来，捞个小箱子总难不倒你吧？”
         <</language>><br><br>
       <</if>>
       <<set _zephyr_fee to $pirate_rank is 1 ? 12000 : 8000>>
@@ -91,7 +120,7 @@
           <<set $MoreTransformations.harbour.zephyr.fee to ($pirate_rank is 1 ? 12000 : 8000) + ($skulduggerysuccess is 1 ? 4000 : 0)>>
           <<set $MoreTransformations.harbour.zephyr.stage to 2, $MoreTransformations.harbour.scene to $skulduggerysuccess is 1 ? 'zephyrBargain' : 'zephyrRefused'>>
         <</if>>
-      <</lanLink>><<skulduggerydifficulty>><br>
+      <</lanLink>><<skulduggerydifficulty>><br><br>
     <<case 2>>
       <<language>>
         <<option 'EN'>>
@@ -110,7 +139,7 @@
             <<if $museumAntiques.antiques.antiquebrasscrewtag is 'museum'>>
               “They’ve put Elin’s name up in the museum,” you tell Zephyr.<br><br>“Aye? What did ye tell ’em about the barrels?”<br><br>“They only asked about her.”<br><br>“Good.” <<He>> glances away. “Good.”
             <<elseif $museumAntiques.antiques.antiquebrasscrewtag is 'found'>>
-              You show Zephyr the brass tag. <<He>> rubs the thread between <<his>> fingers. “They made her mam go home empty-handed. How’d ye get this off ’em?”<br><br>“They crossed out a word on the form.”<br><br>“That easy, was it?”
+              You show Zephyr the brass tag. <<He>> rubs the thread between <<his>> fingers. “They made her mam go home empty-handed. How’d ye get this off ’em?”<br><br>“They crossed out ‘Owner’ and put ‘Received by’.”<br>“And they couldn’t do that for her mam?”
             <<else>>
               You tell Zephyr what answered when you called Elin’s name. “That red cord there. We used to tie one for anyone who missed the next watch.”
             <</if>>
@@ -120,7 +149,7 @@
             <<if $museumAntiques.antiques.antiquebrasscrewtag is 'museum'>>
               “博物馆把艾琳的名字挂出来了。”你告诉泽菲尔。<br><br>“哦？那几桶货的事，你怎么说的？”<br><br>“人家只问了她的事。”<br><br>“好。”<<He>>移开了视线。“那就好。”
             <<elseif $museumAntiques.antiques.antiquebrasscrewtag is 'found'>>
-              你把铜牌拿给泽菲尔看。<<He>>捻了捻那截红线。“她妈跑了一趟，什么也没领着。你是怎么拿到的？”<br><br>“他们把单子上的一个词改了。”<br><br>“就这么点事？”
+              你把铜牌拿给泽菲尔看。<<He>>捻了捻那截红线。“她妈跑了一趟，什么也没领着。你是怎么拿到的？”<br><br>“把‘失主’改成‘领取人’，我就能签了。”<br>“她妈来的时候，他们怎么就不会改了？”
             <<else>>
               你告诉泽菲尔，点到艾琳时，有人应了声“到”。“瞧见那截红绳没？以前谁没赶上下一班岗，咱们就给谁系一截。”
             <</if>>
@@ -159,11 +188,11 @@
       "Fetch it to me on deck or at the pub. <<printmoney _harbour.zephyr.fee>>." <<He>> pauses. "If something knocks, don’t open it till yer out of the water."
     <<option 'CN'>>
       <<if _harbour.scene is 'zephyrBargain'>>
-        “还要加上卖命钱？”泽菲尔笑道。“行。不过你要是淹死了，那份钱老子就留着买酒。”
+        “还要加上卖命钱？”泽菲尔笑道。“行。不过你要是淹死了，那份钱我就留着买酒。”
       <<elseif _harbour.scene is 'zephyrRefused'>>
         “想得倒美。”泽菲尔抱起双臂。“就刚才那个价。”你答应按原价办。
       <<else>>
-        “这才像样。”泽菲尔咧嘴一笑。“别光站着，替老子把货找回来。”
+        “这才像样。”泽菲尔咧嘴一笑。“别光站着，替我把货找回来。”
       <</if>>
       <br><br>
       “带到甲板上来，酒馆也成。<<printmoney _harbour.zephyr.fee>>。”<<He>>顿了顿。“听见敲箱子的声音，等上了岸再开。”
@@ -184,15 +213,15 @@
     <<option 'EN'>>
       You hand Zephyr the chest. Two knocks sound from inside. <<He>> waits a moment, then cuts the red cord and lifts an oilskin packet from the chest. A sheet slides out. On one side, three barrels have been ticked off as recovered. In the crew list on the back, a fourth name has been ruled through. At first you think the ink has run. Then you see where the nib scored the paper.
       <br><br>
-      "All three barrels accounted for." Zephyr folds the sheet along its old crease, crew list inside. <<He>> looks at the chest for a moment before shutting it.
+      "All three barrels accounted for." You lean closer to make out the name. Zephyr shuts the lid on the list.
       <br><br>
       <<if $pirate_rank is 1>>"I'll tell the crew who brought it back." <<He>> claps a heavy hand on your shoulder.<<else>>"Good work. Got more nerve than half me crew."<</if>>
       <br><br>
       You put away your payment of <<printmoney _harbour.zephyr.fee>>.
     <<option 'CN'>>
-      你把箱子交给泽菲尔。箱子里响了两声。<<He>>等了一会儿，才割开红绳，从箱中取出一个油布包。一张纸滑了出来。正面的三只木桶都勾了「已打捞」，背面船员名单上的第四个名字却被划掉了。你还以为是墨水洇开了，凑近才看见笔尖划破了纸。
+      你把箱子交给泽菲尔。箱子里响了两声。<<He>>等了一会儿，才割开红绳，从箱中取出一个油布包。一张纸滑了出来。正面的三只木桶都勾了「已打捞」，背面船员名单上的第四个名字却被划掉了。墨迹底下，纸都划破了。
       <br><br>
-      “三只桶，一只都没少。”泽菲尔沿着旧折痕叠好那张纸，把名单折在里面，又盯着箱口看了片刻，才合上盖子。
+      “三只桶，一只都没少。”你凑近了想看清那个名字。泽菲尔把名单往箱里一塞，盖上了盖子。
       <br><br>
       <<if $pirate_rank is 1>>“我会告诉船员们，是谁把货抢回来的。”<<He>>重重拍了拍你的肩膀。<<else>>“干得利落。我那几个水手可没这胆量。”<</if>>
       <br><br>

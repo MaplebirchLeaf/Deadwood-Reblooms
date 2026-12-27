@@ -199,7 +199,7 @@ class ThreeCard extends PokerTable {
     const state = this.state;
     if (state.phase !== 'done' || state.paid) return 0;
     state.paid = true;
-    this.core.get('Finance')!.casino.record('three_card', state.seats[0].total, state.payout);
+    this.core.get('Finance')!.casino.record('three_card', state.seats[0].total, state.payout, state.seats.some(seat => seat.name === 'Wren') ? 'Wren' : '');
     return state.payout;
   }
 

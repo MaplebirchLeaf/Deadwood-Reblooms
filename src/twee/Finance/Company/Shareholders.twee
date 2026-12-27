@@ -40,9 +40,9 @@
   <<if _company_state.result>>
     <span @class='_company_state.result === "corporate-ok" ? "green" : "red"'>
       <<if _company_state.result is 'corporate-ok'>>
-        <<lanSwitch 'The signed documents have been entered in the register.' '签好字的文件已经入册。'>>
+        <<lanSwitch 'Recorded.' '已登记。'>>
       <<else>>
-        <<lanSwitch 'The transaction could not be completed. Check your funds, approval and current share count.' '这笔手续没能办下来，请核对资金、授权和当前股数。'>>
+        <<lanSwitch 'You no longer meet the requirements.' '目前不符合条件。'>>
       <</if>>
     </span><br><br>
     <<set _company_state.result to null>>
@@ -58,18 +58,20 @@
 <<else>>
   <<language>>
     <<option 'EN'>>
-      The clerk checks your holding before letting you through.
       <<if _shareholders.controller>>
-        The clerk leaves the budget sheet ready for your signature. "The chair has been told you've arrived."
+        “I’ve let the chair know you’re here.”
       <<elseif _shareholders.director>>
-        Your name is on the circulation list for the board papers. The clerk hands you a numbered copy.
+        A place has been set for you at the board table.
+      <<else>>
+        The clerk finds your name on the register and lets you through.
       <</if>>
     <<option 'CN'>>
-      职员确认你持有股份，才让你进去。
       <<if _shareholders.controller>>
-        职员把预算单备好，留出签字的位置。“已经通知董事长，您到了。”
+        “董事长已经知道您到了。”
       <<elseif _shareholders.director>>
-        你的名字在董事会文件的传阅名单上。职员递给你一份标着编号的副本。
+        董事席上有你的位置。
+      <<else>>
+        职员在股东名册上找到你的名字，便让你进去了。
       <</if>>
   <</language>><br><br>
 <</if>>
@@ -118,45 +120,37 @@
 <<npc Avery>><<person1>>
 <<language>>
   <<option 'EN'>>
-    The clerk calls the roll. Avery waits until everyone has answered.
-    <<if _first_meeting>>
-      “Avery. I hear you’ve taken an interest in my company.”
-    <</if>>
-    “Page one, please. Why does everyone turn straight to the dividend?”
-    <br><br>
+    Avery waits for the clerk to finish calling the roll.
+    <<if _first_meeting>>“Avery. I hear you’ve taken an interest in my company.”<br><</if>>
+    “Page one, please.” There’s a rustle of paper. “Yes, I know where the dividend is.”<br><br>
     <<if _shareholders.controller>>
-      <<He>> glances at the register. "I shan't waste your time calling for a show of hands. Shall I have someone take down your proposal?"
+      A shareholder raises a hand. “Excuse me,” Avery says. “I think we’d all like to hear what our majority shareholder has to say first.”
+    <<elseif _shareholders.director>>
+      “You’re on the board now. I should like to hear your recommendation before I give mine.”
     <<elseif _company.share gte _shareholders.terms.board_share and _company_state.completed gte _company.terms.partner_contracts>>
-      Avery lays your delivery record beside the register. "I believe we can find you a seat on the board. I trust you'll come better prepared than the last fellow."
+      “You’ve supplied us for some time now. Get a proposal through today and I’ll have a seat for you on the board.”
     <<else>>
-      "Questions about the accounts?" Avery asks. "By all means. If it's a change of policy you're after, you'll have to persuade the others."
+      “Questions about the accounts? By all means.” Avery gestures round the room. “If it’s a change of policy you’re after, you’ll need to persuade them.”
     <</if>>
   <<option 'CN'>>
-    职员点名。等最后一人应声，艾弗里才开口。
-    <<if _first_meeting>>
-      “艾弗里。听说你对我的公司感兴趣。”
-    <</if>>
-    “劳驾，从第一页看起。怎么一个个上来就翻到分红那页？”
-    <br><br>
+    职员点完名，艾弗里才开口。
+    <<if _first_meeting>>“我是艾弗里。听说你对我的公司感兴趣。”<br><</if>>
+    “劳驾，翻到第一页。”底下一阵翻书声。“我当然知道分红在第几页。”<br><br>
     <<if _shareholders.controller>>
-      <<He>>瞥了一眼股东名册。“举手表决就不耽误你的时间了。我叫人来记一下你的提案？”
+      有位股东举起手。“请稍等。”艾弗里朝你看来。“想必各位都想先听听大股东的高见。”
+    <<elseif _shareholders.director>>
+      “你现在也是董事了。今天你先讲，我想听听你的主意。”
     <<elseif _company.share gte _shareholders.terms.board_share and _company_state.completed gte _company.terms.partner_contracts>>
-      艾弗里把你的交货记录放在名册旁。“董事会里可以给你留个位置。希望你来开会前肯翻翻账本。上一位就没这个习惯。”
+      “你给我们供货也有一阵子了。今天的提案要是能通过，董事会里就有你一个位置。”
     <<else>>
-      艾弗里朝在座的人摊开手。“账上有什么不懂的，尽管问。至于公司往后怎么走，你恐怕还得说服这几位。”
+      “账上有不明白的地方？尽管问。”艾弗里朝在座的人摊开手。“至于公司往后怎么走，你得说服这几位。”
     <</if>>
 <</language>><br><br>
 <<deadwood-reblooms-card 'Profit and financing proposals' '利润与融资提案'>>
-  <<language>>
-    <<option 'EN'>>
-      The clerk has set out three proposals using the same weekly dividend basis. Purchasing will follow the resolution; signed orders stay as agreed.
-      A passed resolution also permits one new-share subscription before the next meeting. The issue is limited to 25% of the current total shares, priced at 110% of the current market quote.
-      <br><br>Avery supports keeping funds for construction. While the unfinished project needs funding, the other represented votes oppose a return to full dividends. A majority holding lets you pass that proposal yourself.
-    <<option 'CN'>>
-      职员按同一份每周分红基准，列出了三份提案。采购部门会按决议调整，已经签下的订单照旧。
-      通过决议后，下次会议前可认购一次新股。增发上限为当时总股本的 25%，认购价为当前行情的 110%。
-      <br><br>艾弗里支持为施工留钱。工程尚未完成、仍需筹款时，其余出席股东反对恢复全额分红。取得多数表决权后，你可以让自己的提案通过。
-  <</language>><br><br>
+  <<lanSwitch 'Existing orders stand. A successful vote lets you subscribe for new shares once before the next meeting.' '已签的订单照旧。提案通过后，下次会议前可以认购一次新股。'>>
+  <<if !_shareholders.controller and (_board_state.project or _shareholders.towerStage)>>
+    <br><<lanSwitch 'The other shareholders want the building work paid for first. They’ll vote against full dividends.' '其他股东想先把工程款留出来，不肯同意全额分红。'>>
+  <</if>><br><br>
   <<for _policy range ['reserve', 'expansion', 'income']>>
     <<capture _policy>>
       <<icon `_policy === 'expansion' ? 'company/tower-budget.png' : _policy === 'reserve' ? 'industry/funds.png' : 'company/dividend.png'`>><<lanLink [`Propose ${_policy === 'reserve' ? 'reserves' : _policy === 'expansion' ? 'expansion funding' : 'full dividends'} (0:30)`, `提出${_policy === 'reserve' ? '储备' : _policy === 'expansion' ? '扩张筹资' : '全额分红'}方案 (0:30)`] 'Deadwood Reblooms Shareholder Minutes'>>
@@ -166,13 +160,13 @@
       <span class='blue'><<language>>
         <<option 'EN'>>
           <<switch _policy>>
-            <<case 'reserve'>>Pay <<print (_shareholders.terms.retained_rate * 100).toFixed(0)>>% of the usual dividend and retain the rest. Supply partners receive an extra <<print (_shareholders.terms.supply_reserve_advance * 100).toFixed(0)>> percentage points in advance.
+            <<case 'reserve'>>Pay <<print (_shareholders.terms.retained_rate * 100).toFixed(0)>>% of the usual dividend and retain the rest. Except on guaranteed orders, supply partners receive an extra <<print (_shareholders.terms.supply_reserve_advance * 100).toFixed(0)>> percentage points in advance.
             <<case 'expansion'>>Retain the whole dividend. New supply orders require <<print ((_shareholders.terms.supply_expansion_multiplier - 1) * 100).toFixed(0)>>% more goods at the same unit price and deadline.
             <<case 'income'>>Pay the full dividend. New supply orders return to the ordinary quantities and advances.
           <</switch>>
         <<option 'CN'>>
           <<switch _policy>>
-            <<case 'reserve'>>派发原分红的<<print (_shareholders.terms.retained_rate * 100).toFixed(0)>>%，余下留存。合作供货商的预付款比例提高<<print (_shareholders.terms.supply_reserve_advance * 100).toFixed(0)>>个百分点。
+            <<case 'reserve'>>派发原分红的<<print (_shareholders.terms.retained_rate * 100).toFixed(0)>>%，余下留存。保底订单除外，合作供货商的预付款比例提高<<print (_shareholders.terms.supply_reserve_advance * 100).toFixed(0)>>个百分点。
             <<case 'expansion'>>分红全部留存。新供货订单增加<<print ((_shareholders.terms.supply_expansion_multiplier - 1) * 100).toFixed(0)>>%货物，单价与交期不变。
             <<case 'income'>>全额派发分红。新供货订单恢复普通的数量与预付款安排。
           <</switch>>
@@ -185,7 +179,11 @@
 :: Deadwood Reblooms Shareholder Minutes
 <<deadwood-reblooms-shareholder-header>>
 <<if !_shareholder_access>><<exit>><</if>>
-<<deadwood-reblooms-shareholder-result>>
+<<if _company_state.result is 'corporate-failed'>>
+  <<deadwood-reblooms-shareholder-result>><<deadwood-reblooms-shareholder-return>><<exit>>
+<</if>>
+<<set _voted to _company_state.result is 'corporate-ok'>>
+<<if _voted>><<set _company_state.result to null>><</if>>
 <<if _board_state.minutes>>
   <<set _minutes to _board_state.minutes>>
   <<lanSwitch 'Meeting date: ' '会议日期：'>><<deadwood-reblooms-finance-date _minutes.day 'date'>><br>
@@ -198,60 +196,41 @@
   <<else>>
     <<lanSwitch 'Expansion funding' '扩张筹资'>>
   <</if>><br><br>
-  <<language>>
-    <<option 'EN'>>
-      <<if _minutes.passed>>
-        The clerk has marked the resolution as passed. The finance department will apply it at the next dividend settlement. The new-share subscription authority is attached.
-        <br><br>
-        <<if _minutes.policy is 'expansion'>>
-          The purchasing clerk stops at the doorway with a list of new premises. Avery takes it and adds a note beneath the resolution. "Send the larger orders to suppliers who've signed an agreement. The delivery dates stay."
-        <<elseif _minutes.policy is 'reserve'>>
-          The accounts clerk checks the retained funds, then turns to the purchasing representative. "We can raise the advances on agreed supply orders. Mark the extra five percent against the balance, so it isn't paid twice."
-        <<else>>
-          A shareholder folds the dividend sheet into a coat pocket. Purchasing crosses out the additional quantities on its next schedule. Avery checks the totals once, expression unreadable. "Existing orders stay signed."
-        <</if>>
-      <<else>>
-        The votes are recorded beneath your proposal. It did not pass. The previous dividend policy remains in force.
-        The project manager retrieves the unpaid construction estimates. "These still have to be covered." Avery places them beneath the retained-funds proposal for the next meeting.
-      <</if>>
-      <<if _shareholders.director>>
-        Your appointment to the board appears in the register. You may review the project budget and negotiate private share transfers while your settled holding remains at least 20%.
-      <</if>>
-      <<if _minutes.passed and _company.partner>>
-        <br><br>
-        <<if _company.contracts.length>>
-          The purchasing clerk checks the signed contract. "These quantities and payment terms stay. The resolution applies to the next quotation."
-        <<else>>
-          The purchasing clerk brings you the revised supply sheet: <<= _company.quote.batches>> batches, due in <<= _company.terms.delivery_days>> days, with <<deadwood-reblooms-finance-money _company.quote.advance>> payable in advance if you accept those terms. The signature line is still blank.
-        <</if>>
-      <</if>>
-    <<option 'CN'>>
-      <<if _minutes.passed>>
-        职员把决议标为通过。财务处会在下次分红结算时执行，后面附着新股认购授权。
-        <br><br>
-        <<if _minutes.policy is 'expansion'>>
-          采购员拿着新场地的清单停在门边。艾弗里接过清单，在决议下补了一行。“加量的订单交给签过合作协议的供货商，交期照旧。”
-        <<elseif _minutes.policy is 'reserve'>>
-          财务员核对留存资金，转向采购代表。“合作供货商的预付款可以提高了。多给的百分之五记在尾款上，别付两遍。”
-        <<else>>
-          一位股东折好分红表，收进外套口袋。采购员划去了下一份计划表上追加的数量。艾弗里只核了一遍总额，神色看不出喜怒。“签过的订单照旧。”
-        <</if>>
-      <<else>>
-        你的提案下面记着表决结果。提案没有通过，继续执行原先的分红方案。
-        工程经理收回尚未支付的施工报价。“这几笔还得留钱。”艾弗里把它们压在下次会议的留存资金提案下面。
-      <</if>>
-      <<if _shareholders.director>>
-        董事任命已经记入登记簿。已结算持股保持在 20% 以上时，你可以审阅工程预算、洽谈非流通股份转让。
-      <</if>>
-      <<if _minutes.passed and _company.partner>>
-        <br><br>
-        <<if _company.contracts.length>>
-          采购员核对过签好的合同。“这一份的数量和付款条件照旧。决议从下一次报价开始算。”
-        <<else>>
-          采购员送来改过的供货单：共 <<= _company.quote.batches>> 批，交期 <<= _company.terms.delivery_days>> 天，按预付条件签约可先收<<deadwood-reblooms-finance-money _company.quote.advance>>。签字栏还空着。
-        <</if>>
-      <</if>>
-  <</language>><br>
+  <<if _minutes.passed>>
+    <span class='green'><<lanSwitch 'Passed. The new rate applies to the next dividend.' '提案通过。下次分红按新比例发放。'>></span>
+    <<if _voted>><br><br>
+      <<switch _minutes.policy>>
+        <<case 'expansion'>>
+          <<lanSwitch '“We’ll need more shelving,” Avery says. “Ask our regular suppliers.” Someone asks when it’s needed. “I don’t recall moving the opening date.”' '“还得添些货架。”艾弗里说，“找跟我们签了协议的供货商。”有人问什么时候要。“开张的日子可没改。”'>>
+        <<case 'reserve'>>
+          <<lanSwitch '“I’d like our suppliers paid a little sooner,” Avery says. “The ones with guaranteed orders can manage perfectly well as they are.”' '“给供货商的预付款再加点。”艾弗里说，“有保底订单的那几家就免了。他们可不缺钱。”'>>
+        <<case 'income'>>
+          <<lanSwitch '“And the extra shelving?” the buyer asks. “Ask them,” Avery says. The shareholders are already on their way out.' '“那还添货架吗？”采购员问。“你问问他们。”艾弗里朝门口一指。股东们已经走得差不多了。'>>
+      <</switch>>
+    <</if>>
+  <<else>>
+    <span class='red'><<lanSwitch 'The motion is defeated. The dividend policy stands.' '提案未通过，分红方案照旧。'>></span>
+    <<if _voted>><br><br>
+      <<lanSwitch '“I’d be delighted to pay the full dividend,” Avery says. “Which of you would care to pay the builders?” No one puts a hand up.' '“我很乐意把钱全分给各位。”艾弗里说，“那工程款由哪位来付？”这回没人举手。'>>
+    <</if>>
+  <</if>>
+  <<if _shareholders.director>>
+    <br><br><<lanSwitch 'To keep your seat on the board you need a settled stake of ' '你已是董事。要保住席位，已结算的持股比例不能低于 '>><<print (_shareholders.terms.board_share * 100).toFixed(0)>>%<<lanSwitch ' or more.' '。'>>
+  <</if>>
+  <<if _minutes.passed and _company.partner>>
+    <br><br>
+    <<if _company.contracts.length>>
+      <<lanSwitch 'Your current orders stand. The new terms apply to the next order.' '手上的订单仍按原合同交货。下笔订单才用新条件。'>>
+    <<else>>
+      <<set $_quote to _company.quote>>
+      <<language>>
+        <<option 'EN'>>
+          Your next order would be for <<= $_quote.batches>> batches in <<= _company.terms.delivery_days>> days, with <<deadwood-reblooms-finance-money $_quote.advance>> up front if you choose an advance.
+        <<option 'CN'>>
+          下笔订单要在 <<= _company.terms.delivery_days>> 天内交齐 <<= $_quote.batches>> 批货。选预付的话，能先拿到<<deadwood-reblooms-finance-money $_quote.advance>>。
+      <</language>>
+    <</if>>
+  <</if>><br>
 <</if>>
 <<deadwood-reblooms-shareholder-return>>
 
@@ -263,10 +242,8 @@
 <<set _issue_price to _shareholders.placementPrice>>
 <<set _subscription_amount to 100000>>
 <<language>>
-  <<option 'EN'>>
-    The clerk brings out the subscription form. "This money goes into the company. It doesn't buy somebody else's holding. The total number of shares increases, so every existing percentage changes."
-  <<option 'CN'>>
-    职员取出认购表。“这笔钱进公司，不是买走谁手里的股份。总股本会增加，原有持股的比例都会变。”
+  <<option 'EN'>>The money goes to the company. Issuing new shares dilutes existing holdings. You can subscribe once for up to <<= (_shareholders.terms.placement_limit * 100).toFixed(0)>>% of the current share total at <<= (_shareholders.terms.placement_premium * 100).toFixed(0)>>% of the market price.
+  <<option 'CN'>>认购款归公司，增发会稀释原有股份。可认购一次，增发上限为当前总股本的 <<= (_shareholders.terms.placement_limit * 100).toFixed(0)>>%，认购价为市价的 <<= (_shareholders.terms.placement_premium * 100).toFixed(0)>>%。
 <</language>><br><br>
 <<lanSwitch 'Price per new share: ' '每股认购价：'>><<deadwood-reblooms-finance-money _issue_price>><br>
 <<lanSwitch 'Maximum new shares: ' '新股上限：'>><span class='blue'><<= Math.floor($Finance.market.shares.AVY.total * _shareholders.terms.placement_limit).toLocaleString()>></span><br>

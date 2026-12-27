@@ -23,7 +23,7 @@ export interface HarbourState {
     fee: number;
     origin: string;
     memorial: string;
-    claim_day?: number;
+    claim_day: number;
   };
   raid: {
     day: number;
@@ -46,17 +46,28 @@ export default class Undead {
     return (V.maplebirch?.transformation?.undead?.level ?? 0) > 0;
   }
 
+  public get overwhelmed(): boolean {
+    return this.active ? V.stress >= V.stressmax || (pcAreArmsBound('both') && V.leftleg === 'bound' && V.rightleg === 'bound') : V.pain >= 100 && V.willpowerpain === 0;
+  }
+
   // 逃生只看鬼船是否浮上海面，血月决定港湾起雾，不决定这艘船的昼夜。
   public get exits() {
     const { active, watched, supplies } = V.MoreTransformations.harbour.captivity;
-    if (!active || !watched || Weather.dayState !== 'night') return;
-    const bound = window.pcAreArmsBound('any') || V.leftleg === 'bound' || V.rightleg === 'bound';
+    const surfaced = active && watched && Weather.dayState === 'night';
+    const arms = window.pcAreArmsBound('any');
+    const legs = V.leftleg === 'bound' || V.rightleg === 'bound';
+    const bound = arms || legs || V.head === 'bound';
+    const unbind = (arms && !V.worn.upper.type.includes('binding')) || (legs && !V.worn.feet.type.includes('shackle')) || V.head === 'bound';
+    const raft = surfaced && !bound && supplies >= 3;
     return {
+      surfaced,
       bound,
-      escape_lock: !bound && currentSkillValue('skulduggery') >= 400,
-      escape_swim: !bound && supplies >= 3 && currentSkillValue('swimmingskill') >= 200,
-      escape_row: !bound && supplies >= 3 && currentSkillValue('athletics') >= 200,
-      zephyr: supplies >= 3
+      unbind,
+      escape_lock: surfaced && !bound && currentSkillValue('skulduggery') >= 400,
+      escape_swim: raft && currentSkillValue('swimmingskill') >= 200,
+      escape_row: raft && currentSkillValue('athletics') >= 200,
+      zephyr: raft,
+      rescue: surfaced && bound && !unbind
     };
   }
 

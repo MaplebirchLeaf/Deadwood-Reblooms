@@ -41,11 +41,12 @@
   <<deadwood-reblooms-harbour-context>>
   <<if $_harbour_dawn>><<exit>><</if>>
   <<set $_harbour_roll to maplebirch.get('DeadwoodReblooms').random.int(1, 6)>>
-  <<if _harbour_night and _args[0] is 'dive' and _harbour.zephyr.stage is 2 and $_harbour_roll gte 5>>
+  <<set _harbour_encounter to _harbour_night and (_args[0] isnot 'dive' or _harbour.zephyr.stage is 2)>>
+  <<if _harbour_encounter and _args[0] is 'dive' and $_harbour_roll gte 5>>
     <<set _harbour.zephyr.stage to 3, _harbour.scene to 'cargo', _harbour.event to ''>>
-  <<elseif _harbour_night and $_harbour_roll lte 3>>
+  <<elseif _harbour_encounter and $_harbour_roll lte 3>>
     <<set _harbour.event to ['hostile', 'chase', 'lucid'][$_harbour_roll - 1], _harbour.scene to ''>>
-  <<elseif _harbour_night and $_harbour_roll is 4>>
+  <<elseif _harbour_encounter and $_harbour_roll is 4>>
     <<if _harbour.zephyr.memorial is 'spoken'>>
       <<set _harbour.event to '', _harbour.scene to 'memorial_quiet'>>
     <<else>>

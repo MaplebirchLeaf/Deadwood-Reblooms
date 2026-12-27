@@ -87,6 +87,7 @@ export default class TempleDebug {
         'museumAntiqueJournalHints',
         'underwater',
         'ivoryWraith',
+        'kylar',
         'sydney',
         'sydney_templeWork',
         'sydneySeen',
@@ -133,6 +134,7 @@ export default class TempleDebug {
       bishop: 21,
       'spear-witness': 21,
       monstrance: 21,
+      'monstrance-street': 21,
       patrol: 21,
       'wraith-return': 22
     };
@@ -223,9 +225,11 @@ export default class TempleDebug {
         V.spear_vessel = 'temple';
         return 'Deadwood Reblooms Temple Spear Witness';
       case 'monstrance':
+      case 'monstrance-street':
         initConfessor();
-        duties.rewards = [...investigations];
-        duties.archive.topics.push('monstrance');
+        V.kylar.altar.storyStage = scene === 'monstrance' ? 2 : 3;
+        duties.rewards = scene === 'monstrance' ? [...investigations] : ['echo', 'roots', 'crate'];
+        duties.bishop = 'reported';
         return 'Deadwood Reblooms Temple Monstrance';
       case 'wraith-return':
         V.museumAntiques!.antiques.antiqueivorynecklace = 'found';
@@ -269,7 +273,8 @@ export default class TempleDebug {
         ['Sydney’s ordination', '悉尼受任司祭', launch('sydney-ordination')],
         ['Bishop side door', '主教侧门密会', launch('bishop')],
         ['Spear witness', '维戈之矛问询', launch('spear-witness')],
-        ['Monstrance enquiry', '圣体匣调查', launch('monstrance')],
+        ['Monstrance: told Jordan', '圣体匣 · 只告诉过约旦', launch('monstrance')],
+        ['Monstrance: met the bishop in the street', '圣体匣 · 在街上见过主教', launch('monstrance-street')],
         ['Ivory necklace return', '归还象牙项链', launch('wraith-return')],
         ['Ivory necklace recovery', '取回象牙项链', launch('wraith-recovery')]
       ]

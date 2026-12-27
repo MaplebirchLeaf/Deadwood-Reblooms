@@ -59,7 +59,7 @@ export default class Guests {
       case 'Avery':
         return ((V.averydateattended === 1 || (V.dateCount?.Avery ?? 0) > 0) && window.isLoveInterest('Avery')) || (business && V.Finance.company.avery.talk_day >= 0);
       case 'Remy':
-        return Memories.Remy.has('metAtRidingSchool') && V.Romance?.remy?.romance === true;
+        return business && V.Finance.real_estate.banquet.formal && (Memories.Remy.has('metAfterAveryCardGame') || Memories.Remy.has('guestAtAveryMansionParty'));
       case 'Harper':
         return Memories.Harper.has('metAtAverysParty') && business;
       case 'Leighton':
@@ -74,7 +74,7 @@ export default class Guests {
     const npc = C.npc[name];
     if (!npc || npc.init !== 1 || !['active', 'rescued'].includes(npc.state)) return false;
     if (name === 'Avery') return !V.avery_injury && !['away', 'party', 'party_prepare', 'date'].includes(V.avery_mansion?.schedule) && !['fallen', 'kicked'].includes(V.avery_fate);
-    if (name === 'Remy') return !V.Romance?.remy?.ended && !['party_prepare', 'party'].includes(V.avery_mansion?.schedule);
+    if (name === 'Remy') return !['party_prepare', 'party'].includes(V.avery_mansion?.schedule);
     if (name === 'Robin' || name === 'Sydney') return this.estate.residents.available(name);
     if (name === 'Leighton') return V.pillory?.tenant?.special?.name !== 'Leighton';
     return true;
@@ -119,9 +119,6 @@ export default class Guests {
         if (Time.weekDay === 1) return !['waiting', 'started'].includes(V.avery_mansion?.party_state) && Time.hour >= 18;
         if (Time.weekDay === 7) return Time.hour >= 18;
         return Time.hour >= 21;
-      case 'Remy':
-        if (V.Romance?.remy?.romance) return npc.love >= 40;
-        return V.Finance.real_estate.banquet.formal && !!this.finance.company.ascension.pulse && (!remaining || (Time.hour >= 18 && Time.hour <= 20));
       default:
         return V.Finance.real_estate.banquet.formal && (!remaining || (Time.hour >= 18 && Time.hour <= 20));
     }

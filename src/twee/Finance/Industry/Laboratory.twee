@@ -18,15 +18,8 @@
   <<switch maplebirch.passage.title>>
     <<case 'Farm Still'>>
       <<set $_lab_menu to document.querySelector('#passage-content .macro-link[data-passage="Farm Work"]')>>
-      <<if maplebirch.get('Finance').industry.owned.length and $_lab_menu>>
-        <<language>>
-          <<option 'EN'>>
-            You look from the phials to Alex's apparatus. The bottling could be done at your workshop, though the purple fluid would still have to come from here.
-          <<option 'CN'>>
-            你看看药剂，又看看艾利克斯的装置。分装可以放到自己的厂房里做，不过，紫色原液仍得从这里取出。
-        <</language>>
-        <br><br>
-        <<icon 'industry/laboratory.png'>><<lanLink ['Review the factory laboratory', '查看工厂加工间'] 'Deadwood Reblooms Laboratory Farm'>><</lanLink>><br>
+      <<if $alexFarm.workday.alexTask is 'still' and $_lab_menu and maplebirch.get('Finance').industry.owned.length>>
+        <<socialiseicon 'ask'>><<lanLink ['Ask Alex about bottling the phials', '问艾利克斯能不能在厂里分装'] 'Deadwood Reblooms Laboratory Farm'>><</lanLink>><br>
       <</if>>
     <<case 'Riding School'>>
       <<set $_lab_menu to document.querySelector('#passage-content .macro-link[data-passage="Farmland"]')>>
@@ -47,7 +40,7 @@
     <<case 'Adult Shop Approach Sydney'>>
       <<set $_lab_menu to document.querySelector('#passage-content .macro-link[data-passage="Adult Shop"]')>>
       <<if $_lab_menu and maplebirch.get('Finance').industry.owned.some(factory => factory.laboratory.installed)>>
-        <<socialiseicon 'ask'>><<lanLink ['Tell Sydney about the workshop', '告诉悉尼加工间的事'] 'Deadwood Reblooms Sydney Laboratory'>><</lanLink>><br>
+        <<socialiseicon 'ask'>><<lanLink ['Talk to Sydney about the workshop', '和悉尼聊聊加工间'] 'Deadwood Reblooms Sydney Laboratory'>><</lanLink>><br>
       <</if>>
   <</switch>>
 <</widget>>
@@ -591,33 +584,29 @@
 :: Deadwood Reblooms Laboratory Farm
 <<set $outside to 0>><<set $location to 'farm'>><<effects>>
 <<set _lab to maplebirch.get('Finance').industry.laboratory>>
-<<if !_lab?.unlocked>>
-  <<exit>>
-<</if>>
-<<npc 'Alex'>><<person1>>
-<<language>>
-  <<option 'EN'>>
-    Alex turns the metal box towards the light. "Your own labels?" <<He>> grins, then looks back at the equipment. "Could be worth more. Don't forget this end of it. They aren't waiting in there to save us money." A cage knocks against its neighbour. <<He>> checks the catch before coming back.<br><br>"We can still take the bottles to the compound. If you use them at the factory instead, keep a count. I don't want us promising the same bottle twice."
-  <<option 'CN'>>
-    艾利克斯把金属盒转向亮处。“贴自己的标签？”<<he>>笑起来，又回头看了一眼设备。“说不定能卖更多。别把这头的事忘了。它们可不是为了给咱们省钱，才待在里面的。”一只笼子撞上旁边的笼子，<<He>>先去检查锁扣，才走回来。<br><br>“瓶子还是能送去大院。要拿到工厂里用，就记清楚。我可不想一瓶货答应给两家。”
-<</language>>
-<br><br>
-<<if $Finance.industry.distribution.independent_sales gt 0>>
+<<if _lab.unlocked and $alexFarm.workday.alexTask is 'still'>>
+  <<npc 'Alex'>><<person1>>
   <<language>>
     <<option 'EN'>>
-      "Have they paid yet?" <<he>> asks. "A big number on a piece of paper isn't much good when we need equipment."
+      “Could I bottle this stuff at my factory?”<br>
+      “Long as you take it with you.” Alex wipes a smear of purple off the table. “Bloody stuff gets everywhere.”
+      <<if $Finance.industry.distribution.independent_sales gt 0>>
+        <br><br>You tell <<him>> how much you’ve sold.<br>
+        “Fuck me. Have they paid you yet? I could do with a new pump.”
+      <<else>>
+        <br>“Just tell me how much you take. I’ve got to let the compound know what’s left.”
+      <</if>>
     <<option 'CN'>>
-      <<he>>只问了一句，“钱到账了吗？买机器可不能拿纸上那串数去付。”
-  <</language>>
-  <br><br>
+      “这东西我能带回厂里分装吗？”<br>
+      “成啊，拿走吧。”艾利克斯擦掉桌上一抹紫色的污渍。“这破玩意儿，哪儿都能沾上。”
+      <<if $Finance.industry.distribution.independent_sales gt 0>>
+        <br><br>你告诉<<him>>厂里已经卖出去多少了。<br>
+        “我操。钱给了没？咱这儿正好缺台新泵。”
+      <<else>>
+        <br>“拿走多少跟我说一声，剩下的我还得报给大院呢。”
+      <</if>>
+  <</language>><br><br>
 <</if>>
-<<language>>
-  <<option 'EN'>>
-    Take the original phials through the lab's usual collection. You can store them at your factory when you next visit town. Strange flowers stay in the normal produce inventory until you hand them over.
-  <<option 'CN'>>
-    原装药剂仍从实验室原有的取货入口领取，下次进城时再交给工厂。诡异的花则留在原有农产库存里，交料时才扣除。
-<</language>>
-<br><br>
 <<getouticon>><<lanLink ['Return to the lab', '返回实验室'] 'Farm Still'>><</lanLink>>
 
 :: Deadwood Reblooms Remy Laboratory
@@ -627,40 +616,53 @@
 <</if>>
 <<npc 'Remy'>><<person1>>
 <<set _trade to $Finance.industry.distribution, _talk to _trade.talks.remy>>
-<<if _talk?.day is Math.floor(Time.days) and _talk.choice is 'freight'>>
+<<set _route to $Finance.company.ascension.clues.includes('road')>>
+<<if _talk?.day is Math.floor(Time.days) and previous(1) isnot $passage>>
+  <<lanSwitch '“I’ve got a lesson,” Remy says, tapping the register. “You’ve had your ten minutes.”' '“我还得上课。”雷米敲了敲课簿。“十分钟早就到了。”'>><br>
+<<elseif _talk?.day is Math.floor(Time.days) and _talk.choice is 'freight'>>
   <<language>>
     <<option 'EN'>>
-      "My buyers have stopped coming. Could your night drivers take the goods out to them? They managed all right the night the tower opened."
-      <br><br>
-      Remy shuts the register. "Who else knows where those lorries went?"
+      “My buyers won’t collect. Could you spare a lorry?”
       <br>
-      "Shall I ask at the office?"
-      <br>
+      <<if _route>>
+        “They’re all out.”<br>
+        “On Elk Street? I can wait till they’re on their way back.”<br>
+        Remy shuts the register. “Who told you that?”<br>
+        “Shall I ring the office and ask?”
+      <<else>>
+        “And why would I do that?”<br>
+        “I heard Bailey ask for a name to be crossed off. Shall I ask <<nnpc_him 'Bailey'>> whose it was?”
+      <</if>><br>
       "Don't trouble yourself." Remy picks up the phone. "I've a collection for you. You can make room on the way back."
       <br><br>
-      <<if maplebirch.get('Romance')?.remy?.farmConflict>>"Tell Alex to get <<nnpc_his Alex>> own bloody lorry."<<else>>"Next time, you can walk the goods there yourself."<</if>>
+      <<if Memories.Remy.has('cameToAlexFarm')>>"Tell Alex to get <<nnpc_his Alex>> own bloody lorry."<<else>>"Next time, you can walk the goods there yourself."<</if>>
     <<option 'CN'>>
-      “买家都不来取货了。借你几辆夜班车送一趟，行吗？大楼开幕那晚，你那几辆车跑得可勤了。”
-      <br><br>
-      雷米合上课簿。“还有谁知道那些车去了哪儿？”
-      <br>
-      “要我回公司问问吗？”
-      <br>
+      “买家不肯来取货了。借辆车给我行吗？”<br>
+      <<if _route>>
+        “都出去了。”<br>
+        “去麋鹿街了？我可以等回程的车。”<br>
+        雷米合上课簿。“谁告诉你的？”<br>
+        “要我打去办公室问问吗？”
+      <<else>>
+        “凭什么借给你？”<br>
+        “上回我听见贝利让人转告你，划掉一个名字。要我去问问<<nnpc_him 'Bailey'>>，划的是谁吗？”
+      <</if>><br>
       “免了。”雷米拿起电话。“有批货要你们去取。回程腾个地方出来。”
       <br><br>
-      <<if maplebirch.get('Romance')?.remy?.farmConflict>>“艾利克斯要用车，叫<<nnpc_him Alex>>自己买去。”<<else>>“再有下回，你就自己扛着货走过去吧。”<</if>>
+      <<if Memories.Remy.has('cameToAlexFarm')>>“艾利克斯要用车，叫<<nnpc_him Alex>>自己买去。”<<else>>“再有下回，你就自己扛着货走过去吧。”<</if>>
   <</language>><br>
   <span class='green'><<lanSwitch 'You can sell to your usual buyers again.' '你又能给原来的买家送货了。'>></span><br>
 <<elseif _talk?.day is Math.floor(Time.days)>>
   <<language>>
     <<option 'EN'>>
-      "Well, I hope you've found a buyer." <<He>> squares the register with the edge of the desk.
-      <<if maplebirch.get('Romance')?.remy?.farmConflict>>
+      <<if _trade.independent_sales gt 0>>You tell Remy you’ve started selling on your own.<<else>>You ask Remy where you might find a buyer.<</if>><br>
+      Remy closes the register.
+      <<if Memories.Remy.has('cameToAlexFarm')>>
         "If this was Alex's idea, ask <<nnpc_him 'Alex'>> how many of my customers have gone over to the farm." <<He>> smiles. "Go on. Ask."
       <<else>>
         "My customers are quite happy with the arrangements we have."
       <</if>>
-      <<if $Romance?.remy?.romance>>
+      <<if isLoveInterest('Remy')>>
         <br><br>"Next time, tell me first." Remy straightens your cuff. "If you want to talk prices, make an appointment."
       <</if>>
       <br><br>
@@ -670,13 +672,14 @@
         "I'd take a few orders before filling the place. You'll have wages to pay."
       <</if>>
     <<option 'CN'>>
-      “但愿你已经找好买主了。”<<He>>把课簿沿着桌边摆齐。
-      <<if maplebirch.get('Romance')?.remy?.farmConflict>>
+      <<if _trade.independent_sales gt 0>>你告诉雷米，厂里已经开始自己卖货了。<<else>>你问雷米上哪儿找买家。<</if>><br>
+      雷米合上课簿。
+      <<if Memories.Remy.has('cameToAlexFarm')>>
         “要是艾利克斯出的主意，你就问问<<nnpc_him 'Alex'>>，我的客人有几个肯上那农场去买货。”<<He>>笑了笑。“尽管去问。”
       <<else>>
         “我的客人跟我做惯了生意，未必肯换人。”
       <</if>>
-      <<if $Romance?.remy?.romance>>
+      <<if isLoveInterest('Remy')>>
         <br><br>“下回有这样的事，先来告诉我。”雷米替你理了理袖口。“要是想谈价钱，另约个时间。”
       <</if>>
       <br><br>
@@ -688,7 +691,11 @@
   <</language>>
   <br>
 <<else>>
-  <<lanSwitch 'Remy keeps a finger on the next pupil’s name. “Well? Who’s buying from you these days?”' '雷米的手指停在下一个学生的名字上。“说吧。最近谁在买你的货？”'>><br><br>
+  <<if _talk>>
+    <<lanSwitch '“The factory again?” Remy looks at the clock. “Make it quick.”' '“又是厂里的事？”雷米看了眼钟。“快说。”'>>
+  <<else>>
+    <<lanSwitch 'You mention your factory. Remy keeps a finger on the next pupil’s name. “You’ve got ten minutes.”' '你提起自己的工厂。雷米的手指按在下一个学生的名字上。“给你十分钟。”'>>
+  <</if>><br><br>
   <<socialiseicon 'ask'>><<lanLink ['Discuss the buyers (0:10)', '谈谈买家 (0:10)'] 'Deadwood Reblooms Remy Laboratory'>>
     <<if _lab.discuss('remy')>>
       <<pass 10>>
@@ -696,7 +703,7 @@
   <</lanLink>><br>
 <</if>>
 <<if _lab.nightFreight>>
-  <<socialiseicon 'ask'>><<lanLink ['Ask to borrow the night lorries (0:10)', '借用夜班货车 (0:10)'] 'Deadwood Reblooms Remy Laboratory'>>
+  <<socialiseicon 'ask'>><<lanLink ['Ask to borrow a lorry (0:10)', '借辆货车 (0:10)'] 'Deadwood Reblooms Remy Laboratory'>>
     <<if _lab.discuss('remy', 'freight')>><<pass 10>><</if>>
   <</lanLink>><br>
 <</if>>
@@ -712,25 +719,31 @@
 <<deadwood-reblooms-laboratory-client>>
 <<set _site_factory to maplebirch.get('Finance').industry.current>>
 <<if !_lab.unlocked or (!maplebirch.get('Finance').testing and (!Memories.Harper.has('metAsDoctor') or C.npc.Harper.state isnot 'active'))>>
-  <<getouticon>><<lanLink ['Leave', '离开'] 'Hospital Foyer'>><</lanLink>><<exit>>
+  <<getouticon>><<lanLink ['Leave', '离开'] 'Hospital Foyer'>><<endevent>><</lanLink>><<exit>>
 <</if>>
 <<npc 'Harper'>><<person1>>
-<<set _ascension to maplebirch.get('Finance').company.ascension, _today to $Finance.industry.distribution.talks.harper?.day is Math.floor(Time.days)>>
+<<set _ascension to maplebirch.get('Finance').company.ascension, _talk to $Finance.industry.distribution.talks.harper, _today to _talk?.day is Math.floor(Time.days)>>
 <<if !_today>>
-  <<switch maplebirch.npc.memory('Harper').has('deadwood-reblooms:pulseDiscussed') ? null : _ascension.pulse>>
-    <<case 'alone'>>
-      <<lanSwitch '“Seventy-two beats a minute, that night,” Harper says as you hand over the batch sheet. “How many did you count?”' '“那晚我数了一分钟，七十二下。”哈珀接过批次单。“你数了多少？”'>><br>
-      <<lanSwitch '“There were more.”' '“我数的比你多。”'>><br>
-      <<lanSwitch 'Harper passes you a pen. “Would you tap it out for me?”' '哈珀递给你一支笔。“还记得怎么跳的吗？敲给我听听。”'>>
-    <<case 'both'>>
-      <<lanSwitch '“Do you know, Avery’s asked for my notes twice now.” Harper opens a drawer. “Which of you do you suppose I filed them under?”' '“你知道吗？艾弗里来要过两回那晚的记录了。”哈珀拉开抽屉。“猜猜看，我把它放进了谁的病历里？”'>><br>
-      <<lanSwitch 'You lean over the desk. Harper shuts the drawer. “Now, let’s see what you’ve brought me.”' '你探过身去。哈珀推上抽屉。“来，让我瞧瞧你今天带了什么。”'>>
-    <<case 'refused'>>
-      <<lanSwitch 'Harper holds out a hand. You hesitate.' '哈珀朝你伸出手。你迟疑了一下。'>><br>
-      <<lanSwitch '“The batch sheet, please. I remember perfectly well.”' '“请把批次单给我。上回你说的话，我记得很清楚。”'>>
-    <<default>>
-      <<lanSwitch 'Harper reads the address on the batch sheet. “Your own factory? Sit down.”' '哈珀看了眼批次单上的地址。“你开的厂？坐吧。”'>>
-  <</switch>><br><br>
+  <<set _pulse to maplebirch.npc.memory('Harper').has('deadwood-reblooms:pulseDiscussed') ? null : _ascension.pulse>>
+  <<if _pulse and _pulse isnot 'refused' and maplebirch.npc.memory('Harper').has('deadwood-reblooms:stillAtTower')>>
+    <<lanSwitch '“I gave you a full minute on the roof, you know.” Harper taps the face of <<his>> watch. “Not a single beat.”' '“那天在楼顶，我足足等了一分钟。”哈珀敲敲表盘。“一次都没跳。”'>><br>
+    <<lanSwitch '“Have you tried counting since?”' '“后来你自己数过吗？”'>>
+  <<elseif _pulse is 'alone'>>
+    <<lanSwitch '“Seventy-two beats a minute, that night,” Harper says as you hand over the batch sheet. “How many did you count?”' '“那晚我数了一分钟，七十二下。”哈珀接过批次单。“你数了多少？”'>><br>
+    <<lanSwitch '“There were more.”' '“我数的比你多。”'>><br>
+    <<lanSwitch 'Harper passes you a pen. “Would you tap it out for me?”' '哈珀递给你一支笔。“还记得怎么跳的吗？敲给我听听。”'>>
+  <<elseif _pulse is 'both'>>
+    <<lanSwitch '“Do you know, Avery’s asked for my notes twice now.” Harper opens a drawer. “Which of you do you suppose I filed them under?”' '“你知道吗？艾弗里来要过两回那晚的记录了。”哈珀拉开抽屉。“猜猜看，我把它放进了谁的病历里？”'>><br>
+    <<lanSwitch 'You lean over the desk. Harper shuts the drawer. “Now, let’s see what you’ve brought me.”' '你探过身去。哈珀推上抽屉。“来，让我瞧瞧你今天带了什么。”'>>
+  <<elseif _pulse is 'refused'>>
+    <<lanSwitch 'Harper holds out a hand. You hesitate.' '哈珀朝你伸出手。你迟疑了一下。'>><br>
+    <<lanSwitch '“The batch sheet, please. I remember perfectly well.”' '“请把批次单给我。上回你说的话，我记得很清楚。”'>>
+  <<elseif _talk or _ascension.pulse>>
+    <<lanSwitch '“Let’s have a look, then.” Harper holds out a hand for the batch sheet.' '“来，让我看看。”哈珀伸手接过批次单。'>>
+  <<else>>
+    <<lanSwitch 'Harper reads the address on the batch sheet. “Your own factory? Sit down.”' '哈珀看了眼批次单上的地址。“你开的厂？坐吧。”'>>
+  <</if>>
+  <<if _pulse>><<npcRemember 'Harper' 'deadwood-reblooms:pulseDiscussed'>><</if>><br><br>
 <</if>>
 <<if Memories.Harper.has('metAtRemysFarm') and !$avery_fate and !_ascension.active and !$Finance.company.ascension.clues.includes('equipment')>>
   <<socialiseicon 'ask'>><<linkreplace `lanSwitch('Ask about the equipment at Remy’s farm', '问起雷米农场里的设备')`>>
@@ -750,7 +763,7 @@
   <</language>><br><br>
 <</if>>
 <<if _today>>
-  <<switch $Finance.industry.distribution.talks.harper.choice>>
+  <<switch previous(1) is $passage ? _talk.choice : null>>
     <<case 'accept'>>
       <<language>>
         <<option 'EN'>>
@@ -777,7 +790,7 @@
     <</if>>
   <</lanLink>><br>
 <</if>>
-<<if $Finance.industry.distribution.talks.harper>>
+<<if _talk>>
   <<if !$Finance.industry.distribution.inspected>>
     <<language>>
       <<option 'EN'>>
@@ -870,7 +883,12 @@
     <</if>>
   <</if>>
 <</if>>
-<br><<getouticon>><<lanLink ['Leave the office', '离开办公室'] 'Hospital Foyer'>><</lanLink>>
+<br>
+<<if maplebirch.get('Finance').debug.inRitual>>
+  <<deadwood-reblooms-debug-ritual-exit>>
+<<else>>
+  <<getouticon>><<lanLink ['Leave the office', '离开办公室'] 'Hospital Foyer'>><<endevent>><</lanLink>>
+<</if>>
 
 :: Deadwood Reblooms Sirris Laboratory
 <<set $outside to 0>><<set $location to 'adult_shop'>><<effects>>
@@ -878,14 +896,11 @@
 <<if !_lab?.unlocked>>
   <<getouticon>><<lanLink ['Return to the shop', '返回店铺'] 'Adult Shop'>><</lanLink>><<exit>>
 <</if>>
-<<language>>
-  <<option 'EN'>>
-    Sirris clears a space on the counter, leaving the register shut. "A supplier, now?" <<nnpc_He 'Sirris'>> glances towards the shelf of small pink packs. "I already sell those. Tell me what would make yours worth putting beside them."
-  <<option 'CN'>>
-    西里斯在柜台上腾出一块地方，没有打开收银机。“现在要当供货商了？”<<nnpc_He 'Sirris'>>看向摆着粉色小包装的货架。“那些，我已经在卖。说说，你的货为什么值得摆在旁边。”
-<</language>>
-<br><br>
-<<if $Finance.industry.distribution.talks.sirris?.day is Math.floor(Time.days) and $Finance.industry.distribution.talks.sirris?.choice is 'accept'>>
+<<set _talk to $Finance.industry.distribution.talks.sirris>>
+<<if !_talk>>
+  <<lanSwitch 'You ask if the shop needs another supplier. Sirris picks up a little pink packet. “I’ve a whole shelf of these. What’s different about yours?”' '你问店里还缺不缺供货商。西里斯拿起一个粉色小包。“我这儿有一整架呢。你的有什么特别？”'>><br><br>
+<</if>>
+<<if _talk?.day is Math.floor(Time.days) and _talk.choice is 'accept' and previous(1) is $passage>>
   <<language>>
     <<option 'EN'>>
       Sirris writes your workshop address on the delivery sheet. "Twenty packs to start. Twenty-six pounds a pack, paid five days after collection. Arrange collection at your workshop. If the dates or contents don't match, don't expect another order." <<nnpc_He 'Sirris'>> puts the sample aside. "Keep the purple stuff out of this shipment. I want the flower-based packs we discussed."
@@ -898,17 +913,17 @@
     <<option 'EN'>>
       "The orders go to your workshop," Sirris says. "Check the quantities and dates there before you approve collection. Flower-based packs, just like the sample."
     <<option 'CN'>>
-      西里斯把样品推了回来。“订单送到厂里，你照上面的数量和日子备货，备齐了再通知人来取。花料得加工好，跟这份一样。”
+      “订单会送到你厂里，”西里斯说，“照上面的数量和日子备货，备齐了就通知人来取。用花做的，跟上次那包一样。”
   <</language>><br><br>
 <<else>>
-  <<if $Finance.industry.distribution.talks.sirris?.day isnot Math.floor(Time.days)>>
+  <<if _talk?.day isnot Math.floor(Time.days)>>
     <<socialiseicon 'ask'>><<lanLink ['Discuss batches and supply (0:10)', '商量批次与供货 (0:10)'] 'Deadwood Reblooms Sirris Laboratory'>>
       <<if _lab.discuss('sirris')>>
         <<pass 10>>
       <</if>>
     <</lanLink>><br>
   <</if>>
-  <<if $Finance.industry.distribution.talks.sirris>>
+  <<if _talk>>
     <<language>>
       <<option 'EN'>>
         "I need a sample and the production checks. Flower-based stock, labelled and dated. I'm buying goods, not somebody else's unmarked bottle." <<nnpc_He 'Sirris'>> turns a pack over to show you its label. "And I won't buy more just because you've made more."
@@ -916,7 +931,7 @@
         “样品和生产检查记录都要。花料成品，标签和日期都写好。我买的是货，不是别人那瓶什么都没写的东西。”<<nnpc_He 'Sirris'>>翻过一包，给你看背面的标签。“也不会因为你多做了，我就得多买。”
     <</language>>
     <br><br>
-    <<if !$Finance.industry.distribution.shop_approved and $Finance.industry.distribution.inspected and _lab.shopStock gt 0 and ($Finance.industry.distribution.talks.sirris?.day isnot Math.floor(Time.days) or $Finance.industry.distribution.talks.sirris?.choice is 'ask')>>
+    <<if !$Finance.industry.distribution.shop_approved and $Finance.industry.distribution.inspected and _lab.shopStock gt 0 and (_talk?.day isnot Math.floor(Time.days) or _talk?.choice is 'ask')>>
       <<icon 'industry/sample-pack.png'>><<lanLink ['Offer a flower-based sample (0:10)', '送交花料成品样品 (0:10)'] 'Deadwood Reblooms Sirris Laboratory'>>
         <<if _lab.discuss('sirris', 'accept')>>
           <<pass 10>>
@@ -950,29 +965,28 @@
   <<exit>>
 <</if>>
 <<npc 'Sydney'>><<person1>><<run statusCheck('Sydney')>>
-<<language>>
-  <<option 'EN'>>
-    Sydney is sorting the little packs by their dates. When you mention your workshop, <<he>> puts the one in <<his>> hand back on the shelf. "Yours?"
-  <<option 'CN'>>
-    悉尼正按日期整理那些小包装。听你提起自己的加工间，<<He>>把手里那包放回货架。“你的？”
-<</language>>
-<br><br>
-<<if $Finance.industry.distribution.talks.sydney?.day is Math.floor(Time.days) and $Finance.industry.distribution.talks.sydney?.choice is 'ask'>>
+<<set _talk to $Finance.industry.distribution.talks.sydney>>
+<<if !_talk>>
+  <<lanSwitch 'Sydney is sorting the little packets by date. You mention your workshop. “Yours?”' '悉尼正按日期整理那些小包。听你提起加工间，<<he>>抬起头。“你开的？”'>><br><br>
+<<elseif previous(1) isnot $passage>>
+  <<lanSwitch '“How’s the workshop?” Sydney asks, making room for you at the counter.' '“加工间那边怎么样了？”悉尼往旁边挪了挪，给你腾出位置。'>><br><br>
+<</if>>
+<<if _talk?.day is Math.floor(Time.days) and previous(1) is $passage>>
   <<language>>
     <<option 'EN'>>
-      <<if C.npc.Sydney.corruption gte 10>>
+      <<if _sydneyStatus.includes('corrupt')>>
         "So you get to complain about wholesale prices now." <<He>> smiles, then checks the label again. "Seriously, write everything down. I'm the one people ask when the packets aren't clear."
         <<if $sydneyromance>>
           "And if you take some home, tell me before you offer me anything. Surprises have their place."
         <</if>>
       <<else>>
-        "I know we sell them." "That doesn’t make them safe. Put it on the label. People ought to know what they’re taking."
+        "I know we sell them. That doesn’t make them safe. Put it on the label. People ought to know what they’re taking."
         <<if $sydneyromance>>
           "You can tell me about your work. I want you to." <<He>> looks back at you. "I may still disagree."
         <</if>>
       <</if>>
     <<option 'CN'>>
-      <<if C.npc.Sydney.corruption gte 10>>
+      <<if _sydneyStatus.includes('corrupt')>>
         “现在轮到你抱怨批发价了。”<<He>>笑了笑，又检查一遍标签。“说真的，写清楚。包装上写不明白的地方，客人最后都是来问我。”
         <<if $sydneyromance>>
           “要拿回家，也先告诉我，再问我要不要。惊喜也得挑地方。”
@@ -985,7 +999,7 @@
       <</if>>
   <</language>>
   <br><br>
-<<elseif $Finance.industry.distribution.talks.sydney?.day isnot Math.floor(Time.days)>>
+<<elseif _talk?.day isnot Math.floor(Time.days)>>
   <<socialiseicon 'ask'>><<lanLink ['Explain your work (0:10)', '解释自己的工作 (0:10)'] 'Deadwood Reblooms Sydney Laboratory'>>
     <<if _lab.discuss('sydney')>>
       <<pass 10>>

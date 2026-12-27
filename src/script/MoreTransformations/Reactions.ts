@@ -39,6 +39,7 @@ export default function Reactions(core: typeof maplebirch): void {
   tool.addTo(
     'BeforeLinkZone',
     { widget: 'deadwood-reblooms-horse-reaction "stable"', passage: 'Farm Horses In Alex' },
+    { widget: 'deadwood-reblooms-horse-reaction "herd"', passage: ['Livestock Field Horse', 'Livestock Barn Horse'] },
     { widget: 'deadwood-reblooms-horse-reaction "splinter"', passage: ['Livestock Field Horse Brush', 'Livestock Barn Horse Brush'] },
     { widget: 'deadwood-reblooms-horse-reaction "bridle"', passage: 'Livestock Field Bridle Nuzzle' },
     { widget: 'deadwood-reblooms-whale-reaction "dive"', passage: 'Rocks Dive' },

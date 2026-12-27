@@ -26,13 +26,31 @@
       <</if>>
     <<case 'brush'>>
       <<if isTransformationPartEnabled('horse', 'ears')>>
-        <<lanSwitch 'The <<farm_text horse>> pricks up <<farm_his horse>> ears. Yours do the same.' '<<farm_text horse>>竖起了耳朵。你的耳朵也跟着竖了起来。'>><br><br>
+        <<if $alexFarm.animalRespect.horses gte 5>>
+          <<if $alexFarm.workday.horse.monster>>
+            <<lanSwitch '"Here. You missed a bit." The <<farm_text horse>> plucks a burr from the tip of your ear.' '“别动，你这儿还粘着东西。”<<farm_text horse>>从你的耳尖上摘下一颗苍耳。'>>
+          <<else>>
+            <<lanSwitch 'A soft nose brushes the tip of your ear. It twitches, and the horse does it again.' '柔软的马鼻子蹭了蹭你的耳尖。你的耳朵抖了一下，马又来蹭了一下。'>>
+          <</if>>
+        <<else>>
+          <<lanSwitch 'You stop a few paces away. The <<farm_text horse>> pricks up <<farm_his horse>> ears. Yours do the same.' '你隔着几步停下来。<<farm_text horse>>竖起了耳朵，你的耳朵也跟着竖了起来。'>>
+        <</if>><br><br>
       <<elseif isTransformationPartEnabled('traits', 'hooves')>>
         <<lanSwitch 'The <<farm_text horse>> sniffs at your hooves, ignoring the brush.' '<<farm_text horse>>没理会刷子，低头嗅了嗅你的马蹄。'>><br><br>
       <</if>>
     <<case 'stable'>>
       <<if isTransformationPartEnabled('traits', 'hooves')>>
         <<lanSwitch 'Your hooves clop across the yard. "You sure you shut the bloody door?" Alex calls after you.' '你才往回走了几步，蹄声一响，又听见艾利克斯在喊。“喂！你真把门关严了？”'>><br><br>
+      <</if>>
+    <<case 'herd'>>
+      <<if isTransformationPartEnabled('horse', 'ears') and !_agitated and $livestock.horse.reputation gte 1 and maplebirch.get('DeadwoodReblooms').link($passage + ' Brush')>>
+        <<if $livestock.horse.reputation lt 2>>
+          <<lanSwitch 'An ear turns towards you. You feel one of yours turn in reply.' '一只马耳朝你转了过来。你发觉自己的耳朵也朝那边转了过去。'>>
+        <<elseif $monster is 1>>
+          <<lanSwitch '"You first or me?" One of the centaurs is already scratching behind your ears.' '“你先来还是我先来？”话音未落，已经有人替你挠起了耳根。'>>
+        <<else>>
+          <<lanSwitch 'One of the horses blows gently into your ear, then offers you the back of its neck.' '一匹马朝你耳朵里轻轻吹了口气，转过身来，把后颈送到你手边。'>>
+        <</if>><br><br>
       <</if>>
     <<case 'splinter'>>
       <<if _horse_warning>>
@@ -101,7 +119,9 @@
       <<lanSwitch 'Harper feels for a pulse in your wrist, then your neck. "How curious." <<He>> ticks a box on the form. You can just make out <span class="purple">No pulse</span>.' '哈珀先摸你的手腕，又摸了摸你的脖子。“有意思。”<<He>>在表上打了个勾。你勉强看清了那一栏写着<span class="purple">无脉搏</span>。'>>
     <<case 'Gwylan'>>
       <<if $daily.gwylan.seenToday or $gwylan.wary gte 5>><<exit>><</if>>
-      <br><br><<lanSwitch 'Gwylan lifts a bolt of white cloth to your cheek. "Dear me. I used to be able to tell the difference."' '格威岚把一匹白布举到你脸旁。“哎呀，以前我还能看出点色差呢。”'>><<exit>>
+      <<if Memories.Gwylan.has('forestShopIntro')>>
+        <br><br><<lanSwitch 'Gwylan holds a length of white cotton up to your face. “Oh, dear. There used to be rather more pink in those cheeks.”' '格威岚扯了段白棉布往你脸旁一比。“哎呀，亲爱的。你从前脸上还有点血色呢。”'>>
+      <</if>>
     <<case 'Robin'>>
       <<if $robin.hurt.daysLeft gte 1 or _robinStunned>><<exit>><</if>>
       <<lanSwitch '"You’re freezing." Robin rubs your back. "Better?" <<He>> keeps rubbing while you think of an answer.' '“你好凉。”罗宾搓了搓你的后背。“好点了吗？”你还没想好该怎么答，<<he>>又搓了起来。'>>

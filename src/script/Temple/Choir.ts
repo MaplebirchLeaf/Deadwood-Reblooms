@@ -60,7 +60,6 @@ export default function Choir(core: typeof maplebirch): void {
           expected: 1
         }
       ],
-      'Pub Music Sing': [{ src: '<<if $seabird_lullaby gte 2 and random(0,100) is 1>>', applybefore: "<<deadwood-reblooms-temple-choir-field-practice 'pub'>><br><br>", expected: 1 }],
       Park: [{ src: '<<set _kylarLocation to getKylarLocation()>>', applybefore: "<<deadwood-reblooms-temple-choir-performance-entry 'park'>>\n", expected: 1 }]
     }
   });

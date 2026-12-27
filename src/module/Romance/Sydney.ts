@@ -167,7 +167,7 @@ class Sydney {
     sydneySchedule();
     return {
       sydney: this.core.npc.Schedule.get('Sydney').location === 'home' && this.available && !V.replayScene,
-      sirris: (!C.npc.Sirris.state || C.npc.Sirris.state === 'active') && (Time.hour >= 21 || Time.hour < 7 || (Time.weekDay === 1 && !Time.schoolDay))
+      sirris: (!C.npc.Sirris.state || C.npc.Sirris.state === 'active') && Time.hour >= 7 && Time.hour < 23 && (Time.weekDay === 1 || Time.hour > 21 || (Time.hour === 21 && Time.minute >= 15))
     };
   }
 

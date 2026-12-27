@@ -14,12 +14,7 @@
 <</widget>>
 
 <<widget 'deadwood-reblooms-company-form'>>
-  <<language>>
-    <<option 'EN'>>
-      "Your ID, please." The clerk checks the photograph and slides you a form. "Keep the stamped copy. You'll need it for contracts."
-    <<option 'CN'>>
-      “证件给我看一下。”办事员看了眼照片，递给你一张表。“盖章那份留好，签合同要用。”
-  <</language>>
+  <<lanSwitch '“And what will you be trading as?” The clerk waits for you to come up with a name.' '“公司叫什么？”办事员等着你报名字。'>>
   <br><br>
   <<lanSwitch 'Registration fee: ' '登记费用：'>><<deadwood-reblooms-finance-money _company.terms.registration_fee>><br>
   <label><<lanSwitch 'Business name: ' '企业名称：'>><<textbox '_company_name' ''>></label><br>
@@ -36,13 +31,13 @@
     <<if _company_valid_name and _company.register(_company_name)>>
       <<pass 10>><<run updateMoment()>>
       <<replace '#deadwood-reblooms-company-registration'>>
-        <<wearProp 'papers'>><<lanSwitch 'The clerk hands you the stamped copy. “Keep that safe.”' '办事员盖好章，把你的那份递还给你。“收好了。”'>>
+        <<wearProp 'papers'>><<lanSwitch 'The stamp comes down with a thump. “Keep this copy. You’ll need it for contracts.”' '咚的一声，章盖好了。“这份你留着，签合同要用。”'>>
       <</replace>>
     <<else>>
       <<replace '#deadwood-reblooms-company-registration-feedback'>>
         <span class='red'>
           <<if !_company_valid_name>>
-            <<lanSwitch 'The clerk points to the business name. "Use 2–40 characters, beginning with a letter or number. Only spaces, apostrophes, dots and hyphens can be added."' '办事员指了指企业名称。“写两到四十个字，用文字或数字开头。其他只能加空格、撇号、句点和连字符。”'>>
+            <<lanSwitch '“I can’t register that name. Try another one.”' '“这名字登不了，换一个吧。”'>>
           <<elseif $Finance.company.name>>
             <<lanSwitch 'Your business is already registered.' '你的企业已经登记。'>>
           <<elseif !_company.open>>
@@ -159,23 +154,23 @@
     <<case 'leased'>>
       <<language>>
         <<option 'EN'>>
-          The agent counts out the keys beside your signed copy. You open the office yourself. The telephone is silent.
+          You unlock your new office. The telephone rings almost at once. Wrong number.
         <<option 'CN'>>
-          代理把钥匙放在你签好的租约旁。你亲手打开办公室的门，电话还没有响过。
+          你刚打开新办公室的门，电话就响了。接起来一听，打错了。
       <</language>>
     <<case 'advance'>>
       <<language>>
         <<option 'EN'>>
-          The purchasing clerk stamps the order. The advance arrives in the workshop account, and the materials are paid for. You telephone the yard with the delivery date.
+          The advance goes straight into the factory account. By the time you ring the yard to tell them the delivery date, they’ve already bought the materials.
         <<option 'CN'>>
-          采购员盖了章。厂里收到预付款，买好了原料。你打电话告诉工人哪天交货。
+          你打电话去厂里交代送货日期。预付款刚到账，原料就买好了。
       <</language>>
     <<case 'credit'>>
       <<language>>
         <<option 'EN'>>
-          You sign beside the higher price. The workshop pays for the materials. Wages will fall due before the invoice does.
+          You get the higher price, but the factory has to pay for materials up front. Payday comes before the money’s due.
         <<option 'CN'>>
-          你签了字。厂里先垫了原料钱。等到发工资那天，货款还没着落。
+          这笔生意能多赚些，但厂里得先垫钱买原料。还没到收款的日子，就得给工人发工资了。
       <</language>>
     <<case 'demand'>>
       <<lanSwitch '“Three days,” the clerk promises. “You can hold me to that.”' '“三天内付清。要是钱没到，你来找我。”'>>
@@ -184,19 +179,19 @@
     <<case 'agreed'>>
       <<language>>
         <<option 'EN'>>
-          Avery signs beneath your name and keeps one copy. "Send changes here before you promise anything to purchasing." You take your copy with you.
+          “One last thing,” Avery says as you get up to leave. “If purchasing asks for a favour, you come straight to me. Even if they say I asked for it.”
         <<option 'CN'>>
-          艾弗里在你的名字下面签字，留下一份。“下回采购部再改主意，先来找我。别急着答应。”你带走自己的那份。
+          “还有件事。”你刚起身，艾弗里叫住了你。“采购部要是请你通融，先来问我。哪怕他们说是我的意思。”
       <</language>>
     <<case 'volume', 'price', 'veto'>>
       <<language>>
         <<option 'EN'>>
-          <<if _company_state.result is 'veto'>>“Very well. The old terms stand.”
-          <<elseif _company_state.result is 'volume'>>Avery countersigns the increased-volume schedule. New orders will require fifty percent more shelving, with the unit price and delivery date unchanged. You take a copy for the workshop.
+          <<if _company_state.result is 'veto'>>Avery lets the matter drop. Your old terms stand.
+          <<elseif _company_state.result is 'volume'>>Avery agrees to order half as much again at the same unit price. The delivery date stands.
           <<else>>Avery guarantees ten batches at a ten percent discount, with eighty percent paid up front.<</if>>
         <<option 'CN'>>
-          <<if _company_state.result is 'veto'>>“行，那就照旧。”
-          <<elseif _company_state.result is 'volume'>>艾弗里同意多订 50% 的货架，单价和交期照旧。
+          <<if _company_state.result is 'veto'>>艾弗里没再坚持，供货条件照旧。
+          <<elseif _company_state.result is 'volume'>>艾弗里答应多订五成货。单价照旧，交货的日子也没变。
           <<else>>你把单价降了 10%。艾弗里答应每次至少订 10 批，先付 80%。<</if>>
       <</language>>
     <<case 'rent'>>
@@ -481,22 +476,21 @@
 <<language>>
   <<option 'EN'>>
     <<if _company_first_meeting>>
-      “Our supplier,” the clerk tells Avery. “Three orders, all paid up.”<br><br>“Avery,” <<he>> says. “You’ve kept your workshop busy. Can you manage a little more?”
+      “One of our regular suppliers,” the buyer tells the boss.<br><br>“Avery,” <<he>> says. “You’ve kept your workshop busy. Can you manage a little more?”
     <<else>>
-      <<if isLoveInterest('Avery')>>"Business first, then?" <<He>> gives you a knowing look and leans in.<<else>>"You brought the figures." <<He>> sits back and waits.<</if>>
+      <<if isLoveInterest('Avery')>>"Business first, then?" <<He>> gives you a knowing look and leans in.<<else>>"How’s business?" <<He>> offers you a seat.<</if>>
     <</if>>
   <<option 'CN'>>
     <<if _company_first_meeting>>
-      “给我们供货的，三笔都结清了。”采购员把你介绍给了老板。<br><br>“艾弗里。”<<he>>报上名字。“听说你车间一直没闲着。再多点活，接得下吗？”
+      “这位一直给咱们供货。”采购员把你介绍给老板。<br><br>“艾弗里。”<<he>>报上名字。“听说你车间一直没闲着。再多点活，接得下吗？”
     <<else>>
-      <<if isLoveInterest('Avery')>>“先谈公事？”<<He>>抬眼瞥你一下，身子往前倾了倾。<<else>>“账带来了。”<<He>>往椅背一靠，等着你开口。<</if>>
+      <<if isLoveInterest('Avery')>>“先谈公事？”<<He>>抬眼瞥你一下，身子往前倾了倾。<<else>>“生意还好吗？”<<He>>请你坐下。<</if>>
     <</if>>
 <</language>>
 <br><br>
 <<if _company.partner>>
   <<language>>
     <<option 'EN'>>
-      Avery cuts straight to the purchasing instructions.
       <<if _company_state.shareholders.policy is 'expansion'>>
         "More premises need fitting out. Purchasing will add a quarter to whatever quantity we agree here. Check your workshop's schedule before signing for more."
       <<elseif _company_state.shareholders.policy is 'reserve' and _company_state.policy isnot 'price'>>
@@ -505,7 +499,6 @@
         "Purchasing is on the ordinary schedule. Any change to your terms still needs both our signatures."
       <</if>>
     <<option 'CN'>>
-      艾弗里直接把采购安排推到你面前。
       <<if _company_state.shareholders.policy is 'expansion'>>
         “新店也得装货架。采购员会多订 25%。你最好先算算能不能按时交货。”
       <<elseif _company_state.shareholders.policy is 'reserve' and _company_state.policy isnot 'price'>>
@@ -524,9 +517,9 @@
 <<if !_company_state.agreement and _company.eligible>>
   <<language>>
     <<option 'EN'>>
-      “You want half up front and a say in both price and volume?” You point out how often you’ve had to wait for payment.<br><br>“Very well. Half. We honour the old orders as signed.”
+      “Half up front? And a say in what I pay and how much I buy?”<br>You ask how long <<he>> would be prepared to wait for payment in your shoes.<br>“I wouldn’t.” Avery smiles. “Very well. Half. Starting with the next order.”
     <<option 'CN'>>
-      “一半先付，单价和数量也得你点头？”你问艾弗里，上回结清货款用了几天。<br><br>“行，一半。旧订单照原合同走。”
+      “先付一半？我买多少，出什么价，也得你同意？”<br>你反问艾弗里，换了<<him>>来供货，愿意等多久才收钱。<br>“我一天也不等。”艾弗里笑了。“行，一半。从下笔订单算起。”
   <</language>>
   <br><br>
   <i class='teal'>

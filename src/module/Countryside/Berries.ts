@@ -12,7 +12,6 @@ export interface BerryBedState extends BedState<Berry> {
 
 export interface BerryState extends BerryBedState {
   known: Berry[];
-  crate?: Partial<Record<Berry, number>>;
   gardens: Record<BerryGarden, BerryBedState>;
 }
 

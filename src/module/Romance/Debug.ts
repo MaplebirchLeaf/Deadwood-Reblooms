@@ -32,6 +32,8 @@ function clock(scene: string, time: number) {
       'sirris',
       'kylarSchool',
       'kylarWords',
+      'kylarScold',
+      'kylarBox',
       'whitneySchool',
       'whitneyAftercare',
       'lambSydney'
@@ -136,6 +138,18 @@ function temple(scene: string) {
   }
 }
 
+function partners(...names: string[]) {
+  const [primary = 'None', secondary = 'None'] = names;
+  Object.assign(V.loveInterest, { primary, secondary, tertiary: 'None' });
+  if (V.loveInterestList) V.loveInterestList = names;
+  if (names.length > 1) {
+    V.awareness = Math.max(V.awareness, 300);
+    V.awarelevel = Math.max(V.awarelevel, 2);
+  }
+  V.robin.romance = names.includes('Robin');
+  V.sydneyromance = names.includes('Sydney') ? 1 : 0;
+}
+
 function sydney(scene: string, target: string) {
   const s = V.Romance.sydney;
   const lunch = ['transfer', 'transferLibrary', 'canteen'].includes(scene);
@@ -149,7 +163,10 @@ function sydney(scene: string, target: string) {
   delete V.daily.sydney.deadwood_reblooms_focus;
   if (target === 'Sydney Science Event' || ['study', 'chat', 'tease', 'anatomy'].includes(scene)) V.sydneySeen.pushUnique('science');
   if (target === 'Sydney Science Event') V.eventPoolOverride = scene === 'partner' ? 'scienceGroup' : scene === 'note' ? 'scienceSydneyTease' : 'scienceDelinquents';
-  if (scene === 'reschedule') Object.assign(s.estate, { invited: true, visit_day: Time.days, visit_change: { from: Time.days, to: Time.days + 1 } });
+  if (scene === 'reschedule') {
+    V.adultshopopeningsydney = false;
+    Object.assign(s.estate, { invited: true, visit_day: Time.days, visit_change: { from: Time.days, to: Time.days + 1 } });
+  }
   if (scene === 'sgarden') {
     V.phase = 'sydney-garden-work';
     s.garden_day = Time.days;
@@ -166,8 +183,12 @@ function sydney(scene: string, target: string) {
   if (scene === 'sirris') {
     V.adultshopclerk = 1;
     C.npc.Sirris.love = 70;
-    V.loveInterest.secondary = 'none';
   }
+  if (scene === 'estudy') {
+    V.science = 600;
+    maplebirch.npc.memory('Sirris').delete('deadwood-reblooms:diagram');
+  }
+  if (scene === 'tension' || scene === 'room') V.promiscuity = 60;
   if (scene === 'project') V.LifeSimulation.school.role = 'president';
   if (scene === 'tease') V.phase = 1;
   if (scene === 'anatomy') {
@@ -198,6 +219,11 @@ function sydney(scene: string, target: string) {
 function robin(scene: string, target: string) {
   const r = V.Romance.robin;
   Object.assign(r, { lemonade: 2, chocolate: 2, reserve: 25000 });
+  if (scene === 'gift') {
+    maplebirch.npc.memory('Robin').delete('deadwood-reblooms:admittedGift');
+    Object.assign(r, { anonymous_gift: 50, anonymous_gift_day: Time.days - 1 });
+    V.phase = 0;
+  }
   if (scene === 'lesson' || scene === 'tutor') maplebirch.npc.memory('Robin').add('deadwood-reblooms:tutor');
   r.tutor = scene === 'lesson';
   r.tutor_day = Time.days - 1;
@@ -238,6 +264,7 @@ function robin(scene: string, target: string) {
     r.self_rent = r.both_rent = !buyout;
   }
   if (['self', 'both', 'rebel', 'hall', 'allies', 'uprising', 'hope', 'defiance'].includes(scene)) {
+    Memories.Robin.add('pcKnowsRobinPaysBailey');
     V.Finance.orphanage.robin_bought_out = V.Finance.orphanage.pc_bought_out = false;
     V.bailey.rent.amount = 50000;
     V.bailey.rent.confiscation = null;
@@ -279,14 +306,27 @@ function robin(scene: string, target: string) {
 
 function manor(scene: string, target: string) {
   Object.assign(C.npc.Kylar, { love: 120, lust: 60, rage: 10 });
-  V.loveInterest.primary = 'Kylar';
   V.kylar.romance = true;
   V.location = 'kylar_manor';
   V.kylar.altar.storyStage = 3;
   Memories.Kylar.add('pcSleptAtManor');
   const memory = maplebirch.npc.memory('Kylar');
-  if (scene !== 'kylarInvite') memory.add('deadwood-reblooms:stay');
-  if (scene.startsWith('lamb')) {
+  memory.delete('deadwood-reblooms:schoolWalk');
+  memory.delete('deadwood-reblooms:followed');
+  if (scene === 'kylarInvite' || scene === 'kylarStalk' || scene === 'kylarConfront') memory.delete('deadwood-reblooms:stay');
+  else memory.add('deadwood-reblooms:stay');
+  if (scene === 'kylarStalk' || scene === 'kylarConfront') {
+    V.location = 'town';
+    V.bus = 'domus';
+    V.outside = 1;
+    C.npc.Kylar.lust = 35;
+    Object.assign(V.kylar.stalking, { inProgress: true, hoursLeft: 0 });
+    if (scene === 'kylarStalk') {
+      maplebirch.SugarCube.Wikifier.wikifyEval('<<npc Kylar>><<person1>>');
+      V.NPCList[0].skills = { athletics: 750, security: 750 };
+      V.molestationstart = 1;
+    }
+  } else if (scene.startsWith('lamb')) {
     if (scene === 'lambParents') {
       V.bus = 'kylarmanor';
       maplebirch.SugarCube.Wikifier.wikifyEval('<<npc Kylar>><<person1>>');
@@ -310,8 +350,12 @@ function manor(scene: string, target: string) {
   } else if (target === 'Kylar Night Wake') V.Romance.kylar.night_scene = scene.slice(5).toLowerCase();
   else if (target === 'Kylar School') {
     V.schoolstate = 'lunch';
-    V.daily.school.lunchEaten = true;
+    V.daily.school.lunchEaten = 1;
     V.bus = maplebirch.npc.Schedule.get('Kylar').location === 'library' ? 'schoollibrary' : 'school';
+    C.npc.Kylar.love = 80;
+    if (scene === 'kylarBox') V.kylar.owlCamera = 'offered';
+    else delete V.kylar.owlCamera;
+    if (scene === 'kylarScold') memory.record('deadwood-reblooms:followed', 'Scold', 'preview' + Time.date.timeStamp);
     V.daily.kylar.deadwood_reblooms_study = scene === 'kylarWords' ? 'words' : 'notes';
   } else if (scene === 'kylarPrison') {
     C.npc.Kylar.state = 'prison';
@@ -321,10 +365,15 @@ function manor(scene: string, target: string) {
 
 function whitney(scene: string) {
   Object.assign(C.npc.Whitney, { love: 90, dom: 35, lust: 60 });
-  V.loveInterest.primary = 'Whitney';
   V.whitneyromance = 1;
   V.location = 'flats';
   delete V.whitneyReunionScene;
+  if (scene === 'whitneyRoom') {
+    V.bus = 'flats';
+    C.npc.Whitney.lust = 10;
+    maplebirch.SugarCube.Wikifier.wikifyEval('<<npc Whitney>><<person1>>');
+    return;
+  }
   if (['whitneyCell', 'whitneyDoor', 'whitneyRobin', 'whitneyGuard', 'whitneyBack'].includes(scene)) {
     C.npc.Whitney.state = 'dungeon';
     V.location = 'underground';
@@ -388,6 +437,8 @@ export default function preview(scene: string): string | undefined {
     return;
   }
   const [, , target, time] = romance.scenes[scene];
+  const signal = scene === 'signal';
+  if (signal) scene = 'secret';
   const kylar = /^(kylar|lamb)/.test(scene);
   const bully = scene.startsWith('whitney');
   const home = scene === 'home' || scene === 'unease';
@@ -413,6 +464,8 @@ export default function preview(scene: string): string | undefined {
     'schoolevent',
     'schooleventtimer',
     'scienceprogression',
+    'science',
+    'adultshopopeningsydney',
     'temple_rank',
     'templePromised',
     'temple_calligraphy',
@@ -430,6 +483,11 @@ export default function preview(scene: string): string | undefined {
     'NPCList',
     'LifeSimulation',
     'loveInterest',
+    'loveInterestList',
+    'awareness',
+    'awarelevel',
+    'loveInterest_message',
+    'loveInterestAwareMessage',
     'orphan_hope',
     'orphan_reb',
     'asylumstate',
@@ -456,6 +514,8 @@ export default function preview(scene: string): string | undefined {
     'attendant',
     'sydney_templeWork'
   ];
+  if (scene === 'kylarStalk' || scene === 'kylarConfront')
+    keys.push('molestationstart', 'stalk', 'stalk_end', 'feetuse', 'position', 'combatgoal', 'combat', 'enemyanger', 'feats', 'trauma', 'traumagain', 'stressgain');
   if (scene === 'canteen') keys.push('sexstart', 'consensual', 'speechDisable', 'corruptionEvent', 'worn', 'arousal', 'trackedArousal', 'sexStats', 'fame');
   if (kylar || bully)
     keys.push('kylar', 'whitney', 'whitneyromance', 'prison', 'undergroundbrothel', 'whitneyReunionScene', 'skulduggery', 'wardrobes', 'wardrobe_location', 'worn', 'per_npc', 'schoolday');
@@ -513,6 +573,7 @@ export default function preview(scene: string): string | undefined {
           ? /^(?:Deadwood Reblooms (?:Kylar |Whitney |Lost Lamb |Deviancy Mirror Kylar)|Manor |Kylar |Whitney |Underground Cell Lock|Underground Robin Escape Orphanage|Prison Kylar|Street Kylar Stalk|School Rear Courtyard|School Front Courtyard)/
           : /^(?:Deadwood Reblooms (?:Robin |Sydney |Sirris |Temple Confess |Shop Investment|Property )|Temple|Robin |Robin's|Sydney |Science |Canteen|School Library|Library Rental Counter|Balloon Stand|Lake|Asylum)/,
     () => {
+      if (scene === 'kylarStalk' && V.stalk && V.NPCList[0]?.fullDescription === 'Kylar') maplebirch.SugarCube.Wikifier.wikifyEval('<<endcombat>>');
       if (scene === 'canteen' && V.combat === 1 && V.NPCList[0]?.fullDescription === 'Sydney') maplebirch.SugarCube.Wikifier.wikifyEval('<<endcombat>>');
       if (uprising && V.combat === 1 && V.phase === 'robin-reckoning-fight') maplebirch.SugarCube.Wikifier.wikifyEval('<<endcombat>>');
       if (kylar && V.Romance.kylar.lost_lamb.active) maplebirch.SugarCube.Wikifier.wikifyEval('<<unfreezePlayerStats>><<canvas-model-override "clear">>');
@@ -538,16 +599,22 @@ export default function preview(scene: string): string | undefined {
   Object.assign(C.npc.Robin, { love: 100, dom: 95, trauma: 0, lust: 75, conviction: 75, doubt: 0 });
   const corrupt = ['corrupt', 'canteen', 'note', 'tease', 'secret', 'survey', 'dream', 'tension', 'cross'].includes(scene);
   Object.assign(C.npc.Sydney, { love: 160, lust: 75, purity: corrupt ? 10 : 90, corruption: corrupt ? 80 : 0 });
-  Object.assign(V.loveInterest, { primary: 'Robin', secondary: 'Sydney' });
+  const sydneyScene = ['late', 'transferLibrary', 'reschedule'].includes(scene) || /Sydney|Sirris|Science|Canteen/.test(target);
+  if (kylar) partners('Kylar');
+  else if (bully) partners('Whitney');
+  else if (scene === 'sirris') partners();
+  else if (scene === 'cross') partners('Sydney', 'Robin');
+  else if (sydneyScene) partners('Sydney');
+  else if (['folio', 'joint', 'penance', 'survey', 'secret', 'dream'].includes(scene)) partners('Robin', 'Sydney');
+  else partners('Robin');
   V.player.virginity.temple = C.npc.Robin.virginity.temple = C.npc.Sydney.virginity.temple = true;
-  V.robin.romance = true;
-  V.sydneyromance = 1;
   V.sydney.rank = 'monk';
   V.temple_rank = 'monk';
   V.templePromised = '';
   V.daily.sydney.punish = 0;
-  V.sydneySeen = V.sydneySeen.filter((id: string) => id !== 'science' && id !== 'deadwood-reblooms:science');
-  V.sydneySeen.pushUnique('parent', 'corruptroom');
+  V.sydneySeen = V.sydneySeen.filter((id: string) => !['science', 'deadwood-reblooms:science', 'parent'].includes(id));
+  if (scene !== 'morning' && scene !== 'sirris') V.sydneySeen.pushUnique('parent');
+  V.sydneySeen.pushUnique('corruptroom');
   V.leftarm = V.rightarm = 0;
   V.underwater = V.underwatercheck = 0;
   V.oxygen = V.oxygenmax;
@@ -555,6 +622,8 @@ export default function preview(scene: string): string | undefined {
   delete V.eventPoolOverride;
   V.stress = V.pain = V.tiredness = V.exposed = 0;
   clock(scene, time);
+  if (signal) maplebirch.npc.memory('Robin').add('deadwood-reblooms:lakeSignal');
+  else if (scene === 'secret') maplebirch.npc.memory('Robin').delete('deadwood-reblooms:lakeSignal');
   V.saveDetails.exported.days += Time.days - day;
   V.robin.hurt.daysLeft = 0;
   V.robin.punishment.current = 'none';
@@ -587,7 +656,7 @@ export default function preview(scene: string): string | undefined {
   else if (['lemonade', 'chocolate', 'savings'].includes(scene)) {
     V.robin.locationOverride = { location: scene === 'chocolate' ? 'park' : 'beach', during: [12, 13, 14, 15, 16] };
     if (scene === 'chocolate' || scene === 'lemonade') V.Romance.robin[scene] = 2;
-  } else if (['late', 'transferLibrary', 'reschedule'].includes(scene) || /Sydney|Sirris|Science|Canteen/.test(target)) sydney(scene, target);
+  } else if (sydneyScene) sydney(scene, target);
   else robin(scene, target);
   return target.startsWith('*') ? target.slice(1) : 'Deadwood Reblooms ' + target;
 }

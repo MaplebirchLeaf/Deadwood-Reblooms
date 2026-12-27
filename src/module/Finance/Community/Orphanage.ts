@@ -98,6 +98,7 @@ export default class Orphanage {
 
   public get canTalkRobin(): boolean {
     return (
+      !V.Romance?.robin.bailey_defeated &&
       V.Romance?.robin.asylum.status !== 'admitted' &&
       C.npc.Robin.init === 1 &&
       V.robin.punishment.current === 'none' &&

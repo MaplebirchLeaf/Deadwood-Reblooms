@@ -18,28 +18,17 @@
   <<elseif $passagePrev is $passage and _coin_cave.scene is 'collected'>>
     <<lanSwitch 'Winter tips the coins into your palm. “There you are. I’ll put the casts on display. No one will know the difference.”' '温特把金币倒进你手里。“都在这儿了。展柜里摆翻模就好，瞧不出差别的。”'>><br><br>
   <<elseif $passagePrev is $passage and _coin_cave.scene is 'loaned'>>
-    <<lanSwitch 'Winter places the coins in a lined tray and writes you a receipt. "A temporary loan. Come back whenever you need the originals."' '温特把金币放进垫着软布的托盘，给你开了张借据。“临时借展。需要原物时，随时来取。”'>><br><br>
+    <<lanSwitch '“May I take a cast while they’re here?” Winter asks. “You can have the originals back whenever you like.”' '“趁金币还在这儿，我能翻个模吗？”温特问。“真币你随时都能拿回去。”'>><br><br>
   <<elseif _coin_cave.museum_coins gt 0>>
     <<lanSwitch 'Winter pulls a tray from the cabinet. “Would you like them back?”' '温特从柜子里抽出托盘。“来取金币？”'>><br><br>
   <<elseif !_coin_cave.appraised>>
-    <<lanSwitch 'Winter turns a coin over in a gloved hand. “Where did you find this?”' '温特戴上手套，把金币翻了个面。“你在哪儿找到的？”'>><br><br>
-  <<elseif $passagePrev isnot $passage>>
+    <<lanSwitch 'Winter turns a coin over in a gloved hand. “May I have a closer look?”' '温特戴上手套，把金币翻了个面。“能让我仔细看看吗？”'>><br><br>
+  <<elseif $passagePrev isnot $passage or _coin_cave.scene isnot 'appraisal'>>
     <<lanSwitch '“Still carrying those coins?” Winter asks. “May I borrow them for the exhibition?”' '“金币还在你那儿？”温特问。“能借来展出几天吗？”'>><br><br>
   <<else>>
-    <<language>>
-      <<option 'EN'>>
-        Winter examines the skull stamped on the coin. "Old work, but somebody melted down older pieces to make it."
-        <br><br>
-        You describe the cavern and stone chest. <<He>> takes a book from a shelf and turns to an account of a ship that carried similar coins. The sailors kept returning to the island, complaining of cold skin and missing heartbeats. The last entry says that every coin they took had to go back.
-        <br><br>
-        "A sailor's story," Winter says, glancing at your pale wrist. "But if you intend to follow it, you had better find all of them. Even those you gave away."
-      <<option 'CN'>>
-        温特仔细端详金币上的骷髅。“有些年头了。瞧这儿，还留着旧币上的花纹。重铸的时候没熔透。”
-        <br><br>
-        你向<<him>>描述了洞窟与石箱。<<He>>从架上取下一本书，翻到一艘船的记载。书中的水手带走过相似的金币，后来却不断返回海岛，声称皮肤冰冷，心脏也不再跳动。最后一段提到，必须把取走的金币全数归还。
-        <br><br>
-        “水手们的传闻。”温特看了看你苍白的手腕。“要是想试试，千万别漏了哪一枚。送出去的也得找回来。”
-    <</language>><br><br>
+    <<lanSwitch '“There. Under the skull. See the other face?” Winter hands you the lens. “Somebody struck a new design over an old coin. Where did you find it?”' '“瞧，骷髅底下。看见另一张脸了吗？”温特把放大镜交给你。“有人拿旧币压了新花样。你在哪儿找到的？”'>><br><br>
+    <<lanSwitch 'You tell Winter about the stone chest on the island. By the time you’ve finished, <<he>> has found a drawing of a similar coin in a book of sailors’ tales.' '你说起岛上的石箱。等你讲完，温特已经从一本水手故事集里翻出了一幅插图。画里的金币也印着骷髅。'>><br><br>
+    <<lanSwitch '“They went back three times, poor devils. The first time they forgot the cook’s share. Listen to this.” Winter reads aloud. “And when the <span class="gold">last piece</span> fell into the chest, I felt my heart beat again.”' '“这帮可怜人，来来回回跑了三趟。头一趟漏了厨子那份。你听这句。”温特念给你听。“<span class="gold">最后一枚</span>金币落进箱子，我的心又跳了起来。”'>><br><br>
   <</if>>
   <<if _coin_cave.survey is 'sketched' and !_coin_cave.bound>>
     <div id='deadwood-reblooms-coin-survey'>
@@ -58,9 +47,11 @@
   <<if !_coin_cave.appraised and _coin_cave.coins gt 0>>
     <<icon 'coin-cave/coin-rubbing.png'>><<lanLink ['Let Winter study the coins (0:15)', '让温特研究金币 (0:15)'] 'Deadwood Reblooms Coin Museum'>>
       <<deadwood-reblooms-coin-context>><<if _coin_ready and !$combat and $location is 'museum' and !_coin_cave.appraised and _coin_cave.coins gt 0>>
-        <<set _coin_cave.appraised to true, _coin_cave.scene to ''>>
-        <<money 10000 'museum'>><<npcincr 'Winter' love 1>>
         <<pass 15>>
+        <<if !$nextPassage and !$nextPassageCheck>>
+          <<set _coin_cave.appraised to true, _coin_cave.scene to 'appraisal'>>
+          <<money 10000 'museum'>><<npcincr 'Winter' love 1>>
+        <</if>>
       <</if>>
     <</lanLink>> · <<lanSwitch 'Reward: ' '报酬：'>><<printmoney 10000>><<glove 'Winter'>><br>
   <</if>>

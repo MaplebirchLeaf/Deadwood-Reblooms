@@ -21,47 +21,31 @@
 <<run maplebirch.get('Finance').casino.enter()>><<effects>>
 <<deadwood-reblooms-dynamicblock 'deadwood-reblooms-casino-dealer'>>
 <<set _casino to maplebirch.get('Finance').casino>>
-<<if _casino.available>>
+<<set _work_block to _casino.workBlock>>
+<<if _work_block isnot 'unavailable'>>
   <<npc 'Marlow'>><<person1>>
-    <<language>>
-    <<option 'EN'>>
-      <<if C.npc.Marlow.rage gte 10>>
-        Marlow keeps the deck out of your reach. "You can play by the rules. But <span class='red'>I'm not putting you in charge of a table</span>."
-      <<elseif C.npc.Marlow.rage gt 0>>
-        Marlow leaves a hand on the deck. <<if $Finance.casino.chat_reply is 'pressure'>>"My answer hasn't changed. <span class='purple'>No help with cheating</span>."<<else>>"What do you need? <span class='purple'>Keep your hands off the cards</span> until it's your turn."<</if>>
-      <<elseif $Finance.casino.chat_reply is 'apologise' and $Finance.casino.last_chat_night gte 0 and $Finance.casino.guest_night gt $Finance.casino.last_chat_night and $Finance.casino.guest_night lte $Finance.casino.last_chat_night + 1>>
-        Marlow nods to you. "A new night. Let's keep the game clean." The deck is set beside the chip tray, within reach again.
-      <<elseif $Finance.casino.trained and $Finance.casino.last_work_correct is false>>
-        Marlow puts a few chips on the felt. "Before you take another table, count these. And if you're unsure tonight, call me over before you pay anyone."
-      <<elseif $Finance.casino.good_shifts gte 5>>
-        Marlow finishes a deal before greeting you. "Good to see you. Here to play, or taking a shift?" A player calls for the dealer; Marlow glances at you. "See? They know you now."
-      <<elseif $Finance.casino.trained>>
-        Marlow finishes counting a stack of chips. "Back again? There's a table you can take if you want a shift."
-      <<elseif C.npc.Marlow.love gte 10>>
-        Marlow notices you beside the table and nods. "Playing tonight? Or just having a look?"
-      <<else>>
-        Marlow pays out the winning hand, then turns to you. "Need something? I can explain the tables, or show you the work if you're interested."
-      <</if>>
-    <<option 'CN'>>
-      <<if C.npc.Marlow.rage gte 10>>
-        马洛把牌留在你够不着的地方。“按规矩玩可以。但<span class='red'>我不会让你照看牌桌</span>。”
-      <<elseif C.npc.Marlow.rage gt 0>>
-        马洛把手留在牌堆上。<<if $Finance.casino.chat_reply is 'pressure'>>“还是那个回答。<span class='purple'>出千的忙，我不帮</span>。”<<else>>“有什么事？没轮到你，就<span class='purple'>别碰桌上的牌</span>。”<</if>>
-      <<elseif $Finance.casino.chat_reply is 'apologise' and $Finance.casino.last_chat_night gte 0 and $Finance.casino.guest_night gt $Finance.casino.last_chat_night and $Finance.casino.guest_night lte $Finance.casino.last_chat_night + 1>>
-        马洛朝你点点头。“新的一晚。好好打牌吧。”牌被放回筹码托盘旁，这回没有刻意避开你的手。
-      <<elseif $Finance.casino.trained and $Finance.casino.last_work_correct is false>>
-        马洛在毡布上摆了几枚筹码。“再接班之前，先数数这些。今晚拿不准，就叫我过来。别急着把钱付出去。”
-      <<elseif $Finance.casino.good_shifts gte 5>>
-        马洛发完手里的牌，才招呼你。“你来了。今晚来玩，还是接个班？”有客人叫着荷官，马洛看了你一眼。“瞧，已经认得你了。”
-      <<elseif $Finance.casino.trained>>
-        马洛数完一摞筹码。“又来了？想接班，刚好有张桌子需要人照看。”
-      <<elseif C.npc.Marlow.love gte 10>>
-        马洛看见你站在桌旁，点了点头。“今晚玩牌吗？还是随便看看？”
-      <<else>>
-        马洛把筹码推给赢家，才转向你。“有什么事？不懂牌桌的规矩可以问我。想找工作，我也可以教你。”
-      <</if>>
-  <</language>><br><br>
-  <<if !$Finance.casino.trained>>
+  <<if _work_block is 'trust'>>
+    <<lanSwitch 'Marlow moves the deck to the far side of the table.' '马洛把牌挪到了桌子另一头。'>>
+  <<elseif C.npc.Marlow.rage gt 0>>
+    <<if $Finance.casino.chat_reply is 'pressure'>>
+      <<lanSwitch "“I told you. <span class='purple'>Do your own cheating.</span>”" "“我说过了。<span class='purple'>想出千，自己想办法。</span>”">>
+    <<else>>
+      <<lanSwitch "“Hands off.” Marlow covers the pack. “Wait your turn.”" "“别碰。”马洛按住那副牌。“还没轮到你。”">>
+    <</if>>
+  <<elseif $Finance.casino.chat_reply is 'apologise' and $Finance.casino.last_chat_night gte 0 and $Finance.casino.guest_night is $Finance.casino.last_chat_night + 1>>
+    <<lanSwitch '“We’re square.” This time Marlow leaves the cards within reach.' '“上回的事就算了。”这回马洛没把牌挪开。'>>
+  <<elseif $Finance.casino.trained and $Finance.casino.last_work_correct is false>>
+    <<lanSwitch '“Next time you get stuck, call me over. It’s a damn sight easier to tell a man he’s lost before you’ve paid him.”' '“下回拿不准就叫我。钱都到人家手里了，你再跟人家说他输了，试试他肯不肯还。”'>>
+  <<elseif $Finance.casino.good_shifts gte 5>>
+    <<lanSwitch '“Dealer!” You and Marlow both turn. “They meant you,” Marlow says with a grin.' '“荷官！”你和马洛一起回过头去。“叫你呢。”马洛笑道。'>>
+  <<elseif $Finance.casino.trained and !_work_block>>
+    <<lanSwitch '“Fancy a shift?” Marlow points out an empty seat behind one of the tables.' '“来接班吗？”马洛指了指一张牌桌后面的空位。'>>
+  <<elseif C.npc.Marlow.love gte 10>>
+    <<lanSwitch '“Playing tonight? Or just here to see me?”' '“今晚玩两手？还是专程来看我的？”'>>
+  <<else>>
+    <<lanSwitch 'Marlow pushes the chips across to the winner. “What can I do for you?”' '马洛把筹码推给赢家。“找我有事？”'>>
+  <</if>><br><br>
+  <<if !_work_block and !$Finance.casino.trained>>
     <<language>>
       <<option 'EN'>>
         "I'll show you what to do for the first hour. You get <span class='gold'><<printmoney 1000>></span> while you learn. After that, it's <span class='gold'><<printmoney 3000>></span> an hour, with another <span class='gold'><<printmoney 1000>></span> if you don't make any mistakes." Marlow puts a deck of cards at an empty seat.
@@ -70,8 +54,8 @@
     <</language>><br><br>
   <</if>>
   <<deadwood-reblooms-marlow-topics>>
-  <<if !_casino.canWork>>
-    <<deadwood-reblooms-casino-work-block>><br>
+  <<if _work_block>>
+    <<deadwood-reblooms-casino-work-block _work_block>><br>
   <<elseif !$Finance.casino.trained>>
     <<icon 'casino/dealer.png'>><<lanLink ['Take the training shift (1:00)', '跟马洛学做荷官 (1:00)'] 'Deadwood Reblooms Casino Training'>>
       <<if maplebirch.get('Finance').casino.canWork and !$Finance.casino.trained and !$statFreeze and !$replayScene and !$frozenValues and !$possessed and !$nextPassage and !$nextPassageCheck>>
@@ -86,7 +70,7 @@
     <<icon 'casino/dealer.png'>><<lanLink ['Take a shift (1:00)', '接班 (1:00)'] 'Deadwood Reblooms Casino Work'>><<run maplebirch.get('Finance').casino.beginWork()>><</lanLink>> | <span class='gold'><<printmoney 3000>>–<<printmoney 4000>></span><br>
   <</if>>
 <<else>>
-  <<deadwood-reblooms-casino-work-block>><br>
+  <<deadwood-reblooms-casino-work-block _work_block>><br>
 <</if>>
 <<deadwood-reblooms-marlow-bribe>>
 <</deadwood-reblooms-dynamicblock>><br>
@@ -111,7 +95,8 @@
 :: Deadwood Reblooms Casino Work
 <<run maplebirch.get('Finance').casino.enter()>><<effects>>
 <<set _casino to maplebirch.get('Finance').casino>>
-<<if _casino.canWork and [0, 1, 2].includes($Finance.casino.work_scenario)>>
+<<set _work_block to _casino.workBlock>>
+<<if !_work_block and [0, 1, 2].includes($Finance.casino.work_scenario)>>
   <<language>>
     <<option 'EN'>>
       As you deal the last card, a punter raps on the table. Marlow looks over from the next table, then goes back to dealing.
@@ -148,8 +133,8 @@
       <<lanLink ['Award the pot to the pair of queens', '把底池判给一对 Q'] 'Deadwood Reblooms Casino Work End'>><<deadwood-reblooms-casino-work-pay 1>><</lanLink>><br>
   <</switch>>
 <<else>>
-  <<if _casino.workBlock>>
-    <<deadwood-reblooms-casino-work-block>><br><br>
+  <<if _work_block>>
+    <<deadwood-reblooms-casino-work-block _work_block>><br><br>
   <<else>>
     <<language>>
       <<option 'EN'>>
@@ -164,8 +149,7 @@
 :: Deadwood Reblooms Casino Work Widgets [widget]
 
 <<widget 'deadwood-reblooms-casino-work-block'>>
-  <<set $_casino to maplebirch.get('Finance').casino>>
-  <<switch $_casino.workBlock>>
+  <<switch _args[0]>>
     <<case 'trust'>>
       <<language>>
         <<option 'EN'>>
@@ -194,9 +178,9 @@
         <<option 'CN'>>
           马洛朝你的座位看了一眼。“<span class='blue'>你的牌局还没结束</span>。先打完，或者离席，再来接班。”
       <</language>><br><br>
-      <<if $_casino.workBlock is 'holdem'>>
+      <<if _args[0] is 'holdem'>>
         <<icon 'casino/poker-chips.png'>><<lanLink ["Return to your hold'em table", '返回德州扑克牌桌'] 'Deadwood Reblooms Finance Holdem'>><</lanLink>>
-      <<elseif $_casino.workBlock is 'three_card'>>
+      <<elseif _args[0] is 'three_card'>>
         <<icon 'casino/three-card-poker.png'>><<lanLink ['Return to your three-card table', '返回炸金花牌桌'] 'Deadwood Reblooms Finance Three Card'>><</lanLink>>
       <<else>>
         <<icon 'casino/blackjack.png'>><<lanLink ['Return to your blackjack table', '返回二十一点牌桌'] 'Deadwood Reblooms Finance Blackjack'>><</lanLink>>
@@ -223,6 +207,7 @@
           你<span class='purple'>困得眼皮直打架</span>。马洛催你回去休息。“眼皮都撑不开了，还能数清几个筹码？”
       <</language>>
     <<case 'unavailable'>>
+      <<set $_casino to maplebirch.get('Finance').casino>>
       <<capture $_casino>><<language>>
         <<option 'EN'>>
           <<if !$_casino.open>>The casino is <span class='blue'>closed</span>. Shifts begin at <span class='gold'>18:00</span>.
@@ -265,16 +250,16 @@
 <<if $Finance.casino.last_work_correct is true>>
   <<language>>
     <<option 'EN'>>
-      You explain the ruling and count the chips in front of the players. <span class='teal'>The guest accepts your answer</span>. Marlow checks the payout and lets you carry on. At the end of the hour, you receive <span class='gold'><<printmoney 4000>></span>.
+      You count out the chips, explaining as you go. The punter counts them again. <span class='teal'>“Fair enough.”</span> Marlow’s already dealing the next hand at the other table. At the end of the hour, you receive <span class='gold'><<printmoney 4000>></span>.
     <<option 'CN'>>
-      你解释了判定，当着客人的面数清筹码。<span class='teal'>对方接受了你的答复</span>。马洛朝你点点头，示意你发下一手。一小时结束，你领到 <span class='gold'><<printmoney 4000>></span>。
+      你边数筹码边解释。赌客又数了一遍。<span class='teal'>“行，没错。”</span>隔壁桌的马洛已经发起了下一手牌。一小时结束，你领到 <span class='gold'><<printmoney 4000>></span>。
   <</language>><<glove 'Marlow'>><<gstress>><<gtiredness>><br><br>
 <<elseif $Finance.casino.last_work_correct is false>>
   <<language>>
     <<option 'EN'>>
-      Marlow stops you before you hand over the chips. "Wait. <span class='blue'>Check the bets and the hands again</span>." You correct the ruling in front of the players. Marlow stays beside you for the rest of the hour. You receive your base pay of <span class='gold'><<printmoney 3000>></span>.
+      “Hold on.” Marlow leans in. <span class='blue'>“Try that again.”</span> You spot your mistake. One of the punters swears as you correct yourself. Marlow stays beside you for the rest of the hour. You receive your base pay of <span class='gold'><<printmoney 3000>></span>.
     <<option 'CN'>>
-      你还没把筹码交出去，马洛就拦住了你。“等等。<span class='blue'>再看看牌。谁押的哪一摞？</span>”你当着客人的面纠正了判定。余下的时间里，马洛一直站在你旁边。你领到底薪 <span class='gold'><<printmoney 3000>></span>。
+      “慢着。”马洛俯身凑了过来。<span class='blue'>“再看一遍。”</span>你这才发现自己错在哪儿。你一改口，就有个赌客骂了句脏话。余下的时间里，马洛一直站在你旁边。你领到底薪 <span class='gold'><<printmoney 3000>></span>。
   <</language>><<gstress>><<gtiredness>><br><br>
 <<else>><<language>>
   <<option 'EN'>>

@@ -2,7 +2,7 @@
 <<widget 'deadwood-reblooms-temple-field-guest-check'>>
   <<silently>>
     <<set _field_guest_name to _args[0], _field_guest_minutes to _args[1] ?? 0>>
-    <<set _field_guest_place to '', _field_guest_present to false, _field_guest_free to false, _field_guest_departed to false>>
+    <<set _field_guest_place to '', _field_guest_free to false, _field_guest_departed to false>>
     <<if !Number.isFinite(_field_guest_minutes) or _field_guest_minutes lt 0>><<exit>><</if>>
     <<set _field_guest_end to new DateTime(Time.date).addMinutes(_field_guest_minutes)>>
     <<if Time.hour lt 7 or _field_guest_end.dayDifference(Time.date) isnot 0
@@ -15,7 +15,6 @@
       <<if !_field_robin?.available or _field_robin.rank isnot 'monk' or _field_robin.penance.due or $Romance?.robin?.temple?.punish
           or C.npc.Robin.virginity.temple isnot true or _field_robin.faith lt 20 or C.npc.Robin.trauma gte 60>><<exit>><</if>>
       <<set _field_guest_place to maplebirch.npc.Schedule.get('Robin').location>>
-      <<set _field_guest_present to _field_guest_place is 'temple'>>
       <<if Time.schoolDay and Time.hour lt 16 and _field_guest_end.hour gte 8>><<exit>><</if>>
       <<if !['temple', 'orphanage', 'park', 'beach'].includes(_field_guest_place)
           and !(_field_guest_departed and ['bath', 'garden'].includes(_field_guest_place))>><<exit>><</if>>
@@ -25,8 +24,7 @@
           or $Romance?.robin?.temple?.punish?.joint>><<exit>><</if>>
       <<sydneySchedule>>
       <<set _field_guest_place to _sydney_location>>
-      <<set _field_guest_present to _field_guest_place is 'temple' and !['mass', 'confess', 'anguish', 'sleep'].includes($sydney_templeWork)>>
-      <<if !(_field_guest_present or ['library', 'home'].includes(_field_guest_place))>><<exit>><</if>>
+      <<if _field_guest_place is 'temple' ? ['mass', 'confess', 'anguish', 'sleep'].includes($sydney_templeWork) : !['library', 'home'].includes(_field_guest_place)>><<exit>><</if>>
       <<if Time.schoolDay and _field_guest_place is 'library' and Time.hour lt 16 and _field_guest_end.hour gte 9>><<exit>><</if>>
       <<if _field_guest_end.hour gte 16 and $adultshophelped isnot 1
           and (Time.weekDay is 6 or ($sydneySeen and $adultshopunlocked
@@ -121,15 +119,15 @@
       <<option 'EN'>>
         A nail scrapes as something pushes at the underside of a board.
         <<if Time.isBloodMoon() and ['night', 'dusk'].includes(Time.dayState)>>The red light through the warehouse windows does not reach the water. Behind the wall, something knocks back when the porter calls.<</if>>
-        <<if $auriga_scar gt 0>>The Elk's mark prickles. You keep your eyes on the boards.<</if>>
-        <<if $feats?.currentSave?.Schism != null>>You remember purple mist, and something pulling itself through it. This time there is room behind you to move. You glance back at the open door.<</if>>
-        <<if $hcEndings?.length>>The scrape of wood brings back the sound of chains in the painting's cell. Then the worker calls again. You turn towards the voice.<</if>>
+        <<if $auriga_scar gt 0>>The Elk's mark prickles. You keep your eyes on the boards.
+        <<elseif Memories.IvoryWraith.has('pcFinishedSchismVision')>>You remember purple mist, and something pulling itself through it. This time there is room behind you to move. You glance back at the open door.
+        <<elseif $hcEndings?.length>>The scrape of wood brings back the sound of chains in the painting's cell. Then the worker calls again. You turn towards the voice.<</if>>
       <<option 'CN'>>
         木板被什么东西从下面顶了一下，一枚钉子擦着板面冒了出来。
         <<if Time.isBloodMoon() and ['night', 'dusk'].includes(Time.dayState)>>窗外的红光照不到水里。搬运工朝里面喊了一声，墙后随即响起敲击。<</if>>
-        <<if $auriga_scar gt 0>>麋鹿留下的印记隐隐刺痛。你仍盯着那些木板。<</if>>
-        <<if $feats?.currentSave?.Schism != null>>你想起紫色的雾，还有从雾里挤进来的东西。这一次，身后仍有能退开的地方。你回头看了一眼敞开的门。<</if>>
-        <<if $hcEndings?.length>>木头的刮擦声，让你想起画中牢房里的铁链。工人又喊了一声。你转向声音传来的地方。<</if>>
+        <<if $auriga_scar gt 0>>麋鹿留下的印记隐隐刺痛。你仍盯着那些木板。
+        <<elseif Memories.IvoryWraith.has('pcFinishedSchismVision')>>你想起紫色的雾，还有从雾里挤进来的东西。这一次，身后仍有能退开的地方。你回头看了一眼敞开的门。
+        <<elseif $hcEndings?.length>>木头的刮擦声，让你想起画中牢房里的铁链。工人又喊了一声。你转向声音传来的地方。<</if>>
     <</language>>
     <<for _field_name range ['Robin', 'Sydney']>>
       <<deadwood-reblooms-temple-field-companion-check _field_name 0>>
@@ -187,9 +185,11 @@
   <<set $Temple.duties.note to 'field-' + _field_report_case.id>>
   <<if _field_report_case.id is 'roots'>><<exit>><</if>>
   <<for _field_name range ['Robin', 'Sydney']>>
-    <<if (_field_report_case.id is 'crate' and _field_report_case.clues.includes('worked:' + _field_name))
-        or _field_report_case.clues.some(clue => clue.startsWith('deed:' + _field_name + ':'))>>
+    <<if _field_report_case.clues.includes('worked:' + _field_name)
+        or _field_report_case.id is 'ritual' and _field_report_case.clues.some(clue => clue.startsWith('deed:' + _field_name + ':'))>>
       <<set $Temple.duties.note += '-' + _field_name>>
+    <<elseif _field_report_case.clues.includes('deed:' + _field_name + ':cover')>>
+      <<set $Temple.duties.note += '-cover:' + _field_name>>
     <</if>>
   <</for>>
 <</widget>>
@@ -200,38 +200,44 @@
       <<if $Temple.duties.note is 'field-roots'>>
         Jordan makes sure neither of you needs a bandage before looking at the book. You show <<nnpc_him 'Jordan'>> where the copied seal splits. An attendant brings a rejected delivery slip from the new loading shed. It has the same split. “Ask them to leave that crate where it is,” Jordan says.
       <<else>>
-        “Is the worker safe?” Jordan asks. When you tell <<nnpc_him 'Jordan'>> the porter is with them, <<nnpc_he 'Jordan'>> reaches for the paper from the crate. “I recognise this prayer. Here's where it ought to end.” A thumb covers the invitation printed underneath. “Bring the worker here when they're ready. We need to ask who else was given one.”
+        “Is the worker safe?” Jordan asks. When you tell <<nnpc_him 'Jordan'>> the porter is with them, <<nnpc_he 'Jordan'>> reaches for the paper from the crate. “I recognise this prayer. Here's where it ought to end.” Jordan covers the last line with a thumb. “Bring the worker here when they're ready. We need to ask who else was given one.”
       <</if>>
-      <<if $temple_burden gte 1>><br><br>The burden you took from the statue is still with you. You rest your hands on the desk a moment before reaching for the book. Jordan waits. "There are others here who can help. You needn't carry everything yourself."<</if>>
+      <<if $temple_burden gte 1>><br><br>The burden you took from the statue is still with you. You lean on the desk. Jordan pulls up a chair. “Sit down, child. I’ll see to the rest.”<</if>>
     <<option 'CN'>>
       <<if $Temple.duties.note is 'field-roots'>>
         约旦先问你们要不要包扎，这才去看交货簿。你指给<<nnpc_him 'Jordan'>>看假印边上的裂口。侍从从新转运棚取来一张被退回的提货签，上面也有同样一道裂口。“叫他们把箱子留在原处。”约旦说。
       <<else>>
-        “工人平安吗？”约旦先问。听你说搬运工在陪着，<<nnpc_he 'Jordan'>>才拿起从箱底带回的纸。“这段祷文我认得。原本到这里就该结束了。”<<nnpc_He 'Jordan'>>用拇指遮住下面那份请帖。“等工人缓过来，请对方来一趟。得问问还有谁收过这个。”
+        “工人平安吗？”约旦先问。听你说搬运工在陪着，<<nnpc_he 'Jordan'>>才拿起从箱底带回的纸。“这段祷文我认得。原本到这里就该结束了。”<<nnpc_He 'Jordan'>>用拇指遮住了最后一行。“等工人缓过来，请对方来一趟。得问问还有谁收过这个。”
       <</if>>
-      <<if $temple_burden gte 1>><br><br>从雕像那里接过的负担，仍压在你身上。你把手放在桌上，歇了一会儿，才伸手去拿簿子。约旦耐心地等着。“这里还有能帮忙的人。不必什么都自己担着。”<</if>>
+      <<if $temple_burden gte 1>><br><br>从雕像那里接过的负担，仍压在你身上。你撑住桌沿。约旦拉过一把椅子。“坐吧，孩子。剩下的交给我。”<</if>>
   <</language>>
   <<for _field_name range ['Robin', 'Sydney']>>
-    <<if $Temple.duties.note.includes('-' + _field_name)>>
+    <<if $Temple.duties.note.includes('-cover:' + _field_name)>>
       <br><br>
-      <<deadwood-reblooms-temple-field-guest-check _field_name 0>>
-      <<if !_field_guest_present>>
-        <<lanSwitch `['You describe what ' + maplebirch.auto(_field_name) + ' did. Jordan leaves a space to hear their own account when they return.', '你说明了' + maplebirch.auto(_field_name) + '做过的事。约旦留下一处空白，等对方回来后，亲口说说经过。']`>>
+      <<if _field_name is 'Robin'>>
+        <<lanSwitch '“Robin kept the way out clear,” you tell Jordan. “I could hear <<nnpc_him "Robin">> calling to me over the water.”' '“罗宾帮我守着退路。”你告诉约旦，“水声这么响，我还听得见<<nnpc_he "Robin">>在喊我。”'>>
+      <<else>>
+        <<lanSwitch 'You tell Jordan how Sydney broke the pattern. “Show me,” <<nnpc_he "Jordan">> says, turning the paper towards you.' '你说起悉尼是怎么破坏符文的。“指给我看看。”约旦把纸转向你。'>>
+      <</if>>
+    <<elseif $Temple.duties.note.includes('-' + _field_name)>>
+      <br><br>
+      <<if !_duties.present(_field_name)>>
+        <<lanSwitch `['You tell Jordan how ' + maplebirch.auto(_field_name) + ' helped. “Please pass on my thanks.”', '你告诉约旦，' + maplebirch.auto(_field_name) + '也出了力。“见了面，记得替我道声谢。”']`>>
       <<else>>
         <<language>>
           <<option 'EN'>>
             <<if _field_name is 'Robin'>>
-              Robin describes pulling the worker over the boards with you. <<if C.npc.Robin.trauma gte 40>>"I don't want to see that water again," <<nnpc_he 'Robin'>> says, keeping <<nnpc_his 'Robin'>> hands in <<nnpc_his 'Robin'>> lap.<<elseif C.npc.Robin.dom gte 60>>"We got them out. They can stay here, can't they?"<<else>>"They could barely stand. I didn't know whether we could pull them up."<</if>> "They can rest here," Jordan says. "So can you."
+              Robin tells Jordan how you pulled the worker out together. <<if C.npc.Robin.trauma gte 40>>“I don’t want to go near that water again.” <<nnpc_He 'Robin'>> rubs <<nnpc_his 'Robin'>> palms on <<nnpc_his 'Robin'>> knees.<<elseif C.npc.Robin.dom gte 60>>“You’ll let them stay here a while, won’t you?”<<else>>“They could barely stand. I thought we’d never get them up.”<</if>> “They can rest here,” Jordan says. “So can you.”
             <<else>>
               <<run statusCheck('Sydney')>>
-              Sydney unfolds the copied marks. <<if _sydneyStatus.includes('pure')>>"Jordan, would you take a look? These weren't on the receipt."<<elseif _sydneyStatus.includes('corrupt')>>"Someone went to some trouble over this box. I'd like to know why."<<else>>"I copied them before the paper got any wetter. Can you read them?"<</if>> Jordan takes the page. "Thank you, Sydney."
+              <<if _sydneyStatus.includes('pure')>>“It’s a prayer I say every night,” Sydney says.<<elseif _sydneyStatus.includes('corrupt')>>“I wonder how many people read that out in front of the whole family,” Sydney says.<<else>>“I started reading it aloud,” Sydney says.<</if>> “How far did you get?” Jordan asks. “The first line,” Sydney admits.
             <</if>>
           <<option 'CN'>>
             <<if _field_name is 'Robin'>>
-              罗宾讲起与你一起将工人拉过木板的事。<<if C.npc.Robin.trauma gte 40>>“我不想再看见那些水了。”<<nnpc_he 'Robin'>>说，双手仍放在膝上。<<elseif C.npc.Robin.dom gte 60>>“人接出来了。能让对方留在这里，对吧？”<<else>>“对方几乎站不住。我还担心，我们会拉不动。”<</if>>约旦说：“可以在这里歇歇。你也一样。”
+              罗宾告诉约旦，你们俩是怎么把工人拉上来的。<<if C.npc.Robin.trauma gte 40>>“我再也不想去那水边了。”<<nnpc_He 'Robin'>>把手心往膝盖上蹭了蹭。<<elseif C.npc.Robin.dom gte 60>>“能让那位工人在这儿住两天吗？”<<else>>“那会儿连站都站不稳……我还怕咱俩拉不动呢。”<</if>>“就留在这儿歇歇吧。”约旦说，“你也是。”
             <<else>>
               <<run statusCheck('Sydney')>>
-              悉尼展开抄下的标记。<<if _sydneyStatus.includes('pure')>>“约旦，能请您看看吗？收据上没有这些。”<<elseif _sydneyStatus.includes('corrupt')>>“有人在这只箱子上费了不少工夫。我倒想知道为什么。”<<else>>“纸还没湿透时抄下来的。您看得懂吗？”<</if>>约旦接过纸。“谢谢你，悉尼。”
+              <<if _sydneyStatus.includes('pure')>>“这篇祷文我每晚都念的。”悉尼说。<<elseif _sydneyStatus.includes('corrupt')>>“不知道有多少人当着全家人的面把下面那段也念了。”悉尼说。<<else>>“我拿到手就念出声了。”悉尼说。<</if>>“你念到哪儿了？”约旦问。“第一句。”悉尼承认道。
             <</if>>
         <</language>>
       <</if>>
@@ -248,13 +254,13 @@
       <<if $Temple.duties.note is 'Robin'>>
         <<if C.npc.Robin.trauma gte 40>>Robin checks where you are standing before setting <<nnpc_his 'Robin'>> feet beside yours.<<elseif C.npc.Robin.dom gte 60>>Robin braces a foot against the dry beam and takes up the slack. "Ready?"<<else>>You and Robin brace your feet against the dry beam. "Now?" <<nnpc_he 'Robin'>> asks.<</if>> The rope tightens between you. Together you pull the worker onto the boards, and Robin helps the porter lead them outside. Something catches the loose end of the rope as you draw it back. You cut that length away.
       <<else>>
-        Sydney turns the seal until the light catches the split. “The one on the slip had this too.” You hold one end of the crate while Sydney lifts the loose board. <<nnpc_He 'Sydney'>> pulls an invitation from the gap, stops at the first line of the prayer, then hands it to you.
+        Sydney turns the seal until the light catches the split. “The one on the slip had this too.” You hold one end of the crate while Sydney lifts the loose board. <<nnpc_He 'Sydney'>> pulls an invitation from the gap and starts to read the prayer aloud. After the first line, <<nnpc_he 'Sydney'>> stops and hands it to you.
       <</if>>
     <<option 'CN'>>
       <<if $Temple.duties.note is 'Robin'>>
         <<if C.npc.Robin.trauma gte 40>>罗宾看看你站的位置，才在你身旁站稳。<<elseif C.npc.Robin.dom gte 60>>罗宾将一只脚抵住干燥的横梁，收紧绳索。“准备好了吗？”<<else>>你和罗宾将脚抵住干燥的横梁。“现在？”<<nnpc_he 'Robin'>>问。<</if>>绳索在你们手中绷紧。你们一起将工人拉上木板，罗宾帮搬运工把人扶到外面。收回绳索时，松垂的末端被什么抓住了。你割掉了那一截。
       <<else>>
-        悉尼把封泥迎着光转了转。“提货签那枚，也有这道裂口。”你扶住箱子一头，悉尼掀开松动的底板，从夹层里抽出一张请帖。<<nnpc_He 'Sydney'>>读到第一句祷词便停住了，随即把纸递给你。
+        悉尼把封泥迎着光转了转。“提货签那枚，也有这道裂口。”你扶住箱子一头，悉尼掀开松动的底板，从夹层里抽出一张请帖。<<nnpc_He 'Sydney'>>念出第一句祷词就停住了，把纸递给你。
       <</if>>
   <</language>><br><br>
   <<lanLink ['Continue the assignment', '继续处理委托'] 'Deadwood Reblooms Temple Field'>><</lanLink>><br>

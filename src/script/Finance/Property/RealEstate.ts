@@ -24,27 +24,6 @@ export default function RealEstate(maplebirch: typeof window.maplebirch): void {
       exit: 'Deadwood Reblooms Property Mirror ' + id,
       available: () => realEstate.canVisit(id)
     });
-    if (property.location) continue;
-    maplebirch.tool.patch.location.configure(
-      `deadwood_reblooms_home_${property.id}`,
-      {
-        folder: `property-${property.id}`,
-        base: {
-          default: { condition: () => !Weather.isSnow && !Weather.lightsOn, image: 'base.png' },
-          snow: { condition: () => Weather.isSnow && !Weather.lightsOn, image: 'snow.png' },
-          night: { condition: () => !Weather.isSnow && Weather.lightsOn, image: 'base-night.png' },
-          snowNight: { condition: () => Weather.isSnow && Weather.lightsOn, image: 'snow-night.png' }
-        },
-        emissive: { image: 'emissive.png', condition: () => Weather.lightsOn, color: '#fbff86dd', size: 4, intensity: 0.8 },
-        weather: {
-          fogDistributionCurve: 1,
-          rainSplashEnabled: property.id !== 'penthouse',
-          fogEnabled: property.id !== 'penthouse',
-          groundBounds: { splashes: { top: 4, bottom: 0 }, fog: { top: 19, bottom: 0 } }
-        }
-      },
-      { overwrite: true }
-    );
   }
   maplebirch.tool.patch.location.configure('deadwood_reblooms_home', {
     // current 沿用产权、出租和冻结判断，并在切换存档后读取当前房屋。

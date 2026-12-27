@@ -293,7 +293,6 @@ export default class Laboratory {
       }
       this.consume(this.industry.current, 1, false, person === 'sirris');
     }
-    if (person === 'harper' && this.finance.company.ascension.pulse) this.finance.core.npc.memory('Harper').add('deadwood-reblooms:pulseDiscussed');
     distribution.talks[person] = { day: Math.floor(Time.days), choice };
     return true;
   }

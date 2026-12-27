@@ -31,11 +31,12 @@
     <<lanLink `_ghost_label` `_ghost_target`>>
       <<deadwood-reblooms-ghostship-context>>
       <<if !_ghost_free or $passage isnot 'Deadwood Reblooms Ghost Ship Hold' or $location isnot 'deadwood_reblooms_ghost_ship' or _ghost_ship.started isnot _ghost_started>><<exit>><</if>>
+      <<set _exits to maplebirch.get('MoreTransformations').undead.exits>>
       <<if _ghost_target is 'Deadwood Reblooms Ghost Ship Escape'>>
         <<set _ghost_ship.scene to 'late'>>
-        <<if maplebirch.get('MoreTransformations').undead.exits?.[_ghost_action]>>
+        <<if _exits[_ghost_action]>>
           <<pass `_ghost_action is 'escape_lock' ? 20 : 30`>><<deadwood-reblooms-ghostship-context>>
-          <<if _ghost_free and $location is 'deadwood_reblooms_ghost_ship' and $passage is 'Deadwood Reblooms Ghost Ship Hold' and _ghost_ship.started is _ghost_started and Weather.dayState is 'night'>>
+          <<if _ghost_free and $location is 'deadwood_reblooms_ghost_ship' and $passage is 'Deadwood Reblooms Ghost Ship Hold' and _ghost_ship.started is _ghost_started and maplebirch.get('MoreTransformations').undead.exits[_ghost_action]>>
             <<set _ghost_ship.scene to _ghost_action>>
             <<deadwood-reblooms-ghostship-release _ghost_action>>
             <<set $underwater to 0, $nooxygen to 0, $eventskip to 1>>
@@ -44,7 +45,7 @@
         <</if>>
       <<else>>
         <<set _ghost_ship.scene to 'interrupted', _ghost_night to Weather.dayState is 'night'>>
-        <<if ['watch', 'unbind'].includes(_ghost_action) or ($tiredness lt 1500 and ($pain lt 80 or $willpowerpain isnot 0))>>
+        <<if _ghost_action is 'watch' or (_ghost_action is 'unbind' and _exits.unbind) or (_ghost_action isnot 'unbind' and !_exits.bound and $tiredness lt 1500 and ($pain lt 80 or $willpowerpain isnot 0))>>
           <<pass `_ghost_action is 'swim' ? 15 : 30`>>
           <<deadwood-reblooms-ghostship-context>>
           <<if _ghost_free and $location is 'deadwood_reblooms_ghost_ship' and $passage is 'Deadwood Reblooms Ghost Ship Hold' and _ghost_ship.started is _ghost_started>>
@@ -130,43 +131,43 @@
   <<option 'EN'>>
     The hatch is bolted from above. A broken oar rests against a stack of crates. An old lantern swings from a hook. Through the low door you can see water sloshing against an iron grating.
     <br><br>
-    <<if Weather.dayState is 'night'>>The ship has surfaced. Boots scrape across the deck. A coil of wet rope lands beside you.<<else>>A fish swims past the window. There’s no sound of boots overhead now.<</if>>
+    <<if Weather.dayState is 'night'>>The ship has surfaced. Boots scrape across the deck. The hatch opens just long enough for a coil of wet rope to land beside you.<<else>>A fish swims past the window. There’s no sound of boots overhead now.<</if>>
     <<if _ghost_ship.supplies is 1>>You’ve hidden a coil of rope beneath a loose board.<<elseif _ghost_ship.supplies is 2>>You’ve got rope and planks. One more length of rope should hold them together.<<elseif _ghost_ship.supplies gte 3>>Your float is ready.<</if>>
     <<if maplebirch.get('MoreTransformations').undead.active>>Your hands are as cold as the ones that dragged you aboard.<</if>>
   <<option 'CN'>>
     舱盖从外面闩上了。断桨斜靠在一摞木箱上，头顶晃着一盏旧提灯。隔着一道矮门，你看见积水一下一下拍打着铁栅。
     <br><br>
-    <<if Weather.dayState is 'night'>>船浮上了水面。靴底擦过甲板，一捆湿绳落在你脚边。<<else>>一条鱼从舷窗外游过。头顶的脚步声也停了。<</if>>
+    <<if Weather.dayState is 'night'>>船浮上了水面。靴底擦过甲板。舱盖掀开一条缝，一捆湿绳扔到了你脚边。<<else>>一条鱼从舷窗外游过。头顶的脚步声也停了。<</if>>
     <<if _ghost_ship.supplies is 1>>松动的木板下藏着一捆绳子。<<elseif _ghost_ship.supplies is 2>>木板凑齐了，还差一截绳子就能扎成筏子。<<elseif _ghost_ship.supplies gte 3>>藏在舱底的木筏已经扎好了。<</if>>
     <<if maplebirch.get('MoreTransformations').undead.active>>你的手和拖你上船的那双手一样凉。<</if>>
 <</language>><br><br>
 <<if !_ghost_ship.watched>>
-  <<investigateicon>><<deadwood-reblooms-ghostship-action-link 'watch' `Weather.dayState is 'night' ? ['Watch the shore through the hatch (0:30)', '从舱口辨认岸线 (0:30)'] : ['Listen to the ship (0:30)', '听听船上的动静 (0:30)']`>>
+  <<investigateicon>><<deadwood-reblooms-ghostship-action-link 'watch' `Weather.dayState is 'night' ? ['Watch the shore through the porthole (0:30)', '从舷窗辨认岸线 (0:30)'] : ['Listen to the ship (0:30)', '听听船上的动静 (0:30)']`>>
 <<else>>
   <<lanSwitch 'At night, the ship passes the old breakwater before turning out to sea again.' '到了夜里，船会经过旧防波堤，再转向外海。'>><br><br>
 <</if>>
-<<if (pcAreArmsBound('any') and !$worn.upper.type.includes('binding')) or (($leftleg is 'bound' or $rightleg is 'bound') and !$worn.feet.type.includes('shackle')) or $head is 'bound'>>
+<<set _exits to maplebirch.get('MoreTransformations').undead.exits>>
+<<if _exits.unbind>>
   <<icon 'coldmoon-harbour/frayed-bindings.png'>><<deadwood-reblooms-ghostship-action-link 'unbind' `['Loosen your bindings against the boards (0:30)', '借船板磨松束缚 (0:30)']`>>
 <</if>>
-<<if $tiredness lt 1500 and ($pain lt 80 or $willpowerpain isnot 0)>>
+<<if !_exits.bound and $tiredness lt 1500 and ($pain lt 80 or $willpowerpain isnot 0)>>
   <<if _ghost_ship.supplies lt 3>>
     <<icon 'coldmoon-harbour/salvage-timber.png'>><<deadwood-reblooms-ghostship-action-link 'rigging' `['Collect rope and timber (0:30)', '收集绳子和木板 (0:30)']`>>
   <</if>>
   <<icon 'coldmoon-harbour/broken-oar.png'>><<deadwood-reblooms-ghostship-action-link 'row' `['Practise rowing (0:30)', '练习划船 (0:30)']`>>
   <<lockicon 'pick'>><<deadwood-reblooms-ghostship-action-link 'lock' `['Work at the old lock (0:30)', '摸索旧锁的机关 (0:30)']`>>
   <<swimicon>><<deadwood-reblooms-ghostship-action-link 'swim' `['Practise swimming (0:15)', '练习游泳 (0:15)']`>>
-<<else>>
+<<elseif !_exits.bound>>
   <span class='purple'><<lanSwitch 'You need to rest before working or exercising.' '你得先歇一歇，才有力气干活或练习。'>></span><br>
 <</if>>
 <<relaxicon>><<lanLink ['Lie down on the sacks', '躺到货袋上休息'] 'Deadwood Reblooms Ghost Ship Bed'>><</lanLink>><br>
 <br>
-<<set _exits to maplebirch.get('MoreTransformations').undead.exits>>
-<<if _exits>>
-  <<if _exits.bound>>
-    <span class='purple'><<lanSwitch 'Your bindings keep you from climbing over the rail.' '身上的束缚让你没法翻过船舷。'>></span><br>
-  <<else>>
+<<if _exits.surfaced>>
+  <<if _exits.rescue>>
+    <<deadwood-reblooms-ghostship-action-link 'rescue' `['Bang on the hull for help (0:30)', '敲击船身求救 (0:30)']` 'Deadwood Reblooms Ghost Ship Escape'>>
+  <<elseif !_exits.bound>>
     <<if _exits.escape_lock>>
-      <<lockicon 'pick'>><<deadwood-reblooms-ghostship-action-link 'escape_lock' `['Pick the boat lock (0:20)', '撬开小艇的锁 (0:20)']` 'Deadwood Reblooms Ghost Ship Escape'>>
+      <<lockicon 'pick'>><<deadwood-reblooms-ghostship-action-link 'escape_lock' `['Steal a boat (0:20)', '偷一艘小艇 (0:20)']` 'Deadwood Reblooms Ghost Ship Escape'>>
     <</if>>
     <<if _exits.escape_swim>>
       <<swimicon>><<deadwood-reblooms-ghostship-action-link 'escape_swim' `['Swim for shore (0:30)', '扶着木筏游上岸 (0:30)']` 'Deadwood Reblooms Ghost Ship Escape'>>
@@ -192,7 +193,7 @@
   <<language>>
     <<option 'EN'>>
       <<switch _ghost_ship.scene>>
-        <<case 'watch'>>You count the footsteps and listen for the bell. Through a crack you see the broken lighthouse beyond the rail. The ship follows the same turn past it. A small boat hangs beside the rail, its chain held by a padlock. Farther out, a lighted sail sometimes crosses the fog. You wait until you are sure you would recognise the lighthouse in the dark.
+        <<case 'watch'>>A ruined lighthouse slides past the porthole as the ship rounds the breakwater. You catch a glimpse of another sail in the fog. When the bell rings, the crew unbolt the hatch to throw down more rope. For a moment the ladder is unguarded.
         <<case 'watch_submerged'>>You sit beside the hatch and count the strokes of the bell. The dragging chain falls silent after the last one. You wait, but the sea still covers the window. Knowing when the footsteps will return makes it a little easier to stay calm. You will have to wait for night to see the shore.
         <<case 'unbind'>>You press the rope against a rough edge and work it back and forth until the fibres give. The rope slips off.
         <<case 'rigging_night' 'rigging_day'>>
@@ -205,7 +206,7 @@
       <</switch>>
     <<option 'CN'>>
       <<switch _ghost_ship.scene>>
-        <<case 'watch'>>你数着脚步，听船钟什么时候响。透过木板缝，能看见船舷外那座破灯塔。船每次都从同一个地方转过去。甲板边吊着一条小艇，艇链上也挂着一把锁。更远处，偶尔有亮着灯的帆船穿过海雾。你一直看到自己确信，夜里也能认出灯塔的影子。
+        <<case 'watch'>>船绕过防波堤，破灯塔从舷窗前掠过。远处的雾里还有一艘帆船。船钟一响，水手就拉开门闩，往底舱扔绳索。趁它们转身去搬绳子，舷梯边有一会儿没人看守。
         <<case 'watch_submerged'>>你坐在舱口边，数着船钟。最后一声响过，拖动铁链的声音也停了。你等了一会儿，海水仍淹着小窗。知道脚步什么时候会回来，让你稍微镇定了一些。想看清岸边，还得等到夜里。
         <<case 'unbind'>>你把绳子抵在木板的毛边上来回磨。最后几股一断，绳子就松了。
         <<case 'rigging_night' 'rigging_day'>>
@@ -241,29 +242,37 @@
 
 :: Deadwood Reblooms Ghost Ship Escape
 <<deadwood-reblooms-ghostship-context>>
-<<if !_ghost_ship?.active and ['escape_lock', 'escape_swim', 'escape_row', 'zephyr'].includes(_ghost_ship?.scene)>>
+<<if !_ghost_ship?.active and ['escape_lock', 'escape_swim', 'escape_row', 'zephyr', 'rescue'].includes(_ghost_ship?.scene)>>
   <<location 'seadocks'>>
   <<if _ghost_ship.scene is 'zephyr'>><<set _ghost_known to C.npc.Zephyr.init is 1>><<npc Zephyr>><<person1>><</if>>
   <<language>>
     <<option 'EN'>>
-      <<if _ghost_ship.scene is 'zephyr'>>You wedge a lantern between the planks and climb onto the raft. You wave your sleeve across the light. A light in the fog blinks twice in answer.
+      <<if _ghost_ship.scene is 'rescue'>>
+        You see a light through the porthole and beat your shoulder against the hull. Someone knocks back. A voice calls out, "There’s someone down there!"<br><br>
+        The bolt slides back. Sailors haul you up the ladder and lower you into a waiting boat. Your bindings are still tight when you reach the breakwater.
+      <<else>>
+        The bell rings. As the crew turn to fetch the rope, you climb out through the open hatch.
+        <<if _ghost_ship.scene is 'zephyr'>>You slide the float over the side and climb aboard with the lantern. You shield the light with your hand, then uncover it. A light in the fog blinks twice in answer.
         <br><br>
         “That’s me lantern!” <<if _ghost_known>>You recognise Zephyr’s voice.<<else>>A figure at the tiller holds up a spyglass.<</if>> “<<if $pirate_rank is 1>>And that’s one of me crew. Get ’em both!<<else>>Well, what are ye waiting for? Haul ’em in!<</if>>”
         <br><br>
         A sailor hooks the float and pulls you into the boat. <<if !_ghost_known>>“Got ’em, Captain Zephyr!” <</if>>By the time you reach the breakwater, <<if $pirate_rank is 1>>Zephyr has already put you down for the next watch.<<else>>Zephyr has polished the salt off the glass. “Next time, bring the rest of me cargo.”<</if>>
-      <<else>>You wait for the lighthouse to pass the hatch. <<if _ghost_ship.scene is 'escape_lock'>>The old boat lock gives beneath the bent nail. You lower the boat hand over hand, keeping the chain from striking the hull. Once aboard, you put both oars to work.<<elseif _ghost_ship.scene is 'escape_row'>>You slide your raft through the opening and climb onto it. The planks dip at one end. You shift your weight and pull with the broken oar, steering away from the hull.<<else>>You lower your raft through the opening and follow it into the water. The timber dips beneath your weight, then holds. You keep one arm over it and kick, taking care not to let the current carry you past the rocks.<</if>>
-        <br><br>
-        A dead sailor turns at the rail. You keep moving towards the dark line of the breakwater. The fog swallows the ship before you reach the rocks. You climb until the next wave cannot pull you back.
+        <<elseif _ghost_ship.scene is 'escape_lock'>>A boat hangs from the davits. The padlock on its chain gives beneath the bent nail. You lower the boat hand over hand, keeping the chain from striking the hull. Once aboard, you put both oars to work.<<elseif _ghost_ship.scene is 'escape_row'>>You slide your raft over the side and climb onto it. The planks dip at one end. You shift your weight and pull with the broken oar, steering away from the hull.<<else>>You lower your raft over the side and follow it into the water. The timber dips beneath your weight, then holds. You keep one arm over it and kick, taking care not to let the current carry you past the rocks.<</if>>
+        <<if _ghost_ship.scene isnot 'zephyr'>><br><br>A dead sailor turns at the rail. You keep moving towards the dark line of the breakwater. The fog swallows the ship before you reach the rocks. You climb until the next wave cannot pull you back.<</if>>
       <</if>>
     <<option 'CN'>>
-      <<if _ghost_ship.scene is 'zephyr'>>你把提灯卡进木板缝里，爬上木筏。你用袖子遮了几下灯光。雾里有盏灯也跟着闪了两下。
+      <<if _ghost_ship.scene is 'rescue'>>
+        舷窗外闪过一点灯光。你用肩膀猛撞船板，外面也敲了两下。“底下有人！”<br><br>
+        门闩被拉开了。几个水手把你拖上舷梯，放进等在船边的小艇。到了防波堤，身上的束缚还紧紧勒着你。
+      <<else>>
+        船钟响了。趁水手转身去搬绳子，你从敞开的舱口爬上了甲板。
+        <<if _ghost_ship.scene is 'zephyr'>>你把木筏推下水，提着灯爬了上去。你用手挡了挡灯光，又挪开。雾里有盏灯也跟着闪了两下。
         <br><br>
-        “那是老子的灯！”<<if _ghost_known>>你听出了泽菲尔的声音。<<else>>掌舵的人举起了望远镜。<</if>>“<<if $pirate_rank is 1>>还有老子的人！都捞上来！<<else>>还愣着干什么？捞上来！<</if>>”
+        “那是我的灯！”<<if _ghost_known>>你听出了泽菲尔的声音。<<else>>掌舵的人举起了望远镜。<</if>>“<<if $pirate_rank is 1>>还有我的人！都捞上来！<<else>>还愣着干什么？捞上来！<</if>>”
         <br><br>
-        一个水手钩住木筏，把你拉上小艇。<<if !_ghost_known>>“泽菲尔船长，捞上来了！”<</if>>小艇靠上防波堤时，<<if $pirate_rank is 1>>泽菲尔已经把你排进了下一班岗。<<else>>泽菲尔刚好擦净了灯罩上的盐渍。“下回记得把老子剩下的货也捎上。”<</if>>
-      <<else>>你等到灯塔的影子从舱口旁掠过。<<if _ghost_ship.scene is 'escape_lock'>>弯钉拨开了小艇的旧锁。你一点点松下绳索，没让铁链撞上船身。坐稳后，你抓起双桨，划了出去。<<elseif _ghost_ship.scene is 'escape_row'>>你将木筏推出缺口，爬了上去。一端的木板沉了下去。你挪动身体，用断桨拨开水，慢慢离开船边。<<else>>你将木筏放出缺口，跟着滑进水里。木料被你的重量压下去，又浮了起来。你用一条胳膊搭住它，蹬动双腿，留心不让水流将自己冲过礁石。<</if>>
-        <br><br>
-        一个亡灵水手在船舷旁转过头。你没有停，继续朝防波堤漆黑的轮廓靠近。还没碰到礁石，船便被雾遮住了。你继续往上爬，直到下一阵浪也没法把你卷回去。
+        一个水手钩住木筏，把你拉上小艇。<<if !_ghost_known>>“泽菲尔船长，捞上来了！”<</if>>小艇靠上防波堤时，<<if $pirate_rank is 1>>泽菲尔已经把你排进了下一班岗。<<else>>泽菲尔刚好擦净了灯罩上的盐渍。“下回记得把剩下的货也捎上。”<</if>>
+        <<elseif _ghost_ship.scene is 'escape_lock'>>船边吊着一条小艇。你用弯钉拨开艇链上的挂锁。你一点点松下绳索，没让铁链撞上船身。坐稳后，你抓起双桨，划了出去。<<elseif _ghost_ship.scene is 'escape_row'>>你把木筏推下水，爬了上去。一端的木板沉了下去。你挪动身体，用断桨拨开水，慢慢离开船边。<<else>>你把木筏放下水，跟着滑进水里。木料被你的重量压下去，又浮了起来。你用一条胳膊搭住它，蹬动双腿，留心不让水流将自己冲过礁石。<</if>>
+        <<if _ghost_ship.scene isnot 'zephyr'>><br><br>一个亡灵水手在船舷旁转过头。你没有停，继续朝防波堤漆黑的轮廓靠近。还没碰到礁石，船便被雾遮住了。你继续往上爬，直到下一阵浪也没法把你卷回去。<</if>>
       <</if>>
   <</language>><<lstress>><br><br>
 <<elseif _ghost_ship?.active>>

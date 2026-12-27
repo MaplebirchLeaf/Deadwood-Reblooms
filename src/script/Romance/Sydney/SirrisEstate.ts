@@ -1,4 +1,11 @@
 export default function (maplebirch: typeof window.maplebirch): void {
+  maplebirch.get('Breakthroughs')?.mirrors.register('sirris', {
+    name: ["Sydney's mirror", '悉尼的镜子'],
+    link: ["Climb through Sydney's mirror", '从悉尼的镜子爬出去'],
+    exit: 'Deadwood Reblooms Deviancy Mirror Sirris',
+    available: () => V.Romance.sydney.estate.invited && isLoveInterest('Sydney') && maplebirch.get('Romance')!.sydney.estatePresence.sydney
+  });
+
   maplebirch.tool.patch.location.configure(
     'sirris_estate',
     {

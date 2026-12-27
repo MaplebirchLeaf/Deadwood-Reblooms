@@ -3,32 +3,44 @@
 <<if $location isnot 'park' or $combat is 1 or $replayScene or $statFreeze or $possessed or $stress gte $stressmax or $nextPassage or $nextPassageCheck>>
   <<lanSwitch 'You cannot settle on the bench now.' '你现在没法在长椅上坐下来。'>><br><br>
 <<else>>
-  <<language>>
-    <<option 'EN'>>
-      A wooden bench stands beside the riverside path, its paint worn smooth along the seat. Someone has left a folded newspaper beneath one leg to stop it rocking.
-      <br><br>
-      <<if Weather.precipitation is 'rain'>>
-        The branches catch some of the rain, but drops still patter on the seat. People hurry past with their collars turned up.
-      <<elseif Weather.precipitation is 'snow'>>
-        You brush snow from one end of the seat. Footprints cross the path, some ending in a dog's paw marks beside the river.
-      <<elseif Time.dayState is 'night'>>
-        A lamp shines through the branches. You can hear traffic beyond the trees, and footsteps now and then on the path behind you.
-      <<else>>
-        Joggers pass along the path. A dog strains towards the river until its owner calls it back; the lead brushes against the end of the bench.
-      <</if>>
-    <<option 'CN'>>
-      河边的小径旁有张木长椅，椅面上的漆已经磨得光滑。一条椅腿下垫着叠好的旧报纸，坐上去倒还稳当。
-      <br><br>
-      <<if Weather.precipitation is 'rain'>>
-        头顶的树枝挡住了些雨，仍有水滴落在椅面上。路人竖起衣领，匆匆走过。
-      <<elseif Weather.precipitation is 'snow'>>
-        你拂去椅子一头的积雪。小径上留着来往的脚印，河边还混着几枚狗爪印。
-      <<elseif Time.dayState is 'night'>>
-        路灯从枝叶间透下来。树外传来车声，身后的小径上偶尔响起脚步。
-      <<else>>
-        慢跑的人沿小径经过。一条狗使劲往河边蹿，被主人叫了回来，牵绳擦过长椅的一头。
-      <</if>>
-  <</language>><br><br>
+  <<if $passagePrev is $passage>>
+    <<if Weather.precipitation is 'rain'>>
+      <<lanSwitch 'Cold water trickles down the back of your neck. You shuffle along the bench.' '一滴凉水顺着后颈滑了下去。你往长椅另一头挪了挪。'>>
+    <<elseif Time.dayState is 'night'>>
+      <<lanSwitch 'For a while you watch the reflection of a lamp bob on the river.' '你望着河面，路灯的倒影随水波晃了好一阵。'>>
+    <<else>>
+      <<lanSwitch 'You stretch your legs. A jogger passes you for the second time.' '你伸直双腿。刚才那个跑步的人又从你面前经过了。'>>
+    <</if>><br><br>
+  <<elseif $passagePrev is 'Deadwood Reblooms Raven'>>
+    <<lanSwitch 'You sit back down. The bench creaks.' '你坐了回去，长椅吱呀一响。'>><br><br>
+  <<else>>
+    <<language>>
+      <<option 'EN'>>
+        A wooden bench stands beside the riverside path, its paint worn smooth along the seat. Someone has left a folded newspaper beneath one leg to stop it rocking.
+        <br><br>
+        <<if Weather.precipitation is 'rain'>>
+          The branches catch some of the rain, but drops still patter on the seat. People hurry past with their collars turned up.
+        <<elseif Weather.precipitation is 'snow'>>
+          You brush snow from one end of the seat. Footprints cross the path, some ending in a dog's paw marks beside the river.
+        <<elseif Time.dayState is 'night'>>
+          A lamp shines through the branches. You can hear traffic beyond the trees, and footsteps now and then on the path behind you.
+        <<else>>
+          Joggers pass along the path. A dog strains towards the river until its owner calls it back; the lead brushes against the end of the bench.
+        <</if>>
+      <<option 'CN'>>
+        河边的小径旁有张木长椅，椅面上的漆已经磨得光滑。一条椅腿下垫着叠好的旧报纸，坐上去倒还稳当。
+        <br><br>
+        <<if Weather.precipitation is 'rain'>>
+          头顶的树枝挡住了些雨，仍有水滴落在椅面上。路人竖起衣领，匆匆走过。
+        <<elseif Weather.precipitation is 'snow'>>
+          你拂去椅子一头的积雪。小径上留着来往的脚印，河边还混着几枚狗爪印。
+        <<elseif Time.dayState is 'night'>>
+          路灯从枝叶间透下来。树外传来车声，身后的小径上偶尔响起脚步。
+        <<else>>
+          慢跑的人沿小径经过。一条狗使劲往河边蹿，被主人叫了回来，牵绳擦过长椅的一头。
+        <</if>>
+    <</language>><br><br>
+  <</if>>
   <<set _raven to maplebirch.get('MoreTransformations')?.raven>>
   <<if _raven?.available>>
     <<if _raven.flock.met or _raven.search>>
@@ -38,9 +50,9 @@
       <i class='lblue'><<lanSwitch 'You’ve already looked for the ravens today.' '你今天已经找过渡鸦了。'>></i><br><br>
     <</if>>
   <</if>>
-  <<icon 'raven-shrine/bench.png'>><<lanLink ['Rest a while (0:15)', '歇一会儿 (0:15)'] 'Park'>>
+  <<icon 'raven-shrine/bench.png'>><<lanLink ['Rest a while (0:15)', '歇一会儿 (0:15)'] $passage>>
     <<set $eventskip to 0>><<pass 15>>
-    <<if $passage is 'Deadwood Reblooms Park Bench' and $location is 'park' and !$combat and !$nextPassage and !$nextPassageCheck and !$possessed and !$statFreeze and !$replayScene and $stress lt $stressmax>>
+    <<if $passage is 'Deadwood Reblooms Park Bench' and $location is 'park' and !$combat and !$nextPassage and !$nextPassageCheck and !$possessed and !$statFreeze and !$replayScene and !$frozenValues and $stress lt $stressmax>>
       <<stress `Weather.precipitation is 'rain' ? -1 : -3`>><<tiredness -1>>
     <</if>>
   <</lanLink>><<lstress>><<ltiredness>><br>

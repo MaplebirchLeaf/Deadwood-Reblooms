@@ -1,5 +1,4 @@
-import { events } from '@/module/Finance/Rules';
-import { market as terms } from '@/module/Finance/Rules';
+import { events, market as terms } from '@/module/Finance/Rules';
 import type { Security } from './Securities';
 import type { FinanceState } from '../../Finance';
 
@@ -12,7 +11,6 @@ interface CompanyEvent {
   symbol: string;
   moves: Partial<Record<string, number>>;
   news?: string;
-  module?: string;
 }
 
 export default class CompanyEvents {
@@ -27,10 +25,7 @@ export default class CompanyEvents {
 
   private static get signals(): Record<string, number> {
     const cafe = Math.max(0, Number(V.chef_state) || 0);
-    const street = V.StreetLife;
-    const house = street?.heist?.house_job;
-    const publicBankIncident = street?.heist?.entered === true && (!street.heist.campaign || street.heist.raised_alarm || street.heist.campaign.bank_step >= 6);
-    const factories = V.Finance?.industry?.factories ?? [];
+    const { factories } = V.Finance.industry;
     return {
       cafe,
       suspicion: cafe > 0 ? Number(V.chef_sus) || 0 : 0,
@@ -40,47 +35,29 @@ export default class CompanyEvents {
       orphanage_buyout: Number(V.Finance?.orphanage?.pc_bought_out === true || V.Finance.orphanage.robin_bought_out),
       orphanage_supplies: Number(maplebirch.get('Finance')?.donations.ready('orphanage') ?? false),
       orphanage_dispute: Number(V.Romance?.robin?.bailey_defeated === true),
-      bank_incident: Number(publicBankIncident),
-      bank_reopened: Number(publicBankIncident && street.heist.bank_closed_until >= 0 && Math.floor(Time.days) >= street.heist.bank_closed_until),
-      heist_account_disclosure: Number(street?.heist?.campaign?.aftermath.leads.includes('public_record') === true),
-      heist_dock_incident: Number(street?.heist?.campaign?.dock.alarm === true && street.heist.campaign.dock.stage >= 3),
-      cargo_arrest: Number(street?.bounties?.completed_types?.includes('cargo_raid') ?? false),
-      casino_cash_loss: Number(house?.stage === 'away' || house?.stage === 'paid'),
-      casino_arrest: Number(street?.bounties?.completed_types?.includes('chips') ?? false),
-      cafe_arrest: Number(street?.bounties?.completed_types?.includes('intimidation') ?? false),
-      taxi: V.Transport?.taxi?.completed ?? 0,
-      ...Object.fromEntries(Object.keys(events.supplies.street.targets).map(site => [`street_${site}`, street?.jobs?.deliveries?.[site] ?? 0])),
-      ...Object.fromEntries(Object.keys(events.supplies.factory.targets).map(symbol => [`factory_${symbol}`, factories.reduce((sum, factory) => sum + (factory.supplied?.[symbol] ?? 0), 0)])),
-      ...Object.fromEntries(Object.keys(events.supplies.factory.targets).map(symbol => [`default_${symbol}`, Number(factories.some(factory => factory.unpaid_customers?.includes(symbol)))]))
+      ...Object.fromEntries(events.factory.targets.map(symbol => [`factory_${symbol}`, factories.reduce((sum, factory) => sum + (factory.supplied?.[symbol] ?? 0), 0)])),
+      ...Object.fromEntries(events.factory.targets.map(symbol => [`default_${symbol}`, Number(factories.some(factory => factory.unpaid_customers?.includes(symbol)))]))
     };
   }
 
-  private static get linked(): CompanyEvent[] {
-    return [
-      ...events.linked,
-      ...Object.entries(events.supplies.factory.targets).map(([target, symbol]) => ({
-        id: `default_${target}`,
-        signal: `default_${target}`,
-        threshold: 1,
-        symbol,
-        moves: { [symbol]: events.supplies.factory.default_move },
-        news: 'factory_default'
-      })),
-      ...Object.entries(events.supplies).flatMap(([source, supply]) =>
-        Object.entries(supply.targets).flatMap(([target, symbol]) =>
-          supply.milestones.map(threshold => ({
-            id: `${source}_${target}_${threshold}`,
-            signal: `${source}_${target}`,
-            threshold,
-            symbol,
-            moves: { [symbol]: supply.move },
-            news: `${source}_supply`,
-            module: source === 'street' ? 'StreetLife' : 'Finance'
-          }))
-        )
-      )
-    ];
-  }
+  private static readonly linked: CompanyEvent[] = events.factory.targets.flatMap(symbol => [
+    {
+      id: `default_${symbol}`,
+      signal: `default_${symbol}`,
+      threshold: 1,
+      symbol,
+      moves: { [symbol]: events.factory.default_move },
+      news: 'factory_default'
+    },
+    ...events.factory.milestones.map(threshold => ({
+      id: `factory_${symbol}_${threshold}`,
+      signal: `factory_${symbol}`,
+      threshold,
+      symbol,
+      moves: { [symbol]: events.factory.move },
+      news: 'factory_supply'
+    }))
+  ]);
 
   public static record(market: MarketState, symbol: string, event: string, move: number, day = Math.floor(Time.days), shareChange: number | null = null): NonNullable<MarketState['news']>[number] {
     const news = (market.news ??= []);
@@ -105,7 +82,6 @@ export default class CompanyEvents {
     ];
     for (const { catalog, seen } of sources) {
       for (const event of catalog) {
-        if ((event.module === 'StreetLife' && !maplebirch.get('StreetLife')) || (event.module === 'Transport' && !maplebirch.get('Transport'))) continue;
         if (seen.includes(event.id) || (signals[event.signal] ?? 0) < event.threshold || !securities.some(item => item.symbol === event.symbol)) continue;
         seen.push(event.id);
         for (const [symbol, move] of Object.entries(event.moves)) {
