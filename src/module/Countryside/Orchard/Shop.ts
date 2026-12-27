@@ -3,7 +3,6 @@ import trade from '@/assets/Countryside/orchard/trade.json';
 import { orchard_sites } from './Species';
 import type { OrchardSite } from '../Orchard';
 
-const apricot = 'deadwood_reblooms_apricot';
 const apricotBatch = 3;
 
 export default class Shop {
@@ -53,18 +52,15 @@ export default class Shop {
     const order = state.order;
     const shop = this.orchard.core.get('Romance')?.robin.shop;
     if (!this.open || !shop || !order || this.status !== 'pending') return false;
-    if (this.orchard.inventory.forOrder(order) < order.amount) return false;
     const income = order.price * order.amount;
-    if (!shop.spend(income / 100)) return false;
-    V.foodstuff[order.type].amount -= order.amount;
-    order.status = 'fulfilled';
+    if (!this.orchard.inventory.take(order, () => shop.spend(income / 100))) return false;
     state.orders_completed++;
     state.last_supply_day = Time.days;
     state.restock_credit = trade.restock_discount;
     this.orchard.market.record(order.type, order.amount, income, 'shop');
     const mod = this.orchard.core.get('DeadwoodReblooms')!;
     if (!mod.debug.testing('Countryside') && (Object.keys(orchard_sites) as OrchardSite[]).some(site => state[site].some(tree => tree?.species === order.type && tree.harvests > 0))) {
-      mod.earn('Deadwood Reblooms Orchard Supply');
+      this.orchard.core.once(':passageend', () => mod.earn('Deadwood Reblooms Orchard Supply'));
     }
     this.orchard.core.SugarCube.Wikifier.wikifyEval('<<npcincr Robin love 1>>');
     return true;
@@ -77,19 +73,12 @@ export default class Shop {
 
   public get canShare(): boolean {
     if (this.orchard.core.passage.title !== 'Deadwood Reblooms Orchard Robin Order' || !this.open || (Time.hour === 20 && Time.minute >= 55) || this.orchard.state.apricot_servings > 0) return false;
-    const { amount, reserve } = this.orchard.inventory.balance(apricot);
-    return amount - reserve >= apricotBatch;
-  }
-
-  public get shortage(): number {
-    const contract = this.orchard.state.farm_contract;
-    if (!contract || !this.orchard.inventory.orders(apricot).includes(contract)) return 0;
-    return Math.max(0, contract.amount - this.orchard.inventory.forOrder(contract) + apricotBatch);
+    return this.orchard.inventory.balance('apricot').spare >= apricotBatch;
   }
 
   public share(): boolean {
     if (!this.canShare || V.nextPassage || V.nextPassageCheck || V.eventforced) return false;
-    V.foodstuff[apricot].amount -= apricotBatch;
+    V.foodstuff.apricot.amount -= apricotBatch;
     this.orchard.state.apricot_servings = apricotBatch;
     this.orchard.state.apricot_credit ??= 'ask';
     return true;

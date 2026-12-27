@@ -40,8 +40,17 @@ export abstract class BerryBed extends Beds<Berry> {
     return this.saved.known;
   }
 
-  public get sowingSeason(): boolean {
-    return !!(this.garden && Gardens.berries[this.garden].facility) || this.config.plant_seasons.includes(Time.season);
+  public get learned(): boolean {
+    return V.Countryside?.knowledge.includes('berries');
+  }
+
+  public get seeds(): Berry[] {
+    const { season } = Time;
+    const open = (this.garden && Gardens.berries[this.garden].facility) || this.config.plant_seasons.includes(season);
+    return this.known.filter(type => {
+      const crop = this.config.crops[type];
+      return 'plant_seasons' in crop ? crop.plant_seasons.includes(season) : open;
+    });
   }
 
   public cleared(index: number): boolean {
@@ -59,7 +68,7 @@ export abstract class BerryBed extends Beds<Berry> {
   }
 
   public plant(index: number, type: Berry): boolean {
-    return this.sowingSeason && this.cleared(index) && this.known.includes(type) && this.sow(index, type);
+    return this.cleared(index) && this.seeds.includes(type) && this.sow(index, type);
   }
 
   public remove(index: number): boolean {
@@ -97,7 +106,7 @@ class GardenBerries extends BerryBed {
   public get available(): boolean {
     const estate = this.countryside.core.get('Finance')?.realEstate;
     const { property, facility } = Gardens.berries[this.site];
-    if (!V.Countryside || !estate) return false;
+    if (!this.learned || !estate) return false;
     return facility ? estate.facilitiesAt(property).some(room => room.id === facility) : estate.canVisit(property);
   }
 
@@ -117,7 +126,18 @@ export default class Berries extends BerryBed {
   }
 
   public preInit(): void {
+    // 农场浆果随果园逐日生长，先采收再算下一天。住宅花园仍按原来的日程。
     this.observe('berries', Object.values(this.gardens));
+  }
+
+  public gather(): Partial<Record<Berry, number>> {
+    const kept: Partial<Record<Berry, number>> = {};
+    for (const index of this.state.plots.keys()) {
+      const crop = this.collect(index);
+      if (crop) kept[crop.type] = (kept[crop.type] ?? 0) + crop.amount;
+    }
+    for (const [type, amount] of Object.entries(kept)) this.countryside.core.SugarCube.Wikifier.wikifyEval(`<<tending_give '${type}' ${amount}>>`);
+    return kept;
   }
 
   public get state(): BerryState {
@@ -125,7 +145,7 @@ export default class Berries extends BerryBed {
   }
 
   public get available(): boolean {
-    return !!V.Countryside?.orchard && this.countryside.orchard.available('farm');
+    return this.learned && (this.countryside.orchard.available('farm') || V.alexFarm.upgrades.woodland >= 1);
   }
 
   public discover(type: string): boolean {

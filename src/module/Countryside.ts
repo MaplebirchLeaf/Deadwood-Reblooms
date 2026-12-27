@@ -1,18 +1,20 @@
 import type { Module } from '@scml-dol-maplebirch/types';
 import yaml from '@/assets/State/Countryside.yaml';
 import achievements from '@/assets/Countryside/achievements.json';
-import convertOrchard from '@/migrations/Countryside';
+import convertCountryside from '@/migrations/Countryside';
 import Gardens from './Finance/Property/Gardens';
 import Apiary, { type ApiaryGarden, type ApiaryState } from './Countryside/Apiary';
 import Berries, { type BerryState } from './Countryside/Berries';
 import CafeSupply, { type CafeOrder } from './Countryside/CafeSupply';
 import Debug from './Countryside/Debug';
 import Inventory from './Countryside/Inventory';
+import Lessons, { type Subject } from './Countryside/Lessons';
 import Mushrooms, { type MushroomState } from './Countryside/Mushrooms';
 import Orchard, { type OrchardSite, type OrchardState } from './Countryside/Orchard';
 import { orchard_sites } from './Countryside/Orchard/Species';
 
 export interface CountrysideState {
+  knowledge: Subject[];
   orchard: OrchardState;
   berries: BerryState;
   blueberries?: { day: number; amount: number; seeds: boolean };
@@ -25,6 +27,7 @@ export interface CountrysideState {
 export default class Countryside implements Module {
   public readonly defaults: CountrysideState;
   public readonly inventory = new Inventory();
+  public readonly lessons = new Lessons(this);
   public readonly orchard: Orchard;
   public readonly berries: Berries;
   public readonly mushrooms: Mushrooms;
@@ -48,28 +51,58 @@ export default class Countryside implements Module {
     ) as typeof berries.gardens;
     this.orchard = new Orchard(this);
     this.berries = new Berries(this);
+    berries.plots = Array(Object.keys(this.berries.config.crops).length).fill(null);
     this.mushrooms = new Mushrooms(this);
   }
 
   public preInit(): void {
     const { core, defaults } = this;
     core.on(':variable', source => {
+      if (source === 'backComp') convertCountryside();
       core.utils.fill(V, { Countryside: defaults });
-      if (source === 'backComp') convertOrchard(V.Countryside.orchard);
       this.orchard.growth.expand();
     });
     this.orchard.preInit();
     this.berries.preInit();
     this.mushrooms.preInit();
-    for (const { id, ...config } of achievements) core.tool.patch.feats.add(id, config);
-    const mod = core.get('DeadwoodReblooms')!;
-    core.dynamic.State.add('append', 'deadwood-reblooms-countryside-feats', {
-      cond: () => !V.statFreeze && !V.frozenValues && !V.replayScene && !!V.feats?.currentSave && !mod.debug.testing('Countryside'),
-      action: () => {
-        if (this.orchard.state.orders_completed >= 8 && this.apiary.skilled && this.orchard.winery.skilled) mod.earn('Deadwood Reblooms From Blossom to Bottle');
-      }
-    });
+    for (const { id, ...config } of achievements) {
+      if (id === 'Deadwood Reblooms Orchard Supply' && !core.get('Romance')) continue;
+      core.tool.patch.feats.add(id, config);
+    }
     this.debug.register();
+  }
+
+  // 田园的基础产量对应原版默认的五倍收成。成熟时结算，采收时不再计算。
+  public yield(amount: number): number {
+    const bonus = V.backgroundTraits.includes('greenthumb') ? 1.2 : 1;
+    return Math.max(1, Math.trunc(amount * bonus * (V.settings.tendingYieldModifier / 5)));
+  }
+
+  public get sluiceOpen(): boolean {
+    return (
+      V.alexFarm.stage >= 12 &&
+      V.alexFarm.upgrades.irrigatedFields >= 9 &&
+      !this.orchard.farmInterrupted &&
+      !V.combat &&
+      !V.possessed &&
+      !V.replayScene &&
+      !V.statFreeze &&
+      !V.frozenValues &&
+      !V.eventforced &&
+      !V.nextPassage &&
+      !V.nextPassageCheck &&
+      !isPregnancyEnding() &&
+      Weather.dayState !== 'night' &&
+      !['storm', 'thunderstorm'].includes(Weather.name)
+    );
+  }
+
+  public get alexHere(): boolean {
+    if (V.worn.face.type.includes('gag')) return false;
+    if (V.passage === 'Farm Upgrades') return this.orchard.atDesk;
+    if (C.npc.Alex.init !== 1 || C.npc.Alex.state !== 'active') return false;
+    const job = V.alexFarm.workday?.alexTask;
+    return (V.passage === 'Farm Work' && job === 'relax') || (V.passage === 'Farm Woodland' && job === 'woodland');
   }
 
   public canTend(dayState: string = Weather.dayState): boolean {

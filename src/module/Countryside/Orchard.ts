@@ -1,4 +1,5 @@
 import type Countryside from '../Countryside';
+import Trellis, { type Vine } from './Orchard/Trellis';
 import Growth from './Orchard/Growth';
 import Worker from './Orchard/Worker';
 import Shop from './Orchard/Shop';
@@ -8,7 +9,19 @@ import Staff, { type OrchardStaffState } from './Orchard/Staff';
 import Winery, { type WineryState } from './Orchard/Winery';
 import Projects from './Orchard/Projects';
 import Partnership, { type PartnershipState } from '../Finance/Partnership';
-import { species, orchard_sites, clearing_step_minutes, moisture_days, fertiliser_days, type OrchardTree, type OrchardSoil, type OrchardSpecies, type OrchardFruit } from './Orchard/Species';
+import {
+  species,
+  fruit,
+  type Grape,
+  orchard_sites,
+  clearing_step_minutes,
+  moisture_days,
+  fertiliser_days,
+  type OrchardTree,
+  type OrchardSoil,
+  type OrchardSpecies,
+  type OrchardFruit
+} from './Orchard/Species';
 
 export type OrchardSite = keyof typeof orchard_sites;
 export type OrchardTool = 'plant' | 'water' | 'fertiliser' | 'harvest' | 'shovel';
@@ -28,6 +41,7 @@ export interface OrchardState extends Record<OrchardSite, (OrchardTree | null)[]
   projects: { queue: { id: string; level: number }[]; paused: boolean; day: number };
   staff: OrchardStaffState;
   winery: WineryState;
+  vines: Partial<Record<Grape, Vine>>;
   site: OrchardSite;
   tool: OrchardTool;
   selected: number;
@@ -81,7 +95,8 @@ export default class Orchard {
   private raidDay = 0;
   public readonly projects = new Projects(this);
   public readonly partnership: Partnership;
-  public readonly species = species;
+  public readonly fruit = fruit;
+  public readonly trellis = new Trellis(this);
   public readonly growth = new Growth(this);
   public readonly worker = new Worker(this);
   public readonly shop = new Shop(this);
@@ -115,7 +130,9 @@ export default class Orchard {
       precip: 'rain',
       onEnter: () => {
         // 跨日先算完昨天的生长。同一天的阵雨只浇水，不再结算雇工和订单。
-        if (this.state.day === Math.floor(Time.date.timeStamp / TimeConstants.secondsPerDay)) this.growth.water(true);
+        if (this.state.day !== Math.floor(Time.date.timeStamp / TimeConstants.secondsPerDay)) return;
+        this.growth.water(true);
+        this.countryside.berries.advance(this.state.day);
       }
     });
     this.core.dynamic.Time.add('onBefore', 'deadwood-reblooms-orchard-sync', {
@@ -169,7 +186,7 @@ export default class Orchard {
         C.npc.Tsukihan.love >= 10 &&
         V.location === 'forest_raven_shrine'
       );
-    if (site === 'farm') return V.alexFarm.stage >= 12 && this.atDesk;
+    if (site === 'farm') return V.alexFarm.stage >= 12 && this.atDesk && !V.worn.face.type.includes('gag');
     return ['monk', 'priest'].includes(V.temple_rank) && V.temple_garden >= 100;
   }
 
@@ -284,7 +301,7 @@ export default class Orchard {
     return this.state.known.includes(type) && !!setup.foodstuff[type] && species[type].plant_seasons.includes(Time.season);
   }
 
-  public discover(type: string, source: 'fruit' | 'alex'): boolean {
+  public discover(type: string, source: (typeof species)[OrchardSpecies]['seed_source']): boolean {
     const key = type as OrchardSpecies;
     if (!V.Countryside?.orchard || V.replayScene || V.statFreeze || species[key]?.seed_source !== source || !setup.foodstuff[type] || this.state.known.includes(key)) return false;
     const { known, seed } = this.state;
@@ -326,6 +343,7 @@ export default class Orchard {
       const gameDay = state.day - first;
       if (!finance && state.partnership.agreed) this.partnership.settle(gameDay);
       const interrupted = !!fight || (!!happenedWhilePcAway && state.day >= this.raidDay);
+      if (this.countryside.berries.state.day < state.day) this.countryside.berries.advance(state.day);
       this.worker.shift(state.day, gameDay, interrupted);
       this.winery.advance(state.day, interrupted);
       this.staff.advance(gameDay, state.day === today);

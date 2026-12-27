@@ -1,12 +1,13 @@
 import type Orchard from '../Orchard';
-import { moisture_days, species, type OrchardFruit } from './Species';
+import type { Berry } from '../Berries';
+import { moisture_days, species, type Grape, type OrchardFruit } from './Species';
 
 interface WorkerReport {
   day: number;
   watered: number;
   fertilised: number;
   no_fertiliser: boolean;
-  kept: Partial<Record<OrchardFruit, number>>;
+  kept: Partial<Record<OrchardFruit | Berry, number>>;
   irrigation: boolean;
   rain: boolean;
   off_season: boolean;
@@ -21,6 +22,10 @@ export default class Worker {
   public readonly wage = 25000;
 
   public constructor(private readonly orchard: Orchard) {}
+
+  public get skilled(): boolean {
+    return (V.per_npc?.deadwood_orchard_worker?.orchard_shifts ?? 0) >= 14;
+  }
 
   public get candidate(): boolean {
     return !this.orchard.state.worker.hired && !!V.per_npc?.deadwood_orchard_worker;
@@ -140,7 +145,7 @@ export default class Worker {
     report.irrigation = this.orchard.irrigated && this.orchard.state.irrigation_since <= morning;
     // 跨过 8:00 的 pass 会在结束时结算。只使用当天早班时段的雨水，不倒填历史天气。
     report.rain = day === Math.floor(Time.date.timeStamp / 86400) && Time.date.hour === 8 && Weather.precipitation === 'rain';
-    const skilled = (npc.orchard_shifts ?? 0) >= 14;
+    const { skilled } = this;
     this.orchard.state.farm.forEach((tree, index) => {
       if (!tree || !this.orchard.cleared('farm', index)) return;
       if (tree.moisture === 0) {
@@ -159,6 +164,20 @@ export default class Worker {
         for (const [type, amount] of Object.entries(receipt?.kept ?? {})) report.kept[type as OrchardFruit] = (report.kept[type as OrchardFruit] ?? 0) + amount!;
       }
     });
+    const { vines } = this.orchard.state;
+    for (const type of Object.keys(vines) as Grape[]) {
+      const vine = vines[type]!;
+      if (vine.ripe) {
+        if (worker.pick) report.kept[type] = this.orchard.trellis.pick(type, vine);
+        else report.left_fruit = true;
+      }
+      if (!vine.ripe && !vine.moisture && season !== 'winter') {
+        vine.moisture = moisture_days;
+        if (!report.irrigation && !report.rain) report.watered++;
+      }
+    }
+    const { berries } = this.orchard.countryside;
+    if (worker.pick && skilled && report.irrigation && berries.learned && berries.state.day === day) Object.assign(report.kept, berries.gather());
     const carrier = worker.haul && this.orchard.carrier;
     if (carrier && finance && V.Finance.bank.debit_card) {
       const delivery = this.orchard.market.haul(gameDay, finance, this.orchard.winery.plan(day, finance));

@@ -1,0 +1,47 @@
+:: Deadwood Reblooms Crop Seeds Widgets [widget]
+<<widget 'deadwood-reblooms-crop-seeds'>>
+  <<if pcAreArmsBound('both')>><<exit>><</if>>
+  <<if $passage is 'Coast Path Farmland'>>
+    <<if $plants_known.includes('cabbage') and !$plants_known.includes('leek')>>
+      <<foodstufficon 'leek'>><<lanLink ['Search for leek seeds (0:30)', '寻找韭葱种子 (0:30)'] 'Deadwood Reblooms Crop Seeds'>>
+        <<run $plants_known.pushUnique('leek')>><<tending 6>><<pass 30>>
+      <</lanLink>><<gtending>><br>
+    <</if>>
+  <<elseif $passage is 'Residential Thicket Blackberries'>>
+    <<set _patch to maplebirch.get('Countryside').berries>>
+    <<if $tendingSuccess and ['summer', 'autumn'].includes(Time.season) and !_patch.known.includes('blackcurrant')>>
+      <<lanSwitch 'Beyond the brambles, a branch laden with blackcurrants has taken root where it touches the ground.' '荆棘后面垂着一串串黑加仑。有根枝条拖到了地上，已经生了根。'>><br>
+      <<foodstufficon 'blackcurrant'>><<linkreplace `lanSwitch('Take the rooted branch', '挖走这株小苗')`>>
+        <<if _patch.discover('blackcurrant')>>
+          <span class='gold'><<lanSwitch 'You can now grow blackcurrants.' '你现在可以种黑加仑了。'>></span><<run updateMoment()>>
+        <</if>>
+      <</linkreplace>><br><br>
+    <</if>>
+  <<elseif ['spring', 'summer'].includes(Time.season) and !maplebirch.get('Countryside').berries.known.includes('gooseberry')>>
+    <<foodstufficon 'gooseberry'>><<lanLink ['Pick gooseberries (0:10)', '摘醋栗 (0:10)'] 'Deadwood Reblooms Crop Seeds'>>
+      <<silently>><<tending_pick 'gooseberry' 3 6>><</silently>><<pass 10>>
+    <</lanLink>><br>
+  <</if>>
+<</widget>>
+
+:: Deadwood Reblooms Crop Seeds
+<<effects>>
+<<if previous() is 'Farm Woodland'>>
+  <<lanSwitch 'By the newly cleared path, a few red berries hang beneath the leaves. The first one comes away so easily you nearly drop it.' '刚清出来的小路边，几颗红果子藏在叶子底下。头一颗一碰就脱了蒂，险些掉在地上。'>>
+  <br><br>
+  <<foodstufficon 'raspberry'>><span class='gold'><<lanSwitch 'You save some raspberry seeds.' '你留了些覆盆子种子。'>></span>
+  <br><br>
+  <<lanLink ['Next', '继续'] 'Farm Woodland'>><<set $eventskip to 1>><</lanLink>>
+<<elseif previous() is 'Coast Path Farmland'>>
+  <<lanSwitch 'The wind has stripped most of the seed heads bare. You cup a hand beneath one and tap the stalk. A few black seeds fall into your palm.' '海风把花球上的种子吹得没剩几粒了。你伸手在底下接着，轻轻一弹花茎，几粒黑籽落进掌心。'>>
+  <br><br>
+  <span class="gold"><<lanSwitch 'You can now grow <<foodstufficon "leek">> leeks.' '你现在可以种植<<foodstufficon "leek">>韭葱了。'>></span>
+  <br><br>
+  <<lanLink ['Next', '继续'] 'Coast Path Farmland'>><</lanLink>>
+<<else>>
+  <<lanSwitch 'You lift a thorny branch. You pop a pale green berry into your mouth. It’s sour enough to make your eyes water.' '你挑起一根带刺的枝条，底下挂着几颗浅绿色的醋栗。你尝了一颗，酸得眼泪都出来了。'>>
+  <br><br>
+  <<foodstufficon 'gooseberry'>><span class='gold'><<lanSwitch 'You save some gooseberry seeds.' '你留了些醋栗种子。'>></span>
+  <br><br>
+  <<lanLink ['Next', '继续'] 'Residential Thicket'>><</lanLink>>
+<</if>>

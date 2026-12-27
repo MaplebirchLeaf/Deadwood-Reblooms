@@ -132,7 +132,14 @@ declare global {
   }
 
   interface Window {
+    gwylanStatusCheck(): void;
     playerOwnsFishingRod(): boolean;
+    fishingLocationDisplayName(location: string): string;
+    debugDiscoverAllFishing(): void;
+    baitShopOpen(): boolean;
+    fishingChangeBaitFromDropdown(bait: string): void;
+    onBaitLoss(): void;
+    gwylanRequestMet(): boolean;
     resetClothingState(slot: string): void;
     clothesReturnLocation(item: HandItem): string;
     baileyConfiscationPool(): { clothing: { name: string }[] };

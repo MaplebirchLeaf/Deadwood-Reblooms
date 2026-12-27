@@ -2,7 +2,7 @@ import terms from '@/assets/Countryside/orchard/winery.json';
 import type Orchard from '../Orchard';
 import type Finance from '../../Finance';
 
-export type WineRecipe = 'cider' | 'perry' | 'plum_wine' | 'cherry_wine' | 'mead';
+export type WineRecipe = 'cider' | 'perry' | 'plum_wine' | 'cherry_wine' | 'gooseberry_wine' | 'mead' | 'red_wine' | 'white_wine';
 
 export interface WineBatch {
   id: number;
@@ -50,6 +50,7 @@ export interface WineryState {
 
 export default class Winery {
   public readonly terms = terms;
+  public readonly recipes = Object.fromEntries(terms.recipes.map(recipe => [recipe.id, recipe]));
 
   public constructor(private readonly orchard: Orchard) {}
 
@@ -58,7 +59,7 @@ export default class Winery {
   }
 
   public get available(): boolean {
-    return !!V.Countryside?.orchard?.winery && this.orchard.available('farm');
+    return V.Countryside?.knowledge.includes('wine') && this.orchard.available('farm');
   }
 
   public get canOperate(): boolean {
@@ -101,11 +102,15 @@ export default class Winery {
     return Object.values(this.state.shop_stock).reduce((total, amount) => total + amount, 0);
   }
 
+  public get cabinet(): boolean {
+    return this.state.shop_enabled && !!this.orchard.core.get('Romance');
+  }
+
   public get canSupply(): boolean {
     return (
       this.available &&
       this.state.installed &&
-      this.state.shop_enabled &&
+      this.cabinet &&
       !V.nextPassage &&
       !V.nextPassageCheck &&
       this.orchard.core.passage.title === 'Deadwood Reblooms Orchard Robin Wine' &&
@@ -124,18 +129,12 @@ export default class Winery {
     return this.canOperate && this.prepare(recipe, Time.date.timeStamp, Time.days) === 'started';
   }
 
-  /** 酿造、自动作业与界面共用可用原料，不占用保留量和有效订单。 */
-  public spare(recipe: WineRecipe, day: number): number {
-    const data = terms.recipes.find(item => item.id === recipe);
-    return data ? this.orchard.inventory.balance(data.ingredient, day).spare : 0;
-  }
-
   private prepare(recipe: WineRecipe, timestamp: number, day: number): 'full' | 'fruit' | 'funds' | 'started' {
-    const data = terms.recipes.find(item => item.id === recipe);
+    const data = this.recipes[recipe];
     if (this.state.batches.length >= terms.barrel_capacity) return 'full';
-    if (!data || this.orchard.inventory.balance(data.ingredient, day).spare < terms.ingredients_per_batch) return 'fruit';
+    if (!data || this.orchard.inventory.balance(data.ingredient, day).spare < data.amount) return 'fruit';
     if (!this.pay(terms.batch_cost)) return 'funds';
-    V.foodstuff[data.ingredient].amount -= terms.ingredients_per_batch;
+    V.foodstuff[data.ingredient].amount -= data.amount;
     this.state.batches.push({ id: this.state.next_id++, recipe, bottles: terms.bottles_per_batch, ready_at: timestamp + data.days * 86400 });
     return 'started';
   }
@@ -159,7 +158,7 @@ export default class Winery {
   }
 
   public sell(recipe: WineRecipe, amount: number): boolean {
-    const data = terms.recipes.find(item => item.id === recipe);
+    const data = this.recipes[recipe];
     if (!data || !this.canSell || !Number.isSafeInteger(amount) || amount < 1 || amount > this.saleRemaining || amount > this.state.stock[recipe] - this.state.reserve[recipe]) return false;
     const day = Math.floor(Time.date.timeStamp / 86400);
     if (this.state.sold_day !== day) {
@@ -184,7 +183,7 @@ export default class Winery {
   }
 
   private deliver(recipe: WineRecipe, fee = 0): boolean {
-    const data = terms.recipes.find(item => item.id === recipe);
+    const data = this.recipes[recipe];
     const shop = this.orchard.core.get('Romance')?.robin.shop;
     if (!data || !shop || this.shopStock + terms.shop_supply_quantity > terms.shop_stock_limit || this.state.stock[recipe] - this.state.reserve[recipe] < terms.shop_supply_quantity) return false;
     const income = data.wholesale * terms.shop_supply_quantity;
@@ -197,12 +196,12 @@ export default class Winery {
     return true;
   }
 
-  /** 早班装车前，按 9:00 能装瓶、能付钱的桶数留料。实际投料仍以开工时为准。 */
+  /** 按 9:00 的空桶和预算留料。暂时开不了工也要攒够下一桶，免得每次采收都被运走。 */
   public plan(day: number, finance: Finance) {
     const { automation, batches, installed } = this.state;
     const shift = day * 86400 + terms.automation_hour * 3600;
     if (!installed || !automation.ready_at || !automation.recipe || day <= automation.report.day || shift < automation.ready_at) return;
-    const { ingredient } = terms.recipes.find(item => item.id === automation.recipe)!;
+    const { ingredient, amount } = this.recipes[automation.recipe];
     const afford = finance.payment.budget('orchard');
     let slots = terms.barrel_capacity - batches.length;
     if (automation.bottle) {
@@ -213,10 +212,11 @@ export default class Winery {
       }
     }
     const gameDay = Math.floor((shift - Time.startDate.timeStamp) / 86400);
-    const capacity = Math.min(slots, Math.floor(this.spare(automation.recipe, gameDay) / terms.ingredients_per_batch));
+    const { spare } = this.orchard.inventory.balance(ingredient, gameDay);
+    const capacity = Math.min(slots, Math.floor(spare / amount));
     let count = 0;
     while (count < capacity && afford(terms.batch_cost)) count++;
-    return { ingredient, amount: count * terms.ingredients_per_batch };
+    return { ingredient, amount: count ? count * amount : Math.min(spare, amount) };
   }
 
   /** 与果园 8:00 的采收逐日交错，历史装瓶只取当时已熟的桶，不能把未来收成投进过去。 */
@@ -236,13 +236,13 @@ export default class Winery {
         expenses: 0,
         bottling: line.bottle ? (stopped ?? 'waiting') : 'off',
         brewing: line.recipe ? (stopped ?? 'full') : 'off',
-        delivery: line.supply ? 'deferred' : 'off'
+        delivery: line.supply && this.cabinet ? 'deferred' : 'off'
       };
       if (!stopped) this.brew(shift);
     }
     const report = line.report;
     // 配送沿用早班的安排。当天可以补齐余量，不补送往日的酒。
-    if (today && report.delivery !== 'off' && report.supplied < terms.automation_supply_limit) report.delivery = stopped ?? this.dispatch();
+    if (today && report.delivery !== 'off' && report.supplied < terms.automation_supply_limit && this.cabinet) report.delivery = stopped ?? this.dispatch();
     const spent = this.state.expenses - expenses;
     line.expenses += spent;
     report.expenses += spent;
@@ -270,8 +270,8 @@ export default class Winery {
   }
 
   private dispatch(): keyof typeof terms.automation_status {
-    const robin = this.orchard.core.get('Romance')?.robin;
-    if (!this.state.shop_enabled || !V.Romance?.robin?.shop || !robin) return 'shop';
+    const robin = this.orchard.core.get('Romance')!.robin;
+    if (!V.Romance.robin.shop) return 'shop';
     if (Time.hour >= 21 || !robin.available || C.npc.Robin.trauma >= 80 || maplebirch.npc.Schedule.get('Robin').location !== 'shop') return 'absent';
     const { stock, reserve, automation } = this.state;
     const { report } = automation;
@@ -295,15 +295,14 @@ export default class Winery {
 
   /** 自用可取保留的酒，邀请、人物在场与同意由实际互动的 Twee 决定。 */
   public take(recipe: WineRecipe): boolean {
-    if (!terms.recipes.some(item => item.id === recipe) || !V.Countryside?.orchard?.winery || !this.state.installed || V.statFreeze || V.replayScene || V.combat === 1 || this.state.stock[recipe] < 1)
-      return false;
+    if (!this.recipes[recipe] || !V.Countryside?.orchard?.winery || !this.state.installed || V.statFreeze || V.replayScene || V.combat === 1 || this.state.stock[recipe] < 1) return false;
     this.state.stock[recipe]--;
     return true;
   }
 
   public pack(recipe: WineRecipe): boolean {
     if (!this.canOperate) return false;
-    const data = terms.recipes.find(item => item.id === recipe);
+    const data = this.recipes[recipe];
     const product = data && V.foodstuff?.[data.product];
     if (!product || !Number.isSafeInteger(product.amount + 1) || product.amount < 0 || !this.take(recipe)) return false;
     product.amount++;
@@ -329,7 +328,7 @@ export default class Winery {
 
   /** 销售额与运费分列，明细和到手货款记净额。 */
   private recordSale(recipe: WineRecipe, amount: number, source: 'wholesale' | 'robin', fee = 0): void {
-    const income = terms.recipes.find(item => item.id === recipe)!.wholesale * amount;
+    const income = this.recipes[recipe].wholesale * amount;
     this.orchard.core.SugarCube.Wikifier.wikifyEval(`<<money ${income - fee} 'orchard'>>`);
     this.state.income += income;
     this.state.expenses += fee;

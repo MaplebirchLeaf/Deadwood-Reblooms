@@ -3,19 +3,27 @@
   <<set _countryside to maplebirch.get('Countryside')>>
   <<set _planting_target to { 'Farm Work': 'Farm Fields', 'Farm Woodland': 'Farm Work', 'Temple Garden': 'Temple' }[$passage]>>
   <<if !_countryside or (_planting_target and !maplebirch.get('DeadwoodReblooms').link(_planting_target))>><<exit>><</if>>
+  <<set _raspberries to $passage is 'Farm Woodland' and $alexFarm.workday.woodlandTended gt 0 and ['summer', 'autumn'].includes(Time.season)
+    and !_countryside.berries.known.includes('raspberry') and _countryside.canTend()>>
+  <<if _raspberries>>
+    <<foodstufficon 'raspberry'>><<lanLink ['Pick wild raspberries (0:10)', '摘野生覆盆子 (0:10)'] 'Deadwood Reblooms Crop Seeds'>>
+      <<silently>><<tending_pick 'raspberry' 3 6>><</silently>><<farm_count 10>><<pass 10>>
+    <</lanLink>><br>
+  <</if>>
   <<if $passage is 'Farm Woodland' and _countryside.mushrooms.canWork>>
     <<icon 'countryside/mushroom-log.png'>><<lanLink ['Mushroom beds (0:02)', '菌床 (0:02)'] 'Deadwood Reblooms Mushroom Beds'>><<pass 2>><</lanLink>><br>
   <</if>>
   <<set _apiary to _countryside.apiary>>
-  <<if _apiary.canAsk>>
-    <<icon 'countryside/apiary.png'>><<lanLink ['Ask Alex about keeping bees (0:05)', '问艾利克斯能不能养蜂 (0:05)'] 'Deadwood Reblooms Farm Apiary'>>
-      <<if maplebirch.get('Countryside').apiary.ask()>><<pass 5>><</if>>
-    <</lanLink>><br>
-  <<elseif _apiary.canVisit and (['Farm Woodland', 'Deadwood Reblooms Orchard'].includes($passage) or ($passage is 'Farm Work' and !$alexFarm.upgrades.woodland))>>
+  <<if $passage is 'Farm Woodland' or $passage is 'Farm Work'>><<deadwood-reblooms-farm-advice _countryside>><</if>>
+  <<if _apiary.canVisit and (['Farm Woodland', 'Deadwood Reblooms Orchard'].includes($passage) or ($passage is 'Farm Work' and !$alexFarm.upgrades.woodland))>>
     <<set _hive_label to _apiary.state.hives.length ? ['Check the hives (0:02)', '去看蜂箱 (0:02)'] : ['Clearing at the edge of the wood (0:02)', '林缘空地 (0:02)']>>
     <<icon 'countryside/apiary.png'>><<lanLink _hive_label 'Deadwood Reblooms Farm Apiary'>><<pass 2>><</lanLink>><br>
   <</if>>
-  <<if $passage is 'Farm Woodland' and (_countryside.mushrooms.canWork or _apiary.canVisit)>>
+  <<set _early_berries to $passage is 'Farm Woodland' and !_countryside.orchard.available('farm') and _countryside.berries.canWork>>
+  <<if _early_berries>>
+    <<icon 'countryside/berry-canes.png'>><<lanLink ['Berry beds (0:01)', '浆果畦 (0:01)'] 'Deadwood Reblooms Berry Patch'>><<pass 1>><</lanLink>><br>
+  <</if>>
+  <<if $passage is 'Farm Woodland' and (_raspberries or _countryside.mushrooms.canWork or _apiary.canVisit or _lessons.length or _ask_bees or _early_berries)>>
     <br>
   <<elseif ['Farm Work', 'Temple Garden', 'Deadwood Reblooms Farm Apiary'].includes($passage) and $stress lt $stressmax>>
     <<set _orchard_site to $passage is 'Temple Garden' ? 'temple' : 'farm'>>
@@ -34,17 +42,32 @@
   <</if>>
 <</widget>>
 
+<<widget 'deadwood-reblooms-farm-advice'>>
+  <<set _ask_trees to $passage is 'Farm Upgrades' and _args[0].orchard.ready('farm'), _ask_bees to $Countryside.knowledge.includes('bees') and _args[0].apiary.canAsk>>
+  <<if _ask_trees>>
+    <<icon 'orchard/orchard.png'>><<lanLink ['Ask about planting fruit trees', '问能不能种果树'] 'Deadwood Reblooms Orchard Opening'>>
+      <<set $Countryside.orchard.site to 'farm'>>
+    <</lanLink>><br>
+  <</if>>
+  <<deadwood-reblooms-countryside-lessons>>
+  <<if _ask_bees>>
+    <<icon 'countryside/apiary.png'>><<lanLink ['Ask Alex about keeping bees (0:05)', '问艾利克斯能不能养蜂 (0:05)'] 'Deadwood Reblooms Farm Apiary'>>
+      <<if maplebirch.get('Countryside').apiary.ask()>><<pass 5>><</if>>
+    <</lanLink>><br>
+  <</if>>
+<</widget>>
+
 <<widget 'deadwood-reblooms-lake-blueberries'>>
   <<if $Countryside.blueberries?.day isnot Math.floor(Time.days)
     and !$foresthunt and !$combat and !$possessed and !$eventforced and !$nextPassage and !$nextPassageCheck
     and !$replayScene and !$statFreeze and !$frozenValues and !pcAreArmsBound('both')
-    and setup.foodstuff.deadwood_reblooms_blueberry and maplebirch.get('DeadwoodReblooms').link('Lake Fishing Rock')>>
+    and setup.foodstuff.blueberry and maplebirch.get('DeadwoodReblooms').link('Lake Fishing Rock')>>
     <<icon 'countryside/pick-berries.png'>><<lanLink ['Pick blueberries (0:10)', '摘蓝莓 (0:10)'] 'Deadwood Reblooms Lake Blueberries'>>
       <<if $Countryside.blueberries?.day isnot Math.floor(Time.days)>>
         <<pass 10>>
-        <<set _blueberry_known to $Countryside.berries.known.includes('deadwood_reblooms_blueberry')>>
-        <<silently>><<tending_pick 'deadwood_reblooms_blueberry' 3 6>><</silently>>
-        <<set $Countryside.blueberries to { day: Math.floor(Time.days), amount: _tending_amount, seeds: !_blueberry_known and $Countryside.berries.known.includes('deadwood_reblooms_blueberry') }>>
+        <<set _blueberry_known to $Countryside.berries.known.includes('blueberry')>>
+        <<silently>><<tending_pick 'blueberry' 3 6>><</silently>>
+        <<set $Countryside.blueberries to { day: Math.floor(Time.days), amount: _tending_amount, seeds: !_blueberry_known and $Countryside.berries.known.includes('blueberry') }>>
       <</if>>
     <</lanLink>><br><br>
   <</if>>
@@ -67,7 +90,7 @@
 <<effects>>
 <<if previous() is 'Lake Waterfall' and $Countryside.blueberries?.amount>>
   <<lanSwitch 'You part the leaves. The ripe blueberries come away at a touch.' '你拨开叶子，熟透的蓝莓一碰就掉了下来。'>><br>
-  <<foodstufficon 'deadwood_reblooms_blueberry'>><<lanSwitch 'Blueberries' '蓝莓'>> × <<= $Countryside.blueberries.amount>>
+  <<foodstufficon 'blueberry'>><<lanSwitch 'Blueberries' '蓝莓'>> × <<= $Countryside.blueberries.amount>>
   <<if $Countryside.blueberries.seeds>>
     <br><span class='gold'><<lanSwitch 'You save some seeds.' '你留了些种子。'>></span>
   <</if>>

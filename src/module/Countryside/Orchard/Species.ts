@@ -20,11 +20,13 @@ export interface OrchardSoil {
 }
 
 export type OrchardSpecies = keyof typeof data;
-export type OrchardFruit = OrchardSpecies | 'blood_lemon';
+export const { trellis } = rules;
+export type Grape = keyof typeof trellis.varieties;
+export type OrchardFruit = OrchardSpecies | 'blood_lemon' | Grape;
 
 interface OrchardSpeciesData {
   name: string[];
-  seed_source: 'fruit' | 'alex';
+  seed_source: 'fruit' | 'alex' | 'regular';
   yield_multiplier: number;
   sapling_days: number;
   mature_days: number;
@@ -36,7 +38,13 @@ interface OrchardSpeciesData {
 
 /** 果树、种源和贴图共用食品目录的 ID。 */
 export const species = data as Record<OrchardSpecies, OrchardSpeciesData>;
-export const fruit_types = [...Object.keys(species), 'blood_lemon'] as OrchardFruit[];
+export const fruit = {
+  ...species,
+  blood_lemon: { name: ['Blood lemon', '血柠'], fruit_seasons: species.lemon.fruit_seasons },
+  red_grapes: { ...trellis.varieties.red_grapes, fruit_seasons: trellis.fruit_seasons },
+  white_grapes: { ...trellis.varieties.white_grapes, fruit_seasons: trellis.fruit_seasons }
+};
+export const fruit_types = Object.keys(fruit) as OrchardFruit[];
 
 interface OrchardLayout {
   plots: number;

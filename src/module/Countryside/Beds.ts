@@ -33,9 +33,8 @@ export default abstract class Beds<Crop extends string> {
   public abstract get state(): BedState<Crop>;
   public abstract get available(): boolean;
 
-  protected observe(key: string, others: Beds<Crop>[]): void {
+  protected observe(key: string, beds: Beds<Crop>[]): void {
     const { dynamic } = this.countryside.core;
-    const beds = [this, ...others];
     const advance = () => {
       if (!V.Countryside || !V.alexFarm) return;
       for (const bed of beds) bed.advance();
@@ -72,10 +71,9 @@ export default abstract class Beds<Crop extends string> {
     return !!this.property && (this.countryside.core.get('Finance')?.realEstate.staff.canTend(this.property, date) ?? false);
   }
 
-  public advance(): void {
+  public advance(today = Math.floor(Time.date.timeStamp / 86400)): void {
     if (V.replayScene || V.statFreeze || V.frozenValues || !this.available) return;
     const state = this.state;
-    const today = Math.floor(Time.date.timeStamp / 86400);
     const irrigation_since = this.config.farm_irrigation ? this.countryside.orchard.state.irrigation_since : -1;
     if (state.plots.every(plant => plant === null)) {
       state.day = today;
@@ -95,11 +93,11 @@ export default abstract class Beds<Crop extends string> {
         if (!plant.water) continue;
         plant.water--;
         // 收成留在地里，采完才开始长下一批。
-        if (!plant.ripe && --plant.growth_left === 0) plant.ripe = this.config.crops[plant.type].harvest_yield[harvest_season];
+        if (!plant.ripe && --plant.growth_left === 0) plant.ripe = this.countryside.yield(this.config.crops[plant.type].harvest_yield[harvest_season]);
       }
       state.day++;
     }
-    if (this.watered) {
+    if (today === Math.floor(Time.date.timeStamp / 86400) && this.watered) {
       for (const plant of state.plots) if (plant) plant.water = this.config.water_days;
     }
   }
@@ -123,6 +121,10 @@ export default abstract class Beds<Crop extends string> {
   protected pick(index: number): { type: Crop; amount: number } | null {
     if (!this.atBeds) return null;
     this.advance();
+    return this.collect(index);
+  }
+
+  protected collect(index: number): { type: Crop; amount: number } | null {
     const plant = this.state.plots[index];
     if (!plant?.ripe) return null;
     const crop = { type: plant.type, amount: plant.ripe };

@@ -4,7 +4,7 @@ import Debug from '../DeadwoodReblooms/Debug';
 import defaults from './Defaults';
 import type { Product } from './Industry/Industry';
 
-const scenes = /^Deadwood Reblooms (?:Adrian|Financial Centre|Finance |Casino|Company|Factory|Property|Farm Sluice|Forest Lake|Insurance|Business Loan|Mortgage)/;
+const scenes = /^Deadwood Reblooms (?:Adrian|Financial Centre|Finance |Casino|Company|Factory|Property|Forest Lake|Insurance|Business Loan|Mortgage)/;
 
 export default class FinanceDebug {
   public constructor(private readonly finance: Finance) {}

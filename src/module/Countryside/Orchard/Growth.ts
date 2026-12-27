@@ -33,6 +33,7 @@ export default class Growth {
       if (!state.unlocked[site]) continue;
       if (!rain && !(site === 'farm' && this.orchard.irrigated) && !(site === 'shrine' && this.shrine && Time.hour >= 17) && !(orchard_sites[site].home_passage && staff?.canTend(site, Time.date)))
         continue;
+      if (site === 'farm') for (const vine of Object.values(state.vines)) vine.moisture = moisture_days;
       for (const tree of state[site]) if (tree) tree.moisture = moisture_days;
     }
   }
@@ -52,6 +53,7 @@ export default class Growth {
         (site === 'farm' && this.orchard.irrigated && state.irrigation_since < midnight.timeStamp) ||
         (site === 'shrine' && this.shrine) ||
         (orchard_sites[site].home_passage && estate?.staff.canTend(site, growingDay));
+      if (site === 'farm') this.orchard.trellis.overnight(season, !!watered);
       for (const [index, tree] of state[site].entries()) {
         if (!tree) continue;
         const soil = state.soil[site][index];
@@ -83,6 +85,6 @@ export default class Growth {
     const amount = this.orchard.core.get('DeadwoodReblooms')!.random.int(10, Math.max(10, upper));
     const data = species[tree.species];
     const multiplier = data.yield_multiplier * soil_multipliers[Math.clamp(quality - 1, 0, 3)] * (data.fruit_seasons.includes(season) ? 1 : off_season_yield_multiplier);
-    return Math.trunc(amount * multiplier * (V.backgroundTraits.includes('greenthumb') ? 1.2 : 1) * (V.settings.tendingYieldModifier / 5));
+    return this.orchard.countryside.yield(amount * multiplier);
   }
 }

@@ -13,17 +13,18 @@
 <<set $outside to $Romance.robin.fish_return is 'shop' ? 0 : 1>><<set $location to $Romance.robin.fish_return is 'shop' ? 'deadwood_reblooms_robin_shop' : 'beach'>><<effects>><<npc Robin>><<person1>>
 <<set _fishing to maplebirch.get('Romance').robin.fishing>>
 <<set _return to $Romance.robin.fish_return is 'shop' ? 'Deadwood Reblooms Robin Shop' : "Robin's Lemonade">>
-<<if _fishing.available and _fishing.types.length gt 0>>
+<<set $_fishTypes to _fishing.types>>
+<<if _fishing.available and $_fishTypes.length gt 0>>
   <<if !$Romance.robin.fish_cooked>>
-    <<lanSwitch 'Robin studies the fish you brought, then pulls out a page of careful notes. "We could try it with lemon. Just one first, so we know what we are making."' '罗宾打量着你带来的鱼，翻出记着食谱的那一页。“可以试着加点柠檬。先做一条，看看味道怎么样。”'>>
+    <<lanSwitch '"Could we try one first?" Robin asks. "I’ve only ever done them in a frying pan."' '“咱们能先试一条吗？”罗宾问。“我以前只用平底锅煎过。”'>>
   <<else>>
     <<lanSwitch 'Robin checks the catch against the ingredients at the counter. "Shall we have one ourselves? Or put some on the menu?"' '罗宾看看你带来的鱼，又看看柜台上的材料。“要不烤一条自己吃？也可以多烤几条拿去卖。”'>>
   <</if>>
   <br><br>
-  <<for _fish range _fishing.types>>
+  <<for _fish range $_fishTypes>>
     <<capture _fish>>
-      <<foodstufficon _fish>><span class='green'><<print setup.foodstuff[_fish].singular>></span> × <<= $foodstuff[_fish].amount>>
-      <<lanLink ['Read the recipe', '查看做法'] 'Deadwood Reblooms Robin Fish Prepare'>>
+      <<foodstufficon _fish>><span class='green'><<recipe_name _fish 'cap'>></span> × <<= _fishing.stock(_fish)>>
+      <<lanLink ['Choose', '选这条鱼'] 'Deadwood Reblooms Robin Fish Prepare'>>
         <<set $Romance.robin.fish_selection to _fish>>
       <</lanLink>><br>
     <</capture>>
@@ -38,27 +39,26 @@
 <<set _fishing to maplebirch.get('Romance').robin.fishing>>
 <<set _return to $Romance.robin.fish_return is 'shop' ? 'Deadwood Reblooms Robin Shop' : "Robin's Lemonade">>
 <<set _fish to $Romance.robin.fish_selection>>
-<<if _fishing.canServe(_fish, 1, false)>>
+<<set _stock to _fishing.stock(_fish)>>
+<<if _fishing.available and _stock gt 0>>
   <<if !$Romance.robin.fish_cooked>>
-    <<lanSwitch 'Robin lays out the lemon, salt and clean utensils. You help prepare the fish while Robin checks the recipe. Nothing goes on the menu until both of you have tasted it.' '罗宾摆好柠檬、盐和干净的厨具。你帮忙处理鱼，罗宾翻着食谱。你们先试过味道，才决定要不要写进菜单。'>>
+    <<lanSwitch 'Robin holds out half a lemon. "Will you squeeze this for me? I’ve got a cut on my thumb."' '罗宾递来半个柠檬。“帮我挤一下好吗？我拇指上有道口子。”'>>
   <<else>>
-    <<lanSwitch 'Robin lays out the clean utensils and checks how many portions you brought. The recipe is already in the notebook.' '罗宾摆好干净的厨具，估摸着你带来的鱼够做几份。食谱已经记在笔记本里。'>>
+    <<lanSwitch '"Save one for us?" Robin asks, brushing oil over the grill.' '“给咱俩留一条吗？”罗宾往烤架上刷了层油。'>>
   <</if>>
   <br><br>
   <<foodicon 'grilledfish'>><<lanLink ['Share a grilled fish (0:30)', '和罗宾分一条烤鱼 (0:30)'] 'Deadwood Reblooms Robin Fish Eat'>><</lanLink>><<lstress>><<glove>><br>
-  <<if _fishing.canServe(_fish, 1, true)>>
-    <<icon 'robin/fish-sale.png'>><<lanLink ['Sell one grilled fish (0:30)', '卖一条烤鱼 (0:30)'] 'Deadwood Reblooms Robin Fish Sell'>><<set $Romance.robin.fish_amount to 1>><</lanLink>> <span class='gold'>£<<print _fishing.price(_fish).toFixed(2)>></span><<glove>><br>
-    <<if _fishing.canServe(_fish, 2, true)>>
-      <<icon 'robin/fish-sale.png'>><<lanLink ['Sell two grilled fish (0:30)', '卖两条烤鱼 (0:30)'] 'Deadwood Reblooms Robin Fish Sell'>><<set $Romance.robin.fish_amount to 2>><</lanLink>> <span class='gold'>£<<print (_fishing.price(_fish) * 2).toFixed(2)>></span><<glove>><br>
-    <</if>>
-    <<if _fishing.canServe(_fish, 3, true)>>
-      <<icon 'robin/fish-sale.png'>><<lanLink ['Sell three grilled fish (0:30)', '卖三条烤鱼 (0:30)'] 'Deadwood Reblooms Robin Fish Sell'>><<set $Romance.robin.fish_amount to 3>><</lanLink>> <span class='gold'>£<<print (_fishing.price(_fish) * 3).toFixed(2)>></span><<glove>><br>
-    <</if>>
-  <<elseif _fishing.remaining is 0>>
-    <span class='blue'><<lanSwitch 'The fish special has sold out for today.' '今天的烤鱼已经卖完了。'>></span><br>
+  <<if $Romance.robin.fish_cooked>>
+    <<for _amount to 1; _amount lte Math.min(_stock, _fishing.remaining); _amount++>>
+      <<capture _amount>>
+        <<icon 'robin/fish-sale.png'>><<lanLink ['Sell grilled fish × ' + _amount + ' (0:30)', '卖烤鱼 × ' + _amount + ' (0:30)'] 'Deadwood Reblooms Robin Fish Sell'>>
+          <<set $Romance.robin.fish_amount to _amount>>
+        <</lanLink>> | <<lanSwitch 'Your share: ' '分得 '>> <<printmoney `_fishing.share(_fish, _amount)`>><<glove>><br>
+      <</capture>>
+    <</for>>
   <</if>>
 <<else>>
-  <span class='blue'><i><<lanSwitch 'The catch is no longer available, or Robin has had to leave the counter.' '渔获已经不在背包里，或者罗宾必须离开柜台了。'>></i></span><br>
+  <i class='blue'><<lanSwitch 'You can’t grill that fish now.' '现在烤不了这条鱼。'>></i><br>
 <</if>>
 <br><<getouticon>><<lanLink ['Choose another fish', '回去选鱼'] 'Deadwood Reblooms Robin Fish Offer'>><</lanLink>>
 
@@ -67,11 +67,11 @@
 <<set _fishing to maplebirch.get('Romance').robin.fishing>>
 <<set _return to $Romance.robin.fish_return is 'shop' ? 'Deadwood Reblooms Robin Shop' : "Robin's Lemonade">>
 <<set _first to !$Romance.robin.fish_cooked>>
-<<if _fishing.serve($Romance.robin.fish_selection, 1, false)>>
+<<if _fishing.serve(false)>>
   <<pass 30>>
-  <<lanSwitch 'You and Robin share the sizzling, freshly grilled fish. Robin squeezes a drop of lemon over a flaky piece, blows on it to taste, then holds the next bite out to you with bright eyes. "That really works," <<he>> says, jotting the seasoning down before <<he>> forgets.' '你和罗宾分着吃刚烤好、还滋滋冒油的鱼。罗宾往一块嫩肉上挤了点柠檬汁，吹凉了尝了一口，随即眼睛亮亮地把下一块递到你嘴边。“这样真好吃。”<<he>>赶紧把调味记下来，生怕忘了。'>>
+  <<lanSwitch 'Robin lifts the fish off the grill. The skin comes away in one piece. "Can I have that bit?" <<He>> points at the crisp tail.' '罗宾把鱼铲起来，鱼皮一点儿也没破。“这块能给我吗？”<<He>>指了指烤得焦脆的鱼尾巴。'>>
   <<if _first>>
-    <br><br><span class='green'><<lanSwitch 'The first recipe goes into Robin\'s notebook. Robin sounds surer of <<his>> next suggestion.' '第一份烤鱼食谱写进了罗宾的笔记本。下次提出建议时，<<his>>语气比刚才笃定了一些。'>></span><<npcincr Robin dom 1>><<gdom>>
+    <br><br><<lanSwitch '"I thought it’d stick." Robin grins. "I could sell these."' '“我还怕粘在上面呢。”罗宾咧嘴一笑。“这下能拿去卖了。”'>><<npcincr Robin dom 1>><<gdom>>
   <</if>>
   <<stress -6>><<npcincr Robin love 2>><<lstress>><<glove>>
 <<else>>
@@ -143,13 +143,12 @@
 <<set _fishing to maplebirch.get('Romance').robin.fishing>>
 <<set _return to $Romance.robin.fish_return is 'shop' ? 'Deadwood Reblooms Robin Shop' : "Robin's Lemonade">>
 <<set _fish to $Romance.robin.fish_selection>><<set _amount to $Romance.robin.fish_amount>>
-<<set _share to _fishing.share(_fish, _amount)>>
-<<if _fishing.serve(_fish, _amount, true)>>
+<<if _fishing.serve(true)>>
   <<pass 30>>
-  <<lanSwitch 'You prepare the fish together. Robin writes the price beside the day\'s special, tells each customer what is in it, and stops taking orders when the small batch is gone.' '你们一起把鱼处理好。罗宾在今日特选旁写下价格，向每位顾客说明用料。这一小批卖完后，<<he>>就不再接单。'>>
-  <br><br><<lanSwitch 'The catch is gone from your bag. You receive' '鱼已从你的背包扣除。你收到'>> <span class='gold'>£<<print _share.toFixed(2)>></span><<lanSwitch '; Robin puts' '。罗宾把'>> <span class='gold'>£<<print _share.toFixed(2)>></span> <<lanSwitch 'in the business reserve. The extra <<printmoney 100>> per portion pays for seasoning and fuel.' '记入营业储备金。每份多出的<<printmoney 100>>用于调料和燃料。'>>
+  <<lanSwitch 'You turn the fish while Robin cuts up a lemon. By the time you lift the fish off the grill, a customer has already paid.' '你给鱼翻了个面，罗宾在旁边切柠檬。鱼还没出炉，客人就把钱付了。'>>
+  <br><br><<lanSwitch 'Robin hands you your share.' '罗宾把你那份钱递给你。'>> <<printmoney `_fishing.share(_fish, _amount)`>>
   <<npcincr Robin love 1>><<glove>>
 <<else>>
-  <<lanSwitch 'The fish is unavailable, or today\'s small batch is already sold out.' '鱼不在背包里了，或是今天的烤鱼已经卖完。'>>
+  <<lanSwitch 'You can’t fill that order now.' '现在接不了这单生意。'>>
 <</if>>
 <br><br><<getouticon>><<lanLink ["Return", "返回"] _return>><</lanLink>>

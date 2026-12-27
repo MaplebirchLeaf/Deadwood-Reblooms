@@ -1,41 +1,77 @@
 :: Deadwood Reblooms Cafe Supply Widgets [widget]
 
 <<widget 'deadwood-reblooms-cafe-supply-link'>>
-  <<set _cafe_supply to maplebirch.get('Countryside')?.cafe>>
-  <<if _cafe_supply?.available and (_cafe_supply.order or _cafe_supply.price gt 0)>>
-    <<foodstufficon 'honey'>><<lanLink `_cafe_supply.order ? ['Talk to Sam about the honey order', '和萨姆谈谈蜂蜜订单'] : ['Ask Sam about supplying honey', '问萨姆收不收蜂蜜']` 'Deadwood Reblooms Cafe Supply'>><</lanLink>><br>
+  <<set $_supply to maplebirch.get('Countryside')?.cafe>>
+  <<if $_supply?.available and maplebirch.get('DeadwoodReblooms').link('Cliff Street')>>
+    <<if $_supply.order>>
+      <<foodstufficon 'honey'>><<lanLink ['Talk to Sam about the honey order', '和萨姆谈谈蜂蜜订单'] 'Deadwood Reblooms Cafe Supply'>><</lanLink>><br><br>
+    <<else>>
+      <<set $_offers to $_supply.offers>>
+      <<if $_offers.length>>
+        <<foodstufficon $_offers[0].type>><<lanLink ['Ask Sam about supplies', '问萨姆店里缺什么'] 'Deadwood Reblooms Cafe Supply'>><</lanLink>><br><br>
+      <</if>>
+    <</if>>
   <</if>>
 <</widget>>
 
 :: Deadwood Reblooms Cafe Supply
 <<set $outside to 0, $location to 'cafe'>><<effects>>
-<<set _cafe_supply to maplebirch.get('Countryside')?.cafe>>
-<<if !_cafe_supply?.available>>
+<<set $_supply to maplebirch.get('Countryside')?.cafe, $_order to $_supply?.order, $_offers to $_supply?.offers>>
+<<if !$_supply?.available>>
   <<lanSwitch 'The delivery will have to wait.' '送货的事得晚点再谈。'>>
-<<elseif _cafe_supply.order>>
-  <<set _cafe_order to _cafe_supply.order, _honey_ready to maplebirch.get('Countryside').inventory.forOrder(_cafe_order)>>
+<<elseif $_order>>
+  <<set $_ready to maplebirch.get('Countryside').inventory.forOrder($_order)>>
   <<lanSwitch '“Got the honey?” Sam asks. “Mind the handle. It gets sticky.”' '“蜜带来了？”萨姆问。“小心把手，有点黏。”'>><br><br>
-  <<foodstufficon 'honey'>><<= Math.min(_honey_ready, _cafe_order.amount)>> / <<= _cafe_order.amount>> · <<printmoney `_cafe_order.price * _cafe_order.amount`>><br>
-  <<lanSwitch 'Due ' '交货日：'>><<deadwood-reblooms-date `Time.startDate.addDays(_cafe_order.deadline)`>>
-  <<if _honey_ready gte _cafe_order.amount>>
+  <<foodstufficon 'honey'>><<= Math.min($_ready, $_order.amount)>> / <<= $_order.amount>> · <<printmoney `$_order.price * $_order.amount`>><br>
+  <<lanSwitch 'Due ' '交货日：'>><<deadwood-reblooms-date `Time.startDate.addDays($_order.deadline)`>>
+  <<if $_ready gte $_order.amount>>
     <br><<foodstufficon 'honey'>><<lanLink ['Hand over the honey (0:05)', '交蜂蜜 (0:05)'] 'Deadwood Reblooms Cafe Supply'>>
-      <<if maplebirch.get('Countryside').cafe.deliver()>><<pass 5>><</if>>
+      <<run maplebirch.get('Countryside').cafe.deliver()>>
     <</lanLink>>
   <<else>>
-    <<deadwood-reblooms-order-stock _cafe_order _honey_ready>>
+    <<deadwood-reblooms-order-stock $_order $_ready>>
   <</if>>
-<<elseif _cafe_supply.price gt 0>>
-  <<language>>
-    <<option 'EN'>>
-      Sam tips the honey jar over a stack of pancakes. A thin thread comes out. “This stuff goes faster than the coffee. Could you bring me a batch? I can wait a week.”
-    <<option 'CN'>>
-      萨姆把蜂蜜罐倒过来，松饼上只落下细细一缕。“这东西用得比咖啡还快。能给我送一批来吗？我等你一周。”
-  <</language>><br><br>
-  <<foodstufficon 'honey'>><<= _cafe_supply.amount>> · <<printmoney `_cafe_supply.price * _cafe_supply.amount`>><br>
-  <<icon 'countryside/honey-order.png'>><<lanLink ['Take the order', '接下订单'] 'Deadwood Reblooms Cafe Supply'>><<run maplebirch.get('Countryside').cafe.accept()>><</lanLink>>
-<<elseif $Countryside?.cafe_order?.status is 'fulfilled'>>
-  <<lanSwitch 'Sam sets the honey next to the coffee machine. “Try the pancakes next time.”' '萨姆把蜂蜜搁到咖啡机旁。“下回来尝尝松饼。”'>>
+<<elseif $_offers.length>>
+  <<if $_offers[0].type is 'honey'>>
+    <<lanSwitch 'Sam tips the honey jar over a stack of pancakes. A thin thread comes out. “Could you bring me some more? Sometime this week?”' '萨姆把蜂蜜罐倒过来，松饼上只落下细细一缕。“这几天能给我送批蜜来吗？”'>>
+    <<if $_offers.length gt 1>>
+      <br><<lanSwitch '“Or I could take a tray of cakes today and get the honey next week.”' '“要不今天先收你一盘点心，蜂蜜下周再说？”'>>
+    <</if>>
+  <<else>>
+    <<lanSwitch 'Sam clears a space beside the till. “Done any baking? I’ve got six people coming in for coffee and an empty cake stand.”' '萨姆在收银机旁腾出一块地方。“一会儿有六个人来喝咖啡，我这儿点心盘子还空着呢。你今天烤了什么？”'>>
+  <</if>><br><br>
+  <<for $_i, $_item range $_offers>>
+    <<if $_i>><br><</if>>
+    <<capture $_item>>
+      <<foodstufficon $_item.type>>
+      <<if $_item.type is 'honey'>>
+        <<set $_label to ['Supply honey', '接下蜂蜜订单']>>
+      <<elseif $_item.type is 'jam_tarts'>>
+        <<set $_label to ['Sell jam tarts (0:05)', '卖果酱挞 (0:05)']>>
+      <<elseif $_item.type is 'blackcurrant_muffins'>>
+        <<set $_label to ['Sell blackcurrant muffins (0:05)', '卖黑加仑玛芬 (0:05)']>>
+      <<elseif $_item.type is 'cherry_clafoutis'>>
+        <<set $_label to ['Sell cherry clafoutis (0:05)', '卖樱桃烤布丁 (0:05)']>>
+      <<else>>
+        <<set $_label to ['Sell cheese and leek tart (0:05)', '卖奶酪韭葱挞 (0:05)']>>
+      <</if>>
+      <<lanLink $_label 'Deadwood Reblooms Cafe Supply'>><<run maplebirch.get('Countryside').cafe.accept($_item)>><</lanLink>> × <<= $_item.amount>> | <<printmoney `$_item.price * $_item.amount`>>
+    <</capture>>
+  <</for>>
+<<elseif $Countryside.cafe_order?.status is 'fulfilled' and Time.days lte $Countryside.cafe_order.deadline>>
+  <<switch $Countryside.cafe_order.type>>
+    <<case 'honey'>>
+      <<lanSwitch 'Sam sets the honey next to the coffee machine. “Try the pancakes next time.”' '萨姆把蜂蜜搁到咖啡机旁。“下回来尝尝松饼。”'>>
+    <<case 'jam_tarts'>>
+      <<lanSwitch 'Sam has barely finished paying you when a customer points at the tarts. “Two of those as well, please.”' '萨姆刚把钱数给你，旁边的客人就指了指果酱挞。“这个也给我来两个。”'>>
+    <<case 'blackcurrant_muffins'>>
+      <<lanSwitch '“Blueberry?” asks a customer. “Blackcurrant,” Sam says. “Fancy one?”' '“蓝莓的？”一位客人问。“黑加仑的。”萨姆说，“来一个尝尝？”'>>
+    <<case 'cherry_clafoutis'>>
+      <<lanSwitch 'Sam slips a slice onto a saucer. “Cream or ice cream?” The customer looks up. “Can I have both?”' '萨姆把一块樱桃烤布丁盛进小碟。“要奶油还是冰淇淋？”客人抬起头。“能都要吗？”'>>
+    <<case 'cheese_leek_tart'>>
+      <<lanSwitch '“That smells good.” Sam tucks a slice under the counter. “That one’s my lunch.”' '“真香。”萨姆把一块挞搁到柜台底下。“这块留给我当午饭。”'>>
+  <</switch>>
 <<else>>
-  <<lanSwitch 'Sam has enough honey for now.' '萨姆暂时不缺蜂蜜。'>>
+  <<lanSwitch 'Sam has enough for now.' '萨姆暂时不缺货。'>>
 <</if>><br><br>
 <<getouticon>><<lanLink ['Back to the cafe', '回咖啡馆'] 'Ocean Breeze'>><</lanLink>>

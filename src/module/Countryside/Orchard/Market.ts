@@ -138,7 +138,8 @@ export default class Market {
     const state = this.orchard.state;
     let remaining = this.remaining(day);
     const cargo = this.stock(day)
-      .filter(item => item.type !== 'blood_lemon')
+      .filter(item => item.type !== 'blood_lemon' && item.spare > 0)
+      .sort((a, b) => b.price - a.price)
       .flatMap(item => {
         const spare = item.spare - (item.type === wine?.ingredient ? wine.amount : 0);
         const amount = Math.max(0, Math.min(spare, remaining));

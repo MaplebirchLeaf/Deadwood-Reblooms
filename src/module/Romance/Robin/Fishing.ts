@@ -6,7 +6,7 @@ const DAILY_FISH_LIMIT = 3;
 export default class RobinFishing {
   public constructor(private readonly robin: Robin) {}
   public get available(): boolean {
-    if (!this.robin.available) return false;
+    if (!this.robin.available || V.statFreeze || V.replayScene || V.frozenValues) return false;
     const location = maplebirch.npc.Schedule.get('Robin').location;
     return (location === 'beach' && Time.season !== 'winter' && V.Romance.robin.lemonade >= 1 && V.Romance.robin.fish_grill) || (location === 'shop' && V.Romance.robin.shop);
   }
@@ -29,59 +29,49 @@ export default class RobinFishing {
     return true;
   }
 
+  public stock(type: string): number {
+    if (!setup.fishing.lootTables.fish[type]?.cookable || !setup.foodstuff[type]?.shop?.sell_price) return 0;
+    return maplebirch.get('Countryside')?.inventory.available(type) ?? V.foodstuff[type]?.amount ?? 0;
+  }
+
   public get types(): string[] {
-    const fish = setup.fishing?.lootTables?.fish;
-    if (!fish || !V.foodstuff) return [];
-    return Object.keys(fish).filter(type => fish[type]?.cookable === true && (V.foodstuff[type]?.amount ?? 0) > 0 && this.basePricePennies(type) > 0);
+    return Object.keys(setup.fishing.lootTables.fish).filter(type => this.stock(type) > 0);
   }
 
   public get remaining(): number {
     return DAILY_FISH_LIMIT - (V.Romance.robin.fish_sold_day === Time.days ? V.Romance.robin.fish_sold_today : 0);
   }
 
-  /** 原版食材售价是便士，料理按食材售价的两倍加 £1 辅料定价。返回英镑。 */
-  public price(type: string): number {
-    return (this.basePricePennies(type) * 2 + 100) / 100;
-  }
-
+  /** 玩家和罗宾平分净收入，报价和入账都用便士。 */
   public share(type: string, amount: number): number {
-    return (this.basePricePennies(type) * amount) / 100;
+    return setup.foodstuff[type].shop!.sell_price! * amount;
   }
 
-  private basePricePennies(type: string): number {
-    const pennies = Number(setup.foodstuff?.[type]?.shop?.sell_price);
-    return Number.isFinite(pennies) && pennies > 0 ? Math.round(pennies) : 0;
-  }
-
-  public canServe(type: string, amount: number, sell: boolean): boolean {
-    return (
-      this.available &&
-      this.types.includes(type) &&
-      Number.isInteger(amount) &&
-      amount >= 1 &&
-      amount <= (V.foodstuff[type]?.amount ?? 0) &&
-      (sell ? V.Romance.robin.fish_cooked && amount <= this.remaining : amount === 1)
-    );
-  }
-
-  /** 扣除实际持有的鱼。售卖时 PC 取得原版鱼价，罗宾取得等额净收入。 */
-  public serve(type: string, amount: number, sell: boolean): boolean {
-    if (!this.canServe(type, amount, sell)) return false;
-    V.foodstuff[type].amount -= amount;
-    V.Romance.robin.fish_cooked = true;
+  public serve(sell: boolean): boolean {
+    const state = V.Romance.robin;
+    const type = state.fish_selection;
+    const amount = sell ? state.fish_amount : 1;
+    if (!this.available || !Number.isInteger(amount) || amount < 1 || amount > this.stock(type)) return false;
     if (sell) {
-      if (V.Romance.robin.fish_sold_day !== Time.days) {
-        V.Romance.robin.fish_sold_day = Time.days;
-        V.Romance.robin.fish_sold_today = 0;
-        V.Romance.robin.fish_earnings_today = 0;
+      if (!state.fish_cooked || amount > this.remaining) return false;
+      const share = this.share(type, amount);
+      if (V.location === 'deadwood_reblooms_robin_shop' && state.investment.agreed) {
+        if (!this.robin.shop.partnership.receive(share)) return false;
+      } else {
+        state.reserve = (Math.round(state.reserve * 100) + share) / 100;
       }
-      V.Romance.robin.fish_sold_today += amount;
-      const sharePennies = this.basePricePennies(type) * amount;
-      V.money += sharePennies;
-      if (V.location === 'deadwood_reblooms_robin_shop') this.robin.shop.partnership.receive(sharePennies);
-      else V.Romance.robin.reserve = Math.round(V.Romance.robin.reserve * 100 + sharePennies) / 100;
-      V.Romance.robin.fish_earnings_today = Math.round(V.Romance.robin.fish_earnings_today * 100 + sharePennies) / 100;
+      V.money += share;
+      if (state.fish_sold_day !== Time.days) {
+        state.fish_sold_day = Time.days;
+        state.fish_sold_today = 0;
+        state.fish_earnings_today = 0;
+      }
+      state.fish_sold_today += amount;
+      state.fish_earnings_today = (Math.round(state.fish_earnings_today * 100) + share) / 100;
     }
+    V.foodstuff[type].amount -= amount;
+    state.fish_selection = '';
+    state.fish_cooked = true;
     return true;
   }
 }

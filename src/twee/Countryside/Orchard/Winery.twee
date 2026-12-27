@@ -16,10 +16,11 @@
   <<elseif _wine_line.report.day gte 0>>
     <<set $_wine_shift to _wine_line.report>>
     <<language>>
-      <<option 'EN'>>Last shift: <span class='teal'><<= $_wine_shift.bottled>></span> bottles filled, <span class='teal'><<= $_wine_shift.started>></span> batches started, <span class='teal'><<= $_wine_shift.supplied>></span> bottles delivered.
-      <<option 'CN'>>最近一班：装瓶 <span class='teal'><<= $_wine_shift.bottled>></span> 瓶，开酿 <span class='teal'><<= $_wine_shift.started>></span> 桶，送出 <span class='teal'><<= $_wine_shift.supplied>></span> 瓶。
+      <<option 'EN'>>Last shift: <span class='teal'><<= $_wine_shift.bottled>></span> bottles filled, <span class='teal'><<= $_wine_shift.started>></span> batches started<<if _wine_line_module.cabinet>>, <span class='teal'><<= $_wine_shift.supplied>></span> bottles delivered<</if>>.
+      <<option 'CN'>>最近一班：装瓶 <span class='teal'><<= $_wine_shift.bottled>></span> 瓶，开酿 <span class='teal'><<= $_wine_shift.started>></span> 桶<<if _wine_line_module.cabinet>>，送出 <span class='teal'><<= $_wine_shift.supplied>></span> 瓶<</if>>。
     <</language>><br>
     <<for _wine_menu_stage range [['bottling', ['Bottling', '装瓶']], ['brewing', ['Brewing', '酿酒']], ['delivery', ['Delivery', '配送']]]>>
+      <<if _wine_menu_stage[0] is 'delivery' and !_wine_line_module.cabinet>><<continue>><</if>>
       <<if ['bottled', 'started', 'delivered', 'off'].includes($_wine_shift[_wine_menu_stage[0]])>><<continue>><</if>>
       <<set $_wine_reason to _wine_line_module.terms.automation_status[$_wine_shift[_wine_menu_stage[0]]]>>
       <<lanSwitch _wine_menu_stage[1][0] _wine_menu_stage[1][1]>><<lanSwitch ': ' '：'>><span class='blue'><<lanSwitch $_wine_reason[0] $_wine_reason[1]>></span><br>
@@ -31,14 +32,14 @@
 
 <<widget 'deadwood-reblooms-orchard-winery-automation'>>
   <<set _wine_line_module to maplebirch.get('Countryside').orchard.winery>><<set _wine_line to _wine_line_module.state.automation>>
-  <br><span class='gold'><<lanSwitch 'Bottling equipment and regular deliveries' '封瓶设备与定期配送'>></span><br>
+  <br><span class='gold'><<lanSwitch 'Bottling equipment' '封瓶设备'>><<if _wine_line_module.cabinet>><<lanSwitch ' and regular deliveries' '与定期配送'>><</if>></span><br>
   <<if !_wine_line.ready_at>>
     <<lanSwitch 'With an electric press and a bottling bench, you can leave the winery to bottle the wine and start the next batch.' '装好电动压榨机和封瓶台后，酿酒间就能按你选的配方自动酿酒、装瓶。'>><br>
     <<lanSwitch 'Equipment: ' '设备费用：'>><span class='gold'><<printmoney _wine_line_module.terms.automation_cost>></span><br>
     <<if !_wine_line_module.skilled>>
       <span class='blue'><<language>>
-        <<option 'EN'>>Cellar Hand requires <<= _wine_line_module.terms.skilled_produced>> bottles produced and either <<= _wine_line_module.terms.skilled_sold>> sold wholesale or <<= _wine_line_module.terms.skilled_supplied>> delivered to Robin’s shop.
-        <<option 'CN'>>酿酒熟手：累计装瓶 <<= _wine_line_module.terms.skilled_produced>> 瓶，并批发售出 <<= _wine_line_module.terms.skilled_sold>> 瓶或向罗宾的店供货 <<= _wine_line_module.terms.skilled_supplied>> 瓶。
+        <<option 'EN'>>Before installing the equipment, fill <<= _wine_line_module.terms.skilled_produced>> bottles and sell <<= _wine_line_module.terms.skilled_sold>> wholesale<<if maplebirch.get('Romance')>> or supply <<= _wine_line_module.terms.skilled_supplied>> to Robin’s shop<</if>>.
+        <<option 'CN'>>安装条件：累计装满 <<= _wine_line_module.terms.skilled_produced>> 瓶，并批发售出 <<= _wine_line_module.terms.skilled_sold>> 瓶<<if maplebirch.get('Romance')>>或给罗宾的店送去 <<= _wine_line_module.terms.skilled_supplied>> 瓶<</if>>。
       <</language>></span><br>
     <<elseif _wine_line_module.canOperate and (maplebirch.get('Finance')?.payment.canPay(_wine_line_module.terms.automation_cost, 'orchard') ?? $money gte _wine_line_module.terms.automation_cost)>>
       <<icon 'orchard/bottling-line.png'>><<lanLink ['Fit the press and bottling bench (1:00)', '安装压榨与封瓶设备 (1:00)']>>
@@ -58,17 +59,19 @@
   <<else>>
     <<deadwood-reblooms-orchard-winery-automation-status>>
     <div id='deadwood-reblooms-winery-instructions'>
-      <<icon 'orchard/cellar-notes.png'>><<lanLink ['Read the equipment and delivery notes', '查看设备与配送说明']>>
+      <<icon 'orchard/cellar-notes.png'>><<lanLink ['Read the instructions', '查看设备说明']>>
         <<replace '#deadwood-reblooms-winery-instructions'>>
           <<language>>
             <<option 'EN'>>
-              At 08:00 your worker sets aside enough fruit for the press before loading the truck. Your own share and orders come first. At 09:00 the winery bottles the finished batches, then refills the empty barrels if you can afford the supplies.
-              <br><br>
-              The carrier takes <<print _wine_line_module.terms.shop_supply_quantity>> spare bottles per trip to Robin's shop, up to <<print _wine_line_module.terms.automation_supply_limit>> a day. Each trip costs <span class='gold'><<printmoney _wine_line_module.terms.automation_haul_fee>></span>, deducted from the delivery payment. The shop pays from its working funds, and the cabinet holds <<print _wine_line_module.terms.shop_stock_limit>> bottles. The carrier can try again the same day while Robin is at the shop.
+              At 08:00 your worker sets aside your share and any orders, then the fruit for the press. Even if the barrels are full or money is short, the worker saves up for one batch. At 09:00 the winery bottles the finished batches and refills the empty barrels if funds allow.
+              <<if _wine_line_module.cabinet>><br><br>
+                The carrier takes <<print _wine_line_module.terms.shop_supply_quantity>> spare bottles per trip to Robin's shop, up to <<print _wine_line_module.terms.automation_supply_limit>> a day. Each trip costs <span class='gold'><<printmoney _wine_line_module.terms.automation_haul_fee>></span>, deducted from the delivery payment. The shop pays from its working funds, and the cabinet holds <<print _wine_line_module.terms.shop_stock_limit>> bottles. The carrier can try again the same day while Robin is at the shop.
+              <</if>>
             <<option 'CN'>>
-              自留和订单的水果优先。雇工 8:00 装车前，会给酿酒间留够当天的原料。9:00 先装瓶。钱够买辅料，才会用空桶酿下一批。
-              <br><br>
-              送货人每趟带<<print _wine_line_module.terms.shop_supply_quantity>>瓶多余的酒去罗宾店里，当天最多<<print _wine_line_module.terms.automation_supply_limit>>瓶。每趟运费<span class='gold'><<printmoney _wine_line_module.terms.automation_haul_fee>></span>，从货款中扣除。供货款从店铺周转金支付，酒柜最多放<<print _wine_line_module.terms.shop_stock_limit>>瓶。当天没送够，罗宾在店时还能再送。
+              雇工 8:00 装车，先留出自用和交货的水果，再按配方给酒坊留料。即使没有空桶或钱不够，也会先攒够一桶的用量。9:00 先装瓶，钱够买辅料再开酿。
+              <<if _wine_line_module.cabinet>><br><br>
+                送货人每趟带<<print _wine_line_module.terms.shop_supply_quantity>>瓶多余的酒去罗宾店里，当天最多<<print _wine_line_module.terms.automation_supply_limit>>瓶。每趟运费<span class='gold'><<printmoney _wine_line_module.terms.automation_haul_fee>></span>，从货款中扣除。供货款从店铺周转金支付，酒柜最多放<<print _wine_line_module.terms.shop_stock_limit>>瓶。当天没送够，罗宾在店时还能再送。
+              <</if>>
           <</language>><br><br>
         <</replace>>
       <</lanLink>>
@@ -79,7 +82,9 @@
       <<set _wine_plans to {}>><<set _wine_plans[lanSwitch('Do not start new batches', '不再投料酿造')] to ''>>
       <<for _wine_recipe range _wine_line_module.terms.recipes>><<set _wine_plans[lanSwitch(_wine_recipe.name[0], _wine_recipe.name[1])] to _wine_recipe.id>><</for>>
       <label><<lanSwitch 'Refill empty vessels with: ' '空桶继续酿：'>><<listbox '_wine_plan.recipe' autoselect>><<optionsfrom _wine_plans>><</listbox>></label><br>
-      <label><<checkbox '_wine_plan.supply' false true autocheck>><<lanSwitch 'Deliver spare bottles to Robin\'s shop' '将多余瓶装酒送到罗宾饮品店'>></label><br>
+      <<if _wine_line_module.cabinet>>
+        <label><<checkbox '_wine_plan.supply' false true autocheck>><<lanSwitch 'Deliver spare bottles to Robin\'s shop' '将多余瓶装酒送到罗宾饮品店'>></label><br>
+      <</if>>
       <<icon 'orchard/contract.png'>><<lanLink ['Save plan', '保存安排']>>
         <<set _wine_line_module to maplebirch.get('Countryside').orchard.winery>><<set _wine_line to _wine_line_module.state.automation>>
         <<if _wine_line_module.canOperate and _wine_line.ready_at and _wine_line.ready_at lte Time.date.timeStamp and typeof _wine_plan.bottle is 'boolean' and typeof _wine_plan.supply is 'boolean'
@@ -91,7 +96,7 @@
       <</lanLink>><br>
       <span class='grey'><<lanSwitch 'Changes after 09:00 take effect tomorrow.' '9:00 后的改动次日生效。'>></span><br>
     <</if>>
-    <<lanSwitch 'Equipment and running costs: ' '设备和自动作业共花费：'>><span class='gold'><<printmoney _wine_line.expenses>></span><<lanSwitch ', including delivery fees: ' '，其中运费：'>><span class='gold'><<printmoney _wine_line.fees>></span><br>
+    <<lanSwitch 'Equipment and running costs: ' '设备和自动作业共花费：'>><span class='gold'><<printmoney _wine_line.expenses>></span><<if _wine_line_module.cabinet>><<lanSwitch ', including delivery fees: ' '，其中运费：'>><span class='gold'><<printmoney _wine_line.fees>></span><</if>><br>
   <</if>>
 <</widget>>
 
@@ -150,7 +155,7 @@
         <</language>><br><br>
         <<lanSwitch 'Vessels in use: ' '使用中的发酵桶：'>><span class='blue'><<= _winery.state.batches.length>> / <<= _winery.terms.barrel_capacity>></span><br>
         <<for _batch range _winery.state.batches>>
-          <<set _recipe to _winery.terms.recipes.find(recipe => recipe.id === _batch.recipe)>>
+          <<set _recipe to _winery.recipes[_batch.recipe]>>
           <<capture _batch _recipe>>
             <<icon _recipe.icon>><<= lanSwitch(_recipe.name[0], _recipe.name[1])>> × <<= _batch.bottles>>
             <<if _batch.ready_at lte Time.date.timeStamp>>
@@ -179,11 +184,11 @@
         <<lanSwitch 'Available amounts exclude reserves and orders.' '可用量已扣除自留和订单所需的原料。'>><br>
         <<for _recipe range _winery.terms.recipes>>
           <<capture _recipe>>
-            <<foodstufficon _recipe.ingredient>><<= lanSwitch(_recipe.name[0], _recipe.name[1])>> — <<= _winery.terms.ingredients_per_batch>><<if _recipe.ingredient is 'honey'>><<lanSwitch ' spoonfuls of honey' ' 勺蜂蜜'>><<else>> <<= lanSwitch(maplebirch.get('Countryside').orchard.species[_recipe.ingredient].name[0], maplebirch.get('Countryside').orchard.species[_recipe.ingredient].name[1])>><</if>>
+            <<foodstufficon _recipe.ingredient>><<= lanSwitch(_recipe.name[0], _recipe.name[1])>> — <<= _recipe.amount>><<if _recipe.ingredient is 'honey'>><<lanSwitch ' spoonfuls of honey' ' 勺蜂蜜'>><<else>> <<= lanSwitch(setup.foodstuff[_recipe.ingredient].plural, maplebirch.get('Countryside').orchard.fruit[_recipe.ingredient]?.name[1] ?? setup.foodstuff[_recipe.ingredient].name)>><</if>>
             / <<= _winery.terms.bottles_per_batch>><<lanSwitch ' bottles / ' '瓶 / '>><<= _recipe.days>><<lanSwitch ' days' '天'>>
-            <<set _wine_fruit to _winery.spare(_recipe.id, Math.floor(Time.days))>>
-            (<span @class="_wine_fruit gte _winery.terms.ingredients_per_batch ? 'green' : 'red'"><<lanSwitch 'available: ' '可用：'>><<= _wine_fruit>></span>)<br>
-            <<if _winery.canOperate and _wine_batch_funds and _wine_fruit gte _winery.terms.ingredients_per_batch and _winery.state.batches.length lt _winery.terms.barrel_capacity>>
+            <<set _wine_fruit to maplebirch.get('Countryside').inventory.balance(_recipe.ingredient).spare>>
+            (<span @class="_wine_fruit gte _recipe.amount ? 'green' : 'red'"><<lanSwitch 'available: ' '可用：'>><<= _wine_fruit>></span>)<br>
+            <<if _winery.canOperate and _wine_batch_funds and _wine_fruit gte _recipe.amount and _winery.state.batches.length lt _winery.terms.barrel_capacity>>
               <<icon 'orchard/fermentation.png'>><<lanLink ['Prepare ' + _recipe.name[0] + ' (0:' + _winery.terms.start_minutes + ')', '准备酿制' + _recipe.name[1] + ' (0:' + _winery.terms.start_minutes + ')']>>
                 <<if maplebirch.get('Countryside').orchard.winery.begin(_recipe.id)>>
                   <<pass `maplebirch.get('Countryside').orchard.winery.terms.start_minutes`>><<updatesidebarmoney>>
@@ -301,8 +306,14 @@
             <<lanSwitch '“Does this taste as sour as the plums?” Robin catches your eye. “I only tried one. Honest.”' '“这酒也跟李子一样酸吗？”你看了罗宾一眼。“我就偷吃了一颗，真的。”'>>
           <<case 'cherry_wine'>>
             <<lanSwitch 'Light through the cherry wine leaves a red patch on the counter. Robin tries to wipe it off. You move the bottle. “Oh.”' '光透过樱桃酒，在柜台上落了一块红斑。罗宾拿抹布擦了两下。你把酒瓶挪开。“哦。”'>>
+          <<case 'gooseberry_wine'>>
+            <<lanSwitch '“I’d better put this on the top shelf.” Robin moves the bottle. “It looks just like the lemonade.”' '“这瓶还是摆到最上面吧。”罗宾把醋栗酒挪了上去。“看着跟柠檬水一模一样。”'>>
           <<case 'mead'>>
             <<lanSwitch '“How much honey goes into one bottle?” You tell Robin. “Good grief. Think how many cups of tea that’d do.”' '“一瓶得用多少蜂蜜啊？”你告诉了罗宾。“天啊，够我泡多少杯茶了？”'>>
+          <<case 'red_wine'>>
+            <<lanSwitch '“Someone asked what goes with the red.” Robin glances at you. “I said pears. You can cook them in it, can’t you?”' '“有人问我红酒配什么好。”罗宾看了你一眼。“我说配梨。红酒能炖梨的，对吧？”'>>
+          <<case 'white_wine'>>
+            <<lanSwitch 'Robin feels the side of a bottle. “White wine’s meant to be cold, isn’t it? I could put a couple on ice.”' '罗宾摸了摸瓶身。“白葡萄酒要冰着喝吧？我拿两瓶去冰一冰好了。”'>>
         <</switch>>
       <<else>>
         <<lanSwitch 'Robin steps aside so you can see what’s left in the cabinet.' '罗宾往旁边让了让，方便你看柜里还剩多少酒。'>>

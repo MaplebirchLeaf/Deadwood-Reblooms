@@ -1,13 +1,17 @@
+import foodstuff from '@/assets/Countryside/foodstuff.yaml';
+import lessons from '@/assets/Countryside/lessons.json';
 import wine from '@/assets/Countryside/orchard/winery.json';
 
-const recipes = new Set(['quince_jam', 'onion_oatcake', 'braised_tench']);
-const isModFood = (key: unknown): key is string => typeof key === 'string' && (key.startsWith('deadwood_reblooms_') || recipes.has(key));
+const additions = wine.recipes.filter(recipe => !recipe.vanilla);
+const products = new Set([...Object.keys(lessons), ...additions.map(recipe => recipe.product)]);
 
 export default function Kitchen(core: typeof maplebirch): void {
-  for (const recipe of wine.recipes) {
-    const name = 'orchard ' + recipe.name[0].toLowerCase();
-    const label = '果园' + recipe.name[1];
-    core.tool.patch.foodstuff.add(recipe.product, {
+  const catalog = core.tool.patch.foodstuff;
+  for (const [key, item] of Object.entries(core.yaml.load(foodstuff) as typeof catalog.data)) catalog.add(key, item);
+  for (const recipe of additions) {
+    const name = recipe.name[0].toLowerCase();
+    const label = recipe.name[1];
+    catalog.add(recipe.product, {
       name,
       singular: 'bottle of ' + name,
       plural: 'bottles of ' + name,
@@ -26,8 +30,8 @@ export default function Kitchen(core: typeof maplebirch): void {
     const gift = V.gift;
     let key = this.args[0];
     let suffix = '';
-    if (isModFood(made) && key === V.phase2 && key === setup.foodstuff[made]?.name) key = made;
-    else if (isModFood(gift) && key === T.gift) {
+    if (Object.hasOwn(lessons, made) && key === V.phase2 && key === setup.foodstuff[made]?.name) key = made;
+    else if (products.has(gift) && key === T.gift) {
       const item = setup.foodstuff[gift];
       const giftSuffix = item?.food?.handheld_gift ? ' gift' : '';
       if (item && key === item.name + giftSuffix) {
@@ -35,7 +39,7 @@ export default function Kitchen(core: typeof maplebirch): void {
         suffix = giftSuffix;
       }
     }
-    if (typeof key === 'string') this.args[0] = (key === 'deadwood_reblooms_blueberry_porridge' ? 'porridge' : key) + suffix;
+    if (typeof key === 'string') this.args[0] = (key === 'blueberry_porridge' ? 'porridge' : key) + suffix;
   });
   const inventory = "maplebirch.get('Countryside').inventory";
   const ingredient = (key: string) =>
@@ -44,6 +48,13 @@ export default function Kitchen(core: typeof maplebirch): void {
   core.tool.inject({
     widgetPassage: {
       'Widgets Kitchen': [
+        {
+          src: '<<case "turnip_soup">>',
+          applybefore: Object.entries(lessons)
+            .map(([key, [en, cn]]) => `<<case "${key}">><<lanSwitch "${en}" "${cn}">>`)
+            .join(''),
+          expected: 1
+        },
         ...[1, 3].map(batches => ({
           src: `$_setupItem.recipe.ingredients.every(ingredient => $foodstuff[ingredientUsed(ingredient, $lastRecipeViewed)].amount gte ${batches} or _ingredientsSupplied?.includes(ingredientUsed(ingredient, $lastRecipeViewed)))`,
           to: `${inventory}.recipe($lastRecipeViewed, ${batches})`,

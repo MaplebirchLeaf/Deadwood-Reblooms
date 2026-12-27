@@ -293,5 +293,4 @@ export const home = maplebirch.yaml.load(homeSource) as {
   rooms: Record<FurnitureRoom, Room>;
   minutes: Record<Activity, number>;
   resident_minutes: Record<'daily' | 'kiss' | 'tease' | 'expose', number>;
-  wines: { key: string; icon: string; name: [string, string]; drunk: number }[];
 };

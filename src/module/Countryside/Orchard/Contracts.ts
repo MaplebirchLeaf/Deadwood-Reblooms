@@ -17,7 +17,8 @@ export default class Contracts {
   public constructor(private readonly orchard: Orchard) {}
 
   public get fruit(): OrchardFruit[] {
-    return this.orchard.state.known.filter(type => typeof setup.foodstuff[type]?.shop?.sell_price === 'number');
+    const { known, vines } = this.orchard.state;
+    return [...known, ...(Object.keys(vines) as OrchardFruit[])].filter(type => typeof setup.foodstuff[type]?.shop?.sell_price === 'number');
   }
 
   public get available(): boolean {
@@ -47,7 +48,6 @@ export default class Contracts {
     const contract = this.orchard.state.farm_contract;
     if (!this.orchard.market.receiving || !contract || contract.status !== 'pending' || Time.days > contract.deadline) return false;
     if (!this.orchard.inventory.take(contract)) return false;
-    contract.status = 'fulfilled';
     this.orchard.state.contracts_completed++;
     this.orchard.market.record(contract.type, contract.amount, contract.price * contract.amount, 'farm');
     this.orchard.core.SugarCube.Wikifier.wikifyEval(`<<money ${contract.bond} 'orchard'>><<npcincr Alex love 2>>`);

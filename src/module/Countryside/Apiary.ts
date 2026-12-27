@@ -28,21 +28,13 @@ export default class Apiary {
 
   private get available(): boolean {
     if (!V.Countryside || !this.countryside.orchard.canWork || V.possessed || V.nextPassage || V.nextPassageCheck || V.eventforced || ['storm', 'thunderstorm'].includes(Weather.name)) return false;
-    if (this.site === 'farm') return V.alexFarm.stage >= 9 && V.location === 'alex_farm' && !this.countryside.orchard.farmInterrupted;
+    if (this.site === 'farm') return V.alexFarm.stage >= 9 && !this.countryside.orchard.farmInterrupted;
     const estate = this.countryside.core.get('Finance')?.realEstate;
     return V.location === 'deadwood_reblooms_home' && estate?.current?.id === this.site && estate.canVisit(this.site);
   }
 
   public get canAsk(): boolean {
-    return (
-      this.site === 'farm' &&
-      this.available &&
-      V.passage === 'Farm Work' &&
-      !this.state &&
-      C.npc.Alex?.init === 1 &&
-      C.npc.Alex.state === 'active' &&
-      (V.alexFarm.workday?.alexTask === 'relax' || this.countryside.orchard.atDesk)
-    );
+    return this.site === 'farm' && !this.state && this.available && this.countryside.alexHere;
   }
 
   public ask(): boolean {
@@ -52,7 +44,7 @@ export default class Apiary {
   }
 
   public get canVisit(): boolean {
-    return this.available && (this.site !== 'farm' || !!this.state);
+    return this.available && V.Countryside.knowledge.includes('bees') && (this.site !== 'farm' || (V.location === 'alex_farm' && !!this.state));
   }
 
   public get skilled(): boolean {

@@ -1,0 +1,64 @@
+:: Deadwood Reblooms Orchard Trellis
+<<set _orchard to maplebirch.get('Countryside')?.orchard>>
+<<if !_orchard?.winery.available>>
+  <<getouticon>><<lanLink ['Farmyard', '农场院子'] 'Farm Work'>><</lanLink>><<exit>>
+<</if>>
+<<set $Countryside.orchard.site to 'farm'>><<set $location to 'alex_farm'>><<set $bus to 'farm_fields'>><<set $outside to 1>><<farm_work_update>><<effects>>
+<<set _trellis to _orchard.trellis, _rules to _trellis.config>>
+<<if _orchard.farmInterrupted>>
+  <<lanSwitch 'You can hear shouting from the farmyard.' '农场院子那边传来一阵叫喊声。'>><br>
+<<else>>
+  <<if Object.keys($Countryside.orchard.vines).length lt 2>>
+    <<lanSwitch 'There’s room for two rows of vines along the south wall.' '南墙根下正好够种两排葡萄。'>>
+    <br><span class='blue'><<lanSwitch 'Plant in spring or autumn. The price includes the vine and trellis.' '春秋两季可栽种。费用含葡萄苗和木架。'>></span>
+  <<elseif Time.season is 'winter'>>
+    <<lanSwitch 'Bare canes twist round the wires. The vines are dormant.' '光秃秃的藤蔓缠在铁丝上。葡萄藤已进入休眠期。'>>
+  <<else>>
+    <<lanSwitch 'The tendrils have curled round the wire.' '细细的卷须缠住了架上的铁丝。'>>
+  <</if>>
+  <br><br>
+  <<for _type, _variety range _rules.varieties>>
+    <<capture _type>>
+      <<set _vine to $Countryside.orchard.vines[_type]>>
+      <<set _art to !_vine ? 'trellis.png' : _vine.ripe ? _variety.icon : _vine.growth lt _rules.mature_days ? 'trellis-sprout.png' : 'trellis-vine.png'>>
+      <<icon `'countryside/' + _art`>><span class='gold'><<lanSwitch _variety.name[0] _variety.name[1]>></span> ·
+      <<if !_vine>>
+        <<if _trellis.canWork and _rules.plant_seasons.includes(Time.season) and _trellis.affordable>>
+          <<lanLink ['Plant and stake (0:40)', '搭架栽种 (0:40)'] $passage>>
+            <<if _trellis.act(_type, 'plant')>><<deadwood-reblooms-bed-work 40 true>><</if>>
+          <</lanLink>>
+        <<else>>
+          <<lanSwitch 'Unplanted' '未栽种'>>
+        <</if>>
+        <span class='gold'><<printmoney _rules.price>></span>
+      <<elseif _vine.ripe>>
+        <span class='green'><<lanSwitch 'Ripe' '已成熟'>> × <<= _vine.ripe>></span>
+        <<if _trellis.canWork>>
+          <br><<foodstufficon _type>><<lanLink ['Pick grapes (0:10)', '摘葡萄 (0:10)'] $passage>>
+            <<if _trellis.act(_type, 'pick')>><<deadwood-reblooms-bed-work 10 true>><</if>>
+          <</lanLink>>
+        <</if>>
+      <<elseif Time.season is 'winter'>>
+        <<lanSwitch 'Dormant' '休眠中'>>
+      <<else>>
+        <<if _vine.growth lt _rules.mature_days>>
+          <<lanSwitch 'Growing' '长藤中'>> (<<= _vine.growth>>/<<= _rules.mature_days>>)
+        <<elseif !_rules.fruit_seasons.includes(Time.season)>>
+          <<lanSwitch 'Bears fruit in summer and autumn' '夏秋结果'>>
+        <<else>>
+          <<lanSwitch 'Ripening' '结果中'>> (<<= _vine.growth - _rules.mature_days>>/<<= _trellis.days>>)
+        <</if>>
+        <<if !_vine.moisture>>
+          · <span class='purple'><<lanSwitch 'Dry' '缺水'>></span>
+          <<if _trellis.canWork>>
+            <br><<gardenicon 'water'>><<lanLink ['Water (0:05)', '浇水 (0:05)'] $passage>>
+              <<if _trellis.act(_type, 'water')>><<deadwood-reblooms-bed-work 5>><</if>>
+            <</lanLink>>
+          <</if>>
+        <</if>>
+      <</if>><br><br>
+    <</capture>>
+  <</for>>
+  <<icon 'orchard/winery.png'>><<lanLink ['Winery', '酿酒间'] 'Deadwood Reblooms Orchard Winery'>><</lanLink>><br><br>
+<</if>>
+<<getouticon>><<lanLink ['Return to the orchard', '返回果圃'] 'Deadwood Reblooms Orchard'>><</lanLink>>

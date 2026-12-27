@@ -69,7 +69,11 @@
       <span class='red'><<lanSwitch 'Your worker will quit after a week without pay.' '欠薪满一周，雇工就会辞职。'>></span><br>
     <</if>>
     <<if $_worker.pick>>
-      <<lanSwitch 'Waters trees when the soil dries and picks ripe fruit.' '土干了会浇水，果子熟了也会帮忙摘。'>><br>
+      <<if $_orchard.worker.skilled and $_orchard.irrigated and maplebirch.get('Countryside').berries.learned>>
+        <<lanSwitch 'Picks ripe fruit and berries. The berries go straight to the kitchen.' '雇工也会顺手摘下成熟的浆果，送到厨房。'>><br>
+      <<else>>
+        <<lanSwitch 'Waters trees when the soil dries and picks ripe fruit.' '土干了会浇水，果子熟了也会帮忙摘。'>><br>
+      <</if>>
       <<icon 'orchard/harvest.png'>><<lanLink ['Leave the picking to me', '让我自己采收']>>
         <<deadwood-reblooms-orchard-worker-task 'pick' `false`>>
         <<replace '#deadwood-reblooms-orchard-worker'>><<deadwood-reblooms-orchard-worker>><</replace>>
@@ -104,7 +108,7 @@
     <</if>>
     <<if $_worker.haul>>
       <<if $_orchard.carrier>>
-        <span class='gold'><<print $_orchard.carrier.name>></span><<lanSwitch ' takes spare fruit with the morning load.' '负责早班运输多余水果。'>><br>
+        <span class='gold'><<print $_orchard.carrier.name>></span><<lanSwitch ' takes the most valuable surplus fruit first.' '早班先运收购价高的余果。'>><br>
       <<else>>
         <span class='red'><<lanSwitch 'The delivery worker is unavailable. Fruit stays in storage.' '送货工不在，水果留在仓库。'>></span><br>
       <</if>>
@@ -169,18 +173,15 @@
 <</widget>>
 
 <<widget 'deadwood-reblooms-orchard-worker-harvest'>>
-  <<set $_orchard_kept to maplebirch.get('Countryside')?.orchard.worker.report?.kept>>
+  <<set $_orchard to maplebirch.get('Countryside').orchard>>
+  <<set $_orchard_kept to $_orchard.worker.report?.kept>>
   <<if $_orchard_kept>>
     <<set $_orchard_separator to ''>>
     <<for _orchard_fruit, _orchard_amount range $_orchard_kept>>
       <<if _orchard_amount gt 0>>
         <<= $_orchard_separator>><<foodstufficon _orchard_fruit>>
-        <<if _orchard_fruit is 'blood_lemon'>>
-          <<lanSwitch 'Blood lemon' '血柠'>>
-        <<else>>
-          <<set $_orchard_name to maplebirch.get('Countryside').orchard.species[_orchard_fruit].name>>
-          <<lanSwitch $_orchard_name[0] $_orchard_name[1]>>
-        <</if>> × <<= _orchard_amount>>
+        <<set $_name to $_orchard.fruit[_orchard_fruit]?.name>>
+        <<if $_name>><<= lanSwitch($_name[0], $_name[1])>><<else>><<recipe_name _orchard_fruit 'cap'>><</if>> × <<= _orchard_amount>>
         <<set $_orchard_separator to ' / '>>
       <</if>>
     <</for>>
@@ -307,9 +308,14 @@
     <<deadwood-reblooms-orchard-map>>
     <<icon 'crate.png'>><<lanLink ['Fruit stock', '水果库存'] 'Deadwood Reblooms Orchard Trade'>><</lanLink>><br>
     <<if $Countryside.orchard.site is 'farm'>>
-      <<icon 'countryside/berry-canes.png'>><<lanLink ['Berry beds (0:01)', '浆果畦 (0:01)'] 'Deadwood Reblooms Berry Patch'>><<pass 1>><</lanLink>><br>
+      <<if maplebirch.get('Countryside').berries.available>>
+        <<icon 'countryside/berry-canes.png'>><<lanLink ['Berry beds (0:01)', '浆果畦 (0:01)'] 'Deadwood Reblooms Berry Patch'>><<pass 1>><</lanLink>><br>
+      <</if>>
       <<deadwood-reblooms-planting-links>>
-      <<icon 'orchard/winery.png'>><<lanLink ['Winery', '酿酒间'] 'Deadwood Reblooms Orchard Winery'>><</lanLink>><br>
+      <<if maplebirch.get('Countryside').orchard.winery.available>>
+        <<icon 'countryside/trellis.png'>><<lanLink ['Grape trellises', '葡萄架'] 'Deadwood Reblooms Orchard Trellis'>><</lanLink>><br>
+        <<icon 'orchard/winery.png'>><<lanLink ['Winery', '酿酒间'] 'Deadwood Reblooms Orchard Winery'>><</lanLink>><br>
+      <</if>>
     <</if>>
     <<if maplebirch.get('Countryside').orchard.canTalkAlex>>
       <<socialiseicon>><<lanLink ['Invite Alex to the orchard', '邀艾利克斯来果圃'] 'Deadwood Reblooms Orchard Alex'>><</lanLink>><br>

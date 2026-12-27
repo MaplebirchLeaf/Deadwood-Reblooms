@@ -59,7 +59,10 @@ export default class BedView {
 
     if (V.options.images === 1) {
       if (mushrooms) button.append(image(plant?.ripe ? 'img/misc/countryside/fallen-log-ripe.png' : 'img/misc/countryside/fallen-log.png', 'deadwood-reblooms-plot-art'));
-      else if (plant) button.append(image(plant.type === 'strawberry' ? 'img/misc/icon/countryside/strawberry-bed.png' : 'img/misc/icon/countryside/berry-canes.png'));
+      else if (plant?.type === 'gooseberry' || plant?.type === 'blackcurrant') {
+        const stage = plant.ripe ? 'ripe' : plant.growth_left > beds.config.crops[plant.type].regrowth_days ? 'sprout' : 'bush';
+        button.append(image(`img/misc/icon/countryside/${plant.type}-${stage}.png`));
+      } else if (plant) button.append(image(plant.type === 'strawberry' ? 'img/misc/icon/countryside/strawberry-bed.png' : 'img/misc/icon/countryside/berry-canes.png'));
       else if (!cleared) button.append(image(weeds, 'deadwood-reblooms-plot-art'));
       if (!mushrooms && plant?.ripe) {
         const crop = image(`img/misc/icon/tending/${setup.foodstuff[plant.type].icon}`);

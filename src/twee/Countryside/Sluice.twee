@@ -1,11 +1,11 @@
 :: Deadwood Reblooms Farm Sluice Widgets [widget]
 
 <<widget 'deadwood-reblooms-farm-sluice-link'>>
-  <<if maplebirch.get('Finance').realEstate.sluiceOpen>>
+  <<if maplebirch.get('Countryside').sluiceOpen and maplebirch.get('DeadwoodReblooms').link('Farm Work')>>
     <<set _sluice_clock to Time.date.timeStamp>>
     <<capture _sluice_clock>>
       <<icon 'farm-sluice.png'>><<lanLink ['Head to the old sluice (0:02)', '去旧闸口 (0:02)']>>
-        <<if maplebirch.get('Finance').realEstate.sluiceOpen and $passage is 'Farmland' and Time.date.timeStamp is _sluice_clock>>
+        <<if maplebirch.get('Countryside').sluiceOpen and $passage is 'Farmland' and Time.date.timeStamp is _sluice_clock>>
           <<pass 2>><<goto 'Deadwood Reblooms Farm Sluice'>>
         <</if>>
       <</lanLink>><br>
@@ -13,7 +13,7 @@
   <</if>>
 <</widget>>
 
-<!-- 旧闸口和近海共用收鱼选项。渔获记录在起竿时登记，只有收进鱼篓才算备好委托。 -->
+<!-- 起竿登记渔获，收进鱼篓才算备好委托。 -->
 <<widget 'deadwood-reblooms-fishing-catch'>>
   <<set _catch to $fishingHookedFish>>
   <<wearProp `'caught-' + _catch.type`>>
@@ -49,7 +49,7 @@
   <<run resetFishingCatchState()>>
   <<set $bus to 'fishingDeadwoodSluice'>>
 <</if>>
-<<set _sluice to maplebirch.get('Finance').realEstate>>
+<<set _sluice to maplebirch.get('Countryside')>>
 <<if $fishingHookedFish>>
   <<lanSwitch 'Your float dips under. You lift the fish out over the bank.' '浮漂猛地一沉。你提起竿，把鱼甩到岸上。'>><br>
   <<deadwood-reblooms-fishing-catch>>
@@ -88,6 +88,6 @@
   <<lanSwitch 'You turn back from the gate. You can try the water when the fields are quiet and it is light again.' '你在闸门前折了回来。等天亮、田里安静了，再来试试这段水。'>><br>
 <</if>>
 <br>
-<<lanLink ['Back to the fields', '回农田'] 'Farmland'>>
+<<getouticon>><<lanLink ['Back to the fields', '回农田'] 'Farmland'>>
   <<run resetFishingCatchState()>><<set $eventskip to 1>>
 <</lanLink>>

@@ -40,11 +40,39 @@ export default function Orchard(maplebirch: typeof window.maplebirch): void {
     },
     ':storyinit'
   );
+  // 原版为批售页面复制了库存。筛选和步进器读副本，确认时再查实物。
+  maplebirch.tool.macro.before(
+    'produceDisplayItems',
+    () => {
+      const { inventory } = maplebirch.get('Countryside')!;
+      for (const type of Object.keys(T.foodstuffItems)) T.foodstuffItems[type].amount = inventory.balance(type).spare;
+    },
+    ':storyinit'
+  );
+
+  maplebirch.tool.onInit(() => {
+    const met = window.gwylanRequestMet;
+    const { inventory } = maplebirch.get('Countryside')!;
+    window.gwylanRequestMet = () => {
+      if (!met()) return false;
+      const { event, items } = V.gwylan.request;
+      if (event !== 'ingredients' && event !== 'recipe') return true;
+      return items.every(({ name, need, category }: { name: string; need: number; category: string }) => (event === 'recipe' && category !== 'tending') || inventory.available(name) >= need);
+    };
+  });
+
   maplebirch.tool.inject({
     locationPassage: {
       'Farm Woodland Forage': [{ src: '$foodstuff["apple"].amount gte _requiredApples', to: `maplebirch.get('Countryside').inventory.available("apple") gte _requiredApples`, expected: 1 }]
     },
     widgetPassage: {
+      'Farmers Centre Widgets': [
+        { srcmatch: /(?:V\.|\$)foodstuff\[key\]\.amount > 250/g, to: '_foodstuffItems[key].amount >= 250', expected: 2 },
+        { src: 'V.foodstuff[key].amount <= 250', to: '_foodstuffItems[key].amount < 250', expected: 1 },
+        { srcmatch: /\$foodstuff\[_item\]\.amount/g, to: '_foodstuffItems[_item].amount', expected: 5 },
+        { src: '<<numberStepper "_title" 0 {', to: '<<numberStepper "_title" $farmersProduce.toSell[_item] {', expected: 1 },
+        { srcmatch: /<<if _value gt 0>>/g, to: `<<if _value gt 0 and _value lte ${saleable('_label')}>>`, expected: 2 }
+      ],
       'Widgets Market': [
         {
           src: '<<if $foodstuff[_foodstuffKeys[_t]].amount gte 1>>',

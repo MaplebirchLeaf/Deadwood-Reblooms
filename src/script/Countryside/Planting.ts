@@ -7,6 +7,9 @@ export default function Planting(maplebirch: typeof window.maplebirch): void {
   const countryside = maplebirch.get('Countryside')!;
   maplebirch.tool.addTo(
     'CustomLinkZone',
+    { widget: [-1, 'deadwood-reblooms-countryside-lessons'], passage: 'School Library' },
+    { widget: [1, 'deadwood-reblooms-crop-seeds'], passage: 'Coast Path Farmland' },
+    { widget: [0, 'deadwood-reblooms-crop-seeds'], passage: ['Residential Thicket', 'Residential Thicket Blackberries'] },
     { widget: [1, 'deadwood-reblooms-planting-links'], passage: 'Farm Work' },
     { widget: [-1, 'deadwood-reblooms-planting-links'], passage: 'Farm Woodland' },
     { widget: [-2, 'deadwood-reblooms-planting-links'], passage: 'Temple Garden' },

@@ -122,7 +122,7 @@ export default class TransformationDebug {
           orchard.state.farm_contract = { type: 'apple', amount, ...orchard.contracts.quote('apple', amount)!, deadline: Time.days + 1, status: 'pending' };
           V.foodstuff.apple.amount = amount;
           V.foodstuff.blackberry.amount = V.foodstuff.strawberry.amount = 0;
-          V.foodstuff.deadwood_reblooms_blueberry.amount = 1;
+          V.foodstuff.blueberry.amount = 1;
         } else V.foodstuff.apple.amount = 3;
         return 'Churchyard';
       }
@@ -154,7 +154,7 @@ export default class TransformationDebug {
           orchard.state.unlocked.shrine = false;
           orchard.state.shrine.fill(null);
           orchard.unlock('shrine', true);
-          Object.assign(orchard.state.shrine[0]!, { species: 'pear', growth: orchard.species.pear.mature_days, fruit: [{ type: 'pear', amount: 4 }] });
+          Object.assign(orchard.state.shrine[0]!, { species: 'pear', growth: orchard.fruit.pear.mature_days, fruit: [{ type: 'pear', amount: 4 }] });
         }
         Object.assign(shrine.wish, { kind: 'harvest', count: 1, day: this.forms.day, status: 'pending', shared: true });
         return 'Deadwood Reblooms Raven Shrine Garden';

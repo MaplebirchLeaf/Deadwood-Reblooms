@@ -4,7 +4,7 @@
   <<set _berries to _args[1] ? _berry_farm.gardens[_args[1]] : _berry_farm, _berry_return to $passage>>
   <<set _berry_index to _args[0]>>
   <<set _berry_plant to _berries.state.plots[_berry_index]>>
-  <<set _berry_tending_minutes to _berries.known.length ? 4 : 5, _berry_minutes to _berries.config.clearing_minutes>>
+  <<set _berry_tending_minutes to 4, _berry_minutes to _berries.config.clearing_minutes>>
   <<capture _berries _berry_index _berry_return _berry_tending_minutes _berry_minutes>>
     <span class='gold'><<lanSwitch 'Bed ' '第 '>> <<= _berry_index + 1>><<lanSwitch '' ' 畦'>></span>
     <<if !_berries.cleared(_berry_index)>>
@@ -20,16 +20,17 @@
       <</if>>
     <<elseif !_berry_plant>>
       · <<lanSwitch 'Empty' '空地'>>
-      <<if _berries.canWork and !_berries.sowingSeason>>
-        <br><i class='lblue'><<lanSwitch 'You can sow here in spring.' '开春就能在这里播种了。'>></i>
+      <<set _seeds to _berries.seeds>>
+      <<if _berries.canWork and _berries.known.length and !_seeds.length>>
+        <br><i class='lblue'><<if Time.season is 'summer'>><<lanSwitch 'Plant blackcurrants in autumn.' '入秋就能栽黑加仑了。'>><<else>><<lanSwitch 'You can plant here in spring.' '开春就能在这里栽种了。'>><</if>></i>
       <<elseif _berries.canWork and !_berries.known.length>>
         <br><i class='lblue'><<lanSwitch 'You could save some seeds from the blueberries by the waterfall.' '湖边的瀑布旁有蓝莓，摘一些就能留种。'>></i>
       <<elseif _berries.canWork>>
-        <<if !_berries.known.includes(_berry_seed)>><<set _berry_seed to _berries.known[0]>><</if>>
-        <<set _berry_seeds to Object.fromEntries(_berries.known.map(type => [setup.foodstuff[type].singular, type]))>>
+        <<if !_seeds.includes(_berry_seed)>><<set _berry_seed to _seeds[0]>><</if>>
+        <<set _berry_seeds to Object.fromEntries(_seeds.map(type => [setup.foodstuff[type].singular, type]))>>
         <div class='deadwood-reblooms-bed-actions'>
-          <label><<lanSwitch 'Seeds ' '种子 '>><<listbox '_berry_seed' autoselect>><<optionsfrom _berry_seeds>><</listbox>></label>
-          <<lanLink ['Sow (0:10)', '播种 (0:10)'] _berry_return>>
+          <label><<lanSwitch 'Variety ' '品种 '>><<listbox '_berry_seed' autoselect>><<optionsfrom _berry_seeds>><</listbox>></label>
+          <<lanLink ['Plant (0:10)', '栽种 (0:10)'] _berry_return>>
             <<if _berries.plant(_berry_index, _berry_seed)>><<deadwood-reblooms-bed-work 10 true>><</if>>
           <</lanLink>>
         </div>
@@ -75,8 +76,12 @@
 <<elseif !_berries?.available>>
   <<getouticon>><<lanLink ['Farmyard', '农场院子'] 'Farm Work'>><</lanLink>><<exit>>
 <</if>>
-<<lanSwitch 'Three narrow beds run along the fence.' '围栏边排着三畦地。'>>
+<<lanSwitch 'The berry beds run along the fence.' '围栏边留了几畦地种浆果。'>>
 <<deadwood-reblooms-bed-map 'berries'>>
-<<getouticon>><<lanLink ['Fruit garden (0:01)', '果圃 (0:01)'] 'Deadwood Reblooms Orchard'>>
-  <<set $Countryside.orchard.site to 'farm'>><<pass 1>>
-<</lanLink>>
+<<getouticon>><<if _berry_countryside.orchard.available('farm')>>
+  <<lanLink ['Fruit garden (0:01)', '果圃 (0:01)'] 'Deadwood Reblooms Orchard'>>
+    <<set $Countryside.orchard.site to 'farm'>><<pass 1>>
+  <</lanLink>>
+<<else>>
+  <<lanLink ['Woodland (0:01)', '林地 (0:01)'] 'Farm Woodland'>><<pass 1>><</lanLink>>
+<</if>>

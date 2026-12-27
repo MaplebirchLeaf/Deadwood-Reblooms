@@ -1,0 +1,69 @@
+:: Deadwood Reblooms Countryside Lessons [widget]
+<<widget 'deadwood-reblooms-countryside-lessons'>>
+  <<set _lessons to maplebirch.get('Countryside').lessons.offered, _library_lesson to $passage is 'School Library'>>
+  <<for _lesson range _lessons>>
+    <<switch _lesson>>
+      <<case 'mushrooms'>>
+        <<foodstufficon 'mushroom'>>
+        <<set _topic to _library_lesson ? ['Read about growing mushrooms', '学习培育菌床'] : ['Ask about growing mushrooms', '请教怎么养菇']>>
+      <<case 'bees'>>
+        <<icon 'countryside/apiary.png'>>
+        <<set _topic to _library_lesson ? ['Read about beekeeping', '学习养蜂'] : ['Ask how to keep bees', '请教怎么养蜂']>>
+      <<case 'berries'>>
+        <<icon 'countryside/berry-canes.png'>>
+        <<set _topic to _library_lesson ? ['Read about growing berries', '学习栽培浆果'] : ['Ask about growing berries', '请教怎么种浆果']>>
+      <<case 'wine'>>
+        <<icon 'orchard/fruit-press.png'>>
+        <<set _topic to _library_lesson ? ['Read about winemaking', '学习酿果酒'] : ['Ask how to make wine', '请教怎么酿果酒']>>
+    <</switch>>
+    <<set _duration to _library_lesson ? 30 : _lesson is 'mushrooms' ? 5 : 10>>
+    <<capture _lesson _duration>>
+      <<lanLink `lanSwitch(_topic[0], _topic[1]) + ' ' + printTime(_duration, true)`>>
+        <<if maplebirch.get('Countryside').lessons.learn(_lesson)>><<pass _duration>><<goto 'Deadwood Reblooms Countryside Lesson'>><</if>>
+      <</lanLink>>
+    <</capture>><br>
+  <</for>>
+  <<if _library_lesson and _lessons.length>><br><</if>>
+<</widget>>
+
+:: Deadwood Reblooms Countryside Lesson
+<<if previous() is 'School Library'>><<schooleffects>><</if>><<effects>>
+<<set _lesson to $Countryside.knowledge.last()>>
+<<if previous() is 'School Library'>>
+  <<switch _lesson>>
+    <<case 'mushrooms'>>
+      <<lanSwitch 'A photograph shows a log bearing row after row of mushrooms. There’s a cross section on the facing page. You trace the fine white threads through the damp wood with a fingertip.' '照片里，一排排蘑菇从倒木上冒了出来。你翻到旁边的剖面图，用指尖沿着细白的菌丝一路划进潮湿的木头深处。'>>
+    <<case 'bees'>>
+      <<lanSwitch 'The book recommends facing the entrance away from paths. Someone’s drawn a little figure running from a swarm of bees in the margin.' '书上说，蜂箱的出口要避开走道。旁边有人画了个小人，正被一大群蜜蜂追着跑。'>>
+    <<case 'berries'>>
+      <<lanSwitch 'You find a chapter on raising berries from seed. A drawing shows how far the roots spread. You’d have planted them much too close together.' '你翻到讲浆果育苗的那一章。看了根系伸展的图，你才知道原先打算留的间距窄了。'>>
+    <<case 'wine'>>
+      <<lanSwitch 'A book on home brewing shows how to fit an airlock to a barrel. A picture of a kitchen ceiling spattered with plum juice illustrates what happens if you cork it too soon.' '你找了本讲家庭酿酒的书，照着图弄懂了发酵桶的水封。旁边还配了张过早封瓶的照片。厨房的天花板上溅满了李子汁。'>>
+  <</switch>>
+<<else>>
+  <<endevent>><<npc Alex>><<person1>>
+  <<switch _lesson>>
+    <<case 'mushrooms'>>
+      <<if Time.season is 'winter'>>
+        <<lanSwitch '“Try that log by the path,” Alex says. “Heap some leaves over it to keep the frost off. With any luck we’ll have mushrooms for breakfast.”' '“拿路边那截倒木试试。”艾利克斯说，“多盖些落叶，别让它冻着。长出来了，早上咱俩煎蘑菇吃。”'>>
+      <<else>>
+        <<lanSwitch '“You know that fallen tree off the path?” Alex asks. “I was going to chop it up for firewood. Try growing a few mushrooms on it instead. Just keep the wood damp.”' '“还记得小路旁倒的那棵树吗？”艾利克斯问。“我本来打算劈了当柴烧的。你拿去种蘑菇吧，记得别让木头干了。”'>>
+      <</if>>
+    <<case 'bees'>>
+      <<lanSwitch '“Try the clearing by the wood. Face the entrance away from the path, will you? I’ve got to walk past it.” Alex shows you how to lift a frame without crushing the bees. “And leave them some honey. They’ve got to eat too.”' '“林子边那块空地归你了。箱口可别冲着小路啊，我天天得从那儿过。”艾利克斯比划着教你怎么提巢框才不会压着蜜蜂。“取蜜时给它们留点儿。它们也得吃饭。”'>>
+    <<case 'berries'>>
+      <<lanSwitch '“How many were you thinking of putting in a row?” Alex asks. You tell <<him>>. <<He>> laughs. “Halve that. And leave enough room to get in behind them, or the birds’ll get the lot.”' '“一排你打算种几棵？”你刚说完，艾利克斯就笑了。“减一半吧。后头也留条道，回头你够不着，果子全归鸟吃了。”'>>
+    <<case 'wine'>>
+      <<lanSwitch '“Use the bruised apples. I’ll eat the good ones.” Alex grins. <<He>> talks you through pressing the juice and fitting an airlock. “If it’s still bubbling, leave it be.”' '“挑磕碰过的苹果，好的留给我吃。”艾利克斯咧嘴一笑，教你怎么榨汁，怎么给桶装水封。“瞧见还在冒泡，就先别急着装瓶。”'>>
+  <</switch>>
+  <<endevent>>
+<</if>>
+<br><br>
+<span class='gold'><<lanSwitch 'You’ve gained the ' '你获得了「'>><<= maplebirch.t('deadwood-reblooms:countryside:trait:' + _lesson + ':name')>><<lanSwitch ' trait.' '」特质。'>></span>
+<br><br>
+<<switch previous()>>
+  <<case 'School Library'>><<lanLink ['Next', '继续'] 'School Library'>><</lanLink>>
+  <<case 'Farm Woodland'>><<getouticon>><<lanLink ['Woodland', '林地'] 'Farm Woodland'>><</lanLink>>
+  <<case 'Farm Work'>><<getouticon>><<lanLink ['Farmyard', '农场院子'] 'Farm Work'>><</lanLink>>
+  <<default>><<getouticon>><<lanLink ['Back to the desk', '回到桌边'] 'Farm Upgrades'>><</lanLink>>
+<</switch>>

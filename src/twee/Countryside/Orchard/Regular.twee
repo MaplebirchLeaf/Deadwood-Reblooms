@@ -15,64 +15,71 @@
     <<loadNPC 0 'deadwood_orchard_regular'>>
   <</if>>
   <<person1>>
-  <div id='orchard-customer'>
+  <span id='orchard-customer'>
   <<set _regular_stock to _regular_orchard.market.regularStock>>
   <<if !$Countryside.orchard.regular_visits>>
     <<language>>
       <<option 'EN'>>
         A <<person>> holds out a cloth bag. “Five, please. Last time I used a paper bag I had to chase an apple halfway down the street.”
       <<option 'CN'>>
-        一位<<person>>递来一只布袋。“来五个吧。上回用了个纸袋，破了个洞，害我追着一个苹果跑了半条街。”
+        一位<<person>>递来一只布袋。“来五份吧。上回用了个纸袋，破了个洞，害我追着一个苹果跑了半条街。”
     <</language>>
   <<elseif $Countryside.orchard.regular_visits lt 3>>
     <<lanSwitch 'You recognise the cloth bag before you see <<personName>>. “Those went quickly. What have you got today?”' '一看那只布袋，你就知道是<<personName>>来了。“上次那几个早吃完了。今天有什么？”'>>
   <<elseif _regular_stock.some(item => item.type is $Countryside.orchard.regular_favourite)>>
-    <<lanSwitch '<<personName>> already has the bag open. “Five of the usual, please.”' '<<personName>>已经把布袋撑开了。“老样子，来五个。”'>>
+    <<lanSwitch '<<personName>> already has the bag open. “Five of the usual, please.”' '<<personName>>已经把布袋撑开了。“老样子，来五份。”'>>
   <<else>>
     <<lanSwitch '<<personName>> looks along the stall. “Out of my favourites? I’ll try something else, then.”' '<<personName>>顺着摊位看了一圈。“我常买的那种卖完了？那就换换口味吧。”'>>
-  <</if>></div><br><br>
-  <div id='orchard-customer-choices'>
+  <</if>></span>
+  <span id='orchard-customer-choices'><br><br>
   <<for _regular_item range _regular_stock>>
     <<capture _regular_item>>
-      <<set _regular_name to _regular_item.type is 'blood_lemon' ? '血柠' : _regular_orchard.species[_regular_item.type].name[1]>>
+      <<set _regular_name to _regular_orchard.fruit[_regular_item.type].name[1]>>
       <<foodstufficon _regular_item.type>><<link `lanSwitch(setup.foodstuff[_regular_item.type].plural, _regular_name) + ' × 5 (0:20)'`>>
         <<if maplebirch.get('Countryside').orchard.market.sellRegular(_regular_item.type)>>
           <<if $Countryside.orchard.regular_visits is 1>><<set $NPCList[0].name_known to 1>><<saveNPC 0 'deadwood_orchard_regular'>><</if>>
           <<set _regular_fruit to _regular_item.type>>
+          <<set _fig_cutting to $Countryside.orchard.regular_visits gte 3 and maplebirch.get('Countryside').orchard.discover('fig', 'regular')>>
           <<pass 20>><<updatesidebarmoney>>
           <<if maplebirch.passage.title is 'Deadwood Reblooms Orchard Regular' and !$nextPassage and !$nextPassageCheck and !$eventforced>><<run updateMoment()>><</if>>
           <<replace '#orchard-customer'>>
             <<language>>
               <<option 'EN'>>
-              <<if $Countryside.orchard.regular_visits is 1>>
+              <<if _fig_cutting>>
+                “Here, before I forget.” <<personName>> fishes a cutting out of <<his>> bag. The roots are wrapped in damp newspaper. “My fig tree. Put it somewhere sunny. I’ve got mine up against the kitchen wall.”
+                <br><<foodstufficon 'fig'>><span class='gold'>You can now grow figs.</span>
+              <<elseif $Countryside.orchard.regular_visits is 1>>
                 “Which days are you here?” <<He>> asks as you hand back the bag. “I’m <<personName>>, by the way.”
               <<elseif _regular_fruit isnot $Countryside.orchard.regular_favourite>>
                 <<personName>> holds the bag open. "Might as well try something new. I'll have one after dinner." <<He>> pays and makes room for the next customer.
               <<elseif Time.season is 'winter'>>
                 <<personName>> tucks the bag beneath <<his>> coat while finding the money. "That's breakfast sorted. Now I'd better get out of this cold." <<He>> thanks you and heads along the market stalls.
-              <<elseif maplebirch.get('Countryside').orchard.species[_regular_fruit is 'blood_lemon' ? 'lemon' : _regular_fruit].fruit_seasons.includes(Time.season)>>
+              <<elseif maplebirch.get('Countryside').orchard.fruit[_regular_fruit].fruit_seasons.includes(Time.season)>>
                 <<personName>> turns one of the fruit in <<his>> hand before putting it in the bag. "This is the time of year for them, isn't it?" <<He>> counts out the money, leaving the display as tidy as <<he>> found it.
               <<else>>
                 “You’ve still got some!” <<personName>> says. “I’ll have to hide these if I want any for myself.”
               <</if>>
               <<option 'CN'>>
-              <<if $Countryside.orchard.regular_visits is 1>>
+              <<if _fig_cutting>>
+                “差点忘了，给你的。”<<personName>>从布袋里掏出一截枝条，根上还裹着湿报纸。“我家那棵无花果上剪的。找个向阳的地方种，我那棵就靠着厨房的墙。”
+                <br><<foodstufficon 'fig'>><span class='gold'>你现在可以种无花果了。</span>
+              <<elseif $Countryside.orchard.regular_visits is 1>>
                 你把装好的布袋递回去。“你哪几天来摆摊啊？”<<He>>问。“对了，我叫<<personName>>。”
               <<elseif _regular_fruit isnot $Countryside.orchard.regular_favourite>>
                 <<personName>>撑开袋子让你把水果放进去。“换个口味也好，晚饭后尝尝。”<<He>>付了钱，给下一位客人让了让。
               <<elseif Time.season is 'winter'>>
                 <<personName>>将布袋拢在外套下，腾出手来数钱。“明天早饭有了，我也该找地方暖和暖和了。”<<He>>向你道谢，沿着摊位走去。
-              <<elseif maplebirch.get('Countryside').orchard.species[_regular_fruit is 'blood_lemon' ? 'lemon' : _regular_fruit].fruit_seasons.includes(Time.season)>>
+              <<elseif maplebirch.get('Countryside').orchard.fruit[_regular_fruit].fruit_seasons.includes(Time.season)>>
                 <<personName>>拿起一个水果转了转，才放进袋里。“就是这时候吃这个，对吧？”<<He>>数好钱，把翻动过的水果也摆了回去。
               <<else>>
                 “居然还有！”<<personName>>说。“这回我得藏几个，免得自己又吃不着。”
               <</if>>
             <</language>><</replace>>
-          <<replace '#orchard-customer-choices'>><</replace>>
+          <<replace '#orchard-customer-choices'>><br><</replace>>
         <</if>>
       <</link>> - <<printmoney `_regular_item.retail * 5`>><br>
     <</capture>>
-  <</for>></div>
+  <</for>></span>
 <<else>>
   <<lanSwitch 'The customer has already moved on.' '客人已经离开了。'>>
 <</if>>

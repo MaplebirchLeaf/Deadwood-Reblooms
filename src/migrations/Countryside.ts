@@ -1,8 +1,19 @@
-import type { OrchardState } from '@/module/Countryside/Orchard';
+export default function convertCountryside(): void {
+  const orchard = V.Orchard;
+  if (!orchard || V.Countryside) return;
 
-export default function convertOrchard(orchard: OrchardState): void {
-  // 购置时间和批次保留。只移除自动设备的旧开关，不动酒坊本身的 installed。
-  const line = orchard.winery.automation;
-  if ('installed' in line) delete line.installed;
-  if ('contract_result' in orchard) delete orchard.contract_result;
+  const { winery } = orchard;
+  const line = winery.automation;
+  // 2.5.8 也会在改排班时记下当天，避免当天再开工或发货。
+  if (line.day > line.report.day) line.report = { day: line.day };
+  if (line.supply_day === line.report.day) line.report.delivery = 'off';
+  delete line.installed;
+  delete line.day;
+  delete line.supply_day;
+  delete winery.shop_settled_week;
+  delete orchard.contract_result;
+  delete orchard.version;
+
+  Object.assign(V, { Countryside: { orchard, knowledge: winery.installed ? ['wine'] : [] } });
+  delete V.Orchard;
 }

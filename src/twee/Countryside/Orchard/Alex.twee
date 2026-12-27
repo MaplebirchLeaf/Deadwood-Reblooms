@@ -73,8 +73,8 @@
         <</if>>
       <</if>>
     <</lanLink>><<gtending>><<gtiredness>><<glove 'Alex'>><br>
-    <<set _alex_wine to _orchard_alex.winery.terms.recipes.find(recipe => $Countryside.orchard.winery.stock[recipe.id] gt 0)>>
-    <<if C.npc.Alex.love gte 10 or isLoveInterest('Alex') or _alex_wine>>
+    <<set _alex_wines to _orchard_alex.winery.terms.recipes.filter(recipe => $Countryside.orchard.winery.stock[recipe.id] gt 0)>>
+    <<if C.npc.Alex.love gte 10 or isLoveInterest('Alex') or _alex_wines.length>>
       <<farmicon 'relax'>><<lanLink ['Take a break by the hedge (0:20)', '在树篱旁休息 (0:20)']>>
         <<farm_work_update>>
         <<if _orchard_alex.canTalkAlex>>
@@ -89,14 +89,17 @@
               <<else>>
                 <<lanSwitch 'Alex spreads an old sack on the grass for the two of you. You hear the phone ring in the cottage. “If it’s important, they’ll ring back.”' '艾利克斯在草地上铺了只旧麻袋，和你并排坐下。农舍里响起了电话铃声。“有急事的话，还会再打来的。”'>>
               <</if>>
-              <<if _alex_wine>>
+              <<if _alex_wines.length>>
                 <br><br>
-                <<switch _alex_wine.id>>
+                <<switch _alex_wines[Math.floor(Time.days) % _alex_wines.length].id>>
                   <<case 'cider'>><<lanSwitch 'You mention the cider. “Goes well with roast pork, that. Shit, now I’m hungry.”' '你提起酿好的苹果酒。“那酒配烤猪肉正好。妈的，说得我都饿了。”'>>
                   <<case 'perry'>><<lanSwitch '“Perry?” Alex grins. “Best wait till I’m done up there. Last time I had some I ordered twice the feed we needed.”' '“梨酒？”艾利克斯咧嘴一笑。“等我忙完再喝吧。上回喝了那玩意儿，饲料多订了一倍。”'>>
                   <<case 'plum_wine'>><<lanSwitch '“How’s the plum wine?” Alex asks. “I’d be tempted to get a spoon and eat the plums.”' '“李子酒酿得怎么样？”艾利克斯问。“换了我，早拿勺子把李子捞出来吃了。”'>>
                   <<case 'cherry_wine'>><<lanSwitch '“All those cherries went into the wine?” Alex asks. “Shame. I was hoping for a pie.”' '“樱桃全拿去酿酒了？”艾利克斯问。“可惜，我还想吃樱桃派呢。”'>>
+                  <<case 'gooseberry_wine'>><<lanSwitch '“Gooseberry wine?” Alex sticks out a thumb. “See that? Last time I picked a handful. Bloody thing’s still in there.”' '“醋栗酒？”艾利克斯把大拇指伸到你眼前。“瞧见没？上回就摘了一把，扎了根刺，到现在都没挑出来。”'>>
                   <<case 'mead'>><<lanSwitch 'You tell Alex how much honey went into the mead. “Christ. I’ll stop complaining about the price of a pint.”' '你告诉艾利克斯，酿一桶蜂蜜酒要用掉多少蜜。“天哪。下回喝酒我可不嫌贵了。”'>>
+                  <<case 'red_wine'>><<lanSwitch '“Red wine, eh?” Alex eyes your feet. “You did wash them first, right?”' '“红酒啊？”艾利克斯瞄了眼你的脚。“踩葡萄前洗过了吧？”'>><br><<lanSwitch '“I used the press.”' '“我用的压榨机。”'>>
+                  <<case 'white_wine'>><<lanSwitch 'You mention the white wine. “The trough’s good for chilling a bottle,” Alex says. “Tie a bit of string round the neck first, or you’ll be in up to your armpit getting it out.”' '你提起酿好的白葡萄酒。“往水槽里一搁，冰得可快了。”艾利克斯说。“记得先拿绳子拴住瓶颈，省得回头捞酒，整条胳膊都得伸进去。”'>>
                 <</switch>>
               <<elseif isLoveInterest('Alex')>>
                 <br><br><<lanSwitch 'Alex rests <<his>> head on your shoulder.' '艾利克斯把脑袋靠在你肩上。'>>

@@ -55,17 +55,18 @@ export default class Staff {
   public act(action: 'hire' | 'pay' | 'dismiss' | 'search'): boolean {
     if (!this.available || !this.npc) return false;
     const state = this.state;
-    const day = Math.floor(Time.days);
+    const day = Time.days;
+    const firstShift = day + Number(Time.hour >= 16 || state.last_day >= day);
     if (action === 'hire') {
       if (this.orchard.core.passage.title !== 'Deadwood Reblooms Orchard Trapper' || state.status !== 'vacant' || !this.charge(terms.weekly_wage)) return false;
-      const destination = state.destination;
-      const spent = state.spent;
-      Object.assign(state, clone(this.orchard.countryside.defaults.orchard.staff), { status: 'hired', destination, spent, paid_until: day + 7, last_day: day });
+      // 捕捉工和送货工共用 16:00 的班次。换人时保留送货安排和当天已经结算的记录。
+      const { destination, delivered, spent, last_day } = state;
+      Object.assign(state, clone(this.orchard.countryside.defaults.orchard.staff), { status: 'hired', destination, delivered, spent, paid_until: firstShift + 7, last_day });
     } else if (this.orchard.core.passage.title !== 'Deadwood Reblooms Orchard Staff') {
       return false;
     } else if (action === 'pay') {
       if (!this.renewable || !this.charge(terms.weekly_wage)) return false;
-      state.paid_until = Math.max(day, state.paid_until) + 7;
+      state.paid_until = Math.max(firstShift, state.paid_until) + 7;
     } else if (action === 'search') {
       if (state.status !== 'missing' || state.search_day >= 0 || !this.charge(terms.search_fee)) return false;
       state.search_day = day + 2;

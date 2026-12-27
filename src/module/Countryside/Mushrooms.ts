@@ -5,7 +5,6 @@ import Beds, { type BedState } from './Beds';
 
 export interface MushroomState extends BedState<'mushroom'> {
   found: boolean;
-  learned: boolean;
   eden: BedState<'mushroom'>;
   wolf: BedState<'mushroom'>;
   lakeside: BedState<'mushroom'>;
@@ -23,12 +22,12 @@ export abstract class MushroomBed extends Beds<'mushroom'> {
     return V.Countryside.mushrooms;
   }
 
-  public get skilled(): boolean {
-    return V.Countryside?.mushrooms.learned === true;
+  public get learned(): boolean {
+    return V.Countryside?.knowledge.includes('mushrooms');
   }
 
   public harvestYield(amount: number): number {
-    return amount + Number(amount > 0 && this.skilled);
+    return amount + Number(amount > 0 && this.learned);
   }
 
   public get mulch(): boolean {
@@ -67,7 +66,7 @@ class WoodlandMushroomBed extends MushroomBed {
   }
 
   public get available(): boolean {
-    if (!V.Countryside) return false;
+    if (!this.learned) return false;
     if (this.site === 'lakeside') return this.countryside.core.get('Finance')?.realEstate.canVisit(this.site) ?? false;
     return !!V.plots?.[this.site]?.length;
   }
@@ -97,35 +96,20 @@ export default class Mushrooms extends MushroomBed {
   }
 
   public preInit(): void {
-    this.observe('mushrooms', [this.eden, this.wolf, this.lakeside]);
+    this.observe('mushrooms', [this, this.eden, this.wolf, this.lakeside]);
   }
 
   public get state(): MushroomState {
     return this.saved;
   }
 
-  private get woodlandOpen(): boolean {
-    return !!V.Countryside && V.alexFarm?.upgrades?.woodland >= 1;
-  }
-
   public get available(): boolean {
-    return this.woodlandOpen && this.skilled;
-  }
-
-  public get canAsk(): boolean {
-    if (this.countryside.core.passage.title !== 'Farm Upgrades' || !this.woodlandOpen || this.skilled) return false;
-    return this.gardenWorkOpen && this.countryside.orchard.atDesk && (this.state.found || this.countryside.inventory.available('mushroom') >= 1);
+    return this.learned && V.alexFarm.upgrades.woodland >= 1;
   }
 
   public discover(): boolean {
     if (V.replayScene || V.statFreeze || !V.Countryside || this.state.found) return false;
     this.state.found = true;
-    return true;
-  }
-
-  public learn(): boolean {
-    if (!this.canAsk) return false;
-    this.state.learned = true;
     return true;
   }
 }

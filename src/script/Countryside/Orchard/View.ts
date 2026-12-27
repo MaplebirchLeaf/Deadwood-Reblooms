@@ -2,6 +2,7 @@ import type Orchard from '@/module/Countryside/Orchard';
 import type { OrchardSite, OrchardTool, OrchardReceipt } from '@/module/Countryside/Orchard';
 import image, { weeds } from '../Planting/Image';
 import {
+  fruit,
   species,
   fruiting_days,
   harvest_batches,
@@ -13,7 +14,7 @@ import {
 } from '@/module/Countryside/Orchard/Species';
 
 const tools: readonly [OrchardTool, string, string][] = [
-  ['plant', 'Plant', '播种'],
+  ['plant', 'Plant', '栽种'],
   ['water', 'Water', '浇水'],
   ['fertiliser', 'Fertilise', '施肥'],
   ['harvest', 'Pick', '采收'],
@@ -28,7 +29,7 @@ const seasons: Record<string, [string, string]> = {
 };
 
 function fruitName(type: OrchardFruit): string {
-  return type === 'blood_lemon' ? lanSwitch('Blood lemon', '血柠') : lanSwitch(species[type].name[0], species[type].name[1]);
+  return lanSwitch(fruit[type].name[0], fruit[type].name[1]);
 }
 
 /** 沿用原版 foodstufficon 的食品图标目录。 */
@@ -327,7 +328,7 @@ export default class OrchardView {
     this.supplies.replaceChildren();
     const data = species[this.orchard.state.seed];
     const label = document.createElement('label');
-    label.append(document.createTextNode(lanSwitch('Seeds: ', '种子：')));
+    label.append(document.createTextNode(lanSwitch('Variety: ', '品种：')));
     const select = document.createElement('select');
     const varieties = this.orchard.varieties;
     for (const key of varieties) {
@@ -339,7 +340,7 @@ export default class OrchardView {
     }
     if (!varieties.length) {
       const option = document.createElement('option');
-      option.textContent = lanSwitch('No seeds discovered', '尚未发现种子');
+      option.textContent = lanSwitch('No varieties yet', '暂无可种的品种');
       select.append(option);
       select.disabled = true;
     } else select.value = this.orchard.state.seed;
@@ -360,7 +361,7 @@ export default class OrchardView {
       const planting = document.createElement('div');
       const allowed = this.orchard.canPlant(this.orchard.state.seed);
       const when = data.plant_seasons.map(key => lanSwitch(...seasons[key])).join(' / ');
-      planting.textContent = lanSwitch(`Sow: ${when}`, `播种：${when}`);
+      planting.textContent = lanSwitch(`Plant: ${when}`, `栽种：${when}`);
       if (!allowed) planting.className = 'lblue';
       this.supplies.append(planting, season);
     } else if (this.orchard.cleared(this.site, this.selected)) {

@@ -100,26 +100,6 @@ class RealEstate {
   public readonly rental: Rental;
   public readonly sales = sales;
 
-  public get sluiceOpen(): boolean {
-    if (this.finance.testing) return true;
-    return (
-      V.alexFarm.stage >= 12 &&
-      V.alexFarm.upgrades.irrigatedFields >= 9 &&
-      !this.rural.farmBusy &&
-      !V.combat &&
-      !V.possessed &&
-      !V.replayScene &&
-      !V.statFreeze &&
-      !V.frozenValues &&
-      !V.eventforced &&
-      !V.nextPassage &&
-      !V.nextPassageCheck &&
-      !isPregnancyEnding() &&
-      Weather.dayState !== 'night' &&
-      !['storm', 'thunderstorm'].includes(Weather.name)
-    );
-  }
-
   public constructor(
     private readonly core: typeof maplebirch,
     private readonly finance: Finance

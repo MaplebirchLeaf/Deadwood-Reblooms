@@ -302,10 +302,6 @@ function buildFrameworkPlugin(fileSet: Set<string>, translationFiles: Record<'CN
     audio?: string[];
   };
   const data: Record<string, unknown> = {};
-  for (const key of ['foodstuff', 'fish']) {
-    const file = `data/${key}.yaml`;
-    if (fileSet.has(file)) data[key] = file;
-  }
   const clothes: Record<string, string> = {};
   if ([...fileSet].some(file => /^clothes\/[a-z][a-z_]*\.json5?$/.test(file))) clothes.files = 'clothes';
   if (fileSet.has('data/outfits.yaml')) clothes.sets = 'data/outfits.yaml';
