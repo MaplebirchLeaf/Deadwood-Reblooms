@@ -1,0 +1,62 @@
+:: Deadwood Reblooms Carry Widgets [widget]
+
+<<widget 'deadwood-reblooms-carry-panel'>>
+  <<set $_carry to maplebirch.get('Equipment')?.carry>>
+  <<if !$_carry?.visible>><<exit>><</if>>
+  <<if $_carry.restore()>><<exposure>><<calculateallure>><</if>>
+  <aside id='deadwood-reblooms-carry' class='deadwood-reblooms-carry no-numberify' @aria-label='lanSwitch("Carry", "携带")'>
+    <div class='deadwood-reblooms-pockets' role='list' @aria-label='lanSwitch("Pockets", "口袋")'>
+      <<for $_slot to 0; $_slot lt $_carry.capacity.pocket; $_slot++>>
+        <<deadwood-reblooms-carry-slot $_carry 'pocket' $_slot>>
+      <</for>>
+    </div>
+    <<set $_bag to $_carry.bag>>
+    <<if $_bag>>
+      <<set $_label to clothingData('handheld', $_bag, lanSwitch('name_cap', 'cn_name_cap')) ?? $_bag.name>>
+      <details class='deadwood-reblooms-backpack'>
+        <summary class='deadwood-reblooms-carry-slot' @aria-label='$_label' @title='$_label'>
+          <<if $options.images is 1>><span class='icon-container'><<clothingicon $_bag 'handheld'>></span><<else>><<lanSwitch 'Bag' '包'>><</if>>
+        </summary>
+        <div class='deadwood-reblooms-backpack-slots' role='list' @aria-label='lanSwitch("Backpack slots", "背包物品格")'>
+          <<for $_slot to 0; $_slot lt $_carry.capacity.bag; $_slot++>>
+            <<deadwood-reblooms-carry-slot $_carry 'bag' $_slot>>
+          <</for>>
+        </div>
+      </details>
+    <</if>>
+  </aside>
+<</widget>>
+
+<<widget 'deadwood-reblooms-carry-slot'>>
+  <<set $_group to _args[1], $_index to _args[2]>>
+  <<set $_item to _args[0].item($_group, $_index), $_ready to _args[0].target($_group, $_index)>>
+  <<if $_item>>
+    <<set $_name to clothingData('handheld', $_item, lanSwitch('name_cap', 'cn_name_cap')) ?? $_item.name>>
+  <<else>>
+    <<set $_name to $_group is 'pocket' ? lanSwitch('Empty pocket slot', '空口袋格') : lanSwitch('Empty backpack slot', '空背包格')>>
+  <</if>>
+  <div role='listitem'>
+    <button type='button' class='deadwood-reblooms-carry-slot' @data-carry='$_group' @data-carry-slot='$_index'
+      @aria-disabled='$_ready ? "false" : "true"' @aria-label='$_name' @title='$_name'>
+      <<if $_item and $options.images is 1>>
+        <span class='icon-container'><<clothingicon $_item 'handheld'>></span>
+      <<elseif $_item>>
+        <span class='deadwood-reblooms-carry-name'><<= $_name>></span>
+      <<elseif $_ready>>+<</if>>
+    </button>
+  </div>
+<</widget>>
+
+<<widget 'deadwood-reblooms-carry-pick'>>
+  <<set $_carry to maplebirch.get('Equipment')?.carry>>
+  <<set $_wardrobe to !!document.getElementById('wardrobeListBar')>>
+  <<if $_carry?.exchange(_args[0], _args[1], $_wardrobe)>>
+    <<if $_wardrobe>>
+      <<wardrobeRedrawAll>>
+    <<else>>
+      <<updatesidebarimg>><<updatesidebardescription>><<exposure>><<updateallure>>
+      <<if document.querySelector(".warmth-scale-container")>><<updatewarmthscale>><</if>>
+      <<if $clothes_choice and document.getElementById('clothes-list')>><<updateclotheslist>><<else>><<deadwood-reblooms-carry-refresh>><</if>>
+    <</if>>
+  <</if>>
+<</widget>>

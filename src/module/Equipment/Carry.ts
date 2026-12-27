@@ -1,0 +1,135 @@
+import type Hands from './Hands';
+import type { HandItem, HandSlot } from './Hands';
+
+type Compartment = 'pocket' | 'bag';
+type Slots = (CarriedItem | null)[];
+
+interface CarriedItem extends HandItem {
+  cursed?: number;
+  temp?: number;
+  outfitPrimary?: unknown;
+  outfitSecondary?: unknown;
+  deadwood_reblooms_contents?: Slots;
+}
+
+export interface CarryState {
+  pockets: Slots;
+  carry_moves?: { turn: number; moves: { compartment: Compartment; index: number; hand: HandSlot }[] };
+}
+
+const hands: readonly HandSlot[] = ['handheld', 'handheld_left'];
+
+export default class Carry {
+  public readonly capacity = { pocket: 3, bag: 4 };
+
+  public constructor(
+    private readonly core: typeof maplebirch,
+    private readonly held: Hands
+  ) {}
+
+  public get bag(): CarriedItem | undefined {
+    return this.held.item('bookbag');
+  }
+
+  public get visible(): boolean {
+    const title = this.core.passage?.title;
+    if (!title || !V.worn?.handheld || V.combat || V.replayScene || V.statFreeze || V.frozenValues || V.eventforced || V.nextPassage) return false;
+    return !['Start', 'Start2', 'Orphanage Intro'].includes(title) && !/^(?:English Play (?:Prep|Act .+|Curtain Call(?: Early)?)|Gwylan Talk Clothes Halloween [234])$/.test(title);
+  }
+
+  public get ready(): boolean {
+    return this.visible && this.held.canMove && !V.possessed && !V.nextPassageCheck && V.location !== 'prison' && V.location !== 'asylum' && !Object.values(V.tryOn?.tryingOn ?? {}).some(Boolean);
+  }
+
+  // 书包跟着实物走，换包、入柜都不共用格子。只查物品自身的类型。
+  public owns(type: string): boolean {
+    const matches = (item: CarriedItem | null) => !!item && item.type.indexOf(type) !== -1;
+    return !!(V.Equipment?.pockets.some(matches) || this.bag?.deadwood_reblooms_contents?.some(matches));
+  }
+
+  public item(compartment: Compartment, index: number): CarriedItem | null {
+    const slots = compartment === 'pocket' ? V.Equipment?.pockets : this.bag?.deadwood_reblooms_contents;
+    return slots?.[index] ?? null;
+  }
+
+  private stowable(item: CarriedItem, fishing: boolean): boolean {
+    const model = setup.clothes.handheld[item.index];
+    return (
+      model?.name === item.name &&
+      model.holdPosition !== 'idle_both' &&
+      !item.cursed &&
+      !item.temp &&
+      !item.outfitPrimary &&
+      !item.outfitSecondary &&
+      !(fishing && item.type.indexOf('fishing_rod') !== -1) &&
+      !item.type.some(type => ['bookbag', 'event', 'asylum', 'prison'].includes(type))
+    );
+  }
+
+  public target(compartment: Compartment, index: number, requested?: HandSlot): HandSlot | undefined {
+    if (!this.ready || !Number.isInteger(index) || index < 0 || index >= this.capacity[compartment]) return;
+    if (compartment === 'bag' && !this.bag) return;
+
+    // 原版在进入钓点时就生成下竿链接，离开后再换鱼竿。
+    const fishing = V.passage.startsWith('Fishing ') || ['Lake Fishing Rock', 'Moor', 'Beach', 'Mer Pier', 'Deadwood Reblooms Farm Sluice', 'Deadwood Reblooms Robin Fishing Date'].includes(V.passage);
+    const incoming = this.item(compartment, index);
+    if (incoming && !this.stowable(incoming, fishing)) return;
+    // 赠送、拆布和拿取掸子的链接已经指明主手物品，仍可操作副手。
+    const tower = V.passage === 'Bird Tower';
+    const main = V.worn.handheld.name;
+    const reserved = V.passage === 'Bird Tower Look' || (tower && (V.bird.duster || main === 'feather duster')) || (V.passage === 'Orphanage' && main.includes('balloon'));
+    if (tower && V.bird.duster && incoming?.name === 'feather duster') return;
+    // 取物先用空手。两手都能交换或收纳时优先主手，读档按当时实际操作的手还原。
+    let target: HandSlot | undefined;
+    for (const hand of hands) {
+      if ((requested && hand !== requested) || (hand === 'handheld' && reserved)) continue;
+      const worn = V.worn[hand];
+      if (worn.index ? !this.stowable(worn, fishing) : !incoming) continue;
+      if (incoming && !this.held.prepare(incoming, hand)) continue;
+      if (!worn.index) return hand;
+      target ??= hand;
+    }
+    return target;
+  }
+
+  public exchange(compartment: Compartment, index: number, wardrobe = false): boolean {
+    const hand = this.move(compartment, index);
+    if (!hand) return false;
+    if (wardrobe) return true;
+
+    // 衣柜重绘会更新整份快照。其他段落只记录换物顺序，读档时在正文结算后重放。
+    const { State } = this.core.SugarCube;
+    const equipment = (State.current!.variables.Equipment ??= { pockets: [] }) as CarryState;
+    if (equipment.carry_moves?.turn !== State.turns) equipment.carry_moves = { turn: State.turns, moves: [] };
+    equipment.carry_moves.moves.push({ compartment, index, hand });
+    return true;
+  }
+
+  public restore(): boolean {
+    const equipment = V.Equipment;
+    if (!equipment?.carry_moves) return false;
+    const { turn, moves } = equipment.carry_moves;
+    delete equipment.carry_moves;
+    if (turn !== this.core.SugarCube.State.turns) return false;
+    let changed = false;
+    for (const { compartment, index, hand } of moves) {
+      if (this.move(compartment, index, hand)) changed = true;
+    }
+    return changed;
+  }
+
+  private move(compartment: Compartment, index: number, requested?: HandSlot): HandSlot | undefined {
+    const hand = this.target(compartment, index, requested);
+    if (!hand) return;
+    const incoming = this.item(compartment, index) ?? clone(setup.clothes[hand][0]);
+    const outgoing = V.worn[hand];
+    const slots = compartment === 'pocket' ? V.Equipment!.pockets : (this.bag!.deadwood_reblooms_contents ??= []);
+    slots[index] = outgoing.name === 'naked' ? null : outgoing;
+    this.held.hold(hand, incoming);
+    window.resetClothingState(hand);
+    this.held.refresh();
+    // 从另一只手存入书包时，试衣前的书包副本也要同步。
+    if (V.tryOn?.autoReset === false) for (const slot of hands) V.tryOn.ownedStored[slot] = clone(V.worn[slot]);
+    return hand;
+  }
+}

@@ -7,6 +7,7 @@ import Breakthroughs from './Breakthroughs';
 import Finance from './Finance';
 import Temple from './Temple';
 import Countryside from './Countryside';
+import Equipment from './Equipment';
 import MoreTransformations from './MoreTransformations';
 
 DeadwoodReblooms(maplebirch);
@@ -20,3 +21,4 @@ if (maplebirch.get('Romance')) Romance(maplebirch);
 if (maplebirch.get('Temple')) Temple(maplebirch);
 if (maplebirch.get('MoreTransformations')) MoreTransformations(maplebirch);
 if (maplebirch.get('Countryside')) Countryside(maplebirch);
+if (maplebirch.get('Equipment')) Equipment(maplebirch);

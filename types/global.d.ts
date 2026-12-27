@@ -1,3 +1,5 @@
+import type { HandItem, HandSlot } from '../src/module/Equipment/Hands';
+import type { CarryState } from '../src/module/Equipment/Carry';
 import type { CountrysideState } from '../src/module/Countryside';
 import type { KylarState } from '../src/module/Romance/Kylar';
 import type { WhitneyState } from '../src/module/Romance/Whitney';
@@ -32,6 +34,7 @@ declare module 'twine-sugarcube/userdata' {
     Romance: { kylar: KylarState; whitney: WhitneyState; robin: RobinState; sydney: SydneyState; remy?: { romance: boolean; ended: boolean } };
     Finance: FinanceState;
     Countryside: CountrysideState;
+    Equipment: CarryState;
     LifeSimulation: LifeSimulationState;
     Temple: TempleState;
     MoreTransformations: MoreTransformationsState;
@@ -129,6 +132,12 @@ declare global {
   }
 
   interface Window {
+    playerOwnsFishingRod(): boolean;
+    resetClothingState(slot: string): void;
+    clothesReturnLocation(item: HandItem): string;
+    baileyConfiscationPool(): { clothing: { name: string }[] };
+    baileyConfiscationApply(bundle: { items: { name: string }[] }): void;
+    selectWardrobe(location?: string, type?: 'return'): Record<HandSlot, HandItem[]>;
     ingredientUsed(ingredient: string, recipe: string): string;
     isBestialityOnForAnyCreature(): boolean;
     npcIsPregnant(name: string): boolean;

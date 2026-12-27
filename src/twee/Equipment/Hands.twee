@@ -1,0 +1,27 @@
+:: Deadwood Reblooms Hands Widgets [widget]
+
+<<widget 'deadwood-reblooms-hands-equipped'>>
+  <<set $_item to $worn.handheld_left>>
+  <<lanSwitch 'Off hand: ' '副手：'>>
+  <<if $_item.index>>
+    <<clothingicon $_item 'handheld'>>
+    <<print clothingData('handheld', $_item, lanSwitch('name_cap', 'cn_name_cap')) ?? $_item.name>>
+    <<if $_item.colour>><span @class="$_item.colour.replace(' ', '-')">(<<print setup.colourName($_item.colour)>><<if $_item.pattern and $_item.pattern isnot 'plain'>> <<print $_item.pattern>><</if>>)</span><</if>>
+    <<wardrobeintegrity $_item 'handheld'>>
+  <<else>>
+    <<lanSwitch 'nothing' '无'>>
+  <</if>><br>
+<</widget>>
+
+<<widget 'deadwood-reblooms-hands-actions'>>
+  <<set $_both to $worn.handheld.index and $worn.handheld_left.index>>
+  <<if $worn.handheld_left.index>>
+    <div class="wardrobeItem wardrobe-action no-numberify"><<link `$_both ? lanSwitch('Take off (off hand)', '脱下（副手）') : lanSwitch('Take off', '脱下')`>><<wardrobeAction>><<wardrobeTakeOff 'handheld_left'>><</wardrobeAction>><</link>></div>
+  <</if>>
+  <<if maplebirch.get('Equipment').hands.canSwap>>
+    <div class="wardrobeItem wardrobe-action no-numberify"><<link `lanSwitch('Swap hands', '换手')`>><<wardrobeAction>><<run maplebirch.get('Equipment').hands.swap()>><</wardrobeAction>><</link>></div>
+    <<if $_both>>
+      <div class="wardrobeItem wardrobe-action no-numberify"><<link `lanSwitch('Put both away', '收起两件物品')`>><<wardrobeAction>><<wardrobeTakeOff 'handheld'>><<wardrobeTakeOff 'handheld_left'>><</wardrobeAction>><</link>></div>
+    <</if>>
+  <</if>>
+<</widget>>
