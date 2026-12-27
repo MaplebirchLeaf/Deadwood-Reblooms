@@ -1,6 +1,6 @@
 :: Deadwood Reblooms BirdTower Growth [widget]
 <<widget "deadwood-reblooms-birdtower-fledgling">>
-  <<set $_ids to maplebirch.get('BirdTower').at('tower').filter(child => child.development.grow_hint_fledgling).map(child => child.childId)>>
+  <<set $_ids to maplebirch.get('BirdTower').growth.brood('moult')>>
   <<if !$_ids.length>><<exit>><</if>>
   <<for $_id range $_ids>>
     <<run delete $childRecords[$_id].development.grow_hint_fledgling>>
@@ -50,7 +50,8 @@
 <</widget>>
 
 <<widget "deadwood-reblooms-birdtower-first-flight">>
-  <<set _scene_ids to maplebirch.get('BirdTower').at('tower').filter(child => child.development.grow_hint_subadult).map(child => child.childId)>>
+  <<if $birdPerch isnot undefined or $bird.state isnot 'home' or $bird.injured or !['groom','sing'].includes($bird.activity) or Weather.precipitation is 'rain'>><<exit>><</if>>
+  <<set _scene_ids to maplebirch.get('BirdTower').growth.brood('flight')>>
   <<if !_scene_ids.length>><<exit>><</if>>
   <<for _id range _scene_ids>>
     <<run delete $childRecords[_id].development.grow_hint_subadult>>
@@ -105,11 +106,12 @@
     <</lanLink>><<glove>><br>
   <</if>>
   <<lanLink ['Stay and watch (0:10)', '留下观看 (0:10)'] 'Deadwood Reblooms BirdTower FirstFlight Stay'>><<bird_pass 10>><</lanLink>>
+  <<exitAll>>
 <</widget>>
 
 <<widget "deadwood-reblooms-birdtower-first-hunt">>
   <<if Weather.precipitation is 'rain'>><<exit>><</if>>
-  <<set _scene_ids to maplebirch.get('BirdTower').at('tower').filter(child => child.development.grow_hint_immature and !child.development.grow_hint_subadult).map(child => child.childId)>>
+  <<set _scene_ids to maplebirch.get('BirdTower').growth.brood('hunt')>>
   <<if _scene_ids.length>>
     <<unset $birdPerch>>
     <<for _id range _scene_ids>>

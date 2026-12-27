@@ -48,18 +48,34 @@ declare global {
 export default class Growth {
   public constructor(private readonly tower: Flock) {}
 
-  public init(child: HawkChild): void {
+  public next({ development: dev }: HawkChild) {
+    if (dev.activity === 'hunting') return;
+    if (dev.grow_hint_fledgling) return 'moult';
+    if (dev.grow_hint_subadult) return 'flight';
+    if (dev.grow_hint_immature) return 'hunt';
+  }
+
+  public brood(event: 'moult' | 'flight' | 'hunt'): number[] {
+    const ready = this.tower.at('tower').filter(child => this.next(child) === event);
+    if (!ready.length) return [];
+    // 原版同窝按 pregnancyId 分组，收养顺序与出生顺序可能不同。
+    const oldest = ready.reduce((a, b) => (a.bornDate! <= b.bornDate! ? a : b));
+    return ready.filter(child => child.pregnancyId === oldest.pregnancyId).map(child => child.childId);
+  }
+
+  public init(child: HawkChild, since = child.development.adoptedDate ?? child.bornDate!): void {
     const dev = child.development;
     const days = getChildDays(child.childId);
     dev.fed_total ??= Math.max(0, childAgeOf(child));
     dev.fed_daily ??= 0;
-    // 收养来的小鹰从实际年龄开始，跨过多个阶段时按顺序保留每次成长。
-    const start = stages.findIndex(entry => entry.stage === dev.stage);
-    for (const [i, entry] of stages.entries()) {
+    // 同窝分批孵化或收养时，只补每只小鹰亲历的成长。
+    const from = stages.find(entry => entry.stage === dev.stage)?.from ?? -1;
+    const start = (since - child.bornDate!) / TimeConstants.secondsPerDay;
+    for (const entry of stages) {
       if (entry.from > days) break;
-      if (i <= start) continue;
+      if (entry.from <= from) continue;
       dev.stage = entry.stage;
-      if (start !== -1 && 'hint' in entry) dev[entry.hint] = 1;
+      if ('hint' in entry && dev.location === 'tower' && entry.from > start) dev[entry.hint] = 1;
     }
     if (days >= BIRD_TOWER_FLIGHT_AGE && !dev.trait) this.trait(child);
   }

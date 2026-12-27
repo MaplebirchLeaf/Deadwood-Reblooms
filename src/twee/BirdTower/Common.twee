@@ -83,47 +83,30 @@
 
 <<widget 'deadwood-reblooms-birdtower-hunters-return'>>
   <<set $_returned to maplebirch.get('BirdTower').returned>>
-  <<set $_ids to $_returned.map(child => child.id)>>
-  <<if $_ids.length>>
-    <<childSelect $_ids[0]>>
-    <span class="teal"><<childrenNames $_ids>><<lanSwitch " came back." "回来了。">></span>
-    <<set $_loot to $_returned.filter(child => child.loot !== 'nothing')>>
-    <<= $_ids.length gt 1 ? lanSwitch("They", "他们") : "<<childHe>>">>
-    <<if $_loot.length>>
-      <<lanSwitch " brought back " "带回了">><<deadwood-reblooms-birdtower-hunters-loot $_loot>><<lanSwitch "." "。">>
+  <<if !$_returned.length>><<exit>><</if>>
+  <<for $_hunter range $_returned>>
+    <span class="teal"><<childname $_hunter.id>></span>
+    <<if $_hunter.eating>>
+      <<lanSwitch ' ate the lurker on the way back.' '在半路上就把抓到的潜伏者吃了。'>>
+    <<elseif $_hunter.loot is 'nothing'>>
+      <<lanSwitch ' came back empty-handed.' '空着爪子飞了回来。'>>
+      <<if $_returned.length is 1>><<lanSwitch ' You pat ' '你摸了摸'>><<childhis $_hunter.id>><<lanSwitch ' head.' '的头。'>><</if>>
     <<else>>
-      <<lanSwitch " brought nothing back this time." "这次什么也没带回来。">>
-      <<if $_ids.length is 1>><<lanSwitch " You pat " "你摸了摸">><<childhis>><<lanSwitch " head." "的头。">><</if>>
-    <</if>>
-    <br><br>
-  <</if>>
-<</widget>>
-
-<<widget 'deadwood-reblooms-birdtower-hunters-loot'>>
-  <<set $_returned to _args[0]>>
-  <<set $_total to $_returned.length>>
-  <<for $_i to 0; $_i lt $_total; $_i++>>
-    <<set $_loot to $_returned[$_i].loot>>
-    <<switch $_loot>>
-      <<case "junk">>
-        <<birdicon "junk">><<lanSwitch "some glittering junk" "亮闪闪的杂物">>
-      <<case "leaves">><<birdicon $_loot>><<lanSwitch "large leaves" "大树叶">>
-      <<case "sticks">><<birdicon $_loot>><<lanSwitch "small branches" "小树枝">>
-      <<case "fabric">><<birdicon $_loot>><<lanSwitch "fabric" "布料">>
-      <<case "wood">><<birdicon $_loot>><<lanSwitch "wood" "木材">>
-      <<case "watch" "ring" "necklace" "bracelet">>
-        <<deadwood-reblooms-birdtower-hunters-valuable $_loot>>
-      <<case "lurkers">>
-        <<birdicon "lurkers">><<lanSwitch "a lurker" "潜伏者">>
-    <</switch>>
-    <<if $_i isnot $_total-1>>
-      <<lanSwitch ", " "、">>
-    <</if>>
-  <</for>>
-<</widget>>
-
-<<widget 'deadwood-reblooms-birdtower-hunters-valuable'>>
-  <<birdicon _args[0]>><<print lanSwitch(_args[0].replace("watch", "a watch").replace("ring", "a ring").replace("necklace", "a necklace").replace("bracelet", "a bracelet"), _args[0].replace("watch", "手表").replace("ring", "指环").replace("necklace", "项链").replace("bracelet", "手链"))>>
+      <<lanSwitch ' brought back ' '带回了'>><<birdicon $_hunter.loot>>
+      <<switch $_hunter.loot>>
+        <<case 'junk'>><<lanSwitch 'some glittering junk' '亮闪闪的杂物'>>
+        <<case 'leaves'>><<lanSwitch 'large leaves' '大树叶'>>
+        <<case 'sticks'>><<lanSwitch 'small branches' '小树枝'>>
+        <<case 'fabric'>><<lanSwitch 'some fabric' '布料'>>
+        <<case 'wood'>><<lanSwitch 'some wood' '木材'>>
+        <<case 'watch'>><<lanSwitch 'a watch' '手表'>>
+        <<case 'ring'>><<lanSwitch 'a ring' '指环'>>
+        <<case 'necklace'>><<lanSwitch 'a necklace' '项链'>>
+        <<case 'bracelet'>><<lanSwitch 'a bracelet' '手链'>>
+        <<case 'lurkers'>><<lanSwitch 'a lurker' '一只潜伏者'>>
+      <</switch>><<lanSwitch '.' '。'>>
+    <</if>><br>
+  <</for>><br>
 <</widget>>
 
 <<widget 'deadwood-reblooms-birdtower-moor-events'>>

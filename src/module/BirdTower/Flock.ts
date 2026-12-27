@@ -35,16 +35,23 @@ export default class Flock {
     const ids: number[] = [];
     for (const child of this.at('tower')) {
       const dev = child.development;
-      if (dev.stage !== 'Immature' || dev.grow_hint_subadult || dev.grow_hint_immature || dev.activity === 'hunting') continue;
+      if (dev.stage !== 'Immature' || this.growth.next(child) || dev.activity === 'hunting') continue;
       ids.push(child.childId);
       if (V.bird.upgrades.otherNest > 0) {
         dev.location = 'otherNest';
-        dev.activity = 'rest';
-        dev.activityDay = Time.days;
-        dev.activityHour = Time.hour;
+        this.rest(child);
       }
     }
     return ids;
+  }
+
+  public rest(child: HawkChild): void {
+    const dev = child.development;
+    dev.activity = 'rest';
+    dev.activityDay = Time.days;
+    dev.activityHour = Time.hour;
+    delete dev.timer;
+    delete dev.hunt_loot;
   }
 
   public beginScene(ids: number[], limit = 3): void {
@@ -55,12 +62,14 @@ export default class Flock {
     this.state.scene.actors = actors;
   }
 
-  public selectActive(location = 'tower'): number {
-    T.bird_candidate_ids = this.at(location)
-      .filter(child => child.development.activity !== 'hunting')
-      .map(child => child.childId);
-    T.length = T.bird_candidate_ids.length;
-    return T.length;
+  public gather(child: HawkChild, ...activities: string[]): number[] {
+    const ids: number[] = [];
+    for (const sibling of this.at(child.development.location!)) {
+      if (sibling.pregnancyId !== child.pregnancyId || sibling.childId === child.childId || !activities.includes(sibling.development.activity!)) continue;
+      this.rest(sibling);
+      ids.push(sibling.childId);
+    }
+    return ids;
   }
 
   public needsFood(child: HawkChild): boolean {

@@ -27,9 +27,7 @@
       <</if>>
       <<set $_activity_child.development.activity to 'sleeping'>>
     <<case 'Hawk_weather_hot'>>
-      <<set $_activity_others to maplebirch.get('BirdTower').at($_activity_child.development.location).filter(child => child.childId isnot $_activity_child.childId and ['batheSelf', 'weather'].includes(child.development.activity))>>
-      <<set $childActivityEvent.ids to [$_activity_child.childId].concat($_activity_others.map(child => child.childId))>>
-      <<run $_activity_others.forEach(child => child.development.activity = 'rest')>>
+      <<run $childActivityEvent.ids.push(...maplebirch.get('BirdTower').gather($_activity_child, 'batheSelf', 'weather'))>>
       <<if Weather.bodyTemperature gt 38>><<set Weather.bodyTemperature to 38>><</if>>
       <<set $_activity_child.development.activity to 'rest'>>
     <<case 'Hawk_brood'>>
@@ -64,14 +62,12 @@
       <</if>>
       <<set $_activity_child.development.activity to 'rest'>>
     <<case 'Subadult_perch'>>
-      <<set $_activity_others to maplebirch.get('BirdTower').at($_activity_child.development.location).filter(child => child.childId isnot $_activity_child.childId and child.development.activity is 'Subadult_perch')>>
-      <<set $childActivityEvent.ids to [$_activity_child.childId].concat($_activity_others.map(child => child.childId))>>
-      <<run $_activity_others.forEach(child => child.development.activity = 'rest')>>
+      <<run $childActivityEvent.ids.push(...maplebirch.get('BirdTower').gather($_activity_child, 'Subadult_perch'))>>
       <<set $childActivityEvent.hunting to $_activity_child.development.fed_daily lt 2 and $_activity_child.development.location is 'otherNest'>>
       <<set $_activity_child.development.activity to $childActivityEvent.hunting ? 'hunting' : 'rest'>>
       <<if $childActivityEvent.hunting>>
         <<set $_activity_child.development.timer to 30>>
-      <<elseif $_activity_others.length>>
+      <<elseif $childActivityEvent.ids.length gt 1>>
         <<trauma -5>>
       <</if>>
     <<case 'Hawk_weather_mild' 'Hawk_build'>>

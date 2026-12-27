@@ -53,7 +53,7 @@ export interface BirdTowerState {
 class BirdTower extends Flock implements Module {
   public readonly windbreak = new Windbreak(this);
   public readonly debug = new Debug(this);
-  public returned: { id: number; loot: string }[] = [];
+  public returned: { id: number; loot: string; eating: boolean }[] = [];
 
   public preInit(): void {
     const { core, defaults } = this;
@@ -184,19 +184,16 @@ class BirdTower extends Flock implements Module {
     return child;
   }
 
-  private returnHunters(flock: HawkChild[]): { id: number; loot: string }[] {
+  private returnHunters(flock: HawkChild[]) {
     this.state.daily.at_tower = true;
     const children = flock.filter(child => {
       const { activity, timer, location } = child.development;
       return ['tower', 'otherNest'].includes(location ?? '') && activity === 'hunting' && timer === 0;
     });
     return children.map(child => {
-      child.development.timer = undefined;
-      child.development.activity = 'rest';
       let loot: string;
       if (child.development.hunt_loot !== undefined) {
         loot = child.development.hunt_loot;
-        child.development.hunt_loot = undefined;
       } else if (this.needsFood(child)) {
         loot = 'lurkers';
       } else {
@@ -211,10 +208,11 @@ class BirdTower extends Flock implements Module {
         loot = this.random.pick(pool)!;
       }
       const eating = loot === 'lurkers' && this.needsFood(child);
+      this.rest(child);
       if (eating) this.eat(child);
       if (['watch', 'ring', 'necklace', 'bracelet'].includes(loot)) V.bird.materials.valuables[loot] = (V.bird.materials.valuables[loot] ?? 0) + 1;
       else if (loot !== 'nothing' && !eating) V.bird.materials[loot] = (V.bird.materials[loot] ?? 0) + 1;
-      return { id: child.childId, loot };
+      return { id: child.childId, loot, eating };
     });
   }
 

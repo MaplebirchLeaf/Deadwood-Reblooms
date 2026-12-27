@@ -1,13 +1,16 @@
 :: Deadwood Reblooms BirdTower Daily Events [widget]
 /*args[0] - location, args[1] - passageExit*/
 <<widget "deadwood-reblooms-birdtower-events">>
-  <<if _args[0] and maplebirch.get('BirdTower').selectActive(_args[0])>>
-    <<set $childPassageExit to _args[1]>>
-    <<if _bird_candidate_ids.length is 1 or maplebirch.get('DeadwoodReblooms').random.int(0, 100) gt 40>>
-      <<addevent "deadwood-reblooms-birdtower-single-event">>
-    <<else>>
-      <<addevent "deadwood-reblooms-birdtower-group-event">>
-    <</if>>
+  <<getSameBirthChildrenIds _args[0] 1 undefined 'both'>>
+  <<set $_broods to Object.values(_birthChildrenIds).map(ids => ids.filter(id => $childRecords[id].species is 'hawk' and $childRecords[id].development.activity isnot 'hunting'))>>
+  <<set _bird_candidate_ids to $_broods.flat()>>
+  <<if !_bird_candidate_ids.length>><<exit>><</if>>
+  <<set $childPassageExit to _args[1], $_pairs to $_broods.filter(ids => ids.length gte 2)>>
+  <<if $_pairs.length and maplebirch.get('DeadwoodReblooms').random.int(0, 100) lte 40>>
+    <<set _bird_candidate_ids to maplebirch.get('DeadwoodReblooms').random.pick($_pairs)>>
+    <<addevent "deadwood-reblooms-birdtower-group-event">>
+  <<else>>
+    <<addevent "deadwood-reblooms-birdtower-single-event">>
   <</if>>
 <</widget>>
 <<widget "deadwood-reblooms-birdtower-care">>

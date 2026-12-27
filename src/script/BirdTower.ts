@@ -101,6 +101,12 @@ export default function BirdTower(core: typeof maplebirch): void {
     ':storyinit'
   );
 
+  // 产蛋时两巢都算家里的孩子。查看和喂食仍只统计所在的巢。
+  const family = {
+    srcmatch: /getChildrenAt\("tower"\)\.find\(child => child\.species is "hawk" and childIsBorn\(child\)\)(?!>>\s*<<set _childrenTotal )/g,
+    to: "maplebirch.get('BirdTower').count",
+    expected: 2
+  };
   core.tool.inject({
     widgetPassage: {
       'Widgets Bird': [
@@ -141,7 +147,10 @@ export default function BirdTower(core: typeof maplebirch): void {
           expected: 1
         }
       ],
+      'Bird Tower Great Hawk Egg Laying 2': [family],
+      'Bird Tower Player Egg Laying': [family],
       'Bird Tower': [
+        family,
         {
           srcmatch: /<<if getChildrenAt\("tower"\)\.find\([^\n]+?>>(?=\s*<<set _childrenTotal )/,
           applybefore: '<<deadwood-reblooms-birdtower-nest-links>>',
@@ -171,9 +180,8 @@ export default function BirdTower(core: typeof maplebirch): void {
       ],
       'Bird Tower Perch': [
         {
-          src: '<<birdEggLayEvent "perch">>',
-          applyafter:
-            '\n<<elseif maplebirch.get("BirdTower").at("tower").some(child => child.development.grow_hint_subadult is 1) and $bird.state is "home" and !$bird.injured and $birdPerch is undefined and ["groom","sing"].includes($bird.activity) and Weather.precipitation isnot "rain">>\n<<deadwood-reblooms-birdtower-first-flight>>\n',
+          src: '<<bird_schedule>>',
+          applyafter: '\n<<deadwood-reblooms-birdtower-first-flight>>',
           expected: 1
         }
       ],

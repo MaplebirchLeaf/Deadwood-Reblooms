@@ -21,6 +21,7 @@ export default class BirdTowerDebug {
         ['First flight', '初飞', 'flight'],
         ['First hunt', '初猎', 'hunt'],
         ['An intruder at the nest', '出猎时有鹰袭巢', 'intruder'],
+        ['Chicks from different broods', '多窝雏鸟与分巢', 'broods'],
         ['Build a new nest', '搭建新巢', 'nest'],
         ['Meet an orphaned chick', '荒原上的孤雏', 'orphan'],
         ['Hunt with your adopted chick', '带收养的小鹰出猎', 'party'],
@@ -60,7 +61,7 @@ export default class BirdTowerDebug {
     const child = V.childRecords![id] as HawkChild;
     beginRearing(child, location, 'unknown');
     if (days >= BIRD_TOWER_FLIGHT_AGE) child.development.trait = trait;
-    this.tower.growth.init(child);
+    this.tower.growth.init(child, Time.date.timeStamp);
     return id;
   }
 
@@ -113,6 +114,17 @@ export default class BirdTowerDebug {
       }
     }
     const other = ['traits', 'party', 'ring', 'return', 'ambush'].includes(scene);
+    if (scene === 'broods') {
+      V.bird.upgrades.otherNest = 1;
+      const older = this.child(lanSwitch('Ash', '小灰'), 'm', { ...features }, 'clever', 130, 'otherNest');
+      const hunter = this.child(lanSwitch('Fern', '小蕨'), 'f', { ...features }, 'sympathy', 91, 'tower');
+      const younger = this.child(lanSwitch('Pip', '小栗'), 'f', { ...features }, 'dominant', 35, 'tower');
+      Object.assign(V.childRecords![older].development, { activity: 'hunting', timer: 30, hunt_loot: 'wood' });
+      V.childRecords![hunter].development.grow_hint_immature = 1;
+      V.childRecords![younger].development.grow_hint_fledgling = 1;
+      seen.subadult = seen.fledgling = true;
+      return 'Bird Tower';
+    }
     let days = other || scene === 'hunt' || scene === 'nest' ? 90 : 12;
     if (scene === 'moult') days = BIRD_TOWER_FLEDGLING_AGE;
     if (scene === 'flight') days = BIRD_TOWER_FLIGHT_AGE;
