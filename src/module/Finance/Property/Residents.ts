@@ -1,3 +1,5 @@
+import Rent from '../../DeadwoodReblooms/Rent';
+import Invitations from '../../DeadwoodReblooms/Invitations';
 import { home } from '../Rules';
 import Debug from '../../DeadwoodReblooms/Debug';
 import type { Property } from './Catalog';
@@ -58,12 +60,14 @@ export default class Residents {
     const npc = C.npc[name];
     if (npc?.init !== 1 || !['active', 'rescued'].includes(npc.state)) return false;
     if (name === 'Wren') return npc.state === 'active';
-    if (name === 'Robin') return V.Romance?.robin.asylum.status !== 'admitted' && V.robin.punishment.current === 'none' && V.robin.hurt.daysLeft === 0;
+    if (name === 'Robin') return !Rent.admitted && V.robin.punishment.current === 'none' && V.robin.hurt.daysLeft === 0;
     return name !== 'Sydney' || (npc.state === 'active' && V.daily.sydney?.punish !== 1);
   }
 
   private get sydneyNight(): boolean {
     if (V.replayScene || (Time.hour >= 6 && Time.hour < 23)) return false;
+    const sydney = this.core.get('Romance')?.sydney;
+    if (sydney?.estateVisitActive || sydney?.templeStay) return false;
     // 原版周六凌晨可能在店里，周六晚和周日住神殿。查住宅时不触发 sydneySchedule 里的学校结算。
     return Time.weekDay !== 1 && (Time.weekDay !== 7 || (Time.hour < 6 && V.adultshopopeningsydney !== true));
   }
@@ -98,7 +102,7 @@ export default class Residents {
       if (visit !== null) return visit;
       switch (profile.id) {
         case 'Sydney':
-          return this.sydneyNight && !this.core.get('Romance')!.sydney.estateVisitActive && !this.core.get('Romance')!.sydney.templeStay;
+          return this.sydneyNight;
         case 'Adrian':
           return Debug.testing('Adrian') || this.core.npc.Schedule.get('Adrian').location === 'deadwood_reblooms_home';
         case 'Mason':
@@ -140,15 +144,8 @@ export default class Residents {
       for (const name of ['Robin', 'Sydney', 'Kylar']) if (names.includes(name)) return name;
       if (C.npc.Adrian.rage >= 10 || V.Finance.adrian.last_offence) return 'Adrian';
     }
-    if (names.includes('Whitney')) {
-      for (const name of ['Robin', 'Kylar', 'Mason', 'Avery']) if (names.includes(name)) return name;
-    }
-    if (names.includes('Wren') && names.includes('Kylar')) return 'Kylar';
-    if (names.includes('Avery')) {
-      if (names.includes('Robin')) return 'Avery';
-      if (names.includes('Kylar')) return 'Kylar';
-    }
-    if (names.includes('Kylar') && C.npc.Kylar.rage >= 60) return 'Kylar';
+    const conflict = Invitations.conflict(names);
+    if (conflict) return conflict;
     if (id && names.includes('Kylar') && names.includes('Sydney')) {
       if (!V.kylar.stockholm) return 'Kylar';
       const sharing = V.Finance.real_estate.management[id]?.sharing ?? [];

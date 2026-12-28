@@ -124,7 +124,7 @@ class Sydney {
         if (stay === 'chores' || stay === 'waiting') activity ??= stay === 'chores' && (Time.hour >= 23 || Time.hour < 6) ? 'sleep' : 'pray';
         else activity = (stay === 'halloween' && this.halloween === 'rest') || stay === 'christmas' ? 'sleep' : 'pray';
       } else if (this.estateVisitActive && ['temple', 'home'].includes(location)) location = 'home';
-      else location = this.core.get('Finance')!.realEstate.residents.location('Sydney', location);
+      else location = this.core.get('Finance')?.realEstate.residents.location('Sydney', location) ?? location;
     }
     T.sydney_available = active && location === 'temple';
     T.festival_night = stay === 'halloween';

@@ -2,6 +2,7 @@ import LifeSimulation from './LifeSimulation';
 import Romance from './Romance';
 import CelestialAnomalies from './CelestialAnomalies';
 import DeadwoodReblooms from './DeadwoodReblooms/Options';
+import Rent from './DeadwoodReblooms/Rent';
 import Clothes from './DeadwoodReblooms/Clothes';
 import Breakthroughs from './Breakthroughs';
 import Finance from './Finance';
@@ -13,6 +14,7 @@ import MoreTransformations from './MoreTransformations';
 
 DeadwoodReblooms(maplebirch);
 Clothes(maplebirch);
+if (maplebirch.get('Finance') || maplebirch.get('Romance')) Rent(maplebirch);
 if (maplebirch.get('LongerCombat')) maplebirch.tool.addTo('Options', 'deadwood-reblooms-longer-combat-options');
 if (maplebirch.get('CelestialAnomalies')) CelestialAnomalies(maplebirch);
 if (maplebirch.get('Breakthroughs')) Breakthroughs(maplebirch);

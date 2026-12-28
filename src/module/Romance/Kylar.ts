@@ -25,7 +25,7 @@ class Kylar {
   }
 
   private get available(): boolean {
-    return C.npc.Kylar.state === 'active' && !this.core.get('Finance')!.realEstate.residents.address('Kylar');
+    return C.npc.Kylar.state === 'active' && !this.core.get('Finance')?.realEstate.residents.address('Kylar');
   }
 
   // 原版舞台剧入口在演出当日 17:00–21:00 开放。

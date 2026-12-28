@@ -1,3 +1,4 @@
+import Invitations from '../../DeadwoodReblooms/Invitations';
 import type { GymPartner } from '../Gym';
 import type Gym from '../Gym';
 
@@ -12,7 +13,7 @@ export default class Partners {
     const npc = C.npc[name];
     if (npc?.init !== 1 || (npc.state !== 'active' && !(name === 'Whitney' && npc.state === 'rescued')) || npc.love < 15) return false;
     if (Time.schoolDay && Time.hour < 16) return false;
-    if (name === 'Robin') return npc.trauma < 60 && end.hour < 18 && this.gym.core.get('Romance')?.robin.schedule.free(this.minutes, 'away') === true;
+    if (name === 'Robin') return npc.trauma < 60 && end.hour < 18 && Invitations.robinFree(this.minutes, 'away');
     const outings = this.gym.core.get('Finance')?.realEstate.outings;
     const plan = V.Finance?.real_estate.outings.plan;
     if (outings?.live && plan?.name === name && (outings.travelling || (plan.stage === 'booked' && plan.at <= end.timeStamp))) return false;

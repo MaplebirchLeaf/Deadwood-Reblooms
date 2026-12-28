@@ -1,3 +1,4 @@
+import Rent from '../../DeadwoodReblooms/Rent';
 import { donations as rules } from '../Rules';
 import type Donations from './Donations';
 
@@ -44,7 +45,7 @@ export default class DonationAid {
       return false;
     if (fund === 'temple') return Time.dayState !== 'night' && !V.daily.jordan.leftAfterRitualReport && !(Time.weekDay === 1 && [11, 12].includes(Time.hour) && !V.daily.massAttended);
     if (fund === 'hospital') return !Time.isWeekEnd() && V.trauma < V.traumamax * 0.9;
-    return !V.Romance?.robin?.bailey_defeated;
+    return !Rent.evicted;
   }
 
   private free(fund: AidFund, minutes: number): boolean {
@@ -67,7 +68,7 @@ export default class DonationAid {
     return (
       this.donations.sponsor('orphanage') &&
       !this.state('orphanage').rent_used &&
-      !this.donations.finance.orphanage.pcFree &&
+      !Rent.pcFree &&
       !V.bailey.rent.safehouseRefusals &&
       V.bailey.rent.daysUntilDue >= 0 &&
       V.bailey.rent.daysUntilDue <= 7 &&

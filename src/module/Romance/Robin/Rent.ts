@@ -1,3 +1,4 @@
+import Rent from '../../DeadwoodReblooms/Rent';
 import type Robin from '../Robin';
 
 export default class RobinRent {
@@ -9,11 +10,16 @@ export default class RobinRent {
 
   /** 下一周罗宾应承担的房租，单位英镑。 */
   public get due(): number {
-    return this.robin.core.get('Finance')!.orphanage.robinFree ? 0 : 400;
+    return Rent.robinFree ? 0 : 400;
+  }
+
+  // 原版扣到零也算欠租，自己交租时须多留一镑。
+  public get reserve(): number {
+    return Rent.robinPays ? 401 : 0;
   }
 
   public cover(): void {
-    const amount = Math.min(V.Romance.robin.reserve, Math.max(0, 401 - V.robin.money.savings));
+    const amount = Math.min(V.Romance.robin.reserve, Math.max(0, this.reserve - V.robin.money.savings));
     V.robin.money.savings += amount;
     V.Romance.robin.reserve -= amount;
   }
@@ -32,25 +38,14 @@ export default class RobinRent {
   }
 
   public get shortfall(): number {
-    const bank = V.Finance?.bank;
+    const bank = this.robin.core.get('Finance') && V.Finance.bank;
     return Math.max(0, this.pcRent - V.money - (bank?.bailey_knows_account ? bank.balance : 0));
   }
 
   private get present(): boolean {
-    if (
-      !this.robin.available ||
-      C.npc.Robin.state !== 'active' ||
-      this.robin.core.get('Finance')!.orphanage.pcFree ||
-      V.combat ||
-      V.possessed ||
-      V.replayScene ||
-      V.statFreeze ||
-      V.frozenValues ||
-      isPregnancyEnding()
-    )
-      return false;
+    if (!this.robin.available || C.npc.Robin.state !== 'active' || Rent.pcFree || V.combat || V.possessed || V.replayScene || V.statFreeze || V.frozenValues || isPregnancyEnding()) return false;
     const { location } = maplebirch.npc.Schedule.get('Robin');
-    return location === 'orphanage' || (location === 'sleep' && !this.robin.core.get('Finance')!.realEstate.residents.address('Robin'));
+    return location === 'orphanage' || (location === 'sleep' && !this.robin.core.get('Finance')?.realEstate.residents.address('Robin'));
   }
 
   public get canPay(): boolean {
@@ -86,7 +81,7 @@ export default class RobinRent {
   public get canAcceptSelfRent(): boolean {
     return (
       this.robin.available &&
-      !this.robin.core.get('Finance')!.orphanage.robinFree &&
+      !Rent.robinFree &&
       Memories.Robin.has('pcKnowsRobinPaysBailey') &&
       !V.Romance.robin.self_rent &&
       V.Romance.robin.lemonade >= 2 &&
@@ -102,14 +97,13 @@ export default class RobinRent {
     if (!this.canAcceptSelfRent) return false;
     this.robin.spend(this.debt, false);
     V.Romance.robin.self_rent = true;
-    this.robin.core.get('Finance')!.orphanage.separate();
+    Rent.separate();
     V.robin.rent.missedPayments = 0;
     return true;
   }
 
-  private get bothDue(): boolean {
-    const { orphanage } = this.robin.core.get('Finance')!;
-    return !orphanage.pcFree && !orphanage.robinFree && V.Romance.robin.self_rent && this.robin.available;
+  public get bothDue(): boolean {
+    return !Rent.pcFree && !Rent.robinFree && V.Romance.robin.self_rent && this.robin.available;
   }
 
   public get canShare(): boolean {
@@ -129,14 +123,7 @@ export default class RobinRent {
 
   /** 正式反抗仍需罗宾在孤儿院，并有足够自信面对贝利。 */
   private get ready(): boolean {
-    return (
-      V.Romance.robin.rebellion &&
-      !this.robin.core.get('Finance')!.orphanage.robinFree &&
-      this.present &&
-      maplebirch.npc.Schedule.get('Robin').location === 'orphanage' &&
-      C.npc.Robin.dom >= 60 &&
-      C.npc.Robin.trauma < 40
-    );
+    return V.Romance.robin.rebellion && !Rent.robinFree && this.present && maplebirch.npc.Schedule.get('Robin').location === 'orphanage' && C.npc.Robin.dom >= 60 && C.npc.Robin.trauma < 40;
   }
 
   public get canFight(): boolean {
@@ -147,7 +134,7 @@ export default class RobinRent {
   public evict(): void {
     V.Romance.robin.bailey_defeated = true;
     delete V.bailey.reunionToPlay;
-    this.robin.core.get('Finance')!.orphanage.settle();
+    Rent.settle();
   }
 
   public get reckoning(): boolean {

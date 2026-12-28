@@ -39,7 +39,8 @@ export default function Romance(maplebirch: typeof window.maplebirch): void {
     title: ['Romance', '恋人'],
     traits: "<<deadwood-reblooms-debug-romance 'traits'>>",
     journal: "<<run maplebirch.get('Romance').preview('journal')>>",
-    tests: Object.entries(scenes).map(([id, [en, cn, target]]) => {
+    tests: Object.entries(scenes).flatMap<[string, string, string]>(([id, [en, cn, target, , ...required]]) => {
+      if (required.some(name => !maplebirch.get(name))) return [];
       const group = id.startsWith('kylar')
         ? ['Kylar', '凯拉尔']
         : id.startsWith('lamb')
@@ -53,7 +54,7 @@ export default function Romance(maplebirch: typeof window.maplebirch): void {
                 : /Sydney|Science|Canteen/.test(target) || id === 'late' || id === 'transferLibrary'
                   ? ['Sydney', '悉尼']
                   : ['Robin', '罗宾'];
-      return [group[0] + ' · ' + en, group[1] + ' · ' + cn, `<<deadwood-reblooms-debug-romance '${id}'>>`];
+      return [[group[0] + ' · ' + en, group[1] + ' · ' + cn, `<<deadwood-reblooms-debug-romance '${id}'>>`]];
     })
   });
 }

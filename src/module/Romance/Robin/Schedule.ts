@@ -12,43 +12,6 @@ export default class Schedule {
     return !!V.Romance?.robin && this.robin.available && C.npc.Robin.trauma < 80 && !V.replayScene && !V.statFreeze && !V.frozenValues;
   }
 
-  /** 原版先检查浇水。有园艺任务时，洗澡顺延半小时。 */
-  public afternoonBusy(start: number, end: number): boolean {
-    if (start >= 1050 || end <= 990) return false;
-    const waters =
-      V.robin.orphanage.watersGarden && C.npc.Robin.trauma < 50 && Weather.precipitation !== 'rain' && (Weather.precipitation !== 'snow' || V.alex_greenhouse >= 3) && orphanagePlotsPlanted();
-    if (waters && start < 1020 && !orphanagePlotsWatered()) return true;
-    const bath = waters ? 1020 : 990;
-    return !V.daily.robin.metPcInBath && start < bath + 30 && end > bath;
-  }
-
-  /** 一同布展或锻炼前，检查整段时间能否空出来。 */
-  public free(minutes: number, place: 'school' | 'home' | 'away'): boolean {
-    if (!this.ready || C.npc.Robin.state !== 'active') return false;
-    const location = this.robin.core.npc.Schedule.get('Robin').location;
-    const start = Time.hour * 60 + Time.minute;
-    const end = start + minutes;
-    if (place === 'school')
-      return (
-        location === 'school' &&
-        [
-          [480, 540],
-          [720, 780],
-          [900, 960]
-        ].some(([from, to]) => start >= from && end <= to)
-      );
-    if (location !== 'orphanage' && !(place === 'away' && location === 'deadwood_reblooms_home')) return false;
-    if (start < 420 || end > 1260 || (Time.schoolDay && start < 960 && end > 480)) return false;
-    if (Time.isWeekEnd() && start < 1020 && end > 540 && (Weather.precipitation !== 'rain' || this.robin.sheltered)) return false;
-    if (V.englishPlay === 'ongoing' && V.englishPlayDays === 0 && end > 1020) return false;
-    if (V.halloween === 1 && Time.monthDay === 31 && start < 1140 && end > 960) return false;
-    if (this.afternoonBusy(start, end) || this.robin.tutoring.overlaps(start, end)) return false;
-    const finish = new DateTime(Time.date).addMinutes(minutes - 1);
-    if (minutes > 0 && (this.temple(finish) || this.shop(finish))) return false;
-    const { outings, life } = this.robin.core.get('Finance')!.realEstate;
-    return (V.Finance.real_estate.outings.plan?.name !== 'Robin' || !outings.travelling) && life.free('Robin', minutes);
-  }
-
   private override(date: DateTime): string | undefined {
     return date.dayDifference(Time.date) === 0 && V.robin.locationOverride?.during?.includes(date.hour) ? V.robin.locationOverride.location : undefined;
   }

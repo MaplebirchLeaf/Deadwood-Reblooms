@@ -68,8 +68,8 @@ class School {
     const finance = maplebirch.get('Finance');
     return (
       V.LifeSimulation.school.role !== 'student' &&
-      V.Romance?.robin?.shop === true &&
       !!robin &&
+      V.Romance.robin.shop &&
       maplebirch.npc.Schedule.get('Robin').location === 'shop' &&
       V.Romance.robin.shop_stock > 0 &&
       V.Romance.robin.school_drinks_day !== Time.days &&

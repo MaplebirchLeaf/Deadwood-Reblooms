@@ -133,16 +133,16 @@
   from: 'function npcSemenMod(penisSize) {'
   after: 'if (penisSize === 5 && maplebirch.get("Breakthroughs")) return "large";'
 
-- comment: '买断本人租金后停止计租。'
+- comment: '买断本人租金或赶走贝利后停止计租。'
   fileName: 'time.js'
   from: 'function passRentTick() {'
   after: |
-    if (maplebirch.get('Finance')?.orphanage.pcFree) return;
+    if (maplebirch.get('DeadwoodReblooms').rent.pcFree) return;
 
-- comment: '买断罗宾租金后跳过每周扣款，保留收入和玩家代付周数的原版判定。'
+- comment: '罗宾免租或住院时跳过每周扣款，保留收入和玩家代付周数的原版判定。'
   fileName: 'time.js'
   from: "} else {\n\t\tV.robin.money.savings -= 400;"
-  to: "} else if (!maplebirch.get('Finance')?.orphanage.robinFree && V.Romance?.robin.asylum.status !== 'admitted') {\n\t\tmaplebirch.get('Romance')?.robin.rent.cover();\n\t\tV.robin.money.savings -= 400;"
+  to: "} else if (maplebirch.get('DeadwoodReblooms').rent.robinPays) {\n\t\tmaplebirch.get('Romance')?.robin.rent.cover();\n\t\tV.robin.money.savings -= 400;"
 
 - comment: '艾弗里庄园的来宾仍自行交租。'
   fileName: 'time.js'

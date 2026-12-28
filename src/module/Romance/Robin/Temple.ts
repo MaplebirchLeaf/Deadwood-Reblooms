@@ -1,3 +1,4 @@
+import Invitations from '../../DeadwoodReblooms/Invitations';
 import Duty from './Temple/Duty';
 import Choir from './Temple/Choir';
 import Trial from './Temple/Trial';
@@ -255,7 +256,7 @@ export default class RobinTemple {
     if (robin.tutoring.overlaps(start, end)) return false;
     if (robin.schedule.shop(finish)) return false;
     if (Time.isWeekEnd() && start < 9 * 60 && end >= 9 * 60 && (Weather.precipitation !== 'rain' || robin.sheltered)) return false;
-    if (robin.schedule.afternoonBusy(start, end)) return false;
+    if (Invitations.robinBusy(start, end)) return false;
     if (V.englishPlay === 'ongoing' && V.englishPlayDays === 0 && start < 17 * 60 && end >= 17 * 60) return false;
     if (V.halloween === 1 && Time.monthDay === 31 && start < 16 * 60 && end >= 16 * 60) return false;
     return true;

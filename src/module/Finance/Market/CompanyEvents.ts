@@ -1,3 +1,4 @@
+import Rent from '../../DeadwoodReblooms/Rent';
 import { events, market as terms } from '@/module/Finance/Rules';
 import type { Security } from './Securities';
 import type { FinanceState } from '../../Finance';
@@ -32,9 +33,9 @@ export default class CompanyEvents {
       closed: Number(cafe >= 7 && cafe < 9 && Number(V.chef_rework) <= 30),
       truth: Number(V.chef_speech === 'truth'),
       model: V.photo_known >= 2 && Memories.Niki.has('firstStudioVisit') ? Number(V.fame?.model) || 0 : 0,
-      orphanage_buyout: Number(V.Finance?.orphanage?.pc_bought_out === true || V.Finance.orphanage.robin_bought_out),
+      orphanage_buyout: Number(V.Finance.orphanage.pc_bought_out || V.Finance.orphanage.robin_bought_out),
       orphanage_supplies: Number(maplebirch.get('Finance')?.donations.ready('orphanage') ?? false),
-      orphanage_dispute: Number(V.Romance?.robin?.bailey_defeated === true),
+      orphanage_dispute: Number(Rent.evicted),
       ...Object.fromEntries(events.factory.targets.map(symbol => [`factory_${symbol}`, factories.reduce((sum, factory) => sum + (factory.supplied?.[symbol] ?? 0), 0)])),
       ...Object.fromEntries(events.factory.targets.map(symbol => [`default_${symbol}`, Number(factories.some(factory => factory.unpaid_customers?.includes(symbol)))]))
     };

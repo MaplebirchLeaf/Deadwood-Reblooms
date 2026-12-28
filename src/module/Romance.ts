@@ -15,7 +15,7 @@ class Romance implements Module {
   public readonly robin: Robin;
   public readonly sydney: Sydney;
   public readonly preview = preview;
-  public readonly scenes: Record<string, [string, string, string, number]>;
+  public readonly scenes: Record<string, [en: string, cn: string, passage: string, time: number, ...required: string[]]>;
   public readonly defaults: { state: typeof V.Romance; equipment: { love: number; cost: number }[]; weekly_profit: number };
   public constructor(private readonly core: typeof maplebirch) {
     this.scenes = core.yaml.load(previews) as typeof this.scenes;
@@ -23,15 +23,15 @@ class Romance implements Module {
     this.robin = new Robin(core, this.defaults.equipment, this.defaults.weekly_profit);
     this.sydney = new Sydney(core);
     this.kylar = new Kylar(core);
-    this.core.on(':variable', source => {
-      this.core.utils.fill(V, { Romance: this.defaults.state });
-      if (source === 'backComp') convertRomance(V.Romance);
-    });
   }
   public loadInit(): void {
     if (V.Romance) this.kylar.lostLamb.loadInit();
   }
   public preInit(): void {
+    this.core.on(':variable', source => {
+      this.core.utils.fill(V, { Romance: this.defaults.state });
+      if (source === 'backComp') convertRomance(V.Romance);
+    });
     for (const { id, ...config } of feats) this.core.tool.patch.feats.add(id, config);
     this.sydney.preInit();
     this.robin.preInit();

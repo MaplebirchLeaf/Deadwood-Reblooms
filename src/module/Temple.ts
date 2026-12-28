@@ -31,10 +31,10 @@ class Temple implements Module {
 
   public constructor(public readonly core: typeof maplebirch) {
     this.defaults = core.yaml.load(yaml) as typeof this.defaults;
-    this.core.on(':variable', () => this.core.utils.fill(V, { Temple: this.defaults.state }));
   }
 
   public preInit(): void {
+    this.core.on(':variable', () => this.core.utils.fill(V, { Temple: this.defaults.state }));
     for (const { id, ...config } of feats) this.core.tool.patch.feats.add(id, config);
     this.debug.register();
   }

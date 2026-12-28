@@ -1,3 +1,4 @@
+import Invitations from '../../DeadwoodReblooms/Invitations';
 import Meeting from './Shop/Meeting';
 import type Robin from '../Robin';
 import Partnership from './Partnership';
@@ -208,6 +209,7 @@ export default class RobinShop {
   /** PC 是否能从银行账户垫付开店资金。 */
   public get canBorrowLoan(): boolean {
     const stage = V.Romance.robin.shop_stage;
+    const finance = this.robin.core.get('Finance');
     return (
       this.present &&
       !V.replayScene &&
@@ -215,10 +217,10 @@ export default class RobinShop {
       !V.Romance.robin.shop_bank_supported &&
       stage !== 'none' &&
       !V.Romance.robin.shop &&
-      !!V.Finance?.bank?.opened &&
+      !!finance &&
+      V.Finance.bank.opened &&
       V.Finance.bank.debit_card &&
-      !!this.robin.core.get('Finance') &&
-      this.robin.core.get('Finance')!.availableBank >= 200000
+      finance.availableBank >= 200000
     );
   }
 
@@ -341,7 +343,7 @@ export default class RobinShop {
       maplebirch.npc.Schedule.get('Robin').location === 'shop' &&
       Time.hour >= 9 &&
       this.robin.schedule.shop(new DateTime(Time.date).addMinutes(59)) &&
-      !this.robin.schedule.afternoonBusy(start, start + 60) &&
+      !Invitations.robinBusy(start, start + 60) &&
       V.exposed <= 0 &&
       V.stress < V.stressmax
     );

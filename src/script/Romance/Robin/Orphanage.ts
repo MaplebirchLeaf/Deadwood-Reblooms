@@ -43,7 +43,6 @@ export default function Orphanage(maplebirch: typeof window.maplebirch): void {
     },
     locationPassage: {
       'Robin Hug Break': [{ src: 'or Memories.Robin.has("toldBaileyAboutPcBreakdown")', applybefore: `or ${gone} `, expected: 1 }],
-      'Robin Money': [{ src: '<<set $robin.rent.missedPayments += 1>>', to: '<<if !maplebirch.get("Finance").orphanage.robinFree>>$&<</if>>', expected: 1 }],
       Orphanage: [
         {
           srcmatch: /<<officeicon>>[^\n]+\|Bailey's Office\]\]>>[^\n]+\s*<br>/,

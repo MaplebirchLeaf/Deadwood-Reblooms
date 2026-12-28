@@ -63,7 +63,7 @@ export default class RobinAsylum {
     const asylum = V.Romance.robin.asylum;
     if (asylum.status !== 'admitted') return false;
     if (asylum.tentacle_day === Time.days) return false;
-    return V.Breakthroughs?.traits?.deviancy === true;
+    return !!maplebirch.get('Breakthroughs') && V.Breakthroughs.traits.deviancy;
   }
 
   /** 进入平原开始寻找罗宾：当天锁上，并把遭遇计数清零。 */

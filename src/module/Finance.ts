@@ -1,3 +1,4 @@
+import Rent from './DeadwoodReblooms/Rent';
 import type { Module } from '@scml-dol-maplebirch/types';
 import Debug from './DeadwoodReblooms/Debug';
 import FinanceDebug from './Finance/Debug';
@@ -376,7 +377,7 @@ export default class Finance implements Module {
   public prepareBaileyRent(amount: unknown): void {
     const total = Math.floor(Number(amount));
     const bank = V.Finance.bank;
-    if (!bank.bailey_knows_account || this.orphanage.pcFree || !Number.isSafeInteger(total) || total <= 0) return;
+    if (!bank.bailey_knows_account || Rent.pcFree || !Number.isSafeInteger(total) || total <= 0) return;
     const cash = Finance.cashOnHand;
     if (cash + bank.balance < total) return;
     const withdrawn = Math.min(bank.balance, total);

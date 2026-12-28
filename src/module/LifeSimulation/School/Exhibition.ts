@@ -1,3 +1,4 @@
+import Invitations from '../../DeadwoodReblooms/Invitations';
 export interface HistoryProjectState {
   status: 'none' | 'ongoing' | 'done' | 'won';
   source: 'none' | 'paintingward' | 'paintingsnake';
@@ -76,7 +77,7 @@ export default class Exhibition {
       !V.combat &&
       !V.possessed &&
       !V.eventforced &&
-      maplebirch.get('Romance')?.robin.schedule.free(minutes, place) === true
+      Invitations.robinFree(minutes, place)
     );
   }
 

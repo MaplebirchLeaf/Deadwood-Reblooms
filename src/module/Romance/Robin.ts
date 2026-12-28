@@ -203,9 +203,7 @@ class Robin {
   }
 
   public get spare(): number {
-    // 原版恰好扣到零也算拖欠。自己交租时额外留一镑。
-    const protectedRent = V.robin.rent.pcPaysForRobin || this.core.get('Finance')!.orphanage.robinFree ? 0 : 401;
-    return Math.max(0, this.funds - protectedRent);
+    return Math.max(0, this.funds - this.rent.reserve);
   }
 
   public upgrade(stand: Stand, loan: boolean): boolean {

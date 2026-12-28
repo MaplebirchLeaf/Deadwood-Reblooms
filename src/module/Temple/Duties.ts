@@ -76,9 +76,9 @@ export default class Duties {
     if (Time.dayState === 'dusk' || Time.dayState === 'night') return Math.floor(Time.date.timeStamp / 86400) - Number(Time.hour < 12);
   }
 
-  private get sydneyAvailable(): boolean {
+  public get sydneyAvailable(): boolean {
     const sydney = C.npc.Sydney;
-    return sydney.init === 1 && sydney.state === 'active' && V.daily.sydney.punish !== 1 && !V.Romance?.robin?.temple?.punish?.joint;
+    return sydney.init === 1 && sydney.state === 'active' && V.daily.sydney.punish !== 1 && !(maplebirch.get('Romance') && V.Romance.robin.temple.punish?.joint);
   }
 
   public get sydneyOnDuty(): boolean {

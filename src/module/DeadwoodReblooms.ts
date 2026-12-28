@@ -1,6 +1,7 @@
 import type { Module } from '@scml-dol-maplebirch/types';
 import yaml from '@/assets/State/DeadwoodReblooms.yaml';
 import Debug from './DeadwoodReblooms/Debug';
+import Rent from './DeadwoodReblooms/Rent';
 import Guide from './DeadwoodReblooms/Guide';
 
 type Random = InstanceType<typeof maplebirch.tool.rand>;
@@ -9,6 +10,7 @@ class DeadwoodReblooms implements Module {
   public readonly protected = true;
   public readonly guide: Guide;
   public readonly debug = Debug;
+  public readonly rent = Rent;
   private generator?: Random;
 
   public constructor(private readonly core: typeof maplebirch) {

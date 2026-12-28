@@ -312,7 +312,7 @@ export default class Winery {
 
   /** 货款已在送货时付清。店铺周结才从柜台取走实际售出的酒。 */
   public sales(settle: boolean): number {
-    if (!this.state.shop_enabled || V.Romance.robin.asylum.status === 'admitted') return 0;
+    if (!this.cabinet || V.Romance.robin.asylum.status === 'admitted') return 0;
     let income = 0;
     let remaining = terms.shop_weekly_limit;
     for (const { id, retail } of terms.recipes) {

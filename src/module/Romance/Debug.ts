@@ -234,7 +234,8 @@ function robin(scene: string, target: string) {
   if (['fish', 'grill', 'swim', 'balloon'].includes(scene)) location = 'beach';
   if (scene === 'lesson') location = 'tutor';
   if (scene === 'night') location = 'sleep';
-  if (target.startsWith('Robin Shop') || ['accounts', 'drinks', 'self', 'both', 'rebel', 'hall', 'allies', 'uprising', 'hope', 'defiance'].includes(scene)) {
+  const rebellion = ['self', 'both', 'rebel', 'hall', 'allies', 'uprising', 'hope', 'defiance'].includes(scene);
+  if (target.startsWith('Robin Shop') || scene === 'accounts' || scene === 'drinks' || rebellion) {
     const stages = { proposal: 'none', application: 'planning', site: 'applied', inspection: 'site', permit: 'inspected', opening: 'permitted' } as const;
     r.shop_stage = stages[scene as keyof typeof stages] ?? 'none';
     r.shop = !(scene in stages);
@@ -251,14 +252,16 @@ function robin(scene: string, target: string) {
     }
     if (scene === 'proposal') r.shop_stage = 'planning';
   }
+  if (maplebirch.get('Finance') && (scene === 'pay' || scene === 'buyout' || rebellion)) {
+    V.Finance.bank.bailey_knows_account = false;
+    Object.assign(V.Finance.orphanage, { offer: null, agreed: scene === 'buyout', pc_bought_out: false, robin_bought_out: false });
+  }
   if (scene === 'pay' || scene === 'buyout') {
     const buyout = scene === 'buyout';
     V.bus = 'home';
     V.money = buyout ? 60000000 : 0;
-    V.Finance.bank.bailey_knows_account = false;
     V.childRecords = [];
     delete V.babyIntros?.Bailey;
-    Object.assign(V.Finance.orphanage, { offer: null, agreed: buyout, pc_bought_out: false, robin_bought_out: false });
     Object.assign(V.bailey.rent, { amount: 50000, daysUntilDue: buyout ? 3 : 0, timesRaised: 3, paymentsInARow: 2, confiscation: null });
     V.bailey.fights.pcWinsSinceLastPaid = 0;
     delete V.robin.rent.collectedInRobinsRoom;
@@ -266,9 +269,8 @@ function robin(scene: string, target: string) {
     Memories.Robin.add('pcKnowsRobinPaysBailey');
     r.self_rent = r.both_rent = !buyout;
   }
-  if (['self', 'both', 'rebel', 'hall', 'allies', 'uprising', 'hope', 'defiance'].includes(scene)) {
+  if (rebellion) {
     Memories.Robin.add('pcKnowsRobinPaysBailey');
-    V.Finance.orphanage.robin_bought_out = V.Finance.orphanage.pc_bought_out = false;
     V.bailey.rent.amount = 50000;
     V.bailey.rent.confiscation = null;
     V.bailey.rent.timesRaised = 3;
@@ -453,6 +455,7 @@ export default function preview(scene: string): string | undefined {
   const keys = [
     'robin',
     'Romance',
+    'Finance',
     'sydney',
     'weatherObj',
     'CelestialAnomalies',
@@ -522,7 +525,8 @@ export default function preview(scene: string): string | undefined {
   if (scene === 'canteen') keys.push('sexstart', 'consensual', 'speechDisable', 'corruptionEvent', 'worn', 'arousal', 'trackedArousal', 'sexStats', 'fame');
   if (kylar || bully)
     keys.push('kylar', 'whitney', 'whitneyromance', 'prison', 'undergroundbrothel', 'whitneyReunionScene', 'skulduggery', 'wardrobes', 'wardrobe_location', 'worn', 'per_npc', 'schoolday');
-  if (rent) keys.push('Finance', 'moneyStats', 'home_event_count', 'home_event_timer', 'feats', 'hoursGoneFromHome', 'childRecords', 'babyIntros', 'pregnancyStats');
+  if (scene === 'meteor') keys.push('options');
+  if (rent) keys.push('moneyStats', 'home_event_count', 'home_event_timer', 'feats', 'hoursGoneFromHome', 'childRecords', 'babyIntros', 'pregnancyStats');
   if (uprising) {
     keys.push(
       'home_event_count',
@@ -561,11 +565,6 @@ export default function preview(scene: string): string | undefined {
   ];
   const npcData = clone(V.maplebirch.npc);
   const npcs = people.map(name => clone(C.npc[name]));
-  const orphanage = clone(V.Finance.orphanage);
-  const household = home ? clone(V.Finance.real_estate) : undefined;
-  const offence = V.Finance.adrian.last_offence;
-  const bank = clone(V.Finance.bank);
-  const meteor = V.options.maplebirch.CelestialAnomalies.MeteorShower;
   Debug.start(
     scene.startsWith('lamb') ? 'LostLamb' : kylar ? 'Kylar' : bully ? 'Whitney' : home ? 'RobinHome' : scene === 'dream' ? 'RobinDream' : 'Robin',
     rent
@@ -584,16 +583,9 @@ export default function preview(scene: string): string | undefined {
       Object.assign(V, before);
       V.maplebirch.npc = npcData;
       people.forEach((name, i) => Object.assign(C.npc[name], npcs[i]));
-      V.Finance.orphanage = orphanage;
-      V.Finance.bank = bank;
-      V.options.maplebirch.CelestialAnomalies.MeteorShower = meteor;
-      if (household) {
-        V.Finance.real_estate = household;
-        V.Finance.adrian.last_offence = offence;
-      }
       Time.setDate(date);
       V.saveDetails.exported.days = exported;
-      maplebirch.SugarCube.Wikifier.wikifyEval(`<<run updateMoment(...${JSON.stringify(keys)}, "maplebirch", "NPCName", "Finance", "options", "timeStamp", "saveDetails")>>`);
+      maplebirch.SugarCube.Wikifier.wikifyEval(`<<run updateMoment(...${JSON.stringify(keys)}, "maplebirch", "NPCName", "timeStamp", "saveDetails")>>`);
     }
   );
   V.Romance = clone(romance.defaults.state);
