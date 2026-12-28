@@ -1,0 +1,123 @@
+:: Deadwood Reblooms Street Hunter Widgets [widget]
+
+<<widget 'deadwood-reblooms-street-hunter'>>
+  <<set $StreetLife.hunted_until to Time.date.timeStamp + TimeConstants.secondsPerDay>>
+  <<set $_masked to $worn.face.type.includes('face_covering')>>
+  <<set $skulduggerydifficulty to 500 - ($_masked ? 150 : 0) - ($awareness gte 200 ? 100 : 0)>>
+  <<language>>
+    <<option 'EN'>>
+      A corner of a poster has come unstuck. Someone smooths it out with the back of a hand. <span class="red">That's your face.</span><br>
+      "How much are they offering?" a passer-by asks.<br>
+      "Enough that I'm not telling you." The bounty hunter turns to watch the crowd.<<if $_masked>> You pull your mask up a little higher.<</if>>
+    <<option 'CN'>>
+      通缉令翘起了一角。有人用手背把它抹平了。<span class="red">上面印着你的脸。</span><br>
+      “抓到人能拿多少？”一个路人问。<br>
+      “告诉你，好让你跟我抢？”赏金猎人转过身，打量着过往的行人。<<if $_masked>>你把面罩往上拉了拉。<</if>>
+  <</language>><br><br>
+  <<sneakicon>><<lanLink ['Slip past (0:01)', '混在人群里溜过去 (0:01)']>>
+    <<skulduggerycheck 'silent'>><<skulduggeryuse>><<pass 1>>
+    <<if $skulduggerysuccess>><<goto 'Deadwood Reblooms Street Clear'>><<else>><<goto 'Deadwood Reblooms Street Hunter'>><</if>>
+  <</lanLink>><<skulduggerydifficulty>><br>
+  <<icon 'street/hunter.png'>><<lanLink ['Walk straight past', '径直走过去'] 'Deadwood Reblooms Street Hunter'>><</lanLink>>
+  <<for $_ride range maplebirch.get('StreetLife').hunters.rides>>
+    <<capture $_ride>>
+      <br><<icon `$_ride.icon`>><<lanLink `$_ride.label + ' · ' + lanSwitch('Drive to ', '开往') + $_ride.destination + ' ' + printTime($_ride.leg.minutes,true)`>>
+        <<set _stop to maplebirch.get('StreetLife').hunters.drive($_ride.car.id)>>
+        <<if _stop>><<endevent>><<set $eventskip to 1>><<goto _stop>>
+        <<elseif !($nextPassage or $nextPassageCheck or $possessed or $eventforced)>><<goto 'Deadwood Reblooms Street Hunter'>><</if>>
+      <</lanLink>>
+    <</capture>>
+  <</for>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-hunter-combat'>>
+  <<set $finish to 0, $consensual to 0>>
+  <<maninit>>
+  <<if _args[0]>>
+    <<deadwood-reblooms-street-chase 3>>
+  <<else>>
+    <<deadwood-reblooms-street-melee>>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-hunter-end'>>
+  <<if $position isnot 'stalk'>><<clotheson>><</if>>
+  <<endcombat>><<set $combatgoal to 0>>
+<</widget>>
+
+:: Deadwood Reblooms Street Wanted
+<<effects>>
+<<deadwood-reblooms-street-hunter>>
+
+:: Deadwood Reblooms Street Hunter
+<<effects>>
+<<endevent>><<generateSecurity 1>><<person1>>
+<<language>>
+  <<option 'EN'>>
+    "Excuse me. You've dropped something." You look down. A boot slides between your feet.<br>
+    <<if maplebirch.get('StreetLife').weapons.armed>>
+      <<He>> glances at your gun and takes a step back. "Easy. They only pay me if you make it to the station."
+    <<else>>
+      <<He>> catches you by the sleeve. "There you are. I've been up and down this bloody street eight times."
+    <</if>>
+  <<option 'CN'>>
+    “劳驾，你掉东西了。”你低头一看，一只靴子伸到了你两脚之间。<br>
+    <<if maplebirch.get('StreetLife').weapons.armed>>
+      <<He>>瞥见你手里的枪，往后退了一步。“慢着。得把你送到警察局，我才能领钱。”
+    <<else>>
+      <<He>>一把拽住你的衣袖。“可算逮着你了。我在这条破街上来回走了八趟。”
+    <</if>>
+<</language>><br><br>
+<<deadwood-reblooms-dynamicblock 'deadwood-reblooms-hunter-reply' 'carry'>>
+<<if !maplebirch.get('StreetLife').weapons.armed>>
+  <<lanLink ['“You’ve got the wrong person.”', '“你认错人了。”']>>
+    <<if $englishSuccess>><<goto 'Deadwood Reblooms Street Clear'>>
+    <<else>><<deadwood-reblooms-hunter-combat false>><<goto 'Deadwood Reblooms Street Pursuit'>><</if>>
+  <</lanLink>><<englishdifficulty 1 650>><br>
+<</if>>
+<<lanLink ['Run', '逃跑'] 'Deadwood Reblooms Street Pursuit'>><<deadwood-reblooms-hunter-combat true>><</lanLink>><br>
+<<lanLink ['Fight back', '反抗'] 'Deadwood Reblooms Street Pursuit'>><<deadwood-reblooms-hunter-combat false>><</lanLink>><br>
+<<lanLink ['Go quietly', '跟对方走'] 'Deadwood Reblooms Street Custody'>><<endevent>><</lanLink>>
+<</deadwood-reblooms-dynamicblock>>
+
+:: Deadwood Reblooms Street Pursuit [DefaultCombat]
+<<effects>>
+<<if !$combat>><<destinationeventend>><<exit>><</if>>
+<<if !$nextPassage and !$nextPassageCheck>>
+  <<if $passagePrev isnot $passage>>
+    <<if $position is 'stalk'>>
+      <<lanSwitch 'You duck under an outstretched arm and run. <span class="purple">Boots pound the pavement behind you.</span>' '你低头躲过伸来的胳膊，拔腿就跑。<span class="purple">靴子踩在石板上的声音紧跟了上来。</span>'>>
+    <<else>>
+      <<lanSwitch '“Save it for the police.” The hunter lunges at you.' '“有话跟警察说去。”赏金猎人朝你扑来。'>>
+    <</if>><br><br>
+  <</if>>
+  <<deadwood-reblooms-street-round>>
+<</if>>
+<<if $nextPassage or $nextPassageCheck or $possessed>>
+  <span id='next'><<lanLink ['Next', '继续'] $passage>><</lanLink>></span><<nexttext>>
+<<elseif _combatend or ($pain gte 100 and !$willpowerpain) or ($stalk_end and $stalk_end isnot 'confront')>>
+  <<set _free to ($pain lt 100 or $willpowerpain) and ($enemyhealth lte 0 or ['escaped','hide','ambush','passed'].includes($stalk_end))>>
+  <span id='next'><<lanLink ['Next', '继续'] `_free ? 'Deadwood Reblooms Street Clear' : 'Deadwood Reblooms Street Custody'`>><<deadwood-reblooms-hunter-end>><</lanLink>></span><<nexttext>>
+<<else>>
+  <span id='next'><<lanLink ['Next', '继续'] $passage>><<if $stalk_end is 'confront'>><<deadwood-reblooms-street-melee>><</if>><</lanLink>></span><<nexttext>>
+  <<deadwood-reblooms-street-smoke>>
+  <br><<lanLink ['Give up', '放弃抵抗'] 'Deadwood Reblooms Street Custody'>><<deadwood-reblooms-hunter-end>><</lanLink>>
+<</if>>
+
+:: Deadwood Reblooms Street Clear
+<<effects>>
+<<if $passagePrev is 'Deadwood Reblooms Street Hunter'>>
+  <<lanSwitch '“Have another look at the nose,” you say. The grip on your sleeve loosens. You walk on before the hunter can get a second look at yours.' '“你再看看照片上那鼻子。”你说。抓着衣袖的手一松，你赶紧走了。'>>
+<<elseif $passagePrev is 'Deadwood Reblooms Street Pursuit'>>
+  <<lanSwitch 'You round the corner. <span class="green">Nobody follows.</span>' '你转过街角。<span class="green">身后没人跟上来。</span>'>>
+<<else>>
+  <<lanSwitch 'A couple stop to look at the poster. By the time they move on, <span class="green">you’re halfway down the street.</span>' '两个人停下来看通缉令。等他们走开，<span class="green">你已经走出半条街了。</span>'>>
+<</if>><br><br>
+<<destinationeventend>>
+
+:: Deadwood Reblooms Street Custody
+<<effects>>
+<<set $location to 'police_station', $outside to 0>>
+<<lanSwitch 'At the station, the hunter puts a crumpled poster on the counter. “Who do I see about the money?”' '到了警察局，赏金猎人把皱巴巴的通缉令往柜台上一摊。“找谁领钱？”'>><br>
+<<lanSwitch '“Back of the queue.” An officer leads you downstairs. <span class="red">The cell door locks behind you.</span>' '“后头排队去。”警员把你带下楼。<span class="red">牢门在你身后上了锁。</span>'>><br><br>
+<<lanLink ['Wait (1:00)', '等待 (1:00)'] 'Police Cell'>><<pass 1 hour>><<set $leftarm to 'bound', $rightarm to 'bound'>><<handheldruined>><<endevent>><</lanLink>>

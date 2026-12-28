@@ -1,8 +1,8 @@
 :: Deadwood Reblooms Casino Salon
 <<set _casino to maplebirch.get('Finance').casino>>
-<<if _casino>><<run _casino.enter()>><</if>><<effects>>
-<<if _casino?.available>>
-  <<if C.npc.Avery.init is 1 and $avery_tower?.intro is 1 and !$avery_fate and maplebirch.get('Finance').company.ascension.discover('salon')>>
+<<run _casino.enter()>><<effects>>
+<<if _casino.available or _casino.holdem.highLimit>>
+  <<if _casino.available and C.npc.Avery.init is 1 and $avery_tower?.intro is 1 and !$avery_fate and maplebirch.get('Finance').company.ascension.discover('salon')>>
     <<lanSwitch '“The hound’s usual seat?” A regular nods towards the chair Avery always takes. “Keep it free. We’re going up together next time.”' '“猎犬的老位子？”有个熟客指了指艾弗里常坐的那把椅子。“给留着。下回上楼，咱们还得一起去。”'>><br><br>
   <</if>>
   <<if _casino.holdem.state.joined and !_casino.holdem.highLimit>>
@@ -14,9 +14,13 @@
     <</deadwood-reblooms-dynamicblock>>
     <<icon 'casino/table-rules.png'>><<lanLink ['Read the table rules', '查看牌桌规则'] 'Deadwood Reblooms Casino Salon Rules'>><</lanLink>><br>
   <</if>>
-  <<icon 'casino/cashier.png'>><<lanLink ['Visit the cashier', '前往筹码柜台'] 'Deadwood Reblooms Casino Cashier'>><</lanLink>><br><br>
+  <<if !_casino.holdem.active>>
+    <<icon 'casino/cashier.png'>><<lanLink ['Visit the cashier', '前往筹码柜台'] 'Deadwood Reblooms Casino Cashier'>><</lanLink>><br><br>
+  <</if>>
 <</if>>
-<<getouticon>><<lanLink ['Return to the room', '返回赌馆'] 'Deadwood Reblooms Finance Casino'>><</lanLink>>
+<<if !_casino.holdem.active>>
+  <<getouticon>><<lanLink ['Return to the room', '返回赌馆'] 'Deadwood Reblooms Finance Casino'>><</lanLink>>
+<</if>>
 
 :: Deadwood Reblooms Casino Salon Rules
 <<include 'Deadwood Reblooms Casino Holdem Rules'>>

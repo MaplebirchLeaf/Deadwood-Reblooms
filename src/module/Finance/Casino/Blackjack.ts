@@ -84,13 +84,9 @@ class Blackjack {
     return opponents.length === 2 && !this.estate!.residents.refusal(opponents.map(profile => profile.id));
   }
 
-  public get arcadeAvailable(): boolean {
-    return V.location === 'arcade' && V.exposed <= 0 && V.combat !== 1 && V.stress < V.stressmax && Time.hour !== 21 && ['day', 'dusk'].includes(Time.dayState);
-  }
-
   public get available(): boolean {
     if (V.combat === 1 || V.stress >= V.stressmax) return false;
-    if (this.state.venue === 'arcade') return this.arcadeAvailable;
+    if (this.state.venue === 'arcade') return this.core.get('Finance')!.casino.arcadeAvailable;
     if (this.state.venue === 'casino') return this.core.get('Finance')!.casino.available;
     const present = this.homeOpponents.map(profile => profile.id);
     return (
@@ -224,7 +220,7 @@ class Blackjack {
     )
       return false;
     if (venue !== 'home') companion = partner = null;
-    if (venue === 'arcade' && !this.arcadeAvailable) return false;
+    if (venue === 'arcade' && !this.core.get('Finance')!.casino.arcadeAvailable) return false;
     if (venue === 'casino' && !this.core.get('Finance')!.casino.available) return false;
     const property = venue === 'home' ? this.estate!.current!.id : null;
     // 同一张桌子可继续已保存的牌局，换场地或对手时清理旧牌局。
@@ -233,6 +229,7 @@ class Blackjack {
       this.estate?.clearPairRequest();
     }
     Object.assign(this.state, { venue, property, companion, partner, return_passage: venue === 'arcade' ? 'Arcade' : origin });
+    if (venue === 'arcade' && !this.bets.includes(this.state.bet)) this.state.bet = this.bets[0];
     return true;
   }
 

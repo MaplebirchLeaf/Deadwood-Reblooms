@@ -42,6 +42,12 @@
   <<elseif $_memory.has('deadwood-reblooms:deceived') and $_memory.add('deadwood-reblooms:deceived-remark')>>
     <<= $_lines.line(['Marlow'], 'shift')>><br><br>
   <</if>>
+  <<set $_claim to maplebirch.get('StreetLife').raids.tables.claim>>
+  <<if $_claim and !$_claim.paid>>
+    <<icon 'casino/ticket.png'>><<lanLink ['Ask about the green jacket’s £3,000', '问问绿夹克那三千镑的事'] 'Deadwood Reblooms Street Gold Claim'>><</lanLink>><br>
+  <<elseif $_claim?.last is 'kept'>>
+    <<icon 'street/payout-tray.png'>><<lanLink ['Face the six servers', '去见那六个服务员'] 'Deadwood Reblooms Street Gold Claim'>><</lanLink>><br>
+  <</if>>
 <</widget>>
 
 <<widget 'deadwood-reblooms-raid-tables-alarm'>>
@@ -62,15 +68,22 @@
   <</if>>
 <</widget>>
 
+<<widget 'deadwood-reblooms-raid-tables-scene'>>
+  <<set _jobs to maplebirch.get('StreetLife')?.raids, _casino to maplebirch.get('Finance')?.casino>>
+  <<if !_jobs or !_casino>>
+    <<connudatusicon>><<lanLink ['Connudatus Street', '康努达塔斯街'] 'Connudatus Street'>><<run _casino?.leave()>><<endevent>><</lanLink>>
+  <</if>>
+<</widget>>
+
 :: Deadwood Reblooms Street Green Jacket
 <<effects>>
-<<set _jobs to maplebirch.get('StreetLife').raids>>
+<<deadwood-reblooms-raid-tables-scene>><<if !_jobs or !_casino>><<exit>><</if>>
 <<if $StreetLife.raid?.id is 'box' and _jobs.tables.open>>
   <<lanSwitch 'The man in green is doing a card trick for the bar staff. He nods at the <span class="gold">red box</span> on the arm of his chair. “Find the queen and it’s yours.”' '穿绿夹克的男人正给几个服务员变戏法。他朝扶手上的<span class="gold">红盒子</span>点点头。“猜中哪张是 Q，这盒子就归你。”'>><br>
-  <<lanSwitch '“You still owe us three grand from the last game,” says one. “We’ve got the ticket.”<br>“You were offered six hundred.” He flicks three cards onto the table. “Who’s first?”' '“上回那三千镑你还没给我们呢。”一个服务员说。“票根还在我这儿。”<br>“给你们六百，你们又嫌少。”他甩出三张牌。“谁先来？”'>><br><br>
+  <<lanSwitch '“We sent you for our three grand and you brought us a box?” One of the servers waves a ticket at him.<br>“They offered us six hundred.” He flicks three cards onto the table. “Who’s first?”' '“让你去讨那三千镑，你就拿个盒子回来？”一个服务员冲他晃了晃票根。<br>“他们只肯给六百。”他甩出三张牌。“谁先来？”'>><br><br>
   <<set $skulduggerydifficulty to _jobs.tables.difficulty>>
   <<lanLink ['Slip your own queen under the pack (0:05)', '偷换一张 Q (0:05)'] 'Deadwood Reblooms Street Red Box'>>
-    <<set $StreetLife.raid.wren to maplebirch.get('Finance').casino.wrenPresent, $StreetLife.raid.step to _jobs.check(_jobs.tables.difficulty) ? 'case' : 'caught'>><<pass 5>>
+    <<set $StreetLife.raid.wren to _casino.wrenPresent, $StreetLife.raid.step to _jobs.check(_jobs.tables.difficulty) ? 'case' : 'caught'>><<pass 5>>
   <</lanLink>><<skulduggerydifficulty>><br>
   <<lanLink ['Grab the box in the alley (0:05)', '到巷子里抢盒子 (0:05)'] 'Deadwood Reblooms Street Dock Combat'>>
     <<set $StreetLife.raid.wren to false, $StreetLife.raid.route to 'alley', $StreetLife.raid.step to 'case'>>
@@ -79,9 +92,71 @@
 <</if>>
 <<getouticon>><<lanLink ['Back to the lounge', '回休息区'] 'Deadwood Reblooms Casino Lounge'>><</lanLink>>
 
+:: Deadwood Reblooms Street Gold Claim
+<<effects>>
+<<set _tables to maplebirch.get('StreetLife')?.raids.tables, _claim to _tables?.claim>>
+<<if !_claim>>
+  <<connudatusicon>><<lanLink ['Connudatus Street', '康努达塔斯街'] 'Connudatus Street'>><<run maplebirch.get('Finance')?.casino.leave()>><<endevent>><</lanLink>><<exit>>
+<</if>>
+<<switch _claim.last>>
+  <<case 'ticket'>>
+    <<lanSwitch 'Marlow flattens the ticket against the felt. “Six names. No stamp. Who took the money? Who saw them win?”<br>“Come with us,” the man in green says. “We’ll ask.”' '马洛把票根按平在牌桌上。“六个名字，连个章都没有。谁收的钱？谁看见他们赢了？”<br>“跟我们来。”穿绿夹克的男人说。“咱们去问。”'>>
+  <<case 'cashier'>>
+    <<lanSwitch 'You take Marlow to the till. The cashier digs out the other half of the ticket. The torn edges fit. “All six of them. Paid in coins, too.” The cashier stamps <span class="gold">PAID</span> across the join.' '你领着马洛来到柜台。收银员翻出另半张票，两边的豁口刚好对上。“六个人，凑的全是硬币。”印章啪地落在接缝上。<span class="gold">已收讫。</span>'>>
+  <<case 'dealer'>>
+    <<lanSwitch 'In the lounge, the old dealer barely glances at the ticket. “Pair of queens. I pushed him the pot myself. Then some sod noticed the apron.” A <span class="gold">signed queen</span> slides across the table to Marlow.' '休息区里，老荷官只瞟了一眼票根。“一对 Q。彩池是我亲手推给他的。都到这时候了，才有人瞧见他系着围裙。”老荷官在一张 Q 上<span class="gold">签了名</span>，推给马洛。'>>
+  <<case 'agreed'>>
+    <<lanSwitch 'You nod. Marlow draws a line through all six names on the ticket.' '你点点头。马洛提笔一划，把票根上的六个名字全勾掉了。'>>
+  <<case 'share'>>
+    <<lanSwitch 'Five piles for them, one for you. The man in green pockets the ticket. “First time I’ve tipped a customer.”' '五摞给他们，一摞归你。穿绿夹克的男人把票根揣进兜里。“头一回给客人小费。”'>>
+  <<case 'staff'>>
+    <<lanSwitch 'You slide the lot back. An older woman counts out six equal piles. “Now you can afford a night off,” she tells the man in green.' '你把钱全推了回去。一个上了年纪的女人把钱分成六摞，朝穿绿夹克的男人抬了抬下巴。“这下舍得歇一晚上了吧？”'>>
+  <<case 'kept'>>
+    <<lanSwitch 'Marlow taps the empty tray. “I counted that money out in front of all six of them.” The man in green holds out the tray. “Keep my share. Where’s theirs?”' '马洛敲了敲空托盘。“这钱我可是当着他们六个人的面数的。”穿绿夹克的男人把托盘伸到你面前。“我那份归你。他们的呢？”'>><br><br>
+    <<if $money gte _claim.owed>>
+      <<icon 'street/payout-tray.png'>><<lanLink ['Pay back the other five', '把钱还给另外五人'] $passage>><<run _tables.settle('repaid')>><</lanLink>> | <<printmoney _claim.owed>>
+    <<else>>
+      <span class='red'><<lanSwitch 'You need ' '还清这笔钱需要 '>><<printmoney _claim.owed>><<lanSwitch ' in cash.' ' 现金。'>></span>
+    <</if>>
+  <<case 'repaid'>>
+    <<lanSwitch 'Marlow watches them count it twice. Only one of the five looks up to thank you.' '马洛看着他们把钱数了两遍。五个人里，只有一个抬头跟你说了声谢谢。'>>
+  <<default>>
+    <<lanSwitch 'The man in the green jacket sets a tray of drinks on Marlow’s table. “Six of us chipped in for a seat here. They were happy to take our money. Then we won <span class="gold">three grand</span> and all of a sudden staff can’t play.”' '穿绿夹克的男人把一托盘酒放在马洛桌上。“我们六个凑钱买了个座。收钱的时候挺痛快，等我们赢了<span class="gold">三千镑</span>，又说店员不许上桌。”'>><br><br>
+    <<lanSwitch 'He offers you a torn ticket. “If I kick up another fuss I’m out of a job. Get them to pay up and you can have my share.”' '他递来一张撕破的票根。“我再闹下去，饭碗就没了。你帮我们把钱讨回来，我那份归你。”'>><br><br>
+    <<icon 'casino/ticket.png'>><<lanLink ['Take the ticket to Marlow', '接过票根，递给马洛'] $passage>><<run _tables.settle('ticket')>><</lanLink>>
+<</switch>>
+<<if _claim.cashier or _claim.dealer or _claim.agree>>
+  <<if _claim.agree>>
+    <br><<if _claim.cashier>>
+      <<lanSwitch '“He won. Whose money was he playing with?” Marlow offers £600.' '“牌是他赢的，本钱是谁的？”马洛只肯出六百镑。'>>
+    <<else>>
+      <<lanSwitch '“They paid. Did they win?” Marlow offers £600.' '“钱是交了，牌赢了吗？”马洛只肯出六百镑。'>>
+    <</if>>
+  <</if>><br><br>
+  <<if _claim.cashier>>
+    <<icon 'casino/cashier.png'>><<lanLink ['Check the ticket at the till', '去柜台核对票根'] $passage>><<run _tables.settle('cashier')>><</lanLink>><br>
+  <</if>>
+  <<if _claim.dealer>>
+    <<icon 'casino/dealer.png'>><<lanLink ['Find the old dealer in the lounge', '去休息区找老荷官作证'] $passage>><<run _tables.settle('dealer')>><</lanLink>><br>
+  <</if>>
+  <<if _claim.agree>>
+    <<icon 'street/cash-bundle.png'>><<lanLink ['Settle for £600', '接受六百镑和解'] $passage>><<run _tables.settle('agreed')>><</lanLink>>
+  <</if>>
+<</if>>
+<<if _claim.divide>>
+  <br><<lanSwitch 'Marlow counts out ' '马洛数出 '>><<printmoney _claim.amount>><<lanSwitch ' on a tray. Five servers crowd round. The man in green steps aside for you.' '，放在托盘上。五个服务员围了上来。穿绿夹克的男人侧身给你让了个位子。'>><br><br>
+  <<icon 'street/cash-bundle.png'>><<lanLink ['Take your sixth', '只拿自己那份'] $passage>><<run _tables.settle('share')>><</lanLink>> | <<printmoney `_claim.amount / 6`>><br>
+  <<socialiseicon>><<lanLink ['Leave it all to the six servers', '全留给六个服务员'] $passage>><<run _tables.settle('staff')>><</lanLink>><br>
+  <<icon 'street/payout-tray.png'>><<lanLink ['Pocket the lot', '独吞整笔钱'] $passage>><<run _tables.settle('kept')>><</lanLink>><<crime 'thievery'>>
+<<elseif _claim.last and !_claim.paid and !_claim.late>>
+  <br><span class='lblue'><<lanSwitch 'The old dealer starts at 22:00. Marlow will hear the claim then.' '老荷官 22:00 上班，马洛到时才肯赔钱。'>></span>
+<</if>><br><br>
+<<getouticon>><<lanLink ['Back to the tables', '回到赌桌旁'] 'Deadwood Reblooms Finance Casino'>><</lanLink>>
+
 :: Deadwood Reblooms Street Red Box
 <<effects>>
-<<set _case to $StreetLife.raid, _table to maplebirch.get('StreetLife').raids.tables>>
+<<deadwood-reblooms-raid-tables-scene>><<if !_jobs or !_casino>><<exit>><</if>>
+<<set _case to $StreetLife.raid, _table to _jobs.tables>>
 <<if _case?.id isnot 'box' or _case.stage or !['caught', 'case'].includes(_case.step)>>
   <<connudatusicon>><<lanLink ['Connudatus Street', '康努达塔斯街'] 'Connudatus Street'>><</lanLink>><<exit>>
 <</if>>
@@ -106,10 +181,10 @@
 
 :: Deadwood Reblooms Street Last Orders
 <<effects>>
-<<set _jobs to maplebirch.get('StreetLife').raids>>
+<<deadwood-reblooms-raid-tables-scene>><<if !_jobs or !_casino>><<exit>><</if>>
 <<if $StreetLife.raid?.id is 'casino' and _jobs.tables.open and _jobs.wren>>
   <<npc Wren>><<person1>>
-  <<set _atTable to maplebirch.get('Finance').casino.wrenPresent>>
+  <<set _atTable to _casino.wrenPresent>>
   <<if !_atTable>>
     <<lanSwitch 'You hear a familiar whistle from the landing. Wren is waiting by the staff stairs.' '楼梯平台上传来一声熟悉的口哨。伦恩在员工楼梯旁等你。'>><br>
   <</if>>
@@ -129,11 +204,12 @@
 
 :: Deadwood Reblooms Street Service Door
 <<effects>>
-<<set _raid to $StreetLife.raid, _jobs to maplebirch.get('StreetLife').raids>>
+<<deadwood-reblooms-raid-tables-scene>><<if !_jobs or !_casino>><<exit>><</if>>
+<<set _raid to $StreetLife.raid>>
 <<if _raid?.id isnot 'casino' or _raid.step isnot 'door'>>
   <<getouticon>><<lanLink ['Back to the casino', '回到赌馆'] 'Deadwood Reblooms Finance Casino'>><</lanLink>><<exit>>
 <</if>>
-<<set _shift to _jobs.past('box') is 'marlow' and maplebirch.get('Finance').casino.canWork and !maplebirch.npc.memory('Marlow').has('deadwood-reblooms:deceived')>>
+<<set _shift to _jobs.past('box') is 'marlow' and _casino.canWork and !maplebirch.npc.memory('Marlow').has('deadwood-reblooms:deceived')>>
 <<if _raid.extra>>
   <<npc Wren>><<person1>>
   <<lanSwitch 'Wren emerges from the cloakroom in a borrowed uniform. “Compliments of the house.” Someone at the big table waves a banknote. Wren takes it anyway.' '伦恩从衣帽间出来，身上换了套借来的制服。“这杯店里请。”牌桌旁有人晃了晃手里的钞票。伦恩照收不误。'>>

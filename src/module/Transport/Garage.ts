@@ -76,7 +76,7 @@ export default class Garage {
   public cargo(id: number) {
     const { core } = this.transport;
     const order = core.get('Countryside')?.orchard.state.farm_contract;
-    if (order?.freight?.vehicle === id) return { ...order, point: 'mer' };
+    if (order?.freight?.vehicle === id) return { ...order, point: 'mer', destination: ['Docks', '码头'] };
     const route = core.get('StreetLife')?.freight.route;
     if (route && V.StreetLife.freight?.vehicle === id) return { ...route, freight: V.StreetLife.freight, status: 'pending' };
   }

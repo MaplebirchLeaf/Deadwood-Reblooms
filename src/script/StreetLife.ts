@@ -1,15 +1,47 @@
+import Clothes from './StreetLife/Clothes';
+import Combat from './StreetLife/Combat';
+import Grip from './StreetLife/Grip';
 import Inquiry from '../module/StreetLife/Inquiry';
 import Grant from './StreetLife/Grant';
 
 export default function StreetLife(core: typeof maplebirch): void {
   const { tool } = core;
   Inquiry.register(core);
+  Clothes(core);
   const street = core.get('StreetLife');
   if (!street) return;
+  // 0.5.14.7 新档已有分类罪案，却漏标版本，首次读档会被当作旧数值重建。
+  tool.macro.before(
+    'backComp',
+    () => {
+      if (V.objectVersion && !V.objectVersion.crime && V.crime?.events && typeof V.crime.assault?.current === 'number') V.objectVersion.crime = 1;
+    },
+    ':storyinit'
+  );
+  // 只在原版已投放通缉照的事件池内参与抽取，保留原有的海报和警察事件。
+  tool.macro.after(
+    'addevent',
+    function () {
+      if (this.args[0] === 'streetWanted' && street.hunters.active) {
+        new core.SugarCube.Wikifier(this.output, '<<addevent "deadwood-reblooms-street-hunter" 2>>');
+      }
+    },
+    ':storyinit'
+  );
+  if (core.get('Transport')) tool.addTo('BeforeLinkZone', { widget: 'deadwood-reblooms-street-road', passage: 'Farm Road 1' });
+  core.dynamic.State.add('gate', 'deadwood-reblooms-race-interrupt', {
+    cond: () => !!V.StreetLife?.races.run && (!core.get('Transport') || V.passage !== 'Deadwood Reblooms Street Race') && !V.replayScene && !V.statFreeze && !V.frozenValues,
+    action: () => {
+      V.StreetLife.races.run = null;
+    }
+  });
   Grant(core);
+  Combat(core);
+  Grip(core);
   tool.addTo('Journal', 'deadwood-reblooms-street-journal');
   tool.addTo(
     'BeforeLinkZone',
+    { widget: 'deadwood-reblooms-street-seller', passage: 'Smuggler Pub' },
     { widget: 'deadwood-reblooms-raid-trail-site', passage: 'Town Hall Wait' },
     { widget: 'deadwood-reblooms-street-site', passage: ['Docks', 'Hospital Foyer'] },
     { widget: 'deadwood-reblooms-street-bounty-site', passage: ['Smuggler Pub', 'Town Hall', 'Tailor Shop', 'School Library'] }

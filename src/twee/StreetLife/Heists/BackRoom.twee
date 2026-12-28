@@ -23,7 +23,7 @@
 <<widget 'deadwood-reblooms-raid-journal'>>
   <<set $_raids to maplebirch.get('StreetLife').raids, $_jobId to $StreetLife.raid?.id || $_raids.next>>
   <<if _args[0]>><<deadwood-reblooms-note 'Talk to Landry at the pub about the red box.' '去酒吧找兰德里打听红盒的事。'>><<exit>><</if>>
-  <<if !$_jobId or !$_raids.enabled($_jobId)>><<exit>><</if>>
+  <<if !$_jobId or (!$StreetLife.raid and !$_raids.enabled($_jobId))>><<exit>><</if>>
   <<if !$StreetLife.raid>>
     <<if $_jobId is 'files' and Time.date.timeStamp lt $_raids.until>>
       <<set $_until to new DateTime($_raids.until)>>
@@ -41,6 +41,8 @@
     <<lanSwitch 'See Landry at the pub.' '回酒吧找兰德里。'>>
   <<elseif $StreetLife.raid.stage>>
     <<lanSwitch 'Get away from the guards.' '甩掉保安。'>>
+  <<elseif !$_raids.enabled($_jobId)>>
+    <<lanSwitch 'The job is on hold. You can call it off at the pub.' '这票暂时做不了。可以去酒吧找兰德里取消。'>>
   <<elseif ['box','casino'].includes($_jobId)>><<deadwood-reblooms-raid-tables-journal>>
   <<elseif $_jobId is 'bank'>><<deadwood-reblooms-raid-vault-journal>>
   <<else>><<deadwood-reblooms-raid-trail-journal>><</if>></li>

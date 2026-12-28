@@ -1,12 +1,6 @@
 import BlackjackView from './BlackjackView';
 
 export default function Blackjack(maplebirch: typeof window.maplebirch): void {
-  maplebirch.tool.inject({
-    locationPassage: {
-      Arcade: [{ src: '<<set _kylarLocation to getKylarLocation()>>', applybefore: '<<deadwood-reblooms-blackjack-arcade-entry>>\n\t\t', expected: 1 }]
-    }
-  });
-
   maplebirch.tool.defineS('deadwood-reblooms-blackjack-table', () => {
     const game = maplebirch.get('Finance')?.casino.blackjack;
     if (!game) return;

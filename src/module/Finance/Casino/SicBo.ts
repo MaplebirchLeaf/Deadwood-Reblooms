@@ -31,7 +31,8 @@ export default class SicBo {
   }
 
   public get canRoll(): boolean {
-    return this.casino.available && !V.replayScene && !V.statFreeze && !V.possessed && this.stake > 0 && this.stake <= this.limit && V.Finance.casino.chips >= this.stake;
+    const stake = this.stake;
+    return this.casino.available && !V.replayScene && !V.statFreeze && !V.possessed && stake > 0 && stake <= Math.min(this.limit, V.Finance.casino.chips);
   }
 
   /** 布置赌注时不扣筹码，重复选择同一格撤回，开骰后一次扣付并清空布局。 */

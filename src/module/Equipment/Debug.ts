@@ -17,6 +17,8 @@ export default class EquipmentDebug {
       title: ['Equipment', '携带与副手'],
       tests: [
         ['Wardrobe · Swap hands', '衣柜 · 换手与耐久', 'wardrobe'],
+        ['Packs · Pockets and wear', '登山背包与战术背包 · 收纳与耐久', 'packs'],
+        ['Hiking backpack · Pick apples', '登山背包 · 采苹果', 'forage'],
         ['Backpacks · Contents', '背包 · 更换与收纳', 'bag'],
         ['Umbrella · Rain', '雨伞 · 雨天出门', 'rain'],
         ['School bag · Science', '书包 · 科学课', 'school'],
@@ -35,7 +37,7 @@ export default class EquipmentDebug {
     Debug.stop();
     Debug.isolate(
       'Equipment',
-      /^(Wardrobe(?: Repair Crate(?: Result)?)?|School Lockers|Bailey's Office|Bailey Rent Reclaim|Domus Street|Science Classroom(?: Study)?|Mer Pier|Fishing Pier.*|Fishing Whitney Decline Game Fight Finish|Gwylan Talk Clothes Halloween [2-5])$/
+      /^(Wardrobe(?: Repair Crate(?: Result)?)?|School Lockers|Bailey's Office|Bailey Rent Reclaim|Domus Street|Forest Apple Pick|Science Classroom(?: Study)?|Mer Pier|Fishing Pier.*|Fishing Whitney Decline Game Fight Finish|Gwylan Talk Clothes Halloween [2-5])$/
     );
     maplebirch.SugarCube.Wikifier.wikifyEval('<<tryOnInit>>');
     Object.assign(V, { combat: 0, leftarm: 0, rightarm: 0, possessed: 0, eventforced: 0, eventskip: 1, outside: 0, location: 'home', lastWardrobeSlot: 'handheld', wardrobe_location: 'wardrobe' });
@@ -51,6 +53,27 @@ export default class EquipmentDebug {
       item.integrity -= wear;
       return item;
     };
+    if (scene === 'packs' || scene === 'forage') {
+      const blue = make('hiking backpack', 'blue', 35);
+      blue.deadwood_reblooms_contents = [make('paper fan', 'pink', 3)];
+      hands.hold('handheld', blue);
+      hands.hold('handheld_left', clone(setup.clothes.handheld_left[0]));
+      hands.refresh();
+      V.Equipment = { pockets: [] };
+      V.wardrobe.handheld_left = [];
+      if (scene === 'forage') {
+        V.tendingSuccess = true;
+        V.location = 'forest';
+        V.outside = 1;
+        return 'Forest Apple Pick';
+      }
+      const red = make('hiking backpack', 'red', 72);
+      red.deadwood_reblooms_contents = [make('feather duster')];
+      const black = make('tactical backpack', 'black', 49);
+      black.deadwood_reblooms_contents = [make('umbrella', 'red', 10)];
+      V.wardrobe.handheld = [red, black, make('tactical backpack', 'green'), make('umbrella', 'blue', 5)];
+      return 'Wardrobe';
+    }
     const red = make('umbrella', 'red', 20);
     const bag = make('backpack', 'blue');
     bag.deadwood_reblooms_contents = [make('paper fan', 'pink')];
@@ -131,6 +154,7 @@ export default class EquipmentDebug {
     }
     if (scene === 'bag') {
       hands.swap();
+      V.wardrobe.handheld.push(make('messenger bag', 'brown'), make('gym bag', 'blue'), make('luggage', 'black'), make('vintage suitcase', 'brown'));
       V.wardrobe.handheld[1].deadwood_reblooms_contents = [make('feather duster')];
     }
     return 'Wardrobe';

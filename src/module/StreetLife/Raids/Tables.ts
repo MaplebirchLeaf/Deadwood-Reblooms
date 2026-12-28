@@ -4,6 +4,9 @@ import lines from '@/assets/StreetLife/tables.yaml';
 import type Raids from '../Raids';
 import type { Id } from '../Raids';
 
+const ticket = 'deadwood-reblooms:gold-claim';
+type Claim = 'ticket' | 'cashier' | 'dealer' | 'agreed' | 'share' | 'staff' | 'kept' | 'repaid';
+
 export default class Tables {
   public readonly reactions = new Reactions(lines);
 
@@ -25,6 +28,8 @@ export default class Tables {
     if (raid?.id !== 'box' || raid.step !== 'case' || raid.stage || (result === 'wren' && !raid.wren)) return;
     const { core } = this.raids.street;
     const casino = core.get('Finance')!.casino;
+    // 马洛亲眼见过盒子，但不知道玩家离场后把它交给了谁。
+    core.npc.memory('Marlow').record('deadwood-reblooms:red-box', casino.night);
     if (raid.wren) core.npc.memory('Wren').record('deadwood-reblooms:red-box', result, 'seen');
     if (result === 'marlow') {
       C.npc.Marlow.love = Math.min(30, C.npc.Marlow.love + 2);
@@ -36,6 +41,48 @@ export default class Tables {
       this.raids.secure(result);
     }
     casino.leave();
+  }
+
+  public get claim() {
+    const street = this.raids.street;
+    const casino = street.core.get('Finance')?.casino;
+    if (!street.available || !casino?.available || !casino.canReply || !this.raids.past('box')) return;
+    const marlow = street.core.npc.memory('Marlow');
+    const night = marlow.recall('deadwood-reblooms:red-box')?.data;
+    if (typeof night !== 'number' || casino.night <= night) return;
+    const seen = marlow.history(ticket).map(entry => entry.id);
+    const last = seen.at(-1);
+    const late = Time.hour >= 22 || Time.hour < 4;
+    const receipt = seen.includes('cashier');
+    const dealer = seen.includes('dealer');
+    const full = receipt && dealer;
+    const amount = full ? 300000 : 60000;
+    const looking = (last === 'ticket' || last === 'dealer' || last === 'cashier') && !full;
+    const paid = last === 'staff' || last === 'share' || last === 'kept' || last === 'repaid';
+    return {
+      last,
+      amount,
+      late,
+      paid,
+      cashier: looking && !receipt,
+      dealer: looking && !dealer && late,
+      agree: looking && (receipt || dealer) && late,
+      divide: !paid && late && (full || last === 'agreed'),
+      owed: amount - amount / 6
+    };
+  }
+
+  public settle(choice: Claim): void {
+    const claim = this.claim;
+    if (!claim || V.passage !== 'Deadwood Reblooms Street Gold Claim') return;
+    const { last, cashier, dealer, agree, divide, owed, amount } = claim;
+    const allowed = { ticket: !last, cashier, dealer, agreed: agree, share: divide, staff: divide, kept: divide, repaid: last === 'kept' && V.money >= owed };
+    const { core } = this.raids.street;
+    if (!allowed[choice] || !core.npc.memory('Marlow').record(ticket, undefined, choice)) return;
+    const { Wikifier } = core.SugarCube;
+    if (choice === 'share') Wikifier.wikifyEval(`<<money ${amount / 6} 'pub'>>`);
+    if (choice === 'kept') Wikifier.wikifyEval(`<<money ${amount} 'pub'>><<crimeUp ${amount === 300000 ? 3000 : 1500} 'thievery'>>`);
+    if (choice === 'repaid') Wikifier.wikifyEval(`<<money ${-owed} 'pub'>>`);
   }
 
   public raid(route: 'dealer' | 'quiet' | 'rush'): void {
@@ -79,6 +126,7 @@ export default class Tables {
     const { core } = this.raids.street;
     const { casino } = core.get('Finance')!;
     casino.enter();
+    if (variant === 'claim') core.npc.memory('Marlow').record('deadwood-reblooms:red-box', casino.night - 1);
     Object.assign(V.Finance.casino, { banned_night: -1, wren_visit: id === 'box' || variant === 'wren', suspicion: 0 });
     if (id === 'casino') core.get('Transport')?.garage.add('pickup', 'connudatus');
     return 'Deadwood Reblooms Finance Casino';

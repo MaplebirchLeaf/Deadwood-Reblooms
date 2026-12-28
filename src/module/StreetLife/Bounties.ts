@@ -2,7 +2,7 @@ import yaml from '@/assets/StreetLife/bounties.yaml';
 import type StreetLife from '../StreetLife';
 
 type Text = [string, string];
-type Result = 'lead' | 'willing' | 'escort';
+type Result = 'lead' | 'willing' | 'escort' | 'wounded';
 
 interface Notice {
   title: Text;
@@ -21,12 +21,12 @@ interface Notice {
   sighting: Text;
   flight: Text;
   surrender: Text;
-  follow: Record<Result, Text>;
+  follow: Record<Exclude<Result, 'wounded'>, Text> & { wounded?: Text };
 }
 
 export interface Bounty {
   id: string;
-  stage: 'search' | 'identified' | 'pursuit' | 'fight' | 'willing' | 'escort' | 'settlement' | 'failed';
+  stage: 'search' | 'identified' | 'pursuit' | 'fight' | 'willing' | 'escort' | 'wounded' | 'settlement' | 'failed';
   due: number;
   crew: boolean;
 }
@@ -59,7 +59,7 @@ export default class Bounties {
     if (id !== 'equipment') return true;
     // 学校放假时，委托到期前须有机会进图书馆找人。
     const date = new DateTime(Time.year, Time.month, Time.monthDay, 9, 0);
-    if (Time.hour >= 15) date.addDays(1);
+    if (Time.hour >= 15 || (Time.hour === 14 && Time.minute > 55)) date.addDays(1);
     const deadline = Time.date.timeStamp + duration;
     while (date.timeStamp + 300 <= deadline) {
       if (Time.isSchoolDay(date)) return true;
@@ -70,7 +70,7 @@ export default class Bounties {
 
   public get offers() {
     const street = this.street;
-    if (street.busy || !street.available || !street.grant || !street.cooperating || street.wanted) return [];
+    if (street.weapons.armed || street.busy || !street.available || !street.grant || !street.cooperating || street.wanted) return [];
     const grant = street.core.npc.memory('Grant');
     // 每天轮换四张照片，接走的空位由下一张补上。换页和读档不重抽。
     const day = Math.floor(Time.date.timeStamp / TimeConstants.secondsPerDay);
@@ -88,7 +88,7 @@ export default class Bounties {
 
   public get expired(): boolean {
     const job = V.StreetLife.bounty;
-    if (!job || ['settlement', 'willing', 'escort'].includes(job.stage)) return false;
+    if (!job || ['settlement', 'willing', 'escort', 'wounded'].includes(job.stage)) return false;
     return Time.date.timeStamp > job.due || (['fraud', 'chips'].includes(job.id) && !this.street.core.get('Finance'));
   }
 
@@ -99,7 +99,7 @@ export default class Bounties {
     if (job.id === 'fraud') return !!this.street.core.get('Finance')?.open;
     if (job.id === 'chips') return !!this.street.core.get('Finance')?.casino.available;
     if (job.id === 'escape') return this.street.landry;
-    if (job.id === 'equipment') return Time.schoolTime;
+    if (job.id === 'equipment') return Time.schoolTime && (job.stage !== 'search' || Time.hour < 14 || Time.minute <= 55);
     if (job.id === 'uniforms' && Time.hour === 21) return false;
     if (['uniforms', 'false_clerk', 'assault'].includes(job.id)) return Time.dayState !== 'night';
     return job.id !== 'intimidation' || this.street.jobs.cafe;
@@ -138,14 +138,16 @@ export default class Bounties {
 
   public fight(): void {
     const job = V.StreetLife.bounty;
-    if (job?.stage !== 'pursuit' || V.passage !== scene || this.expired || !this.street.available) return;
+    if (!job || V.passage !== scene || this.expired || !this.street.available) return;
+    const resist = job.stage === 'identified' && job.id === 'assault';
+    if (!resist && job.stage !== 'pursuit') return;
     job.stage = 'fight';
-    this.street.core.SugarCube.Wikifier.wikifyEval('<<deadwood-reblooms-street-fight>>');
+    this.street.core.SugarCube.Wikifier.wikifyEval(`<<deadwood-reblooms-street-fight ${resist}>>`);
   }
 
-  public finish(caught: boolean): void {
+  public finish(caught: boolean, wounded: boolean): void {
     const job = V.StreetLife.bounty;
-    if (job?.stage === 'fight') job.stage = caught ? 'escort' : 'failed';
+    if (job?.stage === 'fight') job.stage = !caught ? 'failed' : wounded ? 'wounded' : 'escort';
   }
 
   // 到警局才交人，不给车辆另存乘客。同行时只用有空位的车，已载货的车照常跑自己的订单。
@@ -165,30 +167,41 @@ export default class Bounties {
 
   public escort(id?: number): void {
     const job = V.StreetLife.bounty;
-    if (!job || V.passage !== scene || !['willing', 'escort'].includes(job.stage) || this.expired) return;
+    if (!job || V.passage !== scene || !['willing', 'escort', 'wounded'].includes(job.stage) || this.expired) return;
     const result = job.stage;
-    // 途中被原版事件打断时，仍能指认嫌疑人，但不能凭空交人。
-    job.stage = 'identified';
-    if (id === undefined) {
-      const minutes = this.contract!.walk;
+    const medical = result === 'wounded';
+    const ride = id === undefined ? undefined : this.cars.find(option => option.car.id === id);
+    if (id !== undefined && (medical || !ride)) return;
+    // 押送中断后可以重新指认。救护车已叫过，伤者不能再被抓一次。
+    job.stage = medical ? 'failed' : 'identified';
+    if (ride) {
+      if (!this.street.core.get('Transport')!.travel.move(ride.car, ride.leg, ride.minutes)) return;
+    } else {
+      const minutes = medical ? 30 : this.contract!.walk;
       const end = Time.date.timeStamp + minutes * 60;
       this.street.core.SugarCube.Wikifier.wikifyEval(`<<pass ${minutes}>>`);
       if (Time.date.timeStamp !== end || V.passage !== scene || V.nextPassage || V.nextPassageCheck || V.eventforced) return;
-    } else {
-      const choice = this.cars.find(option => option.car.id === id);
-      if (!choice || !this.street.core.get('Transport')!.travel.move(choice.car, choice.leg, choice.minutes)) return;
     }
     if (job !== V.StreetLife.bounty) return;
     job.stage = 'settlement';
     this.street.core.npc.memory('Grant').record(handover, { id: job.id, result });
-    V.bus = 'barb';
+    if (!medical) V.bus = 'barb';
     this.street.core.SugarCube.Wikifier.wikifyEval(`<<clearNPC '${this.key}'>>`);
   }
 
   public get lead(): boolean {
     const street = this.street;
     const job = V.StreetLife.bounty;
-    return job?.stage === 'identified' && street.available && !street.wanted && street.grant && street.cooperating && Time.betweenHours(8, 17, 10) && Time.date.timeStamp + 600 <= job.due;
+    return (
+      job?.stage === 'identified' &&
+      !street.weapons.armed &&
+      street.available &&
+      !street.wanted &&
+      street.grant &&
+      street.cooperating &&
+      Time.betweenHours(8, 17, 10) &&
+      Time.date.timeStamp + 600 <= job.due
+    );
   }
 
   public get fee(): number {
@@ -199,7 +212,12 @@ export default class Bounties {
   }
 
   public get desk(): boolean {
-    return Time.betweenHours(8, 17) && !this.street.wanted && this.street.available;
+    return Time.betweenHours(8, 17) && !this.street.wanted && !this.street.weapons.armed && this.street.available;
+  }
+
+  public get wounded(): boolean {
+    const last = this.street.core.npc.memory('Grant').recall(handover);
+    return (last?.data as { result: Result } | undefined)?.result === 'wounded';
   }
 
   public pay(lead: boolean): void {
@@ -216,7 +234,7 @@ export default class Bounties {
     V.StreetLife.bounty = null;
     if (job.crew) this.street.crew.grow();
     if (lead) core.npc.memory('Grant').record(handover, { id: job.id, result: 'lead' });
-    C.npc.Grant.love = Math.min(100, C.npc.Grant.love + (lead ? 1 : 3));
+    if (lead || !this.wounded) C.npc.Grant.love = Math.min(100, C.npc.Grant.love + (lead ? 1 : 3));
     core.SugarCube.Wikifier.wikifyEval(`<<clearNPC '${this.key}'>><<money ${amount}>>`);
   }
 
@@ -239,11 +257,11 @@ export default class Bounties {
       for (const item of notices) this.street.core.npc.memory('Grant').delete(`deadwood-reblooms:bounty-${item.id}`);
       return detective;
     }
-    if (id === 'chase') {
+    if (id === 'chase' || id === 'armed') {
       this.issue('assault', this.street.crew.ready);
       const job = V.StreetLife.bounty!;
       this.identify(job);
-      job.stage = 'pursuit';
+      job.stage = id === 'armed' ? 'identified' : 'pursuit';
       V.outside = 1;
       V.location = 'docks';
       return scene;

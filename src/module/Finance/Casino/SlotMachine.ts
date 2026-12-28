@@ -20,8 +20,8 @@ export default class SlotMachine {
   public animateNext = false;
 
   public get available(): boolean {
-    if (V.location === 'deadwood_reblooms_casino') return maplebirch.get('Finance')!.casino.available;
-    return V.location === 'arcade' && (Time.dayState === 'day' || Time.dayState === 'dusk') && Time.hour !== 21 && V.exposed <= 0 && V.stress < V.stressmax && V.combat !== 1;
+    const room = maplebirch.get('Finance')!.casino;
+    return V.location === 'deadwood_reblooms_casino' ? room.available : room.arcadeAvailable;
   }
 
   public get funds(): number {

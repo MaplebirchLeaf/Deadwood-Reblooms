@@ -17,28 +17,15 @@
     <<set $enemyhealthmax += 40, $enemyhealth to $enemyhealthmax>>
   <</if>>
   <<if ($StreetLife.raid || $StreetLife.heist).stage is 'chase'>>
-    <<stalk_init>><<stalk_run>>
-    <<set $combatgoal to 'confront', $molestavoid to 0, $NPCList[0].bold to 10000, $NPCList[0].distance to ($StreetLife.raid?.car ? 4 : 3)>>
+    <<deadwood-reblooms-street-chase `$StreetLife.raid?.car ? 4 : 3`>>
   <<else>>
-    <<deadwood-reblooms-dock-melee>>
+    <<deadwood-reblooms-street-melee `$StreetLife.raid || $StreetLife.heist`>>
   <</if>>
   <<set $_busy to $StreetLife.raid?.id is 'tools' or $StreetLife.raid?.rescued is false or ($StreetLife.raid?.step is 'escape' and $StreetLife.raid.rescued)>>
   <<for $_mate range maplebirch.get('StreetLife').crew.members>>
     <<if $_mate.role and $_mate.available and !($_mate.role is 'carrier' and $_busy)>><<companions-add `$per_npc[$_mate.key]` 'deadwood-reblooms-dock-support'>><</if>>
   <</for>>
   <<if $StreetLife.raid?.ally>><<companions-add `C.npc.Wren` 'deadwood-reblooms-raid-wren'>><</if>>
-<</widget>>
-
-<<widget 'deadwood-reblooms-dock-melee'>>
-  <<set $_encounter to $StreetLife.raid || $StreetLife.heist>>
-  <<if $_encounter.stage is 'chase'>>
-    <<set $_encounter.stage to 'fight'>>
-    <<unset $stalk $stalk_end $stalk_assess $stalk_event $stalk_taunted $NPCList[0].distance $NPCList[0].legs>>
-    <<set $combatgoal to 0, $NPCList[0].state to 'attack', $feetuse to 0, $feetaction to 0, $mouthaction to 0>>
-    <<resetLastOptions>>
-  <</if>>
-  <<set $position to 'missionary', $NPCList[0].mouth to 'idle', $enemytrust to -100, $enemyanger to $enemyangermax>>
-  <<npcidlegenitals>>
 <</widget>>
 
 <<widget 'deadwood-reblooms-raid-wren'>>
@@ -112,11 +99,7 @@
   <<elseif $StreetLife.raid and ['Deadwood Reblooms Street Green Jacket','Deadwood Reblooms Street Service Door'].includes($passagePrev)>>
     <<deadwood-reblooms-raid-tables-alarm>><br><br>
   <</if>>
-  <<effectsman>>
-  <<if ($StreetLife.raid || $StreetLife.heist).stage is 'chase' and $NPCList[0].state is 'attack'>><<deadwood-reblooms-dock-melee>><</if>>
-  <<man>><<stateman>>
-  <<if ($StreetLife.raid || $StreetLife.heist).stage is 'fight'>><br><br><</if>>
-  <<actionsman>>
+  <<deadwood-reblooms-street-round `$StreetLife.raid || $StreetLife.heist`>>
 <</if>>
 <<if $nextPassage or $nextPassageCheck or $possessed>>
   <span id='next'><<lanLink ['Next', '继续'] 'Deadwood Reblooms Street Dock Combat'>><</lanLink>></span><<nexttext>>
@@ -125,7 +108,8 @@
   <<set _destination to !$StreetLife.raid ? 'Deadwood Reblooms Street Dock Result' : _result is 'lost' ? 'Deadwood Reblooms Street Raid Lost' : $StreetLife.raid.after>>
   <span id='next'><<lanLink ['Next', '继续'] _destination>><<deadwood-reblooms-dock-end _result>><</lanLink>></span><<nexttext>>
 <<else>>
-  <span id='next'><<lanLink ['Next', '继续'] 'Deadwood Reblooms Street Dock Combat'>><<if $stalk_end is 'confront'>><<deadwood-reblooms-dock-melee>><</if>><</lanLink>></span><<nexttext>>
+  <span id='next'><<lanLink ['Next', '继续'] 'Deadwood Reblooms Street Dock Combat'>><<if $stalk_end is 'confront'>><<deadwood-reblooms-street-melee `$StreetLife.raid || $StreetLife.heist`>><</if>><</lanLink>></span><<nexttext>>
+  <<deadwood-reblooms-street-smoke>>
   <br><<if $StreetLife.raid>>
     <<lanLink ['Call off the job', '放弃这票'] 'Deadwood Reblooms Street Raid Lost'>><<deadwood-reblooms-dock-end 'drop'>><</lanLink>>
   <<else>><<lanLink ['Leave the crate behind', '丢下箱子脱身'] 'Deadwood Reblooms Street Dock Result'>><<deadwood-reblooms-dock-end 'drop'>><</lanLink>><</if>>

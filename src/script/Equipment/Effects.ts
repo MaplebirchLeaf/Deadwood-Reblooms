@@ -9,6 +9,21 @@ const lostRod = new Set([
 export default function Effects(core: typeof maplebirch): void {
   const { hands, carry } = core.get('Equipment')!;
   const { tool, dynamic } = core;
+  // 只提高原版野外采集的下限。园艺加成、入库和留种仍由原流程结算。
+  tool.macro.before(
+    'tending_pick',
+    function () {
+      if (!/^(Forest |Moor )/.test(V.passage) || !carry.ready) return;
+      const bag = carry.bag;
+      if (bag?.name !== 'hiking backpack' || bag.integrity <= 0) return;
+      const room = carry.room;
+      const [, min = 1, max = 5] = this.args;
+      if (!room || max < 5 || max <= min) return;
+      this.args[1] = min + Math.ceil(((max - min) * room) / (4 * carry.size(bag)));
+      this.args[2] = max;
+    },
+    ':storyinit'
+  );
   // 赌局借来的竿只用于本场钓鱼。让原版照常穿回被卸下的装备。
   tool.macro.before(
     'wearActiveFishingRodProp',

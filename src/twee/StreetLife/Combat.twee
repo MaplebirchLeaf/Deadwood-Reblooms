@@ -1,11 +1,51 @@
 :: Deadwood Reblooms Street Fight Widgets [widget]
 
+<<widget 'deadwood-reblooms-street-chase'>>
+  <<stalk_init>><<stalk_run>>
+  <<set $combatgoal to 'confront', $molestavoid to 0, $NPCList[0].bold to 10000, $NPCList[0].distance to _args[0]>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-street-melee'>>
+  <<if _args[0]>><<set _args[0].stage to 'fight'>><</if>>
+  <<if $position is 'stalk'>>
+    <<unset $stalk $stalk_end $stalk_assess $stalk_event $stalk_taunted $NPCList[0].distance $NPCList[0].legs>>
+    <<set $combatgoal to 0, $NPCList[0].state to 'attack', $feetuse to 0, $feetaction to 0, $mouthaction to 0>>
+    <<resetLastOptions>>
+  <</if>>
+  <<set $position to 'missionary', $NPCList[0].mouth to 'idle', $enemytrust to -100, $enemyanger to $enemyangermax>>
+  <<npcidlegenitals>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-street-round'>>
+  <<if $NPCList[0].deadwoodSmoke is 'thrown'>>
+    <<set $NPCList[0].deadwoodSmoke to true>>
+    <<lanSwitch 'White smoke billows across the road behind you.' '白烟在你身后弥漫开来。'>><br>
+  <</if>>
+  <<effectsman>>
+  <<if $position is 'stalk' and $NPCList[0].state is 'attack'>><<deadwood-reblooms-street-melee _args[0]>><</if>>
+  <<man>><<stateman>><<if $position isnot 'stalk'>><br><br><</if>><<actionsman>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-street-smoke'>>
+  <<if $StreetLife.ammo.smoke gt 0 and $position is 'stalk' and !$stalk_end and !$NPCList[0].deadwoodSmoke and !pcAreArmsBound('both')>>
+    <br><<icon 'street/smoke-bomb.png'>><<lanLink ['Throw a smoke bomb', '扔烟雾弹'] $passage>>
+      <<if $StreetLife.ammo.smoke gt 0 and !$NPCList[0].deadwoodSmoke>>
+        <<set $StreetLife.ammo.smoke--, $NPCList[0].deadwoodSmoke to 'thrown', $NPCList[0].distance += 2>>
+      <</if>>
+    <</lanLink>> <span class='lblue'>× <<= $StreetLife.ammo.smoke>></span>
+  <</if>>
+<</widget>>
+
 <<widget 'deadwood-reblooms-street-fight'>>
   <<set $_street to maplebirch.get('StreetLife')>>
   <<endevent>><<loadNPC 0 $_street.bounties.key>><<person1>>
   <<if !$outside>><<set $outside to 1, $location to 'town'>><</if>>
-  <<set $consensual to 1, $finish to 0>>
-  <<maninit>><<stalk_init>><<stalk_chased>><<stalk_run>>
+  <<set $consensual to _args[0] ? 0 : 1, $finish to 0>>
+  <<maninit>>
+  <<if _args[0]>>
+    <<deadwood-reblooms-street-melee>><<exit>>
+  <</if>>
+  <<stalk_init>><<stalk_chased>><<stalk_run>>
   <<set $combatgoal to 'confront', $stalk_assess to true, $NPCList[0].distance to 1, $NPCList[0].skills.athletics to $_street.bounties.contract.athletics>>
   <<if $StreetLife.bounty.crew>>
     <<for $_mate range $_street.crew.members>>
@@ -28,10 +68,12 @@
 <</widget>>
 
 <<widget 'deadwood-reblooms-street-finish'>>
-  <<set $_caught to $stalk_end is 'catch'>>
+  <<set $_caught to $stalk_end is 'catch' or (!$consensual and $enemyhealth lte 0 and !($pain gte 100 and !$willpowerpain))>>
+  <<set $_wounded to $NPCList[0].deadwoodGunshot>>
+  <<if !$consensual>><<clotheson>><</if>>
   <<endcombat>>
   <<set $combatgoal to 0>>
-  <<run maplebirch.get('StreetLife').bounties.finish($_caught)>>
+  <<run maplebirch.get('StreetLife').bounties.finish($_caught, $_wounded)>>
 <</widget>>
 
 :: Deadwood Reblooms Street Fight [DefaultCombat]
@@ -40,7 +82,10 @@
 <</if>>
 <<effects>>
 <<if !$nextPassage and !$nextPassageCheck>>
-  <<effectsman>><<man>><<stateman>><<actionsman>>
+  <<if !$consensual and $passagePrev isnot $passage>>
+    <<lanSwitch 'You step between the suspect and the steps. "Out of my way!" <span class="red">A fist swings at your head.</span>' '你抢先一步挡住台阶。“滚开！”<span class="red">那人挥拳打向你的脑袋。</span>'>><br><br>
+  <</if>>
+  <<effectsman>><<man>><<stateman>><<if !$consensual>><br><br><</if>><<actionsman>>
 <</if>>
 <<if $nextPassage or $nextPassageCheck or $possessed>>
   <span id='next'><<lanLink ['Next', '继续'] 'Deadwood Reblooms Street Fight'>><</lanLink>></span><<nexttext>>
@@ -48,5 +93,5 @@
   <span id='next'><<lanLink ['Next', '继续'] 'Deadwood Reblooms Street Bounty'>><<deadwood-reblooms-street-finish>><</lanLink>></span><<nexttext>>
 <<else>>
   <span id='next'><<lanLink ['Next', '继续'] 'Deadwood Reblooms Street Fight'>><</lanLink>></span><<nexttext>>
-  <br><<lanLink ['Give up the chase', '放弃追赶'] 'Deadwood Reblooms Street Bounty'>><<deadwood-reblooms-street-finish>><</lanLink>>
+  <br><<lanLink `$consensual ? ['Give up the chase', '放弃追赶'] : ['Let them go', '放走对方']` 'Deadwood Reblooms Street Bounty'>><<deadwood-reblooms-street-finish>><</lanLink>>
 <</if>>

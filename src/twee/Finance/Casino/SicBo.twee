@@ -28,8 +28,12 @@
           <</if>>
           <<capture $_dice_bet>>
             <<lanLink $_dice_label>>
-              <<run maplebirch.get('Finance').casino.sicBo.place($_dice_bet.key, _dice_amount)>>
-              <<replace '#deadwood-reblooms-sic-bo-layout'>><<deadwood-reblooms-sic-bo-layout>><</replace>>
+              <<if maplebirch.get('Finance').casino.sicBo.place($_dice_bet.key, _dice_amount)>>
+                <<run updateMoment('Finance')>>
+                <<replace '#deadwood-reblooms-sic-bo-layout'>><<deadwood-reblooms-sic-bo-layout>><</replace>>
+              <<else>>
+                <<replace '#deadwood-reblooms-sic-bo-limit'>><<lanSwitch 'You can’t place that bet. Check your chips and the table limit.' '无法下注，请检查筹码余额和本局上限。'>><</replace>>
+              <</if>>
             <</lanLink>>
           <</capture>>
           <span class='deadwood-reblooms-poker-fee'><<if $_dice_bet.key.startsWith('single_')>><<lanSwitch '1 / 2 / 3 to 1' '净赢 1 / 2 / 3 倍'>>
@@ -41,6 +45,7 @@
     </section>
   <</for>>
   </div>
+  <span id='deadwood-reblooms-sic-bo-limit' class='red' role='status'></span>
   <<if $Finance.casino.daily.sic_bo_tell is 'small' or $Finance.casino.daily.sic_bo_tell is 'big'>>
     <p class='deadwood-reblooms-poker-summary'>
       <<lanSwitch 'Wrist read (next roll): ' '手腕破绽（下一把）：'>>
@@ -65,6 +70,7 @@
   <<if $_dice_game.stake gt 0>>
     <<lanLink ['Clear the layout', '撤回全部赌注']>>
       <<set $Finance.casino.sic_bo.bets to {}>>
+      <<run updateMoment('Finance')>>
       <<replace '#deadwood-reblooms-sic-bo-layout'>><<deadwood-reblooms-sic-bo-layout>><</replace>>
     <</lanLink>>
   <</if>>
@@ -111,11 +117,17 @@
   </span><br><br>
 <</if>>
   </div>
-  <div id='deadwood-reblooms-sic-bo-layout'><<deadwood-reblooms-sic-bo-layout>></div>
+  <<if maplebirch.get('Finance').casino.available>>
+    <div id='deadwood-reblooms-sic-bo-layout'><<deadwood-reblooms-sic-bo-layout>></div>
+  <</if>>
 </div><br>
-<<icon 'casino/dice/6.png'>><<lanLink ["Watch the dealer's wrist (0:02)", '盯紧荷官摇盅的手腕 (0:02)'] 'Deadwood Reblooms Casino Sic Bo Observe'>><<pass 2>><</lanLink>><<if !$Finance.casino.daily.sic_bo_read>><<gawareness>><</if>><<lstress>><br>
-<<if hasSexStat('promiscuity', 1)>>
-  <<loveicon>><<lanLink ['Lean over the rail and tease the dealer (0:03)', '倚在桌沿冲荷官挑逗几句 (0:03)'] 'Deadwood Reblooms Casino Sic Bo Flirt'>><<pass 3>><</lanLink>><<promiscuityLabel 1>><<if !$Finance.casino.daily.sic_bo_flirt>><<gcontrol>><</if>><<garousal>><<lstress>><br>
+<<if maplebirch.get('Finance').casino.available>>
+  <<icon 'casino/dice/6.png'>><<lanLink ["Watch the dealer's wrist (0:02)", '盯紧荷官摇盅的手腕 (0:02)'] 'Deadwood Reblooms Casino Sic Bo Observe'>><<pass 2>><</lanLink>><<if !$Finance.casino.daily.sic_bo_read>><<gawareness>><</if>><<lstress>><br>
+  <<if hasSexStat('promiscuity', 1)>>
+    <<loveicon>><<lanLink ['Lean over the rail and tease the dealer (0:03)', '倚在桌沿冲荷官挑逗几句 (0:03)'] 'Deadwood Reblooms Casino Sic Bo Flirt'>><<pass 3>><</lanLink>><<promiscuityLabel 1>><<if !$Finance.casino.daily.sic_bo_flirt>><<gcontrol>><</if>><<garousal>><<lstress>><br>
+  <</if>>
+<<else>>
+  <<lanSwitch 'The dealer sets the cup aside. “No more bets.”' '荷官把骰盅往旁边一搁。“不收注了。”'>><br>
 <</if>>
 <<icon 'casino/table-rules.png'>><<lanLink ['Read the table rules', '查看牌桌规则'] 'Deadwood Reblooms Casino Sic Bo Rules'>><</lanLink>><br><br>
 <<getouticon>><<lanLink ['Return to the room', '返回赌馆'] 'Deadwood Reblooms Finance Casino'>>

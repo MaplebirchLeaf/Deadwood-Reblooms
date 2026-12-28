@@ -1,0 +1,58 @@
+:: Deadwood Reblooms Street Weapon Widgets [widget]
+
+<<widget 'deadwood-reblooms-street-draw'>>
+  <<set $_item to maplebirch.get('StreetLife').weapons.quick(_args[0], true)>>
+  <<if $_item>>
+    <<lanSwitch 'You reach into the side pouch and draw your ' '你伸手从侧袋里抽出'>><<= clothingData('handheld', $_item, lanSwitch('name', 'cn_name_cap'))>><<lanSwitch '.' '。'>><br>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-street-weapon'>>
+  <!-- 框架按左、右手依次执行。每次重新检查目标和余弹，手枪与冲锋枪共用弹药。 -->
+  <<set $_attack to maplebirch.get('StreetLife')?.weapons.attack(_args[0])>>
+  <<if !$_attack>><<exit>><</if>>
+  <<set $_weapon to $_attack.weapon, $_npc to $_attack.npc, $_gun to $_weapon.streetWeapon, $_damage to 0>>
+  <<if $_gun>>
+    <<set $StreetLife.ammo[$_gun.ammo] -= $_attack.shots>>
+    <<if $_attack.shots gt 1>>
+      <<= lanSwitch('You fire ' + $_attack.shots + ' shots from your ' + $_weapon.name + ' in quick succession. Your attacker staggers back.', '你用' + $_weapon.cn_name_cap + '连开了' + $_attack.shots + '枪。袭击者踉跄着后退。')>>
+    <<else>>
+      <<= lanSwitch('You fire your ' + $_weapon.name + '. Your attacker doubles over.', '你扣下' + $_weapon.cn_name_cap + '的扳机。枪声一响，袭击者弯下了腰。')>>
+    <</if>>
+    <<set $_max to $enemyno gte 2 ? $_npc.healthmax : $enemyhealthmax>>
+    <<set $_damage to ($_gun.damage + $_max * $_gun.damage_percent / 100) * $_attack.shots * $_attack.aim, $enemyanger += 30>>
+    <<if $_attack.crime>><<crimeUp $_attack.crime 'assault'>><</if>>
+    <<if $StreetLife.bounty?.stage is 'fight' and $_attack.index is 0 and $_npc.per is maplebirch.get('StreetLife').bounties.key>>
+      <<set $_npc.deadwoodGunshot to true>>
+    <</if>>
+  <<elseif $_weapon.variable is 'street_stunner'>>
+    <<set $_other to _args[0] is 'left' ? 'right' : 'left', $_grips to ['arms', $_other + 'arm']>>
+    <<if V[$_other + 'arm'] is 'grappled' and V[$_other + 'target'] is $_attack.index and ($_grips.includes($_npc.lefthand) or $_grips.includes($_npc.righthand))>>
+      <<set V[$_other + 'arm'] to 0, V[$_other + 'action'] to 0>>
+      <<if $_grips.includes($_npc.lefthand)>><<set $_npc.lefthand to 0>><</if>>
+      <<if $_grips.includes($_npc.righthand)>><<set $_npc.righthand to 0>><</if>>
+      <<lanSwitch 'Your attacker recoils from the shock. <span class="teal">You pull your arm free.</span>' '袭击者被电得一缩。<span class="teal">你趁机抽出了胳膊。</span>'>>
+    <<else>>
+      <<lanSwitch 'Your attacker flinches at the shock.' '袭击者被电得缩了一下。'>>
+      <<set $_damage to 6>>
+    <</if>>
+    <<set $enemyanger += 5>>
+  <<else>>
+    <<switch $_weapon.variable>>
+      <<case 'street_knife'>><<lanSwitch 'You jab at your attacker with your small knife.' '你用小刀刺向袭击者。'>>
+      <<case 'street_crowbar'>><<lanSwitch 'You swing your crowbar at your attacker.' '你抡起撬棍，砸向袭击者。'>>
+      <<case 'street_machete'>><<lanSwitch 'You slash at your attacker with your machete.' '你挥起砍刀，劈向袭击者。'>>
+      <<case 'street_riot_baton'>><<lanSwitch 'You swing the baton at your attacker.' '你挥起防暴警棍，打向袭击者。'>>
+    <</switch>>
+    <<defiance $_weapon.streetMelee $_attack.index>>
+  <</if>>
+  <<if $_damage gt 0>>
+    <<if $enemyno lt 2 and maplebirch.get('Temple')>>
+      <<set $_damage to maplebirch.get('Temple').duties.exorcism.damage($_npc, $_damage)>>
+    <</if>>
+    <<set _thedamage to Math.min(maplebirch.combat.companions.damage($_damage), $enemyno gte 2 ? $_npc.health : $enemyhealth)>>
+    <<if $enemyno gte 2>><<npcdamage $_attack.index>><</if>>
+    <<set $enemyhealth -= _thedamage>>
+  <</if>>
+  <<attackstat>><br>
+<</widget>>

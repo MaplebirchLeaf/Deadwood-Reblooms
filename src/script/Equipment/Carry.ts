@@ -3,7 +3,31 @@ export default function Carry(core: typeof maplebirch): void {
   tool.addTo('Footer', 'deadwood-reblooms-carry');
   tool.defineS('deadwood-reblooms-carry', panel);
   tool.defineS('deadwood-reblooms-carry-refresh', refresh);
-  tool.macro.before('updateclotheslist', core.get('Equipment')!.hands.refresh, ':storyinit');
+  const { hands, carry } = core.get('Equipment')!;
+  core.once(':storyready', () => {
+    for (const item of setup.clothes.handheld) {
+      if (item.name === 'hiking backpack') item.shop.pushUnique('clothing', 'baitShop');
+      if (item.name === 'tactical backpack' && core.get('StreetLife')) item.shop.pushUnique('deadwoodStreet');
+    }
+  });
+  tool.macro.before('updateclotheslist', hands.refresh, ':storyinit');
+  tool.macro.after(
+    'shoptraits',
+    function () {
+      const bag = this.args[0];
+      if (bag.type.indexOf('bookbag') === -1) return;
+      const capacity = carry.size(bag);
+      const line = document.createElement('div');
+      line.className = 'teal';
+      line.textContent = lanSwitch(`Capacity: ${capacity} slots`, `容量：${capacity} 格`);
+      if (bag.name === 'hiking backpack')
+        line.textContent += lanSwitch(' · Spare room raises the minimum yield when foraging in the forest or on the moor.', ' · 包里有空位时，在森林和荒原采集能提高最低收获量。');
+      if (bag.name === 'tactical backpack' && core.get('StreetLife'))
+        line.textContent += lanSwitch(' · In a fight, use a free hand to draw a weapon from the first slot.', ' · 战斗时可用空手取出第一格的武器。');
+      this.output.append(line);
+    },
+    ':storyinit'
+  );
   for (const widget of ['wardrobeRedrawAll', 'updateclotheslist']) tool.macro.after(widget, refresh, ':storyinit');
 
   function panel(): DocumentFragment {

@@ -85,12 +85,8 @@ export default class FinanceDebug {
     V.id = 1;
     const day = Math.floor(Time.days);
     this.finance.market.advance(day);
-    const { bank, brokerage, casino } = V.Finance;
+    const { bank, brokerage } = V.Finance;
     if (test === 'centre') return 'Deadwood Reblooms Financial Centre';
-    if (test === 'casino') {
-      casino.chips = 100000;
-      return 'Deadwood Reblooms Finance Casino';
-    }
     this.finance.bank.open();
     this.finance.bank.debit();
     if (elite) {
@@ -136,13 +132,23 @@ export default class FinanceDebug {
   public start(test: string): string | undefined {
     Debug.stop();
     if (test === 'avery-dinner') return this.dinner();
-    if (test === 'lounge') {
-      Debug.isolate('Lounge', /^Deadwood Reblooms (?:Casino Lounge|Finance Casino)$/);
-      Time.setTime(23, 55);
-      V.Finance.casino = structuredClone(defaults.casino);
-      V.Finance.casino.chips = 1000;
-      Object.assign(V, { id: 1, money: 1000, stress: 0, promiscuity: 60, phase: 0 });
-      return 'Deadwood Reblooms Casino Lounge';
+    if (test === 'casino' || test === 'lounge') {
+      Debug.isolate('Casino', /^Deadwood Reblooms (?:Casino .*|Finance (?:Casino|Holdem|Three Card|Blackjack(?: Rules)?))$/);
+      const lounge = test === 'lounge';
+      if (lounge) Time.setTime(23, 55);
+      else Time.setTime(20, 0);
+      for (const slot of ['handheld', 'handheld_left']) if (V.worn[slot]?.streetWeapon) V.worn[slot] = clone(setup.clothes[slot][0]);
+      if (V.worn.face.type.includes('gag')) V.worn.face = clone(setup.clothes.face[0]);
+      this.finance.core.SugarCube.Wikifier.wikifyEval('<<unbindtemp>><<upperwear "school shirt">><<lowerwear "school trousers">><<exposure>>');
+      Object.assign(V, { id: 1, money: lounge ? 1000 : 100000, stress: 0, tiredness: 0, promiscuity: 60, phase: 0 });
+      V.Finance = structuredClone(defaults);
+      this.finance.market.advance(Math.floor(Time.days));
+      V.Finance.casino.chips = lounge ? 1000 : this.finance.casino.options.holdem.salon_buy_ins[0] + 100000;
+      C.npc.Marlow.rage = 0;
+      this.finance.bank.open();
+      this.finance.bank.debit();
+      V.Finance.bank.balance = 100000;
+      return lounge ? 'Deadwood Reblooms Casino Lounge' : 'Deadwood Reblooms Finance Casino';
     }
     if (test === 'glide' || test === 'flight') {
       Debug.isolate('Finance', home);
@@ -167,7 +173,7 @@ export default class FinanceDebug {
       delete V.daily.glideScared;
       return attempt ? 'Deadwood Reblooms Property Balcony' : 'Deadwood Reblooms Property Outdoor';
     }
-    if (['centre', 'private', 'bank-payment', 'securities-order', 'casino'].includes(test)) return this.counter(test);
+    if (['centre', 'private', 'bank-payment', 'securities-order'].includes(test)) return this.counter(test);
     if (test.startsWith('ritual')) return this.ritual(test);
     if (test === 'rebuke') {
       const { stage } = V.Finance.company.ascension;

@@ -5,6 +5,7 @@ type Compartment = 'pocket' | 'bag';
 type Slots = (CarriedItem | null)[];
 
 interface CarriedItem extends HandItem {
+  integrity: number;
   cursed?: number;
   temp?: number;
   outfitPrimary?: unknown;
@@ -17,10 +18,11 @@ export interface CarryState {
   carry_moves?: { turn: number; moves: { compartment: Compartment; index: number; hand: HandSlot }[] };
 }
 
+const sizes: Record<string, number> = { backpack: 6, 'gym bag': 6, luggage: 8, 'vintage suitcase': 8, 'hiking backpack': 10, 'tactical backpack': 8 };
 const hands: readonly HandSlot[] = ['handheld', 'handheld_left'];
 
 export default class Carry {
-  public readonly capacity = { pocket: 3, bag: 4 };
+  public readonly pockets = 3;
 
   public constructor(
     private readonly core: typeof maplebirch,
@@ -29,6 +31,20 @@ export default class Carry {
 
   public get bag(): CarriedItem | undefined {
     return this.held.item('bookbag');
+  }
+
+  public size(bag: { name: string }): number {
+    return sizes[bag.name] ?? 4;
+  }
+
+  public get slots(): number {
+    const bag = this.bag;
+    return bag ? this.size(bag) : 0;
+  }
+
+  public get room(): number {
+    const bag = this.bag;
+    return bag ? this.size(bag) - (bag.deadwood_reblooms_contents?.filter(Boolean).length ?? 0) : 0;
   }
 
   public get visible(): boolean {
@@ -67,8 +83,7 @@ export default class Carry {
   }
 
   public target(compartment: Compartment, index: number, requested?: HandSlot): HandSlot | undefined {
-    if (!this.ready || !Number.isInteger(index) || index < 0 || index >= this.capacity[compartment]) return;
-    if (compartment === 'bag' && !this.bag) return;
+    if (!this.ready || !Number.isInteger(index) || index < 0 || index >= (compartment === 'bag' ? this.slots : this.pockets)) return;
 
     // 原版在进入钓点时就生成下竿链接，离开后再换鱼竿。
     const fishing =
@@ -92,6 +107,21 @@ export default class Carry {
       target ??= hand;
     }
     return target;
+  }
+
+  // 只有战术包侧袋能在交战中取物。空手才能拿，不能把手里的物品塞回去。
+  public quick(hand: HandSlot, take = false) {
+    const bag = this.bag;
+    if (bag?.name !== 'tactical backpack' || bag.integrity <= 0 || V.worn[hand].index || V.carried[hand].index) return;
+    const slots = bag.deadwood_reblooms_contents;
+    const item = slots?.[0];
+    if (!item || item.integrity <= 0 || item.type.indexOf('weapon') === -1 || !this.stowable(item, false) || !this.held.prepare(item, hand)) return;
+    if (!take) return item;
+    slots[0] = null;
+    this.held.hold(hand, item);
+    window.resetClothingState(hand);
+    this.held.refresh();
+    return item;
   }
 
   public exchange(compartment: Compartment, index: number, wardrobe = false): boolean {
@@ -126,6 +156,7 @@ export default class Carry {
     const incoming = this.item(compartment, index) ?? clone(setup.clothes[hand][0]);
     const outgoing = V.worn[hand];
     const slots = compartment === 'pocket' ? V.Equipment!.pockets : (this.bag!.deadwood_reblooms_contents ??= []);
+    while (slots.length < index) slots.push(null);
     slots[index] = outgoing.name === 'naked' ? null : outgoing;
     this.held.hold(hand, incoming);
     window.resetClothingState(hand);

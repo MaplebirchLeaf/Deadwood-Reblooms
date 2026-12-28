@@ -37,7 +37,7 @@ export default class Trail {
 
   public get bag(): boolean {
     const carry = this.raids.street.core.get('Equipment')?.carry;
-    return carry ? !!carry.bag && (carry.bag.deadwood_reblooms_contents?.filter(Boolean).length ?? 0) < carry.capacity.bag : V.worn.handheld.type.includes('bookbag');
+    return carry ? carry.room > 0 : V.worn.handheld.type.includes('bookbag');
   }
 
   public get difficulty(): number {

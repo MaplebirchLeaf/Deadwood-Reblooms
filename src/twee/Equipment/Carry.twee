@@ -6,19 +6,20 @@
   <<if $_carry.restore()>><<exposure>><<calculateallure>><</if>>
   <aside id='deadwood-reblooms-carry' class='deadwood-reblooms-carry no-numberify' @aria-label='lanSwitch("Carry", "携带")'>
     <div class='deadwood-reblooms-pockets' role='list' @aria-label='lanSwitch("Pockets", "口袋")'>
-      <<for $_slot to 0; $_slot lt $_carry.capacity.pocket; $_slot++>>
+      <<for $_slot to 0; $_slot lt $_carry.pockets; $_slot++>>
         <<deadwood-reblooms-carry-slot $_carry 'pocket' $_slot>>
       <</for>>
     </div>
     <<set $_bag to $_carry.bag>>
     <<if $_bag>>
-      <<set $_label to clothingData('handheld', $_bag, lanSwitch('name_cap', 'cn_name_cap')) ?? $_bag.name>>
+      <<set $_size to $_carry.slots, $_label to clothingData('handheld', $_bag, lanSwitch('name_cap', 'cn_name_cap')) ?? $_bag.name>>
+      <<set $_label += ' · ' + ($_size - $_carry.room) + '/' + $_size>>
       <details class='deadwood-reblooms-backpack'>
         <summary class='deadwood-reblooms-carry-slot' @aria-label='$_label' @title='$_label'>
           <<if $options.images is 1>><span class='icon-container'><<clothingicon $_bag 'handheld'>></span><<else>><<lanSwitch 'Bag' '包'>><</if>>
         </summary>
         <div class='deadwood-reblooms-backpack-slots' role='list' @aria-label='lanSwitch("Backpack slots", "背包物品格")'>
-          <<for $_slot to 0; $_slot lt $_carry.capacity.bag; $_slot++>>
+          <<for $_slot to 0; $_slot lt $_size; $_slot++>>
             <<deadwood-reblooms-carry-slot $_carry 'bag' $_slot>>
           <</for>>
         </div>
@@ -35,9 +36,11 @@
   <<else>>
     <<set $_name to $_group is 'pocket' ? lanSwitch('Empty pocket slot', '空口袋格') : lanSwitch('Empty backpack slot', '空背包格')>>
   <</if>>
+  <<set $_side to $_group is 'bag' and $_index is 0 and _args[0].bag.name is 'tactical backpack'>>
+  <<set $_hint to $_side ? lanSwitch('Side pouch · ', '侧袋 · ') + $_name : $_name>>
   <div role='listitem'>
     <button type='button' class='deadwood-reblooms-carry-slot' @data-carry='$_group' @data-carry-slot='$_index'
-      @aria-disabled='$_ready ? "false" : "true"' @aria-label='$_name' @title='$_name'>
+      @aria-disabled='$_ready ? "false" : "true"' @aria-label='$_hint' @title='$_hint' @data-side-pouch='$_side'>
       <<if $_item and $options.images is 1>>
         <span class='icon-container'><<clothingicon $_item 'handheld'>></span>
       <<elseif $_item>>
@@ -55,6 +58,7 @@
       <<wardrobeRedrawAll>>
     <<else>>
       <<updatesidebarimg>><<updatesidebardescription>><<exposure>><<updateallure>>
+      <<run document.querySelectorAll('.deadwood-reblooms-carry-dependent').forEach(node => Dynamic.render(node.id))>>
       <<if document.querySelector(".warmth-scale-container")>><<updatewarmthscale>><</if>>
       <<if $clothes_choice and document.getElementById('clothes-list')>><<updateclotheslist>><<else>><<deadwood-reblooms-carry-refresh>><</if>>
     <</if>>

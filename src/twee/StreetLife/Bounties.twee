@@ -26,7 +26,7 @@
       <<lanSwitch 'The officer opens a side door. "Through here, please." Another officer takes your details.' '警员推开一扇侧门。“请往这边走。”另一名警员过来登记你的姓名。'>><br>
     <</if>>
     <<if $_work.desk>>
-      <<icon 'street/cash-bundle.png'>><<lanLink ['Claim the reward', '领取赏金'] 'Police Station'>><<run maplebirch.get('StreetLife').bounties.pay(false)>><</lanLink>> | <<printmoney $_work.fee>><<glove 'Grant'>><br>
+      <<icon 'street/cash-bundle.png'>><<lanLink ['Claim the reward', '领取赏金'] 'Police Station'>><<run maplebirch.get('StreetLife').bounties.pay(false)>><</lanLink>> | <<printmoney $_work.fee>><<if !$_work.wounded>><<glove 'Grant'>><</if>><br>
     <<elseif !Time.betweenHours(8,17)>>
       <span class='lblue'><<lanSwitch 'Rewards are paid between 8:00 and 18:00.' '领取赏金的时间为 8:00 至 18:00。'>></span><br>
     <</if>>
@@ -59,6 +59,8 @@
     <li><<icon `$_notice.icon`>><<= lanSwitch($_notice.title)>> ·
       <<if $_work.expired or $_case.stage is 'failed' or ($_case.stage is 'fight' and !$combat)>>
         <<lanSwitch 'Return the photo to the police station.' '把照片交回警察局。'>>
+      <<elseif $_case.stage is 'wounded'>>
+        <<lanSwitch 'The suspect needs an ambulance.' '嫌疑人受了伤，得叫救护车。'>>
       <<else>>
         <span class='lblue'><<= lanSwitch($_notice.place)>></span> | <<printmoney $_notice.fee>>
         <<if $_case.crew>> | <<lanSwitch 'Your share' '你的分成'>> <<= 100 - maplebirch.get('StreetLife').crew.cut>>%<</if>>
@@ -110,12 +112,22 @@
 <<elseif _case.stage is 'identified'>>
   <<= lanSwitch(_notice.sighting)>><br><br>
   <<lanLink ['Persuade them to come quietly', '劝对方去警察局'] 'Deadwood Reblooms Street Bounty'>><<run _work.confront($englishSuccess)>><</lanLink>><<englishdifficulty 1 _notice.english>><br>
-  <<lanLink ['Block their way', '拦住去路'] 'Deadwood Reblooms Street Bounty'>><<run _work.confront(false)>><</lanLink>><br>
+  <<if _case.id is 'assault'>>
+    <<lanLink ['Block their way', '拦住去路'] 'Deadwood Reblooms Street Fight'>><<run _work.fight()>><</lanLink>><br>
+  <<else>>
+    <<lanLink ['Block their way', '拦住去路'] 'Deadwood Reblooms Street Bounty'>><<run _work.confront(false)>><</lanLink>><br>
+  <</if>>
   <<lanLink ['Keep your distance', '暂不惊动对方'] _return_to>><</lanLink>>
 <<elseif _case.stage is 'pursuit'>>
   <<= lanSwitch(_notice.flight)>><br><br>
   <<lanLink ['Give chase', '追上去'] 'Deadwood Reblooms Street Fight'>><<run _work.fight()>><</lanLink>><br>
   <<lanLink ['Let them go', '放走对方'] _return_to>><<run _work.abandon()>><</lanLink>>
+<<elseif _case.stage is 'wounded'>>
+  <<lanSwitch 'The docker crouches beside the wounded suspect. "Give me a hand here!"' '码头工人在伤者身旁蹲下。“过来搭把手！”'>><br><br>
+  <<hospitalicon>><<lanLink ['Call an ambulance (0:30)', '叫救护车 (0:30)'] $passage>><<run _work.escort()>><<endevent>><</lanLink>>
+<<elseif _case.stage is 'settlement'>>
+  <<lanSwitch 'The paramedics lift the stretcher into the ambulance. An officer takes down your name. "Pick up your money at the station."' '医护人员把担架抬上救护车。警员记下你的名字。“赏金去警察局领。”'>><br><br>
+  <<lanLink ['Next', '继续'] _return_to>><</lanLink>>
 <<elseif _case.stage is 'escort' or _case.stage is 'willing'>>
   <<if _case.stage is 'willing'>>
     <<= lanSwitch(_notice.surrender)>>
@@ -125,7 +137,11 @@
   <<policeicon>><<lanLink `lanSwitch('Walk to the police station', '步行去警察局') + ' ' + printTime(_notice.walk, true)` 'Police Station'>><<run _work.escort()>><<endevent>><</lanLink>><br>
   <<for _ride range _work.cars>>
     <<capture _ride>>
-      <<icon `_ride.icon`>><<lanLink `_ride.label + ' ' + printTime(_ride.minutes, true)` 'Police Station'>><<run _work.escort(_ride.car.id)>><<endevent>><</lanLink>><br>
+      <<icon `_ride.icon`>><<lanLink `_ride.label + ' ' + printTime(_ride.minutes, true)`>>
+        <<run _work.escort(_ride.car.id)>>
+        <<if _case.stage is 'settlement'>><<endevent>><<goto 'Police Station'>>
+        <<elseif !($nextPassage or $nextPassageCheck or $possessed or $eventforced)>><<goto $passage>><</if>>
+      <</lanLink>><br>
     <</capture>>
   <</for>>
 <<else>>

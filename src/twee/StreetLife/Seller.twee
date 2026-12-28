@@ -1,0 +1,73 @@
+:: Deadwood Reblooms Street Seller Widgets [widget]
+
+<<widget 'deadwood-reblooms-street-seller'>>
+  <<if maplebirch.get('StreetLife').available and maplebirch.get('DeadwoodReblooms').link('Sewers Algae')>>
+    <<icon 'street/weapon-case.png'>><<lanLink ['Approach the arms dealer (0:01)', '走近武器商人 (0:01)'] 'Deadwood Reblooms Street Weapon Shop'>><<pass 1>><</lanLink>><br>
+    <<numberify '.passage'>>
+  <</if>>
+<</widget>>
+
+<!-- 原版 updateclothingshop 按 $shopName + 'Shop-main' 查找柜台。 -->
+<<widget 'deadwoodStreetShop-main'>>
+  <<if $tryOn.autoReset isnot false or $shopName isnot 'deadwoodStreet'>><<tryOnReset>><</if>>
+  <<set $shopName to 'deadwoodStreet', $shopPage to 0>>
+  <<unset $tempDisable $shopListStartCount $clothes_choice>>
+  <<set $_street to maplebirch.get('StreetLife')>>
+  <<if $_street?.available>>
+    <<if $tryOn.value gt 0>>
+      <<lanSwitch 'Total: ' '合计：'>><<printmoney $tryOn.value>><br>
+      <<icon 'hanger.png'>><<lanLink ['Return the items', '归还物品'] $passage>><<clothingReset>><</lanLink>><br>
+      <<if $_street.weapons.afford($tryOn.value)>>
+        <<sendItemsToDropdown>>
+        <<highicon>><<lanLink ['Buy and wear', '购买并穿戴'] $passage>><<buyTryOnClothes 'wear'>><</lanLink>><br>
+        <<wardrobeicon>><<lanLink ['Buy and send to wardrobe', '购买并送入衣柜'] $passage>><<buyTryOnClothes 'wardrobe'>><</lanLink>><br>
+      <</if>>
+    <<else>>
+      <<lanSwitch 'The dealer sets a pint down on the bar and pulls a case out from underneath it. "Mind the glass."' '商人把啤酒往吧台上一搁，从底下拖出一只箱子。“当心我的酒。”'>><br>
+    <</if>><br>
+    <<clothingcategoryicon 'handheld'>><<lanLink ['View handheld items', '查看手持物品']>><<replace '#clothingShop-div'>><<HandheldShop>><</replace>><</lanLink>><br>
+    <<clothingcategoryicon 'face'>><<lanLink ['View masks', '查看面罩']>><<replace '#clothingShop-div'>><<FaceShop>><</replace>><</lanLink>><br>
+    <<clothingcategoryicon 'upper'>><<lanLink ['View clothing', '查看服装']>><<replace '#clothingShop-div'>><<TopShop>><</replace>><</lanLink>><br>
+    <<if !$tryOn.value>>
+      <br><span class='gold'><<lanSwitch 'Supplies' '补给'>></span><br>
+      <<for $_id, $_box range $_street.weapons.ammo>>
+        <<capture $_id>>
+          <<icon `$_box.icon`>>
+          <<set $_label to lanSwitch($_box.name) + ($_box.count gt 1 ? ' × ' + $_box.count : '')>>
+          <<if $_street.weapons.afford($_box.cost)>>
+            <<lanLink $_label $passage>><<run maplebirch.get('StreetLife').weapons.restock($_id)>><</lanLink>>
+          <<else>>
+            <span class='grey'><<= $_label>></span>
+          <</if>> - <<printmoney $_box.cost>> | <<lanSwitch 'Owned: ' '持有：'>><span class='teal'><<= $StreetLife.ammo[$_id]>></span><br>
+        <</capture>>
+      <</for>>
+    <</if>><br>
+  <</if>>
+  <<getouticon>><<lanLink ['Return to the pub (0:01)', '返回酒吧 (0:01)'] 'Smuggler Pub'>>
+    <<if $tryOn.value>><<clothingReset>><</if>><<tryOnInit>><<pass 1>>
+  <</lanLink>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-street-tabs'>>
+  <div id="shopCategories" class="shop-category-tabs no-numberify">
+    <<for $_group range [
+      {all: ['All','全部'], handheld: ['Handheld','手持'], face: ['Face','脸部']},
+      {upper: ['Upper','上装'], lower: ['Lower','下装'], head: ['Head','头部'], feet: ['Feet','鞋子']}
+    ]>>
+      <div class="category-group">
+        <<for $_slot, $_title range $_group>>
+          <<capture $_slot>>
+            <div @class="'div-link category-tab' + ($clothingShopSlot is $_slot ? ' active' : '')">
+              <<if $options.images is 1>><<clothingcategoryicon $_slot>><<else>><div class="category-icon-alt"><<= lanSwitch($_title)>></div><</if>>
+              <<link ''>><<set $shopPage to 0>><<unset $clothes_choice>><<replace '#clothingShop-div'>><<clothingShopCategory $_slot>><</replace>><</link>>
+            </div>
+          <</capture>>
+        <</for>>
+      </div>
+    <</for>>
+  </div>
+<</widget>>
+
+:: Deadwood Reblooms Street Weapon Shop
+<<set $location to 'underground', $outside to 0>><<effects>>
+<div id="clothingShop-div" class="main-shop-div deadwood-reblooms-dealer"><<deadwoodStreetShop-main>></div>

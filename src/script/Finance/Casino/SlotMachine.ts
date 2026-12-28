@@ -1,10 +1,4 @@
 export default function SlotMachine(maplebirch: typeof window.maplebirch): void {
-  maplebirch.tool.inject({
-    locationPassage: {
-      Arcade: [{ src: '<<set _kylarLocation to getKylarLocation()>>', applybefore: '<<deadwood-reblooms-slot-entry>>\n\t\t', expected: 1 }]
-    }
-  });
-
   maplebirch.tool.defineS('deadwood-reblooms-slot-machine', () => {
     const slots = maplebirch.get('Finance')?.casino.slots;
     if (!slots) return;

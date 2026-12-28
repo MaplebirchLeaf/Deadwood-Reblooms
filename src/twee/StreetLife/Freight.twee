@@ -11,10 +11,13 @@
   <<elseif $_freight.route?.target is $passage>>
     <<set $_quote to $_freight.quote>>
     <<if $_quote>>
-      <<set $_due to $_cargo.due, $_action to $_cargo.role is 'scout' ? ['Deliver the dressings (0:10)', '交付敷料 (0:10)'] : $_cargo.role is 'watches' ? ['Deliver the watches (0:10)', '交付手表 (0:10)'] : ['Deliver the fittings (0:10)', '交付配件 (0:10)']>>
+      <<if $_cargo.role is 'parts'>>
+        <<lanSwitch 'A mechanic rolls out from under Nell’s van. “Got the spares? Pop the boot.”' '一个修车工从内尔的面包车底下滑了出来。“备件送来了？开一下后备厢。”'>><br>
+      <</if>>
+      <<set $_due to $_cargo.due, $_action to lanSwitch($_freight.route.action) + ' ' + printTime(10, true)>>
       <<icon 'street/cargo-handover.png'>><<capture $_due>>
         <<lanLink $_action $passage>><<run maplebirch.get('StreetLife').freight.deliver($_due)>><</lanLink>>
-      <</capture>> | <<printmoney $_quote.net>><<if $_cargo.role is 'watches'>><<crime 'thievery'>><</if>>
+      <</capture>> | <<printmoney $_quote.net>><<if $_cargo.role is 'watches' and $_quote.accepted>><<crime 'thievery'>><</if>>
       <<if $_quote.late>> | <span class='orange'><<lanSwitch 'Late' '迟交'>></span><</if>>
       <<if $_cargo.damaged>> | <span class='red'><<lanSwitch 'Damaged: ' '货损：'>><<= $_cargo.damaged>></span><</if>><br><<numberify ".passage">>
     <</if>>
@@ -30,8 +33,14 @@
       <<if $_freight.returnOnly>>
         <br><span class='red'><<lanSwitch 'Return to the yard in the industrial alleyways.' '回工业区小巷的货场退单。'>></span>
       <<else>>
-        <br><<if $_cargo.role is 'scout'>><<lanSwitch 'Deliver to the hospital foyer.' '送到医院大厅。'>><<else>><<lanSwitch 'Deliver to the docks before nightfall.' '入夜前送到码头。'>><</if>>
-        <<if $_cargo.vehicle isnot null>> <<lanSwitch 'Park on ' '停车处：'>><span class='lblue'><<= maplebirch.get('Transport').routes.name($_route.point)>></span><</if>>
+        <br><<if $_cargo.role is 'parts'>>
+          <<lanSwitch 'Look for Nell’s van in the first lay-by out of town from 20:00.' '20:00 后到出镇公路的第一个停车湾找内尔的面包车。'>>
+        <<elseif $_cargo.role is 'scout'>><<lanSwitch 'Deliver to the hospital foyer.' '送到医院大厅。'>>
+        <<else>><<lanSwitch 'Deliver to the docks before nightfall.' '入夜前送到码头。'>><</if>>
+        <<if $_cargo.vehicle isnot null>>
+          <<set $_transport to maplebirch.get('Transport'), $_car to $_transport.garage.get($_cargo.vehicle)>>
+          <br><<icon `$_transport.garage.model($_car.model).icon`>><<= $_transport.garage.label($_car)>> | <<lanSwitch 'Park on ' '停车处：'>><span class='lblue'><<= $_transport.routes.name($_route.point)>></span>
+        <</if>>
         <br><<lanSwitch 'Due: ' '截止：'>><span class='blue'><<deadwood-reblooms-date $_due>> <<ampm $_due.hour $_due.minute>></span>
         <<if Time.date.timeStamp + 600 gt $_cargo.due>> | <span class='orange'><<lanSwitch 'Late. Three quarters pay.' '迟交，只付七成五。'>></span><</if>>
       <</if>>
@@ -62,12 +71,16 @@
   <<set _offers to _freight.offers>>
   <<for _offer range _offers>>
     <<set _role to _offer.role>>
-    <<icon `_offer.icon`>><span class='gold'><<= _offer.name>></span> · <<printmoney _offer.gross>> | <<lanSwitch 'Their cut' '同伙分成'>> <<= _freight.share>>%
+    <<icon `_offer.icon`>><span class='gold'><<= lanSwitch(_offer.goods)>></span> · <<= _offer.name>> | <<printmoney _offer.gross>> | <<lanSwitch 'Their cut' '同伙分成'>> <<= _freight.share>>%
     <<if _role is 'watches'>><<crime 'thievery'>><</if>><br>
-    <<= _street.reactions.line([_role === 'scout' ? 'Scout' : 'Porter'], _role is 'watches' ? 'watches' : 'delivery')>><br>
-    <<capture _role>>
-      <<icon 'street/cargo-load.png'>><<lanLink ['Load the handcart (0:15)', '装上手推车 (0:15)'] 'Industrial Alleyways'>><<run maplebirch.get('StreetLife').freight.load(_role, null)>><<set $eventskip to 1>><</lanLink>><br>
-    <</capture>>
+    <<= _street.reactions.line([_role === 'scout' ? 'Scout' : 'Porter'], ['parts','watches'].includes(_role) ? _role : 'delivery')>><br>
+    <<if _role is 'parts'>>
+      <span class='lblue'><<lanSwitch 'By car only. Deliver between 20:00 and 4:00.' '仅限汽车。交货时间 20:00 至次日 4:00。'>></span><br>
+    <<else>>
+      <<capture _role>>
+        <<icon 'street/cargo-load.png'>><<lanLink ['Load the handcart (0:15)', '装上手推车 (0:15)'] 'Industrial Alleyways'>><<run maplebirch.get('StreetLife').freight.load(_role, null)>><<set $eventskip to 1>><</lanLink>><br>
+      <</capture>>
+    <</if>>
     <<for _vehicle range _freight.vehicles(_role)>>
       <<set _id to _vehicle.id, _label to _garage.label(_vehicle)>>
       <<capture _id _role>>
@@ -77,8 +90,8 @@
     <</for>>
     <br>
   <</for>>
-  <<if _offers.some(offer => offer.role === 'watches')>><<lanSwitch 'The boat can take either the fittings or the watches today.' '今天船上只收一批货，配件和手表任选一单。'>><br><</if>>
-  <<lanSwitch 'You have 24 hours. A day late pays three quarters.' '限时 24 小时。迟交一天内只付七成五。'>>
+  <<if _offers.some(offer => ['watches','parts'].includes(offer.role))>><<lanSwitch 'Each contact can offer you one job a day.' '每位同伙每天只能介绍一单生意。'>><br><</if>>
+  <<lanSwitch 'Hospital and dock deliveries are due in 24 hours. A day late pays three quarters.' '医院和码头的货限时 24 小时。迟交一天内只付七成五。'>>
   <<if _garage>> <<lanSwitch 'Vehicles load on Elk Street.' '车辆在麋鹿街装货。'>><</if>><br><br>
 <</if>>
 <<getouticon>><<lanLink ['Back to the alleyways', '回到小巷'] 'Industrial Alleyways'>><<set $eventskip to 1>><</lanLink>>

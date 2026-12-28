@@ -9,6 +9,8 @@ export default function Casino(maplebirch: typeof window.maplebirch): void {
   Blackjack(maplebirch);
   const { casino } = maplebirch.get('Finance')!;
 
+  maplebirch.tool.addTo('BeforeLinkZone', { widget: 'deadwood-reblooms-casino-arcade', passage: 'Arcade' });
+
   maplebirch.tool.patch.location.configure(
     'deadwood_reblooms_casino',
     {

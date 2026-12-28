@@ -1,4 +1,14 @@
 :: Deadwood Reblooms Finance Casino Widgets [widget]
+<<widget 'deadwood-reblooms-casino-arcade'>>
+  <<if maplebirch.get('Finance').casino.arcadeAvailable>>
+    <<icon 'casino/slot-machine.png'>><<lanLink ['Examine the slot machine', '查看老虎机'] 'Deadwood Reblooms Finance Slot Machine'>><</lanLink>><br>
+    <<icon 'casino/blackjack.png'>><<lanLink ['Sit at the blackjack table', '坐到二十一点牌桌前'] 'Deadwood Reblooms Finance Blackjack'>>
+      <<run maplebirch.get('Finance').casino.blackjack.prepare('arcade')>>
+    <</lanLink>><br>
+    <<numberify ".passage">>
+  <</if>>
+<</widget>>
+
 <<widget 'deadwood-reblooms-casino-balance'>>
   <<icon 'casino/chips.png'>><<lanSwitch 'Chips: ' '筹码：'>><<printmoney $Finance.casino.chips>><br>
 <</widget>>
@@ -78,6 +88,7 @@
         <<set $spraymax += 1>>
         <<spray 5>>
         <<set $Finance.casino.spray_reward_claimed to true>>
+        <<run updateMoment('Finance', 'spray', 'spraymax')>>
         <<replace '#deadwood-reblooms-casino-cashier'>><<deadwood-reblooms-casino-cashier>><</replace>>
         <<replace '#deadwood-reblooms-casino-cashier-result'>><<lanSwitch 'The cashier hands you the canister.' '柜员把喷雾递给你。'>><<gspraymax>><</replace>>
       <</if>>
@@ -149,16 +160,19 @@
     <<if $_turn.chips isnot 0>>
       <<run maplebirch.get('Finance').casino.adjustChips($_turn.chips)>>
     <</if>>
-    <<if $_turn.mode is 'holdem' and $_turn.action is 'join'>><<run updateMoment()>><</if>>
     <<if $_turn.minutes gt 0>>
       <<pass $_turn.minutes>>
+    <<elseif $_turn.action isnot 'cashout'>>
+      <<run updateMoment('Finance')>>
     <</if>>
+  <<elseif ['seats', 'ante'].includes($_turn.action)>>
+    <<run updateMoment('Finance')>>
   <</if>>
 <</widget>>
 
 :: Deadwood Reblooms Finance Casino
 <<run maplebirch.get('Finance').casino.enter()>><<effects>>
-<<deadwood-reblooms-dynamicblock 'deadwood-reblooms-casino-room'>>
+<<deadwood-reblooms-dynamicblock 'deadwood-reblooms-casino-room' 'carry'>>
 <<set _casino to maplebirch.get('Finance').casino>>
 <<if !_casino.open>>
   <<language>>
@@ -185,6 +199,8 @@
       牌上写着：<span class='blue'>“赌馆营业时间：18:00–04:00。”</span>
       <<if $Finance.casino.chips gt 0 or _casino.holdem.state.joined>>楼梯旁的筹码柜台还亮着一盏小灯。剩下的筹码，可以在那里结清。<</if>>
   <</language>><br><br>
+<<elseif _casino.armed>>
+  <<lanSwitch 'The bouncer blocks the doorway. “Put the gun away first.”' '保安拦在门口。“先把枪收起来。”'>><br><br>
 <<elseif $id lte 0>>
   <<language>>
     <<option 'EN'>>
@@ -192,6 +208,8 @@
     <<option 'CN'>>
       你沿着狭窄的楼梯来到酒吧楼上。一名保安伸出手。“请出示身份证。和楼下一样。”你递出学生证，对方却立刻还了回来。“这里只接受合法身份证。”保安示意你下楼。
   <</language>><br><br>
+<<elseif _casino.barred and $Finance.casino.cheating_caught lt 2>>
+  <<lanSwitch 'The bouncer points down the stairs. “You’re done here for tonight.”' '保安朝楼梯下一指。“今晚别再来了。”'>><br><br>
 <<elseif _casino.barred>>
   <<language>>
     <<option 'EN'>>
@@ -211,7 +229,9 @@
 <<else>>
   <<lanSwitch 'You are in the gambling room above the bar on Connudatus Street. You can barely hear the music over the rattle of dice.' '你在康努达塔斯街酒吧楼上的赌馆里。骰盅摇得哗哗响，几乎盖过了楼下的音乐。'>><br><br>
   <<initnpc 'Marlow'>>
-  <<if C.npc.Marlow.rage gt 0>>
+  <<if _marlowOffer>>
+    <<deadwood-reblooms-marlow-bribe>>
+  <<elseif C.npc.Marlow.rage gt 0>>
     <<language>>
       <<option 'EN'>>
         Marlow checks the deck before looking up. "You know the rules. <span class='purple'>Keep your hands to your own cards.</span>"
@@ -228,7 +248,9 @@
   <</if>>
   <<deadwood-reblooms-casino-atmosphere>>
   <<if _casino.wrenPresent>>
-    <<if $Finance.casino.statistics.wren_profit gt 0>>
+    <<if maplebirch.get('StreetLife') and C.npc.Wren.trust lt 0>>
+      <<lanSwitch 'Wren pulls a stack of chips closer. “Got your stake? Good. I’m not covering you.”' '伦恩把筹码往自己跟前拢了拢。“赌本带了吧？少了我可不给你垫。”'>>
+    <<elseif $Finance.casino.statistics.wren_profit gt 0>>
       <<lanSwitch '"There you are!" Wren calls from the card table. "Still got any of those winnings left?"' '“可找到你了！”伦恩在牌桌那头冲你喊道。“从我这桌赢的钱，还剩多少？”'>>
     <<elseif $Finance.casino.statistics.wren_profit lt 0>>
       <<lanSwitch 'Wren grins at you over a stack of chips. "Fancy winning some of it back?"' '伦恩从一摞筹码后头探出脸，冲你一笑。“想翻本？”'>>
@@ -239,19 +261,17 @@
     <<else>>
       <<lanSwitch 'Wren catches your eye and nudges out a chair with one foot. "Playing?"' '伦恩见你看过来，用脚勾出一把椅子。“玩一把？”'>>
     <</if>><br><br>
-  <<elseif _casino.landryPresent>>
-    <<if $Finance.casino.chips gte 500000>>
-      <<lanSwitch 'Landry leans in as you pass. "Put those away. See the chap by the stairs? He’s been counting them too."' '你经过兰德里身边时，兰德里凑过来低声说：“收好。楼梯口那个看见没？你数筹码，他也跟着数呢。”'>>
-    <<else>>
-      <<lanSwitch 'Landry gives you a nod from a corner table. Neither Landry nor the man opposite says a word until you’ve passed.' '兰德里和人坐在角落里，见了你，点了下头。等你走过去，两人才又聊起来。'>>
-    <</if>><br><br>
   <</if>>
   <<deadwood-reblooms-casino-balance>>
   <<icon 'casino/plaque.png'>><<lanLink ['High-limit room', '大额厅'] 'Deadwood Reblooms Casino Salon'>><</lanLink>><br>
   <<icon 'casino/poker-chips.png'>><<lanLink ["Texas hold'em", '德州扑克'] 'Deadwood Reblooms Finance Holdem'>><</lanLink>><<note `lanSwitch('6/9 seats', '6/9人桌')` 'blue'>><br>
   <<icon 'casino/three-card-poker.png'>><<lanLink ['Zha Jin Hua', '炸金花'] 'Deadwood Reblooms Finance Three Card'>><</lanLink>><<note `lanSwitch('3/6/9 seats', '3/6/9人桌')` 'blue'>><br>
-  <<icon 'casino/blackjack.png'>><<lanLink ['Blackjack table', '二十一点牌桌'] 'Deadwood Reblooms Finance Blackjack'>>
-    <<run maplebirch.get('Finance').casino.blackjack.prepare('casino', null, 'Deadwood Reblooms Finance Casino')>>
+  <<icon 'casino/blackjack.png'>><<lanLink ['Blackjack table', '二十一点牌桌']>>
+    <<if maplebirch.get('Finance').casino.blackjack.prepare('casino', null, 'Deadwood Reblooms Finance Casino')>>
+      <<goto 'Deadwood Reblooms Finance Blackjack'>>
+    <<else>>
+      <<run Dynamic.render('deadwood-reblooms-casino-room')>>
+    <</if>>
   <</lanLink>><br>
   <<icon 'casino/sic-bo.png'>><<lanLink ['Sic Bo', '骰宝'] 'Deadwood Reblooms Casino Sic Bo'>><</lanLink>><br>
   <<icon 'casino/slot-machine.png'>><<lanLink ['Slot machine', '老虎机'] 'Deadwood Reblooms Casino Slot Machine'>><</lanLink>><br>
@@ -306,7 +326,9 @@
 <</deadwood-reblooms-dynamicblock>>
 <<icon 'casino/table-rules.png'>><<lanLink ['Read the table rules', '查看牌桌规则'] 'Deadwood Reblooms Casino Holdem Rules'>><</lanLink>><br><br>
 <</if>>
-<<getouticon>><<lanLink ['Return to the room', '返回赌馆'] 'Deadwood Reblooms Finance Casino'>><</lanLink>><br>
+<<if !maplebirch.get('Finance').casino.holdem.active>>
+  <<getouticon>><<lanLink ['Return to the room', '返回赌馆'] 'Deadwood Reblooms Finance Casino'>><</lanLink>><br>
+<</if>>
 
 :: Deadwood Reblooms Finance Three Card
 <<run maplebirch.get('Finance').casino.enter()>><<effects>>
@@ -326,7 +348,7 @@
 <</language>></span><br><br><</if>>
 <</deadwood-reblooms-dynamicblock>>
 <<icon 'casino/table-rules.png'>><<lanLink ['Read the table rules', '查看牌桌规则'] 'Deadwood Reblooms Casino Three Card Rules'>><</lanLink>><br><br>
-<<getouticon>><<lanLink ['Leave the table', '离开牌桌'] 'Deadwood Reblooms Finance Casino'>><<run maplebirch.get('Finance').casino.adjustChips(maplebirch.get('Finance').casino.threeCard.leave())>><</lanLink>><br>
+<<getouticon>><<lanLink `$Finance.casino.three_card.phase === 'player' ? ['Fold and leave the table', '弃牌离席'] : ['Leave the table', '离开牌桌']` 'Deadwood Reblooms Finance Casino'>><<run maplebirch.get('Finance').casino.adjustChips(maplebirch.get('Finance').casino.threeCard.leave())>><</lanLink>><br>
 
 :: Deadwood Reblooms Casino Holdem Rules
 <<deadwood-reblooms-card "Texas hold’em" '德州扑克'>>

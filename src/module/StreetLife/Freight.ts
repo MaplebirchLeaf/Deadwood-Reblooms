@@ -1,11 +1,13 @@
 import yaml from '@/assets/StreetLife/freight.yaml';
 import type StreetLife from '../StreetLife';
 
-type Role = 'scout' | 'carrier' | 'watches';
+type Role = 'scout' | 'carrier' | 'watches' | 'parts';
 interface Route {
   target: string;
   point: string;
+  destination: [string, string];
   goods: [string, string];
+  action: [string, string];
   icon: string;
   fee: number;
   amount: number;
@@ -48,7 +50,10 @@ export default class Freight {
       const role = person.role;
       if (!role || this.street.core.npc.memory('per:' + person.key).recall(work)?.id === today) return [];
       const routes: Role[] = [role];
-      if (role === 'carrier' && buyer) routes.push('watches');
+      if (role === 'carrier') {
+        if (V.StreetLife.races.completed && this.street.core.get('Transport')) routes.push('parts');
+        if (buyer) routes.push('watches');
+      }
       return routes.map(id => {
         const route = terms.routes[id];
         const gross = route.fee + Math.floor((route.fee * terms.bonus * person[role]) / 1000);
@@ -59,18 +64,20 @@ export default class Freight {
 
   public vehicles(role: Role) {
     const transport = this.street.core.get('Transport');
-    if (!transport?.ready) return [];
+    if (!transport?.ready || transport.state.trip) return [];
     return transport.garage.at('elk').filter(car => {
       const model = transport.garage.model(car.model);
+      if (role === 'parts' && model.kind !== 'motor_vehicle') return false;
       return model.capacity >= terms.routes[role].amount && !transport.garage.loaded(car.id) && !transport.travel.blocked(car) && (!model.tank || car.fuel > 0);
     });
   }
 
   public load(role: Role, id: number | null): void {
-    if (V.passage !== yard || (id !== null && !this.vehicles(role).some(car => car.id === id))) return;
+    if (V.passage !== yard || (id === null ? role === 'parts' : !this.vehicles(role).some(car => car.id === id))) return;
     const offer = this.offers.find(item => item.role === role);
     if (!offer || !this.street.core.npc.memory('per:' + offer.key).record(work, offer.gross, offer.today)) return;
-    V.StreetLife.freight = { role, vehicle: id, due: Time.date.timeStamp + TimeConstants.secondsPerDay, damaged: 0 };
+    const due = role === 'parts' ? new DateTime(Time.year, Time.month, Time.monthDay, 4, 0).addDays(1).timeStamp : Time.date.timeStamp + TimeConstants.secondsPerDay;
+    V.StreetLife.freight = { role, vehicle: id, due, damaged: 0 };
     this.street.core.SugarCube.Wikifier.wikifyEval(id === null ? '<<pass 15>>' : '<<pass 5>>');
   }
 
@@ -81,7 +88,7 @@ export default class Freight {
 
   private get expired(): boolean {
     const cargo = V.StreetLife.freight;
-    return !!cargo && Time.date.timeStamp + 600 > cargo.due + TimeConstants.secondsPerDay;
+    return !!cargo && Time.date.timeStamp + 600 > cargo.due + (cargo.role === 'parts' ? 0 : TimeConstants.secondsPerDay);
   }
 
   public get returnOnly(): boolean {
@@ -89,14 +96,22 @@ export default class Freight {
     return !!cargo && (this.expired || (cargo.vehicle !== null && !this.street.core.get('Transport')?.garage.get(cargo.vehicle)));
   }
 
+  private get arrived(): boolean {
+    const cargo = V.StreetLife.freight;
+    const route = this.route;
+    if (!cargo || !route || V.passage !== route.target || !this.street.available) return false;
+    return cargo.vehicle === null ? cargo.role !== 'parts' : !!this.street.core.get('Transport')?.garage.get(cargo.vehicle, route.point);
+  }
+
   public get quote() {
     const cargo = V.StreetLife.freight;
     const route = this.route;
-    if (!cargo || !route || V.passage !== route.target || !this.street.available || this.expired) return;
-    if (cargo.vehicle !== null && !this.street.core.get('Transport')?.garage.get(cargo.vehicle, route.point)) return;
+    if (!cargo || !route || !this.arrived || this.expired) return;
+    if (cargo.role === 'parts' && !Time.betweenHours(20, 3)) return;
     const end = Time.date.timeStamp + 600;
     if (route.target === 'Docks' && (Time.dayState === 'night' || new DateTime(end).dayState === 'night')) return;
-    const person = this.street.crew.members.find(member => member.role === (cargo.role === 'watches' ? 'carrier' : cargo.role))!;
+    const role = cargo.role === 'scout' ? 'scout' : 'carrier';
+    const person = this.street.crew.members.find(member => member.role === role)!;
     const price = this.street.core.npc.memory('per:' + person.key).recall(work)!.data as number;
     const accepted = route.amount - cargo.damaged;
     const late = end > cargo.due;
@@ -112,7 +127,7 @@ export default class Freight {
     const { core } = this.street;
     const start = Time.date.timeStamp;
     core.SugarCube.Wikifier.wikifyEval('<<pass 10>>');
-    if (!this.street.available || V.StreetLife.freight !== cargo || V.passage !== this.route?.target || Time.date.timeStamp !== start + 600) return;
+    if (V.StreetLife.freight !== cargo || !this.arrived || Time.date.timeStamp !== start + 600) return;
     V.StreetLife.freight = null;
     if (!sale.accepted) {
       this.street.reputation--;
@@ -120,7 +135,7 @@ export default class Freight {
     }
     const skill = cargo.role === 'scout' ? 'security' : 'athletics';
     const skills = V.per_npc[sale.person.key].skills;
-    skills[skill] = Math.min(1000, sale.person[cargo.role === 'watches' ? 'carrier' : cargo.role] + 10);
+    skills[skill] = Math.min(1000, skills[skill] + 10);
     const full = !sale.late && !cargo.damaged;
     this.street.reputation += full ? 2 : 1;
     if (cargo.role === 'watches') core.SugarCube.Wikifier.wikifyEval('<<crimeUp 250 "thievery">>');

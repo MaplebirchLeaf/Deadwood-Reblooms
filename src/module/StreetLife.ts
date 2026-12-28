@@ -10,9 +10,15 @@ import Inquiry from './StreetLife/Inquiry';
 import Bounties, { type Bounty } from './StreetLife/Bounties';
 import DockHeist, { type Heist } from './StreetLife/Heist';
 import Raids, { type Raid } from './StreetLife/Raids';
+import Weapons from './StreetLife/Weapons';
+import Hunters from './StreetLife/Hunters';
+import Races, { type RaceRecord } from './StreetLife/Races';
 import Debug from './StreetLife/Debug';
 
 export interface StreetLifeState {
+  ammo: Record<string, number>;
+  hunted_until: number;
+  races: RaceRecord;
   reputation: number;
   stage: Stage;
   shift: Shift | null;
@@ -25,6 +31,9 @@ export interface StreetLifeState {
 
 export default class StreetLife implements Module {
   public readonly defaults: StreetLifeState;
+  public readonly weapons = new Weapons(this);
+  public readonly hunters = new Hunters(this);
+  public readonly races = new Races(this);
   public readonly crew = new Crew(this);
   public readonly jobs = new Jobs(this);
   public readonly freight = new Freight(this);
@@ -76,7 +85,13 @@ export default class StreetLife implements Module {
 
   public get busy(): boolean {
     return (
-      !!V.StreetLife.raid || !!V.StreetLife.heist || !!V.StreetLife.bounty || this.freight.escorting || !!V.StreetLife.shift || ['load', 'cart', 'people', 'cargo', 'both'].includes(V.StreetLife.stage)
+      !!V.StreetLife.races.run ||
+      !!V.StreetLife.raid ||
+      !!V.StreetLife.heist ||
+      !!V.StreetLife.bounty ||
+      this.freight.escorting ||
+      !!V.StreetLife.shift ||
+      ['load', 'cart', 'people', 'cargo', 'both'].includes(V.StreetLife.stage)
     );
   }
 

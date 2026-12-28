@@ -1,0 +1,149 @@
+:: Deadwood Reblooms Street Race Widgets [widget]
+
+<<widget 'deadwood-reblooms-street-road'>>
+  <<if !maplebirch.get('Transport').routes.canUse($passage)>><<exit>><</if>>
+  <<deadwood-reblooms-street-freight>>
+  <<if maplebirch.get('StreetLife').races.open>>
+    <<icon 'street/race-flag.png'>><<lanLink ['Approach the cars in the lay-by', '走近停车湾的车队'] 'Deadwood Reblooms Street Races'>><</lanLink>><br>
+    <<numberify '.passage'>>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-street-race-grid'>>
+  <<set _street to maplebirch.get('StreetLife'), _races to _street.races, _transport to maplebirch.get('Transport'), _entries to _races.entries>>
+  <<set $_grid to _races.grid>>
+  <<if !$_grid.length>>
+    <<lanSwitch 'You don’t have a car here.' '你没有车停在这里。'>><br>
+  <<elseif _street.busy>>
+    <<lanSwitch 'You have other business to finish first.' '你手头还有事没办完。'>><br>
+  <<elseif _street.weapons.armed>>
+    <<lanSwitch 'Kit spots the gun. “Put that away. You’ll get us all nicked.”' '基特瞧见了你手里的枪。“快收起来。你想害我们全被抓走吗？”'>><br>
+  <<else>>
+    <<for $_entry range $_grid>>
+      <<set $_car to $_entry.car, $_id to $_car.id>>
+      <<icon `$_entry.model.icon`>><span class='gold'><<= _transport.garage.label($_car)>></span> | <<= $_car.condition>>% | <span class='lblue'><<= $_car.fuel>> L</span><br>
+      <<if $_entry.reason>>
+        <span class='red'><<switch $_entry.reason>>
+          <<case 'condition'>><<lanSwitch 'Requires at least 45% condition.' '车况需达到 45%。'>>
+          <<case 'fuel'>><<lanSwitch 'Fuel needed: ' '至少需要燃油 '>><<= $_entry.fuel>> L
+          <<case 'licence'>><<lanSwitch 'Car licence required.' '需要汽车驾照。'>>
+          <<case 'repair'>><<lanSwitch 'Service required.' '需要检修。'>>
+          <<case 'loaded'>><<lanSwitch 'Finish the journey or unload first.' '请先结束行程或卸货。'>>
+          <<default>><<lanSwitch 'You’re in no state to drive.' '你现在开不了车。'>>
+        <</switch>></span><br>
+        <<continue>>
+      <</if>>
+      <<for $_class, $_group range _races.groups>>
+        <<if _entries.includes($_class)>><<continue>><</if>>
+        <<if $_group.driving lte $Transport.driving and $money gte $_group.fee>>
+          <<capture $_id $_class>>
+            <<lanLink `lanSwitch($_group.name) + ' (0:02)'`>>
+              <<if maplebirch.get('StreetLife').races.begin($_id, $_class)>><<goto 'Deadwood Reblooms Street Race'>><</if>>
+            <</lanLink>>
+          <</capture>>
+        <<else>>
+          <span class='grey'><<= lanSwitch($_group.name)>></span>
+        <</if>> - <<printmoney $_group.fee>>
+        <<if $_group.driving gt $Transport.driving>> | <span class='red'><<lanSwitch 'Driving ' '驾驶 '>><<= $_group.driving / 10>>%</span><</if>><br>
+      <</for>>
+    <</for>>
+  <</if>>
+<</widget>>
+
+:: Deadwood Reblooms Street Races
+<<effects>>
+<<set _street to maplebirch.get('StreetLife'), _races to _street?.races, _transport to maplebirch.get('Transport')>>
+<<if _races?.open>>
+  <<set _entries to _races.entries>>
+  <<if _entries.includes('watch')>>
+    <<lanSwitch 'Ash spins the wheels at the start. Kit lets the clutch out a little slower and is already a car length ahead. <span class="teal">You’ll know what to do at the line.</span>' '阿什的车轮在原地空转了几圈。基特松离合慢了点，反而抢出了一个车身。<span class="teal">你记住了起步的诀窍。</span>'>>
+  <<else>>
+    <<lanSwitch 'An old saloon inches over a chalk line. Ash raps on the window. “Any further, Kit, and you might as well start halfway up the bloody hill.”' '一辆破轿车慢慢蹭过地上的粉笔线。阿什敲了敲车窗。“基特，你再往前挪，干脆从半山腰起跑得了。”'>>
+  <</if>><br><br>
+  <<if _entries.includes('novice') and _entries.includes('open')>>
+    <<lanSwitch 'You’ve already entered both races tonight.' '今晚的两场比赛你都报过名了。'>><br>
+  <<else>>
+    <<if _entries.includes('novice') or _entries.includes('open')>>
+      <<lanSwitch 'Nell gives you a wave. “Back for the other one?”' '内尔朝你招了招手。“还想跑另一场？”'>>
+    <<else>>
+      <<lanSwitch 'Nell points down the road. “First one to the fields gets ninety quid. Give us a head start and I’ll make it three hundred.”' '内尔往公路那头一指。“谁先到农田，九十镑就归谁。敢让我们先跑的话，头奖涨到三百镑。”'>>
+    <</if>><br>
+    <<deadwood-reblooms-dynamicblock 'deadwood-reblooms-race-grid' 'carry'>><<deadwood-reblooms-street-race-grid>><</deadwood-reblooms-dynamicblock>>
+  <</if>>
+  <<if !_entries.includes('watch') and (!_entries.includes('novice') or !_entries.includes('open'))>>
+    <<icon 'street/race-flag.png'>><<lanLink ['Watch a start (0:10)', '在路边观赛 (0:10)'] $passage>><<run _races.watch()>><</lanLink>><br>
+  <</if>>
+<<else>>
+  <<lanSwitch 'The lay-by is empty.' '停车湾里一辆车也没有。'>><br>
+<</if>><br>
+<<roadicon>><<lanLink ['Return to the road', '返回公路'] 'Farm Road 1'>><</lanLink>>
+
+:: Deadwood Reblooms Street Race
+<<effects>>
+<<deadwood-reblooms-dynamicblock 'deadwood-reblooms-race-drive' 'carry'>>
+<<set _street to maplebirch.get('StreetLife'), _races to _street?.races, _run to $StreetLife?.races?.run, _transport to maplebirch.get('Transport')>>
+<<if !_races or !_transport or !_run>>
+  <<roadicon>><<lanLink ['Return to the road', '返回公路'] `$bus === 'farm' ? 'Farmland' : 'Farm Road ' + (/^farmroad[1-6]$/.test($bus) ? $bus.slice(-1) : 1)`>><</lanLink>>
+<<else>>
+  <<set _step to _run.step, _point to _step ? _races.legs[_step - 1].to : 'farmroad1', _stage to _races.stage, _standing to _races.standings>>
+  <<set _car to _transport.garage.get(_run.vehicle, _point)>>
+  <<if _car>>
+    <section class='deadwood-reblooms-card'>
+      <<deadwood-reblooms-transport-dashboard _car `_transport.garage.model(_car.model)`>>
+    </section>
+  <</if>>
+  <<switch _run.incident>>
+    <<case 'slide'>><span class='red'><<lanSwitch 'The back end skids out. You wrestle the car back onto the road.' '车尾猛地一甩。你死死把住方向盘，才将车开回路上。'>></span><br><br>
+    <<case 'crash'>><span class='red'><<lanSwitch 'There’s a horrible grating noise as you scrape along the barrier. You come to a stop on the verge.' '车身擦着护栏，发出一阵刺耳的刮擦声。你在路边停了下来。'>></span><br><br>
+  <</switch>>
+  <<if _run.seen>><span class='red'><<lanSwitch 'In the rear-view mirror you see the officer writing down your number plate.' '你从后视镜里看见警员记下了你的车牌号。'>></span><br><br><</if>>
+  <<if _step>>
+    <<icon 'street/race-flag.png'>><<for _i, _driver range _standing.order>>
+      <<if _i>> · <</if>>
+      <span @class="_driver.i === 0 ? 'gold' : ''"><<= _i + 1>>. <<= _driver.name>></span>
+    <</for>><br><br>
+  <</if>>
+  <<if _run.incident isnot 'crash' and _step is _races.legs.length>>
+    <<if _standing.place>>
+      <<= lanSwitch(_standing.winner.win)>>
+    <<else>>
+      <<lanSwitch 'You cross the line first. Ash leans out of the window. “Best of three?”' '你第一个冲过终点。阿什从车窗里探出头。“三局两胜怎么样？”'>>
+    <</if>>
+    <<if _standing.prize>><br><<lanSwitch 'Prize money: ' '奖金：'>><<printmoney _standing.prize>><</if>>
+    <<if $StreetLife.races.completed is 1>>
+      <br><br><<lanSwitch 'Nell squats by a wheel. “Hear that rattle? I’ve got parts waiting at the industrial estate. If you’re taking a load out that way, drop them off where we started. I’m there most nights.”' '内尔蹲在车轮旁。“听见那响声没？我在工业区订了些零件。哪天你从那儿拉货，顺路帮我捎到刚才出发的停车湾吧。我晚上都在那儿。”'>>
+    <</if>><br><br>
+    <<farmicon>><<lanLink ['Continue into the farmlands', '走向农田'] 'Farmland'>><</lanLink>>
+  <<else>>
+    <<if _stage>>
+      <<if !_step and _run.group is 'open'>>
+        <<lanSwitch 'Kit and Nell set off first. Ash pulls up alongside you.' '基特和内尔先后出发了。阿什把车开到你身旁。'>><br>
+      <</if>>
+      <<= lanSwitch(_stage.section.scene)>>
+      <<if _stage.patrol>>
+        <span class='red'><<lanSwitch 'A police car is parked at the foot of the hill.' '山脚下停着一辆警车。'>></span>
+      <</if>>
+      <<if _stage.wet>> <span class='blue'><<lanSwitch 'The road is slippery with rain.' '雨天路滑。'>></span><</if>><br><br>
+      <<for _leg range _stage.options>>
+        <<set _push to _leg.push>>
+        <<if _leg.fuel lte _car.fuel>>
+          <<capture _step _push>>
+            <<lanLink `lanSwitch(_leg.label) + ' ' + printTime(_leg.minutes, true)` $passage>>
+              <<run maplebirch.get('StreetLife').races.advance(_step, _push)>>
+            <</lanLink>>
+          <</capture>> | <span class='lblue'><<= _leg.fuel>> L</span>
+          <<if _stage.patrol and _push>><<crime 'petty'>><</if>>
+        <<else>>
+          <span class='red'><<lanSwitch 'Not enough fuel' '燃油不足'>> (<<= _leg.fuel>> L)</span><br>
+          <<break>>
+        <</if>><br>
+      <</for>><br>
+    <<elseif _street.weapons.armed>>
+      <span class='red'><<lanSwitch 'Put the gun away before you drive.' '开车前先把枪收好。'>></span><br><br>
+    <<elseif _run.incident isnot 'crash'>>
+      <<lanSwitch 'You’re out of the race.' '你没能跑完全程。'>><br><br>
+    <</if>>
+    <<roadicon>><<lanLink `_stage || _street.weapons.armed ? ['Pull over and withdraw', '靠边退赛'] : ['Return to the road', '返回公路']` `_transport.routes.passage(_point)`>><</lanLink>>
+  <</if>>
+<</if>>
+<</deadwood-reblooms-dynamicblock>>

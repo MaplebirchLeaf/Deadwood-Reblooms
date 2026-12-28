@@ -48,7 +48,6 @@ export interface CasinoState {
     wren_profit: number;
   };
   wren_visit: boolean;
-  landry_visit: boolean;
   work_scenario: number | null;
   last_work_correct: boolean | null;
   last_chat_night: number;
@@ -93,8 +92,12 @@ class Casino {
     return !this.finance?.testing && V.Finance.casino.banned_night === this.night;
   }
 
+  public get armed(): boolean {
+    return !!this.core.get('StreetLife')?.weapons.armed;
+  }
+
   public get admission(): boolean {
-    return this.finance?.testing || (this.open && V.id > 0 && V.exposed <= 0 && V.combat !== 1 && V.stress < V.stressmax);
+    return !this.armed && (this.finance?.testing || (this.open && V.id > 0 && V.exposed <= 0 && !V.combat && !V.possessed && !V.statFreeze && !V.replayScene && V.stress < V.stressmax));
   }
 
   private get present(): boolean {
@@ -103,6 +106,10 @@ class Casino {
 
   public get available(): boolean {
     return this.present && !this.barred;
+  }
+
+  public get arcadeAvailable(): boolean {
+    return V.location === 'arcade' && V.exposed <= 0 && V.combat !== 1 && V.stress < V.stressmax && Time.hour !== 21 && ['day', 'dusk'].includes(Time.dayState);
   }
 
   public get sprayReward(): boolean {
@@ -144,7 +151,9 @@ class Casino {
   }
 
   public get canOfferBribe(): boolean {
-    return this.canReply && this.barred && C.npc.Marlow.init === 1 && V.Finance.casino.bribe_night !== this.night;
+    // 马洛只会为第二次出千通融，红盒和豪劫的禁令不在此列。
+    const { casino } = V.Finance;
+    return this.canReply && this.barred && casino.cheating_caught === 2 && C.npc.Marlow.init === 1 && casino.bribe_night !== this.night;
   }
 
   public bribe(): boolean {
@@ -153,11 +162,11 @@ class Casino {
     casino.bribe_night = this.night;
     const npc = C.npc.Marlow;
     const familiar = npc && (npc.love >= 10 || casino.good_shifts >= 3);
-    if (!familiar || npc.rage >= 20 || casino.cheating_caught > 2) {
+    if (!familiar || npc.rage >= 20) {
       casino.bribe_result = 'refused';
       return true;
     }
-    V.money -= this.bribeCost;
+    this.core.SugarCube.Wikifier.wikifyEval(`<<money ${-this.bribeCost} "casino">>`);
     casino.banned_night = -1;
     casino.bribe_result = 'accepted';
     casino.suspicion = Math.min(100, casino.suspicion + 10);
@@ -181,19 +190,6 @@ class Casino {
     return this.available && this.wrenExpected;
   }
 
-  public get landryPresent(): boolean {
-    return (
-      this.available &&
-      V.Finance.casino.landry_visit &&
-      [1, 4].includes(Time.weekDay) &&
-      Time.hour >= 20 &&
-      Time.hour < 22 &&
-      C.npc.Landry?.init === 1 &&
-      C.npc.Landry.state === 'active' &&
-      Memories.Landry.has('metPcAtPub')
-    );
-  }
-
   public get tableGuest(): string | null {
     return this.wrenPresent ? 'Wren' : null;
   }
@@ -203,6 +199,7 @@ class Casino {
       case 'Deadwood Reblooms Finance Blackjack':
         return this.blackjack.state.venue === 'casino' ? this.blackjack : undefined;
       case 'Deadwood Reblooms Finance Holdem':
+      case 'Deadwood Reblooms Casino Salon':
         return this.holdem;
       case 'Deadwood Reblooms Finance Three Card':
         return this.threeCard;
@@ -284,8 +281,10 @@ class Casino {
     if (game === this.blackjack) {
       this.record('blackjack', game.state.bet, 0);
       Object.assign(game.state, { phase: 'done', result: 'loss', paid: true });
-    } else if (game === this.threeCard) this.threeCard.act('fold');
-    else this.holdem.act('fold');
+    } else if (game === this.threeCard) {
+      this.threeCard.act('fold');
+      this.threeCard.collectPayout();
+    } else this.holdem.act('fold');
     trick.result = 'caught';
     casino.cheating_caught++;
     this.displease(5);
@@ -415,13 +414,13 @@ class Casino {
     V.bus = 'connudatus';
     const night = this.night;
     if (casino.guest_night !== night) {
+      const guests = this.core.get('DeadwoodReblooms')!.rand(`casino:${night}`);
       delete casino.watch;
       casino.guest_night = night;
       casino.suspicion = 0;
       casino.cheating_caught = 0;
-      casino.wren_visit = maplebirch.get('DeadwoodReblooms')!.random.int(1, 100) <= 35;
-      casino.landry_visit = maplebirch.get('DeadwoodReblooms')!.random.int(1, 100) <= 25;
-      casino.atmosphere = maplebirch.get('DeadwoodReblooms')!.random.int(0, 9);
+      casino.wren_visit = guests.int(1, 100) <= 35;
+      casino.atmosphere = guests.int(0, 9);
     }
   }
 

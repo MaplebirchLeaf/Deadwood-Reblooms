@@ -1,6 +1,6 @@
 import yaml from '@/assets/Transport/routes.yaml';
 
-interface Route {
+export interface Route {
   id: string;
   distance: number;
   trail: boolean;
@@ -19,6 +19,11 @@ export default class Routes {
       (this.links[a] ??= []).push([b, minutes]);
       (this.links[b] ??= []).push([a, minutes]);
     }
+  }
+
+  public static road(from: string, to: string): Route {
+    const [, , distance] = roads.find(([a, b]) => (a === from && b === to) || (b === from && a === to))!;
+    return { id: to, distance, trail: false };
   }
 
   public get origin(): string | null {

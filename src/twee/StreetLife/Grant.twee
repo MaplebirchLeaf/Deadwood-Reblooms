@@ -17,8 +17,16 @@
 <</widget>>
 
 <<widget 'deadwood-reblooms-street-station'>>
+  <<deadwood-reblooms-dynamicblock 'deadwood-reblooms-station-desk' 'carry'>><<deadwood-reblooms-street-reception>><</deadwood-reblooms-dynamicblock>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-street-reception'>>
   <<set $_street to maplebirch.get('StreetLife')>>
   <<if !$_street.available or $location isnot 'police_station'>><<exit>><</if>>
+  <<if $_street.weapons.armed>>
+    <<lanSwitch 'The officer at the desk reaches for the radio. <span class="red">"Put that gun away."</span>' '前台的警员把手伸向对讲机。<span class="red">“把枪收起来。”</span>'>><br><br>
+    <<exit>>
+  <</if>>
   <<set $_duty to $_street.grant and Time.betweenHours(8,17,1)>>
   <<if $StreetLife.bounty>><<deadwood-reblooms-street-bounty-desk>><</if>>
   <<if $_duty>>
@@ -30,7 +38,9 @@
 :: Deadwood Reblooms Street Grant
 <<set $location to 'police_station', $outside to 0>><<effects>>
 <<set _street to maplebirch.get('StreetLife')>>
-<<if _street?.available and _street.grant>>
+<<if _street?.weapons.armed>>
+  <<lanSwitch '"You’re not bringing that in here," Grant says.' '“别把那玩意儿带进来。”格兰特说。'>><br>
+<<elseif _street?.available and _street.grant>>
   <<set _firstVisit to !C.npc.Grant.init>>
   <<npc 'Grant'>><<person1>>
   <<set _inquiry to _street.inquiry.latest>>
