@@ -25,29 +25,31 @@
 <</widget>>
 
 <<widget 'deadwood-reblooms-street-freight-journal'>>
-  <<set $_cargo to $StreetLife.freight, $_freight to maplebirch.get('StreetLife').freight>>
-  <<if $_cargo>>
-    <<set $_route to $_freight.route, $_due to new DateTime($_cargo.due)>>
-    <li><<icon `$_route.icon`>><<= lanSwitch($_route.goods[0], $_route.goods[1])>> × <<= $_route.amount>>
-      <<if $_cargo.damaged>> | <span class='red'><<lanSwitch 'Damaged: ' '货损：'>><<= $_cargo.damaged>></span><</if>>
-      <<if $_freight.returnOnly>>
-        <br><span class='red'><<lanSwitch 'Return to the yard in the industrial alleyways.' '回工业区小巷的货场退单。'>></span>
-      <<else>>
-        <br><<if $_cargo.role is 'parts'>>
-          <<lanSwitch 'Look for Nell’s van in the first lay-by out of town from 20:00. She won’t be there in the snow.' '20:00 后到出镇公路的第一个停车湾找内尔的面包车。下雪时她不来。'>>
-        <<elseif $_cargo.role is 'scout'>><<lanSwitch 'Deliver to the hospital foyer.' '送到医院大厅。'>>
-        <<else>><<lanSwitch 'Deliver to the docks before nightfall.' '入夜前送到码头。'>><</if>>
-        <<if $_cargo.vehicle isnot null>>
-          <<set $_transport to maplebirch.get('Transport'), $_car to $_transport?.garage.get($_cargo.vehicle)>>
-          <<if $_transport and $_car>>
-            <br><<icon `$_transport.garage.model($_car.model).icon`>><<= $_transport.garage.label($_car)>> | <<lanSwitch 'Park on ' '停车处：'>><span class='lblue'><<= $_transport.routes.name($_route.point)>></span>
+  <<if $StreetLife.freight>>
+    <li class="deadwood-reblooms-journal-entry">
+      <<deadwood-reblooms-card 'Freight' '货运'>>
+        <<set $_cargo to $StreetLife.freight, $_freight to _street.freight, $_route to $_freight.route, $_due to new DateTime($_cargo.due)>>
+        <<icon `$_route.icon`>><<= lanSwitch($_route.goods)>> × <<= $_route.amount>><br>
+        <<if $_cargo.damaged>><span class='red'><<lanSwitch 'Damaged: ' '货损：'>><<= $_cargo.damaged>></span><br><</if>>
+        <<if $_freight.returnOnly>>
+          <span class='red'><<lanSwitch 'Return to the yard in the industrial alleyways.' '回工业区小巷的货场退单。'>></span>
+        <<else>>
+          <<if $_cargo.role is 'parts'>>
+            <<lanSwitch 'Look for Nell’s van in the first lay-by out of town from 20:00. She won’t be there in the snow.' '20:00 后到出镇公路的第一个停车湾找内尔的面包车。下雪时她不来。'>>
+          <<elseif $_cargo.role is 'scout'>><<lanSwitch 'Deliver to the hospital foyer.' '送到医院大厅。'>>
+          <<else>><<lanSwitch 'Deliver to the docks before nightfall.' '入夜前送到码头。'>><</if>>
+          <<if $_cargo.vehicle isnot null>>
+            <<set $_transport to maplebirch.get('Transport'), $_car to $_transport?.garage.get($_cargo.vehicle)>>
+            <<if $_transport and $_car>>
+              <br><<icon `$_transport.garage.model($_car.model).icon`>><<= $_transport.garage.label($_car)>> | <<lanSwitch 'Park on ' '停车处：'>><span class='lblue'><<= $_transport.routes.name($_route.point)>></span>
+            <</if>>
           <</if>>
+          <br><<lanSwitch 'Due: ' '截止：'>><span class='lblue'><<deadwood-reblooms-date $_due>> <<ampm $_due.hour $_due.minute>></span>
+          <<if $_freight.rate lt 1>> | <span class='orange'><<lanSwitch 'Late delivery · Pay ' '迟交 · 运费 '>><<= Math.round($_freight.rate * 100)>>%</span><</if>>
         <</if>>
-        <br><<lanSwitch 'Due: ' '截止：'>><span class='blue'><<deadwood-reblooms-date $_due>> <<ampm $_due.hour $_due.minute>></span>
-        <<if Time.date.timeStamp + 600 gt $_cargo.due>> | <span class='orange'><<lanSwitch 'Late. Three quarters pay.' '迟交，只付七成五。'>></span><</if>>
-      <</if>>
+      <</deadwood-reblooms-card>>
     </li>
-  <<elseif _streetPreview or $_freight.available>>
+  <<else>>
     <<deadwood-reblooms-note 'Your crew can put you in touch with the warehouse in the industrial alleyways. Drop in between 09:00 and 18:00.' '同伙在工业区小巷的货场有门路。9:00 至 18:00 可以去接活。'>>
   <</if>>
 <</widget>>

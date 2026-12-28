@@ -76,6 +76,10 @@ export default class StreetDebug {
         ['Grant · Arrest warrant', '格兰特 · 逮捕令', 'warrant'],
         ['Grant · Wanted poster', '格兰特 · 通缉照', 'poster'],
         ['Grant · Wanted notices', '格兰特 · 悬赏', 'board'],
+        ['Bounty · The bicycle thief', '悬赏 · 偷车贼', 'bicycles'],
+        ['Bounty · The prize ticket scam', '悬赏 · 假奖券', 'tickets'],
+        ['Bounty · A bogus collection', '悬赏 · 冒名募捐', 'collection'],
+        ['Bounty · A pocketful of antiquities', '悬赏 · 一口袋古董', 'replicas'],
         ['Crew · Find the suspect', '同伙 · 找人', 'assault'],
         ['Crew · Give chase', '同伙 · 街头追逐', 'chase'],
         ...(finance ? [['Grant · Fraud', '格兰特 · 诈骗案', 'fraud']] : [])
@@ -84,7 +88,9 @@ export default class StreetDebug {
   }
 
   public journal(): void {
-    Debug.journal('<<deadwood-reblooms-street-journal true>>', { StreetLife: { ...this.street.defaults, stage: 'cart', reputation: 12 } });
+    Debug.journal('<<deadwood-reblooms-street-journal true>>', {
+      StreetLife: { ...this.street.defaults, stage: 'cart', reputation: 12, bounty: { id: 'collection', stage: 'search', due: Time.date.timeStamp + TimeConstants.secondsPerDay, crew: false } }
+    });
   }
 
   private crime(job: Id, amount: number): void {
@@ -96,7 +102,7 @@ export default class StreetDebug {
     Debug.stop();
     Debug.isolate(
       'StreetLife',
-      /^(Deadwood Reblooms Street .*|Deadwood Reblooms (Financial Centre|Finance (?:Casino|Holdem|Three Card|Blackjack(?: Rules)?)|Casino .*|Transport .*)|School Library|Tailor Shop|Town Hall( Wait)?|Hospital Foyer|Police (Station|Cell)|Pub( .*)?|Smuggler Pub( .*)?|Docks( .*)?|Farm Road [1-6]|Farmland|Industrial Alleyways|Ocean Breeze|(Mer|Harvest|Elk|Cliff|Barb|Nightingale|Connudatus|Oxford|High) Street)$/
+      /^(Deadwood Reblooms Street .*|Deadwood Reblooms (Financial Centre|Finance (?:Casino|Holdem|Three Card|Blackjack(?: Rules)?)|Casino .*|Transport .*)|School Library|Tailor Shop|Park|Museum|Shopping Centre|Arcade|Town Hall( Wait)?|Hospital Foyer|Police (Station|Cell)|Pub( .*)?|Smuggler Pub( .*)?|Docks( .*)?|Farm Road [1-6]|Farmland|Industrial Alleyways|Ocean Breeze|(Mer|Harvest|Elk|Cliff|Barb|Nightingale|Connudatus|Oxford|Starfish|High) Street)$/
     );
     const { core, defaults, crew } = this.street;
     const wren = ['wren', 'letter', 'tip', 'clapper'].includes(id);

@@ -86,14 +86,18 @@ export default class Freight {
     return cargo && terms.routes[cargo.role];
   }
 
-  private get expired(): boolean {
+  public get rate(): number {
     const cargo = V.StreetLife.freight;
-    return !!cargo && Time.date.timeStamp + 600 > cargo.due + (cargo.role === 'parts' ? 0 : TimeConstants.secondsPerDay);
+    if (!cargo) return 0;
+    // 签收要十分钟，日志和交货都按签完时的运费计算。
+    const delay = Time.date.timeStamp + 600 - cargo.due;
+    if (delay <= 0) return 1;
+    return cargo.role !== 'parts' && delay <= TimeConstants.secondsPerDay ? terms.late : 0;
   }
 
   public get returnOnly(): boolean {
     const cargo = V.StreetLife.freight;
-    return !!cargo && (this.expired || (cargo.vehicle !== null && !this.street.core.get('Transport')?.garage.get(cargo.vehicle)));
+    return !!cargo && (!this.rate || (cargo.vehicle !== null && !this.street.core.get('Transport')?.garage.get(cargo.vehicle)));
   }
 
   private get arrived(): boolean {
@@ -106,18 +110,17 @@ export default class Freight {
   public get quote() {
     const cargo = V.StreetLife.freight;
     const route = this.route;
-    if (!cargo || !route || !this.arrived || this.expired) return;
+    const rate = this.rate;
+    if (!cargo || !route || !this.arrived || !rate) return;
     if (cargo.role === 'parts' && (Weather.isSnow || !Time.betweenHours(20, 3))) return;
-    const end = Time.date.timeStamp + 600;
-    if (route.target === 'Docks' && (Time.dayState === 'night' || new DateTime(end).dayState === 'night')) return;
+    if (route.target === 'Docks' && (Time.dayState === 'night' || new DateTime(Time.date.timeStamp + 600).dayState === 'night')) return;
     const role = cargo.role === 'scout' ? 'scout' : 'carrier';
     const person = this.street.crew.members.find(member => member.role === role)!;
     const price = this.street.core.npc.memory('per:' + person.key).recall(work)!.data as number;
     const accepted = route.amount - cargo.damaged;
-    const late = end > cargo.due;
-    const gross = Math.round((price * (late ? terms.late : 1) * accepted) / route.amount);
+    const gross = Math.round((price * rate * accepted) / route.amount);
     const cut = Math.floor((gross * terms.share) / 100);
-    return { person, gross, accepted, late, cut, net: gross - cut };
+    return { person, gross, accepted, late: rate < 1, cut, net: gross - cut };
   }
 
   public deliver(due: number): void {

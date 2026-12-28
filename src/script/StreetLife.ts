@@ -34,7 +34,7 @@ export default function StreetLife(core: typeof maplebirch): void {
     { widget: 'deadwood-reblooms-street-seller', passage: 'Smuggler Pub' },
     { widget: 'deadwood-reblooms-raid-trail-site', passage: 'Town Hall Wait' },
     { widget: 'deadwood-reblooms-street-site', passage: ['Docks', 'Hospital Foyer'] },
-    { widget: 'deadwood-reblooms-street-bounty-site', passage: ['Smuggler Pub', 'Town Hall', 'Tailor Shop', 'School Library'] }
+    { widget: 'deadwood-reblooms-street-bounty-site', passage: street.bounties.sites }
   );
   tool.addTo('CustomLinkZone', { widget: [-1, 'deadwood-reblooms-street-station'], passage: 'Police Station' });
   tool.macro.before('skul_dock_nav', function () {

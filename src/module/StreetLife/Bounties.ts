@@ -19,6 +19,7 @@ interface Notice {
   athletics: number;
   search: Text;
   sighting: Text;
+  appeal?: Text;
   flight: Text;
   surrender: Text;
   follow: Record<Exclude<Result, 'wounded'>, Text> & { wounded?: Text };
@@ -41,12 +42,14 @@ const station = 'Police Station';
 const handover = 'deadwood-reblooms:handover';
 
 export default class Bounties {
+  public readonly sites = notices.filter(item => item.exit).map(item => item.site);
   public readonly key = 'deadwood-reblooms:street:suspect';
 
   public constructor(private readonly street: StreetLife) {}
 
   public get contract() {
-    return notices.find(item => item.id === V.StreetLife.bounty?.id);
+    const job = V.StreetLife.bounty;
+    return job && terms.cases[job.id];
   }
 
   private listed(id: string): boolean {
@@ -56,13 +59,15 @@ export default class Bounties {
     if (id === 'escape') return street.landry;
     if (id === 'fence') return V.smuggler_pub_known === 1;
     if (id === 'intimidation') return street.jobs.cafe;
-    if (id !== 'equipment') return true;
-    // 学校放假时，委托到期前须有机会进图书馆找人。
+    if (id !== 'equipment' && id !== 'replicas') return true;
+    // 图书馆上课日开放，博物馆周末白天开放。三天内至少要有五分钟能找人。
+    const museum = id === 'replicas';
+    if (museum && V.town_projects.diving === 3) return false;
     const date = new DateTime(Time.year, Time.month, Time.monthDay, 9, 0);
-    if (Time.hour >= 15 || (Time.hour === 14 && Time.minute > 55)) date.addDays(1);
+    if (Time.secondsSinceMidnight + 300 >= (museum ? 18 : 15) * 3600) date.addDays(1);
     const deadline = Time.date.timeStamp + duration;
     while (date.timeStamp + 300 <= deadline) {
-      if (Time.isSchoolDay(date)) return true;
+      if (museum ? date.weekEnd : Time.isSchoolDay(date)) return true;
       date.addDays(1);
     }
     return false;
@@ -99,8 +104,11 @@ export default class Bounties {
     if (job.id === 'fraud') return !!this.street.core.get('Finance')?.open;
     if (job.id === 'chips') return !!this.street.core.get('Finance')?.casino.available;
     if (job.id === 'escape') return this.street.landry;
-    if (job.id === 'equipment') return Time.schoolTime && (job.stage !== 'search' || Time.hour < 14 || Time.minute <= 55);
-    if (job.id === 'uniforms' && Time.hour === 21) return false;
+    const minutes = job.stage === 'search' ? 5 : 0;
+    if (job.id === 'equipment') return Time.schoolTime && Time.betweenHours(9, 14, minutes);
+    if (job.id === 'replicas') return V.town_projects.diving !== 3 && Time.isWeekEnd() && Time.dayState === 'day' && Time.betweenHours(9, 17, minutes);
+    if (job.id === 'tickets') return Time.hour >= 9 && Time.betweenHours(9, 20, minutes);
+    if (job.id === 'collection') return Time.openingHours() && Time.openingHours(minutes);
     if (['uniforms', 'false_clerk', 'assault'].includes(job.id)) return Time.dayState !== 'night';
     return job.id !== 'intimidation' || this.street.jobs.cafe;
   }
@@ -236,6 +244,7 @@ export default class Bounties {
     if (lead) core.npc.memory('Grant').record(handover, { id: job.id, result: 'lead' });
     if (lead || !this.wounded) C.npc.Grant.love = Math.min(100, C.npc.Grant.love + (lead ? 1 : 3));
     core.SugarCube.Wikifier.wikifyEval(`<<clearNPC '${this.key}'>><<money ${amount}>>`);
+    core.get('DeadwoodReblooms')!.earn('Deadwood Reblooms Daily Bounty');
   }
 
   public follow(): Text | undefined {
@@ -266,7 +275,7 @@ export default class Bounties {
       V.location = 'docks';
       return scene;
     }
-    if (id === 'fraud' && !this.street.core.get('Finance')) id = 'assault';
+    if (id === 'replicas' && V.town_projects.diving === 3) V.town_projects.diving = 0;
     this.issue(id, id === 'assault' && this.street.crew.ready);
     return this.contract!.site;
   }

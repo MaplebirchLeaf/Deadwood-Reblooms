@@ -46,30 +46,31 @@
   <<else>>
     <<lanLink ['Approach the suspect', '走近嫌疑人'] 'Deadwood Reblooms Street Bounty'>><<endevent>><</lanLink>>
   <</if>><br>
-  <<if $_notice.exit or ['Docks','Hospital Foyer','Town Hall'].includes($passage)>><<numberify ".passage">><</if>>
+  <<if $_notice.exit or ['Docks','Hospital Foyer'].includes($passage)>><<numberify ".passage">><</if>>
 <</widget>>
 
 <<widget 'deadwood-reblooms-street-bounty-journal'>>
-  <<set $_work to maplebirch.get('StreetLife').bounties, $_case to $StreetLife.bounty>>
-  <<if _args[0] or $_case?.stage is 'settlement'>>
-    <<deadwood-reblooms-note 'Collect your reward at the police station between 8:00 and 18:00.' '8:00 至 18:00 去警察局领取赏金。' 'green'>>
-  <</if>>
-  <<if $_case and $_case.stage isnot 'settlement'>>
-    <<set $_notice to $_work.contract, $_due to new DateTime($_case.due)>>
-    <li><<icon `$_notice.icon`>><<= lanSwitch($_notice.title)>> ·
-      <<if $_work.expired or $_case.stage is 'failed' or ($_case.stage is 'fight' and !$combat)>>
+  <li class="deadwood-reblooms-journal-entry">
+    <<deadwood-reblooms-card `lanSwitch(_street.bounties.contract.title)`>>
+      <<set $_work to _street.bounties, $_case to $StreetLife.bounty, $_notice to $_work.contract>>
+      <<icon `$_notice.icon`>>
+      <<if $_case.stage is 'settlement'>>
+        <<printmoney $_work.fee>> | <span class='green'><<lanSwitch 'Collect at the police station, 8:00–18:00.' '8:00 至 18:00 去警察局领取。'>></span>
+      <<elseif $_work.expired or $_case.stage is 'failed' or ($_case.stage is 'fight' and !$combat)>>
         <<lanSwitch 'Return the photo to the police station.' '把照片交回警察局。'>>
       <<elseif $_case.stage is 'wounded'>>
         <<lanSwitch 'The suspect needs an ambulance.' '嫌疑人受了伤，得叫救护车。'>>
+      <<elseif ['escort','willing'].includes($_case.stage)>>
+        <<lanSwitch 'Take the suspect to the police station.' '带嫌疑人去警察局。'>>
       <<else>>
-        <span class='lblue'><<= lanSwitch($_notice.place)>></span> | <<printmoney $_notice.fee>>
-        <<if $_case.crew>> | <<lanSwitch 'Your share' '你的分成'>> <<= 100 - maplebirch.get('StreetLife').crew.cut>>%<</if>>
-        <br><<lanSwitch 'Until ' '截止至 '>><<deadwood-reblooms-date $_due>> <<ampm $_due.hour $_due.minute>>
-        <<if $_case.stage is 'search' and $_notice.hours>><br><<= lanSwitch($_notice.hours)>><</if>>
-        <<if $_case.stage is 'identified'>><br><<lanSwitch 'You can tell Grant where you saw them.' '可以向格兰特提供线索。'>><</if>>
+        <span class='lblue'><<= lanSwitch($_notice.place)>></span><<if $_notice.hours>> · <<= lanSwitch($_notice.hours)>><</if>><br>
+        <<set $_due to new DateTime($_case.due)>>
+        <<lanSwitch 'Due ' '截止：'>><<deadwood-reblooms-date $_due>> <<ampm $_due.hour $_due.minute>> | <<printmoney $_notice.fee>>
+        <<if $_case.crew>> | <<lanSwitch 'Your share' '你的分成'>> <<= 100 - _street.crew.cut>>%<</if>>
+        <<if $_case.stage is 'identified'>><br><<lanSwitch 'Tell Grant where you saw them' '向格兰特提供线索'>> | <<printmoney $_work.fee>><</if>>
       <</if>>
-    </li>
-  <</if>>
+    <</deadwood-reblooms-card>>
+  </li>
 <</widget>>
 
 :: Deadwood Reblooms Street Bounties
@@ -111,7 +112,7 @@
   <<lanLink ['Give up', '放弃追查'] _return_to>><<run _work.abandon()>><</lanLink>>
 <<elseif _case.stage is 'identified'>>
   <<= lanSwitch(_notice.sighting)>><br><br>
-  <<lanLink ['Persuade them to come quietly', '劝对方去警察局'] 'Deadwood Reblooms Street Bounty'>><<run _work.confront($englishSuccess)>><</lanLink>><<englishdifficulty 1 _notice.english>><br>
+  <<lanLink `_notice.appeal ?? ['Persuade them to come quietly', '劝对方去警察局']` 'Deadwood Reblooms Street Bounty'>><<run _work.confront($englishSuccess)>><</lanLink>><<englishdifficulty 1 _notice.english>><br>
   <<if _case.id is 'assault'>>
     <<lanLink ['Block their way', '拦住去路'] 'Deadwood Reblooms Street Fight'>><<run _work.fight()>><</lanLink>><br>
   <<else>>
@@ -123,7 +124,11 @@
   <<lanLink ['Give chase', '追上去'] 'Deadwood Reblooms Street Fight'>><<run _work.fight()>><</lanLink>><br>
   <<lanLink ['Let them go', '放走对方'] _return_to>><<run _work.abandon()>><</lanLink>>
 <<elseif _case.stage is 'wounded'>>
-  <<lanSwitch 'The docker crouches beside the wounded suspect. "Give me a hand here!"' '码头工人在伤者身旁蹲下。“过来搭把手！”'>><br><br>
+  <<if _case.id is 'assault'>>
+    <<lanSwitch 'The docker crouches beside the wounded suspect. "Give me a hand here!"' '码头工人在伤者身旁蹲下。“过来搭把手！”'>>
+  <<else>>
+    <<lanSwitch 'A dark patch spreads across the suspect’s clothes. Someone calls out for an ambulance.' '嫌疑人衣服上的血迹越来越大。有人喊着要叫救护车。'>>
+  <</if>><br><br>
   <<hospitalicon>><<lanLink ['Call an ambulance (0:30)', '叫救护车 (0:30)'] $passage>><<run _work.escort()>><<endevent>><</lanLink>>
 <<elseif _case.stage is 'settlement'>>
   <<lanSwitch 'The paramedics lift the stretcher into the ambulance. An officer takes down your name. "Pick up your money at the station."' '医护人员把担架抬上救护车。警员记下你的名字。“赏金去警察局领。”'>><br><br>
