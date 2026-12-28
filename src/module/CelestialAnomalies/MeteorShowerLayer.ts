@@ -35,9 +35,7 @@ export default function applyMeteorShowerLayer(): void {
         if (this.emitter) return;
 
         // 粒子帧数随设备变化，绘制时不推进核心随机序列。
-        const { rand } = maplebirch.tool;
-        const { seed } = maplebirch.get('DeadwoodReblooms')!;
-        const random = rand.create({ seed: rand.seedOf(`${seed}:meteor:particles:${this.rate}`) });
+        const random = maplebirch.get('DeadwoodReblooms')!.rand(`meteor:particles:${this.rate}`);
         const { width, height } = this.canvas.element;
         const scale = Math.clamp(Math.sqrt(width / 32), 1, 5);
         this.emitter = new Weather.Renderer.ParticleEmitter(this.canvas.ctx, {

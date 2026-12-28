@@ -152,7 +152,7 @@ export default class Growth {
   }
 
   public day(days: number, midnight: number): void {
-    if (days <= 0 || V.statFreeze || V.frozenValues || V.replayScene) return;
+    if (days <= 0 || this.tower.frozen) return;
     for (const child of this.tower.all) {
       const location = child.development.location;
       if (location !== 'tower' && location !== 'otherNest') continue;

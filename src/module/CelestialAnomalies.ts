@@ -10,9 +10,7 @@ import applyMeteorShowerLayer from './CelestialAnomalies/MeteorShowerLayer';
 
 export default class CelestialAnomalies implements Module {
   public static sample(kind: 'eclipse' | 'meteor' | 'aurora', date: DateTime, odds: number) {
-    const { rand } = maplebirch.tool;
-    const { seed } = maplebirch.get('DeadwoodReblooms')!;
-    const random = rand.create({ seed: rand.seedOf(`${seed}:${kind}:${date.timeStamp}`) });
+    const random = maplebirch.get('DeadwoodReblooms')!.rand(`${kind}:${date.timeStamp}`);
     if (random.int(1, odds) === 1) return maplebirch.numpy.random.from(random);
   }
 
@@ -43,16 +41,10 @@ export default class CelestialAnomalies implements Module {
     const options = V.options?.maplebirch?.CelestialAnomalies;
     const now = Time.date.timeStamp;
     const events: { kind: 'eclipse' | 'meteor' | 'rainbow' | 'aurora'; start: number; end: number }[] = [];
-    if (options?.SolarEclipse) {
-      for (const event of this.eclipse.stored) {
-        const midnight = new DateTime(event.year, event.month, event.day).timeStamp;
-        if (midnight + event.end < now) continue;
-        events.push({ kind: 'eclipse', start: midnight + event.start, end: midnight + event.end });
-        break;
-      }
-    }
+    const eclipse = this.eclipse.next;
+    if (eclipse) events.push({ kind: 'eclipse', ...eclipse });
     const meteor = this.meteor.next;
-    if (meteor) events.push({ kind: 'meteor', start: meteor.start, end: meteor.end });
+    if (meteor) events.push({ kind: 'meteor', ...meteor });
     const rainbow = options?.Rainbow && V.CelestialAnomalies.stored.rainbow.find(event => event.end > now);
     if (rainbow) events.push({ kind: 'rainbow', ...rainbow });
     const aurora = this.aurora.next;
@@ -64,14 +56,10 @@ export default class CelestialAnomalies implements Module {
     const deadwoodreblooms = this.core.get('DeadwoodReblooms')!;
     const defaults = this.core.yaml.load(yaml) as { state: typeof V.CelestialAnomalies; options: Record<string, boolean> };
     this.core.var.options.define('CelestialAnomalies', defaults.options);
-    this.core.on(':variable', () => {
-      V.CelestialAnomalies = this.core.utils.fill(V.CelestialAnomalies ?? {}, defaults.state);
-      const { stored } = V.CelestialAnomalies;
-      if (!Array.isArray(stored.rainbow)) {
-        V.CelestialAnomalies.rain = stored.rainbow;
-        stored.rainbow = [];
-      }
-      this.refresh(true);
+    this.core.on(':variable', source => {
+      this.core.utils.fill(V, { CelestialAnomalies: defaults.state });
+      // 原版在 variablesStart2 才设置开局日期并生成天气。
+      if (source !== 'gameStartOnly') this.refresh(true);
     });
     this.core.dynamic.Time.add('onDay', 'deadwood-reblooms:celestial-calendar', { action: () => this.refresh(), exact: true });
     this.core.dynamic.Time.add('onTimeTravel', 'deadwood-reblooms:celestial-calendar', {

@@ -1,25 +1,15 @@
 import type CelestialAnomalies from '../CelestialAnomalies';
 
-export interface MeteorShowerStored {
-  date: { year: number; month: number; day: number; midnight: number };
-  start: number;
-  end: number;
-}
-
 // 天气描述与流星生成频率共用渐强、盛期、渐弱三个时段。
 const stages = [0, 0.2, 0.8, 1];
 
 export default class MeteorShower {
   public constructor(private readonly sky: typeof CelestialAnomalies) {}
 
-  public get stored(): MeteorShowerStored[] {
-    return V.CelestialAnomalies?.stored?.meteor_shower ?? [];
-  }
-
   public get next() {
     if (!V.options?.maplebirch?.CelestialAnomalies?.MeteorShower) return;
     const now = Time.date.timeStamp;
-    return this.stored.find(event => event.end >= now && (event.start > now || !Weather.bloodMoon));
+    return V.CelestialAnomalies?.stored?.meteor_shower.find(event => event.end >= now && (event.start > now || !Weather.bloodMoon));
   }
 
   private get ongoing() {
@@ -56,8 +46,7 @@ export default class MeteorShower {
       const start = night.timeStamp + random.integers(0, 36) * 300;
       const minutes = Math.clamp(Math.round(random.normal(270, 40) / 5) * 5, 210, 360);
       const end = start + minutes * 60;
-      if (end < now) return;
-      return { date: { year: night.year, month: night.month, day: night.day, midnight: night.midnight.timeStamp }, start, end };
+      if (end >= now) return { start, end };
     });
   }
 }

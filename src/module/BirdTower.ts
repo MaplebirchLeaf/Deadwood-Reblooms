@@ -73,7 +73,7 @@ class BirdTower extends Flock implements Module {
     this.debug.register();
     core.dynamic.State.add('gate', 'deadwood-reblooms-birdtower-return', {
       extra: { passage: ['Bird Tower'] },
-      cond: () => !V.replayScene && !V.statFreeze && !V.frozenValues,
+      cond: () => !this.frozen,
       action: () => {
         const children = this.all;
         for (const child of children) this.growth.init(child);
@@ -83,7 +83,7 @@ class BirdTower extends Flock implements Module {
     });
     core.dynamic.State.add('gate', 'deadwood-reblooms-birdtower-build', {
       extra: { passage: ['Bird Tower Build'] },
-      cond: () => !V.replayScene && !V.statFreeze && !V.frozenValues,
+      cond: () => !this.frozen,
       output: 'deadwood-reblooms-birdtower-nest-growth'
     });
     core.dynamic.Time.add('onDay', 'deadwood-reblooms-birdtower-day', {
@@ -96,7 +96,7 @@ class BirdTower extends Flock implements Module {
     });
     core.dynamic.Time.add('onAfter', 'deadwood-reblooms-birdtower-hunt', {
       action: ({ diffSeconds = 0 }) => {
-        if (V.replayScene || V.statFreeze || V.frozenValues || diffSeconds <= 0 || !V.childRecords?.length) return;
+        if (this.frozen || diffSeconds <= 0 || !V.childRecords?.length) return;
         const minute = TimeConstants.secondsPerMinute;
         for (const child of V.childRecords as HawkChild[]) {
           if (child.species !== 'hawk' || child.development.activity !== 'hunting') continue;
@@ -178,7 +178,7 @@ class BirdTower extends Flock implements Module {
   }
 
   public trainAdoptee(): HawkChild | undefined {
-    if (this.falconer || !(V.bird.hunts.lootAmount > 0) || V.replayScene || V.statFreeze || V.frozenValues) return;
+    if (this.falconer || !(V.bird.hunts.lootAmount > 0) || this.frozen) return;
     const child = this.adoptee;
     if (!child || !this.hunt.ids.includes(child.childId) || child.development.activity === 'hunting') return;
     this.state.seen.adopted_hunt = true;
@@ -239,7 +239,7 @@ class BirdTower extends Flock implements Module {
   public settleOrphanRing(choice: 'antique' | 1 | 2): void {
     const { ring, seen } = this.state;
     const hunt = V.bird?.hunts;
-    if (!seen.orphan_nest || !this.hasOrphan || !hunt?.loot || ring.taken || ring.kept || V.replayScene || V.statFreeze || V.frozenValues) return;
+    if (!seen.orphan_nest || !this.hasOrphan || !hunt?.loot || ring.taken || ring.kept || this.frozen) return;
 
     if (choice === 'antique') {
       if (V.museumAntiques?.antiques?.antiquegoldring !== 'notFound') return;

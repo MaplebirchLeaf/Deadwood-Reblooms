@@ -59,10 +59,6 @@ export default class Rainbow {
 
     const types = Weather.genSettings.weatherTypes;
     const horizon = Math.min(points.at(-1).timestamp, V.weatherObj.fogKeypoints?.at(-1)?.timestamp ?? Infinity);
-    const eclipses = sky.stored.solar_eclipse.map(event => {
-      const midnight = new DateTime(event.year, event.month, event.day).timeStamp;
-      return { start: midnight + event.start, end: midnight + event.end };
-    });
     const step = 300;
     let time = Math.ceil(now / step) * step;
     let span = { start: ongoing?.start ?? time, end: time };
@@ -87,7 +83,7 @@ export default class Rainbow {
         const cloud = from.overcast + delta * (delta > 0 ? Math.min(1, fraction / 0.75) : fraction);
         const overcast = Math.max(weather.overcast, Math.round(cloud * 100) / 100);
         if (!this.visible(date, weather, overcast, rain) || Weather.getBloodMoon(date)) continue;
-        if (V.options.maplebirch.CelestialAnomalies.SolarEclipse && eclipses.some(event => event.start <= time && time <= event.end)) continue;
+        if (V.options.maplebirch.CelestialAnomalies.SolarEclipse && sky.stored.solar_eclipse.some(event => event.start <= time && time <= event.end)) continue;
         if (span.end !== time) {
           if (events.length === 4) return;
           span = { start: time, end: time };

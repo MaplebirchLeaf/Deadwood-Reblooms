@@ -18,6 +18,10 @@ export default class Flock {
     return V.BirdTower;
   }
 
+  public get frozen(): boolean {
+    return !!(V.replayScene || V.statFreeze || V.frozenValues);
+  }
+
   public get all(): HawkChild[] {
     return ((V.childRecords ?? []) as HawkChild[]).filter(child => child.species === 'hawk' && childIsBorn(child));
   }

@@ -6,7 +6,7 @@ export default class Windbreak {
   public constructor(private readonly tower: BirdTower) {}
 
   private get ready(): boolean {
-    return V.location === 'tower' && !V.combat && !V.possessed && !V.replayScene && !V.statFreeze && !V.frozenValues && !V.eventforced && !V.nextPassage && !V.nextPassageCheck;
+    return V.location === 'tower' && !V.combat && !V.possessed && !this.tower.frozen && !V.eventforced && !V.nextPassage && !V.nextPassageCheck;
   }
 
   private get awake(): boolean {

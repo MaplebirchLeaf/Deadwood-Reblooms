@@ -20,8 +20,6 @@ import type DeadwoodReblooms from '../src/module/DeadwoodReblooms';
 import type MoreLoveInterestsAndNPCAvatars from '../src/module/MoreLoveInterestsAndNPCAvatars';
 import type IncantationCheatCollection from '../src/module/IncantationCheatCollection';
 import type CelestialAnomalies from '../src/module/CelestialAnomalies';
-import type { SolarEclipseStored } from '../src/module/CelestialAnomalies/SolarEclipse';
-import type { MeteorShowerStored } from '../src/module/CelestialAnomalies/MeteorShower';
 
 type DebugEvent = { link: [string, string]; widgets: string[] };
 type SkyWindow = { start: number; end: number };
@@ -92,8 +90,8 @@ declare module 'twine-sugarcube/userdata' {
     };
     CelestialAnomalies: {
       stored: {
-        solar_eclipse: SolarEclipseStored[];
-        meteor_shower: MeteorShowerStored[];
+        solar_eclipse: SkyWindow[];
+        meteor_shower: SkyWindow[];
         rainbow: SkyWindow[];
         aurora: SkyWindow[];
       };
