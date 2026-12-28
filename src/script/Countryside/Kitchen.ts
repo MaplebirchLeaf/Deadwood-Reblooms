@@ -7,7 +7,13 @@ const products = new Set([...Object.keys(lessons), ...additions.map(recipe => re
 
 export default function Kitchen(core: typeof maplebirch): void {
   const catalog = core.tool.patch.foodstuff;
-  for (const [key, item] of Object.entries(core.yaml.load(foodstuff) as typeof catalog.data)) catalog.add(key, item);
+  const supermarket: Record<string, { amount: number }> = {};
+  for (const [key, item] of Object.entries(core.yaml.load(foodstuff) as typeof catalog.data)) {
+    if (catalog.add(key, item) && item.shop?.available_in?.includes('supermarket')) supermarket[key] = { amount: 0 };
+  }
+  // 原版在框架同步库存之前读取超市商品。只补物品条目，让原版按售价计算首次进货量。
+  core.tool.macro.before('backComp', () => core.utils.fill(V, { foodstuff: supermarket }), ':storyinit');
+
   for (const recipe of additions) {
     const name = recipe.name[0].toLowerCase();
     const label = recipe.name[1];

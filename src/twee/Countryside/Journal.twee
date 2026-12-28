@@ -1,34 +1,61 @@
 :: Deadwood Reblooms Countryside Journal Widgets [widget]
 
 <<widget 'deadwood-reblooms-countryside-journal'>>
+  <<set _countryside_mod to maplebirch.get('Countryside')>>
+  <<if !_countryside_mod>><<exit>><</if>>
   <<deadwood-reblooms-journal 'Countryside' '田园纪事' '<<farmicon>>'>>
     <<deadwood-reblooms-orchard-staff-journal>>
-    <<deadwood-reblooms-orchard-orders-journal>>
+    <<if _countryside_mod.orchard.shop.status is 'pending'>>
+      <<deadwood-reblooms-order-journal $Countryside.orchard.order "Robin's drinks shop" '罗宾的饮品店'>>
+    <</if>>
+    <<set _farm_order to $Countryside.orchard.farm_contract>>
+    <<if _farm_order?.freight or (_farm_order?.status is 'pending' and Time.days lte _farm_order.deadline)>>
+      <<deadwood-reblooms-order-journal _farm_order "Alex's farm" '艾利克斯的农场'>>
+    <</if>>
+    <<set _cafe_order to _countryside_mod.cafe.order>>
+    <<if _cafe_order>>
+      <<deadwood-reblooms-order-journal _cafe_order 'Sam · Ocean Breeze Cafe' '萨姆 · 海风咖啡馆'>>
+    <</if>>
     <<deadwood-reblooms-orchard-winery-journal>>
     <<deadwood-reblooms-farm-partnership-journal>>
     <<deadwood-reblooms-countryside-other-journal>>
   <</deadwood-reblooms-journal>>
 <</widget>>
 
+<<widget 'deadwood-reblooms-order-journal'>>
+  <<set _delivery_order to _args[0]>>
+  <li class="deadwood-reblooms-journal-entry">
+    <<deadwood-reblooms-card _args[1] _args[2]>>
+      <<if _delivery_order.freight>>
+        <<deadwood-reblooms-orchard-shipment _delivery_order>>
+      <<else>>
+        <<set $_ready to Math.min(_delivery_order.amount, _countryside_mod.inventory.forOrder(_delivery_order)), $_total to _delivery_order.price * _delivery_order.amount>>
+        <<foodstufficon _delivery_order.type>><<= setup.foodstuff[_delivery_order.type].singular>>
+        <span @class="$_ready is _delivery_order.amount ? 'green' : 'red'"><<= $_ready>> / <<= _delivery_order.amount>></span> | <<printmoney $_total>><br>
+        <<lanSwitch 'Due ' '截止：'>><span class='lblue'><<deadwood-reblooms-journal-date _delivery_order.deadline>></span>
+        <<if _delivery_order is $Countryside.orchard.order>>
+          <<set $_shop to maplebirch.get('Romance')?.robin.shop>>
+          <<if !$_shop or !$Romance?.robin?.shop>>
+            <br><<lanSwitch 'The shop is closed. The fruit will be held until the order expires.' '饮品店暂不收货，水果会留到订单到期。'>>
+          <<elseif $_ready is _delivery_order.amount>>
+            <br><<if $_shop.affords($_total / 100)>><<lanSwitch 'Take the fruit to Robin at the shop.' '等罗宾在店时送过去。'>>
+            <<else>><span class='orange'><<lanSwitch 'There isn’t enough in the till to pay for the fruit.' '店里的钱还不够付这笔货款。'>></span><</if>>
+          <</if>>
+        <<elseif _delivery_order is $Countryside.orchard.farm_contract and $_ready is _delivery_order.amount>>
+          <br><<lanSwitch 'Deliver to Alex during farm delivery hours.' '等艾利克斯在农场收货时送过去。'>>
+        <</if>>
+        <<if $_ready lt _delivery_order.amount>><<deadwood-reblooms-order-stock _delivery_order $_ready>><</if>>
+      <</if>>
+    <</deadwood-reblooms-card>>
+  </li>
+<</widget>>
+
 <<widget 'deadwood-reblooms-countryside-other-journal'>>
-  <<set _countryside_mod to maplebirch.get('Countryside')>>
-  <<if !_countryside_mod>><<exit>><</if>>
   <<if Object.keys($Countryside.study).length>>
     <li><<lanSwitch 'School library' '学校图书馆'>> · <<lanSwitch 'Lessons completed' '研习进度'>>
       <<for _subject, _sessions range $Countryside.study>>
         <br><<= maplebirch.t('deadwood-reblooms:countryside:trait:' + _subject + ':name')>> <span class='teal'><<= _sessions>>/<<= _countryside_mod.lessons.sessions>></span>
       <</for>>
-    </li>
-  <</if>>
-  <<set _cafe_order to _countryside_mod.cafe.order>>
-  <<if _cafe_order>>
-    <<set _cafe_ready to Math.min(_cafe_order.amount, _countryside_mod.inventory.forOrder(_cafe_order))>>
-    <li>
-      <<lanSwitch 'Sam at the Ocean Breeze Cafe: ' '海风咖啡馆的萨姆：'>>
-      <<foodstufficon _cafe_order.type>><<= setup.foodstuff[_cafe_order.type].singular>>
-      <span @class="_cafe_ready is _cafe_order.amount ? 'green' : 'red'"><<= _cafe_ready>> / <<= _cafe_order.amount>></span>
-      · <<lanSwitch 'Payment: ' '货款：'>><<printmoney `_cafe_order.price * _cafe_order.amount`>>
-      · <<lanSwitch 'Due: ' '截止：'>><span class='blue'><<deadwood-reblooms-journal-date _cafe_order.deadline>></span>
     </li>
   <</if>>
   <<set _apiary to _countryside_mod.apiary, _apiary_state to _apiary?.state>>

@@ -64,8 +64,15 @@ export default class Countryside implements Module {
       this.orchard.growth.expand();
     });
     this.orchard.preInit();
-    this.berries.preInit();
-    this.mushrooms.preInit();
+    // 农场浆果随果园逐日采收，住宅浆果和各处菌床才在这里推进。
+    const { mushrooms } = this;
+    const beds = [...Object.values(this.berries.gardens), mushrooms, mushrooms.eden, mushrooms.wolf, mushrooms.lakeside];
+    const grow = () => {
+      if (!V.Countryside || !V.alexFarm) return;
+      for (const bed of beds) bed.advance();
+    };
+    core.dynamic.Time.add('onDay', 'deadwood-reblooms-beds-growth', { exact: true, action: grow });
+    core.dynamic.Weather.add('deadwood-reblooms-beds-rain', { precip: 'rain', onEnter: grow });
     for (const { id, ...config } of achievements) {
       if (id === 'Deadwood Reblooms Orchard Supply' && !core.get('Romance')) continue;
       core.tool.patch.feats.add(id, config);

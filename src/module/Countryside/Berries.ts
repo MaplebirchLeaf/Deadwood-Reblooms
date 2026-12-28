@@ -125,11 +125,6 @@ export default class Berries extends BerryBed {
     super(countryside);
   }
 
-  public preInit(): void {
-    // 农场浆果随果园逐日生长，先采收再算下一天。住宅花园仍按原来的日程。
-    this.observe('berries', Object.values(this.gardens));
-  }
-
   public gather(): Partial<Record<Berry, number>> {
     const kept: Partial<Record<Berry, number>> = {};
     for (const index of this.state.plots.keys()) {

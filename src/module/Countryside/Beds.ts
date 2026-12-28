@@ -33,16 +33,6 @@ export default abstract class Beds<Crop extends string> {
   public abstract get state(): BedState<Crop>;
   public abstract get available(): boolean;
 
-  protected observe(key: string, beds: Beds<Crop>[]): void {
-    const { dynamic } = this.countryside.core;
-    const advance = () => {
-      if (!V.Countryside || !V.alexFarm) return;
-      for (const bed of beds) bed.advance();
-    };
-    dynamic.Time.add('onDay', `deadwood-reblooms-${key}-growth`, { exact: true, action: advance });
-    dynamic.Weather.add(`deadwood-reblooms-${key}-rain`, { precip: 'rain', onEnter: advance });
-  }
-
   protected get workOpen(): boolean {
     return this.countryside.canTend() && !V.possessed && !V.nextPassage && !V.nextPassageCheck && !V.eventforced;
   }

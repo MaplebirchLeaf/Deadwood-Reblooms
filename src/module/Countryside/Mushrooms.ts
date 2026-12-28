@@ -95,10 +95,6 @@ export default class Mushrooms extends MushroomBed {
     super(countryside, 'Deadwood Reblooms Mushroom Beds');
   }
 
-  public preInit(): void {
-    this.observe('mushrooms', [this, this.eden, this.wolf, this.lakeside]);
-  }
-
   public get state(): MushroomState {
     return this.saved;
   }
