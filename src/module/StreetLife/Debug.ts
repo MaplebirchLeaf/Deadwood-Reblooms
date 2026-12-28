@@ -19,7 +19,7 @@ export default class StreetDebug {
           ? [
               ['Tactical backpack · Draw a weapon', '战术背包 · 战斗取物', 'draw'],
               ['Bounty · Knife and handgun', '悬赏 · 小刀与手枪', 'paired'],
-              ['Bounty · Rifle and hiking backpack', '悬赏 · 步枪与登山背包', 'longarm'],
+              ['Bounty · Two-handed rifle', '悬赏 · 双手持步枪', 'longarm'],
               ['Bounty · Gun in the off hand', '悬赏 · 副手持枪', 'offhand']
             ]
           : []),
@@ -220,7 +220,7 @@ export default class StreetDebug {
     if (id !== 'hunter') V.athletics = 1000;
     if (id === 'longarm') {
       V.StreetLife.ammo.rifle = 4;
-      core.SugarCube.Wikifier.wikifyEval('<<generalWear "handheld" "rifle">><<generalWear "handheld_left" "hiking backpack" "blue">>');
+      core.SugarCube.Wikifier.wikifyEval('<<generalWear "handheld" "rifle">>');
       return;
     }
     V.StreetLife.ammo.handgun = 3;

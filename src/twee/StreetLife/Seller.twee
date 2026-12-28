@@ -14,8 +14,9 @@
   <<unset $tempDisable $shopListStartCount $clothes_choice>>
   <<set $_street to maplebirch.get('StreetLife')>>
   <<if $_street?.available>>
+    <span class='lblue'><<lanSwitch 'Cash only.' '只收现金。'>></span><br>
     <<if $tryOn.value gt 0>>
-      <<lanSwitch 'Total: ' '合计：'>><<printmoney $tryOn.value>><br>
+      <<lanSwitch 'Total: ' '合计：'>><<printmoney `$_street.price($tryOn.value, 'clothes')`>><br>
       <<icon 'hanger.png'>><<lanLink ['Return the items', '归还物品'] $passage>><<clothingReset>><</lanLink>><br>
       <<if $_street.weapons.afford($tryOn.value)>>
         <<sendItemsToDropdown>>
@@ -38,7 +39,7 @@
             <<lanLink $_label $passage>><<run maplebirch.get('StreetLife').weapons.restock($_id)>><</lanLink>>
           <<else>>
             <span class='grey'><<= $_label>></span>
-          <</if>> - <<printmoney $_box.cost>> | <<lanSwitch 'Owned: ' '持有：'>><span class='teal'><<= $StreetLife.ammo[$_id]>></span><br>
+          <</if>> - <<printmoney `$_street.price($_box.cost, 'clothes')`>> | <<lanSwitch 'Owned: ' '持有：'>><span class='teal'><<= $StreetLife.ammo[$_id]>></span><br>
         <</capture>>
       <</for>>
     <</if>><br>

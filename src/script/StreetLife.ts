@@ -1,13 +1,12 @@
-import Clothes from './StreetLife/Clothes';
+import Shop from './StreetLife/Shop';
 import Combat from './StreetLife/Combat';
 import Grip from './StreetLife/Grip';
 import Grant from './StreetLife/Grant';
 
 export default function StreetLife(core: typeof maplebirch): void {
   const { tool } = core;
-  Clothes(core);
-  const street = core.get('StreetLife');
-  if (!street) return;
+  const street = core.get('StreetLife')!;
+  Shop(core);
   tool.macro.after('crimeDown', () => street.inquiry.prune());
   // 只在原版已投放通缉照的事件池内参与抽取，保留原有的海报和警察事件。
   tool.macro.after(

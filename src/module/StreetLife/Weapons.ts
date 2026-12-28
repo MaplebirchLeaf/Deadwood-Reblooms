@@ -22,7 +22,7 @@ export default class Weapons {
   }
 
   public get armed(): boolean {
-    return !!(this.held('right')?.streetWeapon || this.held('left')?.streetWeapon);
+    return !!(this.held('right') || this.held('left'));
   }
 
   private target(hand: 'left' | 'right') {
@@ -47,31 +47,31 @@ export default class Weapons {
 
   public attack(hand: 'left' | 'right') {
     const weapon = this.held(hand);
-    if (!weapon) return;
+    if (!weapon || (weapon.holdPosition === 'idle_both' && (hand !== 'right' || V.leftarm !== 0 || V.worn.handheld_left?.index))) return;
     const target = this.target(hand);
     if (!target) return;
     const { index, npc } = target;
     const gun = weapon.streetWeapon;
+    const undead = npc.fullDescription === 'Ivory Wraith' || ['deadwood_reblooms_ship_undead', 'deadwood_reblooms_harbour_ghost', 'deadwood_reblooms_coin_guard'].includes(npc.per ?? '');
     if (!gun) {
-      if (weapon.streetMelee > 0 || weapon.variable === 'street_stunner') return { weapon, index, npc };
+      if (weapon.streetMelee > 0 || weapon.variable === 'street_stunner') return { weapon, index, npc, crime: undead ? 0 : weapon.streetMelee ? 100 : 50 };
       return;
     }
     const rounds = V.StreetLife.ammo[gun.ammo];
     if (!(rounds > 0)) return;
     const shots = Math.min(gun.shots, rounds);
-    const aim = Math.clamp(0.6 + Math.clamp(V.stat_shoot / 1000, 0, 1) * 0.4 - Math.clamp(V.pain / 100, 0, 1) * 0.1, 0.6, 1);
-    const undead = npc.fullDescription === 'Ivory Wraith' || ['deadwood_reblooms_ship_undead', 'deadwood_reblooms_harbour_ghost', 'deadwood_reblooms_coin_guard'].includes(npc.per ?? '');
+    const aim = Math.clamp(0.6 + Math.clamp((V.stat_shoot + V.StreetLife.shooting) / 1000, 0, 1) * 0.4 - Math.clamp(V.pain / 100, 0, 1) * 0.1, 0.6, 1);
     return { weapon, index, npc, rounds, shots, aim, crime: undead ? 0 : gun.crime };
   }
 
   public afford(cost: number): boolean {
-    return this.street.core.get('Finance')?.payment.canPay(cost, 'clothes') ?? V.money >= cost;
+    return V.money >= this.street.price(cost, 'clothes');
   }
 
   public restock(id: string): void {
     const box = this.ammo[id];
     if (!this.street.available || !this.afford(box.cost)) return;
-    this.street.core.SugarCube.Wikifier.wikifyEval(`<<money -${box.cost} 'clothes'>>`);
+    this.street.core.SugarCube.Wikifier.wikifyEval(`<<money -${box.cost} 'clothes' \`{cashOnly:true}\`>>`);
     V.StreetLife.ammo[id] += box.count;
   }
 }

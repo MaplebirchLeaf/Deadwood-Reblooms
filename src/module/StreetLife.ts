@@ -3,6 +3,7 @@ import convertStreetLife from '@/migrations/StreetLife';
 import yaml from '@/assets/State/StreetLife.yaml';
 import reactions from '@/assets/StreetLife/reactions.yaml';
 import Reactions from './DeadwoodReblooms/Reactions';
+import Payment from './Finance/Banking/Payment';
 import Crew from './StreetLife/Crew';
 import Jobs, { type Stage, type Shift } from './StreetLife/Jobs';
 import Freight, { type Consignment } from './StreetLife/Freight';
@@ -17,6 +18,7 @@ import Races, { type RaceRecord } from './StreetLife/Races';
 import Debug from './StreetLife/Debug';
 
 export interface StreetLifeState {
+  shooting: number;
   ammo: Record<string, number>;
   hunted_until: number;
   races: RaceRecord;
@@ -32,6 +34,7 @@ export interface StreetLifeState {
 
 export default class StreetLife implements Module {
   public readonly defaults: StreetLifeState;
+  public readonly price = Payment.price;
   public readonly weapons = new Weapons(this);
   public readonly hunters = new Hunters(this);
   public readonly races = new Races(this);

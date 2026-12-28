@@ -1,5 +1,18 @@
 :: Deadwood Reblooms Street Weapon Widgets [widget]
 
+<<widget 'deadwood-reblooms-street-weapon-warning'>>
+  <<if !maplebirch.get('StreetLife').weapons.armed>><<exit>><</if>>
+  <<if $passage is 'Asylum Intro'>>
+    <<lanSwitch 'An orderly takes the weapon out of your hands.' '护工拿走了你手里的武器。'>><br><br>
+  <<elseif !$eventforced and !$combat and $exposed lte 0>>
+    <<if $passage is 'Hospital Foyer'>>
+      <<lanSwitch 'The receptionist eyes your weapon. “Put that away. You’re frightening the patients.”' '接待员盯着你手里的武器。“快收起来，病人都吓着了。”'>><br><br>
+    <<elseif ['morning','lunch','afternoon'].includes($schoolstate)>>
+      <<lanSwitch 'A pupil spots your weapon and backs away. “Are you mad? What if a teacher sees?”' '一个学生瞧见你手里的武器，连忙退了几步。“你疯了？让老师看见怎么办？”'>><br><br>
+    <</if>>
+  <</if>>
+<</widget>>
+
 <<widget 'deadwood-reblooms-street-draw'>>
   <<set $_item to maplebirch.get('StreetLife').weapons.quick(_args[0], true)>>
   <<if $_item>>
@@ -14,6 +27,7 @@
   <<set $_weapon to $_attack.weapon, $_npc to $_attack.npc, $_gun to $_weapon.streetWeapon, $_damage to 0>>
   <<if $_gun>>
     <<set $StreetLife.ammo[$_gun.ammo] -= $_attack.shots>>
+    <<set $StreetLife.shooting to Math.min(1000, $StreetLife.shooting + 2 * $_attack.shots)>>
     <<if $_attack.shots gt 1>>
       <<= lanSwitch('You fire ' + $_attack.shots + ' shots from your ' + $_weapon.name + ' in quick succession. Your attacker staggers back.', '你用' + $_weapon.cn_name_cap + '连开了' + $_attack.shots + '枪。袭击者踉跄着后退。')>>
     <<else>>
@@ -21,7 +35,6 @@
     <</if>>
     <<set $_max to $enemyno gte 2 ? $_npc.healthmax : $enemyhealthmax>>
     <<set $_damage to ($_gun.damage + $_max * $_gun.damage_percent / 100) * $_attack.shots * $_attack.aim, $enemyanger += 30>>
-    <<if $_attack.crime>><<crimeUp $_attack.crime 'assault'>><</if>>
     <<if $StreetLife.bounty?.stage is 'fight' and $_attack.index is 0 and $_npc.per is maplebirch.get('StreetLife').bounties.key>>
       <<set $_npc.deadwoodGunshot to true>>
     <</if>>
@@ -46,7 +59,9 @@
     <</switch>>
     <<defiance $_weapon.streetMelee $_attack.index>>
   <</if>>
+  <<if $_attack.crime>><<crimeUp $_attack.crime 'assault'>><</if>>
   <<if $_damage gt 0>>
+    <!-- 多人战由神殿模块在 npcdamage 内计算驱邪加成。 -->
     <<if $enemyno lt 2 and maplebirch.get('Temple')>>
       <<set $_damage to maplebirch.get('Temple').duties.exorcism.damage($_npc, $_damage)>>
     <</if>>

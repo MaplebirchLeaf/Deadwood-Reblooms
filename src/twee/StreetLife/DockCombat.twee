@@ -81,16 +81,23 @@
 <</widget>>
 
 :: Deadwood Reblooms Street Dock Combat [DefaultCombat]
+<<effects>>
 <<if $combat isnot 1 or !['chase', 'fight'].includes(($StreetLife.raid || $StreetLife.heist)?.stage)>>
   <<if $StreetLife.raid?.stage>>
     <<lanLink ['Next', '继续'] 'Deadwood Reblooms Street Raid Lost'>><<run maplebirch.get('StreetLife').raids.cancel()>><</lanLink>>
   <<elseif $StreetLife.heist>>
     <<lanLink ['Next', '继续'] 'Deadwood Reblooms Street Dock Result'>><</lanLink>>
+  <<elseif $StreetLife.raid?.id is 'casino' and $StreetLife.raid.step is 'plan'>>
+    <<if $nextPassage>>
+      <span id='next'><<lanLink ['Next', '继续'] 'Deadwood Reblooms Finance Casino'>><</lanLink>></span>
+    <<else>>
+      <<lanSwitch 'You lose your chance to get through the door. Wren slips back into the crowd.' '你错过了进门的机会。伦恩转身混进了人群。'>><br><br>
+      <<lanLink ['Back to the casino', '回到赌馆'] 'Deadwood Reblooms Finance Casino'>><<endevent>><</lanLink>>
+    <</if>>
   <<else>>
     <<lanLink ['Next', '继续'] 'Pub Landry'>><<set $phase to 1>><</lanLink>>
   <</if>><<exit>>
 <</if>>
-<<effects>>
 <<if !$nextPassage and !$nextPassageCheck>>
   <<if $passagePrev is 'Deadwood Reblooms Street Warehouse'>>
     <<lanSwitch 'The lock tears out of the wood. Your mates wheel the crate out through the splintered door. <span class="red">A guard tackles you from behind.</span>' '门锁连着一块木头飞了出去。同伙刚把箱子推出门，<span class="red">一个保安就从背后把你扑倒了。</span>'>><br><br>

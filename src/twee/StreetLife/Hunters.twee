@@ -56,14 +56,14 @@
   <<option 'EN'>>
     "Excuse me. You've dropped something." You look down. A boot slides between your feet.<br>
     <<if maplebirch.get('StreetLife').weapons.armed>>
-      <<He>> glances at your gun and takes a step back. "Easy. They only pay me if you make it to the station."
+      <<He>> glances at your weapon and takes a step back. "Easy. They only pay me if you make it to the station."
     <<else>>
       <<He>> catches you by the sleeve. "There you are. I've been up and down this bloody street eight times."
     <</if>>
   <<option 'CN'>>
     “劳驾，你掉东西了。”你低头一看，一只靴子伸到了你两脚之间。<br>
     <<if maplebirch.get('StreetLife').weapons.armed>>
-      <<He>>瞥见你手里的枪，往后退了一步。“慢着。得把你送到警察局，我才能领钱。”
+      <<He>>瞥见你手里的武器，往后退了一步。“慢着。得把你送到警察局，我才能领钱。”
     <<else>>
       <<He>>一把拽住你的衣袖。“可算逮着你了。我在这条破街上来回走了八趟。”
     <</if>>
@@ -96,7 +96,9 @@
 <<if $nextPassage or $nextPassageCheck or $possessed>>
   <span id='next'><<lanLink ['Next', '继续'] $passage>><</lanLink>></span><<nexttext>>
 <<elseif _combatend or ($pain gte 100 and !$willpowerpain) or ($stalk_end and $stalk_end isnot 'confront')>>
-  <<set _free to ($pain lt 100 or $willpowerpain) and ($enemyhealth lte 0 or ['escaped','hide','ambush','passed'].includes($stalk_end))>>
+  <<set _distracted to $position isnot 'stalk' and $enemyarousalmax gt 0 and $enemyarousal gte $enemyarousalmax>>
+  <<set _free to ($pain lt 100 or $willpowerpain) and (_distracted or $enemyhealth lte 0 or ['escaped','hide','ambush','passed'].includes($stalk_end))>>
+  <<if _free and _distracted>><<lanSwitch 'The hunter’s grip slackens. You twist free.' '赏金猎人的手一松，你趁机挣脱了。'>><br><br><</if>>
   <span id='next'><<lanLink ['Next', '继续'] `_free ? 'Deadwood Reblooms Street Clear' : 'Deadwood Reblooms Street Custody'`>><<deadwood-reblooms-hunter-end>><</lanLink>></span><<nexttext>>
 <<else>>
   <span id='next'><<lanLink ['Next', '继续'] $passage>><<if $stalk_end is 'confront'>><<deadwood-reblooms-street-melee>><</if>><</lanLink>></span><<nexttext>>
@@ -120,4 +122,7 @@
 <<set $location to 'police_station', $outside to 0>>
 <<lanSwitch 'At the station, the hunter puts a crumpled poster on the counter. “Who do I see about the money?”' '到了警察局，赏金猎人把皱巴巴的通缉令往柜台上一摊。“找谁领钱？”'>><br>
 <<lanSwitch '“Back of the queue.” An officer leads you downstairs. <span class="red">The cell door locks behind you.</span>' '“后头排队去。”警员把你带下楼。<span class="red">牢门在你身后上了锁。</span>'>><br><br>
+<<if $worn.handheld.index or $worn.handheld_left?.index>>
+  <span class='red'><<lanSwitch 'The officer takes everything out of your hands.' '警员收走了你手里的东西。'>></span><br><br>
+<</if>>
 <<lanLink ['Wait (1:00)', '等待 (1:00)'] 'Police Cell'>><<pass 1 hour>><<set $leftarm to 'bound', $rightarm to 'bound'>><<handheldruined>><<endevent>><</lanLink>>

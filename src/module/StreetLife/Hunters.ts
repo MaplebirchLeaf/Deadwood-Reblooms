@@ -5,7 +5,7 @@ export default class Hunters {
 
   public get active(): boolean {
     const street = this.street;
-    return V.passage.endsWith(' Street') && street.inquiry.poster && street.available && !street.busy && Time.date.timeStamp >= V.StreetLife.hunted_until;
+    return !V.companion && V.passage.endsWith(' Street') && street.inquiry.poster && street.available && !street.busy && Time.date.timeStamp >= V.StreetLife.hunted_until;
   }
 
   // 只在对方还没堵住去路时，才有机会开走停在这条街上的车。

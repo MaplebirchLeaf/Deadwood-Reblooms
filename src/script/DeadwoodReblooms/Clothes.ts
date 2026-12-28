@@ -1,5 +1,37 @@
-/** 战斗衣物沿用原版移位图，磨损程度与侧栏一致。 */
+/** 服装由框架统一注册，穿戴效果与商店是否营业无关。 */
 export default function Clothes(core: typeof maplebirch): void {
+  core.tool.onInit(() => {
+    setup.shopDetails.weapon ??= {
+      get name() {
+        return lanSwitch('Weapon', '武器');
+      },
+      get desc() {
+        return lanSwitch('Can be used in a fight while held.', '手持时可用于战斗。');
+      },
+      get details() {
+        return lanSwitch('Handguns and submachine guns share ammunition.', '手枪和冲锋枪共用手枪弹。');
+      }
+    };
+  });
+
+  const covered = (options: CanvasModelOptionsData) => {
+    const face = options.worn.face;
+    return options.show_clothes && face?.alpha > 0 && ['street_balaclava', 'street_three_hole_mask'].includes(face.setup?.variable);
+  };
+  core.char.use('pre', options => {
+    if (covered(options)) options.show_hair = false;
+  });
+  core.char.use({
+    'deadwood-reblooms-mask-neck': {
+      animation: 'idle',
+      showfn: covered,
+      srcfn: options => `img/clothes/face/${options.worn.face.setup.variable}/neck.png`,
+      zfn: () => core.char.ZIndices.under_upper - 1,
+      alphafn: options => options.worn.face.alpha,
+      filters: ['worn_face']
+    }
+  });
+
   const wear = {
     head: ['headwear'],
     upper: ['upper', 'upperFrontSleeves'],

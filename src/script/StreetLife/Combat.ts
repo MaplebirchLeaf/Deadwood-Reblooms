@@ -1,6 +1,15 @@
 export default function Combat(core: typeof maplebirch): void {
   const { weapons } = core.get('StreetLife')!;
   const hands = ['left', 'right'] as const;
+  core.tool.addTo('BeforeLinkZone', { widget: 'deadwood-reblooms-street-weapon-warning', passage: ['School Front Courtyard', 'School Rear Courtyard', 'Hospital Foyer'] });
+  core.tool.macro.before(
+    'asylumBind',
+    function () {
+      if (V.passage === 'Asylum Intro' && weapons.armed) new core.SugarCube.Wikifier(this.output, '<<deadwood-reblooms-street-weapon-warning>>');
+    },
+    ':storyinit'
+  );
+
   for (const hand of hands) {
     if (core.get('Equipment'))
       core.combat.actions.reg({
@@ -27,17 +36,35 @@ export default function Combat(core: typeof maplebirch): void {
       color: 'def',
       difficulty: () => {
         const attack = weapons.attack(hand);
-        if (!attack?.shots) return '';
+        if (!attack) return '';
         const { rounds, shots, aim, crime } = attack;
-        const shared = hand === 'right' && weapons.attack('left')?.weapon.streetWeapon?.ammo === attack.weapon.streetWeapon.ammo;
+        const warning = crime ? ' <<combatcrime "assault">>' : '';
+        if (!shots) return (attack.weapon.variable === 'street_stunner' ? lanSwitch('Can free your other arm', '另一条手臂被抓时可用来挣脱') : lanSwitch('Melee attack', '近身攻击')) + warning;
+        const shared = hand === 'right' && V.leftaction === 'streetWeaponleft' && weapons.attack('left')?.weapon.streetWeapon?.ammo === attack.weapon.streetWeapon.ammo;
         let hint = lanSwitch(`${rounds} left · Fires ${shared ? 'up to ' : ''}${shots} round${shots === 1 ? '' : 's'}`, `剩余 ${rounds} 发 · ${shared ? '最多' : ''}消耗 ${shots} 发`);
         if (shared) hint += lanSwitch(' (left hand fires first)', '（左手优先）');
         if (!V.settings.blindStatsEnabled) hint += lanSwitch(' · Damage ', ' · 伤害 ') + Number((aim * 100).toFixed(2)) + '%';
-        return crime ? hint + ' <<combatcrime "assault">>' : hint;
+        return hint + warning;
       },
       effect: `<<deadwood-reblooms-street-weapon '${hand}'>>`
     });
   }
+
+  core.tool.macro.before(
+    'actionsman',
+    function () {
+      if (V.combat !== 1 || V.consensual !== 0 || V.position === 'stalk' || V.finish || T.combatend) return;
+      for (const hand of hands) {
+        const weapon = weapons.held(hand);
+        if (!weapon?.streetWeapon || V.StreetLife.ammo[weapon.streetWeapon.ammo] > 0) continue;
+        const line = document.createElement('div');
+        line.className = 'grey';
+        line.textContent = lanSwitch(`${weapon.name_cap}: out of ammunition.`, `${weapon.cn_name_cap}没有子弹了。`);
+        this.output.append(line);
+      }
+    },
+    ':storyinit'
+  );
 
   // 原版会在两次攻击之间切换目标，不能把已选的攻击转给旁人。
   core.tool.macro.before(

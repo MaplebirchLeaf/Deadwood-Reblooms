@@ -32,5 +32,5 @@ if (maplebirch.get('Countryside')) Countryside(maplebirch);
 if (maplebirch.get('Equipment')) Equipment(maplebirch);
 if (maplebirch.get('BirdTower')) BirdTower(maplebirch);
 if (maplebirch.get('Transport')) Transport(maplebirch);
-StreetLife(maplebirch);
+if (maplebirch.get('StreetLife')) StreetLife(maplebirch);
 if (maplebirch.get('Resolve')) Resolve(maplebirch);

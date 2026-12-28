@@ -91,6 +91,8 @@ export default class Payment {
   }
 
   private static merchant(source: unknown): boolean {
+    // 地下武器商沿用原版试穿和结账宏，消费统计仍归入 clothes。
+    if (source === 'clothes' && V.passage === 'Deadwood Reblooms Street Weapon Shop') return false;
     if (bankingTerms.merchants.locations.includes(String(V.location))) return true;
     if (!(typeof source === 'string' || source instanceof String)) return false;
     const name = String(source);
