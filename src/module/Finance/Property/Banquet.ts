@@ -29,8 +29,6 @@ export interface PropertyBanquetState {
   interrupted: boolean;
 }
 
-const passages = ['Plan', 'Preparation', 'Reception', 'Dinner', 'Farewell', 'End'].map(name => `Deadwood Reblooms Property Banquet ${name}`);
-
 /** 保存宴会进度与宾客记忆，房间、产权、付款、员工和名望沿用既有模块。 */
 export default class PropertyBanquet {
   public readonly guests: Guests;
@@ -41,14 +39,6 @@ export default class PropertyBanquet {
     private readonly estate: RealEstate
   ) {
     this.guests = new Guests(finance, estate);
-  }
-
-  public preInit(): void {
-    this.core.on(':passagestart', () => {
-      if (!V.Finance?.real_estate || V.replayScene || V.statFreeze || V.frozenValues || !this.active || passages.includes(this.core.passage.title)) return;
-      V.Finance.real_estate.banquet.stage = 'finished';
-      V.Finance.real_estate.banquet.interrupted = true;
-    });
   }
 
   public recall(name: Guest): BanquetMemory | undefined {

@@ -1,4 +1,4 @@
-import { base } from '@/script/DeadwoodReblooms/Locations';
+import { base, workshop } from '@/script/DeadwoodReblooms/Locations';
 import Traits from './Finance/Traits';
 import Portraits from './Finance/Portraits';
 import Payments from './Finance/Payments';
@@ -7,8 +7,8 @@ import Adrian from './Finance/Adrian';
 import RealEstate from './Finance/Property/RealEstate';
 import Orphanage from './Finance/Community/Orphanage';
 import Donations from './Finance/Community/Donations';
-import Industry from './Finance/Industry/Industry';
-import Company from './Finance/Company/Company';
+import CompanyAvery from './Finance/Company/Avery';
+import CompanyAscension from './Finance/Company/Ascension';
 import Insurance from './Finance/Insurance';
 
 export default function Finance(maplebirch: typeof window.maplebirch): void {
@@ -16,66 +16,23 @@ export default function Finance(maplebirch: typeof window.maplebirch): void {
   Traits(maplebirch);
   Portraits(maplebirch);
   maplebirch.tool.addTo('Journal', 'deadwood-reblooms-finance-notes');
-  maplebirch.get('DeadwoodReblooms')!.debug.register('Finance', {
-    title: ['Finance', '金融'],
-    journal: "<<run maplebirch.get('Finance').debug.journal()>>",
-    traits: "<<deadwood-reblooms-debug-finance 'traits'>>",
-    tests: [
-      ['Rebuke tentacles', '呵斥触手', "<<deadwood-reblooms-debug-finance 'rebuke'>>"],
-      ['Elite account', '至臻账户', "<<deadwood-reblooms-debug-finance 'private'>>"],
-      ['Financial centre', '金融中心', "<<deadwood-reblooms-debug-finance 'centre'>>"],
-      ['Adrian’s missing £50', '阿德里安的五十镑差额', "<<deadwood-reblooms-debug-finance 'adrian-till'>>"],
-      ['Adrian’s unease', '阿德里安的顾虑', "<<deadwood-reblooms-debug-finance 'adrian-risk'>>"],
-      ['Adrian’s flat', '阿德里安的公寓', "<<deadwood-reblooms-debug-finance 'adrian-flat'>>"],
-      ['A date with Adrian', '阿德里安约会', "<<deadwood-reblooms-debug-finance 'adrian-date'>>"],
-      ['Living with Adrian', '与阿德里安同住', "<<deadwood-reblooms-debug-finance 'adrian-home'>>"],
-      ['Avery at home after dinner out', '艾弗里 · 餐厅约会后', "<<deadwood-reblooms-debug-finance 'avery-dinner'>>"],
-      ['Gambling room', '赌馆', "<<deadwood-reblooms-debug-finance 'casino'>>"],
-      ['Lounge at 23:55', '赌馆休息区 · 23:55', "<<deadwood-reblooms-debug-finance 'lounge'>>"],
-      ['Science class and library', '科学课与图书馆', "<<deadwood-reblooms-debug-finance 'donation-school'>>"],
-      ['Try the monitor', '医院试用监护仪', "<<deadwood-reblooms-debug-finance 'donation-hospital'>>"],
-      ['Soup kitchen shifts', '施粥所帮工与换班', "<<deadwood-reblooms-debug-finance 'donation-temple'>>"],
-      ['Orphanage towels', '孤儿院分毛巾', "<<deadwood-reblooms-debug-finance 'donation-orphanage'>>"],
-      ['Glide from the balcony', '二层阳台 · 尝试滑翔', "<<deadwood-reblooms-debug-finance 'glide'>>"],
-      ['Fly from the roof', '商业街屋顶 · 飞往街道', "<<deadwood-reblooms-debug-finance 'flight'>>"],
-      ['Sluice Manor', '水闸庄园', "<<deadwood-reblooms-debug-finance 'sluice'>>"],
-      ['Lakeside Manor', '湖畔庄园', "<<deadwood-reblooms-debug-finance 'lakeside'>>"],
-      ['Credit card repayment', '信用卡还款', "<<deadwood-reblooms-debug-finance 'bank-payment'>>"],
-      ['Limit orders', '证券挂单', "<<deadwood-reblooms-debug-finance 'securities-order'>>"],
-      ['Buy a property', '购买房产', "<<deadwood-reblooms-debug-finance 'purchase'>>"],
-      ['Property management', '物业管理', "<<deadwood-reblooms-debug-finance 'management'>>"],
-      ['Rental claim', '出租房理赔', "<<deadwood-reblooms-debug-finance 'rental-leak'>>"],
-      ['Lease or buy a workshop', '承包与购厂', "<<deadwood-reblooms-debug-finance 'factory-purchase'>>"],
-      ['Workshop orders', '工厂接单', "<<deadwood-reblooms-debug-finance 'factory-orders'>>"],
-      ['Processing and sales', '加工与销售', "<<deadwood-reblooms-debug-finance 'factory-lab'>>"],
-      ['Factory floor', '工厂车间', "<<deadwood-reblooms-debug-finance 'factory-work'>>"],
-      ['Insured repairs', '工厂维修理赔', "<<deadwood-reblooms-debug-finance 'factory-repair'>>"],
-      ['Unpaid wages', '工厂欠薪', "<<deadwood-reblooms-debug-finance 'factory-payroll'>>"],
-      ['Supply and collection', '供货与催款', "<<deadwood-reblooms-debug-finance 'company-contract'>>"],
-      ['Apply for listing', '公司上市', "<<deadwood-reblooms-debug-finance 'company-listing'>>"],
-      ['Corporate expansion', '企业扩张', "<<deadwood-reblooms-debug-finance 'company-expansion'>>"],
-      ['Appoint the CEO', '首席执行官任命', "<<deadwood-reblooms-debug-finance 'company-appointment'>>"],
-      ['Reserve a joint order', '预约联合供货', "<<deadwood-reblooms-debug-finance 'company-reserve'>>"],
-      ['Supply order', '联合供货', "<<deadwood-reblooms-debug-finance 'company-supply'>>"],
-      ['Skyscraper funding', '摩天大楼出资与赶工', "<<deadwood-reblooms-debug-finance 'company-tower'>>"],
-      ['The Elk’s Gift · all leads', '麋鹿恩赐 · 带齐线索赴宴', "<<deadwood-reblooms-debug-finance 'ritual'>>"],
-      ['The Elk’s Gift · no leads', '麋鹿恩赐 · 无线索赴宴', "<<deadwood-reblooms-debug-finance 'ritual-blind'>>"],
-      ['The Elk’s Gift · Harper’s question', '麋鹿恩赐 · 哈珀把脉', "<<deadwood-reblooms-debug-finance 'ritual-pulse'>>"],
-      ['The Elk’s Gift · night lorries', '麋鹿恩赐 · 雷米的夜班车', "<<deadwood-reblooms-debug-finance 'ritual-freight'>>"],
-      ['The Elk’s Gift · Bailey’s call', '麋鹿恩赐 · 只听过贝利的电话', "<<deadwood-reblooms-debug-finance 'ritual-bailey'>>"],
-      ['The Elk’s Gift · visit Harper after refusing', '麋鹿恩赐 · 拒绝把脉后再见哈珀', "<<deadwood-reblooms-debug-finance 'ritual-harper'>>"],
-      ['The Elk’s Gift · Harper remembers the missing pulse', '麋鹿恩赐 · 哈珀提起那晚没有脉搏的事', "<<deadwood-reblooms-debug-finance 'ritual-still'>>"],
-      ['Vote on a dividend', '董事会分红', "<<deadwood-reblooms-debug-finance 'company-dividend'>>"]
-    ]
-  });
-  Industry(maplebirch);
-  Company(maplebirch);
+  maplebirch.get('Finance')!.debug.register();
+  maplebirch.tool.patch.location.configure('deadwood_reblooms_factory', { folder: 'workshop', ...workshop }, { overwrite: true });
+  CompanyAvery(maplebirch);
+  CompanyAscension(maplebirch);
+  maplebirch.tool.addTo(
+    'CustomLinkZone',
+    { widget: [-1, 'deadwood-reblooms-laboratory-contact'], passage: ['Farm Still', 'Adult Shop Approach Sirris', 'Adult Shop Approach Sydney'] },
+    { widget: [-1, 'deadwood-reblooms-company-registration-link'], passage: 'Town Hall Wait' },
+    { widget: [-1, 'deadwood-reblooms-company-office-link'], passage: 'Office Lobby' }
+  );
   Insurance(maplebirch);
   maplebirch.tool.macro.before('landryoptions', function () {
     if (V.passage === 'Pub Landry') new maplebirch.SugarCube.Wikifier(this.output, '<<deadwood-reblooms-scandal-contact>>');
   });
   maplebirch.tool.addTo(
     'BeforeLinkZone',
+    { widget: 'deadwood-reblooms-laboratory-contact', passage: ['Riding School', 'Hospital Foyer'] },
     { widget: 'deadwood-reblooms-quinn-summons', passage: ['Town Hall Wait', 'High Street'] },
     { widget: 'deadwood-reblooms-rural-entry', passage: 'Riding School' },
     { widget: 'deadwood-reblooms-scandal-entry', passage: ["Head's Office", 'Industrial Alleyways'] },

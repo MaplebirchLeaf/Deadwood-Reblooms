@@ -11,6 +11,61 @@ const home = /^Deadwood Reblooms (?:Property |Finance Blackjack(?: Rules)?$)/;
 export default class FinanceDebug {
   public constructor(private readonly finance: Finance) {}
 
+  public register(): void {
+    Debug.register('Finance', {
+      title: ['Finance', '金融'],
+      journal: "<<run maplebirch.get('Finance').debug.journal()>>",
+      traits: "<<deadwood-reblooms-debug-finance 'traits'>>",
+      tests: [
+        ['Rebuke tentacles', '呵斥触手', 'rebuke'],
+        ['Elite account', '至臻账户', 'private'],
+        ['Financial centre', '金融中心', 'centre'],
+        ['Adrian’s missing £50', '阿德里安的五十镑差额', 'adrian-till'],
+        ['Adrian’s unease', '阿德里安的顾虑', 'adrian-risk'],
+        ['Adrian’s flat', '阿德里安的公寓', 'adrian-flat'],
+        ['A date with Adrian', '阿德里安约会', 'adrian-date'],
+        ['Living with Adrian', '与阿德里安同住', 'adrian-home'],
+        ['Avery at home after dinner out', '艾弗里 · 餐厅约会后', 'avery-dinner'],
+        ['Gambling room', '赌馆', 'casino'],
+        ['Lounge at 23:55', '赌馆休息区 · 23:55', 'lounge'],
+        ['Science class and library', '科学课与图书馆', 'donation-school'],
+        ['Try the monitor', '医院试用监护仪', 'donation-hospital'],
+        ['Soup kitchen shifts', '施粥所帮工与换班', 'donation-temple'],
+        ['Orphanage towels', '孤儿院分毛巾', 'donation-orphanage'],
+        ['Glide from the balcony', '二层阳台 · 尝试滑翔', 'glide'],
+        ['Fly from the roof', '商业街屋顶 · 飞往街道', 'flight'],
+        ['Sluice Manor', '水闸庄园', 'sluice'],
+        ['Lakeside Manor', '湖畔庄园', 'lakeside'],
+        ['Credit card repayment', '信用卡还款', 'bank-payment'],
+        ['Limit orders', '证券挂单', 'securities-order'],
+        ['Buy a property', '购买房产', 'purchase'],
+        ['Property management', '物业管理', 'management'],
+        ['Rental claim', '出租房理赔', 'rental-leak'],
+        ['Lease or buy a workshop', '承包与购厂', 'factory-purchase'],
+        ['Workshop orders', '工厂接单', 'factory-orders'],
+        ['Processing and sales', '加工与销售', 'factory-lab'],
+        ['Factory floor', '工厂车间', 'factory-work'],
+        ['Insured repairs', '工厂维修理赔', 'factory-repair'],
+        ['Unpaid wages', '工厂欠薪', 'factory-payroll'],
+        ['Supply and collection', '供货与催款', 'company-contract'],
+        ['Apply for listing', '公司上市', 'company-listing'],
+        ['Corporate expansion', '企业扩张', 'company-expansion'],
+        ['Appoint the CEO', '首席执行官任命', 'company-appointment'],
+        ['Reserve a joint order', '预约联合供货', 'company-reserve'],
+        ['Supply order', '联合供货', 'company-supply'],
+        ['Skyscraper funding', '摩天大楼出资与赶工', 'company-tower'],
+        ['The Elk’s Gift · all leads', '麋鹿恩赐 · 带齐线索赴宴', 'ritual'],
+        ['The Elk’s Gift · no leads', '麋鹿恩赐 · 无线索赴宴', 'ritual-blind'],
+        ['The Elk’s Gift · Harper’s question', '麋鹿恩赐 · 哈珀把脉', 'ritual-pulse'],
+        ['The Elk’s Gift · night lorries', '麋鹿恩赐 · 雷米的夜班车', 'ritual-freight'],
+        ['The Elk’s Gift · Bailey’s call', '麋鹿恩赐 · 只听过贝利的电话', 'ritual-bailey'],
+        ['The Elk’s Gift · visit Harper after refusing', '麋鹿恩赐 · 拒绝把脉后再见哈珀', 'ritual-harper'],
+        ['The Elk’s Gift · Harper remembers the missing pulse', '麋鹿恩赐 · 哈珀提起那晚没有脉搏的事', 'ritual-still'],
+        ['Vote on a dividend', '董事会分红', 'company-dividend']
+      ].map(([en, cn, scene]) => [en, cn, `<<deadwood-reblooms-debug-finance '${scene}'>>`])
+    });
+  }
+
   // 只在原版日志内容渲染期间使用示例数据，不触发时间、成就或付款。
   public journal(): void {
     const day = Math.floor(Time.days);

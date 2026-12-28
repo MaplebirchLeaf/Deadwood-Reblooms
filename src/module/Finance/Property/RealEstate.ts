@@ -6,9 +6,7 @@ import Residents, { type Invitation } from './Residents';
 import type { ResidentProfile } from './Residents/Profiles';
 import Finance from '../../Finance';
 import Mortgage, { type MortgageState } from './Mortgage';
-import { rentals as rentalTerms } from '@/module/Finance/Rules';
-import { sales } from '@/module/Finance/Rules';
-import { intimacy as intimacyPlaces } from '@/module/Finance/Rules';
+import { rentals as rentalTerms, sales, intimacy as intimacyPlaces } from '../Rules';
 import PropertyLife, { type PropertyLifeState } from './Life';
 import PropertyStaff, { type PropertyStaffState, type StaffRole } from './Staff';
 import PropertyBanquet, { type PropertyBanquetState } from './Banquet';
@@ -133,11 +131,15 @@ class RealEstate {
           return { location, activity: location === 'deadwood_reblooms_home' && original!.activity === 'sleeping' ? 'sleeping' : 'visiting' };
         }
       );
-    this.life.preInit();
-    this.banquet.preInit();
-    this.outings.preInit();
-    this.core.tool.onInit(() => {
-      void this.residents;
+    this.core.on(':passagestart', ({ title }) => {
+      const estate = V.Finance?.real_estate;
+      if (!estate || V.replayScene || V.statFreeze || V.frozenValues) return;
+      if (estate.life.bath && !title.startsWith('Deadwood Reblooms Property Resident Bath')) estate.life.bath = null;
+      if (this.banquet.active && !title.startsWith('Deadwood Reblooms Property Banquet ')) {
+        estate.banquet.stage = 'finished';
+        estate.banquet.interrupted = true;
+      }
+      this.outings.advance(title);
     });
   }
 

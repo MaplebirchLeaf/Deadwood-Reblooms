@@ -227,6 +227,7 @@ export default class Finance implements Module {
     this.core.on(':variable', source => {
       this.core.utils.fill(V, { Finance: defaults });
       if (source === 'backComp') convertFinance(V.Finance);
+      this.market.load();
     });
     this.core.dynamic.Time.add('onDay', 'deadwood-reblooms-casino-daily', {
       exact: true,
@@ -270,22 +271,6 @@ export default class Finance implements Module {
     this.market.preInit();
     this.core.on(':passageend', () => this.receipt.restore());
     this.payment.preInit();
-    // 逐日结算后再刷新当天的账户和行情。
-    this.core.dynamic.Time.add('onDay', ':deadwood-reblooms-finance-market', {
-      action: () => this.updateDay(),
-      exact: true
-    });
-    this.core.dynamic.Time.add('onTimeTravel', ':deadwood-reblooms-finance-market-travel', {
-      cond: data => data.direction === 'forward',
-      action: () => this.updateDay()
-    });
-  }
-
-  private updateDay(): void {
-    if (!V.Finance || V.replayScene || V.statFreeze || Finance.day < V.Finance.market.day) return;
-    Bank.tier(V.Finance.bank);
-    Bank.resetAtm(V.Finance.bank);
-    this.market.advance(Finance.day);
   }
 
   public advance(through = Finance.day): void {

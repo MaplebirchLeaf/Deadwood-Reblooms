@@ -75,20 +75,25 @@ export default class Market {
     return Securities.supply(V.Finance, catalog);
   }
 
+  public load(): void {
+    const catalog = this.catalog;
+    this.initialize(catalog);
+    CompanyEvents.capture(V.Finance.market, catalog);
+  }
+
   public preInit(): void {
     const { core } = this.finance;
+    // 房产日结的优先级为 1，先清账，再按当天余额刷新账户和行情。
+    const refresh = () => this.advance(Finance.day);
+    core.dynamic.Time.add('onDay', ':deadwood-reblooms-finance-market', { exact: true, action: refresh });
+    core.dynamic.Time.add('onTimeTravel', ':deadwood-reblooms-finance-market-travel', { cond: data => data.direction === 'forward', action: refresh });
     core.dynamic.Time.add('onHour', ':deadwood-reblooms-market-open', {
       exact: true,
       cond: () => !!V.Finance?.brokerage?.orders?.active.length,
-      action: () => this.advance(Finance.day)
-    });
-    core.on(':variable', () => {
-      const catalog = this.catalog;
-      this.initialize(catalog);
-      CompanyEvents.capture(V.Finance.market, catalog);
+      action: refresh
     });
     core.on(':passagestart', passage => {
-      if (passage.title.startsWith('Deadwood Reblooms Financial Centre')) this.advance(Finance.day);
+      if (passage.title.startsWith('Deadwood Reblooms Financial Centre')) refresh();
     });
     core.on(':passageend', (passage, content) => {
       if (
@@ -108,9 +113,9 @@ export default class Market {
 
   public advance(day: number, content?: ParentNode): void {
     if (V.replayScene || V.statFreeze || !Number.isInteger(day) || day > Finance.day) return;
-    const catalog = this.catalog;
     const state = V.Finance;
-    if (day < state.market.day) return;
+    if (!state || day < state.market.day) return;
+    const catalog = this.catalog;
     this.initialize(catalog);
     this.finishBefore(day, state.market.day);
     Securities.updatePrices(

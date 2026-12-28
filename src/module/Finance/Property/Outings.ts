@@ -37,10 +37,6 @@ export default class PropertyOutings {
     private readonly core: typeof maplebirch
   ) {}
 
-  public preInit(): void {
-    this.core.on(':passagestart', passage => this.advance(passage.title));
-  }
-
   public valid(name: string, property: string): boolean {
     if (V.replayScene || V.statFreeze || !this.estate.residents.available(name) || this.estate.residents.address(name)?.id !== property) return false;
     if (name === 'Robin') return true;
@@ -493,8 +489,7 @@ export default class PropertyOutings {
     if (free) return 'deadwood_reblooms_home';
   }
 
-  private advance(title: string): void {
-    if (!V.Finance?.real_estate || V.replayScene || V.statFreeze) return;
+  public advance(title: string): void {
     for (const [name, visit] of Object.entries(V.Finance.real_estate.outings.visits))
       if (visit.until <= Time.date.timeStamp || !this.valid(name, visit.property)) delete V.Finance.real_estate.outings.visits[name];
     const plan = V.Finance.real_estate.outings.plan;
@@ -509,7 +504,7 @@ export default class PropertyOutings {
     } else if (plan.stage !== 'offered' && Time.date.timeStamp >= plan.at + (plan.stage === 'postponed' ? rebookingWindow : plan.stage === 'booked' ? meetingWindow : 21600)) {
       this.abandon();
       plan.stage = 'missed';
-    } else if (this.travelling && !V.frozenValues) {
+    } else if (this.travelling) {
       if (this.cafeWalk) this.advanceVenue(plan, title);
       else if (title !== 'Deadwood Reblooms Property Outing Evening') this.abandon();
     }

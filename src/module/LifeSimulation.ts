@@ -53,6 +53,7 @@ class LifeSimulation implements Module {
     this.core.var.options.define('LifeSimulation', options);
     this.core.on(':variable', () => this.core.utils.fill(V, { LifeSimulation: state }));
     for (const { id, ...config } of feats) this.core.tool.patch.feats.add(id, config);
+    this.rent.preInit(this.core);
     this.pool_party.preInit();
     this.bodyGrowth.preInit();
     this.symbiosis.preInit(this.core);
