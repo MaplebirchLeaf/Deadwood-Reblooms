@@ -1,3 +1,4 @@
+import Resolve from './Resolve';
 import LifeSimulation from './LifeSimulation';
 import Romance from './Romance';
 import DeadwoodReblooms from './DeadwoodReblooms';
@@ -35,3 +36,4 @@ maplebirch.define('Equipment', new Equipment(maplebirch), ['DeadwoodReblooms', '
 maplebirch.define('BirdTower', new BirdTower(maplebirch), ['DeadwoodReblooms', 'var', 'npc', 'tool', 'dynamic']);
 maplebirch.define('Transport', new Transport(maplebirch), ['DeadwoodReblooms', 'var', 'npc', 'tool', 'dynamic']);
 maplebirch.define('StreetLife', new StreetLife(maplebirch), ['DeadwoodReblooms', 'var', 'npc', 'tool']);
+maplebirch.define('Resolve', new Resolve(maplebirch), ['DeadwoodReblooms', 'var', 'tool', 'dynamic']);

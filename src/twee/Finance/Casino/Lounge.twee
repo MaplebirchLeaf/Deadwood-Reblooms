@@ -30,6 +30,7 @@
     <<foodicon 'whisky'>><<lanLink ['Order a whisky (£2 0:10)', '点杯威士忌 (£2 0:10)'] $passage>>
       <<if $Finance.casino.chips gte 200>><<run _casino.adjustChips(-200)>><<else>><<money -200>><</if>>
       <<pass 10>><<drunk 60>><<stress -5>><<tiredness -2>>
+      <<nourish 'whisky'>>
       <<if !$nextPassage and !$nextPassageCheck>>
         <<if $Finance.casino.daily.lounge_gossip>>
           <<set $phase to 'whisky'>>
@@ -40,7 +41,7 @@
     <</lanLink>><<gdrunk>><<lstress>><<ltiredness>><br>
   <</if>>
   <<icon 'casino/water.png'>><<lanLink ['Ask for water (0:10)', '要杯清水 (0:10)'] $passage>>
-    <<pass 10>><<stress -2>>
+    <<pass 10>><<stress -2>><<nourish 'water'>>
     <<if !$nextPassage and !$nextPassageCheck>><<set $phase to 'water'>><</if>>
   <</lanLink>><<lstress>><br>
   <<if $Finance.casino.chips gte 500 or $money gte 500>>
@@ -48,7 +49,9 @@
       <<if $Finance.casino.chips gte 500>><<run _casino.adjustChips(-500)>><<else>><<money -500>><</if>>
       <<pass 5>><<stress -4>><<control 2>>
       <<if !$nextPassage and !$nextPassageCheck>>
-        <<if random(1, 2) is 1>><<set $phase to 'snack'>><<tiredness -3>><<else>><<set $phase to 'tip'>><</if>>
+        <<if random(1, 2) is 1 and !$worn.face.type.includes('gag')>>
+          <<set $phase to 'snack'>><<tiredness -3>><<nourish 'nuts'>>
+        <<else>><<set $phase to 'tip'>><</if>>
       <</if>>
     <</lanLink>><<lstress>><<gcontrol>><br>
   <</if>>

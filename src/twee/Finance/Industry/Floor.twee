@@ -38,13 +38,15 @@
       <<set _kitchen to maplebirch.get('Finance').realEstate.life>>
       <<for _dish range _kitchen.dishes(_plant.workers)>>
         <<capture _dish>>
-          <<icon 'property/shared-meal.png'>><<lanLink `['Share ' + _kitchen.dishName(_dish) + ' with the crew (0:20)', '给工人分' + _kitchen.dishName(_dish) + ' (0:20)']`>>
+          <<icon 'property/shared-meal.png'>><<lanLink `['Share ' + _kitchen.dishName(_dish) + ' with the crew (0:20)', '和工人一起吃' + _kitchen.dishName(_dish) + ' (0:20)']`>>
+            <<if _plant.lunch_day is Math.floor(Time.days) or _kitchen.portions(_dish) lt _plant.workers>><<exit>><</if>>
             <<replace '#deadwood-reblooms-factory-floor'>>
               <<tending_give _dish `-_plant.workers`>>
+              <<nourish _dish>>
               <<set _plant.lunch_day to Math.floor(Time.days)>>
               <<set _plant.morale to Math.min(100, _plant.morale + 5)>>
               <<pass 20>><<run updateMoment()>>
-              <<lanSwitch 'The crew drag a pair of crates together for a table. For once the radio is louder than the machines.' '工人拖来两只木箱拼了张桌子。机器一停，你才听清收音机里放的歌。'>>
+              <<lanSwitch 'The crew drag two crates together for a table. You sit down to eat with them. With the machines off, you can hear the radio for once.' '工人拖来两只木箱拼了张桌子，你也坐下来跟大伙儿一起吃。机器一停，你才听清收音机里放的歌。'>>
             <</replace>>
           <</lanLink>> | −<<= _plant.workers>> <<lanSwitch 'portions' '份'>> | <span class='green'>+ <<lanSwitch 'Morale' '士气'>></span><br>
         <</capture>>

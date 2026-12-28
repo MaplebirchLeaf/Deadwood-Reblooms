@@ -76,7 +76,7 @@
   before: |
     if (amount > 0 && maplebirch.get("MoreTransformations") && V.maplebirch?.transformation?.horse?.level >= 6) fatigueMod *= 0.75;
 
-- comment: '三位一体、鳍肢、春晖和 S 级只修正有效值，原值查询仍走原版。'
+- comment: '三位一体、鳍肢、春晖、S 级和身体状况只修正有效值，原值查询仍走原版。'
   fileName: 'ingame.js'
   from: "return result;\n}\nwindow.currentSkillValue = currentSkillValue;"
   before: |
@@ -88,6 +88,9 @@
         result = Math.floor(result * 1.07);
     } else if (V.LifeSimulation?.school.distinctions.includes(skill) && maplebirch.get("LifeSimulation")?.school.grades.level(skill) === 5) {
         result = Math.floor(result * 1.5);
+    }
+    if (skill === "physique" || skill === "athletics") {
+        result = maplebirch.get('Resolve')?.modifier(skill, result) ?? result;
     }
 
 - comment: '神圣转化对精液变化生效。'

@@ -444,10 +444,7 @@ export default class OrchardView {
     }
     // 操作时间走原版 pass，避免自建时钟漏掉日程、天气和跨日事件。
     const clearing = this.orchard.notice?.clearing !== undefined;
-    const pass = Number.isInteger(minutes) ? `<<pass ${minutes}>>` : `<<pass ${Math.round(minutes * 60)} 'sec'>>`;
-    this.orchard.core.SugarCube.Wikifier.wikifyEval(
-      `${this.site === 'farm' ? `<<farm_count ${minutes}>>` : ''}${clearing ? `<<physique ${minutes / 10}>><<tiredness ${minutes / 10}>>` : '<<tiredness 1>><<tending 1>>'}${pass}`
-    );
+    this.orchard.core.SugarCube.Wikifier.wikifyEval(`<<deadwood-reblooms-bed-work ${minutes} '${clearing ? 'clear' : 'tend'}'>>`);
     if (this.orchard.core.passage.title !== passage) {
       this.orchard.notice = undefined;
       return;

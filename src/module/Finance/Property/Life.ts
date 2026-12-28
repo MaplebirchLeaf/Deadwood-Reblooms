@@ -200,11 +200,15 @@ export default class PropertyLife {
     return lanSwitch(food.name, food.singular);
   }
 
+  public portions(key: string): number {
+    return this.core.get('Countryside')?.inventory.available(key) ?? V.foodstuff[key]?.amount ?? 0;
+  }
+
   private hasPortions(key: string, portions: number, drink: boolean): boolean {
     const food = setup.foodstuff[key];
     const tags = food?.food?.tags ?? [];
     if (food?.category !== 'dish' || tags.includes('tainted') || tags.includes('aphrodisiac')) return false;
-    return (V.foodstuff[key]?.amount ?? 0) >= portions && tags.includes('drink') === drink && !(drink && tags.includes('alcohol'));
+    return tags.includes('drink') === drink && !(drink && tags.includes('alcohol')) && this.portions(key) >= portions;
   }
 
   public wine(key: string | null) {

@@ -1,0 +1,25 @@
+:: Deadwood Reblooms Resolve Cheat Widgets [widget]
+
+<<widget 'deadwood-reblooms-resolve-cheats'>>
+  <div class='settingsToggleItem' id='deadwood-reblooms-resolve-cheats'>
+    <<kitchenicon>><span class='gold'><<lanSwitch 'Resolve' '意志坚定'>></span><br>
+    <<numberStepper `lanSwitch('Satiety', '饱腹')` $Resolve.satiety {
+      min:0, max:1000, step:10, percentage:false,
+      callback:value => { if (Number.isFinite(value)) V.Resolve.satiety = Math.clamp(value, 0, 1000); }
+    }>>
+    <<numberStepper `lanSwitch('Hydration', '饮水')` $Resolve.hydration {
+      min:0, max:1000, step:10, percentage:false,
+      callback:value => {
+        if (!Number.isFinite(value)) return;
+        const hydration = Math.clamp(value, 0, 1000);
+        if (hydration > V.Resolve.hydration) V.Resolve.dehydration = 0;
+        V.Resolve.hydration = hydration;
+      }
+    }>>
+    <<numberStepper `lanSwitch('Chill', '寒意')` $Resolve.chill {
+      min:0, max:8, step:1, percentage:false, reverse:true, activeButtons:['single', 'minMax'],
+      callback:value => { if (Number.isFinite(value)) V.Resolve.chill = Math.clamp(value, 0, 8); }
+    }>>
+    <span class='blue'><<lanSwitch 'Cold at 3, fever at 6.' '寒意达到 3 时感冒，达到 6 时发烧。'>></span>
+  </div>
+<</widget>>

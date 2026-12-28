@@ -1,0 +1,77 @@
+:: Deadwood Reblooms Hospital Consultation Widgets [widget]
+
+<<widget 'deadwood-reblooms-resolve-consult'>>
+  <<set $_resolve to maplebirch.get('Resolve')>>
+  <<if $_resolve.active and $_resolve.health.ailments.length and maplebirch.get('DeadwoodReblooms').link('Pharmacy')>>
+    <<socialiseicon 'ask'>><<lanLink ['Ask to see a doctor (0:10)', '挂号看病 (0:10)'] 'Deadwood Reblooms Hospital Consultation'>><<pass 10>><</lanLink>><br>
+  <</if>>
+<</widget>>
+
+:: Deadwood Reblooms Hospital Consultation
+<<set $outside to 0>><<set $location to 'hospital'>><<effects>>
+<<generate1>><<person1>>
+<<lanSwitch 'The receptionist takes your name and points to a row of plastic chairs.' '接待员记下你的名字，指了指旁边那排塑料椅。'>><br><br>
+<<endevent>><<harper_intro>>
+<<set _health to maplebirch.get('Resolve').health, _ailments to _health.ailments>>
+<<if !_ailments.length>>
+  <<lanSwitch '“Feeling better already?” Harper smiles. “I wish all my patients were so accommodating.”' '“这就好些了？”哈珀笑了。“要是每个病人都像你这么省心就好了。”'>>
+<<else>>
+  <<for _illness range _ailments>>
+    <<if _illness isnot _ailments[0]>><br><</if>>
+    <<switch _illness>>
+      <<case 'cold'>>
+        <<lanSwitch 'Harper asks you to take a deep breath. You cough halfway through. “Yes, I heard that from the waiting room. Just a cold, I think.”' '哈珀让你深吸一口气。才吸到一半，你就咳了起来。“嗯，刚才在候诊室我就听见了。看来只是感冒。”'>>
+      <<case 'fever'>>
+        <<lanSwitch '“How long have you been shivering?” Harper slips a thermometer under your arm. It beeps. “Oh dear. You should have come in sooner.”' '“哆嗦多久了？”哈珀把体温计夹在你腋下。嘀的一声。“哎呀，烧得这么高。你该早点来的。”'>>
+      <<case 'headache'>>
+        <<lanSwitch 'You rub your temples. “How much have you had to drink today?” Harper waits for an answer. “Water, I mean.”' '你揉着太阳穴。“今天喝了多少？”哈珀等你回答。“我说的是水。”'>>
+      <<case 'weak' 'malnutrition'>>
+        <<lanSwitch '“What did you have for breakfast?” Harper asks. “And last night?” <<He>> turns to the computer. “How often do you get a proper meal?”' '“早饭吃了什么？”哈珀问。“那昨天晚上呢？”<<He>>转向电脑。“你平时多久能吃上一顿像样的饭？”'>>
+        <<if _illness is 'malnutrition'>>
+          <<lanSwitch ' “You’re malnourished. It’ll take more than one good dinner to put that right.”' '“你已经营养不良了。得好好吃上一阵子才补得回来。”'>>
+        <</if>>
+      <<case 'indigestion'>>
+        <<lanSwitch 'Harper presses two fingers against your stomach. You wince. “And what else did you have?” <<He>> raises an eyebrow as you finish the list. “That would explain it.”' '哈珀用两根手指按了按你的肚子。你疼得一缩。“还吃了什么？”听你报完菜名，<<he>>挑了挑眉。“难怪。”'>>
+      <<case 'sore'>>
+        <<lanSwitch '“Does it hurt when you do this?” Harper has you stand on tiptoe, then squat. By the time you’re upright again, <<he>>’s already put the chair behind you. “I’d give those muscles a rest.”' '“这样疼吗？”哈珀让你踮起脚，再蹲下。等你直起身，<<he>>已经把椅子挪到了你身后。“这几天少使点劲吧。”'>>
+    <</switch>>
+  <</for>>
+<</if>><br><br>
+<<if _health.care(_ailments)>>
+  <<lanSwitch '“I’d like to keep you here for half an hour.” Harper’s hand hovers over the call button. “Shall I get the nurse?”' '“我想留你观察半个小时。”哈珀的手停在呼叫铃上方。“要我叫护士来吗？”'>><br><br>
+  <<hospitalicon>><<lanLink ['Accept treatment (0:30)', '接受治疗 (0:30)']>>
+    <<set _end to Time.date.timeStamp + 1800>>
+    <<pass 30>>
+    <<if Time.date.timeStamp is _end and !$nextPassage and !$nextPassageCheck and $passage is 'Deadwood Reblooms Hospital Consultation' and maplebirch.get('Resolve').active>>
+      <<set $phase to maplebirch.get('Resolve').health.treat()>>
+      <<if $phase is 'water' or $phase is 'porridge'>><<nourish $phase>><</if>>
+      <<goto 'Deadwood Reblooms Hospital Treatment'>>
+    <<else>>
+      <<deadwood-reblooms-passage-after-action 'Deadwood Reblooms Hospital Consultation'>>
+    <</if>>
+  <</lanLink>><br>
+  <<getouticon>><<lanLink ['Leave without treatment', '放弃治疗'] 'Hospital Foyer'>><<endevent>><</lanLink>>
+<<else>>
+  <<getouticon>><<lanLink ['Leave', '离开'] 'Hospital Foyer'>><<endevent>><</lanLink>>
+<</if>>
+
+:: Deadwood Reblooms Hospital Treatment
+<<set $outside to 0>><<set $location to 'hospital'>><<effects>>
+<<lanSwitch 'A nurse draws the curtain around your bed.' '护士拉上了病床四周的帘子。'>>
+<<switch $phase>>
+  <<case 'water'>>
+    <<lanSwitch ' You sip the water the nurse brings you. By the time you set down the empty cup, the pounding in your head has stopped.' '你小口喝着护士送来的水。等你放下空杯子，太阳穴总算不跳着疼了。'>>
+  <<case 'porridge'>>
+    <<lanSwitch ' A bowl of porridge arrives on a tray. You scrape the last few oats off the rim with the side of your spoon.' '护士端来一碗麦片粥。你用勺子沿着碗边刮了一圈，把剩下的几粒麦片也吃了。'>>
+  <<case 'fever'>>
+    <<lanSwitch ' The nurse replaces the damp flannel on your forehead twice. “That’s better,” the nurse says, checking your temperature again.' '护士给你额头上的湿毛巾换了两次。又量了一回体温，护士才点点头。“退下来了。”'>>
+  <<case 'cold'>>
+    <<lanSwitch ' You pull the blanket up to your chin. By the time the nurse wakes you, you can breathe through both nostrils.' '你把毯子拉到下巴底下。护士叫醒你时，你吸了吸鼻子，两边都通气了。'>>
+  <<case 'sore'>>
+    <<lanSwitch ' The nurse brings you a heat pack. When you stand up again, you can do it without holding on to the bed.' '护士给你拿来了热敷袋。再站起来时，你已经不用扶着床沿了。'>>
+  <<case 'indigestion'>>
+    <<lanSwitch ' The nurse props you up with a second pillow. You let out a long, loud belch. Someone in the next bed sniggers.' '护士在你背后又垫了个枕头。你打了个又响又长的嗝。隔壁床传来一声窃笑。'>>
+  <<default>>
+    <<lanSwitch ' You lie back and listen to the squeak of trolley wheels in the corridor. You feel a little better by the time the nurse comes back.' '你躺下来，听着走廊里推车的轱辘吱呀作响。护士回来时，你已经舒服多了。'>>
+<</switch>><br><br>
+<<getouticon>><<lanLink ['Leave', '离开'] 'Hospital Foyer'>><<endevent>><</lanLink>>

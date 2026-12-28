@@ -1,0 +1,30 @@
+:: Deadwood Reblooms Food Journal [widget]
+
+<<widget 'deadwood-reblooms-serving'>>
+  <<set $_key to _args[0], $_food to maplebirch.get('Resolve').food, $_portion to $_food.portion($_key), $_item to setup.foodstuff[$_key]>>
+  <<set $_name to lanSwitch($_item.name, /[一-龥]/.test($_item.name) ? $_item.name : $_item.singular)>>
+  <div><<foodstufficon $_key>> × <<= $foodstuff[$_key].amount.toLocaleString()>></div>
+  <<if !$_food.free>>
+    <div><<lanSwitch 'You can’t eat or drink right now.' '你现在没法吃喝。'>></div>
+  <<elseif $_portion.reserved>>
+    <div><<lanSwitch 'Set aside for an order.' '已预留给订单。'>></div>
+  <<elseif $_portion.blocked>>
+    <div><<lanSwitch 'You decide against drinking while pregnant.' '你怀着孕，决定不喝酒。'>></div>
+  <<else>>
+    <<if !$settings.blindStatsEnabled>>
+      <div class='deadwood-reblooms-portion'><<deadwood-reblooms-nutrition $_portion.effects 'journal'>></div>
+    <</if>>
+    <<set $_verb to $_portion.drink or $_name.endsWith('汤') ? '喝' : '吃'>>
+    <<if $_portion.drink>><<set $_name to $_name.replace(/^([杯瓶])装/, '一$1')>><</if>>
+    <div>
+      <<capture $_key $_food>>
+        <<lanLink [($_portion.drink ? 'Drink ' : 'Eat ') + $_name, $_verb + $_name] 'class:gold'>>
+          <<if $_food.consume($_key)>>
+            <<replace '#journalInv'>><<journalInventory `(_invDisplay or 'all').toLowerCase()`>><</replace>>
+            <<run maplebirch.SugarCube.UIBar.update()>>
+          <</if>>
+        <</lanLink>>
+      <</capture>>
+    </div>
+  <</if>>
+<</widget>>

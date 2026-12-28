@@ -1,0 +1,20 @@
+:: Deadwood Reblooms Shared Meals [widget]
+
+<<widget 'deadwood-reblooms-kitchen-meal'>>
+  <<set $_resolve to maplebirch.get('Resolve'), $_soup to $passage is 'Soup Kitchen'>>
+  <<if !$_resolve?.food.free or ($_soup ? !maplebirch.get('DeadwoodReblooms').link('Soup Kitchen Work') : Time.dayState is 'night')>><<exit>><</if>>
+  <<set $_breakfast to Time.hour is 7, $_slot to Time.days * 2 + Number(!$_breakfast)>>
+  <<set $_serve to ($_soup ? Time.betweenHours(18,20) : $_breakfast or Time.hour is 18) and $Resolve.meal isnot $_slot>>
+  <<if $_serve>>
+    <<set $_dish to $_breakfast ? 'porridge' : 'turnip_soup'>>
+    <<capture $_slot $_dish>>
+      <<foodstufficon $_dish>><<lanLink `$_breakfast ? ['Have some porridge (0:05)', '吃碗麦片粥 (0:05)'] : ['Have some soup (0:05)', '喝碗汤 (0:05)']` $passage>>
+        <<if $Resolve.meal isnot $_slot>>
+          <<set $Resolve.meal to $_slot>><<nourish $_dish>><<pass 5>>
+        <</if>>
+      <</lanLink>><<deadwood-reblooms-nutrition $_dish>><br>
+    <</capture>>
+  <</if>>
+  <<icon 'casino/water.png'>><<lanLink ['Drink some water (0:01)', '喝水 (0:01)'] $passage>><<nourish 'water'>><<pass 1>><</lanLink>><<deadwood-reblooms-nutrition 'water'>><br>
+  <<if !$_soup>><br><</if>>
+<</widget>>

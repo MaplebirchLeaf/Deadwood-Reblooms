@@ -1,5 +1,6 @@
 import type { Module } from '@scml-dol-maplebirch/types';
 import yaml from '@/assets/State/DeadwoodReblooms.yaml';
+import Food from './Resolve/Food';
 import Debug from './DeadwoodReblooms/Debug';
 import Rent from './DeadwoodReblooms/Rent';
 import Guide from './DeadwoodReblooms/Guide';
@@ -57,6 +58,9 @@ class DeadwoodReblooms implements Module {
     this.core.on(':variable', () => this.core.utils.fill(V, { DeadwoodReblooms: defaults.state }));
     this.core.var.options.define(defaults.options);
     Debug.init(this.core);
+    // 共餐与饮品也出现在独立运行的田园、住宅和船舱中。
+    this.core.tool.defineS('nourish', (key: string, portions?: number) => this.core.get('Resolve')?.eat(key, portions));
+    this.core.tool.addTo('Footer', Food.restore);
     this.core.tool.onInit(() => {
       setup.maplebirch.hint ??= new this.core.tool.text.Store();
       setup.maplebirch.content ??= new this.core.tool.text.Store();

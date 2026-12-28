@@ -39,9 +39,13 @@ export default class Trinity {
     );
   }
 
-  public skillValue(skill: string, value: number): number {
+  public skillValue(skill: string, value: number, types?: { good: string[] }): number {
     const boosted = (skill === 'physique' && V.angel >= 6) || (skill === 'willpower' && V.fallenangel >= 4) || (skill === 'beauty' && V.demon >= 6);
-    return boosted ? Math.floor(value * 1.1) : value;
+    if (!boosted) return value;
+    if (skill === 'physique') types?.good.pushUnique(lanSwitch('Angel', '天使'));
+    else if (skill === 'willpower') types?.good.pushUnique(lanSwitch('Fallen Angel', '堕天使'));
+    else types?.good.pushUnique(lanSwitch('Demon', '恶魔'));
+    return Math.floor(value * 1.1);
   }
 
   public fluidChange(amount: number): number {

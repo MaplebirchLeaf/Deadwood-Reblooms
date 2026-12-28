@@ -18,6 +18,7 @@ export default function Kitchen(core: typeof maplebirch): void {
       cn: { name: label, singular: label, plural: label },
       icon: recipe.icon.replace('tending/', ''),
       category: 'ingredient',
+      category_cn: '配料',
       kitchen_item_type_icon: 'recipe-ingredient.png',
       prop_folder: 'drink',
       shop: { sell_price: recipe.wholesale },

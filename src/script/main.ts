@@ -1,3 +1,4 @@
+import Resolve from './Resolve';
 import LifeSimulation from './LifeSimulation';
 import Romance from './Romance';
 import CelestialAnomalies from './CelestialAnomalies';
@@ -32,3 +33,4 @@ if (maplebirch.get('Equipment')) Equipment(maplebirch);
 if (maplebirch.get('BirdTower')) BirdTower(maplebirch);
 if (maplebirch.get('Transport')) Transport(maplebirch);
 StreetLife(maplebirch);
+if (maplebirch.get('Resolve')) Resolve(maplebirch);

@@ -179,14 +179,14 @@
     <<foodstufficon _cook_recipe>><<recipe_name _cook_recipe 'cap'>> · <<lanSwitch 'Stored: ' '已有：'>><span class='gold'><<print $foodstuff[_cook_recipe].amount>></span><br>
     <<lanSwitch 'Per batch: ' '每批用料：'>>
     <<for $_cook_item, $_cook_units range _cook_plan>>
-      <<recipe_name $_cook_item>><<print ' ×' + $_cook_units + ' (' + ($foodstuff[$_cook_item]?.amount ?? 0) + ') '>>
+      <<recipe_name $_cook_item>><<print ' ×' + $_cook_units + ' (' + $_cook_estate.life.portions($_cook_item) + ') '>>
     <</for>><br>
     <<for _cook_count range [1, 2]>>
       <<set $_cook_minutes to _cook_formula.cook_minutes * _cook_count>>
       <<set $_cook_time to ' ' + printTime($_cook_minutes, true)>>
       <<set $_cook_shift to $_cook_estate.staff.terms.cook.shifts.some(([start, end]) => Time.hour * 60 + Time.minute >= start * 60 && Time.hour * 60 + Time.minute + $_cook_minutes < end * 60)>>
       <<capture _cook_property _cook_key _cook_npc _cook_contract _cook_recipe _cook_count _cook_formula _cook_plan _cook_token>>
-        <<if Object.entries(_cook_plan).every(([item, units]) => ($foodstuff[item]?.amount ?? 0) >= units * _cook_count) and $_cook_shift>>
+        <<if Object.entries(_cook_plan).every(([item, units]) => $_cook_estate.life.portions(item) >= units * _cook_count) and $_cook_shift>>
           <<kitchenicon>><<lanLink ['Prepare ' + (_cook_formula.servings * _cook_count) + (_cook_formula.servings * _cook_count === 1 ? ' portion' : ' portions') + $_cook_time, '准备' + (_cook_formula.servings * _cook_count) + '份' + $_cook_time]>>
             <<deadwood-reblooms-property-cook-order _cook_property _cook_key _cook_npc _cook_contract _cook_recipe _cook_count _cook_formula _cook_plan _cook_token>>
           <</lanLink>>
@@ -213,7 +213,7 @@
   <<set $_cook_minutes to $_cook_formula.cook_minutes * $_cook_count>>
   <<if !$_cook_estate.staff.terms.cook.shifts.some(([start, end]) => Time.hour * 60 + Time.minute >= start * 60 && Time.hour * 60 + Time.minute + $_cook_minutes < end * 60)>><<exit>><</if>>
   <<set $_cook_token.used to true, _property_cook_result to null>>
-  <<if Object.entries($_cook_plan).every(([item, units]) => ($foodstuff[item]?.amount ?? 0) >= units * $_cook_count)>>
+  <<if Object.entries($_cook_plan).every(([item, units]) => $_cook_estate.life.portions(item) >= units * $_cook_count)>>
     <<set $_cook_location to $location, $_cook_finish to Time.date.timeStamp + $_cook_minutes * 60>>
     <<pass $_cook_minutes>>
     <<if maplebirch.get('Finance').realEstate isnot $_cook_estate
@@ -232,7 +232,7 @@
     <<if $per_npc[$_cook_key] isnot $_cook_npc or $_cook_estate.staff.state?.contracts.cook isnot $_cook_contract or !$_cook_estate.staff.active('cook')
         or JSON.stringify(setup.foodstuff[$_cook_recipe]?.recipe) isnot JSON.stringify($_cook_formula) or Time.date.timeStamp lt $_cook_finish>>
       <<set _property_cook_result to { kind: 'stopped' }>>
-    <<elseif !Object.entries($_cook_plan).every(([item, units]) => ($foodstuff[item]?.amount ?? 0) >= units * $_cook_count)>>
+    <<elseif !Object.entries($_cook_plan).every(([item, units]) => $_cook_estate.life.portions(item) >= units * $_cook_count)>>
       <<set _property_cook_result to { kind: 'missing' }>>
     <<else>>
       <!-- 通过完整复核后一次扣料并入库，不调用 make_recipe 或玩家烹饪结算。 -->

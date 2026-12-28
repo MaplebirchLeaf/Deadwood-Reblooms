@@ -1,3 +1,4 @@
+import type { ResolveState } from '../src/module/Resolve';
 import type { StreetLifeState } from '../src/module/StreetLife';
 import type { TransportState } from '../src/module/Transport';
 import type { BirdTowerState } from '../src/module/BirdTower';
@@ -41,6 +42,7 @@ declare module 'twine-sugarcube/userdata' {
     BirdTower: BirdTowerState;
     Transport: TransportState;
     StreetLife: StreetLifeState;
+    Resolve: ResolveState;
     LifeSimulation: LifeSimulationState;
     Temple: TempleState;
     MoreTransformations: MoreTransformationsState;
@@ -131,6 +133,8 @@ declare global {
     decompressFromBase64(input: string): string | null;
   };
 
+  function playerIsPregnant(): boolean;
+  function playerAwareTheyArePregnant(): boolean;
   function pcAreArmsBound(arm?: 'any' | 'both' | 'left' | 'right'): boolean;
   function wearingCondom(who: number | 'player'): boolean;
   interface CombatRenderer extends Readonly<Window['CombatRenderer']> {
@@ -168,6 +172,7 @@ declare global {
       setPrice(pounds: number): number;
     };
     statChange: {
+      pain(amount: number, modifier?: number): void;
       money(amount: number, source?: string, options?: { recordOnly?: boolean }): void;
       stress(amount: number, multiplierOverride?: number): void;
       tiredness(amount: number, source?: string): void;

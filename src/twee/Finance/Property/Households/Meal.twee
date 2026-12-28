@@ -7,12 +7,13 @@
   <</if>>
   <<if _table.dishes.length>>
     <<set _lake_dish to _table.dishes[0]>>
-    <label><<lanSwitch 'Dish: ' '菜品：'>><<listbox '_lake_dish' autoselect>><<optionsfrom Object.fromEntries(_table.dishes.map(key => [_estate.life.dishName(key) + ' × ' + $foodstuff[key].amount, key]))>><</listbox>></label><br>
+    <label><<lanSwitch 'Dish: ' '菜品：'>><<listbox '_lake_dish' autoselect>><<optionsfrom Object.fromEntries(_table.dishes.map(key => [_estate.life.dishName(key) + ' × ' + _estate.life.portions(key), key]))>><</listbox>></label><br>
     <<capture _table _estate>>
       <<icon 'property/shared-meal.png'>><<lanLink ['Sit down together (0:20)', '一起坐下 (0:20)']>>
         <<set _meal to _estate.rural.serve(_lake_dish, _table)>>
         <<if _meal>>
           <<tending_give _meal.dish `-(_meal.diners.length + 1)`>>
+          <<nourish _meal.dish>>
           <<for _diner range _meal.diners>>
             <<if _diner is 'Tsukihan'>><<set C.npc.Tsukihan.love to Math.clamp(C.npc.Tsukihan.love + 1, 0, 100)>>
             <<elseif _diner is 'Gwylan'>><<npcincr Gwylan dom 1>>
