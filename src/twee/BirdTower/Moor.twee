@@ -92,10 +92,10 @@
     <<lanSwitch 'Behind you, the hunt goes on.' '身后不时传来捕猎的叫声。'>>
   <</if>>
   <br><br>
-  <<set _time to Math.ceil((100 - $moor) / 5 * 2)>>
-  <<lanLink `lanSwitch('Return to the tower', '返回高塔') + ' ' + printTime(_time, true)` 'Deadwood Reblooms BirdTower Moor Return'>>
+  <<set _time to Math.max(0, Math.ceil((100 - $moor) / 5 * 2))>>
+  <<lanLink `lanSwitch('Return to the tower', '返回高塔') + (_time ? ' ' + printTime(_time, true) : '')` 'Deadwood Reblooms BirdTower Moor Return'>>
     <<set $BirdTower.scene.moor_ids to _bird_candidate_ids>>
-    <<deadwood-reblooms-birdtower-hunt-clear>><<pass _time>>
+    <<deadwood-reblooms-birdtower-hunt-clear>><<if _time>><<pass _time>><</if>>
     <<for _id range $BirdTower.scene.moor_ids>>
       <<run maplebirch.get('BirdTower').rest($childRecords[_id])>>
     <</for>>
@@ -130,7 +130,7 @@
     <<if _chick.features.monster isnot "monster" or _chick.development.trait isnot "clever" or _chick.development.firstWord or getChildDays(_id) lt 200>><<continue>><</if>>
     <<set _family to getPregnancyOf(_chick)>>
     <<set _mother to _family.carrier is "pc" or (_family.donor isnot "pc" and $player.gender_appearance isnot "m")>>
-    <<set _chick.development.firstWord to _mother ? lanSwitch("Mama", "妈妈") : lanSwitch("Dada", "爸爸")>>
+    <<set _chick.development.firstWord to _mother ? "Mama" : "Dada">>
     <<language>>
       <<option 'EN'>>
         "Bye, <<childFirstWord _id>>!" You spin round. <<childname _id>> is already high above you. <span class="teal">When did <<childhe _id>> learn to say that?</span>

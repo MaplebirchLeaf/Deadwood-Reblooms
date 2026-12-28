@@ -14,6 +14,7 @@ export default class BirdTowerDebug {
       traits: "<<deadwood-reblooms-debug-birdtower 'traits'>>",
       tests: [
         ['Feed the chicks', '喂小鹰', 'feed'],
+        ['Great Hawk · Milk at the pool', '巨鹰 · 池边的乳汁', 'milk'],
         ['Rain at the tower', '雨中的高塔', 'rain'],
         ['Build a windbreak', '搭建挡风栖台', 'build'],
         ['Care at the windbreak', '栖台照料与代喂', 'windbreak'],
@@ -130,6 +131,15 @@ export default class BirdTowerDebug {
     if (scene === 'flight') days = BIRD_TOWER_FLIGHT_AGE;
     const id = this.child(lanSwitch('Pip', '小栗'), 'f', features, 'clever', days, other ? 'otherNest' : 'tower');
     const chick = V.childRecords![id].development;
+    if (scene === 'milk') {
+      Object.assign(V, { lactating: 1, milk_amount: 100, milk_volume: 100, arousal: 0 });
+      V.settings.breastFeedingEnabled = true;
+      V.pregnancyStats.childBreastfedInteractions = 1;
+      delete V.parasite.nipples.name;
+      delete V.parasite.breasts.name;
+      Wikifier.wikifyEval('<<setTowerTemp "water">><<npc "Great Hawk">><<person1>><<strip>>');
+      return 'Deadwood Reblooms BirdTower Masturbation Help Accept';
+    }
     if (other) V.bird.upgrades.otherNest = 1;
     if (scene === 'feed' || scene === 'ring') this.child(lanSwitch('Ash', '小灰'), 'm', { ...features }, 'sympathy', 40, 'tower');
     if (scene === 'party' || scene === 'ring') {

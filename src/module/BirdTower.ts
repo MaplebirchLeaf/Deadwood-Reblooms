@@ -38,6 +38,7 @@ export interface BirdTowerState {
     waiting: number[];
   };
   scene: {
+    empty_bank?: true;
     moor_ids: number[];
     ids: number[];
     actors: number[];

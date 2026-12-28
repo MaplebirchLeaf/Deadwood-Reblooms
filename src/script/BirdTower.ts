@@ -133,6 +133,12 @@ export default function BirdTower(core: typeof maplebirch): void {
       ],
       'Widgets children': [
         {
+          src: '<<set $_text_output to $childRecords[$_id].development.firstWord>>',
+          applyafter:
+            '<<if $childRecords[$_id].species is "hawk">><<if $_text_output is "Mama">><<set $_text_output to lanSwitch("Mama", "妈妈")>><<elseif $_text_output is "Dada">><<set $_text_output to lanSwitch("Dada", "爸爸")>><</if>><</if>>',
+          expected: 1
+        },
+        {
           src: '<<if $childRecords[_args[0]].development.interactionsTotal>>',
           applybefore: '<<deadwood-reblooms-birdtower-child-feeding _args[0]>>\n',
           expected: 1
@@ -195,7 +201,19 @@ export default function BirdTower(core: typeof maplebirch): void {
       'Moor Passage Swim': [
         {
           src: '<<if $swimmingSuccess>>',
-          to: '<<if $swimmingSuccess and $museumAntiques.antiques.antiquegoldring isnot "notFound">><<lanSwitch "You crawl onto the bank. All you find in the sand is a sliver of wet stone." "你爬上岸，从沙里摸出一块湿漉漉的碎石。">><br><br><<lanLink ["Next", "继续"] "Moor Passage Walk">><</lanLink>><<elseif $swimmingSuccess>>',
+          to: '<<if $swimmingSuccess and $museumAntiques.antiques.antiquegoldring isnot "notFound">><<lanSwitch "You crawl onto the bank. All you find in the sand is a sliver of wet stone." "你爬上岸，从沙里摸出一块湿漉漉的碎石。">><br><br><<lanLink ["Next", "继续"] "Moor Passage Swim 2">><<set $BirdTower.scene.empty_bank to true>><</lanLink>><<elseif $swimmingSuccess>>',
+          expected: 1
+        }
+      ],
+      'Moor Passage Swim 2': [
+        {
+          srcmatch: /Faced with an impenetrable darkness,[^<]+<<daylight>>\./,
+          to: '<<lanSwitch "$&" "前方一片漆黑，你只好转身游回岸边发光的植物旁。你沿着岸边找到了另一个出口，顺着斜坡往上走，终于又见到了<<daylight>>。">>',
+          expected: 1
+        },
+        {
+          srcmatch: /(<br><br>\s*)([^<]+<br><br>)(?=\s*<<if _wraithEvent>>)/,
+          to: '$1<<if $BirdTower.scene.empty_bank>><<unset $BirdTower.scene.empty_bank>><<else>>$2<</if>>',
           expected: 1
         }
       ]
