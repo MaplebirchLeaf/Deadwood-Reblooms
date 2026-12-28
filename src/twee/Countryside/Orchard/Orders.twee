@@ -35,8 +35,8 @@
 <<set $outside to 0>><<set $location to 'deadwood_reblooms_robin_shop'>><<effects>>
 <<deadwood-reblooms-dynamicblock 'deadwood-reblooms-orchard-robin-order'>>
 <<set _orchard to maplebirch.get('Countryside')?.orchard>>
-<<if _orchard and _orchard.shop.open>>
-  <<npc Robin>><<person1>>
+<<if _orchard?.shop.open>>
+  <<if $NPCList[0].fullDescription isnot 'Robin'>><<npc Robin>><</if>><<person1>>
   <<set _can_order to _orchard.shop.canOrder>>
   <<if !$Countryside.orchard.order>>
     <<if $Countryside.orchard.apricot_credit is 'ready'>>
@@ -66,7 +66,7 @@
       <<option 'EN'>>
       “I waited as long as I could. I’ve bought the fruit elsewhere now,” Robin says. “Next time, could you let me know?”
       <<option 'CN'>>
-      “我等了你好久，实在等不及了，才去别处买的。”罗宾说。“下回跟我说一声，好吗？”
+      “我等了好久，只好去别处买了。”罗宾说，“下回能早点告诉我吗？”
     <</language>>
   <<else>>
     <<language>>
@@ -79,22 +79,23 @@
   <<deadwood-reblooms-orchard-apricot-handover>>
   <<deadwood-reblooms-orchard-apricot-label>>
   <<if $Countryside.orchard.order and _orchard.shop.status is 'pending'>>
-    <<set _order_payment to $Countryside.orchard.order.amount * $Countryside.orchard.order.price>>
-    <<foodstufficon $Countryside.orchard.order.type>><<= $Countryside.orchard.order.amount>> — <<printmoney _order_payment>><br>
-    <<lanSwitch 'Days left: ' '剩余天数：'>><span class='blue'><<= Math.max(0, $Countryside.orchard.order.deadline - Time.days)>></span><br>
-    <<set _order_fruit to _orchard.inventory.forOrder($Countryside.orchard.order)>>
-    <<if _order_fruit gte $Countryside.orchard.order.amount>>
-      <<icon 'orchard/dispatch.png'>><<lanLink ['Hand over the fruit (0:10)', '交水果 (0:10)']>>
+    <<set _fruit_order to $Countryside.orchard.order, _payment to _fruit_order.amount * _fruit_order.price>>
+    <<foodstufficon _fruit_order.type>><<= setup.foodstuff[_fruit_order.type].singular>> × <<= _fruit_order.amount>> · <<printmoney _payment>><br>
+    <<lanSwitch 'Days left: ' '剩余天数：'>><span class='blue'><<= Math.max(0, _fruit_order.deadline - Time.days)>></span><br>
+    <<set _available_fruit to _orchard.inventory.forOrder(_fruit_order)>>
+    <<if _available_fruit lt _fruit_order.amount>>
+      <span class='blue'><<lanSwitch 'Ready to deliver: ' '能交的水果：'>><<= _available_fruit>> / <<= _fruit_order.amount>></span><<deadwood-reblooms-order-stock _fruit_order _available_fruit>><br><br>
+    <<elseif !maplebirch.get('Romance').robin.shop.affords(_payment / 100)>>
+      <<lanSwitch '“I’m short just now. Can you come back later?”' '“我这会儿钱不够，能晚点再送来吗？”'>><br><br>
+    <<else>>
+      <br><<icon 'orchard/dispatch.png'>><<lanLink ['Hand over the fruit (0:10)', '交水果 (0:10)']>>
         <<if maplebirch.get('Countryside').orchard.shop.deliver()>>
           <<pass 10>>
           <<if maplebirch.passage.title is 'Deadwood Reblooms Orchard Robin Order' and !$nextPassage and !$nextPassageCheck and !$eventforced>><<goto 'Deadwood Reblooms Orchard Robin Supplied'>><</if>>
         <<else>>
-          <<replace '#deadwood-reblooms-orchard-supply-note'>><span class='blue'><<lanSwitch 'You can’t deliver yet. Check the fruit and the shop funds.' '这批水果还交不了。看看水果和店里的钱够不够。'>></span><br><</replace>>
+          <<run Dynamic.render('deadwood-reblooms-orchard-robin-order')>>
         <</if>>
       <</lanLink>><br>
-      <span id='deadwood-reblooms-orchard-supply-note'></span>
-    <<else>>
-      <span class='blue'><<lanSwitch 'Ready to deliver: ' '能交的水果：'>><<= _order_fruit>> / <<= $Countryside.orchard.order.amount>></span><<deadwood-reblooms-order-stock $Countryside.orchard.order _order_fruit>><br>
     <</if>>
     <<refuseicon>><<lanLink ['Tell Robin you can\'t deliver', '告诉罗宾这次交不了货']>>
       <<if maplebirch.get('Countryside').orchard.shop.open and $Countryside.orchard.order and maplebirch.get('Countryside').orchard.shop.status is 'pending'>>
@@ -110,7 +111,7 @@
       <<option 'CN'>>
         <<if Time.season is 'winter'>>“最近大家都喝热巧克力，一小箱就够了。”<br><</if>>
         “这三天能给我送来 <<= _orchard.shop.quantity>> 个柠檬吗？橘子也行。”
-    <</language>><br>
+    <</language>><br><br>
     <<set _order_labels to { lemon: ['Agree to supply lemons', '答应送来柠檬'], orange: ['Agree to supply oranges', '答应送来橘子'] }>>
     <<for _order_type, _order_label range _order_labels>><<capture _order_type>>
       <<foodstufficon _order_type>><<lanLink _order_label>>

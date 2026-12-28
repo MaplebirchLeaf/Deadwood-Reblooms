@@ -234,12 +234,14 @@ export default class Debug {
           V.robin.punishment.current = 'none';
           V.robin.hurt.daysLeft = 0;
         }
+        orchard.core.get('Romance')!.robin.shop.partnership.agree();
         if (scene === 'orchard-reply') {
+          robin.investment.treasury = robin.investment.reserve;
+          V.foodstuff.lemon.amount = V.foodstuff.orange.amount = orchard.shop.quantity;
           state.apricot_credit = 'ready';
           state.apricot_servings = 3;
           return 'Deadwood Reblooms Orchard Robin Order';
         }
-        orchard.core.get('Romance')!.robin.shop.partnership.agree();
         if (scene === 'orchard-grill') {
           V.daily.fishing ??= {};
           Object.assign(V.daily.fishing, { baitShopRequest: 'ready', baitShopRequestFish: 'carp' });

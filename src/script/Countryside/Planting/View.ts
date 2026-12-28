@@ -42,7 +42,7 @@ export default class BedView {
     button.type = 'button';
     button.className = 'deadwood-reblooms-orchard-plot';
     button.dataset.bedPlot = String(index);
-    button.classList.toggle('watered', !!plant?.water);
+    button.classList.toggle('deadwood-reblooms-watered', !!plant?.water);
     button.setAttribute('aria-pressed', 'false');
     const name = mushrooms ? lanSwitch('Log', '倒木') : lanSwitch(`Bed ${index + 1}`, `第 ${index + 1} 畦`);
     const empty = mushrooms ? lanSwitch('Unplanted', '未接种') : cleared ? lanSwitch('Empty', '空地') : lanSwitch('Overgrown', '未开垦');

@@ -183,9 +183,8 @@ export default class OrchardView {
       const button = this.button(V.options.images === 1 ? '' : label, () => this.apply(index));
       button.dataset.orchardTree = String(index);
       button.className = 'deadwood-reblooms-orchard-plot';
-      button.classList.toggle('watered', !!tree?.moisture);
-      button.classList.toggle('fertilised', cleared && (!!tree?.fertiliser || soil.quality > soil.base_quality));
-      button.classList.toggle('ready', this.orchard.ripe(tree));
+      button.classList.toggle('deadwood-reblooms-watered', !!tree?.moisture);
+      button.classList.toggle('deadwood-reblooms-fertilised', cleared && (!!tree?.fertiliser || soil.quality > soil.base_quality));
       button.setAttribute('aria-label', tree && !tree.moisture ? `${label} · ${lanSwitch('Dry', '干了')}` : label);
       button.setAttribute('aria-pressed', String(index === this.selected));
       if (tree) {
