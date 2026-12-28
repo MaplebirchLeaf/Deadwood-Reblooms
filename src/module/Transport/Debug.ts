@@ -31,6 +31,7 @@ export default class TransportDebug {
   public register(): void {
     Debug.register('Transport', {
       title: ['Transport', '交通'],
+      traits: "<<deadwood-reblooms-debug-transport 'traits'>>",
       journal: "<<run maplebirch.get('Transport').debug.journal()>>",
       tests: [
         ['Buy a bicycle', '购物中心买车', 'bicycle'],
@@ -230,6 +231,12 @@ export default class TransportDebug {
     if (scene === 'bicycle') return 'Deadwood Reblooms Transport Bicycle';
     V.Transport.school.motor_vehicle.licensed = true;
     V.Transport.school.motorcycle.licensed = true;
+    if (scene === 'traits') {
+      V.Transport.driving = 600;
+      if (street) Object.assign(V.StreetLife.races, { completed: 1, wins: 1, handicap_wins: 1 });
+      garage.add('saloon', 'high');
+      return 'High Street';
+    }
     if (scene.startsWith('ride-')) return this.ride(scene);
     if (scene === 'motors' || scene === 'recover') {
       if (scene === 'recover') Object.assign(garage.add('saloon', 'farmroad3'), { condition: 0, fuel: 0 });

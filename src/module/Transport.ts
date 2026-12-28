@@ -1,5 +1,6 @@
 import type { Module } from '@scml-dol-maplebirch/types';
 import yaml from '@/assets/State/Transport.yaml';
+import feats from '@/assets/Transport/achievements.json';
 import Payment from './Finance/Banking/Payment';
 import Garage, { type Vehicle } from './Transport/Garage';
 import Routes from './Transport/Routes';
@@ -41,6 +42,7 @@ export default class Transport implements Module {
   }
 
   public preInit(): void {
+    for (const { id, ...config } of feats) this.core.tool.patch.feats.add(id, config);
     this.core.on(':variable', () => {
       this.core.utils.fill(V, { Transport: this.defaults });
     });
@@ -49,6 +51,10 @@ export default class Transport implements Module {
 
   public get state(): TransportState {
     return V.Transport;
+  }
+
+  public get nightDriver(): boolean {
+    return !!this.core.get('StreetLife') && this.state?.driving >= 600 && V.StreetLife?.races.handicap_wins > 0;
   }
 
   public get free(): boolean {

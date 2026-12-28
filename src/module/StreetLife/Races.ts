@@ -22,6 +22,7 @@ export interface RaceRecord {
   run: Race | null;
   completed: number;
   wins: number;
+  handicap_wins: number;
   fees: number;
   earned: number;
 }
@@ -153,12 +154,13 @@ export default class Races {
     if (car.fuel < leg.fuel) return;
     const { core } = this.street;
     const transport = core.get('Transport')!;
-    const skill = transport.state.driving;
+    // 夜路熟手每段多 1 点速度，打滑概率降低 1 个百分点。
+    const skill = transport.state.driving / 100 + Number(transport.nightDriver);
     const random = core.get('DeadwoodReblooms')!.rand(`race:${log.night}:${run.group}:${step}`);
-    const risk = (push ? (section.bend ? 30 : 12) : 2) + (wet ? 9 : 0) + Math.max(0, 75 - car.condition) / 3 - skill / 100;
+    const risk = (push ? (section.bend ? 30 : 12) : 2) + (wet ? 9 : 0) + Math.max(0, 75 - car.condition) / 3 - skill;
     const slip = random.int(1, 100) <= risk;
     const crash = slip && push && random.int(1, 100) <= 10;
-    const pace = 40 + Math.round(skill / 100 + (0.14 - model.travel_ratio) * 100 - (100 - car.condition) / 8);
+    const pace = 40 + Math.round(skill + (0.14 - model.travel_ratio) * 100 - (100 - car.condition) / 8);
     const bonus = push ? (section.bend ? 4 : 7) : section.bend ? 3 : 0;
 
     if (slip) leg.wear += crash ? 6 : 0.25;
@@ -183,7 +185,13 @@ export default class Races {
     if (run.step !== legs.length) return;
     const { place, prize } = this.standings;
     log.completed++;
-    if (!place) log.wins++;
+    if (!place) {
+      log.wins++;
+      if (run.group === 'open') {
+        log.handicap_wins++;
+        core.get('DeadwoodReblooms')!.earn('Deadwood Reblooms Handicap Winner');
+      }
+    }
     this.street.reputation += drivers.length - place;
     log.earned += prize;
     if (prize) core.SugarCube.Wikifier.wikifyEval(`<<money ${prize} 'town'>>`);
@@ -197,7 +205,7 @@ export default class Races {
     V.eventskip = 1;
     V.Transport = clone(defaults);
     V.Transport.school.motor_vehicle.licensed = true;
-    V.Transport.driving = 520;
+    V.Transport.driving = 600;
     garage.add('saloon', start);
     garage.add('saloon', start).condition = 76;
     V.money = 25000;

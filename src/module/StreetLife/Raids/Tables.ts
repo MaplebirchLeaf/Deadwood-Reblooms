@@ -84,7 +84,10 @@ export default class Tables {
     const { Wikifier } = core.SugarCube;
     if (choice === 'share') Wikifier.wikifyEval(`<<money ${amount / 6} 'pub'>>`);
     if (choice === 'kept') Wikifier.wikifyEval(`<<money ${amount} 'pub'>><<crimeUp ${amount === 300000 ? 3000 : 1500} 'thievery'>>`);
-    if (choice === 'repaid') Wikifier.wikifyEval(`<<money ${-owed} 'pub' \`{cashOnly:true}\`>>`);
+    if (choice === 'repaid') {
+      Wikifier.wikifyEval(`<<money ${-owed} 'pub' \`{cashOnly:true}\`>>`);
+      core.get('DeadwoodReblooms')!.earn('Deadwood Reblooms Gold Claim Repaid');
+    } else if (choice === 'share' || choice === 'staff' || choice === 'kept') core.get('DeadwoodReblooms')!.earn('Deadwood Reblooms Casino Heist');
   }
 
   public raid(route: 'dealer' | 'quiet' | 'rush'): boolean {

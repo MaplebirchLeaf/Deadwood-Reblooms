@@ -29,6 +29,7 @@ export default class Travel {
 
   public estimate(model: VehicleModel, amount = 0) {
     const bike = model.kind === 'bicycle';
+    const nightDriver = !bike && this.transport.nightDriver;
     const skill = Math.clamp(bike ? window.currentSkillValue('athletics') : this.transport.state.driving, 0, 1000) / 1000;
     const weather = Weather.isSnow ? 1.5 : Weather.precipitation === 'rain' ? 1.2 : 1;
     const load = amount / model.capacity;
@@ -36,8 +37,9 @@ export default class Travel {
     return ({ id, distance, trail }: Route): Leg => {
       const pace = trail ? (bike ? 0.65 : 0.5) : model.travel_ratio;
       const base = Math.ceil(distance * pace * weather * (1 + load * (bike ? 0.35 : 0.1))) + (bike ? 1 : 2);
-      const minutes = Math.max(2, Math.ceil(base * (1 - skill * (bike ? 0.2 : trail ? 0.15 : 0.3))));
-      const fuel = Math.ceil((distance * millilitres * (5 * model.capacity + amount)) / (50 * model.capacity)) / 100;
+      const factor = nightDriver && !trail ? 0.95 : 1;
+      const minutes = Math.max(2, Math.ceil(base * (1 - skill * (bike ? 0.2 : trail ? 0.15 : 0.3)) * factor));
+      const fuel = Math.ceil((distance * millilitres * (5 * model.capacity + amount) * factor) / (50 * model.capacity)) / 100;
       const wear = Math.round((minutes / 60) * model.wear_per_hour * (trail ? (model.trail_wear ?? 1.5) : 1) * (1 + load / 2) * 1000) / 1000;
       return { id, minutes, fuel, wear };
     };

@@ -1,6 +1,7 @@
 import type { Module } from '@scml-dol-maplebirch/types';
 import convertStreetLife from '@/migrations/StreetLife';
 import yaml from '@/assets/State/StreetLife.yaml';
+import feats from '@/assets/StreetLife/achievements.json';
 import reactions from '@/assets/StreetLife/reactions.yaml';
 import Reactions from './DeadwoodReblooms/Reactions';
 import Payment from './Finance/Banking/Payment';
@@ -54,6 +55,7 @@ export default class StreetLife implements Module {
   }
 
   public preInit(): void {
+    for (const { id, ...config } of feats) this.core.tool.patch.feats.add(id, config);
     this.core.on(':variable', source => {
       if (source === 'backComp') convertStreetLife();
       this.core.utils.fill(V, { StreetLife: this.defaults });

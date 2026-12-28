@@ -121,9 +121,10 @@ export default class Vault {
   public get pursuit(): boolean {
     const raid = V.StreetLife.raid!;
     const transport = this.raids.street.core.get('Transport');
-    const car = raid.car && transport?.garage.get(raid.car, 'high');
-    const fast = car && car.condition >= 65 && V.Transport.driving >= 500 && this.leg(car, raid.gross! / this.bag);
-    return raid.alarm! > (fast ? 1 + Number(this.raids.past('tools') !== 'crew') : 0);
+    if (!transport || !raid.car) return raid.alarm! > 0;
+    const car = transport.garage.get(raid.car, 'high');
+    if (!car || car.condition < 65 || transport.state.driving < 500 || !this.leg(car, raid.gross! / this.bag)) return raid.alarm! > 0;
+    return raid.alarm! > 1 + Number(this.raids.past('tools') !== 'crew') + Number(transport.nightDriver);
   }
 
   public leave(): void {
@@ -138,6 +139,7 @@ export default class Vault {
     }
     // 已甩掉保安，同伙接手金条。途中强制转场只中断玩家的行程，分成留在兰德里处。
     this.raids.secure(raid.rescued === false ? 'short' : 'crew', raid.gross! / 100);
+    this.raids.street.core.get('DeadwoodReblooms')!.earn('Deadwood Reblooms Bank Heist');
     if (transport && car && trip) transport.travel.move(car, trip);
     else this.raids.street.core.SugarCube.Wikifier.wikifyEval('<<pass 5>>');
   }

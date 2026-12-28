@@ -1,9 +1,11 @@
 import { workshop } from '@/script/DeadwoodReblooms/Locations';
+import Traits from './Transport/Traits';
 
 export default function Transport(core: typeof maplebirch): void {
   const { tool } = core;
   const transport = core.get('Transport')!;
   const { routes } = transport;
+  Traits(core);
 
   const { liner } = transport.sea;
   core.on(':timeChange', () => liner.update());

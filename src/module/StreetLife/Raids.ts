@@ -177,5 +177,6 @@ export default class Raids {
       street.reputation += result === 'abandoned' || result === 'short' ? -5 : terms[id].rep;
     }
     if (sale.gross) SugarCube.Wikifier.wikifyEval(`<<money ${betray ? sale.envelopes : sale.net} '${id === 'files' ? 'pub' : 'pubStolenGoods'}'>>`);
+    if (id === 'tools' && sale.gross) street.core.get('DeadwoodReblooms')!.earn('Deadwood Reblooms Warehouse Side');
   }
 }
