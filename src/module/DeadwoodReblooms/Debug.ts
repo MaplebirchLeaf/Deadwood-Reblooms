@@ -184,6 +184,8 @@ export default class Debug {
     const patch = window.patchDebugMenu;
     window.patchDebugMenu = () => {
       patch();
+      // 原版从 HTML 缓存恢复菜单后，按当前场景重新绑定步进器。
+      $('#deadwood-reblooms-debug-exploration').empty().wiki('<<deadwood-reblooms-debug-exploration>>');
       if (scroll && V.debugMenu[1] === tab) $('#debugOverlay').scrollTop(scroll);
       const info = document.getElementById('MainDebugInfo');
       if (info && V.danger == null) info.innerHTML = info.innerHTML.replace(/<br>[^<]*(?:undefined|null)(?=<br>)/, '');

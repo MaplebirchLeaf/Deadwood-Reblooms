@@ -1,0 +1,38 @@
+:: Deadwood Reblooms Transport Cheat Widgets [widget]
+
+<<widget 'deadwood-reblooms-transport-cheats'>>
+  <div class='settingsToggleItem' id='deadwood-reblooms-transport-cheats'><<deadwood-reblooms-transport-cheats-content>></div>
+<</widget>>
+
+<<widget 'deadwood-reblooms-transport-cheats-content'>>
+  <<busicon>><span class='gold'><<lanSwitch 'Transport' '交通'>></span><br>
+  <<numberStepper `lanSwitch('Driving skill', '驾驶熟练度')` $Transport.driving {
+    min:0, max:1000, step:10, percentage:false,
+    callback:value => V.Transport.driving = value
+  }>>
+  <<lanSwitch 'Provisional licence: ' '临时驾照：'>><<deadwood-reblooms-cheat-status $Transport.school.provisional.issued>> |
+  <<lanLink ['Toggle', '切换']>>
+    <<set $Transport.school.provisional.issued to !$Transport.school.provisional.issued>>
+    <<set $Transport.school.provisional.ready_day to $Transport.school.provisional.issued ? Time.days : -1>>
+    <<replace '#deadwood-reblooms-transport-cheats'>><<deadwood-reblooms-transport-cheats-content>><</replace>>
+  <</lanLink>><br>
+  <<lanSwitch 'Car licence: ' '汽车驾照：'>><<deadwood-reblooms-cheat-status $Transport.school.motor_vehicle.licensed>> |
+  <<lanLink ['Toggle', '切换']>>
+    <<set $Transport.school.motor_vehicle.licensed to !$Transport.school.motor_vehicle.licensed>>
+    <<if $Transport.school.motor_vehicle.licensed>><<set $Transport.school.motor_vehicle.theory to true>><</if>>
+    <<replace '#deadwood-reblooms-transport-cheats'>><<deadwood-reblooms-transport-cheats-content>><</replace>>
+  <</lanLink>><br>
+  <<lanSwitch 'Motorcycle CBT: ' '摩托车基础训练：'>><<deadwood-reblooms-cheat-status $Transport.school.motorcycle.cbt_completed>> |
+  <<lanLink ['Toggle', '切换']>>
+    <<set $Transport.school.motorcycle.cbt_completed to !$Transport.school.motorcycle.cbt_completed>>
+    <<replace '#deadwood-reblooms-transport-cheats'>><<deadwood-reblooms-transport-cheats-content>><</replace>>
+  <</lanLink>><br>
+  <<lanSwitch 'Motorcycle licence: ' '摩托车驾照：'>><<deadwood-reblooms-cheat-status $Transport.school.motorcycle.licensed>> |
+  <<lanLink ['Toggle', '切换']>>
+    <<set $Transport.school.motorcycle.licensed to !$Transport.school.motorcycle.licensed>>
+    <<if $Transport.school.motorcycle.licensed>>
+      <<set $Transport.school.motorcycle.theory to true, $Transport.school.motorcycle.cbt_completed to true, $Transport.school.motorcycle.module_1 to true>>
+    <</if>>
+    <<replace '#deadwood-reblooms-transport-cheats'>><<deadwood-reblooms-transport-cheats-content>><</replace>>
+  <</lanLink>>
+<</widget>>

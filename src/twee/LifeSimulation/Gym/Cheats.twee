@@ -1,20 +1,47 @@
-:: Deadwood Reblooms Body Growth Cheat Widgets [widget]
+:: Deadwood Reblooms Gym Cheat Widgets [widget]
 
-<<widget 'deadwood-reblooms-body-growth-cheats'>>
-  <<set _growth_plan to maplebirch.get('LifeSimulation')?.bodyGrowth>>
-  <<if !$LifeSimulation?.body_growth or !_growth_plan?.active or !_growth_plan.remaining>><<exit>><</if>>
-  <<set _growth_mode to $LifeSimulation.body_growth.mode>>
-  <div class='settingsToggleItem'>
+<<widget 'deadwood-reblooms-gym-cheats'>>
+  <div class='settingsToggleItem' id='deadwood-reblooms-gym-cheats'><<deadwood-reblooms-gym-cheats-content>></div>
+<</widget>>
+
+<<widget 'deadwood-reblooms-gym-cheats-content'>>
+  <<icon 'gym/membership.png'>><span class='gold'><<lanSwitch 'Gym membership' '健身房会员'>></span><br>
+  <<set $_membership to maplebirch.get('LifeSimulation').gym.hasMembership ? $LifeSimulation.gym.membership : 'none'>>
+  <<for $_plan, $_label range {none:['None', '无'], week:['Weekly', '周卡'], month:['Monthly', '月卡'], lifetime:['Lifetime', '终身卡']}>>
+    <<if $_plan isnot 'none'>> | <</if>>
+    <<if $_membership is $_plan>>
+      <span class='green'><<= lanSwitch($_label)>></span>
+    <<else>>
+      <<capture $_plan>><<lanLink $_label>>
+        <<if $_plan is 'none'>>
+          <<set $LifeSimulation.gym.membership to 'none', $LifeSimulation.gym.expires_at to 0>>
+        <<else>>
+          <<run maplebirch.get('LifeSimulation').gym.activate($_plan)>>
+        <</if>>
+        <<replace '#deadwood-reblooms-gym-cheats'>><<deadwood-reblooms-gym-cheats-content>><</replace>>
+      <</lanLink>><</capture>>
+    <</if>>
+  <</for>>
+  <<set $_growth to maplebirch.get('LifeSimulation').bodyGrowth>>
+  <<if $_growth.active>>
+    <<set $_mode to $LifeSimulation.body_growth.mode>>
+    <hr>
     <span class='gold'><<lanSwitch 'Body growth programme' '体型成长计划'>></span><br>
-    <<numberStepper `_growth_mode is 'gym' ? lanSwitch('Training days completed', '训练已完成天数') : lanSwitch('Treatment days completed', '疗程已完成天数')` $LifeSimulation.body_growth.progress {
-      min:0, max:$LifeSimulation.body_growth.progress + _growth_plan.remaining - 1, step:1, percentage:false,
-      values:[_growth_mode, $LifeSimulation.body_growth.base],
+    <<numberStepper `$_mode is 'gym' ? lanSwitch('Training days completed', '已训练天数') : lanSwitch('Treatment days completed', '已治疗天数')` $LifeSimulation.body_growth.progress {
+      min:0, max:$_growth.duration - 1, step:1, percentage:false,
+      values:[$_mode, $LifeSimulation.body_growth.base],
       callback:(value, plan) => {
         const growth = maplebirch.get('LifeSimulation')?.bodyGrowth;
-        if (!growth?.active || V.LifeSimulation.body_growth.mode !== plan[0] || V.LifeSimulation.body_growth.base !== plan[1] || V.bodysize !== plan[1]) return;
-        if (Number.isSafeInteger(value) && value >= 0 && value < V.LifeSimulation.body_growth.progress + growth.remaining) V.LifeSimulation.body_growth.progress = value;
+        if (!Number.isFinite(value) || !growth?.active || V.LifeSimulation.body_growth.mode !== plan[0] || V.LifeSimulation.body_growth.base !== plan[1] || V.bodysize !== plan[1]) return;
+        V.LifeSimulation.body_growth.progress = Math.clamp(value, 0, growth.duration - 1);
       }
     }>>
-    <span class='blue'><<lanSwitch 'The final day still needs training or time in treatment.' '最后一天仍须完成训练或等到疗程结算。'>></span><br>
-  </div>
+    <span class='blue'>
+      <<if $_mode is 'gym'>>
+        <<lanSwitch 'Finish with one last workout.' '最后一天完成一次训练。'>>
+      <<else>>
+        <<lanSwitch 'Treatment ends at midnight on the last day.' '疗程在最后一天午夜结束。'>>
+      <</if>>
+    </span>
+  <</if>>
 <</widget>>

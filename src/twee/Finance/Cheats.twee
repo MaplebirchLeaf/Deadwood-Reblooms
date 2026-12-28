@@ -5,11 +5,12 @@
 <</widget>>
 
 <<widget 'deadwood-reblooms-finance-cheats-content'>>
-  <span class='gold'><<lanSwitch 'Finance' '金融'>></span><br>
+  <<if !maplebirch.get('Finance') or !$Finance?.bank>><<exit>><</if>>
+  <<icon 'finance/bank-counter.png'>><span class='gold'><<lanSwitch 'Finance' '金融'>></span><br>
   <<if !$Finance.bank.opened>>
     <<lanSwitch 'Bank account: Not opened' '银行账户：未开户'>> |
     <<lanLink ['Open an account', '开立账户']>>
-      <<run maplebirch.get('Finance').bank.open()>>
+      <<run maplebirch.get('Finance')?.bank.open()>>
       <<replace '#deadwood-reblooms-bank-cheats'>><<deadwood-reblooms-finance-cheats-content>><</replace>>
     <</lanLink>><br>
   <<else>>
@@ -20,8 +21,7 @@
       valueFormat:value => `<b class='gold'>${formatMoney(value)}</b>`,
       callback:value => {
         if (!maplebirch.get('Finance') || !V.Finance?.bank?.opened || !Number.isSafeInteger(value) || value < 0 || value > 10000000000) return;
-        const difference = value - V.Finance.bank.balance;
-        V.moneyStats.cheats.earned += difference;
+        V.moneyStats.cheats.earned += Math.max(0, value - V.Finance.bank.balance);
         V.Finance.bank.balance = value;
       }
     }>>
@@ -52,15 +52,15 @@
       activeButtons:['single', 'double', 'triple'], step:1000, min:0, max:10000000000, colorArr:['--yellow'], percentage:false,
       valueFormat:value => `<b class='gold'>${formatMoney(value)}</b>`,
       callback:value => {
-        const company = maplebirch.get('Finance').company;
-        if (!company?.executive) return;
-        V.moneyStats.cheats.earned += value - V.Finance.company.operations.cash;
+        const company = maplebirch.get('Finance')?.company;
+        if (!company?.executive || !Number.isSafeInteger(value) || value < 0 || value > 10000000000) return;
+        V.moneyStats.cheats.earned += Math.max(0, value - V.Finance.company.operations.cash);
         V.Finance.company.operations.cash = value;
       }
     }>>
   <</if>>
   <<if maplebirch.get('Finance').industry.owned.length>>
-    <br><span class='gold'><<lanSwitch 'Factories' '工厂'>></span><br>
+    <hr><span class='gold'><<lanSwitch 'Factories' '工厂'>></span><br>
     <<for _site_factory range maplebirch.get('Finance').industry.owned>>
       <span class='gold'><<= maplebirch.t(maplebirch.get('Finance').industry.terms.sites[_site_factory.site].name)>></span><br>
       <<numberStepper `lanSwitch('Working capital', '周转金')` _site_factory.cash {
@@ -68,18 +68,18 @@
         colorArr:['--yellow'], percentage:false, values:[_site_factory.site],
         valueFormat:value => `<b class='gold'>${formatMoney(value)}</b>`,
         callback:(value, arr) => {
-          const industry = maplebirch.get('Finance').industry;
+          const industry = maplebirch.get('Finance')?.industry;
           if (!industry || !Number.isSafeInteger(value) || value < 0 || value > 10000000000) return;
           const factory = industry.owned.find(item => item.site === arr[0]);
           if (!factory) return;
-          V.moneyStats.cheats.earned += value - factory.cash;
+          V.moneyStats.cheats.earned += Math.max(0, value - factory.cash);
           factory.cash = value;
         }
       }>>
       <<numberStepper `lanSwitch('Morale', '士气')` _site_factory.morale {
         min:0, max:100, step:1, values:[_site_factory.site],
         callback:(value, arr) => {
-          const factory = maplebirch.get('Finance').industry.owned.find(item => item.site === arr[0]);
+          const factory = maplebirch.get('Finance')?.industry.owned.find(item => item.site === arr[0]);
           if (factory && Number.isFinite(value)) factory.morale = Math.clamp(value, 0, 100);
         }
       }>>

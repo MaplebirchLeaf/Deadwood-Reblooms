@@ -1,0 +1,28 @@
+:: Deadwood Reblooms Street Life Cheat Widgets [widget]
+
+<<widget 'deadwood-reblooms-street-cheats'>>
+  <div class='settingsToggleItem' id='deadwood-reblooms-street-cheats'><<deadwood-reblooms-street-cheats-content>></div>
+<</widget>>
+
+<<widget 'deadwood-reblooms-street-cheats-content'>>
+  <<pubicon>><span class='gold'><<lanSwitch 'Street life' '街头'>></span><br>
+  <<set $_street to maplebirch.get('StreetLife')>>
+  <<numberStepper `lanSwitch('Street reputation', '街头声望')` $_street.reputation {
+    min:0, max:100, step:1, percentage:false,
+    callback:value => maplebirch.get('StreetLife').reputation = value
+  }>>
+  <<if $StreetLife.hunted_until gt Time.date.timeStamp>>
+    <<lanSwitch 'Bounty hunters: On cooldown' '赏金猎人：冷却中'>> |
+    <<lanLink ['Clear cooldown', '清除冷却']>>
+      <<set $StreetLife.hunted_until to 0>>
+      <<replace '#deadwood-reblooms-street-cheats'>><<deadwood-reblooms-street-cheats-content>><</replace>>
+    <</lanLink>>
+  <</if>>
+  <hr><span class='gold'><<lanSwitch 'Ammunition' '弹药余量'>></span><br>
+  <<for $_type, $_box range $_street.weapons.ammo>>
+    <<numberStepper `lanSwitch($_box.name)` $StreetLife.ammo[$_type] {
+      min:0, max:Math.max(999, $StreetLife.ammo[$_type]), step:1, percentage:false, values:[$_type],
+      callback:(value, [type]) => V.StreetLife.ammo[type] = value
+    }>>
+  <</for>>
+<</widget>>

@@ -1,118 +1,120 @@
 :: Deadwood Reblooms Orchard Cheat Widgets [widget]
 
 <<widget 'deadwood-reblooms-orchard-cheats'>>
-  <<set _cheat_countryside to maplebirch.get('Countryside')>>
-  <<if !_cheat_countryside or !$Countryside?.orchard>><<exit>><</if>>
-  <<set _cheat_winery to _cheat_countryside.orchard.winery>>
-  <div class='settingsToggleItem'>
-    <span class='gold'><<lanSwitch 'Orchard orders' '果园订单'>></span><br>
-    <<numberStepper `lanSwitch('Shop orders completed', '已完成果园店铺订单')` $Countryside.orchard.orders_completed {
-      min:0, max:100, step:1, percentage:false,
-      callback:value => {
-        if (V.Countryside?.orchard && Number.isSafeInteger(value) && value >= 0) V.Countryside.orchard.orders_completed = Math.clamp(value, 0, 100);
-      }
-    }>>
-    <<numberStepper `lanSwitch('Farm contracts completed', '已完成农场大单')` $Countryside.orchard.contracts_completed {
-      min:0, max:100, step:1, percentage:false,
-      callback:value => {
-        if (V.Countryside?.orchard && Number.isSafeInteger(value) && value >= 0) V.Countryside.orchard.contracts_completed = Math.clamp(value, 0, 100);
-      }
-    }>>
-  </div>
-  <div class='settingsToggleItem'>
-    <span class='gold'><<lanSwitch 'Orchard plots' '果园地块'>></span><br>
-    <<for _orchard_site, _plot_name range {temple: ['Temple', '神殿'], farm: ['Farm', '农场'], shrine: ['Shrine', '神社']}>>
-      <<if _orchard_site is 'shrine' and !maplebirch.get('MoreTransformations')>><<continue>><</if>>
-      <<capture _orchard_site _plot_name>>
-        <<if $Countryside.orchard.unlocked[_orchard_site]>>
-          <span class='green'><<lanSwitch _plot_name[0] _plot_name[1]>></span>
-        <<else>>
-          <<linkreplace `lanSwitch('Unlock: ' + _plot_name[0], '解锁' + _plot_name[1])`>>
-            <<run _cheat_countryside.orchard.unlock(_orchard_site, true)>>
-            <span class='green'><<lanSwitch _plot_name[0] _plot_name[1]>></span>
-          <</linkreplace>>
-        <</if>>
-      <</capture>>
-    <</for>><br>
-    <<linkreplace `lanSwitch('Clear all plots', '开垦全部树位')`>>
-      <<run _cheat_countryside.orchard.clear()>>
-      <<lanSwitch 'All plots cleared.' '树位已全部开垦。'>>
-    <</linkreplace>><br>
-    <<linkreplace `lanSwitch('Water and fertilise all trees', '给所有果树浇水施肥')`>>
-      <<for _orchard_site range Object.keys($Countryside.orchard.unlocked)>>
-        <<for _tree range $Countryside.orchard[_orchard_site]>>
-          <<if _tree>><<set _tree.moisture to 100, _tree.fertiliser to 100>><</if>>
-        <</for>>
-      <</for>>
-      <<lanSwitch 'All trees watered and fertilised.' '已给所有果树浇水施肥。'>>
-    <</linkreplace>><br>
-  </div>
-  <<if _cheat_winery.state.installed>>
-    <div class='settingsToggleItem'>
-      <span class='gold'><<lanSwitch 'Orchard winery' '果园酿酒间'>></span><br>
-      <<for _cheat_batch range _cheat_winery.state.batches>>
-        <<if _cheat_batch.ready_at lte Time.date.timeStamp>><<continue>><</if>>
-        <<set _cheat_recipe to _cheat_winery.terms.recipes.find(recipe => recipe.id === _cheat_batch.recipe)>>
-        <<set _cheat_batch_id to _cheat_batch.id>>
-        <<capture _cheat_batch_id>>
-          <<= lanSwitch(_cheat_recipe.name)>> × <<= _cheat_batch.bottles>> · <<= Math.ceil((_cheat_batch.ready_at - Time.date.timeStamp) / 3600)>><<lanSwitch 'h left' ' 小时后成熟'>> ·
-          <<linkreplace `lanSwitch('Finish fermenting this batch', '让这桶酒发酵完成')`>>
-            <<set _cheat_winery to maplebirch.get('Countryside')?.orchard.winery>>
-            <<set _cheat_barrel to _cheat_winery?.state.installed and _cheat_winery.state.batches.find(batch => batch.id === _cheat_batch_id)>>
-            <<if _cheat_barrel>>
-              <<set _cheat_barrel.ready_at to Math.min(_cheat_barrel.ready_at, Time.date.timeStamp)>>
-              <<lanSwitch 'Ready to bottle' '可以装瓶'>>
-              <<if document.getElementById('deadwood-reblooms-orchard-winery')>><<run Dynamic.render('deadwood-reblooms-orchard-winery')>><</if>>
-            <</if>>
-          <</linkreplace>><br>
-        <</capture>>
-      <</for>>
-      <<for _cheat_wine range _cheat_winery.terms.recipes>>
-        <<numberStepper `lanSwitch(_cheat_wine.name[0], _cheat_wine.name[1])` $Countryside.orchard.winery.stock[_cheat_wine.id] {
-          min:0, max:Math.max(10000, $Countryside.orchard.winery.stock[_cheat_wine.id]), step:1,
-          activeButtons:['single', 'double', 'triple'], percentage:false, values:[_cheat_wine.id],
-          callback:(value, arr) => {
-            const winery = V.Countryside?.orchard?.winery;
-            if (!winery?.installed || !Object.hasOwn(winery.stock, arr[0]) || !Number.isSafeInteger(value) || value < 0) return;
-            winery.stock[arr[0]] = value;
-          }
-        }>>
-      <</for>>
-    </div>
+  <<if $Countryside?.orchard>>
+    <div class='settingsToggleItem' id='deadwood-reblooms-orchard-cheats'><<deadwood-reblooms-orchard-cheats-content>></div>
   <</if>>
-  <div class='settingsToggleItem'>
-    <span class='gold'><<lanSwitch 'Apiary' '养蜂场'>></span><br>
-    <<if !$Countryside.knowledge.includes('bees')>>
-      <<linkreplace `lanSwitch('Learn beekeeping', '学会养蜂')`>>
-        <<unset $Countryside.study.bees>><<run $Countryside.knowledge.push('bees')>>
-        <<lanSwitch 'You know how to keep bees.' '你学会了养蜂。'>>
-      <</linkreplace>><br>
-    <<elseif $Countryside.apiary?.hives.length>>
-      <label><<checkbox '$Countryside.apiary.flowers' false true autocheck>> <<lanSwitch 'Wildflower patch cleared' '已清理蜂箱旁花草地'>></label><br>
-      <<linkreplace `lanSwitch('Ripen all hives now', '让所有蜂箱立即熟蜜')`>>
-        <<run V.Countryside.apiary.hives.forEach(hive => {
-          hive.settled_at = Math.min(hive.settled_at, Time.date.timeStamp);
-          hive.ripe_at = Math.min(hive.ripe_at, Time.date.timeStamp);
-        })>>
-        <<lanSwitch 'All hives are ready to harvest (when warm and dry).' '所有蜂箱已熟蜜（温暖晴朗时可割蜜）。'>>
-      <</linkreplace>><br>
+<</widget>>
+
+<<widget 'deadwood-reblooms-orchard-cheats-content'>>
+  <<farmicon>><span class='gold'><<lanSwitch 'Orchard and brewing' '果园与酿造'>></span><br>
+  <<numberStepper `lanSwitch('Shop orders completed', '已完成店铺订单')` $Countryside.orchard.orders_completed {
+    min:0, max:100, step:1, percentage:false,
+    callback:value => { if (Number.isFinite(value)) V.Countryside.orchard.orders_completed = Math.clamp(value, 0, 100); }
+  }>>
+  <<numberStepper `lanSwitch('Farm contracts completed', '已完成农场大单')` $Countryside.orchard.contracts_completed {
+    min:0, max:100, step:1, percentage:false,
+    callback:value => { if (Number.isFinite(value)) V.Countryside.orchard.contracts_completed = Math.clamp(value, 0, 100); }
+  }>>
+  <<lanSwitch 'Unlock plots: ' '解锁地块：'>>
+  <<for $_site, $_name range {temple:['Temple', '神殿'], farm:['Farm', '农场'], shrine:['Shrine', '神社']}>>
+    <<if $_site is 'shrine' and !maplebirch.get('MoreTransformations')>><<continue>><</if>>
+    <<if $_site isnot 'temple'>> | <</if>>
+    <<if $Countryside.orchard.unlocked[$_site]>>
+      <span class='green'><<= lanSwitch($_name)>></span>
     <<else>>
-      <<lanSwitch 'You know how to keep bees.' '你学会了养蜂。'>>
+      <<capture $_site>><<lanLink $_name>>
+        <<run maplebirch.get('Countryside').orchard.unlock($_site, true)>>
+        <<replace '#deadwood-reblooms-orchard-cheats'>><<deadwood-reblooms-orchard-cheats-content>><</replace>>
+      <</lanLink>><</capture>>
     <</if>>
-  </div>
-  <div class='settingsToggleItem'>
-    <span class='gold'><<lanSwitch 'Home brewing' '居家酿酒'>></span><br>
-    <<for _brew, _brew_name range {ghostbrew: ['ghostbrew', '幽灵菇酒'], wolfbrew: ['wolfbrew', '狼菇酒']}>>
-      <<capture _brew>>
-        <<if $foodstuff[_brew]?.knows_recipe>>
-          <<linkreplace `lanSwitch('Forget the ' + _brew_name[0] + ' recipe', '忘记' + _brew_name[1] + '配方')`>>
-            <<set $foodstuff[_brew].knows_recipe to false>>
-            <<lanSwitch 'Recipe forgotten.' '已忘记配方。'>>
-          <</linkreplace>>
-        <<else>>
-          <<linkreplace `lanSwitch('Learn to brew ' + _brew_name[0], '学酿' + _brew_name[1])`>><<learn_recipe _brew>><</linkreplace>>
-        <</if>>
-      <</capture>><br>
+  <</for>><br>
+  <<lanLink ['Clear all plots', '开垦全部树位']>>
+    <<run maplebirch.get('Countryside').orchard.clear()>>
+    <<replace '#deadwood-reblooms-orchard-cheats'>><<deadwood-reblooms-orchard-cheats-content `lanSwitch('Plots cleared.', '已开垦。')`>><</replace>>
+  <</lanLink>> |
+  <<lanLink ['Water and fertilise all', '全部浇水施肥']>>
+    <<script>>
+      const orchard = V.Countryside.orchard;
+      for (const site of Object.keys(orchard.unlocked)) {
+        for (const tree of orchard[site]) {
+          if (tree) tree.moisture = tree.fertiliser = 100;
+        }
+      }
+    <</script>>
+    <<replace '#deadwood-reblooms-orchard-cheats'>><<deadwood-reblooms-orchard-cheats-content `lanSwitch('Trees watered and fertilised.', '已浇水施肥。')`>><</replace>>
+  <</lanLink>>
+  <<if _args[0]>><br><span class='green'><<= _args[0]>></span><</if>>
+
+  <<set $_winery to maplebirch.get('Countryside').orchard.winery>>
+  <<if $_winery.state.installed>>
+    <hr><span class='gold'><<lanSwitch 'Winery' '酿酒间'>></span><br>
+    <<lanSwitch 'Batches fermenting: ' '正在发酵：'>><<= $_winery.state.batches.length - $_winery.ready.length>><<lanSwitch '' ' 桶'>> |
+    <<lanLink ['Finish all batches', '全部完成发酵']>>
+      <<run $Countryside.orchard.winery.batches.forEach(batch => {
+        batch.ready_at = Math.min(batch.ready_at, Time.date.timeStamp);
+      })>>
+      <<if document.getElementById('deadwood-reblooms-orchard-winery')>><<run Dynamic.render('deadwood-reblooms-orchard-winery')>><</if>>
+      <<replace '#deadwood-reblooms-orchard-cheats'>><<deadwood-reblooms-orchard-cheats-content>><</replace>>
+    <</lanLink>><br>
+    <<for $_wine range $_winery.terms.recipes>>
+      <<numberStepper `lanSwitch($_wine.name)` $Countryside.orchard.winery.stock[$_wine.id] {
+        min:0, max:Math.max(10000, $Countryside.orchard.winery.stock[$_wine.id]), step:1, percentage:false,
+        activeButtons:['single', 'double', 'triple'], values:[$_wine.id],
+        callback:(value, [id]) => {
+          if (!Number.isFinite(value)) return;
+          const stock = V.Countryside.orchard.winery.stock;
+          stock[id] = Math.clamp(value, 0, Math.max(10000, stock[id]));
+        }
+      }>>
     <</for>>
-  </div>
+  <</if>>
+
+  <hr><span class='gold'><<lanSwitch 'Apiary' '养蜂场'>></span><br>
+  <<lanSwitch 'Beekeeping: ' '养蜂知识：'>>
+  <<if $Countryside.knowledge.includes('bees')>><span class='green'><<lanSwitch 'Learned' '已学会'>></span><<else>><<lanSwitch 'Not learned' '未学会'>><</if>> |
+  <<lanLink ['Toggle', '切换']>>
+    <<if $Countryside.knowledge.includes('bees')>>
+      <<run $Countryside.knowledge.delete('bees')>>
+    <<else>>
+      <<unset $Countryside.study.bees>><<run $Countryside.knowledge.push('bees')>>
+    <</if>>
+    <<replace '#deadwood-reblooms-orchard-cheats'>><<deadwood-reblooms-orchard-cheats-content>><</replace>>
+  <</lanLink>>
+  <<if $Countryside.apiary?.hives.length>>
+    <br><<lanSwitch 'Wildflower patch: ' '蜂箱旁花草地：'>>
+    <<if $Countryside.apiary.flowers>><span class='green'><<lanSwitch 'Cleared' '已清理'>></span><<else>><<lanSwitch 'Uncleared' '未清理'>><</if>> |
+    <<lanLink ['Toggle', '切换']>>
+      <<set $Countryside.apiary.flowers to !$Countryside.apiary.flowers>>
+      <<replace '#deadwood-reblooms-orchard-cheats'>><<deadwood-reblooms-orchard-cheats-content>><</replace>>
+    <</lanLink>><br>
+    <<lanSwitch 'Ripe hives: ' '已熟蜜：'>><<= $Countryside.apiary.hives.filter(hive => maplebirch.get('Countryside').apiary.stage(hive) === 'ripe').length>> / <<= $Countryside.apiary.hives.length>> |
+    <<lanLink ['Ripen all hives', '全部立即熟蜜']>>
+      <<run $Countryside.apiary.hives.forEach(hive => {
+        hive.settled_at = Math.min(hive.settled_at, Time.date.timeStamp);
+        hive.ripe_at = Math.min(hive.ripe_at, Time.date.timeStamp);
+      })>>
+      <<replace '#deadwood-reblooms-orchard-cheats'>><<deadwood-reblooms-orchard-cheats-content>><</replace>>
+    <</lanLink>>
+  <</if>>
+
+  <hr><span class='gold'><<lanSwitch 'Home brewing' '居家酿酒'>></span>
+  <<for $_brew, $_name range {ghostbrew:['Ghostbrew: ', '幽灵菇酒：'], wolfbrew:['Wolfbrew: ', '狼菇酒：']}>>
+    <br><<= lanSwitch($_name)>>
+    <<capture $_brew>>
+      <<if $foodstuff[$_brew]?.knows_recipe>>
+        <span class='green'><<lanSwitch 'Learned' '已学会'>></span> |
+        <<lanLink ['Forget', '忘记']>>
+          <<set $foodstuff[$_brew].knows_recipe to false>>
+          <<replace '#deadwood-reblooms-orchard-cheats'>><<deadwood-reblooms-orchard-cheats-content>><</replace>>
+        <</lanLink>>
+      <<else>>
+        <<lanSwitch 'Not learned' '未学会'>> |
+        <<lanLink ['Learn', '学会']>>
+          <<silently>><<learn_recipe $_brew>><</silently>>
+          <<replace '#deadwood-reblooms-orchard-cheats'>><<deadwood-reblooms-orchard-cheats-content>><</replace>>
+        <</lanLink>>
+      <</if>>
+    <</capture>>
+  <</for>>
 <</widget>>
