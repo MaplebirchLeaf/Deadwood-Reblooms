@@ -242,20 +242,10 @@
 <<set $outside to 0>><<location 'tentworld'>>
 <<if $molestationstart is 1>>
   <<set $molestationstart to 0>>
-  <<clearnpc>><<npc Robin>><<person1>>
-  <<npcClothesType $NPCList[0] 'patient'>>
-  <<run statusCheck('Robin')>>
-  <<controlloss>>
-  <<violence 1>>
-  <<neutral 1>>
-  <<molested>>
-  <<maninit>>
-  <<silently>><<npc_submissive>><</silently>>
-  <<npcexpose>>
-  <<set $fightTargets to []>>
-  <<set $breakIgnore to true>>
+  <<clearnpc>>
+  <<set $combat to 1>><<set $enemytype to 'tentacles'>>
+  <<controlloss>><<molested>>
   <<tentaclestart 8 15>>
-  <<set $enemyarousalmax to 800>>
   <<npcincr Robin trauma 2>><<grtrauma>>
   <<language>>
     <<option 'EN'>>
@@ -268,16 +258,10 @@
   <</language>>
   <br><br>
 <</if>>
-<!-- 沿用原版同行遭遇，每回合复位怒气与信任。 -->
-<<set $enemyanger to 0>><<set $enemytrust to 100>>
-
+<<statetentacles>>
 <<effects>>
-<<effectsman>>
-<<man>>
 <<effectstentacles>>
 <<tentacles>>
-<<statetentacles>>
-<<stateman>>
 <br>
 <<language>>
   <<option 'EN'>>
@@ -294,7 +278,7 @@
     )>>
 <</language>>
 <br>
-<<actionsOmni>>
+<<actionstentacles>>
 
 <<if $stress gte $stressmax>>
   <span id='next'><<lanLink ["Next", '继续'] 'Deadwood Reblooms Robin Tentacle Failed'>><<set $phase to 'robin_tentacle_failed'>><</lanLink>></span><<nexttext>>
@@ -369,7 +353,8 @@
 <</language>>
 <<if _robin_tentacle_finished>>
   <<npcincr Robin love 1>><<glove 'Robin'>><<stress 6>><<gstress>><<pain 4>><<gpain>>
-  <<endcombat>><<set $phase to 'robin_tentacle_rest'>>
+  <<set $eventskip to 1>><<clotheson>><<endcombat>><<arousal -1000>>
+  <<set $phase to 'robin_tentacle_rest'>>
 <</if>>
 <br><br>
 <<if $stress gte $stressmax>>

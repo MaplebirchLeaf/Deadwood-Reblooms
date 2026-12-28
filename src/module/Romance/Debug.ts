@@ -221,7 +221,12 @@ function sydney(scene: string, target: string) {
 
 function asylum(scene: string, target: string, time: number): string {
   const mode = scene === 'escape' ? 'RobinEscape' : scene === 'asylumCaught' ? 'RobinCaught' : 'RobinAsylum';
-  Debug.isolate(mode, /^(?:Deadwood Reblooms (?:Robin (?:Asylum|Tentacle) |Property Home)|Robin's Room Entrance|Robin Options|Asylum|Hospital Foyer)/, undefined, ['Robin', 'Harper']);
+  Debug.isolate(
+    mode,
+    /^(?:Deadwood Reblooms (?:Robin (?:Asylum|Tentacle) |Property Home|Finance Blackjack(?: Rules)?$)|Robin's Room Entrance|Robin Options|Asylum|Hospital Foyer|Passout Tentacle World|Tentacle Plains$)/,
+    undefined,
+    ['Robin', 'Harper']
+  );
   Debug.date(new DateTime(Time.year, Time.month, Time.monthDay, Math.floor(time / 100)));
   const { Wikifier } = maplebirch.SugarCube;
   Wikifier.wikifyEval('<<endevent>><<initnpc Robin>><<unbind>>');
@@ -267,6 +272,8 @@ function asylum(scene: string, target: string, time: number): string {
     } else if (scene === 'trail') {
       V.Breakthroughs.traits.deviancy = true;
       V.location = 'tentworld';
+      V.tentacleEntrance = 'mirror';
+      Wikifier.wikifyEval('<<tentacleworldintro>>');
     } else if (scene !== 'trauma') {
       Wikifier.wikifyEval('<<upperwear "patient gown">>');
       V.location = 'asylum';
@@ -623,7 +630,7 @@ export default function preview(scene: string): string | undefined {
         ? /^(?:Deadwood Reblooms Robin Bailey (?:Reckoning|Fight(?: Finish)?)|Orphanage)$/
         : kylar || bully
           ? /^(?:Deadwood Reblooms (?:Kylar |Whitney |Lost Lamb |Deviancy Mirror Kylar)|Manor |Kylar |Whitney |Underground Cell Lock|Underground Robin Escape Orphanage|Prison Kylar|Street Kylar Stalk|School Rear Courtyard|School Front Courtyard)/
-          : /^(?:Deadwood Reblooms (?:Robin |Sydney |Sirris |Temple Confess |Shop Investment|Property )|Temple|Robin |Robin's|Sydney |Science |Canteen|School Library|Library Rental Counter|Balloon Stand|Lake|Asylum)/,
+          : /^(?:Deadwood Reblooms (?:Robin |Sydney |Sirris |Temple Confess |Shop Investment|Property |Finance Blackjack(?: Rules)?$)|Temple|Robin |Robin's|Sydney |Science |Canteen|School Library|Library Rental Counter|Balloon Stand|Lake|Asylum)/,
     () => {
       if (scene === 'kylarStalk' && V.stalk && V.NPCList[0]?.fullDescription === 'Kylar') maplebirch.SugarCube.Wikifier.wikifyEval('<<endcombat>>');
       if (scene === 'canteen' && V.combat === 1 && V.NPCList[0]?.fullDescription === 'Sydney') maplebirch.SugarCube.Wikifier.wikifyEval('<<endcombat>>');

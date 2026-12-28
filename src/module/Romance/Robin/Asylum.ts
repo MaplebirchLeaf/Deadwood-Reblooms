@@ -91,7 +91,7 @@ export default class RobinAsylum {
 
   public get canRecover(): boolean {
     const { status, recovery_step, recovery_day } = V.Romance.robin.asylum;
-    if (status !== 'recovering' || C.npc.Robin.trauma < 60 || recovery_step >= 3 || Time.days < recovery_day) return false;
+    if (status !== 'recovering' || C.npc.Robin.trauma < 60 || Time.days < recovery_day) return false;
     return recovery_step > 0 || Time.hour >= 18 || Time.hour < 6 || Time.days > recovery_day + 1;
   }
 

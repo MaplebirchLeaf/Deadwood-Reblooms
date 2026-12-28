@@ -110,7 +110,7 @@ export default class TransportDebug {
     const { routes, garage, defaults, core } = this.transport;
     this.scene = scene;
     const passages = new RegExp(
-      `^(?:Deadwood Reblooms (?:Transport|Orchard).*|Deadwood Reblooms Property Home|Robin Walk|Robin's Room Entrance|School Front Courtyard|Orphanage|Temple|Sydney Gifts Reconsider|Shopping Centre|Farm Work|Docks|Mer Pier|Beach|Rocks|Sea Rocks|Sea Beach|Rocks Pool|Island(?: .*)?|Balloon (?:Decline|Robin Response)|${routes.passages.join('|')})$`
+      `^(?:Deadwood Reblooms (?:Transport|Orchard).*|Deadwood Reblooms (?:Property (?:Home|Bedroom)|Finance Blackjack(?: Rules)?)|Robin Walk|Robin's Room Entrance|School Front Courtyard|Orphanage|Temple|Sydney Gifts Reconsider|Shopping Centre|Farm Work|Docks|Mer Pier|Beach|Rocks|Sea Rocks|Sea Beach|Rocks Pool|Island(?: .*)?|Balloon (?:Decline|Robin Response)|${routes.passages.join('|')})$`
     );
     const countryside = core.get('Countryside');
     const entry = countryside && ['fleet', 'freight', 'damaged', 'ruined'].includes(scene) ? countryside.debug.prepare('orchard-contract', { module: 'Transport', passages }) : null;

@@ -104,35 +104,48 @@
 <</if>>
 <<npc Robin>><<person1>>
 <<set _ward.recovery_day to Time.days + 1>>
-<<switch _ward.recovery_step>>
-  <<case 0>>
-    <<lanSwitch 'Robin dozes off beside you. A wheel squeaks outside and <<he>> wakes with a start, clutching the blanket. “I took them already. I did.”' '罗宾靠在你身边打起了瞌睡。外头车轮一响，<<he>>猛地惊醒，攥紧了被角。“药我吃过了，真的吃过了。”'>>
-    <br><br>
-    <<lanSwitch 'You switch on the lamp. “Look where we are, Robin.” <<He>> looks round the room, then lets go of the blanket. <span class="teal">“Leave the light on? Just till I’m asleep.”</span>' '你打开床头灯。“罗宾，看看咱们在哪儿。”<<He>>环顾四周，手松开了被角。<span class="teal">“能先别关灯吗？等我睡着了再关。”</span>'>>
-  <<case 1>>
-    <<lanSwitch '“Here’s the orphanage. So the beach should be… Hang on.” You turn the map the right way up. Robin buries <<his>> face in the book. <span class="teal">You hear a snort of laughter.</span>' '“孤儿院在这儿，海滩应该在……咦？”你把地图转了半圈。罗宾把脸埋进书里，<span class="teal">扑哧一声笑了出来。</span>'>>
-    <br><br>
-    <<lanSwitch 'Robin beats you three times at noughts and crosses before you notice <<he>>’s gone first every time. “You can go first next round.” <<He>> has already drawn a cross.' '玩井字棋时，罗宾连赢三局，你才发现每回都是<<he>>先下。“下把让你先。”话音刚落，<<he>>又在正中间画了个叉。'>>
-  <<case 2>>
-    <<if C.npc.Robin.trauma lt 75>>
-      <<if $Romance.robin.shop>>
-        <<lanSwitch '“I hid this behind the fruit in the shop.” Robin produces a whole tub of ice cream and two spoons. “Half each?”' '“我把它藏在店里那堆水果后面了。”罗宾拿出一整盒冰淇淋和两把勺子。“一人一半？”'>>
-      <<else>>
-        <<lanSwitch 'Robin makes you both hot chocolate. “Say when.” <<He>> keeps adding marshmallows until one falls over the rim.' '罗宾泡了两杯热巧克力。“够了就喊停啊。”<<He>>往杯里添着棉花糖，直到有一颗掉了出来。'>>
-      <</if>>
-      <<npcincr Robin trauma -2>>
-      <br><br>
-    <</if>>
-    <<lanSwitch 'Robin turns the key in the lock. Click. <<He>> waits, then turns it back and opens the door.' '罗宾从里面把门反锁了。咔哒。过了一会儿，<<he>>把钥匙拧了回来，自己推开了门。'>>
-    <<if $Romance.robin.shop>>
-      <<lanSwitch ' <span class="teal">“Will you come and open up with me tomorrow?”</span>' '<span class="teal">“明天陪我去开店，好吗？”</span>'>>
-    <<else>>
-      <<lanSwitch ' <span class="teal">“Fancy a walk tomorrow? Just round the block.”</span>' '<span class="teal">“明天咱们出去走走吧？就在附近转一圈。”</span>'>>
-    <</if>>
-<</switch>>
-<<npcincr Robin trauma -8>><<lrtrauma>>
-<<set _ward.recovery_step += 1>>
-<<if C.npc.Robin.trauma lt 60>><<set _ward.status to 'home'>><</if>>
+<<if _ward.recovery_step gte 2 and C.npc.Robin.trauma lt 75>>
+  <<npcincr Robin trauma -10>>
+<<else>>
+  <<npcincr Robin trauma -8>>
+<</if>>
+<<if C.npc.Robin.trauma lt 60>>
+  <<if $Romance.robin.shop>>
+    <<lanSwitch '“I hid this behind the fruit in the shop.” Robin produces a whole tub of ice cream and two spoons. “Half each?”' '“我把它藏在店里那堆水果后面了。”罗宾拿出一整盒冰淇淋和两把勺子。“一人一半？”'>>
+  <<else>>
+    <<lanSwitch 'Robin makes you both hot chocolate. “Say when.” <<He>> keeps adding marshmallows until one falls over the rim.' '罗宾泡了两杯热巧克力。“够了就喊停啊。”<<He>>往杯里添着棉花糖，直到有一颗掉了出来。'>>
+  <</if>>
+  <<lanSwitch 'Robin turns the key in the lock. Click. <<He>> waits, then turns it back and opens the door.' '罗宾从里面把门反锁了。咔哒。过了一会儿，<<he>>把钥匙拧了回来，自己推开了门。'>>
+  <<if $Romance.robin.shop>>
+    <<lanSwitch ' <span class="teal">“Will you come and open up with me tomorrow?”</span>' '<span class="teal">“明天陪我去开店，好吗？”</span>'>>
+  <<else>>
+    <<lanSwitch ' <span class="teal">“Fancy a walk tomorrow? Just round the block.”</span>' '<span class="teal">“明天咱们出去走走吧？就在附近转一圈。”</span>'>>
+  <</if>>
+  <<set _ward.status to 'home'>>
+<<elseif _ward.recovery_step is 0>>
+  <<set _ward.recovery_step to 1>>
+  <<lanSwitch 'Robin dozes off beside you. A wheel squeaks outside and <<he>> wakes with a start, clutching the blanket. “I took them already. I did.”' '罗宾靠在你身边打起了瞌睡。外头车轮一响，<<he>>猛地惊醒，攥紧了被角。“药我吃过了，真的吃过了。”'>>
+  <br><br>
+  <<lanSwitch 'You switch on the lamp. “Look where we are, Robin.” <<He>> looks round the room, then lets go of the blanket. <span class="teal">“Leave the light on? Just till I’m asleep.”</span>' '你打开床头灯。“罗宾，看看咱们在哪儿。”<<He>>环顾四周，手松开了被角。<span class="teal">“能先别关灯吗？等我睡着了再关。”</span>'>>
+<<elseif C.npc.Robin.trauma gte 75>>
+  <<if C.npc.Robin.trauma gte 84>>
+    <<lanSwitch '“Can you stay where I can see you?” You sit on the edge of the bed until Robin falls asleep.' '“你能坐这边吗？我一睁眼就能看见你。”你在床沿坐下，等罗宾睡着才起身。'>>
+  <<elseif C.npc.Robin.trauma gte 80>>
+    <<lanSwitch 'Footsteps go past the door. Robin waits for them to fade. “I know who that was. I used to be able to tell all the kids apart.”' '门外有人走过。脚步声远了，罗宾才开口。“我听出来是谁了。以前孤儿院里谁从门口过，我一听就知道。”'>>
+  <<else>>
+    <<lanSwitch 'Robin asks you to read aloud. Partway down the page, <<he>> nudges you. “You missed a line.”' '罗宾想听你念书。才读了半页，<<he>>就碰了碰你的胳膊。“你漏了一行。”'>>
+  <</if>>
+<<elseif _ward.recovery_step is 1>>
+  <<set _ward.recovery_step to 2>>
+  <<lanSwitch '“Here’s the orphanage. So the beach should be… Hang on.” You turn the map the right way up. Robin buries <<his>> face in the book. <span class="teal">You hear a snort of laughter.</span>' '“孤儿院在这儿，海滩应该在……咦？”你把地图转了半圈。罗宾把脸埋进书里，<span class="teal">扑哧一声笑了出来。</span>'>>
+  <br><br>
+  <<lanSwitch 'Robin beats you three times at noughts and crosses before you notice <<he>>’s gone first every time. “You can go first next round.” <<He>> has already drawn a cross.' '玩井字棋时，罗宾连赢三局，你才发现每回都是<<he>>先下。“下把让你先。”话音刚落，<<he>>又在正中间画了个叉。'>>
+<<elseif C.npc.Robin.trauma gte 65>>
+  <<lanSwitch 'Robin asks for another game. This time <<he>> hands you the pencil. “Go on, you can start.”' '罗宾拉你再下几局井字棋。这回<<he>>把铅笔递给了你。“说好了的，你先。”'>>
+<<else>>
+  <<lanSwitch 'Robin opens the door a crack to listen to the voices outside. “I might go and say hello tomorrow.”' '罗宾把门拉开一条缝，听了一会儿外面的人说话。“明天我也想出去跟大家打个招呼。”'>>
+<</if>>
+<<lrtrauma>>
 <<pass 20>>
 <br><br>
 <<if _return is 'Robin Options'>>

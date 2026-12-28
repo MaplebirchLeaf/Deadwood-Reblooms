@@ -6,6 +6,8 @@ import type { Product } from './Industry/Industry';
 
 const scenes = /^Deadwood Reblooms (?:Adrian|Financial Centre|Finance |Casino|Company|Factory|Property|Forest Lake|Insurance|Business Loan|Mortgage)/;
 
+const home = /^Deadwood Reblooms (?:Property |Finance Blackjack(?: Rules)?$)/;
+
 export default class FinanceDebug {
   public constructor(private readonly finance: Finance) {}
 
@@ -143,7 +145,7 @@ export default class FinanceDebug {
       return 'Deadwood Reblooms Casino Lounge';
     }
     if (test === 'glide' || test === 'flight') {
-      Debug.isolate('Finance', /^Deadwood Reblooms Property /);
+      Debug.isolate('Finance', home);
       const attempt = test === 'glide';
       const id = attempt ? 'danube' : 'high';
       V.Finance.real_estate = structuredClone(defaults.real_estate);
@@ -267,7 +269,7 @@ export default class FinanceDebug {
         return 'Deadwood Reblooms Adrian';
       }
       const original = estate;
-      Debug.start('Adrian', /^Deadwood Reblooms Property /, () => {
+      Debug.start('Adrian', home, () => {
         V.Finance.real_estate = original;
       });
       V.Finance.real_estate = structuredClone(defaults.real_estate);

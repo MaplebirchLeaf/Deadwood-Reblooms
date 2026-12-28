@@ -2,7 +2,6 @@ import { cardImage, cardReady } from './PlayingCards';
 import type Blackjack from '../../../module/Finance/Casino/Blackjack';
 import { blackjackPassage, blackjackScore, type PlayingCard } from '../../../module/Finance/Casino/Blackjack';
 
-const names: Record<string, string> = { Robin: '罗宾', Whitney: '惠特尼', Kylar: '凯拉尔', Sydney: '悉尼' };
 type Seat = 'player' | 'dealer' | 'partner';
 
 /** Twee 负责提示与选项，这里只处理牌面、动画和防止重复操作。 */
@@ -23,9 +22,9 @@ export default class BlackjackView {
     const state = game.state;
     const animation = game.animation;
     game.animation = null;
-    const opponent = state.venue === 'home' && state.companion ? lanSwitch(state.companion, names[state.companion] ?? state.companion) : lanSwitch('Dealer', '庄家');
+    const opponent = state.venue === 'home' && state.companion ? core.auto(state.companion) : lanSwitch('Dealer', '庄家');
     table.append(this.hand('dealer', opponent, state.dealer, state.phase === 'player' && !(state.venue === 'casino' && state.trick.peeked === 1), animation));
-    if (state.partner) table.append(this.hand('partner', lanSwitch(state.partner, names[state.partner] ?? state.partner), state.partner_cards, state.phase === 'player', animation));
+    if (state.partner) table.append(this.hand('partner', core.auto(state.partner), state.partner_cards, state.phase === 'player', animation));
     table.append(this.hand('player', lanSwitch('Your hand', '你的牌'), state.player, false, animation));
     const context = cashTable ? ` '${cashTable.context}'` : '';
     this.root.append(table, this.core.SugarCube.Wikifier.wikifyEval(`<<deadwood-reblooms-blackjack-status${context}>>`));
