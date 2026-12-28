@@ -17,7 +17,7 @@
   <<elseif _street.busy>>
     <<lanSwitch 'You have other business to finish first.' '你手头还有事没办完。'>><br>
   <<elseif _street.weapons.armed>>
-    <<lanSwitch 'Kit spots the gun. “Put that away. You’ll get us all nicked.”' '基特瞧见了你手里的枪。“快收起来。你想害我们全被抓走吗？”'>><br>
+    <<lanSwitch 'Kit spots your weapon. “Put that away. You’ll get us all nicked.”' '基特瞧见了你手里的武器。“快收起来。你想害我们全被抓走吗？”'>><br>
   <<else>>
     <<for $_entry range $_grid>>
       <<set $_car to $_entry.car, $_id to $_car.id>>
@@ -29,13 +29,16 @@
           <<case 'licence'>><<lanSwitch 'Car licence required.' '需要汽车驾照。'>>
           <<case 'repair'>><<lanSwitch 'Service required.' '需要检修。'>>
           <<case 'loaded'>><<lanSwitch 'Finish the journey or unload first.' '请先结束行程或卸货。'>>
+          <<case 'arms'>><<lanSwitch 'You can’t steer with your arms tied.' '手臂被绑住了，你没法打方向。'>>
+          <<case 'drunk'>><<lanSwitch 'You’re too drunk to race.' '你喝醉了，没法参赛。'>>
           <<default>><<lanSwitch 'You’re in no state to drive.' '你现在开不了车。'>>
         <</switch>></span><br>
         <<continue>>
       <</if>>
       <<for $_class, $_group range _races.groups>>
         <<if _entries.includes($_class)>><<continue>><</if>>
-        <<if $_group.driving lte $Transport.driving and $money gte $_group.fee>>
+        <<set $_price to _street.price($_group.fee, 'town')>>
+        <<if $_group.driving lte $Transport.driving and $money gte $_price>>
           <<capture $_id $_class>>
             <<lanLink `lanSwitch($_group.name) + ' (0:02)'`>>
               <<if maplebirch.get('StreetLife').races.begin($_id, $_class)>><<goto 'Deadwood Reblooms Street Race'>><</if>>
@@ -43,7 +46,7 @@
           <</capture>>
         <<else>>
           <span class='grey'><<= lanSwitch($_group.name)>></span>
-        <</if>> - <<printmoney $_group.fee>>
+        <</if>> - <<printmoney $_price>>
         <<if $_group.driving gt $Transport.driving>> | <span class='red'><<lanSwitch 'Driving ' '驾驶 '>><<= $_group.driving / 10>>%</span><</if>><br>
       <</for>>
     <</for>>
@@ -55,14 +58,14 @@
 <<set _street to maplebirch.get('StreetLife'), _races to _street?.races, _transport to maplebirch.get('Transport')>>
 <<if _races?.open>>
   <<set _entries to _races.entries>>
-  <<if _entries.includes('watch')>>
-    <<lanSwitch 'Ash spins the wheels at the start. Kit lets the clutch out a little slower and is already a car length ahead. <span class="teal">You’ll know what to do at the line.</span>' '阿什的车轮在原地空转了几圈。基特松离合慢了点，反而抢出了一个车身。<span class="teal">你记住了起步的诀窍。</span>'>>
-  <<else>>
-    <<lanSwitch 'An old saloon inches over a chalk line. Ash raps on the window. “Any further, Kit, and you might as well start halfway up the bloody hill.”' '一辆破轿车慢慢蹭过地上的粉笔线。阿什敲了敲车窗。“基特，你再往前挪，干脆从半山腰起跑得了。”'>>
-  <</if>><br><br>
   <<if _entries.includes('novice') and _entries.includes('open')>>
     <<lanSwitch 'You’ve already entered both races tonight.' '今晚的两场比赛你都报过名了。'>><br>
   <<else>>
+    <<if _entries.includes('watch') and $passagePrev is $passage>>
+      <<lanSwitch 'Ash spins the wheels at the start. Kit lets the clutch out a little slower and is already a car length ahead. <span class="teal">You’ll know what to do at the line.</span>' '阿什的车轮在原地空转了几圈。基特松离合慢了点，反而抢出了一个车身。<span class="teal">你记住了起步的诀窍。</span>'>>
+    <<else>>
+      <<lanSwitch 'An old saloon inches over a chalk line. Ash raps on the window. “Any further, Kit, and you might as well start halfway up the bloody hill.”' '一辆破轿车慢慢蹭过地上的粉笔线。阿什敲了敲车窗。“基特，你再往前挪，干脆从半山腰起跑得了。”'>>
+    <</if>><br><br>
     <<if _entries.includes('novice') or _entries.includes('open')>>
       <<lanSwitch 'Nell gives you a wave. “Back for the other one?”' '内尔朝你招了招手。“还想跑另一场？”'>>
     <<else>>
@@ -139,9 +142,19 @@
         <</if>><br>
       <</for>><br>
     <<elseif _street.weapons.armed>>
-      <span class='red'><<lanSwitch 'Put the gun away before you drive.' '开车前先把枪收好。'>></span><br><br>
+      <span class='red'><<lanSwitch 'Put the weapon away before you drive.' '开车前先把武器收好。'>></span><br><br>
     <<elseif _run.incident isnot 'crash'>>
-      <<lanSwitch 'You’re out of the race.' '你没能跑完全程。'>><br><br>
+      <span class='red'><<switch _car ? _races.blocked(_car) : 'missing'>>
+        <<case 'snow'>><<lanSwitch 'Snow settles on the road. The race is called off.' '路面开始积雪，比赛叫停了。'>>
+        <<case 'arms'>><<lanSwitch 'You can’t steer with your arms tied.' '手臂被绑住了，你没法打方向。'>>
+        <<case 'bound'>><<lanSwitch 'The shackles catch on the pedals.' '脚镣卡住了踏板。'>>
+        <<case 'drunk'>><<lanSwitch 'You’re too drunk to keep driving.' '你喝醉了，没法继续开车。'>>
+        <<case 'repair'>><<lanSwitch 'Your car needs repairs before you can go on.' '车得先送修，没法接着跑了。'>>
+        <<case 'missing'>><<lanSwitch 'Your car is no longer here.' '你的车已经不在这里了。'>>
+        <<case 'licence'>><<lanSwitch 'You need a valid car licence.' '你没有有效的汽车驾照。'>>
+        <<case 'unfit'>><<lanSwitch 'You’re in no state to keep driving.' '你现在的状态没法继续开车。'>>
+        <<default>><<lanSwitch 'You lost sight of the other cars and had to withdraw.' '你跟丢了车队，只好退赛。'>>
+      <</switch>></span><br><br>
     <</if>>
     <<roadicon>><<lanLink `_stage || _street.weapons.armed ? ['Pull over and withdraw', '靠边退赛'] : ['Return to the road', '返回公路']` `_transport.routes.passage(_point)`>><</lanLink>>
   <</if>>

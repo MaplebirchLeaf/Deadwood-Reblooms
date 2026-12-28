@@ -69,12 +69,14 @@ export default class Races {
     this.street.core.SugarCube.Wikifier.wikifyEval('<<pass 10>>');
   }
 
-  private blocked(car: Vehicle) {
+  public blocked(car: Vehicle) {
     const { state, garage, travel } = this.street.core.get('Transport')!;
     if (state.trip || garage.loaded(car.id)) return 'loaded';
     if (this.street.weapons.armed) return 'armed';
     if (Weather.isSnow) return 'snow';
-    if (V.drunk > 0 || !this.street.available || window.pcAreArmsBound('any')) return 'unfit';
+    if (window.pcAreArmsBound('any')) return 'arms';
+    if (V.drunk > 0) return 'drunk';
+    if (!this.street.available) return 'unfit';
     return travel.blocked(car);
   }
 
@@ -97,14 +99,15 @@ export default class Races {
   public begin(id: number, group: Group): boolean {
     if (V.passage !== meet || !this.open || this.street.busy || this.entries.includes(group)) return false;
     const { fee, driving } = groups[group];
+    const price = this.street.price(fee, 'town');
     const car = this.street.core.get('Transport')!.garage.get(id, start);
     const entry = car && this.entry(car);
-    if (!entry || entry.reason || V.money < fee || V.Transport.driving < driving) return false;
+    if (!entry || entry.reason || V.money < price || V.Transport.driving < driving) return false;
     this.enter(group);
     const log = V.StreetLife.races;
-    log.fees += fee;
+    log.fees += price;
     log.run = { vehicle: id, group, step: 0, scores: [log.entries.includes('watch') ? 3 : 0, ...drivers.map(driver => (group === 'open' ? driver.lead : 0))] };
-    this.street.core.SugarCube.Wikifier.wikifyEval(`<<money -${fee} 'town'>><<pass 2>>`);
+    this.street.core.SugarCube.Wikifier.wikifyEval(`<<money -${fee} 'town' \`{cashOnly:true}\`>><<pass 2>>`);
     return true;
   }
 

@@ -34,12 +34,14 @@
         <br><span class='red'><<lanSwitch 'Return to the yard in the industrial alleyways.' '回工业区小巷的货场退单。'>></span>
       <<else>>
         <br><<if $_cargo.role is 'parts'>>
-          <<lanSwitch 'Look for Nell’s van in the first lay-by out of town from 20:00.' '20:00 后到出镇公路的第一个停车湾找内尔的面包车。'>>
+          <<lanSwitch 'Look for Nell’s van in the first lay-by out of town from 20:00. She won’t be there in the snow.' '20:00 后到出镇公路的第一个停车湾找内尔的面包车。下雪时她不来。'>>
         <<elseif $_cargo.role is 'scout'>><<lanSwitch 'Deliver to the hospital foyer.' '送到医院大厅。'>>
         <<else>><<lanSwitch 'Deliver to the docks before nightfall.' '入夜前送到码头。'>><</if>>
         <<if $_cargo.vehicle isnot null>>
-          <<set $_transport to maplebirch.get('Transport'), $_car to $_transport.garage.get($_cargo.vehicle)>>
-          <br><<icon `$_transport.garage.model($_car.model).icon`>><<= $_transport.garage.label($_car)>> | <<lanSwitch 'Park on ' '停车处：'>><span class='lblue'><<= $_transport.routes.name($_route.point)>></span>
+          <<set $_transport to maplebirch.get('Transport'), $_car to $_transport?.garage.get($_cargo.vehicle)>>
+          <<if $_transport and $_car>>
+            <br><<icon `$_transport.garage.model($_car.model).icon`>><<= $_transport.garage.label($_car)>> | <<lanSwitch 'Park on ' '停车处：'>><span class='lblue'><<= $_transport.routes.name($_route.point)>></span>
+          <</if>>
         <</if>>
         <br><<lanSwitch 'Due: ' '截止：'>><span class='blue'><<deadwood-reblooms-date $_due>> <<ampm $_due.hour $_due.minute>></span>
         <<if Time.date.timeStamp + 600 gt $_cargo.due>> | <span class='orange'><<lanSwitch 'Late. Three quarters pay.' '迟交，只付七成五。'>></span><</if>>
@@ -56,7 +58,7 @@
 <<if _street?.available and _cargo>>
   <<set _due to _cargo.due>>
   <<if _freight.returnOnly>>
-    <<lanSwitch 'The foreman has already crossed your name off the list. "You could have let me know."' '领班早把你的名字划掉了。“你好歹也该跟我说一声。”'>>
+    <<lanSwitch 'The foreman has already crossed your name off the list. "You could have let me know."' '领班早把你的名字划掉了。“怎么也不跟我说一声？”'>>
   <<else>>
     <<lanSwitch 'The foreman looks past you towards the gate. "Shall I send somebody for it?"' '领班朝你身后的大门张望。“得派人去拉回来吗？”'>>
   <</if>><br><br>

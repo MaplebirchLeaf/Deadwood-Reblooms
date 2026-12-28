@@ -154,7 +154,7 @@ export default class Bounties {
   public get cars() {
     const transport = this.street.core.get('Transport');
     const item = this.contract;
-    if (!item?.point || !transport?.ready || transport.state.trip || V.drunk) return [];
+    if (!item?.point || !transport?.ready || transport.state.trip || V.drunk || window.pcAreArmsBound('any')) return [];
     const { garage, travel } = transport;
     return garage.at(item.point).flatMap(car => {
       const model = garage.model(car.model);

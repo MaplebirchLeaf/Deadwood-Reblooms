@@ -87,8 +87,9 @@
   <<case 'yard'>>
     <<lanSwitch '"Forty quid for unloading," a man says. He’s sitting on the last crate of gin.' '“卸货费四十镑。”一个男人说。他屁股底下坐着的正是最后那箱杜松子酒。'>><br><br>
     <<lanLink ['Ask him to turn it over', '让他把箱子翻过来'] 'Deadwood Reblooms Street Gin'>><<set $StreetLife.stage to 'found'>><</lanLink>><br>
-    <<if $money gte 4000>>
-      <<lanLink ['Pay him', '垫付卸货费'] 'Deadwood Reblooms Street Gin'>><<if $StreetLife.stage is 'yard'>><<set $StreetLife.stage to 'paid'>><<money -4000 'pub'>><</if>><</lanLink>> | - <<printmoney 4000>>
+    <<set _fee to _street.price(4000, 'pub')>>
+    <<if $money gte _fee>>
+      <<lanLink ['Pay him', '垫付卸货费'] 'Deadwood Reblooms Street Gin'>><<if $StreetLife.stage is 'yard' and $money gte _fee>><<money -4000 'pub' `{cashOnly:true}`>><<set $StreetLife.stage to 'paid'>><</if>><</lanLink>> | - <<printmoney _fee>>
     <</if>>
   <<case 'load'>>
     <<set _scout to _street.crew.members.find(m => m.role === 'scout'), _carrier to _street.crew.members.find(m => m.role === 'carrier')>>

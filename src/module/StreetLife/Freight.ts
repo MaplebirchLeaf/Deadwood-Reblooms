@@ -51,7 +51,7 @@ export default class Freight {
       if (!role || this.street.core.npc.memory('per:' + person.key).recall(work)?.id === today) return [];
       const routes: Role[] = [role];
       if (role === 'carrier') {
-        if (V.StreetLife.races.completed && this.street.core.get('Transport')) routes.push('parts');
+        if (V.StreetLife.races.completed && !Weather.isSnow && this.street.core.get('Transport')) routes.push('parts');
         if (buyer) routes.push('watches');
       }
       return routes.map(id => {
@@ -107,7 +107,7 @@ export default class Freight {
     const cargo = V.StreetLife.freight;
     const route = this.route;
     if (!cargo || !route || !this.arrived || this.expired) return;
-    if (cargo.role === 'parts' && !Time.betweenHours(20, 3)) return;
+    if (cargo.role === 'parts' && (Weather.isSnow || !Time.betweenHours(20, 3))) return;
     const end = Time.date.timeStamp + 600;
     if (route.target === 'Docks' && (Time.dayState === 'night' || new DateTime(end).dayState === 'night')) return;
     const role = cargo.role === 'scout' ? 'scout' : 'carrier';
