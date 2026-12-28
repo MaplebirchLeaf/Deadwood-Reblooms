@@ -1,3 +1,5 @@
+import { base, outdoors } from '@/script/DeadwoodReblooms/Locations';
+
 export default function (maplebirch: typeof window.maplebirch): void {
   maplebirch.get('Breakthroughs')?.mirrors.register('sirris', {
     name: ["Sydney's mirror", '悉尼的镜子'],
@@ -13,12 +15,7 @@ export default function (maplebirch: typeof window.maplebirch): void {
   // 侧栏沿用同一栋房子的窗灯，室内和温室不绘制地面雨雾。
   const house = {
     folder: 'sirris-estate',
-    base: {
-      default: { condition: () => !Weather.isSnow && !Weather.lightsOn, image: 'base.png' },
-      snow: { condition: () => Weather.isSnow && !Weather.lightsOn, image: 'snow.png' },
-      night: { condition: () => !Weather.isSnow && Weather.lightsOn, image: 'base-night.png' },
-      snowNight: { condition: () => Weather.isSnow && Weather.lightsOn, image: 'snow-night.png' }
-    },
+    base,
     // 原版按底部对齐：32×32 灯光层的窗户比 32×38 底图上移 6 像素。
     emissive: {
       sydney: {
@@ -42,12 +39,7 @@ export default function (maplebirch: typeof window.maplebirch): void {
     'sirris_estate_outside',
     {
       ...house,
-      weather: {
-        fogDistributionCurve: 1,
-        rainSplashEnabled: true,
-        fogEnabled: true,
-        groundBounds: { splashes: { top: 4, bottom: 0 }, fog: { top: 19, bottom: 0 } }
-      }
+      weather: outdoors
     },
     { overwrite: true }
   );

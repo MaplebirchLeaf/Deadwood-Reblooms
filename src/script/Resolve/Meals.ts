@@ -6,6 +6,15 @@ const prisonMeals: Record<string, string> = { wake: 'porridge', lunch: 'potato_s
 export default function Meals(core: typeof maplebirch, resolve: Resolve): void {
   const { State } = core.dynamic;
   const { macro } = core.tool;
+  core.tool.addTo('BeforeLinkZone', { widget: 'deadwood-reblooms-resolve-consult', passage: 'Hospital Foyer' }, { widget: 'deadwood-reblooms-kitchen-meal', passage: 'Soup Kitchen' });
+  macro.before(
+    'kitchenDisplay',
+    function () {
+      if (V.passage === 'Kitchen') new core.SugarCube.Wikifier(this.output, '<<deadwood-reblooms-kitchen-meal>>');
+    },
+    ':storyinit'
+  );
+
   const meals: Record<string, string | (() => void)> = {
     'Beach Milkshake': 'milkshake',
     'Passout Beach Heatstroke Lemonade End': 'lemonade',

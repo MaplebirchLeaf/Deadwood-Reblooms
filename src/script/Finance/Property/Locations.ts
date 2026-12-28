@@ -1,3 +1,5 @@
+import { base, outdoors } from '@/script/DeadwoodReblooms/Locations';
+
 export default function Locations(maplebirch: typeof window.maplebirch): void {
   maplebirch.tool.onInit(() => setup.addlocation('deadwood_reblooms_forest_lake_manor').parent('lake').location().outside().build());
   maplebirch.tool.macro.before('lakereturnjourney', function () {
@@ -17,19 +19,9 @@ export default function Locations(maplebirch: typeof window.maplebirch): void {
               default: { condition: () => !Weather.isSnow, image: 'base.png' },
               snow: { condition: () => Weather.isSnow, image: 'snow.png' }
             }
-          : {
-              default: { condition: () => !Weather.isSnow && !Weather.lightsOn, image: 'base.png' },
-              snow: { condition: () => Weather.isSnow && !Weather.lightsOn, image: 'snow.png' },
-              night: { condition: () => !Weather.isSnow && Weather.lightsOn, image: 'base-night.png' },
-              snowNight: { condition: () => Weather.isSnow && Weather.lightsOn, image: 'snow-night.png' }
-            },
+          : base,
         emissive: { image: 'emissive.png', condition: () => Weather.lightsOn, color: '#fbff86dd', size: 4, intensity: 0.8 },
-        weather: {
-          fogDistributionCurve: 1,
-          rainSplashEnabled: property.id !== 'penthouse',
-          fogEnabled: property.id !== 'penthouse',
-          groundBounds: { splashes: { top: 4, bottom: 0 }, fog: { top: 19, bottom: 0 } }
-        }
+        weather: property.id === 'penthouse' ? { ...outdoors, rainSplashEnabled: false, fogEnabled: false } : outdoors
       },
       { overwrite: true }
     );

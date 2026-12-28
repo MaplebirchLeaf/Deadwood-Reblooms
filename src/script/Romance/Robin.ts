@@ -96,6 +96,8 @@ export default function (maplebirch: typeof window.maplebirch): void {
     'storyinit'
   );
 
+  // 保留原版探望、援助条件，仅排除住院中的罗宾。
+  const available = { src: 'C.npc.Robin.init is 1', applyafter: " and $Romance.robin.asylum.status isnot 'admitted'", expected: 1 };
   maplebirch.tool.inject({
     widgetPassage: {
       'Asylum Widgets': [
@@ -105,13 +107,7 @@ export default function (maplebirch: typeof window.maplebirch): void {
           expected: 1
         }
       ],
-      Pregnancy2: [
-        {
-          src: 'C.npc.Robin.init is 1',
-          applyafter: " and $Romance.robin.asylum.status isnot 'admitted'",
-          expected: 1
-        }
-      ]
+      Pregnancy2: [available]
     },
     locationPassage: {
       // 趁玩家仍在摊前报出结果，原版后续可能让玩家离开海滩。
@@ -143,35 +139,10 @@ export default function (maplebirch: typeof window.maplebirch): void {
       // 钓鱼陪伴只接普通等待分支，约会结算只接海滩普通菜单。
       'Fishing Beach Wait': [{ src: '<<fishingBeachWaitAmbient>>', applyafter: '<<deadwood-reblooms-robin-fishing-wait>>', expected: 1 }],
       Beach: [{ src: '<<if Time.weekDay is 1 and Time.hour is 9 and !Weather.isOvercast>>', applybefore: '<<deadwood-reblooms-robin-fishing-return>>\n\t\t', expected: 1 }],
-      // 保留原版探望、援助条件，仅排除本模组收容中的罗宾。
-      'School Infirmary Wakeup': [
-        {
-          src: 'C.npc.Robin.init is 1',
-          applyafter: " and $Romance.robin.asylum.status isnot 'admitted'",
-          expected: 1
-        }
-      ],
-      'Canteen Lunch Whitney Milking Strip Finish': [
-        {
-          src: 'C.npc.Robin.init is 1',
-          applyafter: " and $Romance.robin.asylum.status isnot 'admitted'",
-          expected: 1
-        }
-      ],
-      'Canteen Kylar Whitney Intervene': [
-        {
-          src: 'C.npc.Robin.init is 1',
-          applyafter: " and $Romance.robin.asylum.status isnot 'admitted'",
-          expected: 1
-        }
-      ],
-      'Canteen Kylar Whitney Intervene Finish': [
-        {
-          src: 'C.npc.Robin.init is 1',
-          applyafter: " and $Romance.robin.asylum.status isnot 'admitted'",
-          expected: 1
-        }
-      ],
+      'School Infirmary Wakeup': [available],
+      'Canteen Lunch Whitney Milking Strip Finish': [available],
+      'Canteen Kylar Whitney Intervene': [available],
+      'Canteen Kylar Whitney Intervene Finish': [available],
       Sleep: [
         {
           src: '<<set $wardrobe_location to "wardrobe">>',

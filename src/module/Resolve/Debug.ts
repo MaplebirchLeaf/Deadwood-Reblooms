@@ -48,7 +48,8 @@ export default class ResolveDebug {
       fields: /^Farm (?:Fields|Work)$/,
       chase: /^Street Stalk(?: Finish)?$/
     };
-    const routes: Record<string, RegExp> = {
+    const rest: Record<string, RegExp> = {
+      rest: /^(Bedroom|Bed|Sleep.*)$/,
       nap: /^Orphanage Loft Reading Nook(?: 2)?$/,
       island: /^Island(?:er)?\b/,
       tower: /^(?:Bird (?:Tower|Hunt)|Deadwood Reblooms Bird ?Tower)\b/,
@@ -58,7 +59,7 @@ export default class ResolveDebug {
     Debug.isolate(
       'Resolve',
       exercise[scene] ??
-        routes[scene] ??
+        rest[scene] ??
         /^(Bedroom|Bed|Park|Park Run|Kitchen|Soup Kitchen|Sleep.*|Canteen.*|Robin's Lemonade.*|Deadwood Reblooms Sydney Lunch|Hospital Foyer|Deadwood Reblooms Hospital (?:Consultation|Treatment))$/,
       undefined,
       ['Harper', 'Mason', 'Alex', 'Great Hawk', 'Remy']
@@ -69,7 +70,7 @@ export default class ResolveDebug {
     Object.assign(V.Resolve, maplebirch.get('Resolve')!.defaults, { satiety: 180, hydration: 120 });
     V.worn.face = clone(setup.clothes.face[0]);
     if (exercise[scene]) return this.exercise(scene);
-    if (routes[scene] || scene === 'rest') return this.rest(scene);
+    if (rest[scene]) return this.rest(scene);
     if (scene.startsWith('stats_')) {
       Time.setTime(15, 0);
       Object.assign(V, { physique: 8000, athletics: 500, moorLuck: 0, tiredness: 200 });
@@ -116,28 +117,20 @@ export default class ResolveDebug {
       V.robin.hurt.daysLeft = 0;
       return "Robin's Lemonade";
     }
+    const night = scene === 'cold' || scene === 'fever' || scene === 'overeating';
+    Time.setTime(night ? 23 : 7, night ? 50 : 10);
+    if (night || scene === 'stomach') V.tiredness = C.tiredness.max / 2;
     if (scene === 'cold' || scene === 'fever') {
-      Time.setTime(23, 50);
-      V.tiredness = C.tiredness.max / 2;
       V.Resolve.chill = scene === 'fever' ? 7 : 4;
       V.foodstuff.lemonade.amount = 2;
-    } else {
-      Time.setTime(7, 10);
-      if (scene === 'journal') {
-        for (const key of ['apple', 'bread', 'lemonade', 'turnip_soup', 'bottle_of_milk', 'blueberry_porridge', 'lemon', 'chips', 'red_wine']) if (V.foodstuff[key]) V.foodstuff[key].amount = 3;
-      }
-    }
-    if (scene === 'hungry') {
+    } else if (scene === 'journal') {
+      for (const key of ['apple', 'bread', 'lemonade', 'turnip_soup', 'bottle_of_milk', 'blueberry_porridge', 'lemon', 'chips', 'red_wine']) if (V.foodstuff[key]) V.foodstuff[key].amount = 3;
+    } else if (scene === 'hungry') {
       Object.assign(V.Resolve, { satiety: 0, hydration: 550, deficit: 1600 });
       return 'Kitchen';
-    }
-    if (scene === 'stomach') {
+    } else if (scene === 'stomach') {
       Object.assign(V.Resolve, { satiety: 1000, hydration: 850, stomach: 4 * 3600 });
-      V.tiredness = C.tiredness.max / 2;
-    }
-    if (scene === 'overeating') {
-      Time.setTime(23, 50);
-      V.tiredness = C.tiredness.max / 2;
+    } else if (scene === 'overeating') {
       Object.assign(V.Resolve, { satiety: 920, hydration: 750, weight: 1400, excess: 150 });
       V.foodstuff.roast_dinner.amount = 1;
     }
@@ -226,13 +219,13 @@ export default class ResolveDebug {
     Object.assign(V.alexFarm.assault, { fight: false, happenedWhilePcAway: false, daysUntilNext: 2 });
     delete V.alexFarm.workday;
     Object.assign(V.daily.alexFarm, { workEventPlayed: true, minutesTowardsWage: 0 });
-    wiki.wikifyEval('<<farm_work_update>>');
     if (scene === 'fields') {
       V.tending = 800;
       wiki.wikifyEval('<<fields_init>>');
       for (const bed of V.plots.farm.slice(0, 3)) Object.assign(bed, { plant: 'turnip', stage: 1, till: 1, water: 0 });
       return 'Farm Fields';
     }
+    wiki.wikifyEval('<<farm_work_update>>');
     Object.assign(V.alexFarm.workday, { alexTask: 'clearing', yardCleared: false, cropsTended: 0, borderChecked: false, chickensOut: 1, chickensFed: false, minutesWorked: 0 });
     return 'Farm Work';
   }

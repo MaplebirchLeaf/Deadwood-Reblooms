@@ -3,13 +3,17 @@ import SydneyChastity from './Sydney/SydneyChastity';
 import SydneyConfession from './Sydney/SydneyConfession';
 import SydneyScience from './Sydney/SydneyScience';
 import SirrisEstate from './Sydney/SirrisEstate';
-import Work from './Sydney/Work';
 
 export default function (maplebirch: typeof window.maplebirch): void {
   Halloween(maplebirch);
   SydneyChastity(maplebirch);
   SydneyConfession(maplebirch);
-  maplebirch.tool.addTo('CustomLinkZone', { widget: [-1, 'deadwood-reblooms-sydney-dorm-links'], passage: 'Temple Quarters' });
+  maplebirch.tool.addTo(
+    'CustomLinkZone',
+    { widget: [-1, 'deadwood-reblooms-sydney-dorm-links'], passage: 'Temple Quarters' },
+    { widget: [1, 'deadwood-reblooms-sydney-garden-work-link'], passage: 'Temple Garden' },
+    { widget: [-1, 'deadwood-reblooms-sydney-temple-links'], passage: 'Temple' }
+  );
   maplebirch.tool.inject({
     locationPassage: {
       // 只记悉尼确实提过食堂的那一轮。原版紧接着就会清空 Sound。
@@ -33,6 +37,9 @@ export default function (maplebirch: typeof window.maplebirch): void {
   });
   SydneyScience(maplebirch);
   SirrisEstate(maplebirch);
-  Work(maplebirch);
-  maplebirch.tool.addTo('BeforeLinkZone', { widget: 'deadwood-reblooms-sydney-temple-shower-link', passage: 'Temple Cloister Showers' });
+  maplebirch.tool.addTo(
+    'BeforeLinkZone',
+    { widget: 'deadwood-reblooms-sydney-quarters-work-link', passage: 'Temple Quarters' },
+    { widget: 'deadwood-reblooms-sydney-temple-shower-link', passage: 'Temple Cloister Showers' }
+  );
 }

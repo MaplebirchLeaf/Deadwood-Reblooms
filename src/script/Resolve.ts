@@ -34,16 +34,7 @@ export default function Resolve(core: typeof maplebirch): void {
   tool.addTo('CaptionAfterDescription', 'deadwood-reblooms-resolve-conditions');
   tool.addTo('DegreesBonusDisplay', "deadwood-reblooms-resolve-modifier 'physique' _physiqueConfig");
   tool.addTo('SkillsBonusDisplay', "deadwood-reblooms-resolve-modifier 'athletics' _athleticsConfig");
-  tool.addTo('BeforeLinkZone', { widget: 'deadwood-reblooms-resolve-consult', passage: 'Hospital Foyer' });
   tool.addTo('StatusBar', 'deadwood-reblooms-resolve-status');
   tool.addTo('MobileStats', "deadwood-reblooms-resolve-conditions 'mobile'", "deadwood-reblooms-resolve-status 'mobile'");
-  tool.addTo('BeforeLinkZone', { widget: 'deadwood-reblooms-kitchen-meal', passage: 'Soup Kitchen' });
-  tool.macro.before(
-    'kitchenDisplay',
-    function () {
-      if (V.passage === 'Kitchen') new core.SugarCube.Wikifier(this.output, '<<deadwood-reblooms-kitchen-meal>>');
-    },
-    ':storyinit'
-  );
   Meals(core, resolve);
 }
