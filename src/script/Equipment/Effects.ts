@@ -97,7 +97,10 @@ export default function Effects(core: typeof maplebirch): void {
     widgetPassage: {
       'Widgets Events Science': [{ ...school, expected: 1 }],
       'Widgets Events English': [{ ...school, expected: 2 }],
-      'Widgets School Events': [label('bookbag', 1), { src: '<<handheldruined>>', to: '<<generalRuined `maplebirch.get("Equipment").hands.item("bookbag").slot` false "worn">>', expected: 1 }],
+      'Widgets School Events': [
+        label('bookbag', 1),
+        { src: '<<handheldruined>>', to: '<<set $_bag to maplebirch.get("Equipment")?.hands.item("bookbag")>><<if $_bag>><<generalRuined $_bag.slot false "worn">><</if>>', expected: 1 }
+      ],
       'Ambient Weather And Seasonal Event Widgets': [label('rainproof', 1)]
     },
     locationPassage: {

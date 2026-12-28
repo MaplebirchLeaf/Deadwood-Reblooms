@@ -29,18 +29,18 @@ export default class Hands {
 
   public get canSwap(): boolean {
     const { handheld: main, handheld_left: off } = V.worn;
-    return !!(main.index || off.index) && !main.cursed && !off.cursed && main.holdPosition !== 'idle_both' && this.canMove;
+    return !!(main.index || off.index) && !main.cursed && !off.cursed && setup.clothes.handheld[main.index]?.holdPosition !== 'idle_both' && this.canMove;
   }
 
   private compatible(item: HandItem, other: HandItem): boolean {
     if (!other.index || !item.index) return true;
-    if (item.name === other.name || [item, other].some(piece => setup.clothes.handheld[piece.index].holdPosition === 'idle_both')) return false;
+    if (item.name === other.name || [item, other].some(piece => setup.clothes.handheld[piece.index]?.holdPosition === 'idle_both')) return false;
     return !item.type.some(type => capabilities.has(type) && other.type.indexOf(type) !== -1);
   }
 
   public prepare(item: HandItem, slot: HandSlot, keep = false): boolean {
     const other = V.worn[slot === 'handheld' ? 'handheld_left' : 'handheld'];
-    if (slot === 'handheld_left' && setup.clothes.handheld[item.index].holdPosition === 'idle_both') return false;
+    if (slot === 'handheld_left' && setup.clothes.handheld[item.index]?.holdPosition === 'idle_both') return false;
     if (!this.compatible(item, other)) return false;
     if (keep && !other.index && this.canSwap && this.compatible(item, V.worn[slot])) this.swap();
     return true;
@@ -49,7 +49,7 @@ export default class Hands {
   // 只改所在槽和持物姿势，保留这件物品的染色、耐久和包内物品。
   private place(item: HandItem, slot: HandSlot): HandItem {
     item.slot = slot;
-    const position = setup.clothes.handheld[item.index].holdPosition;
+    const position = setup.clothes.handheld[item.index]?.holdPosition;
     if (slot === 'handheld' && position) item.holdPosition = position;
     else delete item.holdPosition;
     return item;
@@ -103,7 +103,7 @@ export default class Hands {
   public describe(type: string) {
     const { handheld, handheld_left } = V.worn;
     const item = this.item(type) ?? (handheld.index ? handheld : handheld_left);
-    return { name: item.name, cn_name_cap: item.cn_name_cap ?? setup.clothes.handheld[item.index].cn_name_cap ?? item.name, type: item.type };
+    return { name: item.name, cn_name_cap: item.cn_name_cap ?? setup.clothes.handheld[item.index]?.cn_name_cap ?? item.name, type: item.type };
   }
 
   public item(type: string, where: 'worn' | 'carried' = 'worn') {

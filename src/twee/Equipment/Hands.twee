@@ -6,7 +6,11 @@
   <<if $_item.index>>
     <<clothingicon $_item 'handheld'>>
     <<print clothingData('handheld', $_item, lanSwitch('name_cap', 'cn_name_cap')) ?? $_item.name>>
-    <<if $_item.colour>><span @class="$_item.colour.replace(' ', '-')">(<<print setup.colourName($_item.colour)>><<if $_item.pattern and $_item.pattern isnot 'plain'>> <<print $_item.pattern>><</if>>)</span><</if>>
+    <<set $_model to setup.clothes.handheld[$_item.index]>>
+    <<set $_pattern to $_item.pattern and $_item.pattern isnot 'plain' ? lanSwitch($_item.pattern, $_model?.pattern_options_cn_name?.[$_model.pattern_options?.indexOf($_item.pattern)] || $_item.pattern) : ''>>
+    <<if $_item.colour or $_pattern>>
+      <span @class="$_item.colour ? $_item.colour.replace(' ', '-') : ''">(<<= [$_item.colour ? setup.colourName($_item.colour) : '', $_pattern].filter(Boolean).join(' ')>>)</span>
+    <</if>>
     <<wardrobeintegrity $_item 'handheld'>>
   <<else>>
     <<lanSwitch 'nothing' '无'>>

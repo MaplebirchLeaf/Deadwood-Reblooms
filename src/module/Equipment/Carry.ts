@@ -50,11 +50,20 @@ export default class Carry {
   public get visible(): boolean {
     const title = this.core.passage?.title;
     if (!title || !V.worn?.handheld || V.combat || V.replayScene || V.statFreeze || V.frozenValues || V.eventforced || V.nextPassage) return false;
+    if (this.restricted || (!this.dressed && !this.bag && !this.core.passage.text.includes('<<wardrobe>>'))) return false;
     return !['Start', 'Start2', 'Orphanage Intro'].includes(title) && !/^(?:English Play (?:Prep|Act .+|Curtain Call(?: Early)?)|Gwylan Talk Clothes Halloween [234])$/.test(title);
   }
 
   public get ready(): boolean {
-    return this.visible && this.held.canMove && !V.possessed && !V.nextPassageCheck && V.location !== 'prison' && V.location !== 'asylum' && !Object.values(V.tryOn?.tryingOn ?? {}).some(Boolean);
+    return this.visible && this.held.canMove && !V.possessed && !V.nextPassageCheck && !Object.values(V.tryOn?.tryingOn ?? {}).some(Boolean);
+  }
+
+  private get restricted(): boolean {
+    return ['prison', 'prison_beach', 'asylum'].includes(V.location) || !!(T.inWater || V.underwater || V.water) || /\b(?:Bath(?:e|ing)?|Shower(?:ing)?|Swim(?:ming)?|Sleep(?:ing)?)\b/.test(V.passage);
+  }
+
+  private get dressed(): boolean {
+    return !!(V.worn.upper.index || V.worn.lower.index || V.worn.over_upper.index || V.worn.over_lower.index || V.worn.under_upper.index || V.worn.under_lower.index);
   }
 
   // 书包跟着实物走，换包、入柜都不共用格子。只查物品自身的类型。
@@ -112,7 +121,7 @@ export default class Carry {
   // 只有战术包侧袋能在交战中取物。空手才能拿，不能把手里的物品塞回去。
   public quick(hand: HandSlot, take = false) {
     const bag = this.bag;
-    if (bag?.name !== 'tactical backpack' || bag.integrity <= 0 || V.worn[hand].index || V.carried[hand].index) return;
+    if (bag?.name !== 'tactical backpack' || bag.integrity <= 0 || V.worn[hand].index || V.carried[hand].index || this.restricted || !this.dressed) return;
     const slots = bag.deadwood_reblooms_contents;
     const item = slots?.[0];
     if (!item || item.integrity <= 0 || item.type.indexOf('weapon') === -1 || !this.stowable(item, false) || !this.held.prepare(item, hand)) return;
