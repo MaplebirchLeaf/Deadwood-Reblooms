@@ -97,7 +97,7 @@ export default class Drive {
     if (!this.car(trip)) return;
     trip.stage = 'date';
     for (const [i, name] of trip.guests.entries()) {
-      core.npc.memory(name).record(memory, trip.guests[1 - i], Time.days);
+      core.npc.memory(name).record(memory, trip.guests[1 - i], Time.date.timeStamp);
       Wikifier.wikifyEval(`<<npcincr ${name} love 2>>`);
     }
     Wikifier.wikifyEval('<<stress -3>>');
@@ -110,7 +110,7 @@ export default class Drive {
         this.transport.core.npc
           .memory(name)
           .history(memory)
-          .filter(entry => entry.data === guests[1 - i]).length === 2
+          .filter(entry => entry.data === guests[1 - i]).length >= 2
     );
   }
 

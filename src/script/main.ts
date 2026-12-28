@@ -19,7 +19,7 @@ import MoreTransformations from './MoreTransformations';
 DeadwoodReblooms(maplebirch);
 Clothes(maplebirch);
 if (maplebirch.get('Finance') || maplebirch.get('Romance')) Rent(maplebirch);
-if (maplebirch.get('Countryside') || maplebirch.get('Transport')) Fishing(maplebirch);
+Fishing(maplebirch);
 if (maplebirch.get('LongerCombat')) maplebirch.tool.addTo('Options', 'deadwood-reblooms-longer-combat-options');
 if (maplebirch.get('CelestialAnomalies')) CelestialAnomalies(maplebirch);
 if (maplebirch.get('Breakthroughs')) Breakthroughs(maplebirch);

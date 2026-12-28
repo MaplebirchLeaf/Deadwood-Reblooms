@@ -9,6 +9,7 @@ export default function Fishing(core: typeof maplebirch): void {
     spots.fishingDeadwoodBanks = { name: ['Offshore banks', '外海渔场'], icon: 'transport/fishing-cutter.png' };
   }
   const keys = Object.keys(spots);
+  if (!keys.length) return;
 
   core.tool.onInit(() => {
     const pool = setup.fishing.lootTables.fish;

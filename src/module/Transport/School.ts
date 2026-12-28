@@ -82,11 +82,12 @@ export default class School {
   public attend(kind: Category, id: Course, passed = false): void {
     if (!this.fit) return;
     const lesson = this.courses(kind).find(course => course.id === id);
-    if (!lesson?.available || (lesson.fee && !this.transport.pay(lesson.fee))) return;
+    if (!lesson?.available) return;
     const { school } = this.transport.state;
     const day = Time.days;
     Time.pass(lesson.minutes * 60);
-    if (day !== Time.days || !this.fit || school !== this.transport.state.school) return;
+    if (day !== Time.days || !this.fit || school !== this.transport.state.school || (lesson.practical && !this.practical)) return;
+    if (lesson.fee && !this.transport.pay(lesson.fee)) return;
     const record = school[kind];
     if (lesson.exam) school.test_day = day;
     if (id === 'apply') school.provisional.ready_day = day + 1;

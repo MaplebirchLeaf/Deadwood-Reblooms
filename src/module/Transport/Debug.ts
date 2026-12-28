@@ -122,7 +122,7 @@ export default class TransportDebug {
     const street = core.get('StreetLife');
     if (street) V.StreetLife = clone(street.defaults);
     V.drugged = V.drunk = 0;
-    core.SugarCube.Wikifier.wikifyEval('<<endevent>><<unbindtemp>><<exposure>>');
+    core.SugarCube.Wikifier.wikifyEval('<<endevent>><<unbindtemp>><<dry_full>><<exposure>>');
     if (V.exposed > 0) core.SugarCube.Wikifier.wikifyEval('<<upperwear "school shirt">><<lowerwear "school trousers">><<exposure>>');
     if (entry && countryside) {
       V.Transport.school.motor_vehicle.licensed = true;
