@@ -49,8 +49,7 @@ export interface AvatarProfile {
 }
 
 export default class NPCAvatars {
-  public avatar(name: string): HTMLElement | undefined {
-    const npc = C.npc[name];
+  public avatar(name: string, npc: NPCData = C.npc[name]): HTMLElement | undefined {
     const profile = avatarProfiles[name];
     if (!npc || !profile) return undefined;
 

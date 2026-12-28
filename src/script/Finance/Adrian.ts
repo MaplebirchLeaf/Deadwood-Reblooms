@@ -11,7 +11,7 @@ export default function Adrian(maplebirch: typeof window.maplebirch): void {
       hairColour: 'brown',
       eyeColour: 'grey',
       hair_side_type: 'sleek',
-      hair_fringe_type: 'thin flaps',
+      hair_fringe_type: 'middlepart',
       hair_sides_length: 200,
       hair_fringe_length: 200
     },

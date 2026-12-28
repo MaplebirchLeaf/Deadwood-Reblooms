@@ -11,7 +11,8 @@ export default class Wren {
 
   public static register(wardrobe: Wardrobe): void {
     wardrobe.wear('Wren', '*', Wren.outfits.prisonJumpsuit, { when: () => V.location === 'prison', temporary: true });
-    const heist = () => /^Wren Heist (Dance|Break|Exit|End)\b/.test(maplebirch.passage.title);
+    const heist = () =>
+      /^Wren Heist (Dance|Break|Exit|End)\b/.test(maplebirch.passage.title) || (maplebirch.passage.title === 'Deadwood Reblooms Street Service Door' && V.StreetLife?.raid?.extra === true);
     temporary(wardrobe, 'Wren', heist, 'deadwood-reblooms:waiter', 'deadwood-reblooms:waitress');
     wardrobe.modify('Wren', clothes => {
       if (!maplebirch.passage.title.startsWith('Estate ')) return;

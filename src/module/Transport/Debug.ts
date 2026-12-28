@@ -119,6 +119,8 @@ export default class TransportDebug {
       if (countryside?.orchard.state.farm_contract?.freight) countryside.orchard.state.farm_contract = null;
     }
     V.Transport = clone(defaults);
+    const street = core.get('StreetLife');
+    if (street) V.StreetLife = clone(street.defaults);
     V.drugged = V.drunk = 0;
     core.SugarCube.Wikifier.wikifyEval('<<endevent>><<unbindtemp>><<exposure>>');
     if (V.exposed > 0) core.SugarCube.Wikifier.wikifyEval('<<upperwear "school shirt">><<lowerwear "school trousers">><<exposure>>');
@@ -138,6 +140,14 @@ export default class TransportDebug {
         return 'Deadwood Reblooms Transport Motors';
       }
       if (scene === 'freight') {
+        if (street) {
+          street.crew.introduce();
+          for (const person of street.crew.members) V.per_npc[person.key].health = 100;
+          street.crew.assign('rookie', 'scout');
+          street.crew.assign('professional', 'carrier');
+          street.crew.grow();
+          V.StreetLife.stage = 'done';
+        }
         orchard.reserve.apple = 10;
         V.foodstuff.apple.amount += 10;
         garage.add('pickup', 'farmland');

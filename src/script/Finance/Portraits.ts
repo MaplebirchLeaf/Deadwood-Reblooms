@@ -1,9 +1,4 @@
-import profiles from '@/module/MoreLoveInterestsAndNPCAvatars/Profiles';
-
 export default function Portraits(core: typeof maplebirch): void {
-  const dark = (tone = 0) => tone >= 70 && tone <= 100;
-  profiles.Adrian = { folder: 'adrian', stateResolver: npc => (dark(npc.skincolour) ? 'dark' : 'default') };
-  profiles.Marlow = { folder: 'marlow', stateResolver: npc => (dark(npc.skincolour) ? 'dark-' : '') + (V.Finance.casino.work_scenario === null ? 'default' : 'working') };
   core.tool.onInit(() => {
     // 原版社交页直接设置 img.src，先解析图包路径，避免打开时请求不存在的本地文件。
     for (const name of ['Adrian', 'Marlow']) {

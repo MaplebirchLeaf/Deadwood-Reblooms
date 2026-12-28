@@ -1,0 +1,129 @@
+:: Deadwood Reblooms Street Work Widgets [widget]
+
+<<widget 'deadwood-reblooms-street-site'>>
+  <<set $_street to maplebirch.get('StreetLife'), $_dock to $passage is 'Docks'>>
+  <<if !$_street.available>><<exit>><</if>>
+  <<if $passage is 'Hospital Foyer' and !maplebirch.get('DeadwoodReblooms').link('Hospital front')>><<exit>><</if>>
+  <<if $StreetLife.raid and $_street.raids.trail.site is $passage>><<deadwood-reblooms-raid-trail-site>><</if>>
+  <<deadwood-reblooms-street-freight>>
+  <<if $StreetLife.bounty>><<deadwood-reblooms-street-bounty-site>><</if>>
+  <<if $passage is 'Hospital Foyer'>><<exit>><</if>>
+  <<if $_dock>>
+    <<if $_street.heist.open>><<deadwood-reblooms-street-warehouse>><</if>>
+    <<if $StreetLife.slip>><<deadwood-reblooms-street-slip>><</if>>
+    <<if $StreetLife.heist or $StreetLife.slip or $StreetLife.shift or ['dock','cart'].includes($StreetLife.stage)>><<numberify ".passage">><</if>>
+  <</if>>
+  <<if $_dock and $passagePrev is 'Deadwood Reblooms Street Docks' and ['people','cargo','both'].includes($StreetLife.stage)>>
+    <<= $_street.reactions.line(['Scout','Porter'], 'landed', $StreetLife.stage)>><br><br>
+    <<exit>>
+  <</if>>
+  <<if !$_street.jobs.open>><<exit>><</if>>
+  <<if $StreetLife.shift>>
+    <<if $_street.jobs.haul and $StreetLife.shift.stage is ($_dock ? 'pickup' : 'delivery')>>
+      <<if $_dock>>
+        <<icon 'street/cargo-load.png'>><<lanLink ['Load the empties (0:15)', '把空瓶装车 (0:15)'] 'Docks'>><<run maplebirch.get('StreetLife').jobs.move('pickup')>><</lanLink>><br>
+      <<else>>
+        <<icon 'street/cargo-unload.png'>><<lanLink ['Unload the empties (0:15)', '卸下空瓶 (0:15)'] 'Industrial Alleyways'>><<run maplebirch.get('StreetLife').jobs.move('delivery')>><</lanLink>><br>
+      <</if>>
+    <</if>>
+  <<elseif $_dock>>
+    <<if $StreetLife.stage is 'dock'>>
+      <<socialiseicon 'ask'>><<lanLink ['Ask about the gin (0:05)', '打听杜松子酒 (0:05)'] 'Deadwood Reblooms Street Docks'>><<pass 5>><</lanLink>><br>
+    <<elseif $StreetLife.stage is 'cart' and $_street.crew.ready>>
+      <<icon 'street/carrier.png'>><<lanLink ['Wheel the piano down the quay (0:10)', '把钢琴推上码头 (0:10)'] 'Deadwood Reblooms Street Docks'>><<pass 10>><</lanLink>><br>
+    <</if>>
+  <<elseif ['yard','load','alley'].includes($StreetLife.stage)>>
+    <<if $StreetLife.stage is 'load' and !$_street.crew.ready>><<exit>><</if>>
+    <<investigateicon>><<lanLink ['Go to the loading yard (0:05)', '去货场 (0:05)'] 'Deadwood Reblooms Street Yard'>><<pass 5>><</lanLink>><br>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-street-cafe'>>
+  <<if $StreetLife.bounty>><<deadwood-reblooms-street-bounty-site>><</if>>
+  <<if $StreetLife.stage isnot 'cafe'>><<exit>><</if>>
+  <<socialiseicon 'ask'>><<lanLink ['Ask about the arrest (0:05)', '打听店门口抓人的事 (0:05)'] 'Deadwood Reblooms Street Cafe'>><<pass 5>><</lanLink>><br><br>
+<</widget>>
+
+:: Deadwood Reblooms Street Docks
+<<effects>>
+<<set _street to maplebirch.get('StreetLife')>>
+<<if _street?.available and $StreetLife.stage is 'dock'>>
+  <<language>>
+    <<option 'EN'>>
+      "Gin? The last crate's still in the yard. Off the industrial alleyways." One of the dockers turns an empty crate over and points to a <span class="gold">blue cross</span> on the bottom.<br>
+      "That's mine. I only mark them when I've been paid."
+    <<option 'CN'>>
+      “杜松子酒？最后一箱还在货场，就在工业区的小巷里。”码头工人翻过一只空箱，指了指箱底的<span class="gold">蓝叉</span>。<br>
+      “这记号是我画的。收了钱我才画。”
+  <</language>><br><br>
+  <<lanLink ['Thank the docker', '向工人道谢'] 'Docks'>><<set $StreetLife.stage to 'yard'>><</lanLink>>
+<<elseif _street?.available and $StreetLife.stage is 'cart' and _street.crew.ready>>
+  <<set _carrier to _street.crew.members.find(m => m.role === 'carrier'), _scout to _street.crew.members.find(m => m.role === 'scout')>>
+  <<language>>
+    <<option 'EN'>>
+      A wheel catches between two cobbles. The piano lurches sideways. <<= _carrier.name>> tries to steady it.<br>
+      <span class='red'>"My hand!"</span>
+    <<option 'CN'>>
+      一只车轮卡进了石缝。钢琴朝旁边一歪，<<= _carrier.name>>伸手去扶。<br>
+      <span class='red'>“手！压着我手了！”</span>
+  <</language>><br>
+  <<set _steady to _street.jobs.steady>>
+  <<= _scout.name>><<= lanSwitch(' ', '')>><<= _street.reactions.line(['Scout'], _steady ? 'steady' : 'jam')>><br><br>
+  <<if _steady>>
+    <<lanLink ['Lift together', '一起抬起来'] 'Docks'>><<set $StreetLife.stage to 'both'>><</lanLink>>
+  <<else>>
+    <<lanLink ['Tip the piano off their hand', '掀开钢琴救人'] 'Docks'>><<set $StreetLife.stage to 'people'>><</lanLink>><br>
+    <<lanLink ['Save the piano', '先保住钢琴'] 'Docks'>><<set $StreetLife.stage to 'cargo'>><</lanLink>>
+  <</if>>
+<<else>>
+  <<lanLink ['Back to the docks', '返回码头'] 'Docks'>><</lanLink>>
+<</if>>
+
+:: Deadwood Reblooms Street Yard
+<<effects>>
+<<set _street to maplebirch.get('StreetLife')>>
+<<if !_street?.available>><<lanLink ['Leave', '离开'] 'Industrial Alleyways'>><</lanLink>><<exit>><</if>>
+<<switch $StreetLife.stage>>
+  <<case 'yard'>>
+    <<lanSwitch '"Forty quid for unloading," a man says. He’s sitting on the last crate of gin.' '“卸货费四十镑。”一个男人说。他屁股底下坐着的正是最后那箱杜松子酒。'>><br><br>
+    <<lanLink ['Ask him to turn it over', '让他把箱子翻过来'] 'Deadwood Reblooms Street Gin'>><<set $StreetLife.stage to 'found'>><</lanLink>><br>
+    <<if $money gte 4000>>
+      <<lanLink ['Pay him', '垫付卸货费'] 'Deadwood Reblooms Street Gin'>><<if $StreetLife.stage is 'yard'>><<set $StreetLife.stage to 'paid'>><<money -4000 'pub'>><</if>><</lanLink>> | - <<printmoney 4000>>
+    <</if>>
+  <<case 'load'>>
+    <<set _scout to _street.crew.members.find(m => m.role === 'scout'), _carrier to _street.crew.members.find(m => m.role === 'carrier')>>
+    <<language>>
+      <<option 'EN'>>
+        <<= _scout.name>> whistles from the gate. "Clear all the way down to the quay."<br>
+        "Lovely. You can take this end, then." <<= _carrier.name>> has already got one end of the piano up on the trolley.
+      <<option 'CN'>>
+        <<= _scout.name>>在门口吹了声口哨。“看过了，一路到码头都能走。”<br>
+        “那正好，这头归你。”<<= _carrier.name>>已经把钢琴的一头架上了板车。
+    <</language>><br><br>
+    <<lanLink ['Help load the piano (0:10)', '帮忙装车 (0:10)'] 'Industrial Alleyways'>><<set $StreetLife.stage to 'cart'>><<pass 10>><</lanLink>>
+  <<case 'alley'>>
+    <<lanSwitch 'The driver looks up from a soggy bun. "Arrest? I said the copper took Mickey’s number. His registration number. He’d parked across the bloody door again."' '司机正啃着一个湿透的面包。“抓人？我说的是警察记下了米奇的车牌号。他又把车堵在店门口了。”'>><br><br>
+    <<lanLink ['Ask what Mickey looks like', '问问米奇长什么样'] 'Deadwood Reblooms Street Ticket'>><<set $StreetLife.stage to 'witness'>><</lanLink>>
+  <<default>>
+    <<lanLink ['Leave', '离开'] 'Industrial Alleyways'>><</lanLink>>
+<</switch>>
+
+:: Deadwood Reblooms Street Gin
+<<effects>>
+<<if $StreetLife.stage is 'found'>>
+  <<lanSwitch 'He gets up and tilts the crate. You point to the <span class="gold">blue cross</span>. He looks down at it. "Oh. That lot." He shouts for a lad to take it round to the pub.' '他站起身，把箱子一斜。你指给他看箱底的<span class="gold">蓝叉</span>。“哦。是这批啊。”他扭头叫了个伙计，让人把酒送到酒吧去。'>>
+<<else>>
+  <<lanSwitch 'He pockets your money and waves a lad over to take the crate to the pub.' '他把钱往兜里一揣，招呼伙计把酒送去酒吧。'>>
+<</if>><br><br>
+<<lanLink ['Back to the alleyways', '回到小巷'] 'Industrial Alleyways'>><</lanLink>>
+
+:: Deadwood Reblooms Street Cafe
+<<effects>>
+<<lanSwitch '"You heard that too?" The waiter glances at a couple by the window. "Those two told me all about it. Funny thing is, neither of them was in that day."<br><br>"Who told them?"<br>"The van driver. You’ll find him in the yard off the industrial alleyways."' '“你也听说了？”服务员朝窗边那两位客人瞟了一眼。“他俩跟我说的。可那天他俩压根没来。”<br><br>“那他们听谁说的？”<br>“送货的司机。他在工业区小巷的货场里。”'>><br><br>
+<<lanLink ['Find the driver', '去找司机'] 'Ocean Breeze'>><<set $StreetLife.stage to 'alley'>><</lanLink>><br>
+<<lanLink ['Leave it at that', '打听到这儿就够了'] 'Ocean Breeze'>><<set $StreetLife.stage to 'rumour'>><</lanLink>>
+
+:: Deadwood Reblooms Street Ticket
+<<effects>>
+<<lanSwitch '"Big bloke. Bald. Drives for the brewery." He laughs. "Why? You know another Mickey?"' '“大高个儿，光头，给酒厂开车的。”他笑了。“怎么，你还认识别的米奇？”'>><br><br>
+<<lanLink ['Back to the alleyways', '回到小巷'] 'Industrial Alleyways'>><</lanLink>>

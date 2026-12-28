@@ -1,3 +1,4 @@
+import type { StreetLifeState } from '../src/module/StreetLife';
 import type { TransportState } from '../src/module/Transport';
 import type { BirdTowerState } from '../src/module/BirdTower';
 import type { HandItem, HandSlot } from '../src/module/Equipment/Hands';
@@ -39,6 +40,7 @@ declare module 'twine-sugarcube/userdata' {
     Equipment: CarryState;
     BirdTower: BirdTowerState;
     Transport: TransportState;
+    StreetLife: StreetLifeState;
     LifeSimulation: LifeSimulationState;
     Temple: TempleState;
     MoreTransformations: MoreTransformationsState;
@@ -136,6 +138,7 @@ declare global {
   }
 
   interface Window {
+    crimeSumCurrent(): number;
     gwylanStatusCheck(): void;
     playerOwnsFishingRod(): boolean;
     canStartFishing(): boolean;

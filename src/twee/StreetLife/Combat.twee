@@ -1,0 +1,52 @@
+:: Deadwood Reblooms Street Fight Widgets [widget]
+
+<<widget 'deadwood-reblooms-street-fight'>>
+  <<set $_street to maplebirch.get('StreetLife')>>
+  <<endevent>><<loadNPC 0 $_street.bounties.key>><<person1>>
+  <<if !$outside>><<set $outside to 1, $location to 'town'>><</if>>
+  <<set $consensual to 1, $finish to 0>>
+  <<maninit>><<stalk_init>><<stalk_chased>><<stalk_run>>
+  <<set $combatgoal to 'confront', $stalk_assess to true, $NPCList[0].distance to 1, $NPCList[0].skills.athletics to $_street.bounties.contract.athletics>>
+  <<if $StreetLife.bounty.crew>>
+    <<for $_mate range $_street.crew.members>>
+      <<if $_mate.role and $_mate.available>><<companions-add `$per_npc[$_mate.key]` 'deadwood-reblooms-street-support'>><</if>>
+    <</for>>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-street-support'>>
+  <<if _args[0].event isnot 'assist' or $stalk_end or $passage isnot 'Deadwood Reblooms Street Fight'>><<exit>><</if>>
+  <<set $_mate to _args[0].npc, $_street to maplebirch.get('StreetLife')>>
+  <<if $_mate.street_role is 'scout' and $passagePrev isnot $passage>>
+    <<set $NPCList[0].skills.athletics to Math.max(50, $_street.bounties.contract.athletics - 50 - Math.floor($_mate.skills.security / 10))>>
+    <<= $_mate.name>><<= lanSwitch(' ', '')>><<= $_street.reactions.line(['Scout'], 'chase')>><br>
+  <<elseif $_mate.street_role is 'carrier' and $NPCList[0].distance gte 3>>
+    <<set $NPCList[0].distance to 0>>
+    <<= $_mate.name>><<= lanSwitch(' ', '')>><<= $_street.reactions.line(['Porter'], 'block')>><br>
+    <<companions-leave $_mate>>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-street-finish'>>
+  <<set $_caught to $stalk_end is 'catch'>>
+  <<endcombat>>
+  <<set $combatgoal to 0>>
+  <<run maplebirch.get('StreetLife').bounties.finish($_caught)>>
+<</widget>>
+
+:: Deadwood Reblooms Street Fight [DefaultCombat]
+<<if $StreetLife.bounty?.stage isnot 'fight' or $combat isnot 1 or $NPCList[0]?.per isnot maplebirch.get('StreetLife').bounties.key>>
+  <<lanLink ['Next', '继续'] 'Deadwood Reblooms Street Bounty'>><</lanLink>><<exit>>
+<</if>>
+<<effects>>
+<<if !$nextPassage and !$nextPassageCheck>>
+  <<effectsman>><<man>><<stateman>><<actionsman>>
+<</if>>
+<<if $nextPassage or $nextPassageCheck or $possessed>>
+  <span id='next'><<lanLink ['Next', '继续'] 'Deadwood Reblooms Street Fight'>><</lanLink>></span><<nexttext>>
+<<elseif $stalk_end or _combatend or ($pain gte 100 and $willpowerpain is 0)>>
+  <span id='next'><<lanLink ['Next', '继续'] 'Deadwood Reblooms Street Bounty'>><<deadwood-reblooms-street-finish>><</lanLink>></span><<nexttext>>
+<<else>>
+  <span id='next'><<lanLink ['Next', '继续'] 'Deadwood Reblooms Street Fight'>><</lanLink>></span><<nexttext>>
+  <br><<lanLink ['Give up the chase', '放弃追赶'] 'Deadwood Reblooms Street Bounty'>><<deadwood-reblooms-street-finish>><</lanLink>>
+<</if>>

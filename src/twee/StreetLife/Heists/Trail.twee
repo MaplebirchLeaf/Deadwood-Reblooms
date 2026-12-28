@@ -1,0 +1,200 @@
+:: Deadwood Reblooms Street Trail Widgets [widget]
+
+<<widget 'deadwood-reblooms-raid-trail-brief'>>
+  <<set $_jobs to maplebirch.get('StreetLife').raids>>
+  <<switch _args[0]>>
+    <<case 'files'>>
+      <<= $_jobs.trail.reactions.line(['Mickey'], 'files', $_jobs.past('casino'))>><br><br>
+      <<lanSwitch '“There’s a do at the town hall,” Landry says. “They’ll be wanting someone to carry the drinks round. Ask for transport at the desk.”' '“市政厅有场招待会，正缺人端酒。”兰德里说。“排队轮到你了，就说找交通部。”'>>
+    <<case 'van'>>
+      <<language>>
+        <<option 'EN'>>
+          "There." Landry points to a patch of white on the plan. "They’re resurfacing the street outside the bank. Till they’re done, the security van has to back into our yard to turn round."<br>
+          "I’ve a sack the same size as theirs. Even has the bank’s name on it."
+        <<option 'CN'>>
+          “这儿。”兰德里指着图上空白的一块。“银行门口在修路，押款车得倒进咱们的货场才能掉头。”<br>
+          “我有只跟他们一模一样的袋子。连银行的名字都印在上头。”
+      <</language>>
+    <<case 'tools'>>
+      <<if $_jobs.trail.owner is 'bailey'>>
+        <<lanSwitch '“Remember that lock on the van? I’ve seen Bailey selling tools that’d make short work of it. Got a whole shed full of them down at the docks.”' '“还记得押款车上那把锁吗？贝利手里有批家伙，开那种锁可快了。我见过贝利拿出来卖，码头上还存着一仓库呢。”'>>
+      <<else>>
+        <<lanSwitch '“The smugglers got a consignment of drills in yesterday. The sort you need for a bank vault. They owe me a favour.” Landry grimaces. “Apparently they’ve forgotten.”' '“走私犯昨天刚进了一批钻机，开银行金库正好用得上。他们还欠我个人情。”兰德里撇了撇嘴。“看样子是忘了。”'>>
+      <</if>><br>
+      <<lanSwitch '“Bring the drill and a pair of plates. I can sell the rest.”' '“钻机和一副车牌留下，剩下的我来卖。”'>>
+  <</switch>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-raid-trail-journal'>>
+  <<switch $StreetLife.raid.step>>
+    <<case 'papers'>><<lanSwitch 'Take the photograph of Mickey’s van.' '拿走拍到米奇那辆车的照片。'>><<exit>>
+    <<case 'spotted'>><<lanSwitch 'Get away from the guard.' '甩掉保安。'>><<exit>>
+    <<case 'out'>><<lanSwitch 'Get the goods out.' '带东西离开。'>><<exit>>
+  <</switch>>
+  <<switch $StreetLife.raid.id>>
+    <<case 'files'>><<lanSwitch 'Queue at the town hall and ask for transport between 09:00 and 18:00.' '09:00–18:00 在市政厅排队，向接待员打听交通部。'>>
+    <<case 'van'>>   <<lanSwitch 'Intercept the security van in the industrial alleyways on a weekday, 16:00–18:00.' '周一至周五 16:00–18:00 在工业区小巷拦下押款车。'>>
+    <<case 'tools'>> <<lanSwitch 'Meet your crew at the docks between 09:00 and 17:00.' '09:00–17:00 在码头跟同伙会合。'>>
+  <</switch>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-raid-trail-site'>>
+  <<if !maplebirch.get('StreetLife').available or $passage isnot maplebirch.get('StreetLife').raids.trail.site>><<exit>><</if>>
+  <<switch $StreetLife.raid.id>>
+    <<case 'files'>>
+      <<socialiseicon 'ask'>><<lanLink ['Ask for transport', '打听交通部'] 'Deadwood Reblooms Street Reception'>><<endevent>><</lanLink>><br>
+    <<case 'van'>>
+      <<icon 'street/lockbox-case.png'>><<lanLink ['Watch for the security van', '等押款车'] 'Deadwood Reblooms Street Van'>><<endevent>><</lanLink>><br>
+    <<case 'tools'>>
+      <<icon 'street/tools-case.png'>><<lanLink ['Meet your crew by the tool shed', '去工具库找同伙'] 'Deadwood Reblooms Street Shed'>><<endevent>><</lanLink>><br>
+  <</switch>>
+  <<if $passage isnot 'Industrial Alleyways'>><<numberify ".passage">><</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-raid-trail-split'>>
+  <<set $_case to $StreetLife.raid, $_trail to maplebirch.get('StreetLife').raids.trail>>
+  <<= $_trail.reactions.line(['Landry'], $_case.id, $_case.id is 'tools' ? $_case.route : $_case.result)>>
+  <<if $_case.id is 'van'>>
+    <br><br>
+    <<if $_case.wren>>
+      <<lanSwitch 'You tell Landry about the driver. “If that driver comes in asking for his cut, he can bloody well ask Wren.”' '你把司机的事告诉了兰德里。“那司机要是找上门来分钱，叫他找伦恩去。”'>>
+    <<else>>
+      <<lanSwitch 'You repeat the driver’s words. “He knew?” Landry frowns. “I’ll have a word with the yard.”' '你把司机的原话学了一遍。“他事先就知道了？”兰德里皱起眉。“我去货场问问。”'>>
+    <</if>>
+  <<elseif $_case.id is 'tools' and $_case.rescued>>
+    <br><<lanSwitch 'Your mate raises a glass to you with a bandaged hand.' '同伙举杯敬你，手上还缠着绷带。'>>
+  <</if>>
+<</widget>>
+
+:: Deadwood Reblooms Street Reception
+<<effects>>
+<<set _jobs to maplebirch.get('StreetLife').raids, _raid to $StreetLife.raid>>
+<<if _raid?.id is 'files' and _raid.step is 'plan' and _jobs.street.available>>
+  <<language>>
+    <<option 'EN'>>
+      "Third door on the right."<br>
+      A trolley of empty glasses rattles past you. Someone’s wedged the door open with a bottle of champagne. Through it you can see a clerk putting out place cards on the desks.<br><br>
+      "Are you here for the reception?"
+    <<option 'CN'>>
+      “右边第三扇门。”<br>
+      一车空酒杯叮叮当当地从你身边推了过去。一瓶香槟抵着门，里面有个办事员正往桌上摆名牌。<br><br>
+      “你也是来参加招待会的？”
+  <</language>><br><br>
+  <<if _jobs.trail.cover is 'school'>>
+    <<lanLink ['Say you represent the school (0:05)', '说你是学校代表 (0:05)'] 'Deadwood Reblooms Street Filing Cabinet'>><<set _raid.route to 'school', _raid.step to 'papers'>><<pass 5>><</lanLink>>
+  <<else>>
+    <<lanLink ['Take a tray of drinks (0:05)', '端酒进去 (0:05)'] 'Deadwood Reblooms Street Filing Cabinet'>><<set _raid.route to 'tray', _raid.step to 'papers'>><<pass 5>><</lanLink>>
+  <</if>>
+  <<if Time.hour gte 17>>
+    <br><<lanLink ['Wait for the toast and cut the lights (0:10)', '趁大家举杯时拉闸 (0:10)'] 'Deadwood Reblooms Street Filing Cabinet'>><<set _raid.route to 'dark', _raid.step to 'papers'>><<pass 10>><<crimeUp 200 'trespassing'>><</lanLink>><<crime 'trespassing'>>
+  <</if>><br><br>
+<</if>>
+<<lanLink ['Excuse yourself', '告辞'] 'Cliff Street'>><<endevent>><</lanLink>>
+
+:: Deadwood Reblooms Street Filing Cabinet
+<<effects>>
+<<set _jobs to maplebirch.get('StreetLife').raids, _raid to $StreetLife.raid>>
+<<if _raid?.id is 'files' and _raid.step is 'papers'>>
+  <<switch _raid.route>>
+    <<case 'school'>><<lanSwitch '“At last! They said you’d be bringing the head.” You’re shown to a seat beside the filing cabinet.' '“可算来了！说好校长也来的，人呢？”办事员把你领到档案柜边的空位上。'>>
+    <<case 'dark'>>  <<lanSwitch 'The lights go out. Someone keeps talking about road safety. By the light of the exit sign you make out the labels on the drawers.' '灯灭了。台上的人还在讲道路安全。借着出口指示灯的光，你看清了抽屉上的标签。'>>
+    <<case 'tray'>>  <<lanSwitch 'By the time you reach the filing cabinet there’s one glass left. The clerk takes it and goes back for a sandwich.' '你端着托盘走到档案柜旁时，只剩最后一杯酒了。办事员拿了酒，又回头去拿三明治。'>>
+  <</switch>><br><br>
+  <<lanSwitch 'There’s Mickey’s van, with a parking ticket under the wiper. A diagram on the facing page shows a <span class="gold">bank van</span> turning in a familiar yard. A second copy, in blue, is pinned underneath.' '米奇那辆车的照片就在最上面，雨刷下还夹着一张罚单。对页的图上，一辆<span class="gold">押款车</span>正开进你熟悉的货场掉头。图纸底下还别着一张蓝色的副本。'>><br><br>
+  <<set $skulduggerydifficulty to _jobs.trail.difficulty>>
+  <<lanLink ['Slip out the photo and the copy', '抽走照片和副本'] 'Deadwood Reblooms Street Trail Exit'>><<run _jobs.trail.lift()>><</lanLink>><<skulduggerydifficulty>><<crime 'thievery'>><br>
+  <<lanLink ['Grab the file and run', '拿起夹子就跑'] 'Deadwood Reblooms Street Dock Combat'>><<set _raid.step to 'out', _raid.alarm to 1>><<crimeUp 500 'thievery' 'deadwood-reblooms:files'>><<deadwood-reblooms-raid-combat 'chase' 'Deadwood Reblooms Street Trail Exit'>><</lanLink>><<crime 'thievery'>>
+<<else>>
+  <<lanLink ['Leave', '离开'] 'Cliff Street'>><<endevent>><</lanLink>>
+<</if>>
+
+:: Deadwood Reblooms Street Van
+<<effects>>
+<<set _jobs to maplebirch.get('StreetLife').raids, _raid to $StreetLife.raid>>
+<<if _raid?.id is 'van' and _raid.step is 'plan' and _jobs.street.available>>
+  <<set _car to _jobs.car('elk',100)>>
+  <<if _jobs.wren>>
+    <<= _jobs.trail.reactions.line(['Wren'], 'van', _jobs.past('casino'))>><br><br>
+  <<else>>
+    <<lanSwitch 'The chap Landry hired is leaning on the gate. "Ten per cent," he reminds you. "I had to give up a shift for this."' '兰德里雇来的人靠在门边。“说好的一成啊。”他提醒你。“我为了这趟活，推了一班工。”'>><br><br>
+  <</if>>
+  <<if _car>>
+    <<lanSwitch 'Your car’s drawn up across the yard. The van has to pull closer to the gate.' '你的车横在货场里。押款车只好靠着大门停下。'>> | <span class='lblue'><<= maplebirch.get('Transport').garage.label(_car)>></span>
+  <<else>>
+    <<lanSwitch 'Your mates drag a pair of trestles into the yard, leaving just enough room for the van to turn.' '两个同伙拖了副木架子挡在货场当中，刚好够押款车掉头。'>>
+  <</if>><br>
+  <<if _jobs.past('files') is 'missing'>>
+    <<lanSwitch '<span class="red">A guard’s posted at the gate.</span> “Any luck finding those plans yet?” the driver calls.' '<span class="red">门口多了个站岗的保安。</span>“那张图找着没？”司机探出头问。'>><br>
+  <</if>>
+  <<lanSwitch 'The driver catches your eye in the mirror. <span class="purple">“Hurry up. I was told it’d be quick.”</span> A guard climbs out with a sack of notes and sets it by the gate.' '司机从后视镜里看见了你。<span class="purple">“快点儿。说好就一会儿的。”</span>保安拎着钱袋下了车，把袋子放在门边。'>><br><br>
+  <<set $skulduggerydifficulty to _jobs.trail.difficulty>>
+  <<lanLink ['Switch the sacks', '调换袋子'] 'Deadwood Reblooms Street Trail Exit'>><<set _raid.car to _car?.id>><<run _jobs.trail.lift()>><</lanLink>><<skulduggerydifficulty>><<crime 'thievery'>><br>
+  <<lanLink ['Wrench the sack away', '硬抢钱袋'] 'Deadwood Reblooms Street Dock Combat'>><<set _raid.wren to _jobs.wren, _raid.step to 'out', _raid.alarm to 1>><<crimeUp 2000 'thievery' 'deadwood-reblooms:van'>><<deadwood-reblooms-raid-combat 'fight' 'Deadwood Reblooms Street Trail Exit' `_raid.wren`>><</lanLink>><<crime 'thievery'>><br><br>
+<</if>>
+<<lanLink ['Slip away', '溜走'] 'Industrial Alleyways'>><<set $eventskip to 1>><</lanLink>>
+
+:: Deadwood Reblooms Street Shed
+<<effects>>
+<<set _jobs to maplebirch.get('StreetLife').raids, _raid to $StreetLife.raid>>
+<<if _raid?.id is 'tools' and _raid.step is 'plan' and _jobs.street.available>>
+  <<set _porter to _jobs.street.crew.members.find(m => m.role === 'carrier')>>
+  <<if _jobs.trail.owner is 'bailey'>>
+    <<lanSwitch '“Bailey said the lot.” A man outside is arguing over the phone. “Well, what am I supposed to do with half a lorry?”' '“贝利说了，整批都要。”门外有人在打电话，嗓门越来越大。“你给我留半车算怎么回事？”'>>
+  <<else>>
+    <<lanSwitch 'It smells like the smugglers’ pub in here. Someone’s been using a drill case as an ashtray.' '仓库里一股走私者酒馆的味道。有人把装钻机的箱子当成了烟灰缸。'>>
+  <</if>>
+  <<if _jobs.past('van') is 'alarm'>>
+    <<lanSwitch 'A radio crackles. “...security van... last seen...”' '对讲机里断断续续地传来几句话。“……押款车……最后一次出现……”'>>
+  <</if>><br><br>
+  <<language>>
+    <<option 'EN'>>
+      A drill and two number plates go onto the trolley. As <<= _porter.name>> reaches for another bundle, a guard brings a baton down across their knuckles.<br>
+      <span class='red'>"Fuck!"</span> The plates hit the floor with a clatter. The guard lifts the baton again. Your lookout scrambles to pick them up.
+    <<option 'CN'>>
+      你们把钻机和一副车牌放上推车。<<= _porter.name>>刚拿起第二捆，手背就挨了保安一棍子。<br>
+      <span class='red'>“操！”</span>车牌哗啦一声散了一地。保安又举起了警棍。放风的同伙还蹲在地上捡车牌。
+  <</language>><br><br>
+  <<set _bag to _jobs.trail.bag>>
+  <<if _bag>><<lanSwitch 'You’ve room in your school bag for the spare plates.' '你的书包里还装得下一副车牌。'>><br><br><</if>>
+  <<set _choice to _bag ? ['Bag the spares and pull your mate clear', '装上备用车牌，拉同伙跑'] : ['Pull your mate clear', '拉同伙跑']>>
+  <<lanLink _choice 'Deadwood Reblooms Street Dock Combat'>><<set _raid.route to _jobs.trail.owner, _raid.step to 'out', _raid.rescued to true, _raid.extra to _bag>><<crimeUp 1500 'thievery' 'deadwood-reblooms:tools'>><<dock_security 1>><<deadwood-reblooms-raid-combat 'chase' 'Deadwood Reblooms Street Trail Exit'>><</lanLink>><<crime 'thievery'>><br>
+  <<lanLink ['Hold off the guard', '拦住保安'] 'Deadwood Reblooms Street Dock Combat'>><<set _raid.route to _jobs.trail.owner, _raid.step to 'out', _raid.rescued to false, _raid.extra to true>><<crimeUp 2500 'thievery' 'deadwood-reblooms:tools'>><<dock_security 2>><<deadwood-reblooms-raid-combat 'fight' 'Deadwood Reblooms Street Trail Exit'>><</lanLink>><<crime 'thievery'>>
+<<else>>
+  <<lanLink ['Leave', '离开'] 'Docks'>><</lanLink>>
+<</if>>
+
+:: Deadwood Reblooms Street Trail Exit
+<<effects>>
+<<set _jobs to maplebirch.get('StreetLife').raids, _raid to $StreetLife.raid>>
+<<if _raid?.step is 'spotted'>>
+  <<if _raid.id is 'files'>>
+    <<lanSwitch 'The pin sticks. You tug again and the whole folder comes away. <span class="red">“Stop! That’s council property!”</span>' '别针卡住了。你又一拽，整个夹子都扯了下来。<span class="red">“站住！那是市政厅的东西！”</span>'>>
+  <<else>>
+    <<lanSwitch 'A beer mat drops out. The guard looks down, then up at you. <span class="red">“Oi!”</span>' '一张杯垫掉在地上。保安低头看了一眼，又看向你。<span class="red">“喂！”</span>'>>
+  <</if>><br><br>
+  <<runicon>><<lanLink ['Run', '逃跑'] 'Deadwood Reblooms Street Dock Combat'>><<set _raid.step to 'out', _raid.alarm to 1>><<deadwood-reblooms-raid-combat 'chase' 'Deadwood Reblooms Street Trail Exit' `_raid.wren`>><</lanLink>>
+<<elseif _raid?.step is 'out' and _raid.id is 'files'>>
+  <<if _raid.alarm>>
+    <<lanSwitch 'The folder’s torn down the spine. You still have the photograph and the <span class="gold">bank’s delivery schedule</span>.' '夹子从中间撕开了。照片还在，<span class="gold">银行的押运时刻表</span>也在。'>>
+  <<else>>
+    <<lanSwitch 'You shut the drawer. Applause breaks out next door as you tuck the photograph and the <span class="gold">bank’s delivery schedule</span> inside your clothes.' '你合上抽屉，把照片和<span class="gold">银行的押运时刻表</span>揣进怀里。隔壁传来一阵掌声。'>>
+  <</if>><br><br>
+  <<getouticon>><<lanLink ['Leave the town hall', '离开市政厅'] 'Cliff Street'>><<run _jobs.secure(_raid.alarm ? 'missing' : 'copy', _raid.alarm ? _jobs.terms.files.rushed : undefined)>><<endevent>><</lanLink>>
+<<elseif _raid?.step is 'out' and _raid.id is 'van'>>
+  <<lanSwitch 'Stencilled inside the sack is the address of the financial centre and, just below it, <span class="gold">“Loading bay B”</span>.' '钱袋内侧印着金融中心的地址。底下还有一行小字，<span class="gold">“乙号装卸口”</span>。'>><br>
+  <<if _raid.wren>>
+    <<= _jobs.trail.reactions.line(['Wren'], 'leak')>>
+  <<else>>
+    <<lanSwitch '“Who told the driver?” your lookout asks. Nobody answers.' '“谁告诉司机的？”放风的同伙问。没人吭声。'>>
+  <</if>><br><br>
+  <<lanLink ['Head back to the alleyways', '回到小巷'] 'Industrial Alleyways'>><<run _jobs.secure(_raid.alarm ? 'alarm' : 'swap', _raid.alarm ? _jobs.terms.van.rushed : undefined)>><<set $eventskip to 1>><</lanLink>>
+<<elseif _raid?.step is 'out' and _raid.id is 'tools'>>
+  <<if _raid.rescued>>
+    <<lanSwitch 'Your mate flexes a bruised hand. <span class="green">“All five.”</span>' '同伙试着动了动青紫的手指。<span class="green">“五根都在。”</span>'>>
+  <<else>>
+    <<lanSwitch 'Your lookout tapes two of the porter’s fingers together. The trolley’s so full it takes all three of you to push it.' '放风的同伙找来胶带，把搬运工的两根伤指缠在了一起。推车装得满满当当，你们三个合力才推得动。'>>
+  <</if>><br><br>
+  <<lanLink ['Take the trolley to the quay', '把车推到岸边'] 'Docks'>><<run _jobs.secure(_raid.rescued ? (_raid.extra ? 'both' : 'crew') : 'plates', _raid.rescued ? undefined : _jobs.terms.tools.full)>><<set $bus to 'mer'>><</lanLink>>
+<<else>>
+  <<lanLink ['Leave', '离开'] 'Pub'>><<endevent>><</lanLink>>
+<</if>>

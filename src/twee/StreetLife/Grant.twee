@@ -1,0 +1,129 @@
+:: Deadwood Reblooms Street Police Widgets [widget]
+
+<<widget 'deadwood-reblooms-grant-introduction'>>
+  <<if _nam is 'Grant'>>
+    <<lanSwitch 'The detective has hazel eyes and black hair combed straight back. "Grant. What can I do for you?"' '警探有双榛色的眼睛，黑发全梳到了脑后。“我叫格兰特。找我什么事？”'>><br><br>
+  <</if>>
+<</widget>>
+
+<<widget 'Grantrelationshiptext'>>
+  <<if C.npc.Grant.love gte 20>>
+    <span class='teal'><<lanSwitch 'values your judgement.' '信得过你的判断。'>></span>
+  <<elseif maplebirch.get('StreetLife')?.cooperating>>
+    <<lanSwitch 'takes you on as an informant.' '把你当作线人。'>>
+  <<else>>
+    <<lanSwitch 'has met you at the station.' '在警察局见过你。'>>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-street-station'>>
+  <<set $_street to maplebirch.get('StreetLife')>>
+  <<if !$_street.available or $location isnot 'police_station'>><<exit>><</if>>
+  <<set $_duty to $_street.grant and Time.betweenHours(8,17,1)>>
+  <<if $StreetLife.bounty>><<deadwood-reblooms-street-bounty-desk>><</if>>
+  <<if $_duty>>
+    <<icon 'street/detective-notebook.png'>><<lanLink `C.npc.Grant.init ? ['Talk to Detective Grant (0:01)', '找格兰特警探 (0:01)'] : ['Approach the detective by the noticeboard (0:01)', '走近告示板旁的警探 (0:01)']` 'Deadwood Reblooms Street Grant'>><<endevent>><<pass 1>><</lanLink>><br>
+  <</if>>
+  <<if $_duty or $StreetLife.bounty>><br><<numberify ".passage">><</if>>
+<</widget>>
+
+:: Deadwood Reblooms Street Grant
+<<set $location to 'police_station', $outside to 0>><<effects>>
+<<set _street to maplebirch.get('StreetLife')>>
+<<if _street?.available and _street.grant>>
+  <<set _firstVisit to !C.npc.Grant.init>>
+  <<npc 'Grant'>><<person1>>
+  <<set _inquiry to _street.inquiry.latest>>
+  <<if _street.wanted>>
+    <<if _street.inquiry.poster>>
+      <<lanSwitch 'Grant glances from the photograph on the board to you. <span class="red">"You look better in person."</span>' '格兰特看看告示板上的照片，又看看你。<span class="red">“本人比照片上好看。”</span>'>>
+    <<elseif _street.cooperating>>
+      <<lanSwitch 'Grant reaches for a mug, then thinks better of it. <span class="red">"There’s a warrant out for you. You know that, don’t you?"</span>' '格兰特伸手去拿茶杯，半道又缩了回去。<span class="red">“你知道自己被通缉了吧？”</span>'>>
+    <<else>>
+      <<= _street.reactions.line(['Grant'], 'refuse')>>
+    <</if>><br>
+    <<if _inquiry>><br><<= lanSwitch(_inquiry.question)>><br><</if>>
+  <<elseif !_street.cooperating>>
+    <<if !Time.betweenHours(8,17,10)>>
+      <<lanSwitch '"Come back tomorrow. I’m just going off duty."' '“我该下班了。明天再来吧。”'>><br><br>
+      <<getouticon>><<lanLink ['Back to reception', '返回前台'] 'Police Station'>><<endevent>><</lanLink>><<exit>>
+    <<elseif _firstVisit>>
+      <<= _street.reactions.line(['Grant'], 'invite')>>
+    <<else>>
+      <<lanSwitch '"Got a minute?" Grant nods at the notices.' '“有空吗？”格兰特朝告示板偏了偏头。'>>
+    <</if>><br><br>
+    <<socialiseicon 'ask'>><<lanLink ['Offer to help (0:10)', '答应帮忙 (0:10)'] $passage>><<pass 10>><<npcRemember 'Grant' 'cooperating'>><</lanLink>><br>
+    <<lanLink ['Decline', '谢绝'] 'Police Station'>><<endevent>><</lanLink>><<exit>>
+  <<else>>
+    <<set _last to _street.inquiry.pending, _news to !$StreetLife.bounty and _street.bounties.follow()>>
+    <<if _news>><<= lanSwitch(_news)>><br><br><</if>>
+    <<if _last?.ready>>
+      <<if !_news>>
+        <<lanSwitch 'Grant covers the mouthpiece. "Got a minute?" You nod. "I’ll ring you back," Grant tells the caller.' '格兰特捂住话筒。“有空吗？”你点点头。格兰特对电话那头说：“一会儿打给你。”'>><br><br>
+      <</if>>
+      <<icon 'street/detective-notebook.png'>><<lanLink ['Ask what turned up', '问问查得怎么样了'] 'Deadwood Reblooms Street Findings'>><</lanLink>><br>
+    <<elseif !_last and _inquiry and Time.betweenHours(8,17,10)>>
+      <<= lanSwitch(_inquiry.report)>><br><br>
+      <<socialiseicon 'ask'>><<lanLink ['Tell Grant what you saw', '说说你看见的事'] 'Deadwood Reblooms Street Statement'>><</lanLink>><br>
+    <<elseif !_news>>
+      <<= _street.reactions.line(['Grant'], 'desk', C.npc.Grant.love gte 20 ? 'trusted' : '')>><br><br>
+    <</if>>
+    <<deadwood-reblooms-street-evidence>>
+  <</if>>
+  <<if !_street.wanted and (_street.cooperating or $StreetLife.bounty)>><<deadwood-reblooms-street-bounties>><</if>>
+  <<if !_street.wanted and _street.cooperating and !$StreetLife.bounty and !['held','Grant','clerk','wages','witness'].includes($StreetLife.slip)>>
+    <<refuseicon>><<lanLink ['Stop taking police work', '不再替警方办事'] 'Police Station'>><<run maplebirch.npc.memory('Grant').delete('cooperating')>><<endevent>><</lanLink>><br>
+  <</if>>
+<<else>>
+  <<lanSwitch 'The desk by the noticeboard is empty.' '告示板旁的座位空着。'>><br>
+<</if>>
+<br><<getouticon>><<lanLink ['Back to reception', '返回前台'] 'Police Station'>><<endevent>><</lanLink>>
+
+:: Deadwood Reblooms Street Statement
+<<effects>>
+<<set _desk to maplebirch.get('StreetLife')?.inquiry, _case to _desk?.latest>>
+<<if _case and !_desk.pending>>
+  <<= lanSwitch(_case.detail)>><br><br>
+  <<lanSwitch 'Grant slips a sheet of carbon paper between two forms. "Will you put your name to that?"' '格兰特往两张表中间夹了张复写纸。“刚才那些话，你肯签字吗？”'>><br><br>
+  <<icon 'street/witness-statement.png'>><<lanLink ['Sign a statement (0:10)', '在证词上签字 (0:10)'] 'Deadwood Reblooms Street Interview'>><<run _desk.tell(_case.key, true)>><</lanLink>><br>
+  <<lanLink ['Keep it off the record (0:05)', '不留名 (0:05)'] 'Deadwood Reblooms Street Interview'>><<run _desk.tell(_case.key, false)>><</lanLink>>
+<<else>>
+  <<getouticon>><<lanLink ['Back to reception', '返回前台'] 'Police Station'>><<endevent>><</lanLink>>
+<</if>>
+
+:: Deadwood Reblooms Street Interview
+<<effects>>
+<<set _last to maplebirch.get('StreetLife')?.inquiry.pending>>
+<<if _last>>
+  <<if _last.signed>>
+    <<lanSwitch 'You sign at the bottom. Grant tears off the top copy and gives you the other one. "Keep it. Someone might ask you to say all that again."' '你在末尾签了字。格兰特撕下头一张，把底下那张递给你。“留着。往后说不定还得请你再讲一遍。”'>>
+  <<else>>
+    <<lanSwitch '"I thought you might say that." Grant puts the forms away. "I’ll have to find somebody else who saw it."' '“我就知道。”格兰特收起表格。“那我得再找个看见这事的人。”'>>
+  <</if>><br>
+  <<lanSwitch '"Try me again tomorrow. I’m on from 8:00."' '“明天再来找我吧。我 8:00 上班。”'>><br><br>
+<</if>>
+<<getouticon>><<lanLink ['Back to reception', '返回前台'] 'Police Station'>><<endevent>><</lanLink>>
+
+:: Deadwood Reblooms Street Findings
+<<effects>>
+<<set _desk to maplebirch.get('StreetLife')?.inquiry, _last to _desk?.pending>>
+<<if _last?.ready>>
+  <<= lanSwitch(_last.finding)>><br><br>
+  <<if _last.key is 'deadwood-reblooms:van'>>
+    <<if $speech_attitude is 'bratty'>><<lanSwitch '"Want me to get a tape measure?"' '“要我拿尺子量量吗？”'>>
+    <<elseif $speech_attitude is 'meek'>><<lanSwitch '"I … I didn’t see who was driving."' '“我……我没看清开车的是谁。”'>>
+    <<else>><<lanSwitch '"By the gate."' '“就在门边。”'>><</if>><br><br>
+  <</if>>
+  <<if _last.signed>>
+    <<if _last.key is 'deadwood-reblooms:van'>>
+      <<lanSwitch 'Grant writes down your exact words. "I may need you again."' '格兰特把你的话一字不差地记了下来。“过几天可能还得找你。”'>>
+    <<else>>
+      <<lanSwitch 'Grant gives you a nod. "Thanks for sticking your neck out."' '格兰特点点头。“肯站出来作证的人不多。谢了。”'>>
+    <</if>>
+  <<else>>
+    <<lanSwitch '"Did you use my name?"<br>"No. You asked me not to."' '“你提我名字了吗？”<br>“没有。你说过不想让人知道。”'>>
+  <</if>><br><br>
+  <<lanLink ['Ask about other work', '问问还有什么事'] 'Deadwood Reblooms Street Grant'>><<run _desk.close()>><</lanLink>><<if _last.signed>><<gglove 'Grant'>><<else>><<glove 'Grant'>><</if>>
+<<else>>
+  <<getouticon>><<lanLink ['Back to reception', '返回前台'] 'Police Station'>><<endevent>><</lanLink>>
+<</if>>

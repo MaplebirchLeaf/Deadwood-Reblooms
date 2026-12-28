@@ -1,0 +1,60 @@
+:: Deadwood Reblooms Street Wren Widgets [widget]
+
+<<widget 'deadwood-reblooms-street-wren'>>
+  <<set $_street to maplebirch.get('StreetLife')>>
+  <<set $_memory to maplebirch.npc.memory('Wren')>>
+  <<if $passage is 'Smuggler Pub Wren Approach' and !$StreetLife.heist>>
+    <<set $_job to $StreetLife.raid?.id, $_bank to $_memory.recall('deadwood-reblooms:bank')>>
+    <<if $_bank>>
+      <<if $_memory.add('deadwood-reblooms:bank-cut')>><<= $_street.reactions.line(['Wren'], 'bank', $_bank.data)>><br><br><</if>>
+    <<elseif $_job isnot 'bank' and !$_street.raids.past('bank')>>
+      <<set $_night to $_job is 'casino' ? $StreetLife.raid.result : $_street.raids.past('casino'), $_box to $_memory.recall('deadwood-reblooms:red-box'), $_lines to $_street.raids.tables.reactions>>
+      <<if $_night>>
+        <<if $_memory.add('deadwood-reblooms:shutter-remark')>><<= $_lines.line(['Wren'], 'shutter', $_night)>><br><br><</if>>
+      <<elseif $_box and $_memory.add('deadwood-reblooms:red-box-remark')>>
+        <<= $_lines.line(['Wren'], 'witness', $_box.data)>><br><br>
+      <<elseif !$_job and !$_street.raids.past('box')>>
+        <<set $_cart to $_memory.recall('deadwood-reblooms:cart')>>
+        <<if $_cart and Time.date.timeStamp - $_cart.at gte TimeConstants.secondsPerDay and $_memory.add('deadwood-reblooms:piano')>>
+          <<= $_street.reactions.line(['Wren'], 'again', $_cart.data)>><br><br>
+        <</if>>
+      <</if>>
+    <</if>>
+  <</if>>
+  <<if $StreetLife.heist?.stage is 'plan' and !$_memory.has('deadwood-reblooms:bell')>>
+    <<lanLink ['Ask Wren about the ship’s bell', '问伦恩怎么搬船钟'] 'Deadwood Reblooms Street Bell Wren'>><<npcRemember 'Wren' 'deadwood-reblooms:bell'>><</lanLink>><br>
+  <</if>>
+  <<if $StreetLife.slip is 'held' and C.npc.Wren.trust gt 0 and !$_street.missing.hint>>
+    <<lanLink ['Ask about the loading bays', '打听卸货口的事'] 'Deadwood Reblooms Street Tip'>><<npcRemember 'Wren' 'deadwood-reblooms:receipt'>><</lanLink>><br>
+  <</if>>
+  <<if $_street.jobs.piano>>
+    <<lanLink ['Ask if Wren needs a hand', '问伦恩缺不缺人手'] 'Deadwood Reblooms Street Wren'>><</lanLink>><br>
+  <<elseif ['people','cargo','both'].includes($StreetLife.stage)>>
+    <<lanLink ['Tell Wren about the piano', '跟伦恩说说那架钢琴'] 'Deadwood Reblooms Street Wren'>><</lanLink>><br>
+  <</if>>
+<</widget>>
+
+:: Deadwood Reblooms Street Wren
+<<effects>>
+<<set _street to maplebirch.get('StreetLife')>>
+<<if !_street?.available or !_street.wren>>
+  <<lanLink ['Leave', '离开'] 'Smuggler Pub'>><<endevent>><</lanLink>>
+<<elseif _street.jobs.piano>>
+  <<= _street.reactions.line(['Wren'], 'offer', Memories.Wren.has('pcDeliveredMickeysLetter') ? 'letter' : '')>><br>
+  <<= _street.reactions.line(['Wren'], 'cart')>><br><br>
+  <<lanLink ['Take the job', '接下这份活'] 'Smuggler Pub'>><<set $StreetLife.stage to 'load'>><<endevent>><</lanLink>><br>
+  <<lanLink ['Decline', '谢绝'] 'Smuggler Pub Wren'>><</lanLink>>
+<<elseif ['people','cargo','both'].includes($StreetLife.stage)>>
+  <<set _carrier to _street.crew.members.find(m => m.role === 'carrier')>>
+  <<if $StreetLife.stage is 'people'>>
+    <<lanSwitch 'You tell Wren how ' '你告诉伦恩，'>><<= _carrier.name>><<lanSwitch ' got a hand trapped under the piano. You had to tip it over to get them free.' '的手被压在琴底下了。你们一掀，摔断了条琴腿。'>><br>
+  <<elseif $StreetLife.stage is 'cargo'>>
+    <<lanSwitch 'You mention the trapped hand, then hurry on to the state of the piano.' '你提了句同伙的手被压伤了，随即说起钢琴完好无损。'>><br>
+  <</if>>
+  <<= _street.reactions.line(['Wren'], 'report', $StreetLife.stage)>>
+  <<set _seen to $pubfame?.seen ?? [], _aside to _street.reactions.line(['Wren'], 'messenger', _seen.includes('wrenLandry') ? 'landry' : _seen.includes('wrenOldman') ? 'oldman' : '')>>
+  <<if _aside>><br><<= _aside>><</if>><br><br>
+  <<deadwood-reblooms-street-collect 'Smuggler Pub'>>
+<<else>>
+  <<smuggler_pub_wren>>
+<</if>>

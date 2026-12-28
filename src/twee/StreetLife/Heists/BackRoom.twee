@@ -1,0 +1,111 @@
+:: Deadwood Reblooms Street Back Room Widgets [widget]
+
+<<widget 'deadwood-reblooms-raid-offer'>>
+  <<set $_raids to maplebirch.get('StreetLife').raids, $_jobId to $StreetLife.raid?.id || $_raids.next>>
+  <<if !$_jobId>><<exit>><</if>>
+  <<set $_terms to $_raids.terms[$_jobId]>>
+  <<if $StreetLife.raid?.step is 'ready'>>
+    <<if $StreetLife.raid.gross>>
+      <<icon 'street/cash-bundle.png'>><<lanLink ['Split the takings', '分赃'] 'Deadwood Reblooms Street Back Room'>><</lanLink>>
+      <<if $_jobId is 'bank' and $_raids.street.reputation gte $_terms.standing and $_raids.street.inquiry.poster>>
+        | <span class='red'><<lanSwitch 'No discount while your photo’s up' '通缉照还在，兰德里照常抽成'>></span>
+      <</if>><br>
+    <<else>>
+      <<socialiseicon>><<lanLink ['Report back to Landry', '给兰德里回话'] 'Deadwood Reblooms Street Back Room'>><</lanLink>><br>
+    <</if>>
+  <<elseif $StreetLife.raid>>
+    <<lanLink ['Call off the job', '取消这票'] 'Pub Landry'>><<run maplebirch.get('StreetLife').raids.cancel()>><<set $phase to 1>><</lanLink>><br>
+  <<elseif $_raids.open($_jobId)>>
+    <<icon `'street/' + $_terms.icon + '.png'`>><<lanLink $_terms.name 'Deadwood Reblooms Street Back Room'>><</lanLink>><br>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-raid-journal'>>
+  <<set $_raids to maplebirch.get('StreetLife').raids, $_jobId to $StreetLife.raid?.id || $_raids.next>>
+  <<if _args[0]>><<deadwood-reblooms-note 'Talk to Landry at the pub about the red box.' '去酒吧找兰德里打听红盒的事。'>><<exit>><</if>>
+  <<if !$_jobId or !$_raids.enabled($_jobId)>><<exit>><</if>>
+  <<if !$StreetLife.raid>>
+    <<if $_jobId is 'files' and Time.date.timeStamp lt $_raids.until>>
+      <<set $_until to new DateTime($_raids.until)>>
+      <li><<lanSwitch 'Landry wants you to lie low until ' '兰德里让你避避风头，等到'>> <span class='lblue'><<deadwood-reblooms-date $_until>> <<ampm $_until.hour $_until.minute>></span><<lanSwitch '.' '再去酒吧。'>></li>
+    <<elseif $_jobId is 'files' and !maplebirch.get('StreetLife').mickey>>
+      <<deadwood-reblooms-note 'Mickey’s lying low. Try the pub later.' '米奇在避风头，过几天再去酒吧。'>>
+    <<else>>
+      <<deadwood-reblooms-note 'Landry has another job for you at the pub.' '兰德里有活给你，去酒吧问问。'>>
+    <</if>>
+    <<exit>>
+  <</if>>
+  <<set $_terms to $_raids.terms[$_jobId]>>
+  <li><<icon `'street/' + $_terms.icon + '.png'`>><span class='gold'><<lanSwitch $_terms.name[0] $_terms.name[1]>></span> ·
+  <<if $StreetLife.raid.step is 'ready' or ($StreetLife.raid.stage and !$combat)>>
+    <<lanSwitch 'See Landry at the pub.' '回酒吧找兰德里。'>>
+  <<elseif $StreetLife.raid.stage>>
+    <<lanSwitch 'Get away from the guards.' '甩掉保安。'>>
+  <<elseif ['box','casino'].includes($_jobId)>><<deadwood-reblooms-raid-tables-journal>>
+  <<elseif $_jobId is 'bank'>><<deadwood-reblooms-raid-vault-journal>>
+  <<else>><<deadwood-reblooms-raid-trail-journal>><</if>></li>
+<</widget>>
+
+:: Deadwood Reblooms Street Back Room
+<<effects>>
+<<set _street to maplebirch.get('StreetLife'), _raids to _street?.raids, _id to $StreetLife.raid?.id || _raids?.next, _sale to _raids?.sale>>
+<<if !_street?.available or !_street.landry or !_id or ($StreetLife.raid and !_sale) or (!_sale and !_raids.open(_id))>>
+  <<lanLink ['Back to the bar', '回到吧台'] 'Pub'>><<endevent>><</lanLink>><<exit>>
+<</if>>
+<<set _terms to _raids.terms[_id]>>
+<<if !_sale>>
+  <<if ['box','casino'].includes(_id)>><<deadwood-reblooms-raid-tables-brief _id>>
+  <<elseif _id is 'bank'>><<deadwood-reblooms-raid-vault-brief _id>>
+  <<else>><<deadwood-reblooms-raid-trail-brief _id>><</if>><br><br>
+  <<set _rates to _raids.rates(_id, _id is 'casino' or _raids.wren)>>
+  <<set _low to _id is 'bank' ? _raids.vault.bag * 4 : (_terms.rescue || _terms.rushed || _terms.price) * 100>>
+  <<set _high to _id is 'bank' ? _raids.vault.bag * 6 : (_terms.full || _terms.price) * 100>>
+  <<lanSwitch 'Haul' '估价'>> <<printmoney _low>><<if _high gt _low>>–<<printmoney _high>><</if>><br>
+  <<lanSwitch 'Crew' '同伙'>> <<= _street.crew.cut>>%
+  <<if _rates.broker>> | <<lanSwitch 'Landry' '兰德里'>> <<= _rates.broker>>%<</if>>
+  <<if _rates.wren>> | <<lanSwitch 'Wren' '伦恩'>> <<= _rates.wren>>%<</if>>
+  <<if _rates.relief>> | <<lanSwitch 'Hired help' '另雇人手'>> <<= _rates.relief>>%<</if>>
+  <<if _id is 'bank'>><br>
+    <span class='lblue'><<lanSwitch 'Landry takes less if your street reputation is at least ' '分赃时街头声誉达到'>> <<= _terms.standing>>%<<lanSwitch ' and your photo’s off the noticeboard.' '，且警局没贴出你的通缉照，兰德里会少抽成。'>></span>
+  <</if>><br><br>
+  <<lanLink ['Take the job', '接下这票'] 'Pub'>><<run _raids.begin(_id)>><<endevent>><</lanLink>><br>
+  <<lanLink ['Decline', '谢绝'] 'Pub Landry'>><<set $phase to 1>><</lanLink>>
+<<else>>
+  <<if ['box','casino'].includes(_id)>><<deadwood-reblooms-raid-tables-split>>
+  <<elseif _id is 'bank'>><<deadwood-reblooms-raid-vault-split>>
+  <<else>><<deadwood-reblooms-raid-trail-split>><</if>><br><br>
+  <<if !_sale.gross>>
+    <<lanLink ['Tell Landry you came up empty', '告诉兰德里这趟没得手'] 'Pub Landry'>><<run _raids.split()>><<set $phase to 1>><</lanLink>> | <span class='red'><<lanSwitch '- Reputation' '- 街头声誉'>></span><<exit>>
+  <</if>>
+  <<lanSwitch 'Haul' '总额'>> <<printmoney _sale.gross>><br>
+  <<if _sale.landry>><<lanSwitch 'Landry' '兰德里'>> - <<printmoney _sale.landry>><br><</if>>
+  <<if _sale.partner>><<lanSwitch 'Wren' '伦恩'>> - <<printmoney _sale.partner>><br><</if>>
+  <<if _sale.hired>><<lanSwitch 'Hired help' '另雇人手'>> - <<printmoney _sale.hired>><br><</if>>
+  <<for _mate range _street.crew.members>>
+    <<if _mate.role>><<icon `'street/' + _mate.role + '.png'`>><<= _mate.name>> (<<= _mate.cut>>%) - <<printmoney `_sale.gross * _mate.cut / 100`>><br><</if>>
+  <</for>><br>
+  <<icon 'street/cash-bundle.png'>><<lanLink ['Take your share', '收下分成'] 'Pub Landry'>><<run _raids.split()>><<set $phase to 1>><</lanLink>> | <<printmoney _sale.net>>
+  <<if _id is 'bank'>><br>
+    <<lanLink ['Keep their shares', '独吞同伙的份'] 'Deadwood Reblooms Street Cut Out'>><<run _raids.split(true)>><</lanLink>> | <<printmoney _sale.envelopes>><<crime 'thievery'>> | <span class='red'><<lanSwitch '- - - Reputation' '- - - 街头声誉'>></span>
+  <</if>>
+<</if>>
+
+:: Deadwood Reblooms Street Cut Out
+<<effects>>
+<<lanSwitch 'You slip the other envelopes into your coat. Landry watches you do up the buttons.' '你把剩下的信封也揣进了怀里。兰德里看着你一颗颗扣好扣子。'>><br><br>
+<<lanSwitch '"What do I tell them when they come in?"' '“一会儿他们来了，我怎么说？”'>><br>
+<<if $speech_attitude is 'bratty'>>
+  <<lanSwitch '"Tell them to get here earlier next time."' '“让他们下回早点来。”'>>
+<<elseif $speech_attitude is 'meek'>>
+  <<lanSwitch '"Could you give me a head start?"' '“能……等我走远点再说吗？”'>>
+<<else>>
+  <<lanSwitch '"Tell them I picked it up."' '“就说我替他们领了。”'>>
+<</if>><br><br>
+<<lanSwitch 'Landry takes a sip of beer. <span class="purple">"I’ll tell them exactly that."</span>' '兰德里喝了口啤酒。<span class="purple">“行。我一个字也不改。”</span>'>><br>
+<<lanSwitch 'At the door you hear the barman on the phone. <span class="red">“Yes, the one you wanted to speak to about the bank.”</span>' '刚走到门口，你听见酒保在打电话。<span class="red">“对，你们说银行那件事想找的人，刚出去。”</span>'>><br><br>
+<<getouticon>><<lanLink ['Leave', '离开'] 'Pub'>><<endevent>><</lanLink>>
+
+:: Deadwood Reblooms Street Raid Lost
+<<effects>>
+<<lanSwitch 'Someone whistles twice. By the time you catch your breath, your mates have scattered. <span class="red">You’ve come away empty-handed.</span>' '两声口哨响过，等你喘过气来，同伙早就跑散了。<span class="red">你什么也没带出来。</span>'>><br><br>
+<<getouticon>><<lanLink ['Leave', '离开'] `$location is 'financial_centre' ? 'High Street' : $location is 'alley' ? 'Elk Street' : $location is 'docks' ? 'Mer Street' : $location is 'townhall' ? 'Cliff Street' : 'Connudatus Street'`>><<endevent>><</lanLink>>

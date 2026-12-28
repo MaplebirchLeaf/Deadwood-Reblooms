@@ -12,6 +12,7 @@ import Countryside from './Countryside';
 import Equipment from './Equipment';
 import BirdTower from './BirdTower';
 import Transport from './Transport';
+import StreetLife from './StreetLife';
 import MoreTransformations from './MoreTransformations';
 
 DeadwoodReblooms(maplebirch);
@@ -30,3 +31,4 @@ if (maplebirch.get('Countryside')) Countryside(maplebirch);
 if (maplebirch.get('Equipment')) Equipment(maplebirch);
 if (maplebirch.get('BirdTower')) BirdTower(maplebirch);
 if (maplebirch.get('Transport')) Transport(maplebirch);
+StreetLife(maplebirch);

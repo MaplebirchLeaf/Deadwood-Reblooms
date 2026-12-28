@@ -27,6 +27,7 @@ export const looks: Record<string, [chinese: string, ...outfits: Look[]]> = {
     ['Winter', '冬装', 'alex-coat'],
     ['Sleepwear', '睡衣', 'alex-sleep']
   ],
+  Adrian: ['阿德里安', ['Bank', '银行', 'adrian-trousers', 'adrian-skirt'], ['At home', '居家', 'adrian-casual']],
   Avery: [
     '艾弗里',
     ['Business', '商务装', 'business-suit', 'avery-skirt-suit'],
@@ -51,6 +52,7 @@ export const looks: Record<string, [chinese: string, ...outfits: Look[]]> = {
     ['Volleyball', '沙滩排球', 'swim-board-shorts', 'swim-bikini']
   ],
   Eden: ['伊甸', ['Hunting', '出猎', 'eden-hunting'], ['Christmas coat', '圣诞外套', 'eden-jacket'], ['Scarf', '冬季围巾', 'eden-jacket', 'eden-jacket', 'eden-scarf']],
+  Grant: ['格兰特', ['Police station', '警察局', 'business-suit']],
   Gwylan: [
     '格威岚',
     ['Forest shop', '森林商店', 'gwylan-shop'],
@@ -94,6 +96,7 @@ export const looks: Record<string, [chinese: string, ...outfits: Look[]]> = {
   ],
   Landry: ['兰德里', ['Everyday', '日常', 'landry-sweater', 'landry-cardigan']],
   Leighton: ['礼顿', ['Teaching', '授课', 'suit-and-tie', 'skirt-suit-and-tie'], formal],
+  Marlow: ['马洛', ['Casino', '赌馆', 'dealer-uniform']],
   Mason: ['梅森', teacher, schoolSwim, ['Swimming', '泳装', 'swim-speedo', 'swim-one-piece'], track, ['Diving', '潜水服', 'swim-diving']],
   Morgan: ['摩根', ['Worn formalwear', '破损礼服', 'tuxedo', 'evening-gown']],
   Niki: ['尼奇', ['Trench coat', '长风衣', 'niki-coat'], camo],

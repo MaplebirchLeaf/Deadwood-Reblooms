@@ -68,9 +68,17 @@ export default class Garage {
     return this.transport.state.vehicles.filter(vehicle => (this.model(vehicle.model).kind === 'bicycle') === bicycle);
   }
 
+  // 暂停委托模块时车上的货仍然占位，不能重复装货或卖车。
+  public loaded(id: number): boolean {
+    return V.Countryside?.orchard.farm_contract?.freight?.vehicle === id || V.StreetLife?.freight?.vehicle === id;
+  }
+
   public cargo(id: number) {
-    const order = this.transport.core.get('Countryside')?.orchard.state.farm_contract;
-    return order?.freight?.vehicle === id ? order : undefined;
+    const { core } = this.transport;
+    const order = core.get('Countryside')?.orchard.state.farm_contract;
+    if (order?.freight?.vehicle === id) return { ...order, point: 'mer' };
+    const route = core.get('StreetLife')?.freight.route;
+    if (route && V.StreetLife.freight?.vehicle === id) return { ...route, freight: V.StreetLife.freight, status: 'pending' };
   }
 
   public label(vehicle: Vehicle): string {
@@ -170,8 +178,7 @@ export default class Garage {
 
   public value(vehicle: Vehicle): number {
     const model = this.model(vehicle.model);
-    // 果园停用时不计算载重和货损，但车上还有寄存的水果，不能卖车。
-    if (V.Countryside?.orchard.farm_contract?.freight?.vehicle === vehicle.id || vehicle.arrears || !this.parked(vehicle, model.point) || !this.workshop(model)) return 0;
+    if (this.loaded(vehicle.id) || vehicle.arrears || !this.parked(vehicle, model.point) || !this.workshop(model)) return 0;
     return Math.floor((model.price * vehicle.condition) / 200);
   }
 

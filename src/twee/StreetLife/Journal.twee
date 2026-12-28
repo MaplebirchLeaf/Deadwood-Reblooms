@@ -1,0 +1,56 @@
+:: Deadwood Reblooms Street Journal Widgets [widget]
+
+<<widget 'deadwood-reblooms-street-journal'>>
+  <<set _street to maplebirch.get('StreetLife'), _streetPreview to _args[0] and $debug>>
+  <<if !_street>><<exit>><</if>>
+  <<deadwood-reblooms-journal 'Street life' '街头' '<<icon "street-life.png">>'>>
+    <<if _streetPreview or $StreetLife.raid or $StreetLife.stage is 'done'>><<deadwood-reblooms-raid-journal _streetPreview>><</if>>
+    <<if _streetPreview or $StreetLife.heist>><<deadwood-reblooms-bell-journal _streetPreview>><</if>>
+    <<if _streetPreview or (_street.cooperating and _street.inquiry.pending)>>
+      <<deadwood-reblooms-note 'Ask Grant about your tip from the following day onwards, 8:00–18:00.' '提供线索后，次日起可在 8:00 至 18:00 去警察局找格兰特。'>>
+    <</if>>
+    <<if _streetPreview or $StreetLife.bounty>><<deadwood-reblooms-street-bounty-journal _streetPreview>><</if>>
+    <<if _streetPreview or ($StreetLife.slip and $StreetLife.slip isnot 'closed')>><<deadwood-reblooms-street-slip-journal _streetPreview>><</if>>
+    <<if _streetPreview or $StreetLife.freight or _street.freight.available>><<deadwood-reblooms-street-freight-journal _streetPreview>><</if>>
+    <<if _streetPreview or (Memories.Landry.has('metPcAtPub') and _street.jobs.known)>>
+      <li><<lanSwitch 'Reputation' '街头声誉'>> <span class='gold'><<= _street.reputation>>%</span></li>
+      <<for $_person range _street.crew.members>>
+        <<if $_person.role>><li><<icon `'street/' + $_person.role + '.png'`>><<= $_person.name>> · <<= $_person.role is 'scout' ? lanSwitch('Lookout','望风') : lanSwitch('Porter','搬运')>><<if !_street.freight.escorting and !$StreetLife.bounty>> · <<= $_person.cut>>%<</if>></li><</if>>
+      <</for>>
+      <<if _streetPreview or $StreetLife.shift>>
+        <<if _streetPreview or _street.jobs.late>>
+          <<deadwood-reblooms-note 'The yard’s shut. Break the news to Landry.' '没赶上货场关门，得去告诉兰德里。' 'red'>>
+        <</if>>
+        <<if _streetPreview or (!_street.jobs.late and $StreetLife.shift.stage is 'pickup')>>
+          <<deadwood-reblooms-note 'Pick up the empty bottles at the docks. Unload them in the industrial alleyways by 18:00 today.' '去码头装空瓶，今天 18:00 前到工业区小巷的货场卸完。'>>
+        <</if>>
+        <<if _streetPreview or (!_street.jobs.late and $StreetLife.shift.stage is 'delivery')>>
+          <<deadwood-reblooms-note 'Unload the bottles in the industrial alleyways by 18:00 today.' '今天 18:00 前在工业区小巷的货场卸完空瓶。'>>
+        <</if>>
+        <<if _streetPreview or $StreetLife.shift.stage is 'delivered'>>
+          <<deadwood-reblooms-note 'The yard took the bottles. Collect your pay from Landry.' '空瓶已经送到。找兰德里领工钱。' 'green'>>
+        <</if>>
+      <</if>>
+      <<set $_job to $StreetLife.stage>>
+      <<if _streetPreview or $_job is 'dock'>>
+        <<deadwood-reblooms-note 'Ask the dockers about Landry’s missing gin.' '去码头打听兰德里少的那箱酒。'>>
+      <</if>>
+      <<if _streetPreview or $_job is 'yard'>>
+        <<deadwood-reblooms-note 'The gin is in the yard off the industrial alleyways. A blue cross means the porter’s been paid.' '酒在工业区小巷的货场。箱底有蓝叉的，卸货费已经付过了。'>>
+      <</if>>
+      <<if _streetPreview or ['paid','found'].includes($_job)>>
+        <<deadwood-reblooms-note 'Tell Landry the gin is on its way.' '回丰收街酒吧，告诉兰德里酒已经送去了。'>>
+      <</if>>
+      <<if _streetPreview or ($_job is 'wren' and !$StreetLife.shift)>>
+        <<if _streetPreview or !_street.crew.ready>><<deadwood-reblooms-note 'Landry can put you in touch with a lookout and a porter.' '兰德里能介绍人帮你望风、搬货。'>><</if>>
+        <<if _streetPreview or (_street.jobs.piano and Memories.Wren.has('metPcAtSmugglerPub'))>><<deadwood-reblooms-note 'Wren drinks at the smugglers’ pub at dusk on weekends.' '周末黄昏，伦恩会去走私者酒吧喝酒。'>><</if>>
+      <</if>>
+      <<if _streetPreview or $_job is 'load'>><<deadwood-reblooms-note 'Meet your crew in the industrial alleyways to load the piano.' '去工业区小巷的货场，和同伙一起把钢琴装上车。'>><</if>>
+      <<if _streetPreview or $_job is 'cart'>><<deadwood-reblooms-note 'Take Wren’s piano to the docks during the day.' '白天把伦恩的钢琴送到码头。'>><</if>>
+      <<if _streetPreview or ['people','cargo','both'].includes($_job)>><<deadwood-reblooms-note 'Tell Wren how the move went at the smugglers’ pub. Try a weekend at dusk.' '周末黄昏去走私者酒吧，告诉伦恩搬琴的经过。'>><</if>>
+      <<if _streetPreview or $_job is 'cafe'>><<deadwood-reblooms-note 'Ask the staff at the Ocean Breeze about the arrest. Leave Mickey’s name out of it.' '去海风咖啡馆打听抓人的事。别提米奇的名字。'>><</if>>
+      <<if _streetPreview or $_job is 'alley'>><<deadwood-reblooms-note 'Look for the driver in the yard off the industrial alleyways.' '去工业区小巷的货场找司机。'>><</if>>
+      <<if _streetPreview or ['witness','rumour'].includes($_job)>><<deadwood-reblooms-note 'Tell Mickey what you found out when they’re free.' '等米奇有空，去酒吧后厅说说你打听到的事。'>><</if>>
+    <</if>>
+  <</deadwood-reblooms-journal>>
+<</widget>>

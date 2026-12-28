@@ -32,6 +32,10 @@
   </span>
 <</widget>>
 
+<<widget 'deadwood-reblooms-transport-load'>>
+  <<if _args[0].icon>><<icon `_args[0].icon`>><<else>><<foodstufficon _args[0].type>><</if>>
+<</widget>>
+
 <<widget 'deadwood-reblooms-transport-dashboard'>>
   <<set $_vehicle to _args[0], $_model to _args[1], $_cargo to _args[2]>>
   <div class='deadwood-reblooms-card-title d-flex justify-content-between flex-wrap'>
@@ -41,10 +45,10 @@
   <div class='deadwood-reblooms-card-body'>
     <<deadwood-reblooms-transport-status $_vehicle $_model 'driving'>>
     <<if $_cargo or (_args[3] is 'service' and maplebirch.get('Countryside'))>>
-      <<if $_cargo>><<foodstufficon $_cargo.type>><<else>><<icon 'orchard/dispatch.png'>><</if>>
+      <<if $_cargo>><<deadwood-reblooms-transport-load $_cargo>><<else>><<icon 'orchard/dispatch.png'>><</if>>
       <<lanSwitch 'Cargo' '载货'>> <<= $_cargo?.amount ?? 0>> / <<= $_model.capacity>>
       <<if $_cargo?.freight.damaged>> | <span class='red'><<lanSwitch 'Damaged' '损坏'>> <<= $_cargo.freight.damaged>></span><</if>>
-      <<if $_cargo?.status is 'pending' and $_vehicle.point is 'mer'>> | <span class='lblue'><<lanSwitch 'Deliver at the docks' '到码头交货'>></span><</if>>
+      <<if $_cargo?.status is 'pending' and $_vehicle.point is $_cargo.point>> | <span class='lblue'><<if $_cargo.point is 'mer'>><<lanSwitch 'Deliver at the docks' '到码头交货'>><<else>><<lanSwitch 'Deliver to the hospital' '到医院交货'>><</if>></span><</if>>
     <</if>>
     <<if $_vehicle.arrears>><span class='red'><<lanSwitch 'Arrears' '欠费'>> <<printmoney $_vehicle.arrears>></span><</if>>
   </div>
@@ -54,7 +58,7 @@
   <<for $_vehicle range $Transport.vehicles>>
     <<set $_model to _transport.garage.model($_vehicle.model), $_load to _transport.garage.cargo($_vehicle.id)>>
     <li class='deadwood-reblooms-fleet-row'>
-      <span><<icon $_model.icon>><<= _transport.garage.label($_vehicle)>><<if $_load>> <<foodstufficon $_load.type>> × <<= $_load.amount>><</if>></span>
+      <span><<icon $_model.icon>><<= _transport.garage.label($_vehicle)>><<if $_load>> <<deadwood-reblooms-transport-load $_load>> × <<= $_load.amount>><</if>></span>
       <<deadwood-reblooms-transport-location $_vehicle>>
       <<deadwood-reblooms-transport-status $_vehicle $_model>>
     </li>

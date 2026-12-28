@@ -5,11 +5,15 @@
   <<if !_vehicles.length>><<exit>><</if>>
   <<set _garage to maplebirch.get('Transport').garage, _day to $Countryside.orchard.contract_day>>
   <br><<lanSwitch '"You could run it down to the docks yourself," Alex says. "They pay another ten per cent for delivery. Mind the bruises, though. They only pay for what they keep."' '“你也可以自己送去码头。”艾利克斯说。“运费另给一成。路上当心点，磕坏的他们可不收。”'>><br><br>
+  <<set _crew_pack to false, $_crew to maplebirch.get('StreetLife')?.freight>>
+  <<if $_crew?.available>>
+    <label><<checkbox '_crew_pack' false true>> <<lanSwitch 'Have the crew pad the crates' '请同伙给果筐垫草'>> | <<lanSwitch 'Share of delivery fee: ' '分给同伙的运费：'>><<= $_crew.share>>% | <span class='green'><<lanSwitch 'Less damage' '减少货损'>></span></label><br>
+  <</if>>
   <<for _vehicle range _vehicles>>
     <<set _id to _vehicle.id, _label to _garage.label(_vehicle)>>
     <<icon `_garage.model(_vehicle.model).icon`>><<capture _id _day>>
       <<lanLink `lanSwitch('Load the ' + _label[0].toLowerCase() + _label.slice(1) + ' (0:10)', '装上' + _label + ' (0:10)')` 'Farmland'>>
-        <<if maplebirch.get('Countryside').orchard.freight.load(_day, _id)>>
+        <<if maplebirch.get('Countryside').orchard.freight.load(_day, _id, _crew_pack)>>
           <<endevent>><<pass 10>><<set $eventskip to 1>>
         <</if>>
       <</lanLink>>
@@ -32,6 +36,7 @@
   <<set _van to _transport?.garage.get(_order.freight.vehicle)>>
   <<foodstufficon _order.type>><<= setup.foodstuff[_order.type].singular>> × <<= _order.amount>>
   <<if _order.freight.damaged>> | <span class='red'><<lanSwitch 'Damaged: ' '损坏：'>><<= _order.freight.damaged>></span><</if>>
+  <<if _order.freight.share>> | <<lanSwitch 'Crew share of delivery fee: ' '同伙分走运费的'>><<= _order.freight.share>>%<</if>>
   <<if _van>> · <<= _transport.garage.label(_van)>> · <span class='lblue'><<= _transport.routes.name(_van.point)>></span><</if>><br>
   <<if !_transport>>
     <<lanSwitch 'Collect your fruit at the farm.' '去农场取回水果。'>>
@@ -72,6 +77,7 @@
   <</if>><br><br>
   <<foodstufficon _order.type>><<= setup.foodstuff[_order.type].singular>> · <<lanSwitch 'Accepted: ' '实收：'>><span class='green'><<= _receipt.accepted>></span> / <<= _order.amount>>
   <<if _receipt.accepted lt _order.amount>> | <span class='red'><<lanSwitch 'Damaged: ' '损坏：'>><<= _order.amount - _receipt.accepted>></span><</if>><br>
-  <<lanSwitch 'Payment: ' '货款：'>><<printmoney _receipt.payment>> · <<lanSwitch 'Deposit returned: ' '退回押金：'>><<printmoney _receipt.refund>><br><br>
+  <<if _receipt.cut>><<lanSwitch 'Crew share paid: ' '已付同伙：'>><<printmoney _receipt.cut>><br><</if>>
+  <<lanSwitch 'Your payment: ' '实得货款：'>><<printmoney _receipt.payment>> · <<lanSwitch 'Deposit returned: ' '退回押金：'>><<printmoney _receipt.refund>><br><br>
 <</if>>
 <<getouticon>><<lanLink ['Back to the docks', '回码头'] 'Docks'>><</lanLink>>

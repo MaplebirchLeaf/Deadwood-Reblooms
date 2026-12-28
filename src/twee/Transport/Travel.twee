@@ -45,7 +45,7 @@
     <<set _cargo to _transport.garage.cargo(_id)>>
     <<deadwood-reblooms-transport-routes _id _from _cargo>>
     <<if _parked.length gt 1 or _cargo>><br><</if>>
-    <<if _cargo>>
+    <<if _cargo?.type>>
       <<icon 'orchard/dispatch.png'>><<deadwood-reblooms-orchard-unload _cargo $passagePrev>><br>
     <</if>>
     <<if _parked.length gt 1>>
@@ -62,7 +62,7 @@
         <<replace '#deadwood-reblooms-transport-menu'>><<deadwood-reblooms-transport-menu _from _id>><</replace>>
       <</lanLink>>
     <</capture>>
-    <<if _cargo>> | <<foodstufficon _cargo.type>> × <<= _cargo.amount>><</if>>
+    <<if _cargo>> | <<deadwood-reblooms-transport-load _cargo>> × <<= _cargo.amount>><</if>>
     <<if _vehicle.condition lte 0 or _vehicle.arrears>> | <span class='red'><<lanSwitch 'Service required' '需要检修'>></span>
     <<elseif _model.tank and _vehicle.fuel lt _model.tank / 5>> | <span class='orange'><<= _vehicle.fuel>>&nbsp;L</span><</if>><br>
   <</for>>
@@ -112,7 +112,7 @@
   <<else>>
     <<set _other to _routes>>
     <<if _cargo?.status is 'pending'>>
-      <<set _delivery to _other.findIndex(route => route.id is 'mer')>>
+      <<set _delivery to _other.findIndex(route => route.id is _cargo.point)>>
       <<if _delivery gt 0>><<run _other.unshift(_other.splice(_delivery, 1)[0])>><</if>>
     <</if>>
   <</if>>
@@ -125,8 +125,8 @@
 
 <<widget 'deadwood-reblooms-transport-stop'>>
   <<set $_trip to _args[0], _to to $_trip.id, $_here to _to is _from, $_dry to $_trip.fuel gt _vehicle.fuel>>
-  <<set $_label to _transport.routes.name(_to), $_drop to _to is 'mer' and _cargo?.status is 'pending'>>
-  <<if $_drop>><<set $_label += lanSwitch(' (Docks)', '（码头）')>><</if>>
+  <<set $_label to _transport.routes.name(_to), $_drop to _to is _cargo?.point and _cargo?.status is 'pending'>>
+  <<if $_drop>><<set $_label += _to is 'mer' ? lanSwitch(' (Docks)', '（码头）') : lanSwitch(' (Hospital)', '（医院）')>><</if>>
   <div class='deadwood-reblooms-stop' @style="_args[1] ? 'grid-area:' + _to : ''" @aria-current="$_here ? 'location' : 'false'" @aria-disabled="$_dry ? 'true' : 'false'">
     <<if _to is 'farmroad3'>><<forestroadicon 'deep'>>
     <<elseif _to.startsWith('farmroad')>><<roadicon>>

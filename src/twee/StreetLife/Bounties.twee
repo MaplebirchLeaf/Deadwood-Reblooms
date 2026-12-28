@@ -1,0 +1,133 @@
+:: Deadwood Reblooms Street Bounty Widgets [widget]
+
+<<widget 'deadwood-reblooms-street-bounties'>>
+  <<set $_street to maplebirch.get('StreetLife'), $_work to $_street.bounties, $_case to $StreetLife.bounty>>
+  <<if !$_case>>
+    <<if $_work.offers.length>>
+      <<icon 'street/case-board.png'>><<lanLink ['See the notices', '查看悬赏'] 'Deadwood Reblooms Street Bounties'>><</lanLink>><br>
+    <</if>>
+  <<elseif $_case.stage isnot 'settlement'>>
+    <<if $_work.expired>>
+      <<= $_street.reactions.line(['Grant'], 'expired')>><br>
+    <<elseif $_work.lead>>
+      <<= $_street.reactions.line(['Grant'], 'witness')>><br>
+      <<icon 'street/witness-statement.png'>><<lanLink ['Show Grant where you saw them (0:10)', '指出见到那人的地方 (0:10)'] 'Police Station'>>
+        <<run maplebirch.get('StreetLife').bounties.pay(true)>><<endevent>>
+      <</lanLink>> | <<printmoney $_work.fee>><<glove 'Grant'>><br>
+    <</if>>
+    <<icon 'street/bounty-record.png'>><<lanLink ['Give back the photograph', '交还照片'] 'Police Station'>><<run maplebirch.get('StreetLife').bounties.abandon()>><<endevent>><</lanLink>><br>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-street-bounty-desk'>>
+  <<set $_work to maplebirch.get('StreetLife').bounties>>
+  <<if $StreetLife.bounty?.stage is 'settlement'>>
+    <<if $passagePrev is 'Deadwood Reblooms Street Bounty'>>
+      <<lanSwitch 'The officer opens a side door. "Through here, please." Another officer takes your details.' '警员推开一扇侧门。“请往这边走。”另一名警员过来登记你的姓名。'>><br>
+    <</if>>
+    <<if $_work.desk>>
+      <<icon 'street/cash-bundle.png'>><<lanLink ['Claim the reward', '领取赏金'] 'Police Station'>><<run maplebirch.get('StreetLife').bounties.pay(false)>><</lanLink>> | <<printmoney $_work.fee>><<glove 'Grant'>><br>
+    <<elseif !Time.betweenHours(8,17)>>
+      <span class='lblue'><<lanSwitch 'Rewards are paid between 8:00 and 18:00.' '领取赏金的时间为 8:00 至 18:00。'>></span><br>
+    <</if>>
+  <<elseif $StreetLife.bounty and (!maplebirch.get('StreetLife').grant or maplebirch.get('StreetLife').wanted)>>
+    <<lanLink ['Hand the photograph in at the desk', '把照片交还给前台'] 'Police Station'>><<run maplebirch.get('StreetLife').bounties.abandon()>><</lanLink>><br>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-street-bounty-site'>>
+  <<set $_work to maplebirch.get('StreetLife').bounties>>
+  <<if !$_work.here>><<exit>><</if>>
+  <<set $_notice to $_work.contract>>
+  <<if $_notice.exit and !maplebirch.get('DeadwoodReblooms').link($_notice.exit)>><<exit>><</if>>
+  <<icon `$_notice.icon`>>
+  <<if $StreetLife.bounty.stage is 'search'>>
+    <<lanLink `lanSwitch($_notice.search) + ' ' + printTime(5, true)` 'Deadwood Reblooms Street Bounty'>><<run maplebirch.get('StreetLife').bounties.search()>><</lanLink>>
+  <<else>>
+    <<lanLink ['Approach the suspect', '走近嫌疑人'] 'Deadwood Reblooms Street Bounty'>><<endevent>><</lanLink>>
+  <</if>><br>
+  <<if $_notice.exit or ['Docks','Hospital Foyer','Town Hall'].includes($passage)>><<numberify ".passage">><</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-street-bounty-journal'>>
+  <<set $_work to maplebirch.get('StreetLife').bounties, $_case to $StreetLife.bounty>>
+  <<if _args[0] or $_case?.stage is 'settlement'>>
+    <<deadwood-reblooms-note 'Collect your reward at the police station between 8:00 and 18:00.' '8:00 至 18:00 去警察局领取赏金。' 'green'>>
+  <</if>>
+  <<if $_case and $_case.stage isnot 'settlement'>>
+    <<set $_notice to $_work.contract, $_due to new DateTime($_case.due)>>
+    <li><<icon `$_notice.icon`>><<= lanSwitch($_notice.title)>> ·
+      <<if $_work.expired or $_case.stage is 'failed' or ($_case.stage is 'fight' and !$combat)>>
+        <<lanSwitch 'Return the photo to the police station.' '把照片交回警察局。'>>
+      <<else>>
+        <span class='lblue'><<= lanSwitch($_notice.place)>></span> | <<printmoney $_notice.fee>>
+        <<if $_case.crew>> | <<lanSwitch 'Your share' '你的分成'>> <<= 100 - maplebirch.get('StreetLife').crew.cut>>%<</if>>
+        <br><<lanSwitch 'Until ' '截止至 '>><<deadwood-reblooms-date $_due>> <<ampm $_due.hour $_due.minute>>
+        <<if $_case.stage is 'search' and $_notice.hours>><br><<= lanSwitch($_notice.hours)>><</if>>
+        <<if $_case.stage is 'identified'>><br><<lanSwitch 'You can tell Grant where you saw them.' '可以向格兰特提供线索。'>><</if>>
+      <</if>>
+    </li>
+  <</if>>
+<</widget>>
+
+:: Deadwood Reblooms Street Bounties
+<<effects>>
+<<set _street to maplebirch.get('StreetLife'), _offers to _street.bounties.offers>>
+<<if _offers.length>>
+  <<= _street.reactions.line(['Grant'], 'notices')>><br><br>
+  <<set _mates to _street.crew.ready>>
+  <<if _mates>><<lanSwitch 'Your share with the crew' '叫上同伙时你的分成'>> <span class='gold'><<= 100 - _street.crew.cut>>%</span><br><</if>>
+  <<for _notice range _offers>>
+    <<icon `_notice.icon`>><span class='gold'><<= lanSwitch(_notice.title)>></span> | <<= lanSwitch(_notice.place)>> | <<printmoney _notice.fee>><br>
+    <<capture _notice>>
+      <<lanLink `_mates ? ['Go alone','独自去'] : ['Take the photograph','接过照片']` 'Police Station'>>
+        <<run maplebirch.get('StreetLife').bounties.accept(_notice.id, false)>><<endevent>>
+      <</lanLink>>
+      <<if _mates>>
+        | <<lanLink ['Take your crew', '叫上同伙'] 'Police Station'>>
+          <<run maplebirch.get('StreetLife').bounties.accept(_notice.id, true)>><<endevent>>
+        <</lanLink>>
+      <</if>>
+    <</capture>><br>
+  <</for>><br>
+<</if>>
+<<lanLink ['Back to Grant', '回到格兰特身边'] 'Deadwood Reblooms Street Grant'>><<endevent>><</lanLink>>
+
+:: Deadwood Reblooms Street Bounty
+<<effects>>
+<<set _work to maplebirch.get('StreetLife').bounties, _notice to _work.contract, _case to $StreetLife.bounty>>
+<<if !_case>>
+  <<lanLink ['Leave', '离开'] 'Barb Street'>><</lanLink>><<exit>>
+<</if>>
+<<set _return_to to _notice.site>>
+<<if !maplebirch.get('Finance')>>
+  <<if _case.id is 'fraud'>><<set _return_to to 'High Street'>>
+  <<elseif _case.id is 'chips'>><<set _return_to to 'Connudatus Street'>><</if>>
+<</if>>
+<<if _work.expired or _case.stage is 'failed'>>
+  <<lanSwitch 'You lose sight of them.' '那人已经不见了。'>><br><br>
+  <<lanLink ['Give up', '放弃追查'] _return_to>><<run _work.abandon()>><</lanLink>>
+<<elseif _case.stage is 'identified'>>
+  <<= lanSwitch(_notice.sighting)>><br><br>
+  <<lanLink ['Persuade them to come quietly', '劝对方去警察局'] 'Deadwood Reblooms Street Bounty'>><<run _work.confront($englishSuccess)>><</lanLink>><<englishdifficulty 1 _notice.english>><br>
+  <<lanLink ['Block their way', '拦住去路'] 'Deadwood Reblooms Street Bounty'>><<run _work.confront(false)>><</lanLink>><br>
+  <<lanLink ['Keep your distance', '暂不惊动对方'] _return_to>><</lanLink>>
+<<elseif _case.stage is 'pursuit'>>
+  <<= lanSwitch(_notice.flight)>><br><br>
+  <<lanLink ['Give chase', '追上去'] 'Deadwood Reblooms Street Fight'>><<run _work.fight()>><</lanLink>><br>
+  <<lanLink ['Let them go', '放走对方'] _return_to>><<run _work.abandon()>><</lanLink>>
+<<elseif _case.stage is 'escort' or _case.stage is 'willing'>>
+  <<if _case.stage is 'willing'>>
+    <<= lanSwitch(_notice.surrender)>>
+  <<else>>
+    <<lanSwitch 'They bend over, gasping for breath. "All right. I’ll come."' '那人弯下腰大口喘着气。“行了，我跟你去。”'>>
+  <</if>><br><br>
+  <<policeicon>><<lanLink `lanSwitch('Walk to the police station', '步行去警察局') + ' ' + printTime(_notice.walk, true)` 'Police Station'>><<run _work.escort()>><<endevent>><</lanLink>><br>
+  <<for _ride range _work.cars>>
+    <<capture _ride>>
+      <<icon `_ride.icon`>><<lanLink `_ride.label + ' ' + printTime(_ride.minutes, true)` 'Police Station'>><<run _work.escort(_ride.car.id)>><<endevent>><</lanLink>><br>
+    <</capture>>
+  <</for>>
+<<else>>
+  <<lanLink ['Leave', '离开'] _return_to>><</lanLink>>
+<</if>>

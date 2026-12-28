@@ -10,6 +10,7 @@ export default class Preview {
     const outfit = panel.find('[data-outfit]');
     const today = panel.find('[data-today]');
     const model = await Preview.model();
+    const avatars = maplebirch.get('MoreLoveInterestsAndNPCAvatars')?.avatars;
     let day = Time.days;
     let choices: Look[];
     const draw = () => {
@@ -19,6 +20,11 @@ export default class Preview {
       for (const gender of ['m', 'f'] as const) {
         const clothes = Preview.outfit(name, named[name], gender, look, day);
         const col = panel.find(`[data-gender="${gender}"]`);
+        const avatar = avatars?.avatar(name, { ...C.npc[name], pronoun: gender });
+        col
+          .find('[data-avatar]')
+          .empty()
+          .append(avatar ?? '');
         col
           .find('[data-portrait]')
           .empty()
@@ -33,7 +39,7 @@ export default class Preview {
       sets.forEach(([en, cn], i) => outfit.append(new Option(lanSwitch(en, cn), String(i))));
       draw();
     };
-    for (const [name, [cn]] of Object.entries(looks)) person.append(new Option(lanSwitch(name, cn), name));
+    for (const [name, [cn]] of Object.entries(looks)) if (named[name] || maplebirch.npc.data.has(name)) person.append(new Option(lanSwitch(name, cn), name));
     person.on('change', select);
     outfit.on('change', draw);
     today.on('click', () => {
@@ -47,14 +53,14 @@ export default class Preview {
     select();
   }
 
-  private static outfit(name: string, portrait: Portrait, gender: string, [, , male, female, extra]: Look, day: number): Clothes {
+  private static outfit(name: string, portrait: Portrait | undefined, gender: string, [, , male, female, extra]: Look, day: number): Clothes {
     const { wardrobe } = maplebirch.npc.Clothes;
     const key = typeof male === 'function' ? male(name, gender, day) : 'deadwood-reblooms:' + (gender === 'f' && female ? female : male);
     const clothes = wardrobe.get('naked')!;
-    base(wardrobe, clothes, portrait.outfits, key, gender);
+    base(wardrobe, clothes, portrait?.outfits ?? {}, key, gender);
     wardrobe.put(clothes, key);
     if (extra) wardrobe.put(clothes, 'deadwood-reblooms:' + extra);
-    dress(maplebirch, name, portrait, clothes, key, day, gender);
+    if (portrait) dress(maplebirch, name, portrait, clothes, key, day, gender);
     return clothes;
   }
 
@@ -101,10 +107,10 @@ export default class Preview {
     return model;
   }
 
-  private static render(model: CanvasModel, name: string, portrait: Portrait, gender: 'm' | 'f', outfit: Clothes): HTMLCanvasElement {
+  private static render(model: CanvasModel, name: string, portrait: Portrait | undefined, gender: 'm' | 'f', outfit: Clothes): HTMLCanvasElement {
     const { appearance } = maplebirch.npc.Sidebar;
     const npc = Object.assign({}, C.npc[name], { gender, pronoun: gender });
-    portrait.style(npc, outfit.upper?.variable);
+    portrait?.style(npc, outfit.upper?.variable);
     const actor = {
       ...appearance.defaults,
       name,
@@ -123,7 +129,7 @@ export default class Preview {
     // 框架从人物记录读取束衣方式。未出场时仅在同步编译期间套用初始值。
     const data = V.maplebirch.npc[name.toLowerCase()];
     const tucked = data.tucked;
-    const preset = npc.init === 0 && portrait.tucked;
+    const preset = npc.init === 0 && portrait?.tucked;
     let layers;
     try {
       if (preset) data.tucked = [...preset];

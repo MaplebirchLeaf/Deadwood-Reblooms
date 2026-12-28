@@ -1,0 +1,203 @@
+:: Deadwood Reblooms Street Tables Widgets [widget]
+
+<<widget 'deadwood-reblooms-raid-tables-brief'>>
+  <<set $_jobs to maplebirch.get('StreetLife').raids>>
+  <<if _args[0] is 'box'>>
+    <<= $_jobs.tables.reactions.line(['Landry'], 'box')>>
+  <<else>>
+    <<= $_jobs.tables.reactions.line(['Landry'], 'salon', $_jobs.past('box'))>><br>
+    <<lanSwitch '“Wren’s agreed to go in with you. Meet by the bar. If Wren’s got another job on, leave it till next time.”' '“伦恩答应跟你一起去。你们在吧台碰头。要是赶上伦恩有别的事，就改天再去。”'>>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-raid-tables-journal'>>
+  <<lanSwitch 'Casino on Connudatus Street, Tuesdays and Thursdays after 22:00. ' '康努达塔斯街赌馆，周二、周四 22:00 后。'>>
+  <<if $StreetLife.raid.id is 'box'>>
+    <<lanSwitch 'Look for a man in a green jacket by the lounge.' '在休息区找穿绿夹克的男人。'>>
+  <<else>>
+    <<lanSwitch 'Meet Wren by the bar.' '跟伦恩在吧台碰头。'>>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-raid-tables-site'>>
+  <<set $_jobs to maplebirch.get('StreetLife').raids>>
+  <<if !$_jobs.tables.open>><<exit>><</if>>
+  <<if $StreetLife.raid.id is 'box'>>
+    <<icon 'casino/lounge.png'>><<lanLink ['Follow the green jacket into the lounge', '跟着穿绿夹克的人去休息区'] 'Deadwood Reblooms Street Green Jacket'>><</lanLink>><br>
+  <<elseif $_jobs.wren>>
+    <<socialiseicon>><<lanLink ['Meet Wren by the bar', '去吧台找伦恩'] 'Deadwood Reblooms Street Last Orders'>><</lanLink>><br>
+  <<else>>
+    <span class='lblue'><<lanSwitch 'Wren can’t make it tonight.' '伦恩今晚来不了。'>></span><br>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-raid-tables-split'>>
+  <<= maplebirch.get('StreetLife').raids.tables.reactions.line(['Landry'], 'split', $StreetLife.raid.result is 'wren' ? 'landry' : $StreetLife.raid.result)>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-raid-tables-recall'>>
+  <<set $_memory to maplebirch.npc.memory('Marlow'), $_lines to maplebirch.get('StreetLife').raids.tables.reactions>>
+  <<if $_memory.has('deadwood-reblooms:tipped-off')>>
+    <<if $_memory.add('deadwood-reblooms:tipped-off-remark')>><<= $_lines.line(['Marlow'], 'warning')>><br><br><</if>>
+  <<elseif $_memory.has('deadwood-reblooms:deceived') and $_memory.add('deadwood-reblooms:deceived-remark')>>
+    <<= $_lines.line(['Marlow'], 'shift')>><br><br>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-raid-tables-alarm'>>
+  <<set $_job to $StreetLife.raid>>
+  <<if $_job.id is 'box'>>
+    <<lanSwitch 'You wrench the box out of his hands. He staggers back through the fire door, shouting. <span class="red">A guard bursts into the alley.</span>' '你一把夺过盒子。他踉跄着撞开后门，扯开嗓子大喊。<span class="red">一个保安冲进了巷子。</span>'>>
+  <<elseif $_job.route is 'rush'>>
+    <<lanSwitch 'The door crashes into the porter. You snatch both cases off the trolley and turn. <span class="red">A guard is blocking the doorway.</span>' '门板撞翻了搬运工。你提起车上两只箱子，一转身，<span class="red">保安已经堵住了门。</span>'>>
+  <<elseif $_job.alarm>>
+    <<lanSwitch 'You lift the cases off the trolley. The bloody thing rolls back into a rack of glasses. <span class="red">A guard grabs your shoulder.</span>' '你提起两只箱子。该死的手推车往后一滑，撞翻了一架酒杯。<span class="red">一只手扣住了你的肩膀。</span>'>>
+  <<else>>
+    <<if $_job.route is 'dealer'>>
+      <<lanSwitch 'A punter elbows the tray out of your hands. Glass shatters. As the porter rushes over, you walk out with both cases.' '一个赌客抬起胳膊肘，撞翻了你手里的托盘。玻璃杯摔了一地。搬运工赶去帮忙，你趁机提走了两只箱子。'>>
+    <<else>>
+      <<lanSwitch 'The porter is too busy watching the flop to notice the cases go missing. You’re nearly at the stairs when you hear boots behind you.' '搬运工只顾着看翻牌，没发觉两只箱子都没了。快走到楼梯口时，身后传来一阵皮靴声。'>>
+    <</if>>
+    <br><span class='red'><<lanSwitch '“Oi! Put those down!”' '“喂！把箱子放下！”'>></span>
+  <</if>>
+<</widget>>
+
+:: Deadwood Reblooms Street Green Jacket
+<<effects>>
+<<set _jobs to maplebirch.get('StreetLife').raids>>
+<<if $StreetLife.raid?.id is 'box' and _jobs.tables.open>>
+  <<lanSwitch 'The man in green is doing a card trick for the bar staff. He nods at the <span class="gold">red box</span> on the arm of his chair. “Find the queen and it’s yours.”' '穿绿夹克的男人正给几个服务员变戏法。他朝扶手上的<span class="gold">红盒子</span>点点头。“猜中哪张是 Q，这盒子就归你。”'>><br>
+  <<lanSwitch '“You still owe us three grand from the last game,” says one. “We’ve got the ticket.”<br>“You were offered six hundred.” He flicks three cards onto the table. “Who’s first?”' '“上回那三千镑你还没给我们呢。”一个服务员说。“票根还在我这儿。”<br>“给你们六百，你们又嫌少。”他甩出三张牌。“谁先来？”'>><br><br>
+  <<set $skulduggerydifficulty to _jobs.tables.difficulty>>
+  <<lanLink ['Slip your own queen under the pack (0:05)', '偷换一张 Q (0:05)'] 'Deadwood Reblooms Street Red Box'>>
+    <<set $StreetLife.raid.wren to maplebirch.get('Finance').casino.wrenPresent, $StreetLife.raid.step to _jobs.check(_jobs.tables.difficulty) ? 'case' : 'caught'>><<pass 5>>
+  <</lanLink>><<skulduggerydifficulty>><br>
+  <<lanLink ['Grab the box in the alley (0:05)', '到巷子里抢盒子 (0:05)'] 'Deadwood Reblooms Street Dock Combat'>>
+    <<set $StreetLife.raid.wren to false, $StreetLife.raid.route to 'alley', $StreetLife.raid.step to 'case'>>
+    <<pass 5>><<crimeUp 300 'assault'>><<deadwood-reblooms-raid-combat 'fight' 'Deadwood Reblooms Street Red Box'>>
+  <</lanLink>><<crime 'assault'>><br><br>
+<</if>>
+<<getouticon>><<lanLink ['Back to the lounge', '回休息区'] 'Deadwood Reblooms Casino Lounge'>><</lanLink>>
+
+:: Deadwood Reblooms Street Red Box
+<<effects>>
+<<set _case to $StreetLife.raid, _table to maplebirch.get('StreetLife').raids.tables>>
+<<if _case?.id isnot 'box' or _case.stage or !['caught', 'case'].includes(_case.step)>>
+  <<connudatusicon>><<lanLink ['Connudatus Street', '康努达塔斯街'] 'Connudatus Street'>><</lanLink>><<exit>>
+<</if>>
+<<if _case.step is 'caught'>>
+  <<lanSwitch '“Two queens of hearts?” A guard takes you by the elbow. The man in green laughs until he sees who’s got the box.' '“两张红桃 Q？”保安一把抓住你的胳膊。穿绿夹克的男人笑出了声，等看清盒子在谁手里，他笑不出来了。'>><br><br>
+  <<lanLink ['Make a run for it', '夺路而逃'] 'Deadwood Reblooms Street Dock Combat'>>
+    <<set _case.step to 'case', _case.route to 'alley', _case.wren to false>><<deadwood-reblooms-raid-combat 'chase' 'Deadwood Reblooms Street Red Box'>>
+  <</lanLink>><<exit>>
+<</if>>
+<<if _case.route is 'alley'>>
+  <<lanSwitch 'You duck behind a bin, clutching the box. The fire door opens. Marlow looks both ways down the alley.' '你抱紧盒子，躲到垃圾桶后头。后门开了，马洛探出头，朝巷子两边张望。'>>
+<<else>>
+  <<lanSwitch 'The staff cheer as you turn over the queen. By the time the man in green manages to turn over the other two, you’re halfway to the stairs.' '你翻开 Q，服务员们一阵欢呼。等那人把剩下的两张牌翻过来，你已经走到楼梯口了。'>>
+  <<if _case.wren>><br><<lanSwitch 'Wren watches from the rail, drink in hand.' '伦恩端着酒，靠在栏杆上看着你。'>><</if>>
+<</if>><br><br>
+<<lanSwitch '“Please.” Marlow holds out a hand. “He nicked it off my table. They’ll take it out of my wages.” Six gold chips rattle in the box. <span class="gold">A corner of a card sticks out of the lining.</span>' '“行行好。”马洛朝你伸出手。“他从我桌上顺走的。找不回来就得扣我的工钱。”六枚金筹在盒里撞得叮当响。<span class="gold">盒盖衬里露出一角硬卡片。</span>'>><br><br>
+<<lanLink ['Keep the box', '带走红盒'] 'Deadwood Reblooms Street House Cut'>><<run _table.box('landry')>><</lanLink>><<crime 'thievery'>><br>
+<<if _case.wren>>
+  <<lanLink ['Show Wren the card and take the box', '把卡片给伦恩看，带走红盒'] 'Deadwood Reblooms Street House Cut'>><<run _table.box('wren')>><</lanLink>><<crime 'thievery'>><br>
+<</if>>
+<<lanLink ['Hand it back to Marlow', '把红盒还给马洛'] 'Deadwood Reblooms Street House Cut'>><<run _table.box('marlow')>><</lanLink>><<glove 'Marlow'>>
+
+:: Deadwood Reblooms Street Last Orders
+<<effects>>
+<<set _jobs to maplebirch.get('StreetLife').raids>>
+<<if $StreetLife.raid?.id is 'casino' and _jobs.tables.open and _jobs.wren>>
+  <<npc Wren>><<person1>>
+  <<set _atTable to maplebirch.get('Finance').casino.wrenPresent>>
+  <<if !_atTable>>
+    <<lanSwitch 'You hear a familiar whistle from the landing. Wren is waiting by the staff stairs.' '楼梯平台上传来一声熟悉的口哨。伦恩在员工楼梯旁等你。'>><br>
+  <</if>>
+  <<= _jobs.tables.reactions.line(['Wren'], 'welcome', _jobs.past('box'), Memories.Wren.has('didHeistWithPc') ? 'veteran' : '', _atTable ? 'playing' : '')>><br>
+  <<lanSwitch '“I can keep the big spenders happy. Means I’m close by if there’s trouble. Or I could watch the stairs. Give you a head start if you need to run.”' '“我去哄哄那几位有钱人吧？万一打起来，我也能帮你一把。要不我去守楼梯，见了保安就给你打个招呼，你好先溜。”'>>
+  <br><<lanSwitch '“Saw your mates unloading a trolley downstairs. By the time they’d got it out, there was a ticket on the windscreen.”' '“我上来时碰到你那两个伙计了。就卸个手推车的工夫，车窗上都贴了张罚单。”'>>
+  <<set _car to _jobs.car('connudatus')>>
+  <<if _car>><br><span class='lblue'><<= maplebirch.get('Transport').garage.label(_car)>> <<lanSwitch 'is parked by the exit.' '停在出口旁。'>></span><</if>><br><br>
+  <<lanLink ['Have Wren serve drinks', '让伦恩上桌送酒'] 'Deadwood Reblooms Street Service Door'>>
+    <<set $StreetLife.raid.step to 'door', $StreetLife.raid.wren to true, $StreetLife.raid.extra to true>>
+  <</lanLink>><br>
+  <<lanLink ['Have Wren watch the stairs', '让伦恩守在楼梯口'] 'Deadwood Reblooms Street Service Door'>>
+    <<set $StreetLife.raid.step to 'door', $StreetLife.raid.wren to true, $StreetLife.raid.extra to false>>
+  <</lanLink>><br><br>
+<</if>>
+<<getouticon>><<lanLink ['Back to the casino', '回到赌馆'] 'Deadwood Reblooms Finance Casino'>><<endevent>><</lanLink>>
+
+:: Deadwood Reblooms Street Service Door
+<<effects>>
+<<set _raid to $StreetLife.raid, _jobs to maplebirch.get('StreetLife').raids>>
+<<if _raid?.id isnot 'casino' or _raid.step isnot 'door'>>
+  <<getouticon>><<lanLink ['Back to the casino', '回到赌馆'] 'Deadwood Reblooms Finance Casino'>><</lanLink>><<exit>>
+<</if>>
+<<set _shift to _jobs.past('box') is 'marlow' and maplebirch.get('Finance').casino.canWork and !maplebirch.npc.memory('Marlow').has('deadwood-reblooms:deceived')>>
+<<if _raid.extra>>
+  <<npc Wren>><<person1>>
+  <<lanSwitch 'Wren emerges from the cloakroom in a borrowed uniform. “Compliments of the house.” Someone at the big table waves a banknote. Wren takes it anyway.' '伦恩从衣帽间出来，身上换了套借来的制服。“这杯店里请。”牌桌旁有人晃了晃手里的钞票。伦恩照收不误。'>>
+<<else>>
+  <<lanSwitch 'Wren props the fire door open with a bucket. “If you hear that clatter, run.”' '伦恩拿水桶抵住后门。“听见桶响就跑。”'>>
+<</if>><br>
+<<lanSwitch 'Two metal cases sit on a trolley in the high-limit room. The porter is trying to get a better look at the cards. Marlow comes over with a tray.' '大额厅里，手推车上放着两只铁皮箱。搬运工伸长了脖子，想看清桌上的牌。马洛端着托盘朝你走来。'>>
+<<if _shift>>
+  <br><<lanSwitch '“You came!” Marlow looks relieved. “I’ve been doing two jobs all evening. Take these over to the big table, will you?”' '“你可来了！”马洛松了口气。“我一个人干了两份活。帮忙把这几杯送去大桌，行吗？”'>>
+<<else>>
+  <br><<lanSwitch '“Keep your hands where I can see them,” Marlow mutters, squeezing past.' '马洛侧身挤过你身边。“两只手都放在我看得见的地方。”'>>
+<</if>><br><br>
+<<if _shift>>
+  <<lanLink ['Take the tray and walk in (0:05)', '接过托盘混进去 (0:05)'] 'Deadwood Reblooms Street Dock Combat'>>
+    <<run _jobs.tables.raid('dealer')>><<pass 5>><<deadwood-reblooms-raid-combat 'chase' 'Deadwood Reblooms Street Shutter' `!_raid.extra`>>
+  <</lanLink>><<crime 'thievery'>><<llove 'Marlow'>><br>
+<</if>>
+<<set $skulduggerydifficulty to _jobs.tables.difficulty>>
+<<lanLink ['Slip in through the service door (0:05)', '溜进侧门 (0:05)'] 'Deadwood Reblooms Street Dock Combat'>>
+  <<run _jobs.tables.raid('quiet')>><<pass 5>><<deadwood-reblooms-raid-combat `_raid.alarm ? 'fight' : 'chase'` 'Deadwood Reblooms Street Shutter' `_raid.alarm ? _raid.extra : !_raid.extra`>>
+<</lanLink>><<skulduggerydifficulty>><<crime 'thievery'>><br>
+<<lanLink ['Kick the door in (0:01)', '踹门闯入 (0:01)'] 'Deadwood Reblooms Street Dock Combat'>>
+  <<run _jobs.tables.raid('rush')>><<pass 1>><<deadwood-reblooms-raid-combat 'fight' 'Deadwood Reblooms Street Shutter' _raid.extra>>
+<</lanLink>><<crime 'thievery'>><<crime 'destruction'>><br>
+<<lanLink ['Warn Marlow', '提醒马洛有人要抢钱'] 'Deadwood Reblooms Street House Cut'>><<run _jobs.tables.finish('warned')>><</lanLink>><<glove 'Marlow'>><<llove 'Wren'>><br><br>
+<<getouticon>><<lanLink ['Call it off', '收手'] 'Deadwood Reblooms Finance Casino'>><<run _jobs.cancel()>><<endevent>><</lanLink>>
+
+:: Deadwood Reblooms Street Shutter
+<<effects>>
+<<set _raid to $StreetLife.raid, _table to maplebirch.get('StreetLife').raids.tables>>
+<<if _raid?.id is 'casino' and _raid.step is 'stairs' and !_raid.stage>>
+  <<if _raid.extra>>
+    <<lanSwitch 'You reach the foot of the stairs with a case in each hand. Wren is right behind you. A metal shutter rattles down. <span class="red">Wren dives under it a second too late.</span>' '你一手提一只箱子跑下楼，伦恩紧跟在后。卷帘门哗啦啦落了下来。<span class="red">伦恩往门下一扑，慢了一步。</span>'>>
+  <<else>>
+    <<lanSwitch 'The bucket clatters down the steps. You make it outside with both cases. Wren has been holding the shutter up for you. <span class="red">It slips.</span>' '水桶顺着台阶滚了下来。伦恩替你撑着卷帘门，等你提着两只箱子钻出去，<span class="red">手上一滑。</span>'>>
+  <</if>><br>
+  <<lanSwitch '“Fuck!” Wren claws at the pavement, one knee trapped under the shutter. “Give us a hand!”' '“操！”伦恩一条腿被压在门底，双手死死扒着地面。“拉我一把！”'>><br>
+  <<set _cash to maplebirch.get('StreetLife').raids.terms.casino>>
+  <<lanSwitch 'You look down at the labels on the cases. <span class="gold">Fifties</span> in your right hand, ' '你低头看了一眼箱子上的标签。右手这箱是<span class="gold">五十镑钞票</span>，共'>> <<printmoney `_cash.rescue * 100`>><<lanSwitch '. Fivers in your left, ' '。左手这箱是五镑钞票，共'>> <<printmoney `(_cash.price - _cash.rescue) * 100`>><<lanSwitch '.' '。'>><br><br>
+  <<lanLink ['Drop the fivers and pull Wren out', '丢下那箱五镑钞票，拉伦恩出来'] 'Deadwood Reblooms Street House Cut'>><<run _table.finish('saved')>><</lanLink>><<glove 'Wren'>><br>
+  <<lanLink ['Run with both cases', '提着两箱钱跑'] 'Deadwood Reblooms Street House Cut'>><<run _table.finish('abandoned')>><</lanLink>><<llove 'Wren'>>
+<<else>>
+  <<connudatusicon>><<lanLink ['Connudatus Street', '康努达塔斯街'] 'Connudatus Street'>><</lanLink>>
+<</if>>
+
+:: Deadwood Reblooms Street House Cut
+<<effects>>
+<<switch $StreetLife.raid?.result>>
+  <<case 'wren'>>
+    <<lanSwitch 'Wren turns the pass over. Two little dents in the back. “Watch.” Two taps on the rail and a porter opens the service door. Wren slips the pass back into the lid and nudges you towards the stairs.' '伦恩把员工证翻过来，背后有两个小坑。“瞧着。”伦恩在栏杆上敲了两下，搬运工立刻打开了侧门。伦恩把证塞回盒盖，推了推你，示意你下楼。'>>
+  <<case 'landry'>>
+    <<lanSwitch 'You tuck the box under your arm. “Don’t come back tonight,” Marlow calls after you.' '你把红盒夹在胳膊底下。“今晚别再让我看见你。”身后传来马洛的声音。'>>
+  <<case 'marlow'>>
+    <<lanSwitch 'Marlow counts to six, feels under the lining, and lets out a long breath. “Thanks. We’re short of staff in the high-limit room. If you fancy a shift, I’ll put your name down.”' '马洛数完六枚金筹，又隔着衬里摸了摸，长出了一口气。“谢了。大额厅缺个端酒的。你想来的话，我给你留个位子。”'>>
+  <<case 'saved'>>
+    <<lanSwitch 'The case slides back under the shutter. You grab Wren’s belt and heave. The buckle gives just as Wren rolls free.<br>“A bit keen, aren’t we?” Wren tries to get up, winces, and holds out a hand again. “Cheers.”' '箱子滑回门里。你抓住伦恩的腰带使劲一拽。皮带扣崩开了，伦恩也滚了出来。<br>“扒我裤子这么心急啊？”伦恩撑着地想站起来，疼得一咧嘴，又把手伸给了你。“谢了。”'>>
+  <<case 'abandoned'>>
+    <<lanSwitch '“Oi!” The shutter rattles furiously behind you. “I know where you drink!”' '“喂！”身后的卷帘门被踹得哐哐响。“你常去哪儿喝酒，我可清楚得很！”'>>
+  <<case 'warned'>>
+    <<lanSwitch 'You whisper a few words in Marlow’s ear. Marlow sets down the tray. “Sorry, folks. They’ve sent up the wrong cases.” The porter wheels the money away.' '你凑近马洛耳边说了几句。马洛放下托盘。“各位，抱歉。楼下送错箱子了。”搬运工把钱推走了。'>><br>
+    <<if $StreetLife.raid.extra>>
+      <<lanSwitch 'Wren sets a drink beside you. “A toast. To whatever you just whispered in Marlow’s ear. I hope it was worth my cut.”' '伦恩往你面前搁了杯酒。“敬你刚跟马洛说的那句悄悄话。值我那份钱吧？”'>>
+    <<else>>
+      <<lanSwitch '“Where’s the money?” Wren asks as you reach the stairs.<br>“I warned Marlow.”<br>Wren kicks the bucket out of the way. “And here I was, keeping watch for you.”' '“钱呢？”你刚走到楼梯口，伦恩就问。<br>“我给马洛报了信。”<br>伦恩一脚踢开水桶。“亏我还在这儿给你放风。”'>>
+    <</if>>
+<</switch>><br><br>
+<<connudatusicon>><<lanLink ['Connudatus Street', '康努达塔斯街'] 'Connudatus Street'>><<endevent>><</lanLink>>

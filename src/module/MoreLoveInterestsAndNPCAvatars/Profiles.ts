@@ -91,6 +91,7 @@ const rules: Record<string, Pick<AvatarProfile, 'stateResolver' | 'layers' | 'mi
       return `${group}${level}`;
     }
   },
+  Marlow: { stateResolver: () => (V.Finance?.casino.work_scenario != null ? 'working' : 'default') },
   Mason: {
     stateResolver: npc => {
       const love = npc.love ?? 0;

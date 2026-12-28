@@ -1,0 +1,151 @@
+:: Deadwood Reblooms Street Receipts Widgets [widget]
+
+<<widget 'deadwood-reblooms-street-slip'>>
+  <<set $_street to maplebirch.get('StreetLife')>>
+  <<if Time.hour lt 8 or !Time.betweenHours(8,15,5)>><<exit>><</if>>
+  <<if $StreetLife.slip is 'docks'>>
+    <<icon 'street/freight-slips.png'>><<lanLink ['See what the receiving clerk wants (0:05)', '看看收货员找你有什么事 (0:05)'] 'Deadwood Reblooms Street Crate'>><<pass 5>><</lanLink>><br>
+  <<elseif $StreetLife.slip is 'clerk'>>
+    <<icon 'street/witness-statement.png'>><<lanLink ['Give the clerk Grant’s letter (0:05)', '把格兰特的信交给收货员 (0:05)'] 'Deadwood Reblooms Street Pay Packet'>><<pass 5>><</lanLink>><br>
+  <<elseif $StreetLife.slip is 'Landry' and $_street.missing.next>>
+    <<icon 'street/cargo-return.png'>><<lanLink ['Look under the tarpaulin at bay two (0:05)', '掀开二号口的帆布 (0:05)'] 'Deadwood Reblooms Street Returned'>><<pass 5>><<set $StreetLife.slip to 'returned'>><</lanLink>><br>
+  <<elseif $StreetLife.slip is 'returned' and !$_street.landry>>
+    <<socialiseicon 'ask'>><<lanLink ['Ask who brought the crate back', '问问谁送回了箱子'] 'Deadwood Reblooms Street Driver'>><<set $StreetLife.slip to 'closed'>><</lanLink>><br>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-street-witness'>>
+  <<if Time.hour gte 8 and Time.betweenHours(8,15,10)>>
+    <<icon 'street/witness-statement.png'>><<lanLink ['Ask the docker about the crate (0:10)', '向工人打听那只箱子 (0:10)'] 'Deadwood Reblooms Street Witness'>><<pass 10>><</lanLink>><br>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-street-evidence'>>
+  <<set $_case to maplebirch.get('StreetLife').missing>>
+  <<if $StreetLife.slip is 'held'>>
+    <<icon 'street/freight-slips.png'>><<lanLink ['Hand over the receipt and name the witness', '交出签收联，说出证人姓名'] 'Deadwood Reblooms Street Evidence'>><<run maplebirch.get('StreetLife').missing.give('Grant')>><</lanLink>><<gglove 'Grant'>><br>
+    <<if $_case.hint>>
+      <<socialiseicon 'ask'>><<lanLink ['Hand it over and ask Grant to ring the gatehouse', '交出签收联，请格兰特打给门岗'] 'Deadwood Reblooms Street Evidence'>><<run maplebirch.get('StreetLife').missing.give('Grant', true)>><</lanLink>><<glove 'Grant'>><br>
+    <</if>>
+  <<elseif $StreetLife.slip is 'Grant' and $_case.next>>
+    <<icon 'street/forged-signature.png'>><<lanLink ['Ask about the signature', '问起五号口的签名'] 'Deadwood Reblooms Street Signature'>><</lanLink>><br>
+  <<elseif $StreetLife.slip is 'wages' or $StreetLife.slip is 'witness'>>
+    <<icon 'street/witness-statement.png'>><<lanLink ['Talk about the brass fittings', '谈谈那箱黄铜配件'] 'Deadwood Reblooms Street Fittings'>><</lanLink>><br>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-street-slip-journal'>>
+  <<set $_step to $StreetLife.slip, $_all to _args[0]>>
+  <<if $_all or $_step is 'docks'>><<deadwood-reblooms-note 'The clerk at the docks wants a word with you between 8:00 and 16:00.' '码头的收货员有事找你，8:00 至 16:00 在岗。'>><</if>>
+  <<if $_all or $_step is 'worker'>><<deadwood-reblooms-note 'The crew from bay five are loading lorries on Mer Street until 16:00.' '五号口的工人在梅尔街装车，16:00 收工。'>><</if>>
+  <<if $_all or $_step is 'held'>>
+    <<deadwood-reblooms-note 'You have the signed copy. The driver mentioned Landry. You could also take it to the police station.' '签收联在你手上。司机提过兰德里。你也可以把它交到警察局。'>>
+    <<if $_all or maplebirch.get('StreetLife').missing.hint>><<deadwood-reblooms-note 'Wren suggested asking the gatehouse. You could leave the docker out of it.' '伦恩提到了门岗。这样就不用供出那个工人了。'>><</if>>
+  <</if>>
+  <<if $_all or $_step is 'Grant'>><<deadwood-reblooms-note 'Grant has the receipt. Ask about the signature from the next day onwards, 8:00 to 18:00.' '格兰特收下了签收联。次日起可在 8:00 至 18:00 去警察局问问那个签名。'>><</if>>
+  <<if $_all or $_step is 'clerk'>><<deadwood-reblooms-note 'Take Grant’s letter to the receiving clerk at the docks, 8:00 to 16:00.' '把格兰特的信交给码头的收货员。她在 8:00 至 16:00 当班。'>><</if>>
+  <<if $_all or $_step is 'wages'>><<deadwood-reblooms-note 'The docker lost an hour’s pay. You promised to ask Grant for a note.' '工人被扣了一小时的工钱。你答应替他找格兰特开张证明。'>><</if>>
+  <<if $_all or $_step is 'wages' or $_step is 'witness'>><<deadwood-reblooms-note 'Grant wants a statement about how you got the receipt. Police station, 8:00 to 18:00.' '格兰特想听你说说签收联是怎么到你手里的。8:00 至 18:00 去警察局。'>><</if>>
+  <<if $_all or $_step is 'Landry'>><<deadwood-reblooms-note 'Landry promised the crate would be at bay two the following day.' '兰德里答应第二天把箱子送回码头二号口。'>><</if>>
+  <<if $_all or $_step is 'returned'>><<deadwood-reblooms-note 'The crate is back at bay two. You haven’t found out who signed for it.' '箱子回到了二号口。谁签的字还不清楚。'>><</if>>
+<</widget>>
+
+:: Deadwood Reblooms Street Crate
+<<effects>>
+<<language>>
+  <<option 'EN'>>
+    "Hang on. Yours is fine." The clerk fishes a crumpled receipt out of her pocket. "It’s this one. Look at the bottom."<br><br>
+    A crate of brass fittings, dispatched to <span class='gold'>bay two</span>. Someone’s signed for it at <span class='gold'>bay five</span>.<br>
+    "That’s my name. I was at bay two that afternoon. If I can’t find the bloody thing they’ll take it out of my wages."<br><br>
+    She points up the road. "The lads from five are loading on Mer Street."
+  <<option 'CN'>>
+    “等一下。你送的那批没问题。”收货员从口袋里摸出一张皱巴巴的签收联。“是这张。你看最底下。”<br><br>
+    一箱黄铜配件，送往<span class='gold'>二号口</span>，签收的地方却是<span class='gold'>五号口</span>。<br>
+    “签的是我的名字。那天下午我一直在二号口。再找不着这破箱子，就得从我工钱里扣了。”<br><br>
+    她往路上一指。“五号口那帮人正在梅尔街装车。”
+<</language>><br><br>
+<<lanLink ['Take the slip', '收下签收联'] 'Docks'>><<set $StreetLife.slip to 'worker'>><</lanLink>><br>
+<<lanLink ['Leave it with her', '让她先收着'] 'Docks'>><</lanLink>>
+
+:: Deadwood Reblooms Street Witness
+<<effects>>
+<<language>>
+  <<option 'EN'>>
+    "I saw the driver take it away. Said if anyone came asking, send them to Landry at the pub on Harvest Street."<br><br>
+    A lorry reverses towards you. The docker pulls you clear by the sleeve, then catches you reading the name on his overalls. "Keep my name out of it, will you? I’ve only just got this job."
+  <<option 'CN'>>
+    “我亲眼看着司机把它拉走的。他说有人来问，就让人上丰收街的酒吧找兰德里。”<br><br>
+    一辆货车朝你倒过来。工人一把将你拽到旁边，见你正看着他胸口的名牌，赶紧用手捂住了。“别跟人提我的名字，成吗？我才刚找到这份活儿。”
+<</language>><br><br>
+<<lanLink ['Thank the docker', '向工人道谢'] 'Mer Street'>><<set $StreetLife.slip to 'held'>><</lanLink>>
+
+:: Deadwood Reblooms Street Terms
+<<effects>>
+<<= maplebirch.get('StreetLife').reactions.line(['Landry'], 'slip')>><br><br>
+<<lanLink ['Give Landry the receipt', '把签收联给兰德里'] 'Deadwood Reblooms Street Promise'>><<run maplebirch.get('StreetLife').missing.give('Landry')>><</lanLink>><br>
+<<lanLink ['Keep it', '自己留着'] 'Pub Landry'>><<set $phase to 1>><</lanLink>>
+
+:: Deadwood Reblooms Street Promise
+<<effects>>
+<<lanSwitch 'Landry folds the receipt so the signature is on the inside. "Bay two. Have her look under the tarp."' '兰德里把签名折在里面。“二号口。让她掀开帆布看看。”'>><br><br>
+<<lanLink ['Back to the table', '回到桌旁'] 'Pub Landry'>><<set $phase to 1>><</lanLink>>
+
+:: Deadwood Reblooms Street Tip
+<<effects>>
+<<= maplebirch.get('StreetLife').reactions.line(['Wren'], 'gate')>><br><br>
+<<lanLink ['Change the subject', '换个话题'] 'Smuggler Pub Wren'>><</lanLink>>
+
+:: Deadwood Reblooms Street Evidence
+<<effects>>
+<<= maplebirch.get('StreetLife').reactions.line(['Grant'], 'slip', maplebirch.npc.memory('Grant').recall('deadwood-reblooms:receipt').data ? 'gate' : 'worker')>><br><br>
+<<lanLink ['Back to reception', '返回前台'] 'Police Station'>><<endevent>><</lanLink>>
+
+:: Deadwood Reblooms Street Signature
+<<effects>>
+<<set _grant to maplebirch.get('StreetLife').reactions, _gate to maplebirch.npc.memory('Grant').recall('deadwood-reblooms:receipt').data>>
+<<= _grant.line(['Grant'], 'signature')>><br><br>
+<<= _grant.line(['Grant'], 'follow', _gate ? 'gate' : 'worker')>><br><br>
+<<= _grant.line(['Grant'], 'letter')>><br><br>
+<<lanLink ['Take the letter', '收下信'] 'Police Station'>><<if $StreetLife.slip is 'Grant'>><<set $StreetLife.slip to 'clerk'>><</if>><<endevent>><</lanLink>>
+
+:: Deadwood Reblooms Street Pay Packet
+<<effects>>
+<<lanSwitch 'The clerk takes the letter into the office. You can hear her through the door. "Go on, then. Ring the number at the bottom."<br><br>She comes out tucking a few notes back into her pay packet. <span class="green">"He didn’t ring."</span>' '收货员拿着信进了办公室。隔着门都能听见她的声音。“打呀，底下就有电话号码。”<br><br>她出来时，正把几张钞票塞回工资袋里。<span class="green">“他没打。”</span>'>><br><br>
+<<if maplebirch.npc.memory('Grant').recall('deadwood-reblooms:receipt').data>>
+  <<lanSwitch '"What about the lads on Mer Street?" she asks.<br>"Grant rang the gatehouse."<br>"Good." She grins. "I need a hand unloading and they’ve been hiding from me all day."' '“梅尔街那几个呢？”她问。<br>“格兰特打电话问了门卫。”<br>“那就好。”她咧嘴一笑。“我还缺人卸货呢，他们见了我就躲。”'>><br><br>
+  <<lanLink ['Say goodbye', '向她道别'] 'Docks'>><<set $StreetLife.slip to 'witness'>><</lanLink>>
+<<else>>
+  <<lanSwitch 'The docker from Mer Street is waiting by the door. "Was it you who gave them my name?" He covers his name badge again.<br><br>"The foreman reckons I took an hour off. Could you get that detective to put it in writing? That I was being questioned, I mean."' '梅尔街那个工人等在门边。“是你把我的名字告诉警察的？”他又伸手捂住了胸口的名牌。<br><br>“工头非说我溜出去歇了一个钟头。能不能请那位警探给写个条子？就说那会儿警察在问我话。”'>><br><br>
+  <<lanLink ['Promise to ask', '答应替他问问'] 'Docks'>><<set $StreetLife.slip to 'wages'>><</lanLink>><br>
+  <<lanLink ['Tell him to ask in person', '让他自己去问'] 'Docks'>><<set $StreetLife.slip to 'witness'>><</lanLink>>
+<</if>>
+
+:: Deadwood Reblooms Street Fittings
+<<effects>>
+<<= maplebirch.get('StreetLife').reactions.line(['Grant'], 'fittings')>><br><br>
+<<lanLink ['Sign a statement', '在笔录上签名'] 'Deadwood Reblooms Street Deposition'>><<run maplebirch.get('StreetLife').missing.file(true)>><</lanLink>><br>
+<<lanLink ['Keep your name out of it', '不留姓名'] 'Deadwood Reblooms Street Deposition'>><<run maplebirch.get('StreetLife').missing.file(false)>><</lanLink>>
+
+:: Deadwood Reblooms Street Deposition
+<<effects>>
+<<set _report to maplebirch.npc.memory('Grant').recall('deadwood-reblooms:receipt'), _grant to maplebirch.get('StreetLife').reactions>>
+<<if _report?.id is 'closed'>>
+  <<= _grant.line(['Grant'], 'deposition', _report.data.signed ? 'signed' : 'private')>><br><br>
+  <<if _report.data.wages>><<= _grant.line(['Grant'], 'wages')>><br><br><</if>>
+<</if>>
+<<getouticon>><<lanLink ['Back to reception', '返回前台'] 'Police Station'>><<endevent>><</lanLink>>
+
+:: Deadwood Reblooms Street Returned
+<<effects>>
+<<lanSwitch 'The brass fittings are all there. The clerk counts them twice. "There. That’s how I sign my name." She dots the i so hard the nib nearly goes through the paper.' '黄铜配件一件没少。收货员数了两遍。“瞧好，我的名字是这么签的。”她最后那一点差点把纸戳破。'>><br><br>
+<<lanLink ['Help her cover the crate', '帮她盖好帆布'] 'Docks'>><</lanLink>>
+
+:: Deadwood Reblooms Street Driver
+<<effects>>
+<<if $location is 'docks'>>
+  <<lanSwitch '"Same driver who took it," she says. "He can’t tell me who signed my name either."' '“就是先前把货拉走的司机。”她说。“他也说不上来是谁冒签了我的名字。”'>>
+  <br><br><<lanLink ['Back to the docks', '回到码头'] 'Docks'>><</lanLink>>
+<<else>>
+  <<= maplebirch.get('StreetLife').reactions.line(['Landry'], 'driver')>><br><br>
+  <<lanLink ['Back to the table', '回到桌旁'] 'Pub Landry'>><<set $phase to 1>><</lanLink>>
+<</if>>

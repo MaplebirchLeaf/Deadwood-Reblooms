@@ -53,7 +53,8 @@ export default class Roadside {
     const model = garage.model(vehicle.model);
     const order = garage.cargo(vehicle.id);
     const damage = careful ? 0 : this.impact(stop.kind, vehicle, model);
-    const lost = damage && order?.freight ? Math.min(order.amount - order.freight.damaged, Math.ceil((order.amount * damage) / 30)) : 0;
+    const padded = order?.freight && 'share' in order.freight && order.freight.share;
+    const lost = damage && order?.freight ? Math.min(order.amount - order.freight.damaged, Math.ceil((order.amount * damage) / (padded ? 60 : 30))) : 0;
     stop.result = { careful, damage, lost };
     if (lost && order?.freight) order.freight.damaged += lost;
     vehicle.condition = Math.max(0, Math.round((vehicle.condition - damage) * 1000) / 1000);

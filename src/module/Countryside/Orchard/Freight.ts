@@ -3,6 +3,7 @@ import type Orchard from '../Orchard';
 export interface Shipment {
   vehicle: number;
   damaged: number;
+  share?: number;
 }
 
 export default class Freight {
@@ -18,15 +19,17 @@ export default class Freight {
     if (!transport?.ready || !this.orchard.market.receiving || order?.status !== 'pending' || order.freight || Time.days > order.deadline) return [];
     return transport.garage.at('farmland').filter(vehicle => {
       const model = transport.garage.model(vehicle.model);
-      return model.capacity >= order.amount && !transport.travel.blocked(vehicle) && (!model.tank || vehicle.fuel > 0);
+      return model.capacity >= order.amount && !transport.garage.loaded(vehicle.id) && !transport.travel.blocked(vehicle) && (!model.tank || vehicle.fuel > 0);
     });
   }
 
-  public load(day: number, id: number): boolean {
+  public load(day: number, id: number, assisted = false): boolean {
     const { farm_contract: order, contract_day } = this.orchard.state;
     if (!order || day !== contract_day || !this.vehicles.some(vehicle => vehicle.id === id) || this.orchard.inventory.forOrder(order) < order.amount) return false;
+    const freight = this.orchard.core.get('StreetLife')?.freight;
+    if (assisted && !freight?.available) return false;
     V.foodstuff[order.type].amount -= order.amount;
-    order.freight = { vehicle: id, damaged: 0 };
+    order.freight = { vehicle: id, damaged: 0, ...(assisted && freight ? { share: freight.share } : {}) };
     return true;
   }
 

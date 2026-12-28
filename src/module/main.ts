@@ -14,6 +14,7 @@ import Countryside from './Countryside';
 import Equipment from './Equipment';
 import BirdTower from './BirdTower';
 import Transport from './Transport';
+import StreetLife from './StreetLife';
 import MoreTransformations from './MoreTransformations';
 
 maplebirch.define('DeadwoodReblooms', new DeadwoodReblooms(maplebirch), ['var', 'char']);
@@ -33,3 +34,4 @@ maplebirch.define('Countryside', new Countryside(maplebirch), ['DeadwoodReblooms
 maplebirch.define('Equipment', new Equipment(maplebirch), ['DeadwoodReblooms', 'var', 'char', 'tool', 'dynamic']);
 maplebirch.define('BirdTower', new BirdTower(maplebirch), ['DeadwoodReblooms', 'var', 'npc', 'tool', 'dynamic']);
 maplebirch.define('Transport', new Transport(maplebirch), ['DeadwoodReblooms', 'var', 'npc', 'tool', 'dynamic']);
+maplebirch.define('StreetLife', new StreetLife(maplebirch), ['DeadwoodReblooms', 'var', 'npc', 'tool']);

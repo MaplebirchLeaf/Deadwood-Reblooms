@@ -1,0 +1,192 @@
+:: Deadwood Reblooms Street Vault Widgets [widget]
+
+<<widget 'deadwood-reblooms-raid-vault-brief'>>
+  <<set $_raids to maplebirch.get('StreetLife').raids>>
+  <<= $_raids.vault.lines.line(['Landry'], 'brief')>><br><br>
+  <<= $_raids.vault.lines.line(['Landry'], 'crates', $_raids.past('box') is 'marlow' ? 'default' : 'sold')>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-raid-vault-journal'>>
+  <<if $StreetLife.raid.step isnot 'plan'>>
+    <<lanSwitch 'Get the gold to Elk Street.' '把金条运到麋鹿街。'>><<exit>>
+  <</if>>
+  <<lanSwitch 'Meet the crew at the financial centre on a weekday, 9:00–17:00.' '工作日 9:00 至 17:00，去金融中心找同伙。'>>
+  <<if maplebirch.get('Transport')>><<lanSwitch ' Leave a getaway car on High Street.' '接应车停在商业街。'>><</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-raid-vault-site'>>
+  <<if $passage is 'Deadwood Reblooms Financial Centre' and $StreetLife.raid.step is 'plan' and maplebirch.get('StreetLife').raids.vault.open>>
+    <<icon 'street/crew-briefing.png'>><<lanLink ['Meet the crew by the loading bay', '去装卸口找同伙'] 'Deadwood Reblooms Street Bank Yard'>><<endevent>><</lanLink>><br>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-raid-vault-split'>>
+  <<= maplebirch.get('StreetLife').raids.vault.lines.line(['Landry'], 'split', $StreetLife.raid.result)>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-vault-scene'>>
+  <<set _job to $StreetLife.raid, _raids to maplebirch.get('StreetLife')?.raids, _vault to _raids?.vault>>
+  <<if !_vault or _job?.id isnot 'bank' or _job.step isnot _args[0] or _job.stage>>
+    <<set _job to null>>
+    <<lanLink ['Leave', '离开'] 'High Street'>><</lanLink>>
+  <</if>>
+<</widget>>
+
+:: Deadwood Reblooms Street Bank Yard
+<<set $outside to 1, $location to 'financial_centre'>>
+<<effects>>
+<<deadwood-reblooms-vault-scene 'plan'>>
+<<if !_job>><<exit>><</if>>
+<<if !_vault.open>>
+  <<lanSwitch 'The crew have gone home.' '同伙都回去了。'>><br><br>
+  <<highicon>><<lanLink ['High Street', '商业街'] 'High Street'>><</lanLink>><<exit>>
+<</if>>
+<<set _cases to _vault.packing, _cars to _vault.cars, _car to _cars.find(entry => entry.car.id === _job.car)>>
+<<if _raids.past('files') is 'missing'>>
+  <<lanSwitch 'The van’s an hour early. <span class="purple">They’ve changed shifts.</span>' '押款车比时刻表上写的早到了一小时。<span class="purple">他们换班了。</span>'>>
+<<else>>
+  <<lanSwitch 'The van pulls up at <span class="gold">bay B</span>, right on time. A guard walks past you with a cigarette already between two fingers.' '押款车准时停在了<span class="gold">乙号装卸口</span>。保安从你身旁走过，手指间已经夹了根烟。'>>
+<</if>>
+<<if _raids.past('van') is 'alarm'>>
+  <<lanSwitch ' <span class="red">A second guard stays by the van.</span>' '<span class="red">押款车旁还守着一名保安。</span>'>>
+<</if>><br>
+<<if _job.drilled>>
+  <<lanSwitch 'This time, the trolley clears the corner without so much as a squeak.' '这回推车拐过墙角，连响都没响一声。'>>
+<<else>>
+  <<lanSwitch 'The trolley catches on the kerb. The tools rattle about inside the bag.' '推车在路沿上磕了一下，包里的工具哗啦一响。'>>
+<</if>>
+<<if _job.mickey>><br><<lanSwitch 'Mickey’s spotted a relief guard round the corner. You wait for them to go.' '米奇捎来消息，说拐角还有个替班的保安。你们等那人走远。'>><</if>>
+<br><br>
+<<if !_job.drilled and Time.betweenHours(9,16,30)>>
+  <<icon 'street/carrier.png'>><<lanLink ['Practise with the trolley (0:30)', '用推车排练一遍 (0:30)'] 'Deadwood Reblooms Street Bank Yard'>><<set _job.drilled to true>><<pass 30>><</lanLink>><br>
+<</if>>
+<<if _raids.street.mickey and !_job.mickey and (_raids.past('van') is 'alarm' or _raids.past('files') is 'missing') and maplebirch.get("Finance").payment.canPay(50000, "pub")>>
+  <<icon 'street/scout.png'>><<lanLink ['Hire Mickey to watch the guards', '请米奇盯着保安'] 'Deadwood Reblooms Street Bank Yard'>>
+    <<if !_job.mickey>><<set _job.mickey to true>><<money -50000 'pub'>><</if>>
+  <</lanLink>> - <<printmoney 50000>><br>
+<</if>>
+<<for _option range _cars>>
+  <<if _option.car.id isnot _job.car>>
+    <<capture _option>>
+      <<icon `_option.icon`>><<lanLink `lanSwitch('Use the ', '用') + _option.name + lanSwitch('', '接应')` 'Deadwood Reblooms Street Bank Yard'>><<set _job.car to _option.car.id>><</lanLink>> | <<= _option.bags>><<lanSwitch ' bags' ' 袋'>><br>
+    <</capture>>
+  <</if>>
+<</for>>
+<<if _car>>
+  <<icon `_car.icon`>><span class='gold'><<= _car.name>></span> | <<= _car.bags>><<lanSwitch ' bags' ' 袋'>> | <<lanLink ['Use the trolley instead', '换成手推车'] 'Deadwood Reblooms Street Bank Yard'>><<unset _job.car>><</lanLink>><br>
+<<else>>
+  <<icon 'street/cargo-load.png'>><<lanSwitch 'Handcart | 4 bags' '手推车 | 4 袋'>><br>
+<</if>>
+<br>
+<<if _raids.wren>>
+  <<= _vault.lines.line(['Wren'], 'door', _raids.past('box'))>>
+<<else>>
+  <<lanSwitch 'The woman Landry hired catches the door with her heel. "Fifteen per cent. That was the deal." She waits for you to nod before letting you through.' '兰德里雇来的女人用鞋跟抵住门。“说好的一成半。”等你点了头，她才让你进去。'>>
+<</if>><br>
+<<set _known to _vault.known>>
+<<if _known>>
+  <<= _vault.lines.line(['Adrian'], 'recognise', Memories.Adrian.has('romance') ? 'close' : 'default')>><br>
+<</if>>
+<<if _cases.factory>><<lanSwitch 'Your factory makes the cases at <span class="green">half price</span>.' '自家工厂能以<span class="green">半价</span>供应货箱。'>><br><</if>>
+<br>
+<<if _cases.payable>>
+  <<lanLink ['Go through the loading bay (0:05)', '从装卸口进去 (0:05)'] 'Deadwood Reblooms Street Bank Lock'>><<run _vault.enter(true, false)>><</lanLink>> - <<printmoney _cases.price>>
+  <<if _known>><<llove 'Adrian'>><<gstress>><</if>><br>
+  <<if _known>>
+    <<lanLink ['Warn Adrian first (0:05)', '先提醒阿德里安离开 (0:05)'] 'Deadwood Reblooms Street Bank Lock'>><<run _vault.enter(true, true)>><</lanLink>> - <<printmoney _cases.price>> | <span class='red'><<lanSwitch 'Alarm' '触发警报'>></span><<lstress>><br>
+  <</if>>
+<<else>>
+  <span class='grey'><<lanSwitch 'Delivery cases' '货箱'>> - <<printmoney _cases.price>></span><br>
+<</if>>
+<<lanLink ['Force the doors (0:01)', '撞开大门 (0:01)'] 'Deadwood Reblooms Street Bank Lock'>><<run _vault.enter(false, false)>><</lanLink>><<crime 'destruction'>><<if _known>><<llove 'Adrian'>><<gstress>><</if>><br><br>
+<<getouticon>><<lanLink ['Not today', '改天再来'] 'High Street'>><</lanLink>>
+
+:: Deadwood Reblooms Street Bank Lock
+<<set $outside to 0>>
+<<effects>>
+<<deadwood-reblooms-vault-scene 'lock'>><<if !_job>><<exit>><</if>>
+<<if _job.route is 'front'>>
+  <<lanSwitch 'The glass gives way. Someone screams. You shoulder through the inner door, trailing shards across the carpet. <span class="red">A siren goes off.</span>' '玻璃应声而碎。有人尖叫起来。你用肩膀撞开里门，碎玻璃撒在地毯上。<span class="red">警笛响了。</span>'>>
+<<else>>
+  <<if _job.route is 'warn'>>
+    <<lanSwitch '“Get everyone out,” you whisper. Adrian looks past you at the doors, then reaches under the counter. <span class="red">A red light starts flashing.</span>' '“快带大家出去。”你小声说。阿德里安越过你看了眼大门，把手伸到柜台底下。<span class="red">红灯闪了起来。</span>'>><br>
+  <</if>>
+  <<lanSwitch 'A clerk holds the service door open for the trolley. “You can take the empties, too.” You nod and wheel the cases down to the vault.' '职员给推车开了门。“记得把空箱子也带走。”你点点头，推着货箱一路走到金库前。'>>
+  <<if _job.alarm>><span class='red'><<lanSwitch ' You hear a whistle in the corridor.' '走廊里传来一声哨响。'>></span><</if>>
+<</if>><br><br>
+<<lanSwitch 'The wheel won’t turn. You open the drill case you took from the warehouse. There’s a heavy pair of hydraulic shears tucked underneath. There’s a pressure gauge on the handle.' '转盘纹丝不动。你打开从仓库里抢来的钻机箱。底下还压着一把沉甸甸的液压钳，柄上装着压力表。'>>
+<<if _job.wren>><br><<lanSwitch '“Mind your fingers. You’ll want them to count your share.” Wren takes a step back.' '“小心手指头。待会儿还得数钱呢。”伦恩往后退了一步。'>><</if>><br><br>
+<<set $skulduggerydifficulty to _vault.difficulty>>
+<<lanLink ['Ease the wheel loose (0:05)', '撬松转盘 (0:05)'] 'Deadwood Reblooms Street Bank Load'>><<run _vault.unlock('tools')>><</lanLink>><<skulduggerydifficulty>><br>
+<<lanLink ['Calculate the pressure (0:05)', '计算压力 (0:05)'] 'Deadwood Reblooms Street Bank Load'>><<run _vault.unlock('maths')>><</lanLink>> | <span @class="currentSkillValue('maths') gte $skulduggerydifficulty ? 'green' : 'red'"><<lanSwitch 'Maths' '数学'>></span><<gmaths>><br>
+<<lanLink ['Break it off (0:01)', '顶断转盘 (0:01)'] 'Deadwood Reblooms Street Bank Load'>><<run _vault.unlock('force')>><</lanLink>><<crime 'destruction'>>
+
+:: Deadwood Reblooms Street Bank Load
+<<effects>>
+<<deadwood-reblooms-vault-scene 'load'>><<if !_job>><<exit>><</if>>
+<<set _limit to _job.car ? (_vault.cars.find(entry => entry.car.id === _job.car)?.bags ?? 4) : 4>>
+<<if _job.extra>>
+  <<lanSwitch 'The wheel hits the floor with a <span class="red">deafening clang</span>.' '转盘砸在地上，<span class="red">哐当一声巨响</span>。'>><br>
+<</if>>
+<<lanSwitch 'The door swings back. There’s a little wooden stool inside the vault. Someone’s been using it to reach the top shelf. You step up and lift down the first <span class="gold">bar of gold</span>. It nearly takes you down with it.' '门开了。金库里放着一张小木凳，给够不着顶层架子的人垫脚。你踩上去，刚抱下第一根<span class="gold">金条</span>，人也差点跟着栽下来。'>><br><br>
+<<if _job.alarm>><span class='red'><<lanSwitch 'Boots pound down the stairs.' '楼梯上传来一阵急促的脚步声。'>></span><br><</if>>
+<<lanLink ['Take four bags (0:02)', '搬走四袋 (0:02)'] 'Deadwood Reblooms Street Bank Exit'>><<run _vault.load(false)>><</lanLink>> | <<printmoney `4 * _vault.bag`>><<crime 'thievery'>><br>
+<<if _limit gt 4>>
+  <<lanLink `lanSwitch('Fill the car', '把车装满') + ' ' + printTime(_limit-2,true)` 'Deadwood Reblooms Street Bank Exit'>><<run _vault.load(true)>><</lanLink>> | <<printmoney `_limit * _vault.bag`>><<crime 'thievery'>><<dangerousText>>
+<</if>>
+
+:: Deadwood Reblooms Street Bank Exit
+<<effects>>
+<<deadwood-reblooms-vault-scene 'exit'>><<if !_job>><<exit>><</if>>
+<<set _porter to _raids.street.crew.members.find(m => m.role === 'carrier'), _helped to maplebirch.npc.memory('per:' + _porter.key).has('deadwood-reblooms:shed')>>
+<<if _job.alarm gte (_helped ? 4 : 3)>>
+  <<lanSwitch 'The shutter comes down between you and ' '卷帘门猛地落了下来，把你和'>><<= _porter.name>><<lanSwitch '. A guard grabs a fistful of their hair and hauls them back.' '隔在了两边。一个保安揪住了同伙的头发，往后使劲一拖。'>><br>
+  <<if _job.wren and _raids.past('casino') is 'saved'>>
+    <<= _vault.lines.line(['Wren'], 'rescue')>>
+  <<elseif _helped>>
+    <<lanSwitch '“Twice now!” A hand reaches under the shutter. “I owe you twice!”' '门缝下伸出一只手。“再拉我一把！算我欠你两回！”'>>
+  <<else>>
+    <<lanSwitch 'A hand reaches under the shutter. "Don’t you bloody dare!"' '门缝下伸出一只手。“你他妈敢丢下我试试！”'>>
+  <</if>><br><br>
+  <<lanLink ['Go back for them', '回去救人'] 'Deadwood Reblooms Street Dock Combat'>>
+    <<set _job.step to 'escape', _job.rescued to true>><<deadwood-reblooms-raid-combat 'fight' 'Deadwood Reblooms Street Bank Escape' _job.wren>>
+  <</lanLink>><<dangerousText>><br>
+  <<lanLink ['Leave them behind', '丢下同伙'] 'Deadwood Reblooms Street Bank Escape'>><<set _job.step to 'escape', _job.rescued to false>><<run maplebirch.npc.memory('per:' + _porter.key).record('deadwood-reblooms:custody')>><</lanLink>>
+<<elseif _job.alarm>>
+  <<lanSwitch 'At the foot of the stairs a guard snatches the handle of the trolley. <span class="red">“Drop it!”</span>' '楼梯口，一名保安伸手攥住了推车的把手。<span class="red">“放手！”</span>'>><br><br>
+  <<lanLink ['Push past the guard', '冲过去'] 'Deadwood Reblooms Street Dock Combat'>>
+    <<set _job.step to 'escape'>><<deadwood-reblooms-raid-combat 'fight' 'Deadwood Reblooms Street Bank Escape' _job.wren>>
+  <</lanLink>><<dangerousText>>
+<<else>>
+  <<lanSwitch 'The clerk looks up from the loading bay. “Thanks for taking the empties.”' '装卸口的职员朝你挥挥手。“谢谢啊，还真帮忙把空箱子带走了。”'>><br><br>
+  <<lanLink ['Wheel them out', '推车出门'] 'Deadwood Reblooms Street Bank Escape'>><<set _job.step to 'escape'>><</lanLink>>
+<</if>>
+
+:: Deadwood Reblooms Street Bank Escape
+<<effects>>
+<<deadwood-reblooms-vault-scene 'escape'>><<if !_job>><<exit>><</if>>
+<<set _pursuit to _vault.pursuit>>
+<<if _job.rescued is true>>
+  <<lanSwitch 'Your mate leans on your shoulder to catch their breath. "I thought you’d gone."' '同伙撑着你的肩膀喘了口气。“我还以为你走了。”'>><br><br>
+<<elseif _job.rescued is false>>
+  <<lanSwitch 'A pair of handcuffs clicks shut behind you.' '背后传来手铐扣上的声音。'>><br><br>
+<</if>>
+<<if _pursuit>>
+  <<lanSwitch '<span class="red">A guard is coming up fast.</span> You wave the others ahead.' '<span class="red">一个保安追了上来。</span>你挥手示意其他人先走。'>><br><br>
+  <<runicon>><<lanLink ['Draw the guard away', '引开保安'] 'Deadwood Reblooms Street Dock Combat'>>
+    <<set _job.step to 'clear'>><<deadwood-reblooms-raid-combat 'chase' 'Deadwood Reblooms Street Bank Clear' _job.wren>>
+  <</lanLink>><<dangerousText>>
+<<else>>
+  <<if _job.alarm>>
+    <<lanSwitch 'You reach the car before the guards see where you’ve gone.' '趁保安还没追上来，你已经摸到了车旁。'>>
+  <<else>>
+    <<lanSwitch 'The lights change. You cross with the rest of the crowd.' '绿灯亮起。你跟着人群过了街。'>>
+  <</if>><br><br>
+  <<lanLink ['Head for Elk Street', '前往麋鹿街'] 'Elk Street'>><<run _vault.leave()>><</lanLink>>
+<</if>>
+
+:: Deadwood Reblooms Street Bank Clear
+<<effects>>
+<<deadwood-reblooms-vault-scene 'clear'>><<if !_job>><<exit>><</if>>
+<<lanSwitch 'You double back to the loading bay. The others are waiting on the far side of the road.' '你绕回装卸口。同伙正在马路对面等你。'>><br><br>
+<<lanLink ['Head for Elk Street', '前往麋鹿街'] 'Elk Street'>><<set _job.step to 'escape'>><<run _vault.leave()>><</lanLink>>

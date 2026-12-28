@@ -1,0 +1,138 @@
+:: Deadwood Reblooms Street Pub Widgets [widget]
+
+<<widget 'deadwood-reblooms-street-landry'>>
+  <<set $_street to maplebirch.get('StreetLife'), $_job to $StreetLife.stage>>
+  <<if $StreetLife.bounty>><<deadwood-reblooms-street-bounty-site>><</if>>
+  <<if $StreetLife.slip is 'held'>>
+    <<icon 'street/freight-slips.png'>><<lanLink ['Show Landry the crate number', '给兰德里看箱号'] 'Deadwood Reblooms Street Terms'>><</lanLink>><br>
+  <<elseif $StreetLife.slip is 'returned'>>
+    <<socialiseicon 'ask'>><<lanLink ['Ask who brought the crate back', '问问谁送回了箱子'] 'Deadwood Reblooms Street Driver'>><<set $StreetLife.slip to 'closed'>><</lanLink>><br>
+  <</if>>
+  <<if $_job is 'done'>><<deadwood-reblooms-street-bell>><<deadwood-reblooms-raid-offer>><</if>>
+  <<if !$_street.jobs.known>><<exit>><</if>>
+  <<if $StreetLife.shift>>
+    <<icon 'street/bottle-crate.png'>><<lanLink ['The empty bottles', '那批空酒瓶'] 'Deadwood Reblooms Street Landry'>><</lanLink>><br>
+    <<exit>>
+  <</if>>
+  <<switch $_job>>
+    <<case 'offer'>>
+      <<socialiseicon 'ask'>><<lanLink ['Ask about work', '问问有没有活干'] 'Deadwood Reblooms Street Landry'>><</lanLink>><br>
+    <<case 'found' 'paid'>>
+      <<icon 'street/bottle-crate.png'>><<lanLink ['Tell Landry about the gin', '告诉兰德里酒找到了'] 'Deadwood Reblooms Street Landry'>><</lanLink>><br>
+    <<case 'mickey' 'rumour' 'witness'>>
+      <<if $_street.mickey>>
+        <<socialiseicon>><<lanLink ['Knock on Mickey’s door', '敲米奇的门'] 'Deadwood Reblooms Street Landry'>><<generateMickey 2>><</lanLink>><br>
+      <</if>>
+  <</switch>>
+  <<if $_street.jobs.offer>>
+    <<icon 'street/bottle-crate.png'>><<lanLink ['Ask about deliveries', '打听送货的活'] 'Deadwood Reblooms Street Round'>><</lanLink>><br>
+  <</if>>
+  <<if (!$_street.busy and ['wren','mickey','done'].includes($_job)) or (['load','cart'].includes($_job) and !$_street.crew.ready)>>
+    <<icon 'street/crew-briefing.png'>><<lanLink ['Ask about hired hands', '找帮手'] 'Deadwood Reblooms Street Crew'>><<run maplebirch.get('StreetLife').crew.introduce()>><</lanLink>><br>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-street-collect'>>
+  <<set $_jobs to maplebirch.get('StreetLife').jobs, $_result to $_jobs.result>>
+  <<capture $_result>>
+    <<icon 'street/cash-bundle.png'>><<lanLink ['Take your share', '收下工钱'] _args[0]>>
+      <<run maplebirch.get('StreetLife').jobs.collect($_result)>>
+      <<endevent>><<if $passage is 'Deadwood Reblooms Street Landry'>><<set $phase to 1>><</if>>
+    <</lanLink>> | <<printmoney $_jobs.pay>>
+  <</capture>>
+<</widget>>
+
+:: Deadwood Reblooms Street Landry
+<<effects>>
+<<set _street to maplebirch.get('StreetLife'), _job to $StreetLife.stage>>
+<<if !_street?.available or !_street.landry>><<link [[Next|Pub]]>><<endevent>><</link>><<exit>><</if>>
+<<if $StreetLife.shift>>
+  <<if $StreetLife.shift.stage is 'delivered'>>
+    <<= _street.reactions.line(['Landry'], 'delivered')>><br><br>
+    <<deadwood-reblooms-street-collect 'Pub Landry'>>
+  <<else>>
+    <<if _street.jobs.late>>
+      <<= _street.reactions.line(['Landry'], 'late')>><br><br>
+      <<lanLink ['Apologise', '道歉'] 'Pub Landry'>><<run _street.jobs.cancel()>><<set $phase to 1>><</lanLink>>
+    <<else>>
+      <<lanSwitch '"Something wrong with the bottles?" Landry asks.' '“酒瓶子出什么岔子了？”兰德里问。'>><br><br>
+      <<lanLink ['Get back to work', '接着干活'] 'Pub'>><<endevent>><</lanLink>><br>
+      <<lanLink ['Pull out', '不干了'] 'Pub Landry'>><<run _street.jobs.cancel()>><<set $phase to 1>><</lanLink>>
+    <</if>>
+  <</if>>
+<<elseif _job is 'offer'>>
+  <<= _street.reactions.line(['Landry'], 'offer')>><br><br>
+  <<lanLink ['Look into it', '答应去找'] 'Pub'>><<set $StreetLife.stage to 'dock'>><<endevent>><</lanLink>><br>
+  <<lanLink ['Decline', '谢绝'] 'Pub Landry'>><<set $phase to 1>><</lanLink>>
+<<elseif ['found','paid'].includes(_job)>>
+  <<= _street.reactions.line(['Landry'], 'crate', _job)>><br><br>
+  <<deadwood-reblooms-street-collect 'Pub Landry'>>
+<<elseif _street.mickey and _job is 'mickey'>>
+  <<= _street.reactions.line(['Mickey'], 'offer')>><br><br>
+  <<lanLink ['Ask around', '答应去打听'] 'Pub'>><<set $StreetLife.stage to 'cafe'>><<endevent>><</lanLink>><br>
+  <<lanLink ['Decline', '谢绝'] 'Pub Landry'>><<set $phase to 1>><</lanLink>>
+<<elseif _street.mickey and ['witness','rumour'].includes(_job)>>
+  <<= _street.reactions.line(['Mickey'], 'report', _job)>><br><br>
+  <<deadwood-reblooms-street-collect 'Pub Landry'>>
+<<else>>
+  <<lanLink ['Back to Landry', '回到兰德里身边'] 'Pub Landry'>><<set $phase to 1>><</lanLink>>
+<</if>>
+
+:: Deadwood Reblooms Street Round
+<<effects>>
+<<set _street to maplebirch.get('StreetLife')>>
+<<if _street?.available and _street.jobs.offer>>
+  <<= _street.reactions.line(['Landry'], 'shift')>><br><br>
+  <<lanLink ['Take the job', '接下这份活'] 'Pub'>><<run _street.jobs.start()>><<endevent>><</lanLink>><br>
+  <<lanLink ['Decline', '谢绝'] 'Pub Landry'>><<set $phase to 1>><</lanLink>>
+<<else>>
+  <<lanLink ['Leave', '离开'] 'Pub'>><<endevent>><</lanLink>>
+<</if>>
+
+:: Deadwood Reblooms Street Crew
+<<effects>>
+<<set _street to maplebirch.get('StreetLife')>>
+<<if _street?.available and _street.landry>>
+  <<if _street.busy>>
+    <<lanSwitch 'One of your mates can’t make it.' '同伙里有人来不了。'>><br>
+    <<if !_street.crew.ready>>
+      <<lanLink ['Call off the move', '取消搬运'] 'Deadwood Reblooms Street Crew'>><<run _street.jobs.cancel()>><</lanLink>><br>
+    <</if>>
+  <<else>>
+    <<if $passagePrev is 'Pub Landry' and !_street.crew.members.some(m => m.role)>>
+      <<set _crate to maplebirch.npc.memory('Landry').recall('deadwood-reblooms:crate')?.data>>
+      <<= _street.reactions.line(['Landry'], 'crew', _crate)>><br><br>
+    <</if>>
+    <<deadwood-reblooms-street-crew>>
+  <</if>>
+<</if>>
+<br><<lanLink ['Back to Landry', '回到兰德里身边'] 'Pub Landry'>><<set $phase to 1>><</lanLink>>
+
+:: Deadwood Reblooms Street Crew Widgets [widget]
+
+<<widget 'deadwood-reblooms-street-crew'>>
+  <<set $_crew to maplebirch.get('StreetLife').crew>>
+  <<for $_person range $_crew.members>>
+    <span class='gold'><<= $_person.name>></span> | <<lanSwitch 'Cut' '分成'>> <<= $_person.cut>>%<br>
+    <<if $_person.available>>
+      <<capture $_person>>
+        <<for $_role range ['scout','carrier']>>
+          <<set $_label to $_role is 'scout' ? ['Lookout','望风'] : ['Porter','搬运']>>
+          <<capture $_role>>
+            <<icon `'street/' + $_role + '.png'`>>
+            <<if $_person.role is $_role>>
+              <span class='green'><<lanSwitch $_label[0] $_label[1]>></span>
+            <<else>>
+              <<lanLink $_label 'Deadwood Reblooms Street Crew'>><<run maplebirch.get('StreetLife').crew.assign($_person.id, $_role)>><</lanLink>>
+            <</if>> <<= Math.floor($_person[$_role] / 10)>>%
+          <</capture>>
+        <</for>>
+      <</capture>>
+    <<elseif $_person.held>><span class='red'><<lanSwitch 'In custody' '被拘留'>></span>
+    <<else>><span class='red'><<lanSwitch 'Injured' '受伤'>></span><</if>><br>
+  <</for>>
+  <<if $_crew.ready>>
+    <br><<lanSwitch 'Your share' '你的分成'>> <span class='gold'><<= 100 - $_crew.cut>>%</span>
+    <<if $_crew.familiar>> | <span class='teal'><<lanSwitch 'Old hands at working together' '老搭档'>></span><</if>><br>
+  <</if>>
+<</widget>>
