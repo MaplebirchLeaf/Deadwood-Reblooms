@@ -1,23 +1,14 @@
 import Clothes from './StreetLife/Clothes';
 import Combat from './StreetLife/Combat';
 import Grip from './StreetLife/Grip';
-import Inquiry from '../module/StreetLife/Inquiry';
 import Grant from './StreetLife/Grant';
 
 export default function StreetLife(core: typeof maplebirch): void {
   const { tool } = core;
-  Inquiry.register(core);
   Clothes(core);
   const street = core.get('StreetLife');
   if (!street) return;
-  // 0.5.14.7 新档已有分类罪案，却漏标版本，首次读档会被当作旧数值重建。
-  tool.macro.before(
-    'backComp',
-    () => {
-      if (V.objectVersion && !V.objectVersion.crime && V.crime?.events && typeof V.crime.assault?.current === 'number') V.objectVersion.crime = 1;
-    },
-    ':storyinit'
-  );
+  tool.macro.after('crimeDown', () => street.inquiry.prune());
   // 只在原版已投放通缉照的事件池内参与抽取，保留原有的海报和警察事件。
   tool.macro.after(
     'addevent',

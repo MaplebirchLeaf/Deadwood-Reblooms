@@ -18,22 +18,20 @@ const finding = 'deadwood-reblooms:finding';
 export default class Inquiry {
   public constructor(private readonly street: StreetLife) {}
 
-  public static register(core: typeof maplebirch): void {
-    // 停用街头后，原版审判还会读档内未清的案名。
-    core.tool.onInit(() => {
-      for (const { key, charge } of reports) Object.defineProperty(setup.crimeDescs, key, { configurable: true, enumerable: true, get: () => lanSwitch(...charge) });
-    });
-    // 原版 crimeDown 减少罪数却保留事件。按时间留下最近的案子，别在审判时列出比罪数更多的豪劫。
-    core.tool.macro.after('crimeDown', () => {
-      const events = V.crime.events;
-      const entries = reports.flatMap(({ key }) => (events[key] ?? []).map(({ date }: { date: number }) => ({ key, date })));
-      const excess = entries.length - C.crime.thieveryCount;
-      if (excess <= 0) return;
-      for (const { key } of entries.sort((a, b) => a.date - b.date).slice(0, excess)) {
-        if (events[key].length === 1) C.crime.clearEvents(null, key);
-        else events[key].shift();
-      }
-    });
+  public static charges(): void {
+    for (const { key, charge } of reports) Object.defineProperty(setup.crimeDescs, key, { configurable: true, enumerable: true, get: () => lanSwitch(...charge) });
+  }
+
+  // 原版 crimeDown 减少罪数却保留事件。审判时只列最近仍有效的案子。
+  public prune(): void {
+    const events = V.crime.events;
+    const entries = reports.flatMap(({ key }) => (events[key] ?? []).map(({ date }: { date: number }) => ({ key, date })));
+    const excess = entries.length - C.crime.thieveryCount;
+    if (excess <= 0) return;
+    for (const { key } of entries.sort((a, b) => a.date - b.date).slice(0, excess)) {
+      if (events[key].length === 1) C.crime.clearEvents(null, key);
+      else events[key].shift();
+    }
   }
 
   public get poster(): boolean {

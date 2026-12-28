@@ -1,4 +1,5 @@
 import type { Module } from '@scml-dol-maplebirch/types';
+import convertStreetLife from '@/migrations/StreetLife';
 import yaml from '@/assets/State/StreetLife.yaml';
 import reactions from '@/assets/StreetLife/reactions.yaml';
 import Reactions from './DeadwoodReblooms/Reactions';
@@ -50,7 +51,10 @@ export default class StreetLife implements Module {
   }
 
   public preInit(): void {
-    this.core.on(':variable', () => this.core.utils.fill(V, { StreetLife: this.defaults }));
+    this.core.on(':variable', source => {
+      if (source === 'backComp') convertStreetLife();
+      this.core.utils.fill(V, { StreetLife: this.defaults });
+    });
     this.core.npc.add({ nam: 'Wren' }, { important: () => C.npc.Wren.trust > 0 });
     this.core.npc.addStats({
       trust: {
