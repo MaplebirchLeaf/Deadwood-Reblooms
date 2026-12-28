@@ -29,12 +29,17 @@ export default class Vault {
     );
   }
 
+  public get lookout(): number {
+    return this.raids.street.price(50000, 'pub');
+  }
+
   public get packing() {
     const finance = this.raids.street.core.get('Finance')!;
     const factory = finance.industry.owned.some(item => item.ready_day <= Math.floor(Time.days) && !item.wage_arrears && !item.overhead_arrears && item.lines.includes('packaging'));
     const advance = this.raids.past('box') !== 'marlow';
-    const price = (factory ? 150000 : 300000) - (advance ? 50000 : 0);
-    return { factory, price, payable: finance.payment.canPay(price, 'pub') };
+    const cost = (factory ? 150000 : 300000) - (advance ? 50000 : 0);
+    const price = this.raids.street.price(cost, 'pub');
+    return { factory, cost, price, payable: V.money >= price };
   }
 
   // 只用商业街停着的空车。选车时按满载验油，撤离按实际装车的袋数走原版行程。
@@ -69,9 +74,9 @@ export default class Vault {
     const known = this.known;
     if (raid.car && !this.cars.some(entry => entry.car.id === raid.car)) delete raid.car;
     if (quiet) {
-      const { price, payable } = this.packing;
+      const { cost, payable } = this.packing;
       if (!payable) return;
-      wiki.wikifyEval(`<<money -${price} 'pub'>>`);
+      wiki.wikifyEval(`<<money -${cost} 'pub' \`{cashOnly:true}\`>>`);
     }
     if (known) {
       if (warn) wiki.wikifyEval('<<deadwood-reblooms-adrian-unease 2>><<stress -4>>');
@@ -127,15 +132,14 @@ export default class Vault {
     const transport = this.raids.street.core.get('Transport');
     const car = raid.car && transport?.garage.get(raid.car, 'high');
     const trip = car && this.leg(car, raid.gross! / this.bag);
-    if (transport && car && trip) {
-      if (!transport.travel.move(car, trip)) return this.raids.cancel();
-    } else {
+    if (!trip) {
       delete raid.car;
       raid.gross = Math.min(4 * this.bag, raid.gross!);
-      this.raids.street.core.SugarCube.Wikifier.wikifyEval('<<pass 5>>');
-      if (V.nextPassage || V.nextPassageCheck) return this.raids.cancel();
     }
+    // 已甩掉保安，同伙接手金条。途中强制转场只中断玩家的行程，分成留在兰德里处。
     this.raids.secure(raid.rescued === false ? 'short' : 'crew', raid.gross! / 100);
+    if (transport && car && trip) transport.travel.move(car, trip);
+    else this.raids.street.core.SugarCube.Wikifier.wikifyEval('<<pass 5>>');
   }
 
   public debug(_id: Id, variant: string): string {

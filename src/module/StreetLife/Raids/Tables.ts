@@ -57,6 +57,7 @@ export default class Tables {
     const dealer = seen.includes('dealer');
     const full = receipt && dealer;
     const amount = full ? 300000 : 60000;
+    const owed = amount - amount / 6;
     const looking = (last === 'ticket' || last === 'dealer' || last === 'cashier') && !full;
     const paid = last === 'staff' || last === 'share' || last === 'kept' || last === 'repaid';
     return {
@@ -68,7 +69,8 @@ export default class Tables {
       dealer: looking && !dealer && late,
       agree: looking && (receipt || dealer) && late,
       divide: !paid && late && (full || last === 'agreed'),
-      owed: amount - amount / 6
+      owed,
+      repayment: street.price(owed, 'pub')
     };
   }
 
@@ -76,20 +78,28 @@ export default class Tables {
     const claim = this.claim;
     if (!claim || V.passage !== 'Deadwood Reblooms Street Gold Claim') return;
     const { last, cashier, dealer, agree, divide, owed, amount } = claim;
-    const allowed = { ticket: !last, cashier, dealer, agreed: agree, share: divide, staff: divide, kept: divide, repaid: last === 'kept' && V.money >= owed };
+    const allowed = { ticket: !last, cashier, dealer, agreed: agree, share: divide, staff: divide, kept: divide, repaid: last === 'kept' && V.money >= claim.repayment };
     const { core } = this.raids.street;
     if (!allowed[choice] || !core.npc.memory('Marlow').record(ticket, undefined, choice)) return;
     const { Wikifier } = core.SugarCube;
     if (choice === 'share') Wikifier.wikifyEval(`<<money ${amount / 6} 'pub'>>`);
     if (choice === 'kept') Wikifier.wikifyEval(`<<money ${amount} 'pub'>><<crimeUp ${amount === 300000 ? 3000 : 1500} 'thievery'>>`);
-    if (choice === 'repaid') Wikifier.wikifyEval(`<<money ${-owed} 'pub'>>`);
+    if (choice === 'repaid') Wikifier.wikifyEval(`<<money ${-owed} 'pub' \`{cashOnly:true}\`>>`);
   }
 
-  public raid(route: 'dealer' | 'quiet' | 'rush'): void {
+  public raid(route: 'dealer' | 'quiet' | 'rush'): boolean {
     const raid = V.StreetLife.raid;
-    if (raid?.id !== 'casino' || raid.step !== 'door') return;
+    if (raid?.id !== 'casino' || raid.step !== 'door' || raid.stage) return false;
     const { core } = this.raids.street;
-    const casino = core.get('Finance')!.casino;
+    core.SugarCube.Wikifier.wikifyEval(route === 'rush' ? '<<pass 1>>' : '<<pass 5>>');
+    const casino = core.get('Finance')?.casino;
+    if (V.StreetLife.raid !== raid) return false;
+    if (!this.raids.street.available || !casino?.available) {
+      raid.step = 'plan';
+      delete raid.extra;
+      delete raid.wren;
+      return false;
+    }
     if (route === 'dealer' && core.npc.memory('Marlow').add('deadwood-reblooms:deceived')) C.npc.Marlow.love = Math.max(0, C.npc.Marlow.love - 4);
     raid.route = route;
     raid.alarm = route === 'rush' || (route === 'quiet' && !this.raids.check(this.difficulty)) ? 1 : 0;
@@ -99,6 +109,7 @@ export default class Tables {
     V.Finance.casino.suspicion = 100;
     casino.leave();
     core.SugarCube.Wikifier.wikifyEval('<<crimeUp 3000 "thievery" "deadwood-reblooms:casino">>' + (route === 'rush' ? '<<crimeUp 500 "destruction">>' : ''));
+    return true;
   }
 
   public finish(result: 'warned' | 'saved' | 'abandoned'): void {

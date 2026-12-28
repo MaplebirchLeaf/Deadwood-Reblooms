@@ -60,10 +60,10 @@
 <<if !_job.drilled and Time.betweenHours(9,16,30)>>
   <<icon 'street/carrier.png'>><<lanLink ['Practise with the trolley (0:30)', '用推车排练一遍 (0:30)'] 'Deadwood Reblooms Street Bank Yard'>><<set _job.drilled to true>><<pass 30>><</lanLink>><br>
 <</if>>
-<<if _raids.street.mickey and !_job.mickey and (_raids.past('van') is 'alarm' or _raids.past('files') is 'missing') and maplebirch.get("Finance").payment.canPay(50000, "pub")>>
+<<if _raids.street.mickey and !_job.mickey and (_raids.past('van') is 'alarm' or _raids.past('files') is 'missing') and $money gte _vault.lookout>>
   <<icon 'street/scout.png'>><<lanLink ['Hire Mickey to watch the guards', '请米奇盯着保安'] 'Deadwood Reblooms Street Bank Yard'>>
-    <<if !_job.mickey>><<set _job.mickey to true>><<money -50000 'pub'>><</if>>
-  <</lanLink>> - <<printmoney 50000>><br>
+    <<if !_job.mickey and $money gte _vault.lookout>><<money -50000 'pub' `{cashOnly:true}`>><<set _job.mickey to true>><</if>>
+  <</lanLink>> - <<printmoney _vault.lookout>><br>
 <</if>>
 <<for _option range _cars>>
   <<if _option.car.id isnot _job.car>>
@@ -88,6 +88,7 @@
   <<= _vault.lines.line(['Adrian'], 'recognise', Memories.Adrian.has('romance') ? 'close' : 'default')>><br>
 <</if>>
 <<if _cases.factory>><<lanSwitch 'Your factory makes the cases at <span class="green">half price</span>.' '自家工厂能以<span class="green">半价</span>供应货箱。'>><br><</if>>
+<span class='lblue'><<lanSwitch 'Cash only.' '只收现金。'>></span><br>
 <br>
 <<if _cases.payable>>
   <<lanLink ['Go through the loading bay (0:05)', '从装卸口进去 (0:05)'] 'Deadwood Reblooms Street Bank Lock'>><<run _vault.enter(true, false)>><</lanLink>> - <<printmoney _cases.price>>
@@ -182,11 +183,11 @@
   <<else>>
     <<lanSwitch 'The lights change. You cross with the rest of the crowd.' '绿灯亮起。你跟着人群过了街。'>>
   <</if>><br><br>
-  <<lanLink ['Head for Elk Street', '前往麋鹿街'] 'Elk Street'>><<run _vault.leave()>><</lanLink>>
+  <<lanLink ['Get the gold to the crew and head for Elk Street', '把金条交给同伙，前往麋鹿街'] 'Elk Street'>><<run _vault.leave()>><</lanLink>>
 <</if>>
 
 :: Deadwood Reblooms Street Bank Clear
 <<effects>>
 <<deadwood-reblooms-vault-scene 'clear'>><<if !_job>><<exit>><</if>>
 <<lanSwitch 'You double back to the loading bay. The others are waiting on the far side of the road.' '你绕回装卸口。同伙正在马路对面等你。'>><br><br>
-<<lanLink ['Head for Elk Street', '前往麋鹿街'] 'Elk Street'>><<set _job.step to 'escape'>><<run _vault.leave()>><</lanLink>>
+<<lanLink ['Get the gold to the crew and head for Elk Street', '把金条交给同伙，前往麋鹿街'] 'Elk Street'>><<set _job.step to 'escape'>><<run _vault.leave()>><</lanLink>>

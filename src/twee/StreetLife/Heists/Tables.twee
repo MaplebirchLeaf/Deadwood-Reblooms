@@ -113,10 +113,10 @@
     <<lanSwitch 'You slide the lot back. An older woman counts out six equal piles. “Now you can afford a night off,” she tells the man in green.' '你把钱全推了回去。一个上了年纪的女人把钱分成六摞，朝穿绿夹克的男人抬了抬下巴。“这下舍得歇一晚上了吧？”'>>
   <<case 'kept'>>
     <<lanSwitch 'Marlow taps the empty tray. “I counted that money out in front of all six of them.” The man in green holds out the tray. “Keep my share. Where’s theirs?”' '马洛敲了敲空托盘。“这钱我可是当着他们六个人的面数的。”穿绿夹克的男人把托盘伸到你面前。“我那份归你。他们的呢？”'>><br><br>
-    <<if $money gte _claim.owed>>
-      <<icon 'street/payout-tray.png'>><<lanLink ['Pay back the other five', '把钱还给另外五人'] $passage>><<run _tables.settle('repaid')>><</lanLink>> | <<printmoney _claim.owed>>
+    <<if $money gte _claim.repayment>>
+      <<icon 'street/payout-tray.png'>><<lanLink ['Pay back the other five', '把钱还给另外五人'] $passage>><<run _tables.settle('repaid')>><</lanLink>> | <<printmoney _claim.repayment>>
     <<else>>
-      <span class='red'><<lanSwitch 'You need ' '还清这笔钱需要 '>><<printmoney _claim.owed>><<lanSwitch ' in cash.' ' 现金。'>></span>
+      <span class='red'><<lanSwitch 'You need ' '还清这笔钱需要 '>><<printmoney _claim.repayment>><<lanSwitch ' in cash.' ' 现金。'>></span>
     <</if>>
   <<case 'repaid'>>
     <<lanSwitch 'Marlow watches them count it twice. Only one of the five looks up to thank you.' '马洛看着他们把钱数了两遍。五个人里，只有一个抬头跟你说了声谢谢。'>>
@@ -224,15 +224,15 @@
 <</if>><br><br>
 <<if _shift>>
   <<lanLink ['Take the tray and walk in (0:05)', '接过托盘混进去 (0:05)'] 'Deadwood Reblooms Street Dock Combat'>>
-    <<run _jobs.tables.raid('dealer')>><<pass 5>><<deadwood-reblooms-raid-combat 'chase' 'Deadwood Reblooms Street Shutter' `!_raid.extra`>>
+    <<if _jobs.tables.raid('dealer')>><<deadwood-reblooms-raid-combat 'chase' 'Deadwood Reblooms Street Shutter' `!_raid.extra`>><</if>>
   <</lanLink>><<crime 'thievery'>><<llove 'Marlow'>><br>
 <</if>>
 <<set $skulduggerydifficulty to _jobs.tables.difficulty>>
 <<lanLink ['Slip in through the service door (0:05)', '溜进侧门 (0:05)'] 'Deadwood Reblooms Street Dock Combat'>>
-  <<run _jobs.tables.raid('quiet')>><<pass 5>><<deadwood-reblooms-raid-combat `_raid.alarm ? 'fight' : 'chase'` 'Deadwood Reblooms Street Shutter' `_raid.alarm ? _raid.extra : !_raid.extra`>>
+  <<if _jobs.tables.raid('quiet')>><<deadwood-reblooms-raid-combat `_raid.alarm ? 'fight' : 'chase'` 'Deadwood Reblooms Street Shutter' `_raid.alarm ? _raid.extra : !_raid.extra`>><</if>>
 <</lanLink>><<skulduggerydifficulty>><<crime 'thievery'>><br>
 <<lanLink ['Kick the door in (0:01)', '踹门闯入 (0:01)'] 'Deadwood Reblooms Street Dock Combat'>>
-  <<run _jobs.tables.raid('rush')>><<pass 1>><<deadwood-reblooms-raid-combat 'fight' 'Deadwood Reblooms Street Shutter' _raid.extra>>
+  <<if _jobs.tables.raid('rush')>><<deadwood-reblooms-raid-combat 'fight' 'Deadwood Reblooms Street Shutter' _raid.extra>><</if>>
 <</lanLink>><<crime 'thievery'>><<crime 'destruction'>><br>
 <<lanLink ['Warn Marlow', '提醒马洛有人要抢钱'] 'Deadwood Reblooms Street House Cut'>><<run _jobs.tables.finish('warned')>><</lanLink>><<glove 'Marlow'>><<llove 'Wren'>><br><br>
 <<getouticon>><<lanLink ['Call it off', '收手'] 'Deadwood Reblooms Finance Casino'>><<run _jobs.cancel()>><<endevent>><</lanLink>>
