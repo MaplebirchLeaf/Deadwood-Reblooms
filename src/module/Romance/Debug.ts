@@ -49,9 +49,9 @@ function clock(scene: string, time: number) {
   if (scene === 'whitneyPark') Weather.set('lightPrecipitation', true, 120);
   if (scene === 'rain') Weather.set('heavyPrecipitation', true, 90);
   if (scene === 'meteor') {
-    const { year, month, day, midnight, timeStamp } = Time.date;
+    const { timeStamp } = Time.date;
     V.options.maplebirch.CelestialAnomalies.MeteorShower = true;
-    V.CelestialAnomalies.stored.meteor_shower = [{ date: { year, month, day, midnight: midnight.timeStamp }, start: timeStamp - 300, end: timeStamp + 7200 }];
+    V.CelestialAnomalies.stored.meteor_shower = [{ start: timeStamp - 300, end: timeStamp + 7200 }];
   }
 }
 
@@ -583,6 +583,7 @@ export default function preview(scene: string): string | undefined {
   if (kylar || bully)
     keys.push('kylar', 'whitney', 'whitneyromance', 'prison', 'undergroundbrothel', 'whitneyReunionScene', 'skulduggery', 'wardrobes', 'wardrobe_location', 'worn', 'per_npc', 'schoolday');
   if (scene === 'meteor') keys.push('options');
+  if (scene === 'dream') keys.push('nightmaresSeen', 'nightmareTimer', 'nightmareNext', 'nightmareRedirect', 'activeNightmare', 'nightmareExit', 'feats');
   if (rent) keys.push('moneyStats', 'home_event_count', 'home_event_timer', 'feats', 'hoursGoneFromHome', 'childRecords', 'babyIntros', 'pregnancyStats');
   if (uprising) {
     keys.push(
@@ -635,6 +636,7 @@ export default function preview(scene: string): string | undefined {
       if (scene === 'kylarStalk' && V.stalk && V.NPCList[0]?.fullDescription === 'Kylar') maplebirch.SugarCube.Wikifier.wikifyEval('<<endcombat>>');
       if (scene === 'canteen' && V.combat === 1 && V.NPCList[0]?.fullDescription === 'Sydney') maplebirch.SugarCube.Wikifier.wikifyEval('<<endcombat>>');
       if (uprising && V.combat === 1 && V.phase === 'robin-reckoning-fight') maplebirch.SugarCube.Wikifier.wikifyEval('<<endcombat>>');
+      if (scene === 'dream' && V.Romance.robin.temple.secret.dream.active) maplebirch.SugarCube.Wikifier.wikifyEval("<<deadwood-reblooms-secret-dream-wake 'interrupted'>>");
       if (kylar && V.Romance.kylar.lost_lamb.active) maplebirch.SugarCube.Wikifier.wikifyEval('<<unfreezePlayerStats>><<canvas-model-override "clear">>');
       for (const key of keys) if (!Object.hasOwn(before, key)) delete V[key];
       Object.assign(V, before);

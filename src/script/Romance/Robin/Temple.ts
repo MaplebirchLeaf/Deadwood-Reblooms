@@ -52,7 +52,6 @@ export default function RobinTemple(core: typeof maplebirch): void {
   tool.inject({
     locationPassage: {
       Temple: [
-        { src: '<<templeicon "pray">>', applybefore: "<<set _temple_menu to 'pray'>>", expected: 1 },
         // 原版先过一小时再进入弥撒正文，入场时记录同场者，跨过 13:00 也不丢失本场叙事。
         {
           srcmatchgroup: /\|Temple Mass(?: Angel| Fallen Angel| Demon)?\]\]>>/g,
@@ -77,14 +76,6 @@ export default function RobinTemple(core: typeof maplebirch): void {
         {
           src: '<<if !_sydneyStatus.includes("pure")>>',
           to: '<<if $Romance?.robin?.temple?.temple_promised is "Robin">><<deadwood-reblooms-robin-temple-promise-blocked>><<sydneyOptions>><<elseif !_sydneyStatus.includes("pure")>>',
-          expected: 1
-        }
-      ],
-      'Adult Shop Approach Sydney': [
-        // 普通交谈已有返回。散场或赶演出时补上缺少的店内出口。
-        {
-          srcmatch: /(<<sydneyOptions>>)(?:\s*<<link \[\[[^|\]\r\n]+\|Adult Shop\]\]>><<\/link>>)?(?=\s*$)/,
-          to: '$1\n<<if _sydney_location is "home" or (_sydney_location is "englishPlay" and $englishPlayRoles.Player isnot "none")>><<getouticon>><<lanLink ["Back", "返回"] "Adult Shop">><<endevent>><<set $eventskip to 1>><</lanLink>><br><</if>>',
           expected: 1
         }
       ],

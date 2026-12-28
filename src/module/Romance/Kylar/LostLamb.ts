@@ -56,22 +56,6 @@ export interface LostLambState {
   sydney_return?: string;
 }
 
-/** 模块关闭后仍能恢复梦中存档，与正常醒来共用同一条恢复路径。 */
-export function restore(core: typeof maplebirch): void {
-  const dream = V.Romance?.kylar?.lost_lamb;
-  if (!dream?.active || V.replayScene) return;
-  if (core.SugarCube.State.passage === 'Deadwood Reblooms Lost Lamb Memory' && core.get('Romance')?.kylar.lostLamb.active) return;
-  const progress = clone(dream);
-  // unfreeze 会还原 Romance，因此要从现实存档重新取得状态，再放回演绎进度。
-  new core.SugarCube.Wikifier(null, '<<unfreezePlayerStats>><<canvas-model-override "clear">>');
-  const kylar = V.Romance?.kylar;
-  if (!kylar) return;
-  const firstEnding = progress.ending && !kylar.lost_lamb?.endings.includes(progress.ending);
-  progress.active = false;
-  kylar.lost_lamb = progress;
-  T.lost_lamb_scar = Boolean(firstEnding && progress.ending === 'main');
-}
-
 /** 使用原版演绎冻结机制，进度在恢复真实存档后单独保留。 */
 export default class LostLamb {
   private readonly scenes: Record<string, LostLambScene>;
@@ -193,10 +177,6 @@ export default class LostLamb {
     return !this.active && Boolean(this.scene) && !V.Romance.kylar.lost_lamb.ending;
   }
 
-  public loadInit(): void {
-    if (this.active) this.sync();
-  }
-
   public begin(): boolean {
     const dream = V.Romance.kylar.lost_lamb;
     if (!this.available || this.active) return false;
@@ -291,7 +271,7 @@ export default class LostLamb {
     return targets.every(id => Object.hasOwn(this.scenes, id) && (!this.scenes[id].gate || this.mainReady));
   }
 
-  private sync(): void {
+  public sync(): void {
     Time.setDate(new DateTime(V.Romance.kylar.lost_lamb.date));
     V.location = 'kylar_manor';
     V.outside = this.scene?.outside ? 1 : 0;

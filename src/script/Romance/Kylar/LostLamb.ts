@@ -1,12 +1,7 @@
-import { restore } from '../../../module/Romance/Kylar/LostLamb';
-
 export default function LostLamb(core: typeof maplebirch): void {
   const { tool } = core;
 
-  // 独立于模块开关注册，在新页面正文前恢复梦中存档。
-  tool.addTo('Header', () => restore(core));
-  const lamb = core.get('Romance')?.kylar.lostLamb;
-  if (!lamb) return;
+  const lamb = core.get('Romance')!.kylar.lostLamb;
 
   // 梦中的日志有独立内容，离开梦境后交回原版。
   tool.wrap(

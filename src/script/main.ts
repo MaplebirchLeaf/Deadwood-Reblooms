@@ -25,7 +25,7 @@ if (maplebirch.get('CelestialAnomalies')) CelestialAnomalies(maplebirch);
 if (maplebirch.get('Breakthroughs')) Breakthroughs(maplebirch);
 if (maplebirch.get('Finance')) Finance(maplebirch);
 if (maplebirch.get('LifeSimulation')) LifeSimulation(maplebirch);
-if (maplebirch.get('Romance')) Romance(maplebirch);
+Romance(maplebirch);
 if (maplebirch.get('Temple')) Temple(maplebirch);
 if (maplebirch.get('MoreTransformations')) MoreTransformations(maplebirch);
 if (maplebirch.get('Countryside')) Countryside(maplebirch);

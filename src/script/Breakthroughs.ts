@@ -5,7 +5,6 @@ import Beauty from './Breakthroughs/Beauty';
 import Deviancy from './Breakthroughs/Deviancy';
 import Trinity from './Breakthroughs/Trinity';
 import Exhibitionism from './Breakthroughs/Exhibitionism';
-import OrphanEvents from './Breakthroughs/OrphanEvents';
 import PenisSize from './Breakthroughs/PenisSize';
 import Physique from './Breakthroughs/Physique';
 import Promiscuity from './Breakthroughs/Promiscuity';
@@ -50,8 +49,17 @@ export default function (maplebirch: typeof window.maplebirch) {
       effect: `<<set $Breakthroughs.lock.${id} to true, $Breakthroughs.traits.${id} to true>>`
     });
   }
+  const events = ['doctor', 'judge', 'masturbation', 'erection'];
+  const cases = events.map((event, i) => `<<case ${16 + i}>><<deadwood-reblooms-orphan-event "${event}">>`);
   maplebirch.tool.inject({
     widgetPassage: {
+      'Widgets Home Events': [
+        {
+          src: 'random(1, 15)>>',
+          to: `random(1, ${15 + events.length})>>${cases.join('')}`,
+          expected: 1
+        }
+      ],
       'Widgets Attitudes': [{ src: '<<if $attitudesControl.unlockHypnosis>>', applybefore: '<<deadwood-reblooms-breakthrough-attitudes>>\n\t\t\t', expected: 1 }]
     }
   });
@@ -62,7 +70,6 @@ export default function (maplebirch: typeof window.maplebirch) {
   Deviancy(maplebirch);
   Trinity(maplebirch);
   Exhibitionism(maplebirch);
-  OrphanEvents(maplebirch);
   PenisSize(maplebirch);
   Physique(maplebirch);
   Promiscuity(maplebirch);

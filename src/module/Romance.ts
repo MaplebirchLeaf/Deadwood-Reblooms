@@ -25,7 +25,7 @@ class Romance implements Module {
     this.kylar = new Kylar(core);
   }
   public loadInit(): void {
-    if (V.Romance) this.kylar.lostLamb.loadInit();
+    if (V.Romance && this.kylar.lostLamb.active) this.kylar.lostLamb.sync();
   }
   public preInit(): void {
     this.core.on(':variable', source => {

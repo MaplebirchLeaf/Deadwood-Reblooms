@@ -5,7 +5,7 @@ export default function Duties(core: typeof maplebirch): void {
   const { duties } = core.get('Temple')!;
 
   Combat(core);
-  tool.addTo('CustomLinkZone', { widget: [-1, 'deadwood-reblooms-temple-duty-link'], passage: 'Temple Jordan' });
+  tool.addTo('CustomLinkZone', { widget: [-1, 'deadwood-reblooms-temple-duty-link'], passage: 'Temple Jordan' }, { widget: [-1, 'deadwood-reblooms-temple-ritual-lake-link'], passage: 'Lake Shore' });
   tool.addTo('Journal', 'deadwood-reblooms-temple-journal');
 
   tool.addTo(
@@ -61,7 +61,6 @@ export default function Duties(core: typeof maplebirch): void {
           ]
         ])
       ),
-      'Lake Shore': [{ src: '<<foresticon>>', applybefore: '<<deadwood-reblooms-temple-ritual-lake-link>>', expected: 1 }],
       'Temple Cloister': [
         {
           src: '<<templeicon "scriptorium">>',
@@ -77,7 +76,6 @@ export default function Duties(core: typeof maplebirch): void {
           expected: 1
         }
       ],
-      'Soup Kitchen': [{ src: '<<wolficon>>', applybefore: '<br>', expected: 1 }],
       'Temple Prayer Entrance': [{ src: '<<if $historytrait gte 3>>', applybefore: '<<deadwood-reblooms-temple-priest-prayer>>', expected: 1 }],
       "Robin's Room Entrance": [
         {

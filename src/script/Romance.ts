@@ -7,6 +7,19 @@ import Sydney from './Romance/Sydney';
 
 export default function Romance(maplebirch: typeof window.maplebirch): void {
   const { tool } = maplebirch;
+  const romance = maplebirch.get('Romance');
+  // 读档时恋人模块可能已关闭。只有正在演绎的两类梦境需要解冻。
+  tool.addTo('Header', () => {
+    if (!V.Romance || V.replayScene) return;
+    const { passage } = maplebirch.SugarCube.State;
+    if (V.Romance.kylar?.lost_lamb?.active && !(passage === 'Deadwood Reblooms Lost Lamb Memory' && romance?.kylar.lostLamb.active)) {
+      return '<<deadwood-reblooms-lost-lamb-wake>>';
+    }
+    if (V.Romance.robin?.temple?.secret?.dream?.active && !(romance && passage.startsWith('Deadwood Reblooms Robin Temple Dream '))) {
+      return "<<deadwood-reblooms-secret-dream-wake 'interrupted'>>";
+    }
+  });
+  if (!romance) return;
   Traits(maplebirch);
   Robin(maplebirch);
   Sydney(maplebirch);
@@ -34,12 +47,11 @@ export default function Romance(maplebirch: typeof window.maplebirch): void {
   });
   tool.addTo('BeforeLinkZone', { widget: 'deadwood-reblooms-robin-savings', passage: "Robin's Room Entrance" });
 
-  const { scenes } = maplebirch.get('Romance')!;
   maplebirch.get('DeadwoodReblooms')!.debug.register('Romance', {
     title: ['Romance', '恋人'],
     traits: "<<deadwood-reblooms-debug-romance 'traits'>>",
     journal: "<<run maplebirch.get('Romance').preview('journal')>>",
-    tests: Object.entries(scenes).flatMap<[string, string, string]>(([id, [en, cn, target, , ...required]]) => {
+    tests: Object.entries(romance.scenes).flatMap<[string, string, string]>(([id, [en, cn, target, , ...required]]) => {
       if (required.some(name => !maplebirch.get(name))) return [];
       const group = id.startsWith('kylar')
         ? ['Kylar', '凯拉尔']

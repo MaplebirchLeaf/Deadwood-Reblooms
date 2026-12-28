@@ -71,7 +71,10 @@ export default class NPCSidebarPortrait implements Module {
   }
 
   public preInit(): void {
-    this.core.tool.inject({
+    const { tool } = this.core;
+    tool.addTo('BeforeLinkZone', { widget: 'deadwood-reblooms-hound-mask', passage: 'Skyscraper Ruin' });
+    tool.addTo('CustomLinkZone', { widget: [-1, 'deadwood-reblooms-priest-robe'], passage: 'Temple Jordan Peek' });
+    tool.inject({
       widgetPassage: {
         'Gwylan Widgets': [
           {
@@ -82,8 +85,6 @@ export default class NPCSidebarPortrait implements Module {
         ]
       },
       locationPassage: {
-        'Skyscraper Ruin': [{ src: '<<link [[', applybefore: '<<deadwood-reblooms-hound-mask>>', expected: 1 }],
-        'Temple Jordan Peek': [{ src: '<<set $skulduggerydifficulty to 500>>', applybefore: '<<deadwood-reblooms-priest-robe>>', expected: 1 }],
         'Temple Jordan Sneak': [{ src: '<<if $skulduggerysuccess is 1>>', applyafter: "<<deadwood-reblooms-priest-robe 'stolen'>>", expected: 1 }]
       }
     });

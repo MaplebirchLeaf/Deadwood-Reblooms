@@ -1,3 +1,4 @@
+import { outdoors } from '@/script/DeadwoodReblooms/Locations';
 import Orphanage from './Robin/Orphanage';
 import Rescue from './Robin/Rescue';
 import RobinTemple from './Robin/Temple';
@@ -23,12 +24,7 @@ export default function (maplebirch: typeof window.maplebirch): void {
         size: 4,
         intensity: 0.8
       },
-      weather: {
-        fogDistributionCurve: 1,
-        rainSplashEnabled: true,
-        fogEnabled: true,
-        groundBounds: { splashes: { top: 4, bottom: 0 }, fog: { top: 19, bottom: 0 } }
-      }
+      weather: outdoors
     },
     { overwrite: true }
   );
