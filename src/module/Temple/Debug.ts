@@ -194,6 +194,9 @@ export default class TempleDebug {
         Memories.River.add('firstSoupKitchenMeeting');
         return 'Soup Kitchen';
       case 'archive':
+        duties.bishop = 'accepted';
+        duties.archive.topics.push('deliveries');
+        duties.rewards.push('crate');
         return 'Temple Scriptorium';
       case 'patrol':
         duties.patrol = { from: 'Temple Cloister', day: this.temple.duties.watchDay ?? Math.floor(Time.days), danger: true, partner: '', stage: 'ready' };
