@@ -101,8 +101,8 @@ export default class Debug {
 
   public static init(maplebirch: MaplebirchCore): void {
     // 测试范围只跟随当前场景，不写进存档。
-    $(document).on(':passagestart.deadwood-reblooms-debug', () => {
-      if (this.scene && (!V.debug || !this.scene.passages.test(maplebirch.SugarCube.State.passage))) this.stop();
+    maplebirch.on(':passagestart', passage => {
+      if (this.scene && (!V.debug || !this.scene.passages.test(passage.title))) this.stop();
     });
     // 同一预览中存读档仍能还原现场。载入其他存档时丢弃快照。
     maplebirch.on(':onSave', ({ saveObj }) => {

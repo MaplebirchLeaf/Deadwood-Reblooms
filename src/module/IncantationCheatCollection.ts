@@ -9,33 +9,6 @@ interface Cheat {
   favorite?: boolean;
 }
 
-function commandType(code: string): Cheat['type'] {
-  return code.startsWith('<<') ? 'twine' : 'javascript';
-}
-
-function decode(text: string): Cheat[] {
-  const rows: unknown = JSON.parse(LZString.decompressFromBase64(text.trim()) ?? 'null');
-  const commands = new Map<string, Cheat>();
-  if (!Array.isArray(rows)) return [];
-  for (const row of rows) {
-    if (typeof row?.name !== 'string' || typeof row.code !== 'string') continue;
-    const name = row.name.trim();
-    const code = row.code.trim();
-    if (!name || !code || commands.has(name)) continue;
-    const type = row.type === 'twine' || row.type === 'javascript' ? row.type : commandType(code);
-    commands.set(name, { name, code, type, favorite: Boolean(row.favorite) });
-  }
-  return [...commands.values()];
-}
-
-function action(text: string, color: string, click: () => void): HTMLAnchorElement {
-  const link = document.createElement('a');
-  link.className = `macro-link link-internal ${color}`;
-  link.textContent = text;
-  $(link).ariaClick({ role: 'button' }, click);
-  return link;
-}
-
 export default class IncantationCheatCollection implements Module {
   public constructor(private readonly core: typeof maplebirch) {
     this.core.once(':indexedDB', () => this.core.idb('cheats', { keyPath: 'name' }));
@@ -92,6 +65,33 @@ class CheatPanel {
     };
   }
 
+  private type(code: string): Cheat['type'] {
+    return code.startsWith('<<') ? 'twine' : 'javascript';
+  }
+
+  private decode(text: string): Cheat[] {
+    const rows: unknown = JSON.parse(LZString.decompressFromBase64(text.trim()) ?? 'null');
+    const commands = new Map<string, Cheat>();
+    if (!Array.isArray(rows)) return [];
+    for (const row of rows) {
+      if (typeof row?.name !== 'string' || typeof row.code !== 'string') continue;
+      const name = row.name.trim();
+      const code = row.code.trim();
+      if (!name || !code || commands.has(name)) continue;
+      const type = row.type === 'twine' || row.type === 'javascript' ? row.type : this.type(code);
+      commands.set(name, { name, code, type, favorite: Boolean(row.favorite) });
+    }
+    return [...commands.values()];
+  }
+
+  private link(text: string, color: string, click: () => void): HTMLAnchorElement {
+    const link = document.createElement('a');
+    link.className = `macro-link link-internal ${color}`;
+    link.textContent = text;
+    $(link).ariaClick({ role: 'button' }, click);
+    return link;
+  }
+
   private notify(success: boolean, text: string): void {
     clearTimeout(this.timer);
     this.status.classList.toggle('green', success);
@@ -142,7 +142,7 @@ class CheatPanel {
     if (!name || !code) return this.notify(false, this.core.t('deadwood-reblooms:cheats.missingFields'));
     if (name !== this.editing && this.items.some(item => item.name === name)) return this.notify(false, this.core.t('deadwood-reblooms:cheats.duplicateName'));
     const previous = this.items.find(item => item.name === this.editing);
-    const item = { name, code, type: commandType(code), favorite: Boolean(previous?.favorite) };
+    const item = { name, code, type: this.type(code), favorite: Boolean(previous?.favorite) };
     await this.write(async store => {
       if (previous?.name === name) return store.put(item);
       if (previous) await store.delete(previous.name);
@@ -167,15 +167,15 @@ class CheatPanel {
     card.className = 'settingsToggleItem';
     const favorite = document.createElement('span');
     favorite.className = 'right';
-    const star = action(item.favorite ? '★' : '☆', item.favorite ? 'gold' : 'blue', () => this.write(store => store.put({ ...item, favorite: !item.favorite })));
+    const star = this.link(item.favorite ? '★' : '☆', item.favorite ? 'gold' : 'blue', () => this.write(store => store.put({ ...item, favorite: !item.favorite })));
     star.title = this.core.t(item.favorite ? 'deadwood-reblooms:cheats.unstar' : 'deadwood-reblooms:cheats.star');
     favorite.append(star);
-    const name = action(item.name, 'strawberry', () => this.edit(this.editing === item.name ? undefined : item));
+    const name = this.link(item.name, 'strawberry', () => this.edit(this.editing === item.name ? undefined : item));
     const preview = document.createElement('code');
     preview.className = 'p-2 my-2';
     preview.dataset.type = item.type === 'twine' ? 'Twine' : 'JS';
     preview.textContent = item.code.length > 50 ? item.code.slice(0, 50) + '...' : item.code;
-    const execute = action(this.core.t('execute').toUpperFirst(), 'teal', () => {
+    const execute = this.link(this.core.t('execute').toUpperFirst(), 'teal', () => {
       const { success } = this.core.tool.console.execute(item.type, item.code);
       this.notify(success, this.core.t(success ? 'deadwood-reblooms:cheats.executed' : 'deadwood-reblooms:cheats.executeFailed'));
     });
@@ -183,7 +183,7 @@ class CheatPanel {
     if (!item.favorite) {
       card.append(
         ' | ',
-        action(this.core.t('delete').toUpperFirst(), 'red', () => {
+        this.link(this.core.t('delete').toUpperFirst(), 'red', () => {
           this.confirm(card, String.format(this.core.t('deadwood-reblooms:cheats.confirmDelete'), item.name), () => this.write(store => store.delete(item.name)), preview);
         })
       );
@@ -198,9 +198,9 @@ class CheatPanel {
     card.replaceChildren(prompt);
     if (preview) card.append(preview);
     card.append(
-      action(this.core.t('confirm').toUpperFirst(), 'teal', accept),
+      this.link(this.core.t('confirm').toUpperFirst(), 'teal', accept),
       ' | ',
-      action(this.core.t('cancel').toUpperFirst(), 'blue', () => this.render())
+      this.link(this.core.t('cancel').toUpperFirst(), 'blue', () => this.render())
     );
   }
 
@@ -234,7 +234,7 @@ class CheatPanel {
   private async import(file: File): Promise<void> {
     let items: Cheat[];
     try {
-      items = file.name.toLowerCase().endsWith('.cheat') ? decode(await file.text()) : [];
+      items = file.name.toLowerCase().endsWith('.cheat') ? this.decode(await file.text()) : [];
     } catch {
       items = [];
     }

@@ -21,15 +21,17 @@ export default function (maplebirch: MaplebirchCore): void {
         ${backward.disabled ? 'disabled aria-disabled="true"' : ''} onclick="document.getElementById('history-backward')?.click()"><span class="fa" aria-hidden="true">&#xe825;</span></button>`;
     }
   );
-  // 原版用 $passage 作菜谱标题和烹饪后的返回地址。这里只改标题。
-  maplebirch.tool.macro.after(
-    'kitchenDisplay',
-    function () {
-      if (V.passage === 'Deadwood Reblooms Property Kitchen' || V.passage === 'Deadwood Reblooms Transport Galley')
-        $(this.output).find('.kitchenJournal > summary .numbered-label-text').text(lanSwitch('Kitchen', '厨房'));
-    },
-    ':storyinit'
-  );
+  if (maplebirch.get('Finance') || maplebirch.get('Transport')) {
+    // 原版用 $passage 作菜谱标题和烹饪后的返回地址。这里只改标题。
+    maplebirch.tool.macro.after(
+      'kitchenDisplay',
+      function () {
+        if (V.passage === 'Deadwood Reblooms Property Kitchen' || V.passage === 'Deadwood Reblooms Transport Galley')
+          $(this.output).find('.kitchenJournal > summary .numbered-label-text').text(lanSwitch('Kitchen', '厨房'));
+      },
+      ':storyinit'
+    );
+  }
   maplebirch.char.use(
     'post',
     options => {
