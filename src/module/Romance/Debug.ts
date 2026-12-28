@@ -219,6 +219,71 @@ function sydney(scene: string, target: string) {
   sydneySchedule();
 }
 
+function asylum(scene: string, target: string, time: number): string {
+  const mode = scene === 'escape' ? 'RobinEscape' : scene === 'asylumCaught' ? 'RobinCaught' : 'RobinAsylum';
+  Debug.isolate(mode, /^(?:Deadwood Reblooms (?:Robin (?:Asylum|Tentacle) |Property Home)|Robin's Room Entrance|Robin Options|Asylum|Hospital Foyer)/, undefined, ['Robin', 'Harper']);
+  Debug.date(new DateTime(Time.year, Time.month, Time.monthDay, Math.floor(time / 100)));
+  const { Wikifier } = maplebirch.SugarCube;
+  Wikifier.wikifyEval('<<endevent>><<initnpc Robin>><<unbind>>');
+  partners('Robin');
+  const finance = maplebirch.get('Finance');
+  const romance = maplebirch.get('Romance')!;
+  V.Romance.robin = clone(romance.defaults.state.robin);
+  const r = V.Romance.robin;
+  const ward = r.asylum;
+  Object.assign(V, { stress: 0, pain: 0, tiredness: 0, exposed: 0, asylumbound: 0, suspicion: 20, asylumstatus: 40, asylumkeycard: 1, location: 'home' });
+  Object.assign(C.npc.Robin, { state: 'active', love: 90, dom: 55, trauma: 95 });
+  V.robin.hurt.daysLeft = 0;
+  V.robin.punishment.current = 'none';
+  V.robin.traumaHealMultiplier = 1;
+  V.robin.rent.missedPayments = 0;
+  V.robin.reunion.whichToPlay = undefined;
+  delete V.robin.locationOverride;
+  if (finance) V.Finance.orphanage.pc_bought_out = scene === 'asylumChallenge';
+  const step = ['asylumLight', 'asylumGame', 'asylumDoor'].indexOf(scene);
+  if (step >= 0 || scene === 'asylumHome') {
+    ward.recovery_step = Math.max(0, step);
+    ward.status = 'recovering';
+    ward.recovery_day = Time.days;
+    C.npc.Robin.trauma = 85 - 8 * ward.recovery_step;
+    r.shop = scene === 'asylumDoor';
+    if (scene === 'asylumHome') {
+      V.Finance.real_estate.owned.high = true;
+      delete V.Finance.real_estate.management.high;
+      V.Finance.real_estate.residents = { high: ['Robin'] };
+      finance!.realEstate.visit('high');
+    } else V.robin.locationOverride = { location: 'orphanage', during: [19, 20] };
+  } else {
+    V.robin.rent.missedPayments = -1;
+    Object.assign(ward, { status: 'admitted', admitted_day: Time.days - 7, checked_day: Time.days, saved_debt: 1 });
+    maplebirch.npc.memory('Robin').delete('deadwood-reblooms:taken');
+    if (target === '*Hospital Foyer') {
+      r.bailey_defeated = scene === 'asylumChallenge';
+      if (finance) {
+        V.Finance.bank.payment_method = 'cash';
+        V.Finance.donations.total.hospital = scene === 'asylumDonor' ? finance.donations.projects.find(project => project.id === 'hospital')!.goal : 0;
+      }
+      V.money = romance.robin.asylum.transfer.price;
+    } else if (scene === 'trail') {
+      V.Breakthroughs.traits.deviancy = true;
+      V.location = 'tentworld';
+    } else if (scene !== 'trauma') {
+      Wikifier.wikifyEval('<<upperwear "patient gown">>');
+      V.location = 'asylum';
+      ward.met = scene !== 'meeting';
+      ward.steadied = scene === 'asylumPlan' || scene === 'asylumTactic' || target === 'Robin Asylum Escape';
+      ward.harper_warned = scene === 'asylumTactic' || target === 'Robin Asylum Escape';
+      if (ward.steadied) C.npc.Robin.trauma = 90;
+      if (scene === 'asylumTactic') ward.plan = 1;
+      if (target === 'Robin Asylum Escape') {
+        ward.plan = 2;
+        ward.tactic = scene === 'escape' ? 'shifts' : 'door';
+      }
+    }
+  }
+  return target.startsWith('*') ? target.slice(1) : 'Deadwood Reblooms ' + target;
+}
+
 function robin(scene: string, target: string) {
   const r = V.Romance.robin;
   Object.assign(r, { lemonade: 2, chocolate: 2, reserve: 25000 });
@@ -284,22 +349,6 @@ function robin(scene: string, target: string) {
     r.victories = scene === 'hall' ? 2 : scene === 'allies' ? 3 : 4;
     r.allies = r.rebellion && r.victories >= 3;
     r.solidarity = r.allies && r.victories === 4;
-  }
-  if (scene === 'trauma') {
-    C.npc.Robin.trauma = 95;
-    Object.assign(r.asylum, { status: 'admitted', admitted_day: Time.days });
-    V.robin.rent.missedPayments = -1;
-    delete V.robin.locationOverride;
-    return;
-  }
-  if (['meeting', 'visit', 'escape', 'trail'].includes(scene)) {
-    location = 'asylum';
-    C.npc.Robin.trauma = 90;
-    V.robin.rent.missedPayments = -1;
-    Object.assign(r.asylum, { status: 'admitted', admitted_day: Time.days - 5, checked_day: Time.days, met: scene !== 'meeting', plan: scene === 'escape' ? 2 : 0 });
-    V.asylumstate = scene === 'escape' ? 'sleep' : 'free';
-    V.asylumkeycard = 1;
-    if (scene === 'trail') V.Breakthroughs.traits.deviancy = true;
   }
   if (target === '*Temple Jordan' || target.startsWith('Robin Temple') || scene.startsWith('confess') || scene === 'vigil' || scene === 'folio') {
     temple(scene);
@@ -442,6 +491,7 @@ export default function preview(scene: string): string | undefined {
     return;
   }
   const [, , target, time] = romance.scenes[scene];
+  if (scene.startsWith('asylum') || scene === 'trauma' || scene === 'trail' || target.startsWith('Robin Asylum ')) return asylum(scene, target, time);
   const signal = scene === 'signal';
   if (signal) scene = 'secret';
   const kylar = /^(kylar|lamb)/.test(scene);

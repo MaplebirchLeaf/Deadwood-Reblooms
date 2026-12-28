@@ -24,7 +24,7 @@ export default class Invitations {
   }
 
   /** 邀约罗宾前，检查整段时间能否空出来。 */
-  public static robinFree(minutes: number, place: 'school' | 'home' | 'away'): boolean {
+  public static robinFree(minutes: number, place: 'school' | 'home' | 'away', wait = 0): boolean {
     const robin = maplebirch.get('Romance')?.robin;
     if (C.npc.Robin.state !== 'active' || C.npc.Robin.trauma >= 80 || V.replayScene || V.statFreeze || V.frozenValues) return false;
     if (robin ? !robin.available : C.npc.Robin.init !== 1 || V.robin.punishment.current !== 'none' || V.robin.hurt.daysLeft) return false;
@@ -40,12 +40,12 @@ export default class Invitations {
           [900, 960]
         ].some(([from, to]) => start >= from && end <= to)
       );
-    if (location !== 'orphanage' && !(place === 'away' && location === 'deadwood_reblooms_home')) return false;
+    if (location !== 'orphanage' && !(place === 'away' && (location === 'deadwood_reblooms_home' || (wait && location === 'bath')))) return false;
     if (start < 420 || end > 1260 || (Time.schoolDay && start < 960 && end > 480)) return false;
     if (Time.isWeekEnd() && start < 1020 && end > 540 && (Weather.precipitation !== 'rain' || robin?.sheltered)) return false;
     if (V.englishPlay === 'ongoing' && V.englishPlayDays === 0 && end > 1020) return false;
     if (V.halloween === 1 && Time.monthDay === 31 && start < 1140 && end > 960) return false;
-    if (this.robinBusy(start, end)) return false;
+    if (this.robinBusy(start + wait, end)) return false;
     if (robin && minutes > 0) {
       const finish = new DateTime(Time.date).addMinutes(minutes - 1);
       if (robin.tutoring.overlaps(start, end) || robin.schedule.temple(finish) || robin.schedule.shop(finish)) return false;

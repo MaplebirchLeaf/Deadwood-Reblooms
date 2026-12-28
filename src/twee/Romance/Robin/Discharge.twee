@@ -1,0 +1,142 @@
+:: Deadwood Reblooms Robin Discharge Widgets [widget]
+<<widget 'deadwood-reblooms-robin-transfer-link'>>
+  <<if $Romance.robin.asylum.status is 'admitted' and $location is 'hospital' and !$nextPassage and !$nextPassageCheck and !$combat and !$statFreeze and !$replayScene and maplebirch.get('DeadwoodReblooms').link('Pharmacy')>>
+    <<hospitalicon>><<lanLink ['Ask about transferring Robin', '打听罗宾转院的事'] 'Deadwood Reblooms Robin Asylum Transfer'>><</lanLink>><br>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-robin-transfer'>>
+  <<set $_offer to maplebirch.get('Romance').robin.asylum.transfer>>
+  <<if $Romance.robin.asylum.status isnot 'admitted' or $replayScene or $statFreeze>><<exit>><</if>>
+  <<switch _args[0]>>
+    <<case 'donor'>>
+      <<if !$_offer.donor>><<exit>><</if>>
+      <<lanSwitch '“I’d like the hospital to review Robin’s case. Shall I ask the people who took my donation?”' '“我想请医院再找个医生看看罗宾的病。上次收我捐款的那几位，今天谁在？”'>>
+      <br><br>
+      <<lanSwitch '“No need to trouble them. We can take Robin on as an outpatient here.” Harper waives the fee.' '“不用麻烦他们。让罗宾转到我们这儿看门诊就行了。”哈珀免了这笔费用。'>>
+    <<case 'challenge'>>
+      <<if !$_offer.challenge>><<exit>><</if>>
+      <<if $speech_attitude is 'bratty'>>
+        <<lanSwitch '“Go on. Ring the orphanage and ask who agreed to keep Robin locked up. Guess who’ll answer.”' '“打去孤儿院问问呗，看谁答应让你们一直关着罗宾。猜猜谁会接电话？”'>>
+      <<elseif $speech_attitude is 'meek'>>
+        <<lanSwitch '“I look after the orphanage now. Could you show me who agreed to keep Robin there?”' '“孤儿院现在归我管了。能让我看看，是谁同意让罗宾继续住院的吗？”'>>
+      <<else>>
+        <<lanSwitch '“The orphanage is my responsibility. I want another doctor to tell me why Robin still needs to be there.”' '“现在孤儿院的事归我管。罗宾为什么还得住院？我要听听别的医生怎么说。”'>>
+      <</if>>
+      <br><br>
+      <<lanSwitch 'Harper stops smiling. “You’re quite entitled to a second opinion.” Another doctor signs Robin over to your care.' '哈珀脸上的笑容消失了。“当然，你有权再找一位医生。”这回复查的医生同意让你接罗宾回家。'>>
+      <<def 1>>
+    <<case 'pay'>>
+      <<if !$_offer.affordable>>
+        <<lanSwitch 'You can’t cover the fee.' '你的钱不够付这笔费用。'>><<exit>>
+      <</if>>
+      <<money `-$_offer.fee` 'hospital'>>
+      <<lanSwitch 'You pay for the transfer. “We’ll see Robin here as an outpatient,” Harper says. “A familiar face can do wonders.”' '你交了钱。哈珀签好字，把单子递给护士。“以后让罗宾来这儿看门诊。身边有个熟人，对康复很有帮助。”'>>
+  <</switch>>
+  <<if !maplebirch.get('DeadwoodReblooms').rent.pcFree>>
+    <br><br><<lanSwitch '“I’ll have to let Bailey know who took Robin home, of course.”' '“当然，我得告诉贝利，是谁把罗宾接走的。”'>>
+  <</if>>
+  <br><br>
+  <<lanSwitch 'A hospital car brings Robin round to the front entrance. Harper smiles and waves from the steps. Robin freezes.' '医院的车把罗宾送到了门口。台阶上，哈珀笑着挥了挥手。罗宾一下就站住了。'>>
+  <br><br>
+  <<lanSwitch '“Can we just… walk out?”' '“咱们就这么……走出去？”'>>
+  <<if pcAreArmsBound('any')>>
+    <<lanSwitch ' You nod and walk beside Robin.' '你点点头，陪着罗宾往外走。'>>
+  <<else>>
+    <<lanSwitch ' You nod and take Robin’s hand.' '你点点头，牵起罗宾的手。'>><<deadwood-reblooms-robin-hold-hands>>
+  <</if>>
+  <<lanSwitch ' At the pavement Robin looks back. <span class="teal">Nobody follows.</span>' '到了人行道上，罗宾才敢回头。<span class="teal">没人追出来。</span>'>>
+  <<deadwood-reblooms-robin-discharge>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-robin-recovery-link'>>
+  <<if !maplebirch.get('Romance').robin.asylum.canRecover or $replayScene or $statFreeze>><<exit>><</if>>
+  <<if $location is 'deadwood_reblooms_home'>>
+    <<set $_estate to maplebirch.get('Finance').realEstate>>
+    <<if !$_estate.residents.home($_estate.current.id).some(person => person.id === 'Robin')>><<exit>><</if>>
+  <<elseif $location isnot 'home'>>
+    <<exit>>
+  <</if>>
+  <<socialiseicon>><<lanLink ['Spend some time with Robin (0:20)', '陪陪罗宾 (0:20)'] 'Deadwood Reblooms Robin Asylum Recovery'>><</lanLink>><<lrtrauma>><br>
+<</widget>>
+
+:: Deadwood Reblooms Robin Asylum Transfer
+<<set $outside to 0>><<location 'hospital'>><<effects>>
+<<if $nextPassage or $nextPassageCheck or $combat or $replayScene or $statFreeze or $Romance.robin.asylum.status isnot 'admitted'>><<deadwood-reblooms-robin-asylum-next 'Hospital Foyer'>><<exit>><</if>>
+<<set _offer to maplebirch.get('Romance').robin.asylum.transfer>>
+<div id="deadwood-reblooms-robin-transfer">
+  <<lanSwitch 'The receptionist rings the ward. A few minutes later Harper comes down to meet you.' '前台给病区打了个电话。几分钟后，哈珀下楼来见你。'>>
+  <br><br>
+  <<if maplebirch.get('DeadwoodReblooms').rent.pcFree>>
+    <<lanSwitch '“The hospital asked us to keep Robin under observation. Has something changed at home?”' '“医院请我们留罗宾住院观察。家里有什么变化吗？”'>>
+  <<else>>
+    <<lanSwitch '“Bailey signed the admission papers. Does Bailey know you’re here?”' '“入院手续是贝利签的字。你来这儿，贝利知道吗？”'>>
+  <</if>>
+  <br><br>
+  <<lanSwitch 'You ask what it would take to get Robin home. “Private transport, nursing care, follow-up appointments…” Harper quotes you a figure. ' '你问怎样才能接罗宾回家。“单独派车接送、出院后的看护、复诊……”哈珀开出的价码是'>><<printmoney _offer.price>><<lanSwitch '.' '。'>>
+  <br><br>
+  <<if _offer.donor>>
+    <<lanLink ['Ask for a review as a hospital donor', '请医院另找医生复查']>>
+      <<replace '#deadwood-reblooms-robin-transfer'>><<deadwood-reblooms-robin-transfer 'donor'>><</replace>>
+    <</lanLink>><br>
+  <</if>>
+  <<if _offer.challenge>>
+    <<lanLink ['Challenge the decision to keep Robin in', '质问哈珀凭什么扣着罗宾']>>
+      <<replace '#deadwood-reblooms-robin-transfer'>><<deadwood-reblooms-robin-transfer 'challenge'>><</replace>>
+    <</lanLink>><br>
+  <</if>>
+  <<if _offer.affordable>>
+    <<lanLink ['Pay for private care', '自费转院']>>
+      <<replace '#deadwood-reblooms-robin-transfer'>><<deadwood-reblooms-robin-transfer 'pay'>><</replace>>
+    <</lanLink>>
+  <<else>>
+    <span class="red"><<lanSwitch 'You can’t afford private care.' '你付不起这笔费用。'>></span>
+  <</if>>
+</div>
+<br><<getouticon>><<lanLink ['Back to the foyer', '返回医院大厅'] 'Hospital Foyer'>><<endevent>><</lanLink>>
+
+:: Deadwood Reblooms Robin Asylum Recovery
+<<set $outside to 0>><<effects>>
+<<set _ward to $Romance.robin.asylum>>
+<<set _return to $location is 'deadwood_reblooms_home' ? 'Deadwood Reblooms Property Home' : 'Robin Options'>>
+<<if $nextPassage or $nextPassageCheck or $combat or $replayScene or $statFreeze or !maplebirch.get('Romance').robin.asylum.canRecover>>
+  <<deadwood-reblooms-robin-asylum-next _return>><<exit>>
+<</if>>
+<<npc Robin>><<person1>>
+<<set _ward.recovery_day to Time.days + 1>>
+<<switch _ward.recovery_step>>
+  <<case 0>>
+    <<lanSwitch 'Robin dozes off beside you. A wheel squeaks outside and <<he>> wakes with a start, clutching the blanket. “I took them already. I did.”' '罗宾靠在你身边打起了瞌睡。外头车轮一响，<<he>>猛地惊醒，攥紧了被角。“药我吃过了，真的吃过了。”'>>
+    <br><br>
+    <<lanSwitch 'You switch on the lamp. “Look where we are, Robin.” <<He>> looks round the room, then lets go of the blanket. <span class="teal">“Leave the light on? Just till I’m asleep.”</span>' '你打开床头灯。“罗宾，看看咱们在哪儿。”<<He>>环顾四周，手松开了被角。<span class="teal">“能先别关灯吗？等我睡着了再关。”</span>'>>
+  <<case 1>>
+    <<lanSwitch '“Here’s the orphanage. So the beach should be… Hang on.” You turn the map the right way up. Robin buries <<his>> face in the book. <span class="teal">You hear a snort of laughter.</span>' '“孤儿院在这儿，海滩应该在……咦？”你把地图转了半圈。罗宾把脸埋进书里，<span class="teal">扑哧一声笑了出来。</span>'>>
+    <br><br>
+    <<lanSwitch 'Robin beats you three times at noughts and crosses before you notice <<he>>’s gone first every time. “You can go first next round.” <<He>> has already drawn a cross.' '玩井字棋时，罗宾连赢三局，你才发现每回都是<<he>>先下。“下把让你先。”话音刚落，<<he>>又在正中间画了个叉。'>>
+  <<case 2>>
+    <<if C.npc.Robin.trauma lt 75>>
+      <<if $Romance.robin.shop>>
+        <<lanSwitch '“I hid this behind the fruit in the shop.” Robin produces a whole tub of ice cream and two spoons. “Half each?”' '“我把它藏在店里那堆水果后面了。”罗宾拿出一整盒冰淇淋和两把勺子。“一人一半？”'>>
+      <<else>>
+        <<lanSwitch 'Robin makes you both hot chocolate. “Say when.” <<He>> keeps adding marshmallows until one falls over the rim.' '罗宾泡了两杯热巧克力。“够了就喊停啊。”<<He>>往杯里添着棉花糖，直到有一颗掉了出来。'>>
+      <</if>>
+      <<npcincr Robin trauma -2>>
+      <br><br>
+    <</if>>
+    <<lanSwitch 'Robin turns the key in the lock. Click. <<He>> waits, then turns it back and opens the door.' '罗宾从里面把门反锁了。咔哒。过了一会儿，<<he>>把钥匙拧了回来，自己推开了门。'>>
+    <<if $Romance.robin.shop>>
+      <<lanSwitch ' <span class="teal">“Will you come and open up with me tomorrow?”</span>' '<span class="teal">“明天陪我去开店，好吗？”</span>'>>
+    <<else>>
+      <<lanSwitch ' <span class="teal">“Fancy a walk tomorrow? Just round the block.”</span>' '<span class="teal">“明天咱们出去走走吧？就在附近转一圈。”</span>'>>
+    <</if>>
+<</switch>>
+<<npcincr Robin trauma -8>><<lrtrauma>>
+<<set _ward.recovery_step += 1>>
+<<if C.npc.Robin.trauma lt 60>><<set _ward.status to 'home'>><</if>>
+<<pass 20>>
+<br><br>
+<<if _return is 'Robin Options'>>
+  <<getouticon>><<lanLink ['Back', '返回'] 'Robin Options'>><</lanLink>>
+<<else>>
+  <<getouticon>><<lanLink ['Back to the living room', '返回起居室'] 'Deadwood Reblooms Property Home'>><<endevent>><</lanLink>>
+<</if>>

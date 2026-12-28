@@ -14,6 +14,7 @@ import Orchard, { type OrchardSite, type OrchardState } from './Countryside/Orch
 import { orchard_sites } from './Countryside/Orchard/Species';
 
 export interface CountrysideState {
+  study: Partial<Record<Subject, number>>;
   knowledge: Subject[];
   orchard: OrchardState;
   berries: BerryState;

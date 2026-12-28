@@ -9,7 +9,7 @@ export default function LifeSimulation(maplebirch: typeof window.maplebirch): vo
   const life = maplebirch.get('LifeSimulation')!;
   const { tool } = maplebirch;
   tool.addTo('Options', 'deadwood-reblooms-life-options');
-  tool.addTo('Journal', 'deadwood-reblooms-school-journal', 'deadwood-reblooms-history-journal', 'deadwood-reblooms-pool-party-journal');
+  tool.addTo('Journal', 'deadwood-reblooms-school-journal', 'deadwood-reblooms-history-journal');
   maplebirch.get('DeadwoodReblooms')!.debug.register('LifeSimulation', {
     title: ['Life Simulation', '模拟人生'],
     traits: "<<deadwood-reblooms-debug-life 'traits'>>",

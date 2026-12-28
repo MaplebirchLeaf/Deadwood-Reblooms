@@ -9,10 +9,6 @@
   <</if>>
 <</widget>>
 
-<<widget 'deadwood-reblooms-journal-date'>>
-  <<deadwood-reblooms-date `Time.startDate.addDays(_args[0])`>>
-<</widget>>
-
 <<widget 'deadwood-reblooms-passage-after-action'>>
   <<if $passage isnot _args[0] or maplebirch.passage.title isnot _args[0] or $statFreeze or $frozenValues or $replayScene>><<exit>><</if>>
   <<set _action_destination to $nextPassage or _args[1] or _args[0]>>
@@ -32,4 +28,29 @@
   <<if _args[0]>><span class='green'>✓ <<lanSwitch _args[1]>></span>
   <<else>><span class='red'>○ <<lanSwitch _args[1]>></span><</if>><br>
   <<if _args[2]>><span class='small-description'><i><<lanSwitch _args[2]>></i></span><br><</if>>
+<</widget>>
+
+<!-- 起竿登记渔获，收进鱼篓才算备好委托。 -->
+<<widget 'deadwood-reblooms-fishing-catch'>>
+  <<set _catch to $fishingHookedFish>>
+  <<capture _catch>>
+    <<lanLink ['Keep the fish', '收好鱼']>>
+      <<if $fishingHookedFish is _catch>>
+        <<tending_give _catch.type 1>>
+        <<if baitShopWants(_catch.type)>><<set $daily.fishing.baitShopRequest to 'ready'>><</if>>
+        <<run resetFishingCatchState()>><<goto $passage>>
+      <</if>>
+    <</lanLink>><br>
+    <<lanLink ['Put it back', '把鱼放回去']>>
+      <<if $fishingHookedFish is _catch>><<run resetFishingCatchState()>><<goto $passage>><</if>>
+    <</lanLink>><br>
+    <<if canEatFishTf(_catch) and !$worn.face.type.includes('gag')>>
+      <<lanLink ['Eat the fish', '吃掉这条鱼']>>
+        <<if $fishingHookedFish is _catch and canEatFishTf(_catch) and !$worn.face.type.includes('gag')>>
+          <<run resetFishingCatchState()>><<fishingEatFishTfProgress>><<stress -6>>
+          <<goto $passage>>
+        <</if>>
+      <</lanLink>><<fishEatingTf>><<lstress>><br>
+    <</if>>
+  <</capture>>
 <</widget>>

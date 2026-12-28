@@ -1,0 +1,47 @@
+:: Deadwood Reblooms Transport Chart Widgets [widget]
+
+<<widget 'deadwood-reblooms-liner-chart'>>
+  <<set _island to !_party.length and _sea.liner.island>>
+  <div class="deadwood-reblooms-chart no-numberify">
+    <svg viewBox="0 0 600 300" preserveAspectRatio="none" aria-hidden="true">
+      <path class="deadwood-reblooms-chart-coast" d="M0 0H39L34 24 45 36 43 47 57 59 46 76 29 77 22 112 30 130 11 161 37 198 30 212 61 226 76 220 114 232 118 258 165 267 171 284 208 300H0Z M12 51L22 44 31 50 27 60 11 68Z M440 0L460 10 468 26 491 22 498 13 517 17 542 4 565 0Z"></path>
+      <path class="deadwood-reblooms-chart-soundings" d="M56 0L57 30 80 58 61 91 43 93 46 137 28 161 54 195 87 205 134 219 145 246 196 266 225 300 M83 0L102 61 78 106 68 153 89 179 159 203 186 244 230 263 262 300 M378 0Q475 107 600 23 M415 0Q503 73 600 8 M452 300Q415 238 487 213T600 167 M490 300Q463 262 515 240T600 203"></path>
+      <path class="deadwood-reblooms-chart-track" d="M100 225Q135 155 100 75 M100 225Q205 128 300 150 Q397 150 500 75 M300 150Q401 158 500 225"></path>
+    </svg>
+    <div class='deadwood-reblooms-chart-berth'>
+      <<merpiericon>><span class='gold'><<lanSwitch 'Mer Pier' '栈桥'>></span>
+    </div>
+    <<for _course, _leg range _sea.config.courses>>
+      <<if _course is 'island' and !_island>><<continue>><</if>>
+      <<if !_sea.liner.guests.fits(_course, _party)>>
+        <div @class="'deadwood-reblooms-chart-' + _course" aria-disabled="true"><<icon `_leg.icon + '.png'`>><span class="grey"><<= lanSwitch(_leg.name[0], _leg.name[1])>></span></div>
+        <<continue>>
+      <</if>>
+      <<set _label to lanSwitch(_leg.name[0], _leg.name[1])>>
+      <div @class="'deadwood-reblooms-chart-' + _course">
+        <<icon `_leg.icon + '.png'`>>
+        <<if _sea.transport.ready and _sea.transport.canPay(_leg.fare)>>
+          <<capture _course>><<lanLink _label>>
+            <<if _sea.liner.depart(_course, _party)>>
+              <<goto 'Deadwood Reblooms Transport Deck'>>
+            <<else>>
+              <<deadwood-reblooms-passage-after-action 'Deadwood Reblooms Transport Bridge'>>
+            <</if>>
+          <</lanLink>><</capture>>
+        <<else>><span class='grey'><<= _label>></span><</if>>
+        <small><<= printTime(_leg.minutes + _wait, true)>> · <<printmoney `_sea.transport.price(_leg.fare)`>></small>
+      </div>
+    <</for>>
+    <<if !_island>><div class='deadwood-reblooms-chart-island'><span class='grey'><<lanSwitch 'Fog bank' '雾区'>></span></div><</if>>
+  </div>
+<</widget>>
+
+<<widget 'deadwood-reblooms-bay-route'>>
+  <div class="deadwood-reblooms-bay">
+    <<for _stop range _sea.config.bay>>
+      <div @aria-current="_stop.id is _leg.id ? 'location' : 'false'">
+        <<icon `_stop.icon + '.png'`>><span><<= lanSwitch(_stop.name[0], _stop.name[1])>></span>
+      </div>
+    <</for>>
+  </div>
+<</widget>>

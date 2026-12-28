@@ -13,10 +13,10 @@ export default function SlotMachine(maplebirch: typeof window.maplebirch): void 
     const root = document.createElement('div');
     root.id = 'deadwood-reblooms-slot-machine';
     const reels = document.createElement('div');
-    reels.className = 'slot-reels';
+    reels.className = 'deadwood-reblooms-slot-reels';
     reels.setAttribute('aria-hidden', 'true');
     const result = document.createElement('p');
-    result.className = 'slot-result';
+    result.className = 'deadwood-reblooms-slot-result';
     result.setAttribute('role', 'status');
     const spin = document.createElement('button');
     spin.type = 'button';
@@ -31,14 +31,14 @@ export default function SlotMachine(maplebirch: typeof window.maplebirch): void 
     const animate = slots.animateNext && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     slots.animateNext = false;
     root.append(reels, result, spin);
-    spin.className = 'slot-spin';
+    spin.className = 'deadwood-reblooms-slot-spin';
     spin.disabled = true;
     const images = Promise.all([...slotSymbols.map(symbol => `img/misc/icon/casino/slots/${symbol.image}.png`), 'img/misc/icon/casino/slots/panel.png'].map(path => loadImage(path)));
 
     const startAnimations: (() => Animation)[] = [];
     V.Finance.casino.slots.reels.forEach((index, axis) => {
       const reel = document.createElement('div');
-      reel.className = 'slot-reel';
+      reel.className = 'deadwood-reblooms-slot-reel';
       const strip = document.createElement('div');
       const sequence = animate ? [...Array.from({ length: 12 }, (_, n) => (n + axis) % slotSymbols.length), index] : [index];
       for (const symbol of sequence) {

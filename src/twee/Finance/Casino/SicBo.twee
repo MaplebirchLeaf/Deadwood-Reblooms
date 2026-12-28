@@ -6,23 +6,23 @@
   <label><<lanSwitch 'Chip value: ' '每注金额：'>>
     <<listbox '_dice_amount' autoselect>><<optionsfrom _dice_amounts>><</listbox>>
   </label><br>
-  <p class='poker-summary'><<lanSwitch 'On the layout: ' '已选赌注：'>><<printmoney $_dice_game.stake>> · <<lanSwitch 'Limit per roll: ' '每局总额上限：'>><<printmoney $_dice_game.limit>></p>
-  <p class='poker-fee'><<lanSwitch 'Select a position to place the chosen stake; select it again to remove it. Chips are deducted when the dice are rolled.' '点击位置放置所选赌注，再次点击可撤回。开骰时扣除筹码。'>></p>
-  <div class='poker-table'>
+  <p class='deadwood-reblooms-poker-summary'><<lanSwitch 'On the layout: ' '已选赌注：'>><<printmoney $_dice_game.stake>> · <<lanSwitch 'Limit per roll: ' '每局总额上限：'>><<printmoney $_dice_game.limit>></p>
+  <p class='deadwood-reblooms-poker-fee'><<lanSwitch 'Select a position to place the chosen stake; select it again to remove it. Chips are deducted when the dice are rolled.' '点击位置放置所选赌注，再次点击可撤回。开骰时扣除筹码。'>></p>
+  <div class='deadwood-reblooms-poker-table'>
   <<for $_dice_group range ['main', 'triple', 'total', 'single']>>
-    <section @class="'sic-bo-group sic-bo-' + $_dice_group">
-      <p class='poker-summary'><<switch $_dice_group>>
+    <section @class="'deadwood-reblooms-sic-bo-group deadwood-reblooms-sic-bo-' + $_dice_group">
+      <p class='deadwood-reblooms-poker-summary'><<switch $_dice_group>>
         <<case 'main'>><<lanSwitch 'Big / small and odd / even' '大小与单双'>>
         <<case 'single'>><<lanSwitch 'Single numbers' '单点'>>
         <<case 'total'>><<lanSwitch 'Totals' '总点数'>>
         <<case 'triple'>><<lanSwitch 'Triples' '豹子'>>
       <</switch>></p>
-      <div class='sic-bo-bets'>
+      <div class='deadwood-reblooms-sic-bo-bets'>
       <<for $_dice_bet range $_dice_game.bets>>
         <<if ($_dice_group is 'main' and ['small', 'big', 'odd', 'even'].includes($_dice_bet.key)) or ($_dice_group isnot 'main' and $_dice_bet.key.split('_')[0] is $_dice_group)>>
           <<set $_dice_parts to $_dice_bet.key.split('_')>>
           <<set $_dice_label to $_dice_bet.key is 'triple' ? ['Any triple', '任意豹子'] : ($_dice_parts[0] is 'total' ? [$_dice_parts[1], $_dice_parts[1]] : $_dice_parts[0] is 'triple' ? [$_dice_parts[1] + ' × 3', $_dice_parts[1] + ' × 3'] : $_dice_names[$_dice_parts[0]].map(name => name + ($_dice_parts[1] || '')))>>
-          <span @class="'sic-bo-bet' + ($Finance.casino.sic_bo.bets[$_dice_bet.key] ? ' selected' : '')">
+          <span @class="'deadwood-reblooms-sic-bo-bet' + ($Finance.casino.sic_bo.bets[$_dice_bet.key] ? ' deadwood-reblooms-sic-bo-selected' : '')">
           <<if ['single', 'triple'].includes($_dice_parts[0]) and $_dice_parts[1]>>
             <<icon ` 'casino/dice/' + $_dice_parts[1] + '.png' `>>
           <</if>>
@@ -32,7 +32,7 @@
               <<replace '#deadwood-reblooms-sic-bo-layout'>><<deadwood-reblooms-sic-bo-layout>><</replace>>
             <</lanLink>>
           <</capture>>
-          <span class='poker-fee'><<if $_dice_bet.key.startsWith('single_')>><<lanSwitch '1 / 2 / 3 to 1' '净赢 1 / 2 / 3 倍'>>
+          <span class='deadwood-reblooms-poker-fee'><<if $_dice_bet.key.startsWith('single_')>><<lanSwitch '1 / 2 / 3 to 1' '净赢 1 / 2 / 3 倍'>>
           <<else>><<lanSwitch 'Pays ' '净赢 '>><<= $_dice_bet.odds>><<lanSwitch ' to 1' ' 倍'>><</if>></span>
           <<if $Finance.casino.sic_bo.bets[$_dice_bet.key]>><span class='gold'><<printmoney `$Finance.casino.sic_bo.bets[$_dice_bet.key]`>></span><</if>></span>
         <</if>>
@@ -42,12 +42,12 @@
   <</for>>
   </div>
   <<if $Finance.casino.daily.sic_bo_tell is 'small' or $Finance.casino.daily.sic_bo_tell is 'big'>>
-    <p class='poker-summary'>
+    <p class='deadwood-reblooms-poker-summary'>
       <<lanSwitch 'Wrist read (next roll): ' '手腕破绽（下一把）：'>>
       <span class='gold'><<if $Finance.casino.daily.sic_bo_tell is 'small'>><<lanSwitch 'Small (4–10)' '小（4–10）'>><<else>><<lanSwitch 'Big (11–17)' '大（11–17）'>><</if>></span>
     </p>
   <</if>>
-  <div class='poker-controls'>
+  <div class='deadwood-reblooms-poker-controls'>
   <<if $_dice_game.canRoll>>
     <<lanLink ['Roll (0:01)', '开骰 (0:01)'] 'Deadwood Reblooms Casino Sic Bo'>>
       <<set $_tell to ($Finance.casino.daily.sic_bo_tell is 'small' or $Finance.casino.daily.sic_bo_tell is 'big') ? $Finance.casino.daily.sic_bo_tell : undefined>>
@@ -83,7 +83,7 @@
 <</language>><br><br>
 <div id='deadwood-reblooms-sic-bo'>
   <<deadwood-reblooms-sic-bo-stage>>
-  <div class='sic-bo-result' role='status'>
+  <div class='deadwood-reblooms-sic-bo-result' role='status'>
   <<if $Finance.casino.sic_bo.dice.length>>
   <<lanSwitch 'Last roll: ' '上局点数：'>><<= $Finance.casino.sic_bo.dice.join(' + ')>> = <<= $Finance.casino.sic_bo.dice.reduce((sum, value) => sum + value, 0)>><br>
   <<lanSwitch 'Staked: ' '投入：'>><<printmoney $Finance.casino.sic_bo.stake>> · <<lanSwitch 'Returned, including stakes: ' '返还（含本金）：'>><<printmoney $Finance.casino.sic_bo.payout>><br>

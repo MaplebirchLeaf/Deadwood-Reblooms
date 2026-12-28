@@ -71,7 +71,9 @@ export default class Carry {
     if (compartment === 'bag' && !this.bag) return;
 
     // 原版在进入钓点时就生成下竿链接，离开后再换鱼竿。
-    const fishing = V.passage.startsWith('Fishing ') || ['Lake Fishing Rock', 'Moor', 'Beach', 'Mer Pier', 'Deadwood Reblooms Farm Sluice', 'Deadwood Reblooms Robin Fishing Date'].includes(V.passage);
+    const fishing =
+      V.passage.startsWith('Fishing ') ||
+      ['Lake Fishing Rock', 'Moor', 'Beach', 'Mer Pier', 'Deadwood Reblooms Farm Sluice', 'Deadwood Reblooms Robin Fishing Date', 'Deadwood Reblooms Transport Fishing'].includes(V.passage);
     const incoming = this.item(compartment, index);
     if (incoming && !this.stowable(incoming, fishing)) return;
     // 赠送、拆布和拿取掸子的链接已经指明主手物品，仍可操作副手。

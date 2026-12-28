@@ -1,0 +1,164 @@
+:: Deadwood Reblooms Transport Liner Widgets [widget]
+
+<<widget 'deadwood-reblooms-liner'>>
+  <<set $location to 'deadwood_private_liner', $bus to 'merPier', $outside to _args[0] is 'deck' ? 1 : 0>><<effects>>
+  <<set _sea to maplebirch.get('Transport').sea, _liner to $Transport.boats.liner, _cruise to _liner.cruise, _remaining to _sea.liner.remaining>>
+  <<set _guests to _cruise?.guests ?? [], _lines to _sea.transport.passengers.sea>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-cabin-rest'>>
+  <<set _wet to $upperwetstage or $lowerwetstage or $underupperwetstage or $underlowerwetstage>>
+  <<icon 'transport/cabin-porthole.png'>><<lanLink `_wet ? ['Rest and towel off (0:15)', '歇会儿，擦干身子 (0:15)'] : ['Rest by the porthole (0:15)', '靠窗歇会儿 (0:15)']` $passage>>
+    <<pass 15>><<tiredness -5>><<dry_full>><<exposure>>
+  <</lanLink>><<ltiredness>><br>
+<</widget>>
+
+:: Deadwood Reblooms Transport Deck
+<<deadwood-reblooms-liner 'deck'>>
+<<set _sight to _sea.liner.sight, _leg to _sea.liner.leg>>
+<<if _leg>><<deadwood-reblooms-bay-route>><</if>>
+<<if !_remaining>>
+  <<lanSwitch 'You’re level with the gulls perched on the roof of the bait shop. One turns its head to watch you.' '鱼饵店屋顶上停着几只海鸥，正好跟你一般高。有一只偏过头来看你。'>>
+<<elseif _cruise.returning is 'storm'>>
+  <<lanSwitch 'A sailor has a foot braced against a deckchair. With every roll it slides another inch. <span class="orange">The captain has turned back.</span>' '水手用脚抵着躺椅。船每晃一下，椅子就往栏杆边滑一点。<span class="orange">船长已经掉头返航。</span>'>>
+<<elseif _cruise.returning or (!_leg and _sea.liner.midpoint lte -15)>>
+  <<lanSwitch 'The ship is heading back to the pier.' '邮轮正往栈桥驶去。'>>
+<<elseif _sight is 'light'>>
+  <<if Weather.dayState is 'night'>>
+    <<lanSwitch 'The beam from a lighthouse swings across the deck. It stops, then sweeps back the way it came.' '灯塔的光扫过甲板，停了一会儿，竟又原路扫了回来。'>>
+  <<else>>
+    <<lanSwitch 'White water breaks over the rocks. Beyond them, a high wall runs the length of the island.' '礁石间浪花翻白。远处的高墙从岛的一头一直延伸到另一头。'>>
+  <</if>>
+<<elseif _sight is 'island'>>
+  <<lanSwitch 'A gap opens in the mist. You recognise the mouth of the bay. <span class="teal">There’s your beach.</span>' '雾里露出一道缺口。你认出了海湾的入口。<span class="teal">那片沙滩就在眼前。</span>'>>
+<<elseif _sight is 'dolphins'>>
+  <<lanSwitch 'A grey fin breaks the surface. Two more follow it, side by side in the bow wave.' '一道灰色的背鳍划出水面，后面又跟上来两道，并排乘着船头的浪往前游。'>>
+<<elseif _sight is 'ghost'>>
+  <<if Weather.bloodMoon>><<lanSwitch 'The moon has turned the wake <span class="red">red</span>. ' '船尾的浪花映着月光，<span class="red">一片血红。</span>'>><</if>>
+  <<lanSwitch 'A bell tolls somewhere off the port bow. The lookout puts down the binoculars. <span class="purple">"She hasn’t got her lights on."</span>' '左前方传来一声钟响。瞭望员放下望远镜。<span class="purple">“那条船怎么没开灯？”</span>'>>
+<<elseif _sight>>
+  <<if Weather.dayState is 'night'>>
+    <<lanSwitch 'A light bobs off the stern. <span class="purple">It’s drawing alongside.</span>' '船尾有一点灯火，忽明忽暗。<span class="purple">它正往这边靠。</span>'>>
+  <<elseif _sight is 'merchant'>>
+    <<lanSwitch 'A freighter draws level with you. A sailor on the bridge is waving a cap.' '一艘货轮跟你们并排驶着。驾驶台上有人在挥帽子。'>>
+  <<elseif _sight is 'smuggler'>>
+    <<lanSwitch 'A low boat cuts across the swell and disappears under the stern.' '一艘低矮的小船划过浪头，钻到了船尾下方。'>>
+  <<else>>
+    <<lanSwitch 'The lookout points astern. <span class="purple">A sail has come up behind you.</span>' '瞭望员往船尾一指。<span class="purple">一艘帆船追了上来。</span>'>>
+  <</if>>
+<<elseif _leg?.id is 'coast' and Weather.dayState is 'night'>>
+  <<lanSwitch 'The last angler on the pier reels in as you pass. You can hear the ratchet clicking over the engines.' '栈桥上只剩一个钓鱼的人。船从他身边驶过时，连引擎声也没盖住收线的咔嗒声。'>>
+<<elseif _leg?.id is 'coast'>>
+  <<lanSwitch 'A boy on the pier races the ship to the end of the boards. He wins by a yard.' '栈桥上有个男孩在跟邮轮赛跑。跑到栈桥尽头时，他比船头快了一步。'>>
+<<elseif _leg?.id is 'banks' and Weather.dayState is 'night'>>
+  <<lanSwitch 'The boats are working under floodlights. Each time a net comes up, the whole deck glitters.' '几艘渔船在灯下作业。每收起一网鱼，整块甲板都跟着亮一下。'>>
+<<elseif _leg?.id is 'banks'>>
+  <<lanSwitch 'The engines slow to a murmur. A fishing boat is hauling in its nets. A gull steals the first fish.' '引擎声渐渐低了下去。旁边的渔船正在收网，头一条鱼叫海鸥叼走了。'>>
+<<elseif _leg?.id is 'cape'>>
+  <<lanSwitch 'The pier comes into view as you round the headland. A deckhand is laying out a heavy coil of rope by the rail.' '绕过岬角，栈桥又出现在眼前。水手在栏杆边摊开一盘缆绳，比你的手腕还粗。'>>
+<<elseif _cruise.course is 'island'>>
+  <<lanSwitch 'The captain lets you take the wheel. Out here even the gulls have turned back.' '船长把舵让给了你。到了这儿，连海鸥都不再跟着船飞了。'>>
+<<elseif _cruise.course is 'light'>>
+  <<lanSwitch 'The captain sends a hand up to the bow to watch for rocks.' '船长派了个水手去船头看着水下的暗礁。'>>
+<<elseif _cruise.course is 'headland'>>
+  <<lanSwitch 'The ship rounds the headland. You can hear the waves breaking in the caves below the cliffs.' '邮轮绕过岬角。你听见浪头撞进崖下的岩洞，轰隆隆地响。'>>
+<<elseif Weather.dayState is 'night'>>
+  <<lanSwitch 'There’s a gap in the lights along the coast where the cliffs cut off your view of the town.' '岸上的灯火到了峭壁边便断了。小镇就在山崖后头。'>>
+<<else>>
+  <<lanSwitch 'You’re out in the bay. A gull glides alongside, keeping pace without once beating its wings.' '邮轮驶进外湾。一只海鸥跟着船飞了好远，翅膀一下也没扇。'>>
+<</if>>
+<<if _remaining>> <span class='lblue nobr'><<lanSwitch 'Time to port' '距靠岸'>> <<= printTime(_remaining, true)>></span><</if>><br><br>
+<<if _guests.length>><<deadwood-reblooms-liner-guests>><br><br><</if>>
+<<if _remaining>>
+  <<if _sight is 'light'>>
+    <<icon 'transport/lighthouse.png'>><<lanLink ['Look through the telescope', '举起望远镜'] 'Deadwood Reblooms Transport Passing Ship'>><</lanLink>><br>
+  <<elseif _sight is 'island'>>
+    <<islandicon>><<lanLink ['Have the dinghy lowered', '让船员放下小艇'] 'Deadwood Reblooms Transport Passing Ship'>><</lanLink>><br>
+  <<elseif _sight is 'dolphins'>>
+    <<icon 'transport/dolphin.png'>><<lanLink ['Go to the bow', '去船头看看'] 'Deadwood Reblooms Transport Passing Ship'>><</lanLink>><br>
+  <<elseif _sight>>
+    <<if _sight is 'ghost'>><<icon 'coldmoon-harbour/ghost-ship.png'>><<else>><<icon 'transport/bow-rail.png'>><</if>><<lanLink ['Go to the rail', '去船舷边看看'] 'Deadwood Reblooms Transport Passing Ship'>><</lanLink>><br>
+  <</if>>
+  <<if _leg?.next and _sea.transport.ready>>
+    <<icon `_leg.next.icon + '.png'`>><<lanLink `lanSwitch('Sail on to the ' + _leg.next.name[0].toLowerCase(), '驶向' + _leg.next.name[1]) + ' ' + printTime(_leg.wait, true)` $passage>>
+      <<if _sea.liner.leg?.id is _leg.id>><<pass `_sea.liner.leg.wait`>><</if>>
+    <</lanLink>><br>
+  <<elseif !_leg and _sea.liner.midpoint gt 0 and _sea.calm>>
+    <<icon 'transport/bow-rail.png'>><<lanLink `lanSwitch('Watch from the bow', '在船头看海') + ' ' + printTime(_sea.liner.midpoint, true)` $passage>>
+      <<if _sea.liner.midpoint gt 0>><<pass `_sea.liner.midpoint`>><</if>>
+    <</lanLink>><br>
+  <</if>>
+  <<if _leg?.id is 'cape' and _remaining gte 10 and _sea.transport.ready and !pcAreArmsBound('any') and $tiredness lt C.tiredness.max>>
+    <<merpiericon>><<lanLink `lanSwitch('Help the crew moor', '帮水手系缆') + ' ' + printTime(_remaining, true)` 'Deadwood Reblooms Transport Landing'>>
+      <<if _sea.liner.leg?.id is 'cape' and _sea.liner.remaining gte 10>>
+        <<pass `_sea.liner.remaining`>><<physique 1>><<tiredness 4>>
+      <</if>>
+    <</lanLink>><<gphysique>><<gtiredness>><br>
+  <</if>>
+  <<if !_cruise.returning and !_sight and _remaining gt 5 and _sea.calm and Weather.dayState isnot 'night' and Weather.fog lt 0.6>>
+    <<birdicon 'telescope'>><<lanLink ['Scan the water (0:05)', '用望远镜看海面 (0:05)'] 'Deadwood Reblooms Transport Lookout'>><<pass 5>><</lanLink>><br>
+  <</if>>
+  <<if _sea.fishing>>
+    <<fishingRodIcon>><<lanLink ['Fish from the stern', '在船尾钓鱼'] 'Deadwood Reblooms Transport Fishing'>><</lanLink>><br>
+  <</if>>
+<<else>>
+  <<icon 'transport/liner-bridge.png'>><<lanLink ['Go up to the bridge', '上驾驶台'] 'Deadwood Reblooms Transport Bridge'>><</lanLink>><br>
+<</if>>
+<<bedroomicon>><<lanLink ['Your cabin', '你的客舱'] 'Deadwood Reblooms Transport Cabin'>><</lanLink>><br>
+<<foodicon 'eat'>><<lanLink ['Dining room', '餐厅'] 'Deadwood Reblooms Transport Dining'>><</lanLink>><br>
+<<kitchenicon 'stove'>><<lanLink ['Galley', '船上厨房'] 'Deadwood Reblooms Transport Galley'>><</lanLink>><br>
+<<icon 'property/pool-indoor.png'>><<lanLink ['Swimming pool', '泳池'] 'Deadwood Reblooms Transport Pool'>><</lanLink>><br>
+<<icon 'transport/ballroom.png'>><<lanLink ['Ballroom', '舞厅'] 'Deadwood Reblooms Transport Ballroom'>><</lanLink>><br><br>
+<<if _remaining>>
+  <<if !_cruise.returning and _remaining gt _sea.config.courses[_cruise.course].minutes / 2>>
+    <<icon 'transport/coastal-chart.png'>><<lanLink ['Ask the captain to turn back', '让船长返航'] $passage>><<run _sea.liner.turn('recall')>><</lanLink>><br>
+  <</if>>
+  <<icon 'transport/liner-bridge.png'>><<lanLink `lanSwitch('Wait until the ship docks', '等船靠岸') + ' ' + printTime(_remaining, true)` $passage>>
+    <<if _sea.liner.remaining>><<pass `_sea.liner.remaining`>><</if>>
+  <</lanLink>>
+<<else>>
+  <<getouticon>><<lanLink ['Walk down the gangway', '沿舷梯上岸'] 'Deadwood Reblooms Transport Landing'>><</lanLink>>
+<</if>>
+
+:: Deadwood Reblooms Transport Lookout
+<<deadwood-reblooms-liner 'deck'>>
+<<wearProp 'ornate telescope'>>
+<<if !_sea.calm or Weather.fog gte 0.6 or Weather.dayState is 'night'>>
+  <<lanSwitch 'You turn the focussing ring all the way round. You still can’t make anything out.' '你把调焦环拧到底，还是看不清。'>>
+<<else>>
+  <<run rollFishPopulation(_sea.spot)>>
+  <<switch $daily.fishing[_sea.spot].fishPopulation>>
+    <<case 'teeming'>>
+      <<lanSwitch 'A gull dives. Then another. You follow them down to a <span class="green">shoal of fish</span> breaking the surface just astern.' '一只海鸥俯冲下去，紧接着又是一只。你顺着往下一看，船尾的<span class="green">鱼群</span>正接连跃出水面。'>>
+    <<case 'quiet'>>
+      <<lanSwitch 'A white speck bobs in the wake. A cork. You scan the water on either side. <span class="purple">Not a fin in sight.</span>' '船尾的白点浮浮沉沉。原来是个软木塞。你往两边找了找，<span class="purple">一条鱼也没看见。</span>'>>
+    <<default>>
+      <<lanSwitch 'A silver flank flashes beneath the surface. By the time you bring it into focus, the fish has gone.' '水下闪过一抹银光。等你调好焦距，鱼已经游走了。'>>
+  <</switch>>
+<</if>><br><br>
+<<set _share to _sea.liner.guests.telescope, _fish to _sea.fishing>>
+<<if _share>>
+  <<birdicon 'telescope'>><<lanLink `(_guests.length > 1 ? lanSwitch('Pass the telescope round', '把望远镜传过去') : lanSwitch('Hand the telescope to ' + _guests[0], '把望远镜递给' + maplebirch.auto(_guests[0]))) + ' (0:05)'` 'Deadwood Reblooms Transport Telescope'>>
+    <<if _sea.liner.guests.share()>><<stress -4>><<pass 5>><</if>>
+  <</lanLink>><<lstress>><br>
+<</if>>
+<<if _fish>>
+  <<fishingRodIcon>><<lanLink ['Fish from the stern', '在船尾钓鱼'] 'Deadwood Reblooms Transport Fishing'>><</lanLink>><br>
+<</if>>
+<<if _fish or _share>><br><</if>>
+<<getouticon>><<lanLink ['Back on deck', '回甲板'] 'Deadwood Reblooms Transport Deck'>><</lanLink>>
+
+:: Deadwood Reblooms Transport Bridge
+<<deadwood-reblooms-liner>>
+<<if !_sea.calm>>
+  <<lanSwitch 'A gust rattles the windows. "Not a chance," says the captain.' '一阵风刮得窗户直响。“今天可开不了船。”船长说。'>><br><br>
+<<elseif !_remaining>>
+  <<if $passagePrev is $passage>>
+    <<lanSwitch 'The gangway’s still down. "We can wait," the captain says.' '舷梯还没收。“不急，再等等吧。”船长说。'>>
+  <<else>>
+    <<lanSwitch 'The captain taps a pencil against the chart. "How far out are we going?"' '船长用铅笔点了点海图。“今天想开多远？”'>>
+  <</if>><br><br>
+  <<set _available to _sea.liner.guests.available, _party to []>>
+  <div id="deadwood-reblooms-liner-plan"><<deadwood-reblooms-liner-plan>></div>
+<</if>>
+<<getouticon>><<lanLink ['Back on deck', '回甲板'] 'Deadwood Reblooms Transport Deck'>><</lanLink>>

@@ -1,3 +1,4 @@
+import type { TransportState } from '../src/module/Transport';
 import type { BirdTowerState } from '../src/module/BirdTower';
 import type { HandItem, HandSlot } from '../src/module/Equipment/Hands';
 import type { CarryState } from '../src/module/Equipment/Carry';
@@ -37,6 +38,7 @@ declare module 'twine-sugarcube/userdata' {
     Countryside: CountrysideState;
     Equipment: CarryState;
     BirdTower: BirdTowerState;
+    Transport: TransportState;
     LifeSimulation: LifeSimulationState;
     Temple: TempleState;
     MoreTransformations: MoreTransformationsState;
@@ -136,6 +138,9 @@ declare global {
   interface Window {
     gwylanStatusCheck(): void;
     playerOwnsFishingRod(): boolean;
+    canStartFishing(): boolean;
+    resetFishingCatchState(): void;
+    fishingMinigameEnd(): void;
     fishingLocationDisplayName(location: string): string;
     debugDiscoverAllFishing(): void;
     baitShopOpen(): boolean;

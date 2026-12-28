@@ -5,16 +5,16 @@
   <<for _factory_site range _journal_finance.industry.terms.sites>>
     <<set _factory_state to $Finance.industry.factories[_factory_site.id]>>
     <<if _factory_state.owned>>
-      <<deadwood-reblooms-card `maplebirch.t(_factory_site.name)`>>
-        <<if !_factory_state.order and !_factory_state.issue and !_factory_state.wage_arrears and _factory_state.ready_day lte Time.days>>
+      <<deadwood-reblooms-journal-row `maplebirch.t(_factory_site.name)`>>
+        <<if !_factory_state.order and !_factory_state.issue and !_factory_state.wage_arrears and !_factory_state.overhead_arrears and _factory_state.morale gte 20 and _factory_state.ready_day lte Time.days>>
           <<lanSwitch 'Check the noticeboard for work.' '可以去车间看看新订单。'>>
         <</if>>
         <ul class='journal'>
           <<if Time.days lt _factory_state.ready_day>>
-            <li><<lanSwitch "Building work finishes on " "工程预计完成于">><<deadwood-reblooms-finance-date _factory_state.ready_day>></li>
+            <li><<lanSwitch "Work finishes on " "预计完工 ">><<deadwood-reblooms-finance-date _factory_state.ready_day>></li>
           <</if>>
           <<if _factory_state.wage_arrears gt 0 or _factory_state.overhead_arrears gt 0>>
-            <li><span class='red'><<lanSwitch "Unpaid wages and bills: " "欠薪与未付费用：">><<deadwood-reblooms-finance-money `_factory_state.wage_arrears + _factory_state.overhead_arrears`>></span></li>
+            <li><span class='red'><<lanSwitch "Unpaid wages and bills: " "未付工资及费用：">></span><<deadwood-reblooms-finance-money `_factory_state.wage_arrears + _factory_state.overhead_arrears`>></li>
           <</if>>
           <<if _factory_state.unpaid_days gt 0 and (_factory_state.workers gt 0 or _factory_state.manager or _factory_state.laboratory.technician)>>
             <li class='red'><<lanSwitch 'Days without cleared wages: ' '欠薪已持续：'>><<= _factory_state.unpaid_days>><<lanSwitch ' / 14. The crew will resign if the arrears remain unpaid.' '／14 天。若仍未结清，工人将会离职。'>></li>
@@ -41,14 +41,7 @@
               <li><<deadwood-reblooms-laboratory-harper-status _factory_state>></li>
             <</if>>
             <<if _factory_state.laboratory.job>>
-              <li>
-                <<language>>
-                  <<option 'EN'>>
-                    Processing is underway.
-                  <<option 'CN'>>
-                    加工正在进行。
-                <</language>>
-              </li>
+              <<deadwood-reblooms-note 'Processing is underway.' '加工正在进行。'>>
             <</if>>
             <<if _factory_state.laboratory.invoices.length>>
               <li>
@@ -69,15 +62,15 @@
           <</if>>
           <<if _factory_state.automatic or _factory_state.laboratory.automatic>>
             <<if !_factory_state.manager>>
-              <li class='red'><<lanSwitch 'Automatic production is waiting for a shift manager.' '自动生产正在等待值班经理。'>></li>
+              <<deadwood-reblooms-note 'Automatic production is waiting for a shift manager.' '自动生产正在等待值班经理。' 'red'>>
             <<elseif _factory_state.workers lt 2>>
-              <li class='red'><<lanSwitch 'Automatic production is suspended with fewer than two workers.' '工人不足两名，自动生产暂停。'>></li>
+              <<deadwood-reblooms-note 'Automatic production is suspended with fewer than two workers.' '工人不足两名，自动生产暂停。' 'red'>>
             <<elseif _factory_state.laboratory.automatic and !_factory_state.laboratory.technician>>
-              <li class='red'><<lanSwitch 'Processing is waiting for a technician.' '加工间正在等待技术员。'>></li>
+              <<deadwood-reblooms-note 'Processing is waiting for a technician.' '加工间正在等待技术员。' 'red'>>
             <</if>>
           <</if>>
         </ul>
-      <</deadwood-reblooms-card>>
+      <</deadwood-reblooms-journal-row>>
     <</if>>
   <</for>>
 <</widget>>

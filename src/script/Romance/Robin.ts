@@ -43,7 +43,11 @@ export default function (maplebirch: typeof window.maplebirch): void {
     { widget: 'deadwood-reblooms-robin-night-link', passage: "Robin's Room Entrance" },
     { widget: 'deadwood-reblooms-robin-tentacle-plains-link', passage: 'Tentacle Plains' }
   );
-  maplebirch.tool.addTo('CustomLinkZone', { widget: [-1, 'deadwood-reblooms-robin-asylum-links'], passage: 'Asylum' });
+  maplebirch.tool.addTo(
+    'CustomLinkZone',
+    { widget: [-1, 'deadwood-reblooms-robin-asylum-links'], passage: 'Asylum' },
+    { widget: [-1, 'deadwood-reblooms-robin-transfer-link'], passage: 'Hospital Foyer' }
+  );
 
   maplebirch.combat.actions.reg({
     id: 'robin-help',
@@ -191,25 +195,7 @@ export default function (maplebirch: typeof window.maplebirch): void {
         },
         {
           src: '<<elseif $robin.punishment.current isnot "none">>',
-          applybefore: `<<elseif $Romance.robin.asylum.status is 'admitted'>>
-  <<npc Robin>><<person1>>
-  <<if $Romance.robin.asylum.met>>
-    <<lanSwitch "The room’s empty. Robin’s still in the asylum." '房间空着。罗宾还在精神病院。'>>
-  <<elseif maplebirch.npc.memory('Robin').recall('deadwood-reblooms:taken')?.id is $Romance.robin.asylum.admitted_day>>
-    <<lanSwitch "You knock out of habit. There’s no answer." '你习惯性地敲了敲门。没人应。'>>
-  <<else>>
-    <<run maplebirch.npc.memory('Robin').record('deadwood-reblooms:taken', null, $Romance.robin.asylum.admitted_day)>>
-    <<lanSwitch "You knock. The door swings open. One of Robin’s slippers is wedged underneath it." '你敲了敲门，门就开了。罗宾的一只拖鞋卡在门底下。'>>
-    <br><br>
-    <<lanSwitch '“They took Robin away.” One of the orphans is peering out of the room opposite. “Two of them, in white coats. <<He>> kept asking them to wait for you.”' '“罗宾让人抓走了。”对面房里探出个脑袋。“两个穿白大褂的。<<He>>一直求他们再等一会儿，等你回来。”'>>
-    <br><br>
-    <<lanSwitch '“Where?” you ask.' '“抓到哪儿去了？”你问。'>>
-    <br><br>
-    <<lanSwitch '“The <span class="gold">asylum</span>. Don’t tell anyone I told you.” The door clicks shut.' '“<span class="gold">精神病院</span>。别说是我告诉你的。”对面的门咔哒一声关上了。'>>
-  <</if>>
-  <br><br><<endevent>>
-  <<main_hall_icon>><<lanLink ['Main hall (0:01)', '大厅 (0:01)'] 'Orphanage'>><<pass 1>><</lanLink>>
-`,
+          applybefore: "<<elseif $Romance.robin.asylum.status is 'admitted'>><<deadwood-reblooms-robin-taken>>\n",
           expected: 1
         }
       ]

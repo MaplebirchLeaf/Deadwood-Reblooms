@@ -82,22 +82,22 @@
   <</if>>
   <div class='settingsToggleItem'>
     <span class='gold'><<lanSwitch 'Apiary' '养蜂场'>></span><br>
-    <<if !$Countryside.apiary>>
-      <<linkreplace `lanSwitch('Unlock farm apiary', '解锁农场养蜂场')`>>
-        <<run $Countryside.knowledge.pushUnique('bees')>><<if !$Countryside.apiary>><<set $Countryside.apiary to { flowers: false, hives: [] }>><</if>>
-        <<lanSwitch 'Apiary unlocked.' '养蜂场已解锁。'>>
+    <<if !$Countryside.knowledge.includes('bees')>>
+      <<linkreplace `lanSwitch('Learn beekeeping', '学会养蜂')`>>
+        <<unset $Countryside.study.bees>><<run $Countryside.knowledge.push('bees')>>
+        <<lanSwitch 'You know how to keep bees.' '你学会了养蜂。'>>
+      <</linkreplace>><br>
+    <<elseif $Countryside.apiary?.hives.length>>
+      <label><<checkbox '$Countryside.apiary.flowers' false true autocheck>> <<lanSwitch 'Wildflower patch cleared' '已清理蜂箱旁花草地'>></label><br>
+      <<linkreplace `lanSwitch('Ripen all hives now', '让所有蜂箱立即熟蜜')`>>
+        <<run V.Countryside.apiary.hives.forEach(hive => {
+          hive.settled_at = Math.min(hive.settled_at, Time.date.timeStamp);
+          hive.ripe_at = Math.min(hive.ripe_at, Time.date.timeStamp);
+        })>>
+        <<lanSwitch 'All hives are ready to harvest (when warm and dry).' '所有蜂箱已熟蜜（温暖晴朗时可割蜜）。'>>
       <</linkreplace>><br>
     <<else>>
-      <label><<checkbox '$Countryside.apiary.flowers' false true autocheck>> <<lanSwitch 'Wildflower patch cleared' '已清理蜂箱旁花草地'>></label><br>
-      <<if $Countryside.apiary.hives.length gt 0>>
-        <<linkreplace `lanSwitch('Ripen all hives now', '让所有蜂箱立即熟蜜')`>>
-          <<run (V.Countryside?.apiary?.hives ?? []).forEach(hive => {
-            hive.settled_at = Math.min(hive.settled_at, Time.date.timeStamp);
-            hive.ripe_at = Math.min(hive.ripe_at, Time.date.timeStamp);
-          })>>
-          <<lanSwitch 'All hives are ready to harvest (when warm and dry).' '所有蜂箱已熟蜜（温暖晴朗时可割蜜）。'>>
-        <</linkreplace>><br>
-      <</if>>
+      <<lanSwitch 'You know how to keep bees.' '你学会了养蜂。'>>
     <</if>>
   </div>
   <div class='settingsToggleItem'>

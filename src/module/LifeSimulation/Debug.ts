@@ -11,7 +11,7 @@ export default function preview(this: LifeSimulation, scene: string): string | u
     sample.school.bailey_signed = true;
     Object.assign(sample.history_project, { status: 'ongoing', deadline: Time.days + 4, assistant: true, archive: 30, museum: 30 });
     sample.pool_party.companions = [...SCHOOL_STUDENT_ROSTER];
-    Debug.journal('<<deadwood-reblooms-school-journal>><<deadwood-reblooms-history-journal>><<deadwood-reblooms-pool-party-journal $LifeSimulation.pool_party.companions>>', {
+    Debug.journal('<<deadwood-reblooms-school-journal $LifeSimulation.pool_party.companions>><<deadwood-reblooms-history-journal>>', {
       LifeSimulation: sample,
       schoolNightPoolParty: 1
     });

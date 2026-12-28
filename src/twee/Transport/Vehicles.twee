@@ -1,0 +1,89 @@
+:: Deadwood Reblooms Transport Vehicle Widgets [widget]
+
+<<widget 'deadwood-reblooms-transport-status'>>
+  <<set $_car to _args[0], $_model to _args[1], $_driving to _args[2] is 'driving'>>
+  <<set $_condition to $_car.condition lte 0 ? 'red' : $_car.condition lt 25 ? 'gold' : 'green'>>
+  <div class='deadwood-reblooms-gauges'>
+    <div>
+      <div class='d-flex justify-content-between'>
+        <span><<if $_driving>><<icon 'transport/service.png'>><</if>><<lanSwitch 'Condition' '车况'>></span>
+        <span @class="$_condition"><<= $_car.condition>>%</span>
+      </div>
+      <div class='meter'><div @class="$_condition + 'bar'" @style="'width:' + $_car.condition + '%'"></div></div>
+    </div>
+    <<if $_model.tank>>
+      <<set $_fuel to $_car.fuel lte 0 ? 'red' : $_car.fuel lt $_model.tank / 5 ? 'gold' : 'lblue'>>
+      <div>
+        <div class='d-flex justify-content-between'>
+          <span><<if $_driving>><<icon 'transport/fuel-pump.png'>><</if>><<lanSwitch 'Fuel' '油量'>></span>
+          <span><span @class="$_fuel"><<= $_car.fuel>></span> / <<= $_model.tank>>&nbsp;L</span>
+        </div>
+        <div class='meter'><div @class="$_fuel + 'bar'" @style="'width:' + (100 * $_car.fuel / $_model.tank) + '%'"></div></div>
+      </div>
+    <</if>>
+  </div>
+<</widget>>
+
+<<widget 'deadwood-reblooms-transport-location'>>
+  <<set $_car to _args[0]>>
+  <span class='lblue'>
+    <<if $_car.stolen>><span class='red'><<lanSwitch 'Stolen' '失窃'>></span>
+    <<else>><<= _transport.routes.name($_car.point)>><<if $_car.garage>> <<lanSwitch '(garage)' '（车库）'>><</if>><</if>>
+  </span>
+<</widget>>
+
+<<widget 'deadwood-reblooms-transport-dashboard'>>
+  <<set $_vehicle to _args[0], $_model to _args[1], $_cargo to _args[2]>>
+  <div class='deadwood-reblooms-card-title d-flex justify-content-between flex-wrap'>
+    <span class='gold bold'><<icon $_model.icon>><<= _transport.garage.label($_vehicle)>></span>
+    <<deadwood-reblooms-transport-location $_vehicle>>
+  </div>
+  <div class='deadwood-reblooms-card-body'>
+    <<deadwood-reblooms-transport-status $_vehicle $_model 'driving'>>
+    <<if $_cargo or (_args[3] is 'service' and maplebirch.get('Countryside'))>>
+      <<if $_cargo>><<foodstufficon $_cargo.type>><<else>><<icon 'orchard/dispatch.png'>><</if>>
+      <<lanSwitch 'Cargo' '载货'>> <<= $_cargo?.amount ?? 0>> / <<= $_model.capacity>>
+      <<if $_cargo?.freight.damaged>> | <span class='red'><<lanSwitch 'Damaged' '损坏'>> <<= $_cargo.freight.damaged>></span><</if>>
+      <<if $_cargo?.status is 'pending' and $_vehicle.point is 'mer'>> | <span class='lblue'><<lanSwitch 'Deliver at the docks' '到码头交货'>></span><</if>>
+    <</if>>
+    <<if $_vehicle.arrears>><span class='red'><<lanSwitch 'Arrears' '欠费'>> <<printmoney $_vehicle.arrears>></span><</if>>
+  </div>
+<</widget>>
+
+<<widget 'deadwood-reblooms-transport-parked'>>
+  <<for $_vehicle range $Transport.vehicles>>
+    <<set $_model to _transport.garage.model($_vehicle.model), $_load to _transport.garage.cargo($_vehicle.id)>>
+    <li class='deadwood-reblooms-fleet-row'>
+      <span><<icon $_model.icon>><<= _transport.garage.label($_vehicle)>><<if $_load>> <<foodstufficon $_load.type>> × <<= $_load.amount>><</if>></span>
+      <<deadwood-reblooms-transport-location $_vehicle>>
+      <<deadwood-reblooms-transport-status $_vehicle $_model>>
+    </li>
+  <</for>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-transport-journal'>>
+  <<set _transport to maplebirch.get('Transport')>>
+  <<if !_transport or (!$Transport.vehicles.length and !Object.keys($Transport.boats).length)>><<exit>><</if>>
+  <<deadwood-reblooms-journal 'Vehicles' '载具' '<<icon "transport/coastal-chart.png">>'>>
+    <<deadwood-reblooms-transport-parked>>
+    <<for _boat, _model range _transport.sea.config.boats>>
+      <<set _berth to $Transport.boats[_boat]>>
+      <<if !_berth>><<continue>><</if>>
+      <li class='deadwood-reblooms-fleet-row'>
+        <span><<icon `'transport/' + _model.icon + '.png'`>><<= lanSwitch(_model.name[0], _model.name[1])>></span>
+        <<if _boat is 'liner' and _transport.sea.liner.remaining>>
+          <<set _leg to _transport.sea.liner.leg, _route to _leg ?? _transport.sea.config.courses[_berth.cruise.course]>>
+          <<if _berth.cruise.returning>><span class='orange'><<lanSwitch 'Returning' '返航中'>></span>
+          <<else>><span class='lblue'><<= lanSwitch(_route.name[0], _route.name[1])>></span><</if>>
+          <span class='deadwood-reblooms-eta'><<lanSwitch 'Time to port' '距靠岸'>> <span class='lblue'><<= printTime(_transport.sea.liner.remaining, true)>></span></span>
+        <<else>>
+          <span class='lblue'>
+            <<if _berth is 'Rocks'>><<lanSwitch 'Rocks west of the beach' '海滩西侧的岩石'>>
+            <<elseif _berth is 'Beach'>><<lanSwitch 'Beach' '海滩'>>
+            <<else>><<lanSwitch 'Mer Pier' '栈桥'>><</if>>
+          </span>
+        <</if>>
+      </li>
+    <</for>>
+  <</deadwood-reblooms-journal>>
+<</widget>>

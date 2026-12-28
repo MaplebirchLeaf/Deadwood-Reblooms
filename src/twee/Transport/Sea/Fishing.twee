@@ -1,0 +1,90 @@
+:: Deadwood Reblooms Transport Fishing
+<!-- 原版木栈桥的拉鱼画面和换饵限制适用于甲板。鱼群、渔获和图鉴按实际海域登记。 -->
+<<set $outside to 1, $bus to 'fishingPier'>><<effects>>
+<<set _sea to maplebirch.get('Transport').sea, _liner to $location is 'deadwood_private_liner', _cutter to $location is 'deadwood_fishing_cutter'>>
+<<set _spot to _sea.spot>>
+<<if $nextPassage or $nextPassageCheck>>
+  <span id='next'><<lanLink ['Continue', '继续'] $passage>><</lanLink>></span><<nexttext>><<exit>>
+<</if>>
+<<if !_sea.fishing>>
+  <<if _liner and !_sea.liner.remaining>>
+    <<lanSwitch 'The crew lower the gangway. You reel in your line.' '船员放下舷梯。你收起了鱼线。'>>
+  <<elseif !_sea.calm>>
+    <<lanSwitch 'Spray breaks over the rail. You reel in before the next wave hits.' '浪花溅过船舷。你赶在下一道浪打来前收了竿。'>>
+  <<else>>
+    <<lanSwitch 'You stop fishing.' '你停下了垂钓。'>>
+  <</if>><br>
+<<else>>
+  <<run $fishing.locationsFound.pushUnique(_spot)>>
+  <<set _fight to $fishingMinigame ? fishingMinigameState() : null>>
+  <<if _fight is 'start' or _fight is 'fighting'>>
+    <<if _fight is 'start'>>
+      <<language>>
+        <<option 'EN'>><<fishingMinigameStartText>>
+        <<option 'CN'>>
+          <<wearActiveFishingRodProp>>
+          <<set _species to setup.fishing.lootTables.fish[$fishingHookedFish.type]>>
+          一条<<if $fishingHookedFish.size gt _species.minSize + (_species.maxSize - _species.minSize) * 0.8>><span class='pink'>硕大的</span><</if>><<= setup.foodstuff[$fishingHookedFish.type].singular>>咬了钩，<<if $fishingMinigame.fishAction is 'idle'>>随即停在水里，一动不动。<<elseif $fishingMinigame.fishAction is 'thrash'>>在船边拼命扑腾。<<else>>猛地往深水里游去。<</if>><br><br>
+      <</language>>
+    <<else>>
+      <<wearActiveFishingRodProp>><<fishingMinigameTurnResult>><br><<fishingMinigameArmFatigue>><br><br>
+    <</if>>
+    <<fishingMinigameUi $fishingMinigame.fishDistance $fishingMinigame.fishAction $fishingMinigame.armFatigue>><br>
+    <<fishingMinigameFishStatus>><br><br>
+    <<for _move, _text range {reel: ['Reel in', '收线'], hold: ['Hold the line', '稳住鱼线'], slack: ['Put slack on the line', '放松鱼线']}>>
+      <<capture _move>>
+        <<lanLink _text $passage>>
+          <<if fishingMinigameActionRequiresAthletics(_move)>><<fishingMinigameAthleticsCheck _move>><</if>>
+          <<run fishingMinigameResolveTurn(_move)>>
+        <</lanLink>>
+        <<if fishingMinigameActionRequiresAthletics(_move)>><<fishingMinigameAthleticsCheck _move>><</if>><br>
+      <</capture>>
+    <</for>>
+    <<lanLink ['Cut the line', '割断鱼线'] $passage>><<run resetFishingCatchState()>><<run fishingMinigameEnd()>><</lanLink>>
+    <<exit>>
+  <<elseif _fight is 'lineSnapped' or _fight is 'fishTooFar'>>
+    <<fishingMinigameResultUi $fishingMinigame.fishDistance `_fight is 'lineSnapped' ? 'lineSnapped' : 'fishOffHook'`>><br>
+    <<if _fight is 'lineSnapped'>><<lanSwitch 'The line snaps.' '鱼线断了。'>><<else>><<lanSwitch 'The fish slips the hook.' '鱼脱钩了。'>><</if>><br><br>
+    <<fishingRodIcon>><<lanLink ['Cast again', '再抛一竿'] $passage>><<run resetFishingCatchState()>><<run fishingMinigameEnd()>><</lanLink>><br>
+  <<elseif $fishingHookedFish>>
+    <<capture $bus>><<set $bus to _spot>><<onFishCaught>><</capture>>
+    <<fishingCatchFishText $fishingHookedFish>><br><br>
+    <<if _fight>><<fishingMinigameResultUi 0 'caught'>><<run fishingMinigameEnd()>><br><br><</if>>
+    <<deadwood-reblooms-fishing-catch>><<exit>>
+  <<else>>
+    <<wearActiveFishingRodProp>><<set _fishingEditBaitEnabled to true>>
+    <<if _liner>>
+      <<lanSwitch 'You lower the hook clear of the propellers. The line trails out behind the ship.' '你避开螺旋桨放下鱼钩。鱼线在船尾拖得老远。'>>
+    <<elseif _cutter>>
+      <<lanSwitch 'The depth gauge jumps as you drift over the bank. You let out a little more line.' '船漂过浅滩，测深仪上的数字忽然跳了一下。你又放出一截鱼线。'>>
+    <<else>>
+      <<lanSwitch 'The launch rocks at anchor. Your float bobs up and down beside it.' '小艇抛了锚，浮漂在船边一起一伏。'>>
+    <</if>>
+     <<set $daily.fishing to $daily.fishing ?? {}>><<fishingLocationPopulation _spot>><br><br>
+    <<set _delay to _liner ? Math.min(5, _sea.liner.remaining) : 5, _cast to Time.date.timeStamp>>
+    <<capture _cast _delay>>
+      <<fishingRodIcon>><<lanLink `lanSwitch('Wait for a bite', '等鱼上钩') + ' ' + printTime(_delay, true)` $passage>>
+        <<if _sea.fishing and !$fishingHookedFish and Time.date.timeStamp is _cast>>
+          <<pass _delay>>
+          <<if _sea.fishing>>
+            <<set _spot to _sea.spot>><<run rollFishPopulation(_spot)>><<set $fishing.waitsSinceLastCatch++>>
+            <<if weightedRandom(['bite', fishingCatchEventWeight(_spot, 8)], ['wait', 24]) is 'bite'>>
+              <<set $fishingHookedFish to rollFish(_spot)>><<run onBaitLoss()>>
+              <<if fishTriggersMinigame($fishingHookedFish)>><<run fishingMinigameStart($fishingHookedFish.type)>><</if>>
+            <</if>>
+          <</if>>
+        <</if>>
+      <</lanLink>><br>
+    <</capture>>
+    <<if $options.fishingBaitSelection is 'dropdown'>><<baitMobileDropdown>><br>
+    <<elseif $options.images isnot 1>><<lanLink ['Change bait', '换鱼饵']>><<run openBaitOverlay()>><</lanLink>><br><</if>>
+  <</if>>
+<</if>><br>
+<<if _liner>>
+  <<getouticon>><<lanLink ['Back on deck', '回甲板'] 'Deadwood Reblooms Transport Deck'>><</lanLink>>
+<<else>>
+  <<set _boat to _cutter ? 'cutter' : 'launch', _return to _sea.config.boats[_boat].minutes / 2>>
+  <<getouticon>><<lanLink `lanSwitch('Return to the landing', '回客船泊位') + ' ' + printTime(_return, true)` 'Deadwood Reblooms Transport Landing'>>
+    <<pass _return>><<set $bus to $Transport.boats[_boat] is 'Beach' ? 'beach' : 'merPier'>>
+  <</lanLink>>
+<</if>>

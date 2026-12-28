@@ -1,0 +1,51 @@
+:: Deadwood Reblooms Transport School
+<<set $location to 'deadwood_transport_school', $bus to 'elk', $outside to 0>><<effects>>
+<<set _transport to maplebirch.get('Transport'), _school to _transport.school, _licence to $Transport.school.provisional>>
+<<if !_school.open()>>
+  <<lanSwitch 'The driving school is closed. A sign on the door reads “Monday to Saturday, 09:00–17:00”.' '驾校的门锁着。门上贴着营业时间，周一至周六 09:00–17:00。'>><br>
+<<elseif $id lte 0>>
+  <<lanSwitch '"I’ll need to see some ID," the receptionist says. "No, a school card won’t do."' '“得给我看一下身份证。”前台说，“学生证可不行。”'>><br>
+<<elseif !_school.fit>>
+  <<lanSwitch 'The receptionist looks you over. "Come back another time."' '前台打量了你一眼。“还是改天再来吧。”'>><br>
+<<elseif !_licence.issued and _licence.ready_day gt Time.days>>
+  <<lanSwitch '"You can pick it up tomorrow. Don’t forget your ID."' '“明天就能领了。别忘了带身份证。”'>><br>
+<<else>>
+  <<if !_licence.issued and _licence.ready_day gte 0>>
+    <<lanSwitch '"Here you are." The receptionist slides an envelope across the counter.' '“你的驾照到了。”前台把一个信封推到你面前。'>><br>
+  <<elseif !_licence.issued>>
+    <<lanSwitch 'The receptionist slides a form across the counter. "One provisional licence covers both cars and motorbikes."' '前台递给你一张表。“临时驾照办一张就行，学开车、骑摩托都能用。”'>><br>
+  <<else>>
+    <<if !_school.practical>><span class='blue'><<lanSwitch 'Practical lessons and tests have been called off due to the weather.' '受天气影响，实操课、场地考试和路考暂停。'>></span><br>
+    <<else>><<lanSwitch 'A learner stalls halfway out of the yard. You hear the instructor sigh through the open window.' '一辆教练车刚开到门口就熄了火。车窗没关，你听见教练叹了口气。'>><br><</if>>
+    <<if $Transport.school.test_day is Time.days>><<lanSwitch '"Just the one test a day, I’m afraid."' '“一天只能考一场。”'>><br><</if>>
+  <</if>>
+  <<set _categories to _licence.issued ? ['motor_vehicle', 'motorcycle'] : ['motor_vehicle']>>
+  <<for _kind range _categories>>
+    <<if _licence.issued>>
+      <<set _record to $Transport.school[_kind]>>
+      <br><span class='gold'><<if _kind is 'motorcycle'>><<lanSwitch 'Motorcycle' '摩托车'>><<else>><<lanSwitch 'Car' '汽车'>><</if>></span>
+      <<if _record.licensed>> | <span class='green'><<lanSwitch 'Full licence' '已取得正式驾照'>></span><br><<continue>><</if>><br>
+      <<if _record.theory>><span class='green'><<lanSwitch 'Theory test passed' '理论考试已通过'>></span><<else>><<lanSwitch 'Theory lessons' '理论课'>> <span class='lblue'><<= _record.study>>/3</span><</if>>
+      | <<lanSwitch 'Practice' '实操'>> <span class='lblue'><<= Math.round(_record.practice / 10)>>%</span><br>
+      <<if _record.module_1>><span class='green'><<lanSwitch 'Off-road test passed' '场地考试已通过'>></span><br>
+      <<elseif _record.cbt_completed>><<lanSwitch 'Your training certificate lets you ride a light scooter.' '凭基础培训合格证可以骑轻型踏板车了。'>><br><</if>>
+    <</if>>
+    <<for _lesson range _school.courses(_kind)>>
+      <<set _course to _lesson.id, _road_test to _course is 'car_test' or _course is 'bike_test', _label to lanSwitch(_lesson.name[0], _lesson.name[1]) + ' ' + printTime(_lesson.minutes, true)>>
+      <<icon `'transport/' + _lesson.icon + '.png'`>>
+      <<capture _kind _course>>
+        <<if !_lesson.available>><span class='grey'><<= _label>></span>
+        <<elseif _road_test>><<= _label>>
+        <<else>><<lanLink _label $passage>><<run _school.attend(_kind, _course)>><</lanLink>><</if>>
+        <<if _lesson.fee>> - <<printmoney `_transport.price(_lesson.fee)`>><</if>><br>
+        <<if _road_test and _lesson.available>>
+          <<lanSwitch 'The examiner asks what you’d do if a van ahead signalled left with a cyclist coming up on its inside.' '考官问你，前面的货车打了左转灯，左边还有辆自行车正赶上来，你会怎么做？'>><br>
+          <<lanLink ['Hang back', '减速，拉开距离'] $passage>><<run _school.attend(_kind, _course, true)>><</lanLink>><br>
+          <<lanLink ['Pull up behind the van', '紧跟货车'] $passage>><<run _school.attend(_kind, _course)>><</lanLink>><br>
+        <</if>>
+      <</capture>>
+    <</for>>
+  <</for>>
+<</if>>
+<br>
+<<elkicon>><<lanLink ['Return to Elk Street (0:02)', '返回麋鹿街 (0:02)'] 'Elk Street'>><<pass 2>><</lanLink>>

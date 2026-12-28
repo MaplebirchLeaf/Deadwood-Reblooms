@@ -12,34 +12,27 @@
   <<if maplebirch.get('Romance')?.robin.temple and $Romance.robin.temple?.stage and $Romance.robin.temple.stage isnot 'none'>>
     <<switch $Romance.robin.temple.stage>>
       <<case 'invited'>>
-        <li><<lanSwitch 'Robin wants to ask Jordan about joining the temple. Go together during the day, outside Sunday mass.' '罗宾想问问约旦入教的事。白天一起去，避开周日弥撒。'>></li>
+        <<deadwood-reblooms-note 'Robin wants to ask Jordan about joining the temple. Go together during the day, outside Sunday mass.' '罗宾想问问约旦入教的事。白天一起去，避开周日弥撒。'>>
       <<case 'scheduled'>>
         <<set _trial to maplebirch.get('Romance').robin.temple.trial>>
         <<if $Romance.robin.temple.assessment_day is $Romance.robin.temple.exam_day>>
-          <li><<lanSwitch 'Jordan is ready to speak to Robin.' '约旦要宣布结果了。'>></li>
+          <<deadwood-reblooms-note 'Jordan is ready to speak to Robin.' '约旦要宣布结果了。'>>
         <<elseif _trial.missed>>
-          <li><<lanSwitch 'You missed Robin’s appointment with Jordan. You can arrange another morning at home.' '你没赶上罗宾和约旦的约定。回家后可以和罗宾另约一天。'>></li>
+          <<deadwood-reblooms-note 'You missed Robin’s appointment with Jordan. You can arrange another morning at home.' '你没赶上罗宾和约旦的约定。回家后可以和罗宾另约一天。'>>
         <<else>>
-          <li><<lanSwitch 'Meet Robin by the altar on ' '你和罗宾约在'>><span class='gold'><<= getFormattedDate(_trial.date)>> 8:00–8:30</span><<lanSwitch '.' '在祭坛旁见面，一起去找约旦。'>></li>
+          <li><<lanSwitch 'Meet Robin by the altar on ' '你和罗宾约在'>><span class='gold'><<deadwood-reblooms-date _trial.date>> <<ampm 8 00>>–<<ampm 8 30>></span><<lanSwitch '.' '在祭坛旁见面，一起去找约旦。'>></li>
         <</if>>
       <<case 'failed'>>
         <li>
         <<language>>
           <<option 'EN'>>
-            Robin can try the coals again. Ask at home from <span class='gold'><<= getFormattedDate(new DateTime(Time.startDate).addDays(maplebirch.get('Romance').robin.temple.trial.retry))>></span>.
+            Robin can try the coals again. Ask at home from <span class='gold'><<deadwood-reblooms-journal-date `maplebirch.get('Romance').robin.temple.trial.retry`>></span>.
           <<option 'CN'>>
-            罗宾可以再试一次。<span class='gold'><<= getFormattedDate(new DateTime(Time.startDate).addDays(maplebirch.get('Romance').robin.temple.trial.retry))>></span> 起，可以在家中再询问。
+            罗宾可以再试一次。<span class='gold'><<deadwood-reblooms-journal-date `maplebirch.get('Romance').robin.temple.trial.retry`>></span> 起，可以在家中再询问。
         <</language>>
         </li>
       <<case 'member'>>
-        <li>
-        <<language>>
-          <<option 'EN'>>
-            Robin has joined the temple and helps with Sunday mass. When you are both free, you can arrange to go together from home or talk at the temple pews.
-          <<option 'CN'>>
-            罗宾已经加入神殿，也会协助周日弥撒。两人有空时，可以在家中商量同行，或在神殿长椅谈谈共同的工作。
-        <</language>>
-        </li>
+        <<deadwood-reblooms-note 'Robin has joined the temple and helps with Sunday mass. When you are both free, you can arrange to go together from home or talk at the temple pews.' '罗宾已经加入神殿，也会协助周日弥撒。两人有空时，可以在家中商量同行，或在神殿长椅谈谈共同的工作。'>>
         <<if !$Romance.robin.temple.punish and $robin.romance and $Romance.robin.temple.service gte 3 and !$templePromised>>
           <li>
           <<language>>
@@ -51,60 +44,36 @@
           </li>
         <</if>>
       <<case 'approved'>>
-        <li>
-        <<language>>
-          <<option 'EN'>>
-            Meet Robin in the temple quarters to hold the approved promise rite.
-          <<option 'CN'>>
-            去神殿宿舍见罗宾，举行已获批准的承诺仪式。
-        <</language>>
-        </li>
+        <<deadwood-reblooms-note 'Meet Robin in the temple quarters to hold the approved promise rite.' '去神殿宿舍见罗宾，举行已获批准的承诺仪式。'>>
       <<case 'promised'>>
         <<deadwood-reblooms-robin-temple-examination-days>>
-        <<if $Romance.robin.temple.dual_promise>>
-          <li>
-          <<language>>
-            <<option 'EN'>>
-              Jordan will summon you, Robin and Sydney together for the next examination.
-            <<option 'CN'>>
-              下次检查时，约旦会将你、罗宾与悉尼一并召去。
-          <</language>>
-          </li>
-        <<else>>
-          <li>
-          <<language>>
-            <<option 'EN'>>
-              Jordan will examine the vow you share with Robin.
-            <<option 'CN'>>
-              约旦会一同检查你和罗宾的誓言。
-          <</language>>
-          </li>
-        <</if>>
-        <<if _templeExamDays is 0 and !$Romance.robin.temple.punish>>
-          <li><<lanSwitch 'The examination is due. Go to the temple hall together; if Robin cannot attend, it will wait.' '检查已经到期。一起去神殿大厅，罗宾暂时无法参加时，检查会等候。'>></li>
-        <</if>>
+        <li>
+          <<if _templeExamDays is 0 and !$Romance.robin.temple.punish>>
+            <span class='lblue'><<lanSwitch 'Examination due' '该去接受检查了'>></span>
+          <<else>>
+            <<lanSwitch 'Next examination' '下次检查'>>
+          <</if>> ·
+          <<if $Romance.robin.temple.dual_promise>>
+            <<lanSwitch 'Go to the temple hall with Robin and Sydney for Jordan’s examination.' '和罗宾、悉尼一起去神殿大厅找约旦。'>>
+          <<else>>
+            <<lanSwitch 'Meet Jordan in the temple hall for the examination when Robin can join you.' '等罗宾有空，一起去神殿大厅找约旦。'>>
+          <</if>>
+        </li>
     <</switch>>
     <<if !maplebirch.get('Romance')?.robin.temple.available>>
-      <li><<lanSwitch 'Robin cannot visit the temple at present. Your plans will wait.' '罗宾暂时无法去神殿，你们的安排需要等候。'>></li>
+      <<deadwood-reblooms-note 'Robin can’t get to the temple just now.' '罗宾暂时去不了神殿。'>>
     <</if>>
     <<if maplebirch.get('Romance')?.robin.temple.member and $Romance.robin.temple.punish>>
-      <li><<lanSwitch 'Your shared purification is unfinished. Return to the temple to continue.' '共同净化还没有结束。回神殿继续。'>></li>
+      <<deadwood-reblooms-note 'Your shared purification is unfinished. Return to the temple to continue.' '共同净化还没有结束。回神殿继续。'>>
     <</if>>
     <<if maplebirch.get('Romance')?.robin.temple.member and $Romance.robin.temple.faith_transition>>
-      <li><<lanSwitch 'Robin has something to say about the temple. Listen next time you pray together.' '罗宾有些关于神殿的想法想告诉你。下次一起祈祷时可以听听。'>></li>
+      <<deadwood-reblooms-note 'Robin wants to talk about the temple next time you pray together.' '罗宾想下次一起祈祷时，跟你聊聊神殿的事。'>>
     <</if>>
     <<if ['waiting', 'discharged', 'therapy', 'rescue', 'vanilla'].includes($Romance.robin.temple.hospital_stage)>>
-      <li><<lanSwitch 'Your hospital visit with Robin is unfinished. You can continue it at the hospital entrance.' '罗宾陪同的这次就诊尚未结束。可以在医院门口继续。'>></li>
+      <<deadwood-reblooms-note 'Meet Robin at the hospital entrance to finish your visit.' '上次和罗宾去医院还没看完病。回医院门口找罗宾。'>>
     <</if>>
     <<if maplebirch.get('Romance')?.robin.temple.member and $temple_spear_mission is 1 and !$spear_vessel and !$Romance.robin.temple.spear_seen and $robin.romance>>
-      <li>
-      <<language>>
-        <<option 'EN'>>
-          Robin has heard about Jordan's spear mission. Speak to Robin at the temple bench before setting out.
-        <<option 'CN'>>
-          罗宾听说了约旦交代的取矛任务。出发前，可以在神殿长椅与罗宾谈谈。
-      <</language>>
-      </li>
+      <<deadwood-reblooms-note "Robin has heard about Jordan's spear mission. Speak to Robin at the temple bench before setting out." '罗宾听说了约旦交代的取矛任务。出发前，可以在神殿长椅与罗宾谈谈。'>>
     <<elseif maplebirch.get('Romance')?.robin.temple.member and $temple_spear_mission gte 2 and $Romance.robin.temple.spear_seen and !$Romance.robin.temple.spear_return_seen>>
       <li>
       <<language>>
@@ -181,7 +150,7 @@
         <<if _secretProgress.active>>
           <<lanSwitch 'You are at the lake with Robin and Sydney. Ask them yourself or leave together.' '你和罗宾、悉尼已经到了森林湖。你可以当面开口，也可以和两人一起离开。'>>
         <<else>>
-          <span class='red'><<lanSwitch 'The journey was interrupted. Call it off when you can safely return to the shore.' '这次同行中断了。等能安全回到湖岸，再结束这次同行。'>></span>
+          <span class='red'><<lanSwitch 'Your trip with Robin and Sydney was cut short. Return to the lake shore to call it off.' '你和罗宾、悉尼没能走完这一趟。等安全了，回湖岸取消这次约定。'>></span>
         <</if>>
       </li>
     <<default>>

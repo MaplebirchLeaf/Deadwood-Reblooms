@@ -1,0 +1,72 @@
+:: Deadwood Reblooms Transport Dining
+<<deadwood-reblooms-liner>>
+<<if _remaining>>
+  <<lanSwitch 'You take a seat by the window. The cutlery rattles each time the bow dips.' '你在窗边坐下。船头一沉，桌上的刀叉就跟着叮当响。'>>
+<<else>>
+  <<lanSwitch 'From the window seat you can watch the anglers on the pier.' '坐在窗边，正好能看见栈桥上钓鱼的人。'>>
+<</if>><br><br>
+<<if _liner.supper isnot _sea.liner.day and !$worn.face.type.includes('gag')>>
+  <<set _stock to maplebirch.get('Countryside')?.inventory>>
+  <<for _dish range ['fish_and_chips', 'sardine_toast', 'tomato_gurnard']>>
+    <<set _order to _dish is 'fish_and_chips'>>
+    <<if !_order and !_stock?.available(_dish)>><<continue>><</if>>
+    <<set _meal to _order ? lanSwitch('Order fish and chips (0:15)', '点份炸鱼薯条 (0:15)') : lanSwitch('Eat ', '吃') + setup.foodstuff[_dish].recipe.recipe_name + ' (0:10)'>>
+    <<capture _dish _order>>
+      <<foodstufficon _dish>><<lanLink _meal $passage>>
+        <<if _liner.supper isnot _sea.liner.day and !$worn.face.type.includes('gag') and (_order or _stock?.available(_dish))>>
+          <<set _liner.supper to _sea.liner.day>>
+          <<if !_order>><<tending_give _dish -1>><</if>>
+          <<pass `_order ? 15 : 10`>><<tiredness -10>><<stress -6>>
+        <</if>>
+      <</lanLink>><<ltiredness>><<lstress>><br>
+    <</capture>>
+  <</for>>
+<</if>>
+<<kitchenicon 'stove'>><<lanLink ['Galley', '船上厨房'] 'Deadwood Reblooms Transport Galley'>><</lanLink>><br><br>
+<<getouticon>><<lanLink ['Back on deck', '回甲板'] 'Deadwood Reblooms Transport Deck'>><</lanLink>>
+
+:: Deadwood Reblooms Transport Galley
+<<deadwood-reblooms-liner>>
+<<lanSwitch 'A low rail runs round the hob to keep the pans from sliding off.' '灶台边装了一圈矮栏，免得船一晃，锅就滑下来。'>><br><br>
+<<set _galley_stock to maplebirch.get('Countryside')?.inventory>>
+<<if _galley_stock and !$worn.face.type.includes('gag')>>
+  <<for _fish, _dish range {sardine: 'sardine_toast', gurnard: 'tomato_gurnard'}>>
+    <<if $foodstuff[_dish].knows_recipe or !_galley_stock.available(_fish)>><<continue>><</if>>
+    <<set _has_lesson to true>>
+    <<capture _fish _dish>>
+      <<foodstufficon _fish>><<linkreplace `lanSwitch('Ask the cook about ' + setup.foodstuff[_dish].recipe.recipe_name, '向厨师请教' + setup.foodstuff[_fish].name + '的做法') + ' (0:05)'`>>
+        <<if !$foodstuff[_dish].knows_recipe and _galley_stock.available(_fish) and !$worn.face.type.includes('gag')>>
+          <<set _cook_key to 'deadwood-reblooms:liner-cook', _first_lesson to !$per_npc[_cook_key]>>
+          <<if _first_lesson>>
+            <<endevent>><<generateNPC 1 a>><<set $NPCList[0].name_known to 1>><<saveNPC 0 _cook_key>><<endevent>>
+          <</if>>
+          <<set _cook_name to $per_npc[_cook_key].name, _also to setup.foodstuff[_dish].recipe.also_teaches?.find(key => !$foodstuff[key].knows_recipe)>>
+          <<if _first_lesson>>
+            <<lanSwitch 'The cook wipes both hands on an apron. “I’m <<= _cook_name>>. What have you got there?”' '厨师在围裙上擦了擦手。“我叫<<= _cook_name>>。什么鱼？我瞧瞧。”'>><br>
+          <</if>>
+          <<if _fish is 'sardine'>>
+            <<lanSwitch '“Both sides,” <<= _cook_name>> says, turning a slice of bread under the grill. “Leave one soft and the oil soaks through. I’ve had to pick enough sardines off this floor.”' '“两面都得烤脆。”<<= _cook_name>>把面包翻了个面。“底下软，鱼油一浸就破。我可没少蹲在这儿捡沙丁鱼。”'>>
+          <<else>>
+            <<lanSwitch '“Last chance to stir.” <<= _cook_name>> takes the spoon out of the tomato sauce. “Once the fish goes in, give the pan a shake instead. See?”' '“要搅就趁现在。”<<= _cook_name>>把勺子从番茄酱里抽出来。“鱼一下锅，再搅可就碎了。像这样，端着锅晃两下。”'>>
+            <<if _also>>
+              <<lanSwitch ' “If you catch a mullet, save a couple of tomatoes. Slice them, lay the fish on top and bake it with a bit of garlic and lemon.”' '“要是钓着鲻鱼，记得留两个番茄。切片垫在鱼底下，搁点蒜和柠檬，送进烤箱就行。”'>>
+            <</if>>
+          <</if>><br>
+          <<silently>><<learn_recipe _dish>><</silently>>
+          <span class='gold'><<lanSwitch 'You learn to make ' '你学会了做'>><<recipe_name _dish>><<if _also>><<lanSwitch ' and ' '和'>><<recipe_name _also>><</if>><<lanSwitch '.' '。'>></span>
+          <<foodstufficon _dish>><<if _also>><<foodstufficon _also>><</if>><<pass 5>>
+          <<if $nextPassage or $nextPassageCheck>>
+            <<kitchenExit>><<deadwood-reblooms-passage-after-action $passage>>
+          <<else>>
+            <<run updateMoment()>>
+            <<replace '#itemList'>><<kitchenDisplayRecipes>><</replace>>
+          <</if>>
+        <</if>>
+      <</linkreplace>><br>
+    <</capture>>
+  <</for>>
+  <<if _has_lesson>><br><</if>>
+<</if>>
+<<ingredientsSupplied>><<allowLewdIngredients>><<kitchenDisplay>>
+<<foodicon 'eat'>><<lanLink ['Dining room', '餐厅'] 'Deadwood Reblooms Transport Dining'>><<kitchenExit>><</lanLink>><br><br>
+<<getouticon>><<lanLink ['Back on deck', '回甲板'] 'Deadwood Reblooms Transport Deck'>><<kitchenExit>><</lanLink>>

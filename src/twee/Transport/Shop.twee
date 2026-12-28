@@ -1,0 +1,49 @@
+:: Deadwood Reblooms Transport Bicycle
+<<set $location to 'shopping_centre', $bus to 'high', $outside to 0>><<effects>>
+<<lanSwitch 'Bicycles hang from hooks above the counter. You duck under a set of handlebars.' '柜台上方挂着几辆自行车。你低下头，从车把底下钻了过去。'>><br><br>
+<<deadwood-reblooms-transport-shop 'bicycle'>>
+<br><<getouticon>><<lanLink ['Leave (0:01)', '离开 (0:01)'] 'Shopping Centre'>><<pass 1>><</lanLink>>
+
+:: Deadwood Reblooms Transport Motors
+<<set $location to 'deadwood_transport_motors', $bus to 'harvest', $outside to 0>><<effects>>
+<<lanSwitch 'A mechanic backs a car out of the workshop. Through the open doors you can see a row of motorcycles.' '一名修理工把车倒出车间。透过敞开的大门，你看到里面停着一排摩托车。'>><br><br>
+<<deadwood-reblooms-transport-shop 'motors'>>
+<br><<getouticon>><<lanLink ['Leave (0:02)', '离开 (0:02)'] 'Harvest Street'>><<pass 2>><</lanLink>>
+
+:: Deadwood Reblooms Transport Shop Widgets [widget]
+
+<<widget 'deadwood-reblooms-transport-shop'>>
+  <<set _transport to maplebirch.get('Transport'), _garage to _transport.garage, _bike to _args[0] is 'bicycle'>>
+  <<if !_garage.open(_args[0])>>
+    <<lanSwitch 'The shop is closed.' '店铺已经打烊。'>><br><<exit>>
+  <</if>>
+  <<set _owned to _garage.fleet(_bike).length>>
+  <<if _owned>>
+    <<icon 'transport/service.png'>><<lanLink `lanSwitch('My vehicles', '我的车辆') + ' (' + _owned + ')'` 'Deadwood Reblooms Transport Service'>><</lanLink>><br><br>
+  <</if>>
+  <<set _next to $Transport.next_id>>
+  <<if !_bike and $id lte 0>><<lanSwitch '"I’ll need to see some ID before I can sell you anything."' '“买车得先出示身份证。”'>><br><</if>>
+  <<for _kind range _bike ? ['bicycle'] : ['motorcycle','motor_vehicle']>>
+    <<if _kind is 'motor_vehicle'>><br><</if>>
+    <<if !_bike>><span class='gold'><<if _kind is 'motorcycle'>><<lanSwitch 'Motorcycles' '摩托车'>><<else>><<lanSwitch 'Cars' '汽车'>><</if>></span><br><</if>>
+    <<for _model range _garage.models>>
+      <<if _model.kind isnot _kind>><<continue>><</if>>
+      <<icon _model.icon>>
+      <<if _garage.offer(_model) and _transport.canPay(_model.price)>>
+        <<capture _model _next>>
+          <<linkreplace `lanSwitch(_model.name[0], _model.name[1])`>>
+            <<lanSwitch _model.name>> | <<lanSwitch 'Fruit capacity: ' '可装水果：'>><span class='lblue'><<= _model.capacity>></span>
+            <<if _model.tank and !_transport.school.qualified(_model)>> | <span class='orange'><<lanSwitch 'Licence required to drive' '上路需驾照'>></span><</if>>
+            ·
+            <<lanLink `lanSwitch('Buy', '购买') + ' ' + printTime(_model.minutes, true)` $passage>>
+              <<if maplebirch.get('Transport').garage.buy(_model.id, _next)>><<pass _model.minutes>><</if>>
+            <</lanLink>>
+          <</linkreplace>>
+        <</capture>>
+      <<else>><span class='grey'><<lanSwitch _model.name>></span><</if>>
+      - <<printmoney `_transport.price(_model.price)`>>
+      <<if _model.terrain.includes('forest_trail')>> | <span class='green'><<lanSwitch 'Forest trails' '林间小径'>></span><</if>>
+      <<if _model.terrain.includes('moor_track')>> | <span class='green'><<lanSwitch 'Moor track' '荒原土路'>></span><</if>><br>
+    <</for>>
+  <</for>>
+<</widget>>

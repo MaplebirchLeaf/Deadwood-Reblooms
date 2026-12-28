@@ -1,0 +1,35 @@
+:: Deadwood Reblooms Journal Widgets [widget]
+
+<!-- 分组传入英文标题、中文标题和图标。双栏分组再传 'ledger'。没有条目时隐藏整组。 -->
+<<widget 'deadwood-reblooms-journal' 'container'>>
+  <<script>>
+    const [en, cn, icon, layout] = T.args;
+    const notes = document.createElement('ul');
+    notes.className = layout === 'ledger' ? 'journal deadwood-reblooms-ledger' : 'journal';
+    $(notes).wiki(T.contents);
+    if (notes.childElementCount) {
+      const title = document.createElement('h1');
+      title.className = 'header gold bold';
+      if (icon) $(title).wiki(icon);
+      title.append(lanSwitch(en, cn));
+      output.append(title, notes, document.createElement('hr'));
+    }
+  <</script>>
+<</widget>>
+
+<!-- 单条提醒，英文、中文后可选填原版颜色类。 -->
+<<widget 'deadwood-reblooms-note'>>
+  <li @class="_args[2] ?? ''"><<lanSwitch _args[0] _args[1]>></li>
+<</widget>>
+
+<!-- 双栏左侧传入名称或英、中标题。右侧直接写正文和宏。 -->
+<<widget 'deadwood-reblooms-journal-row' 'container'>>
+  <li>
+    <b><<lanSwitch _args[0] _args[1]>></b>
+    <div><<= _contents.trim()>></div>
+  </li>
+<</widget>>
+
+<<widget 'deadwood-reblooms-journal-date'>>
+  <<deadwood-reblooms-date `Time.startDate.addDays(_args[0])`>>
+<</widget>>

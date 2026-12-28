@@ -32,8 +32,8 @@
 <br><br>
 <<asylumicon 'door'>><<lanLink ['Open the door into the ward', '推开那扇通往病院的门'] 'Deadwood Reblooms Robin Tentacle Ward'>>
   <<if maplebirch.get('Romance').robin.asylum.tentacleOpen and !$nextPassage and !$nextPassageCheck and !$replayScene and !$statFreeze>>
-    <<run maplebirch.get('Romance').robin.asylum.tentacleStart()>><<set $Romance.robin.asylum.tentacle_ambush to false>><<set $Romance.robin.asylum.tentacle_steps to 0>>
-    <<if C.npc.Robin.trauma lt 80 and C.npc.Robin.dom gte 60>><<npcincr Robin dom 1>><</if>>
+    <<run maplebirch.get('Romance').robin.asylum.tentacleStart()>>
+    <<if $Romance.robin.asylum.steadied and C.npc.Robin.dom gte 50>><<npcincr Robin dom 1>><</if>>
     <<npcincr Robin trauma -2>><<npcincr Robin love 2>><<stress -6>>
   <</if>>
 <</lanLink>><br><br>
@@ -46,38 +46,20 @@
   <<asylumeffects>>
 <</if>>
 <<effects>>
-<<language>>
-  <<option 'EN'>>
-    You step into a small room. Robin sits against the wall in a hospital gown.
-    Robin looks up at the sound of your voice.
-    <br><br>
-    <<if C.npc.Robin.trauma gte 80>>
-      Robin takes a moment to answer. "You... you came?" <<nnpc_His 'Robin'>> voice shakes.
-      Robin reaches for your hand and holds it tightly.
-    <<elseif C.npc.Robin.dom gte 60>>
-      "Are you okay?" Robin asks, getting shakily to <<nnpc_his 'Robin'>> feet. "We should go."
-    <<else>>
-      "Please take me with you," Robin whispers. "I don't want to stay here."
-    <</if>>
-    <br><br>
-    Footsteps sound beyond another door. You tell Robin you can try to leave through the plains,
-    then find the door to the forest. Robin glances at the tendrils outside and grips your hand.
-  <<option 'CN'>>
-    你走进一间小房间。罗宾穿着病号服，靠墙坐着。
-    听见你叫<<nnpc_his 'Robin'>>名字，<<nnpc_he 'Robin'>>抬起头。
-    <br><br>
-    <<if C.npc.Robin.trauma gte 80>>
-      罗宾过了一会才回应。“你……你来了？”<<nnpc_his 'Robin'>>声音在发抖。
-      <<nnpc_He 'Robin'>>伸手来握你的手，攥得很紧。
-    <<elseif C.npc.Robin.dom gte 60>>
-      “你没事吧？”罗宾摇晃着站起身。“我们得走了。”
-    <<else>>
-      “求你带我一起走。”罗宾小声说。“我不想待在这里了。”
-    <</if>>
-    <br><br>
-    另一扇门外传来脚步声。你告诉罗宾，你们可以试着从平原离开，再找到通往森林的门。
-    <<nnpc_He 'Robin'>>看了看外面的触须，握住你的手。
-<</language>>
+<<lanSwitch 'Robin sits against the wall in a hospital gown. You call out. It takes a moment for <<nnpc_him "Robin">> to look up.' '罗宾穿着病号服，靠墙坐着。你叫了几声，<<nnpc_he "Robin">>才抬起头来。'>>
+<br><br>
+<<if !$Romance.robin.asylum.steadied>>
+  <<lanSwitch '“Is it really you?” Robin reaches out, then draws back as a tendril curls round the doorframe.' '“真的是你吗？”罗宾朝你伸出手。一根触须缠上门框，<<nnpc_he "Robin">>又把手缩了回去。'>>
+<<elseif C.npc.Robin.dom gte 50>>
+  <<lanSwitch '“How did you get in? Quick, the orderly’s coming back.” Robin struggles to <<nnpc_his "Robin">> feet.' '“你怎么进来的？快，护工要回来了。”罗宾撑着墙站起身。'>>
+<<else>>
+  <<lanSwitch '“Please take me with you. I don’t want to stay here.”' '“带我一起走吧。我不想留在这儿。”'>>
+<</if>>
+<br><br>
+<<lanSwitch 'Footsteps approach along the corridor. You tell Robin about the door to the forest, out on the plains.' '走廊里传来脚步声。你告诉罗宾，穿过平原就能找到通往森林的门。'>>
+<<if !pcAreArmsBound('any')>>
+  <<lanSwitch ' Robin takes your hand.' '罗宾握住了你的手。'>><<deadwood-reblooms-robin-hold-hands>>
+<</if>>
 <<lrtrauma>><<glove 'Robin'>><<lstress>>
 <br><br>
 <<getinicon>><<lanLink ['Take Robin through the door', '带罗宾穿过那扇门'] 'Deadwood Reblooms Robin Tentacle Crossing'>>
@@ -97,10 +79,10 @@
     You lead Robin through the door. It closes behind you. Far across the plains,
     another door stands open, with trees beyond it.
     <br><br>
-    <<if C.npc.Robin.trauma gte 80>>
+    <<if !$Romance.robin.asylum.steadied>>
       Robin stares at the ground, trembling. You squeeze <<nnpc_his 'Robin'>> hand and wait until
       <<nnpc_he 'Robin'>> can take a step.
-    <<elseif C.npc.Robin.dom gte 60>>
+    <<elseif C.npc.Robin.dom gte 50>>
       "Stay close," Robin says, looking from the tendrils to you, trying to stand steady.
     <<else>>
       "You know the way, right?" Robin asks, keeping hold of your hand.
@@ -108,9 +90,9 @@
   <<option 'CN'>>
     你带罗宾穿过那扇门。门在身后关上。平原远处，还有一扇敞开的门，门后是树木。
     <br><br>
-    <<if C.npc.Robin.trauma gte 80>>
+    <<if !$Romance.robin.asylum.steadied>>
       罗宾盯着地面，浑身发抖。你握了握<<nnpc_his 'Robin'>>手，等<<nnpc_he 'Robin'>>能迈出一步。
-    <<elseif C.npc.Robin.dom gte 60>>
+    <<elseif C.npc.Robin.dom gte 50>>
       “别走散了。”罗宾说。<<nnpc_He 'Robin'>>看看触须，又看看你，努力站稳。
     <<else>>
       “你认得路，对吧？”罗宾问，仍然握着你的手。
@@ -329,10 +311,10 @@
   <<option 'EN'>>
     You put an arm around Robin and wait.
     <br><br>
-    <<if C.npc.Robin.trauma gte 80>>
+    <<if $Romance.robin.asylum.tentacle_close is 1 and !$Romance.robin.asylum.steadied>>
       Robin says nothing at first, then clings to you, trembling, and begins to cry quietly.
       You stay beside <<nnpc_him 'Robin'>> until <<nnpc_he 'Robin'>> can move again.
-    <<elseif C.npc.Robin.dom gte 60>>
+    <<elseif C.npc.Robin.dom gte 50>>
       "Can you still walk?" Robin asks, looking you over.
       Robin keeps an arm around you as you stand.
     <<else>>
@@ -342,10 +324,10 @@
   <<option 'CN'>>
     你用一条手臂环住罗宾，陪<<nnpc_him 'Robin'>>待了一会。
     <br><br>
-    <<if C.npc.Robin.trauma gte 80>>
-      罗宾一开始没有说话。<<nnpc_He 'Robin'>>抓着你，颤抖着，随后轻轻哭了起来。
+    <<if $Romance.robin.asylum.tentacle_close is 1 and !$Romance.robin.asylum.steadied>>
+      罗宾起初一声不吭，过了一会儿才伏在你肩头哭了起来。
       你留在<<nnpc_his 'Robin'>>身边，直到<<nnpc_he 'Robin'>>能继续走。
-    <<elseif C.npc.Robin.dom gte 60>>
+    <<elseif C.npc.Robin.dom gte 50>>
       “还能走吗？”罗宾打量着你。
       你站起身时，<<nnpc_he 'Robin'>>仍用一条手臂扶着你。
     <<else>>
@@ -366,9 +348,9 @@
     The tentacles loosen their grip and sink into the ground. You pull Robin away from them.
     Robin stumbles, but manages to stay upright.
     <br><br>
-    <<if C.npc.Robin.trauma gte 80>>
+    <<if $Romance.robin.asylum.tentacle_close is 0 and !$Romance.robin.asylum.steadied>>
       Robin keeps looking behind you. "They're coming back," Robin whispers.
-    <<elseif C.npc.Robin.dom gte 60>>
+    <<elseif C.npc.Robin.dom gte 50>>
       "Come on," Robin says, holding your hand. "Before they come back."
     <<else>>
       "Is it over?" Robin asks, staying close as you lead Robin away.
@@ -377,9 +359,9 @@
     触手松开束缚，沉回地面。你把罗宾拉远了些。
     <<nnpc_He 'Robin'>>踉跄了一下，勉强站稳。
     <br><br>
-    <<if C.npc.Robin.trauma gte 80>>
+    <<if $Romance.robin.asylum.tentacle_close is 0 and !$Romance.robin.asylum.steadied>>
       罗宾一直看着你身后。“它们会回来的。”<<nnpc_he 'Robin'>>小声说。
-    <<elseif C.npc.Robin.dom gte 60>>
+    <<elseif C.npc.Robin.dom gte 50>>
       “快走。”罗宾握着你的手。“趁它们还没回来。”
     <<else>>
       “结束了吗？”罗宾问。你带<<nnpc_him 'Robin'>>离开，<<nnpc_he 'Robin'>>紧跟着你。
@@ -396,7 +378,7 @@
   <<getinicon>><<lanLink ['Catch your breath', '喘口气'] 'Deadwood Reblooms Robin Tentacle Rest'>>
     <<if $phase is 'robin_tentacle_rest' and !$nextPassage and !$nextPassageCheck and !$replayScene and !$statFreeze>>
       <<set $phase to 0>><<stress -2>>
-      <<if C.npc.Robin.trauma lt 80 and C.npc.Robin.dom gte 60>><<npcincr Robin dom 1>><</if>>
+      <<if $Romance.robin.asylum.tentacle_close gt 0 and C.npc.Robin.dom gte 50>><<npcincr Robin dom 1>><</if>>
     <</if>>
   <</lanLink>><br>
 <</if>>
@@ -408,9 +390,9 @@
   <<option 'EN'>>
     You stop long enough to catch your breath. Robin stays beside you, watching the ground.
     <br><br>
-    <<if C.npc.Robin.trauma gte 80>>
+    <<if $Romance.robin.asylum.tentacle_close is 0 and !$Romance.robin.asylum.steadied>>
       "Please don't let go," Robin whispers. Robin's hands are still shaking.
-    <<elseif C.npc.Robin.dom gte 60>>
+    <<elseif C.npc.Robin.dom gte 50>>
       Robin checks that you can stand before straightening up. "Ready?" Robin asks.
     <<else>>
       "Can we get home from here?" Robin asks. You point towards the forest door.
@@ -419,9 +401,9 @@
   <<option 'CN'>>
     你停下来喘了口气。罗宾待在你身边，盯着地面。
     <br><br>
-    <<if C.npc.Robin.trauma gte 80>>
+    <<if $Romance.robin.asylum.tentacle_close is 0 and !$Romance.robin.asylum.steadied>>
       “求你别松手。”<<nnpc_he 'Robin'>>小声说。<<nnpc_His 'Robin'>>双手仍在发抖。
-    <<elseif C.npc.Robin.dom gte 60>>
+    <<elseif C.npc.Robin.dom gte 50>>
       罗宾确认你还能站稳，才直起身。“准备好了吗？”<<nnpc_he 'Robin'>>问。
     <<else>>
       “从这里能回家吗？”罗宾问。你指向森林那扇门。
@@ -443,56 +425,25 @@
 
 :: Deadwood Reblooms Robin Tentacle Escape
 <<if $nextPassage or $nextPassageCheck or $replayScene or $statFreeze>><<deadwood-reblooms-robin-asylum-next 'Forest'>><<exit>><</if>>
-<<set _robin_tentacle_rescued to $Romance.robin.asylum.status is 'admitted'>>
-<<if _robin_tentacle_rescued>>
-  <<set $outside to 0>><<location 'tentworld'>><<effects>>
-  <<if $nextPassage or $nextPassageCheck>><<deadwood-reblooms-robin-asylum-next 'Forest'>><<exit>><</if>>
-  <<if $tentacleEntrance is 'asylum'>>
-    <<asylumescape>><<badEndTrackingEnd 'Asylum' { reason: 'asylumTentacle' }>>
-  <</if>>
-  <<run maplebirch.get('Romance').robin.asylum.rescue()>>
-  <<endevent>><<tentacleworldend>><<set $Romance.robin.asylum.tentacle_steps to 0>><<set $Romance.robin.asylum.tentacle_ambush to false>>
-  <<set $forest to maplebirch.get('DeadwoodReblooms').random.int(50, 100)>>
+<<if $Romance.robin.asylum.status isnot 'admitted'>><<deadwood-reblooms-robin-asylum-next 'Forest'>><<exit>><</if>>
+<<set $outside to 0>><<location 'tentworld'>><<effects>>
+<<if $nextPassage or $nextPassageCheck>><<deadwood-reblooms-robin-asylum-next 'Forest'>><<exit>><</if>>
+<<if $tentacleEntrance is 'asylum'>>
+  <<asylumescape>><<badEndTrackingEnd 'Asylum' { reason: 'asylumTentacle' }>>
 <</if>>
+<<endevent>><<tentacleworldend>>
+<<set $forest to maplebirch.get('DeadwoodReblooms').random.int(50, 100)>>
 <<set $outside to 1>><<location 'forest'>>
-<<language>>
-  <<option 'EN'>>
-    You lead Robin through the open door. It closes behind you. Trees surround you,
-    and the air is clear again.
-    <br><br>
-    <<if C.npc.Robin.trauma gte 80>>
-      Robin keeps hold of your hand. "Please don't leave yet," Robin whispers.
-      You wait with Robin before looking for a path.
-    <<elseif C.npc.Robin.dom gte 60>>
-      "We're out," Robin says, then looks at you. "Are you okay?"
-      Robin stays beside you as you start walking.
-    <<else>>
-      Robin looks back at the closed door. "We can go home now?" Robin asks.
-      You nod, and Robin takes your hand.
-    <</if>>
-    <br><br>
-    <span class='blue'>Robin has escaped the asylum.</span> Robin still needs time to recover.
-  <<option 'CN'>>
-    你带罗宾穿过敞开的门。门在身后合拢。周围是树木，空气重新变得清新。
-    <br><br>
-    <<if C.npc.Robin.trauma gte 80>>
-      罗宾仍握着你的手。“求你先别走。”<<nnpc_he 'Robin'>>小声说。
-      你陪<<nnpc_him 'Robin'>>待了一会，才开始寻找小路。
-    <<elseif C.npc.Robin.dom gte 60>>
-      “我们出来了。”罗宾说着，看向你。“你没事吧？”
-      你开始走动时，<<nnpc_he 'Robin'>>仍留在你身边。
-    <<else>>
-      罗宾回头看了看关上的门。“现在能回家了？”<<nnpc_he 'Robin'>>问。
-      你点点头，<<nnpc_he 'Robin'>>握住你的手。
-    <</if>>
-    <br><br>
-    <span class='blue'>罗宾逃出了精神病院。</span><<nnpc_He 'Robin'>>仍需要时间恢复。
-<</language>>
-<<if _robin_tentacle_rescued and $Romance.robin.asylum.status is 'recovering'>>
-  <<npcincr Robin trauma -12>><<lrtrauma>><<npcincr Robin love 3>><<glove 'Robin'>><<stress -20>><<lstress>>
-<</if>>
+<<lanSwitch 'You pull Robin through the door. It slams behind you. <span class="green">There’s grass under your feet.</span>' '你拉着罗宾跨过门槛，身后的门砰地关上了。<span class="green">脚下是草地。</span>'>>
 <br><br>
-<<foresticon>><<lanLink ['Keep walking into the forest', '继续往森林里走'] 'Forest'>><</lanLink>><br>
+<<if $Romance.robin.asylum.tentacle_close gt 0 and C.npc.Robin.dom gte 50>>
+  <<lanSwitch '“We can rest here.” Robin sits beside you. “Can you stay with me a little longer?”' '“在这儿歇会儿吧。”罗宾挨着你坐下。“能再陪我一会儿吗？”'>>
+<<else>>
+  <<lanSwitch 'Robin flinches as a branch brushes <<nnpc_his "Robin">> shoulder. “It’s only a tree,” you tell <<nnpc_him "Robin">>. You wait together until <<nnpc_he "Robin">> can stand.' '一根树枝擦过肩头，罗宾吓得蹲了下去。“没事，是树枝。”你蹲下来陪着<<nnpc_him "Robin">>，等<<nnpc_he "Robin">>缓过劲来。'>>
+<</if>>
+<<deadwood-reblooms-robin-discharge>><<npcincr Robin love 3>><<glove 'Robin'>><<stress -20>><<lstress>>
+<br><br>
+<<foresticon>><<lanLink ['Keep walking into the forest', '继续往森林里走'] 'Forest'>><</lanLink>>
 
 :: Deadwood Reblooms Robin Tentacle Handover
 <<set _robin_tentacle_handover to $phase is 'robin_tentacle_handover' and !$replayScene and !$statFreeze>>
@@ -512,10 +463,10 @@
     A nurse stops at the end of the corridor. She looks at Robin's gown, then at you, and calls for
     Doctor Harper. Two orderlies arrive with Harper, blocking the corridor.
     <br><br>
-    <<if C.npc.Robin.trauma gte 80>>
+    <<if $Romance.robin.asylum.tentacle_close is 0 and !$Romance.robin.asylum.steadied>>
       Robin stares at the closed door, trembling. You reach for Robin's hand, but an orderly steps
       between you.
-    <<elseif C.npc.Robin.dom gte 60>>
+    <<elseif C.npc.Robin.dom gte 50>>
       Robin steps in front of you. "We're leaving together," Robin says, voice shaking. An orderly
       catches Robin's arm before you can move.
     <<else>>
@@ -534,9 +485,9 @@
     一名护士停在走廊尽头，看看罗宾的病号服，又看看你，喊来了哈珀医生。
     两名护工跟在<<him>>身后，把走廊堵住。
     <br><br>
-    <<if C.npc.Robin.trauma gte 80>>
+    <<if $Romance.robin.asylum.tentacle_close is 0 and !$Romance.robin.asylum.steadied>>
       罗宾盯着关上的门，浑身发抖。你伸手去握罗宾的手，一名护工却挤到了你们之间。
-    <<elseif C.npc.Robin.dom gte 60>>
+    <<elseif C.npc.Robin.dom gte 50>>
       罗宾挡在你面前。“我们要一起走。”罗宾的声音在发抖。你还没来得及动，护工就抓住了罗宾的胳膊。
     <<else>>
       罗宾攥紧你的手臂。“求你别丢下我。”罗宾小声说。一名护工把罗宾拉开，另一名则抓住了你的双臂。

@@ -1,0 +1,77 @@
+:: Deadwood Reblooms Orchard Freight Widgets [widget]
+
+<<widget 'deadwood-reblooms-orchard-load'>>
+  <<set _vehicles to maplebirch.get('Countryside').orchard.freight.vehicles>>
+  <<if !_vehicles.length>><<exit>><</if>>
+  <<set _garage to maplebirch.get('Transport').garage, _day to $Countryside.orchard.contract_day>>
+  <br><<lanSwitch '"You could run it down to the docks yourself," Alex says. "They pay another ten per cent for delivery. Mind the bruises, though. They only pay for what they keep."' '“你也可以自己送去码头。”艾利克斯说。“运费另给一成。路上当心点，磕坏的他们可不收。”'>><br><br>
+  <<for _vehicle range _vehicles>>
+    <<set _id to _vehicle.id, _label to _garage.label(_vehicle)>>
+    <<icon `_garage.model(_vehicle.model).icon`>><<capture _id _day>>
+      <<lanLink `lanSwitch('Load the ' + _label[0].toLowerCase() + _label.slice(1) + ' (0:10)', '装上' + _label + ' (0:10)')` 'Farmland'>>
+        <<if maplebirch.get('Countryside').orchard.freight.load(_day, _id)>>
+          <<endevent>><<pass 10>><<set $eventskip to 1>>
+        <</if>>
+      <</lanLink>>
+    <</capture>><br>
+  <</for>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-orchard-unload'>>
+  <<set _shipment to _args[0].freight, _day to $Countryside.orchard.contract_day>>
+  <<set _vehicle_id to _shipment.vehicle, _sound to _args[0].amount - _shipment.damaged>>
+  <<capture _day _vehicle_id>>
+    <<lanLink `_sound ? [ 'Unload fruit (0:05)', '卸下水果 (0:05)' ] : [ 'Discard the spoiled fruit (0:05)', '清掉坏果 (0:05)' ]` `_args[1] ?? $passage`>>
+      <<if maplebirch.get('Countryside').orchard.freight.unload(_day, _vehicle_id)>><<pass 5>><<set $eventskip to 1>><</if>>
+    <</lanLink>>
+  <</capture>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-orchard-shipment'>>
+  <<set _order to _args[0], _transport to maplebirch.get('Transport')>>
+  <<set _van to _transport?.garage.get(_order.freight.vehicle)>>
+  <<foodstufficon _order.type>><<= setup.foodstuff[_order.type].singular>> × <<= _order.amount>>
+  <<if _order.freight.damaged>> | <span class='red'><<lanSwitch 'Damaged: ' '损坏：'>><<= _order.freight.damaged>></span><</if>>
+  <<if _van>> · <<= _transport.garage.label(_van)>> · <span class='lblue'><<= _transport.routes.name(_van.point)>></span><</if>><br>
+  <<if !_transport>>
+    <<lanSwitch 'Collect your fruit at the farm.' '去农场取回水果。'>>
+  <<elseif _order.status is 'failed'>>
+    <span class='red'><<lanSwitch 'Overdue.' '已过期。'>></span><<lanSwitch ' Unload the remaining fruit.' '把剩下的水果卸下来。'>>
+  <<else>>
+    <<lanSwitch 'Park on Mer Street and deliver to the docks between 08:00 and 17:00.' '把车停在梅尔街，8:00 至 17:00 到码头交货。'>>
+    <<lanSwitch ' Due: ' '截止：'>><span class='blue'><<deadwood-reblooms-journal-date _order.deadline>></span>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-orchard-docks'>>
+  <<set _order to $Countryside.orchard.farm_contract>>
+  <<if !_order?.freight or _order.status isnot 'pending'>><<exit>><</if>>
+  <<set _freight to maplebirch.get('Countryside').orchard.freight>>
+  <<if _freight.receiving(10)>>
+    <<set _day to $Countryside.orchard.contract_day, _vehicle_id to _order.freight.vehicle>>
+    <<icon 'orchard/dispatch.png'>><<capture _day _vehicle_id>>
+      <<lanLink ['Deliver the fruit (0:10)', '交付水果 (0:10)'] 'Deadwood Reblooms Orchard Freight'>>
+        <<if !maplebirch.get('Countryside').orchard.contracts.sign(_day, _vehicle_id)>><<set $nextPassage to $nextPassage || $passage>><</if>>
+      <</lanLink>>
+    <</capture>><br><<numberify ".passage">>
+  <<elseif _freight.docked>>
+    <span class='blue'><<lanSwitch 'Fruit deliveries: 08:00–17:00. Allow ten minutes to unload.' '水果收货时间为 8:00 至 17:00，卸货需要十分钟。'>></span><br>
+  <</if>>
+<</widget>>
+
+:: Deadwood Reblooms Orchard Freight
+<<set $outside to 1, $location to 'docks'>><<effects>>
+<<set _order to $Countryside?.orchard?.farm_contract, _receipt to _order?.receipt>>
+<<if _receipt>>
+  <<if _receipt.accepted is _order.amount>>
+    <<lanSwitch 'The last crate has a split slat. Even the fruit at the bottom is sound. The docker signs both copies and hands you one.' '最后一只筐裂了根木条。工人翻到底，连底下的果子也都好好的。两张单子签好，你拿走一张。'>>
+  <<elseif _receipt.accepted>>
+    <<lanSwitch 'The docker sets the bruised fruit aside. "That’s all I can take. I’ll let Alex know."' '工人把磕坏的水果挑到一边。“只能收这么多了。我会跟艾利克斯说一声。”'>>
+  <<else>>
+    <<lanSwitch 'A sticky thumbprint covers the corner of the receipt. Under “Accepted” the docker has written a zero.' '签收单的一角印着个黏糊糊的指印。“实收”那栏里写着个零。'>>
+  <</if>><br><br>
+  <<foodstufficon _order.type>><<= setup.foodstuff[_order.type].singular>> · <<lanSwitch 'Accepted: ' '实收：'>><span class='green'><<= _receipt.accepted>></span> / <<= _order.amount>>
+  <<if _receipt.accepted lt _order.amount>> | <span class='red'><<lanSwitch 'Damaged: ' '损坏：'>><<= _order.amount - _receipt.accepted>></span><</if>><br>
+  <<lanSwitch 'Payment: ' '货款：'>><<printmoney _receipt.payment>> · <<lanSwitch 'Deposit returned: ' '退回押金：'>><<printmoney _receipt.refund>><br><br>
+<</if>>
+<<getouticon>><<lanLink ['Back to the docks', '回码头'] 'Docks'>><</lanLink>>

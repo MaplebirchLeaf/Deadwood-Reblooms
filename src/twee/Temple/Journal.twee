@@ -1,48 +1,44 @@
 :: Deadwood Reblooms Temple Journal Widgets [widget]
 
 <<widget 'deadwood-reblooms-temple-journal'>>
-  <<set $_rota to $Temple.duties, $_choir to $Temple.choir>>
-  <<set _deadwood_reblooms_robin_choir to maplebirch.get('Romance') and $Romance.robin.temple.choir>>
-  <<set $_sing to $_choir.joined and (!$_choir.lead or $_choir.bonus gt 0 or maplebirch.get('Temple')?.choir.active or _deadwood_reblooms_robin_choir)>>
-  <<set $_necklace to !$statFreeze and !$replayScene and $museumAntiques?.antiques?.antiqueivorynecklace>>
-  <<set $_office to $Temple.necklace.known and ['talk', 'museum'].includes($_necklace)>>
-  <<set $_plinth to $_necklace is 'found' and ($ivoryWraith.necklace.takenBy is 'pc' or $Temple.necklace.reclaimed)>>
-  <<if !$_sing and !$_rota.quarters_ready and !$_rota.enrolled and !$_office and !$_plinth>><<exit>><</if>>
-
-  <hr>
-  <h1 class='header gold bold'><<lanSwitch 'Temple' '神殿'>></h1>
-  <ul class='journal'>
+  <<deadwood-reblooms-journal 'Temple' '神殿' '<<icon "temple/duties-book.png">>'>>
+    <<set $_rota to $Temple.duties, $_choir to $Temple.choir>>
+    <<set $_robin_choir to maplebirch.get('Romance') and $Romance.robin.temple.choir>>
+    <<set $_sing to $_choir.joined and (!$_choir.lead or $_choir.bonus gt 0 or maplebirch.get('Temple')?.choir.active or $_robin_choir)>>
+    <<set $_necklace to !$statFreeze and !$replayScene and $museumAntiques?.antiques?.antiqueivorynecklace>>
+    <<set $_office to $Temple.necklace.known and ['talk', 'museum'].includes($_necklace)>>
+    <<set $_plinth to $_necklace is 'found' and ($ivoryWraith.necklace.takenBy is 'pc' or $Temple.necklace.reclaimed)>>
     <<if $_sing>>
       <li>
         <<language>>
           <<option 'EN'>>
-            The choir practises once a day between <<ampm 9 00>> and <<ampm 18 00>> (0:30), except during Sunday mass.
+            Choir practice · <span class='lblue'><<ampm 9 00>>–<<ampm 18 00>></span> · Once a day (0:30), except during Sunday mass.
           <<option 'CN'>>
-            唱诗班每天 <<ampm 9 00>> 到 <<ampm 18 00>> 可排练一次（0:30），周日弥撒期间除外。
+            唱诗班排练 · <span class='lblue'><<ampm 9 00>>–<<ampm 18 00>></span> · 每天一次（0:30），周日弥撒期间除外。
         <</language>>
       </li>
       <li>
         <<language>>
           <<option 'EN'>>
-            <<if $_choir.lead>>You can lead the responses<<else>>You can sing<</if>> at Sunday mass between <<ampm 11 00>> and <<ampm 13 00>> (1:00).<<if !$_choir.lead>> With practice and a few good performances, Jordan may let you lead the responses.<</if>>
+            Sunday mass · <span class='lblue'><<ampm 11 00>>–<<ampm 13 00>></span> · <<if $_choir.lead>>Lead the responses<<else>>Sing with the choir<</if>> (1:00).<<if !$_choir.lead>> With practice and a few good performances, Jordan may let you lead the responses.<</if>>
           <<option 'CN'>>
-            周日 <<ampm 11 00>> 到 <<ampm 13 00>> 可以在弥撒上<<if $_choir.lead>>领唱（1:00）。<<else>>唱圣歌（1:00）。多参加排练，在弥撒上唱得好，约旦或许会让你领唱。<</if>>
+            周日弥撒 · <span class='lblue'><<ampm 11 00>>–<<ampm 13 00>></span> · <<if $_choir.lead>>领唱（1:00）<<else>>唱圣歌（1:00）。多参加排练，在弥撒上唱得好，约旦或许会让你领唱。<</if>>
         <</language>>
       </li>
       <<if $_choir.bonus gt 0>>
-        <li><<lanSwitch 'You can collect your choir allowance of ' '通过月检后，可以一并领走 '>><span class='gold'><<printmoney $_choir.bonus>></span><<lanSwitch ' with your regular allowance after you pass the monthly examination.' ' 的唱诗津贴。'>></li>
+        <li><<lanSwitch 'Choir allowance: ' '唱诗津贴：'>><<printmoney $_choir.bonus>> · <<lanSwitch 'Collect it with your regular allowance after passing the monthly examination.' '通过月检后随神殿津贴一起领取。'>></li>
       <</if>>
-      <<if _deadwood_reblooms_robin_choir>>
-        <li><<lanSwitch 'You can practise hymns with Robin in the pews or at your bunk.' '罗宾也进了唱诗班。你们可以在长椅上或床铺旁一起练唱。'>></li>
+      <<if $_robin_choir>>
+        <<deadwood-reblooms-note 'You can practise hymns with Robin in the pews or at your bunk.' '罗宾也进了唱诗班。你们可以在长椅上或床铺旁一起练唱。'>>
       <</if>>
     <</if>>
 
     <<if $_rota.enrolled>>
       <<deadwood-reblooms-temple-duty-check>>
       <<if $_rota.duty_day is Math.floor(Time.days)>>
-        <li><<lanSwitch 'You’ve already worked your shift today.' '今天已经值过班了。'>></li>
+        <<deadwood-reblooms-note 'You’ve already worked your shift today.' '今天已经值过班了。'>>
       <<else>>
-        <li><<lanSwitch 'Jordan keeps the rota. You can get paid for one shift a day.' '轮值表在约旦手里。一天只发一班的工钱。'>></li>
+        <<deadwood-reblooms-note 'Jordan keeps the rota. You can get paid for one shift a day.' '轮值表在约旦手里。一天只发一班的工钱。'>>
         <<if $temple_quarters lt 100 and Time.hour lt 18 and Time.dayState isnot 'night'>>
           <li><<lanSwitch 'You can clean the quarters before ' '打扫宿舍要赶在 '>><<ampm 18 00>><<lanSwitch '.' ' 以前。'>></li>
         <</if>>
@@ -86,66 +82,66 @@
         <<else>>
           <<switch $_case.id>>
             <<case 'roots'>>
-              <li><<lanSwitch 'A monk is waiting at the old storehouse by the docks. Mark a way out before you approach the roots.' '有位修士在码头的旧仓库等你。靠近那些会动的根须前，先找好退路。'>></li>
+              <<deadwood-reblooms-note 'A monk is waiting at the old storehouse by the docks. Mark a way out before you approach the roots.' '有位修士在码头的旧仓库等你。靠近那些会动的根须前，先找好退路。'>>
             <<case 'crate'>>
               <<if !$_clues.includes('rescued')>>
-                <li><<lanSwitch 'A worker is trapped under the floor of the loading shed at the docks.' '码头转运棚的地板下还困着一个工人。'>></li>
+                <<deadwood-reblooms-note 'A worker is trapped under the floor of the loading shed at the docks.' '码头转运棚的地板下还困着一个工人。'>>
               <<elseif !$_clues.includes('marks')>>
-                <li><<lanSwitch 'The worker is safe. Find out what’s inside the returned crate.' '工人脱险了。看看退回来的货箱里有什么。'>></li>
+                <<deadwood-reblooms-note 'The worker is safe. Find out what’s inside the returned crate.' '工人脱险了。看看退回来的货箱里有什么。'>>
               <<else>>
-                <li><<lanSwitch 'You found an invitation in the crate. Secure the loading shed before you take it back to Jordan.' '你在箱底找到了一张请帖。封好转运棚的入口，再拿去给约旦看。'>></li>
+                <<deadwood-reblooms-note 'You found an invitation in the crate. Secure the loading shed before you take it back to Jordan.' '你在箱底找到了一张请帖。封好转运棚的入口，再拿去给约旦看。'>>
               <</if>>
               <<if _field_outing_expired>>
-                <li><<lanSwitch 'You still have your notes. You can arrange another trip with your companions at the temple.' '上回记下的线索还在。回神殿可以再约同伴一起去。'>></li>
+                <<deadwood-reblooms-note 'You still have your notes. You can arrange another trip with your companions at the temple.' '上回记下的线索还在。回神殿可以再约同伴一起去。'>>
               <<elseif !$_clues.includes('departed')>>
-                <li><<lanSwitch 'You can invite companions who’ve finished their training when you read the assignment.' '查看委托时，可以邀见习过的同伴一起去。'>></li>
+                <<deadwood-reblooms-note 'You can invite companions who’ve finished their training when you read the assignment.' '查看委托时，可以邀见习过的同伴一起去。'>>
               <</if>>
             <<case 'ritual'>>
               <<if $_clues.includes('den-lead')>>
                 <<if !$_clues.includes('den-found')>>
-                  <li><<lanSwitch 'Follow the cart tracks from the lake to the old lime kiln.' '顺着湖岸的车辙，去找林中的旧石灰窑。'>></li>
+                  <<deadwood-reblooms-note 'Follow the cart tracks from the lake to the old lime kiln.' '顺着湖岸的车辙，去找林中的旧石灰窑。'>>
                 <<elseif !$_clues.includes('den-humans-cleared')>>
-                  <li><<lanSwitch 'The cultists are guarding the prisoners at the old lime kiln. You could sneak past or fight them.' '邪教徒守着旧石灰窑里的俘虏。可以偷偷溜进去，也可以硬闯。'>></li>
+                  <<deadwood-reblooms-note 'The cultists are guarding the prisoners at the old lime kiln. You could sneak past or fight them.' '邪教徒守着旧石灰窑里的俘虏。可以偷偷溜进去，也可以硬闯。'>>
                 <<elseif !$_clues.includes('den-tentacles-cleared')>>
-                  <li><<lanSwitch 'Get past the altar to reach the people behind the bars.' '被关的人就在栅栏后面。得先想办法绕过祭坛。'>></li>
+                  <<deadwood-reblooms-note 'Get past the altar to reach the people behind the bars.' '被关的人就在栅栏后面。得先想办法绕过祭坛。'>>
                 <<elseif !$_clues.includes('den-evacuated')>>
-                  <li><<lanSwitch 'The smoke is clearing. Lift the bar and let everyone out.' '烟散了，趁现在抬起门闩放人。'>></li>
+                  <<deadwood-reblooms-note 'The smoke is clearing. Lift the bar and let everyone out.' '烟散了，趁现在抬起门闩放人。'>>
                 <<else>>
-                  <li><<lanSwitch 'Everyone is out. Take the list of names from the altar and seal the breach.' '人都出来了。取走祭坛上的名册，封住裂口。'>></li>
+                  <<deadwood-reblooms-note 'Everyone is out. Take the list of names from the altar and seal the breach.' '人都出来了。取走祭坛上的名册，封住裂口。'>>
                 <</if>>
               <<else>>
                 <<if $_clues.includes('help') and !$_clues.includes('departed')>>
-                  <li><<lanSwitch 'Jordan has sent help. Meet the senior monk on the shore before going back to the hollow.' '约旦派了人来帮忙。回低地前，先去湖岸和那位老修士碰头。'>></li>
+                  <<deadwood-reblooms-note 'Jordan has sent help. Meet the senior monk on the shore before going back to the hollow.' '约旦派了人来帮忙。回低地前，先去湖岸和那位老修士碰头。'>>
                 <</if>>
                 <<if !$_clues.includes('rescued') and ($_clues.includes('cultist-defeated') or $_clues.includes('cultist-spent') or $_clues.includes('cultist-retreated'))>>
-                  <li><<lanSwitch 'The way to the stone is clear. Untie the prisoner and lead them back to the shore.' '石台前已经没人挡路了。解开那人身上的绳子，带人回湖岸。'>></li>
+                  <<deadwood-reblooms-note 'The way to the stone is clear. Untie the prisoner and lead them back to the shore.' '石台前已经没人挡路了。解开那人身上的绳子，带人回湖岸。'>>
                 <<elseif $_clues.includesAll('interrupt', 'evacuated')>>
-                  <li><<lanSwitch 'The prisoner is safe. Go back to the clearing by the lake to see what’s still there.' '获救的人已经有人照看了。回湖边那片空地看看还有什么。'>></li>
+                  <<deadwood-reblooms-note 'The prisoner is safe. Go back to the clearing by the lake to see what’s still there.' '获救的人已经有人照看了。回湖边那片空地看看还有什么。'>>
                 <<elseif !$_clues.includes('departed')>>
-                  <li><<lanSwitch 'Follow the worker’s sketch from the shore and listen for chanting in the woods.' '从湖岸沿工人画的路进林子，留神听听祷声。'>></li>
+                  <<deadwood-reblooms-note 'Follow the worker’s sketch from the shore and listen for chanting in the woods.' '从湖岸沿工人画的路进林子，留神听听祷声。'>>
                 <<elseif !$_clues.includes('interrupt')>>
                   <<if $_clues.includes('marks') and !$_clues.includes('help')>>
-                    <li><<lanSwitch 'You’ve seen enough to ask Jordan for help. You can slip away now.' '你看清了这里的情形。现在可以溜回去请约旦派人帮忙。'>></li>
+                    <<deadwood-reblooms-note 'You’ve seen enough to ask Jordan for help. You can slip away now.' '你看清了这里的情形。现在可以溜回去请约旦派人帮忙。'>>
                   <</if>>
                   <<if $_clues.includes('loosened')>>
-                    <li><<lanSwitch 'The knots are loose. You could lead the prisoner away or confront the cultists.' '绳结松了。你可以趁机把人带走，或上前拦住邪教徒。'>></li>
+                    <<deadwood-reblooms-note 'The knots are loose. You could lead the prisoner away or confront the cultists.' '绳结松了。你可以趁机把人带走，或上前拦住邪教徒。'>>
                   <<else>>
-                    <li><<lanSwitch 'Watch the cultists and find a way out before you interrupt the ritual. You might be able to loosen the knots first.' '先看看邪教徒在做什么，找好退路。打断仪式前，也许能偷偷把绳结解松。'>></li>
+                    <<deadwood-reblooms-note 'Watch the cultists and find a way out before you interrupt the ritual. You might be able to loosen the knots first.' '先看看邪教徒在做什么，找好退路。打断仪式前，也许能偷偷把绳结解松。'>>
                   <</if>>
                 <<elseif $settings.tentaclesEnabled>>
-                  <li><<lanSwitch 'The prisoner is free. Drive off the purple tentacles and lead the way out of the woods.' '绳子解开了。赶走紫色触手，带人出林子。'>></li>
+                  <<deadwood-reblooms-note 'The prisoner is free. Drive off the purple tentacles and lead the way out of the woods.' '绳子解开了。赶走紫色触手，带人出林子。'>>
                 <<else>>
-                  <li><<lanSwitch 'The prisoner is free. Follow the marks to lead them out of the woods.' '绳子解开了。沿着记号带人出林子。'>></li>
+                  <<deadwood-reblooms-note 'The prisoner is free. Follow the marks to lead them out of the woods.' '绳子解开了。沿着记号带人出林子。'>>
                 <</if>>
               <</if>>
               <<if !$_clues.includes('departed') and !$_clues.includes('den-cleared')>>
-                <li><<lanSwitch 'Set out from the shore in daylight between ' '从湖岸出发要选在白天，'>><<ampm 9 00>><<lanSwitch ' and ' ' 到 '>><<ampm 17 00>><<lanSwitch '. You can invite companions when you read the assignment.' ' 之间。查看委托时可以约人同行。'>></li>
+                <li><<lanSwitch 'Leave the shore in daylight ' '白天从湖岸出发 '>><span class='lblue'>(<<ampm 9 00>>–<<ampm 17 00>>)</span><<lanSwitch '. You can invite companions when you read the assignment.' '。查看委托时可以约人同行。'>></li>
               <</if>>
             <<default>>
-              <li><<lanSwitch 'Read Jordan’s instructions and search the cellar.' '翻开约旦的职务簿，去地下储藏室看看。'>></li>
+              <<deadwood-reblooms-note 'Read Jordan’s instructions and search the cellar.' '翻开约旦的职务簿，去地下储藏室看看。'>>
           <</switch>>
           <<if !$_case.prepared and ($_case.id isnot 'ritual' or !$_clues.includes('departed'))>>
-            <li><<lanSwitch 'You can borrow a lamp, rope and gloves from Jordan before you leave.' '出发前可以找约旦借盏灯、一捆绳子和一双手套。'>></li>
+            <<deadwood-reblooms-note 'You can borrow a lamp, rope and gloves from Jordan before you leave.' '出发前可以找约旦借盏灯、一捆绳子和一双手套。'>>
           <</if>>
         <</if>>
       <<elseif _dutyNext>>
@@ -191,7 +187,7 @@
         </li>
       <</if>>
     <<elseif $_rota.quarters_ready>>
-      <li><<lanSwitch 'Ask Jordan in the hall about joining the rota during the day.' '白天去神殿大厅，问问约旦能不能参加轮值。'>></li>
+      <<deadwood-reblooms-note 'Ask Jordan in the hall about joining the rota during the day.' '白天去神殿大厅，问问约旦能不能参加轮值。'>>
     <</if>>
 
     <<if $_office>>
@@ -203,7 +199,7 @@
         <</if>>
       </li>
     <<elseif $_plinth>>
-      <li><<lanSwitch 'You can put the ivory necklace back on the plinth beneath the lake.' '可以把象牙项链放回湖底的基座。'>></li>
+      <<deadwood-reblooms-note 'You can put the ivory necklace back on the plinth beneath the lake.' '可以把象牙项链放回湖底的基座。'>>
     <</if>>
-  </ul>
+  <</deadwood-reblooms-journal>>
 <</widget>>

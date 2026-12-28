@@ -26,25 +26,15 @@ export default class Apiary {
     return this.site === 'farm' ? V.Countryside?.apiary : V.Countryside?.home_apiaries[this.site];
   }
 
-  private get available(): boolean {
-    if (!V.Countryside || !this.countryside.orchard.canWork || V.possessed || V.nextPassage || V.nextPassageCheck || V.eventforced || ['storm', 'thunderstorm'].includes(Weather.name)) return false;
+  public get available(): boolean {
     if (this.site === 'farm') return V.alexFarm.stage >= 9 && !this.countryside.orchard.farmInterrupted;
     const estate = this.countryside.core.get('Finance')?.realEstate;
     return V.location === 'deadwood_reblooms_home' && estate?.current?.id === this.site && estate.canVisit(this.site);
   }
 
-  public get canAsk(): boolean {
-    return this.site === 'farm' && !this.state && this.available && this.countryside.alexHere;
-  }
-
-  public ask(): boolean {
-    if (!this.canAsk) return false;
-    V.Countryside.apiary = { flowers: false, hives: [] };
-    return true;
-  }
-
   public get canVisit(): boolean {
-    return this.available && V.Countryside.knowledge.includes('bees') && (this.site !== 'farm' || (V.location === 'alex_farm' && !!this.state));
+    if (!V.Countryside?.knowledge.includes('bees') || V.possessed || V.nextPassage || V.nextPassageCheck || V.eventforced || ['storm', 'thunderstorm'].includes(Weather.name)) return false;
+    return this.available && this.countryside.orchard.canWork && (this.site !== 'farm' || V.location === 'alex_farm');
   }
 
   public get skilled(): boolean {
@@ -77,10 +67,11 @@ export default class Apiary {
 
   public build(): boolean {
     if (!this.canBuild) return false;
-    const state = this.site === 'farm' ? V.Countryside.apiary! : (V.Countryside.home_apiaries[this.site] ??= { flowers: false, hives: [] });
     this.pay();
     const settled_at = this.after(Time.date.timeStamp, this.hasComb ? 3 : 6);
-    state.hives.push({ settled_at, ripe_at: this.after(settled_at, 4) });
+    const apiary = { flowers: false, hives: [{ settled_at, ripe_at: this.after(settled_at, 4) }] };
+    if (this.site === 'farm') V.Countryside.apiary = apiary;
+    else V.Countryside.home_apiaries[this.site] = apiary;
     return true;
   }
 

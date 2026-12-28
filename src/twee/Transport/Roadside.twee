@@ -1,0 +1,62 @@
+:: Deadwood Reblooms Transport Roadside
+<<set $outside to 1, $location to 'moor', $bus to 'farmroad4', $phase to 0>><<effects>>
+<<set _transport to maplebirch.get('Transport'), _stop to $Transport?.trip, _vehicle to _transport?.roadside.vehicle>>
+<<if !_vehicle or !_transport.ready>>
+  <<roadicon>><<lanLink ['Back to the road', '回到公路上'] 'Farm Road 4'>><</lanLink>><<exit>>
+<</if>>
+<<if !_stop.result>>
+  <<switch _stop.kind>>
+    <<case 'load'>>
+      <<lanSwitch 'At the brow of the hill you hear a knock behind you. A crate has slipped halfway out from under the ropes.' '刚上坡顶，身后咚的一声。最上面那筐水果已经滑出绳圈一半了。'>>
+      <<set _safe to ['Tie it down', '重新绑紧'], _risk to ['Carry on downhill', '直接下坡']>>
+    <<case 'crates'>>
+      <<lanSwitch 'The tailgate of a lorry drops open just as it crests the hill. Empty crates bounce across the road. The driver jumps out and waves at you to stop.' '前面的货车刚翻过坡顶，后挡板就开了。空木箱滚得满路都是。司机跳下车，朝你连连摆手。'>>
+      <<set _safe to ['Help clear the road', '帮忙搬开木箱'], _risk to ['Slip past on the verge', '从路边绕过去']>>
+    <<case 'tyre'>>
+      <<lanSwitch 'Something clicks with every turn of the front wheel. When you stop, you can hear air hissing out around the head of a nail.' '前轮每转一圈就咔哒响一下。你停下来一听，轮胎上扎了颗钉子，正嘶嘶地漏气。'>>
+      <<set _safe to ['Fix the puncture', '补胎'], _risk to ['Risk it', '继续赶路']>>
+    <<case 'skid'>>
+      <<lanSwitch 'There’s a sharp bend just over the hill. You feel the wheels slip as you turn.' '刚过坡顶就是个急弯。你一转向，车轮就开始打滑。'>>
+      <<set _safe to ['Slow down', '减速过弯'], _risk to ['Take the bend at speed', '直接过弯']>>
+  <</switch>><br><br>
+  <<set _delay to printTime(_transport.roadside.delay(_stop.kind), true)>>
+  <<capture _stop>>
+    <<lanLink `lanSwitch(_safe[0], _safe[1]) + ' ' + _delay` $passage>><<run maplebirch.get('Transport').roadside.resolve(_stop, true)>><</lanLink>><br>
+    <<lanLink _risk $passage>><<run maplebirch.get('Transport').roadside.resolve(_stop, false)>><</lanLink>> | <span class='orange'><<if _transport.garage.cargo(_vehicle.id)>><<lanSwitch 'Risk to vehicle and cargo' '车辆和货物可能受损'>><<else>><<lanSwitch 'Risk of damage' '车辆可能受损'>><</if>></span>
+  <</capture>>
+<<else>>
+  <<set _result to _stop.result>>
+  <<if _result.careful>>
+    <<switch _stop.kind>>
+      <<case 'load'>><<lanSwitch 'You pull the rope tight and give the crate a shove. It stays put.' '你勒紧绳子，用力推了一下筐。这回推不动了。'>>
+      <<case 'crates'>><<lanSwitch 'You throw the last crate onto the lorry. "Cheers," the driver says, giving the latch a good kick.' '你把最后一只木箱扔上货车。“谢啦。”司机说，抬脚使劲踹了一下门闩。'>>
+      <<case 'tyre'>><<lanSwitch 'You press your ear to the tyre. No more hissing.' '你把耳朵贴近轮胎。听不见漏气声了。'>>
+      <<case 'skid'>><<lanSwitch 'You take the bend at a crawl.' '你慢慢转过弯去。'>>
+    <</switch>>
+  <<elseif _result.damage>>
+    <<switch _stop.kind>>
+      <<case 'load'>><<lanSwitch 'The crate slips free and knocks a dent in the frame.' '筐子滑脱了，车架上磕出个坑。'>>
+      <<case 'crates'>><<lanSwitch 'You miss the crates. The front wheel hits a rock hidden in the grass.' '你绕开了木箱，前轮却撞上草里的一块石头。'>>
+      <<case 'tyre'>><<lanSwitch 'The rim scrapes the road before you can pull over. You patch the tyre, but the rim is badly scratched.' '没等你靠边，轮圈就蹭上了路面。轮胎补好了，轮圈上却多了几道深深的划痕。'>>
+      <<case 'skid'>><<lanSwitch 'You hit the verge hard enough to buckle a wheel.' '你撞上路沿，车轮都撞歪了。'>>
+    <</switch>>
+    <br><span class='red'><<lanSwitch 'Condition' '车况'>> −<<= _result.damage>>%<<if _result.lost>> | <<lanSwitch 'Fruit damaged: ' '磕坏的水果：'>><<= _result.lost>><</if>></span>
+  <<else>>
+    <<switch _stop.kind>>
+      <<case 'load'>><<lanSwitch 'The crate rattles all the way down the hill, but the rope holds.' '筐子一路颠到坡底，好在绳子没松。'>>
+      <<case 'crates'>><<lanSwitch 'You squeeze past just as another crate tumbles into the ditch.' '你刚绕过去，又有一只木箱滚进了路边的沟里。'>>
+      <<case 'tyre'>><<lanSwitch 'The nail is still in place. The tyre ought to last the rest of the way.' '钉子还扎在原处。剩下这段路，轮胎应该撑得住。'>>
+      <<case 'skid'>><<lanSwitch 'The tyres grip the road again, inches from the verge.' '眼看就要冲出路面，车轮总算不打滑了。'>>
+    <</switch>>
+  <</if>><br><br>
+  <<set _stranded to _transport.travel.blocked(_vehicle) or _vehicle.fuel lt _stop.fuel>>
+  <<if _stranded>>
+    <span class='red'><<lanSwitch 'You’ll have to leave it here.' '你只好把车停在路边。'>></span><br>
+    <<set _label to ['Back to the road', '回到公路上']>>
+  <<else>>
+    <<set _label to _transport.routes.name(_stop.id) + ' ' + printTime(_stop.minutes, true)>>
+  <</if>>
+  <<roadicon>><<capture _stop>><<lanLink _label `_transport.routes.passage(_stop.id)`>>
+    <<if !maplebirch.get('Transport').travel.resume(_stop)>><<set $nextPassage to $nextPassage || 'Farm Road 4'>><</if>>
+  <</lanLink>><</capture>>
+<</if>>

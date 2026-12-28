@@ -26,6 +26,7 @@
 
 <<widget 'deadwood-reblooms-robin-temple-home-link'>>
   <<if maplebirch.get('DeadwoodReblooms').link(maplebirch.get('Finance').realEstate.current?.street)>>
+    <<deadwood-reblooms-robin-recovery-link>>
     <<deadwood-reblooms-robin-temple-room-link 'home'>>
     <<deadwood-reblooms-secret-promise-talk 'Robin'>>
     <<deadwood-reblooms-secret-promise-talk 'Sydney'>>
@@ -370,7 +371,11 @@
   <<else>>
     <<lanSwitch 'Jordan leads Robin into a small room off the hall. “Wait here for me?” Robin asks you, just before the door closes.' '约旦领罗宾进了大厅旁的小屋。门快关上时，罗宾回过头来。“你在这儿等我，好吗？”'>>
     <br><br>
-    <<lanSwitch 'A few minutes later Robin opens the door. “I passed,” <<he>> whispers. “I can join!”' '几分钟后，罗宾推开了门。“我通过了。”<<he>>小声告诉你，“我能加入神殿了！”'>>
+    <<if $Romance.robin.temple.assessment_passed>>
+      <<lanSwitch 'A few minutes later Robin opens the door. “I passed,” <<he>> whispers. “I can join!”' '几分钟后，罗宾推开了门。“我通过了。”<<he>>小声告诉你，“我能加入神殿了！”'>>
+    <<else>>
+      <<lanSwitch 'A few minutes later Robin opens the door. “I didn’t pass,” <<he>> tells you.' '过了几分钟，罗宾开门出来，朝你摇了摇头。“我没通过。”'>>
+    <</if>>
   <</if>>
   <br><br>
   <<if $Romance.robin.temple.assessment_passed>>
@@ -476,19 +481,20 @@
 <<set $outside to 0>><<set $location to 'temple'>><<temple_effects>><<effects>><<npc Robin>><<person1>>
 <<if $Romance.robin.temple.stage is 'scheduled' and $Romance.robin.temple.assessment_day is $Romance.robin.temple.exam_day and !$Romance.robin.temple.assessment_passed>>
   <<set $Romance.robin.temple.stage to 'failed'>>
-  <<language>>
-    <<option 'EN'>>
-      "You jumped off, child. Both feet left the coals." You hand Robin <<his>> shoes. "You may try again next week."
-    <<option 'CN'>>
-      “孩子，你跳开了。两只脚都离开了炭火。”你把鞋递还给罗宾。“下周可以再试一次。”
-  <</language>>
-  <br><br>
-  <<language>>
-    <<option 'EN'>>
-      Robin tries to tie <<his>> laces. After the third attempt <<he>> gives up and leans against you. "I knew it wouldn’t hurt," <<he>> says. "I knew, and I still jumped."
-    <<option 'CN'>>
-      罗宾系了三回鞋带都没系上，索性靠在你身上。“我知道不会烫伤的。”<<he>>说，“我明明知道，可还是跳了。”
-  <</language>>
+  <<if $Romance.robin.temple.assessment_fire>>
+    <<language>>
+      <<option 'EN'>>
+        "You jumped off, child. Both feet left the coals." You hand Robin <<his>> shoes. "You may try again next week."
+        <br><br>
+        Robin tries to tie <<his>> laces. After the third attempt <<he>> gives up and leans against you. "I knew it wouldn’t hurt," <<he>> says. "I knew, and I still jumped."
+      <<option 'CN'>>
+        “孩子，你跳开了。两只脚都离开了炭火。”你把鞋递还给罗宾。“下周可以再试一次。”
+        <br><br>
+        罗宾系了三回鞋带都没系上，索性靠在你身上。“我知道不会烫伤的。”<<he>>说，“我明明知道，可还是跳了。”
+    <</language>>
+  <<else>>
+    <<lanSwitch '“Come back next week, child,” Jordan says. Robin leans against you. “Will you come with me again?”' '“下周再来吧，孩子。”约旦说。罗宾靠在你身上。“下次你还陪我来吗？”'>>
+  <</if>>
   <br><br>
   <<loveicon 'hug'>><<lanLink ['Stay with Robin', '陪罗宾待一会儿'] 'Deadwood Reblooms Robin Temple Comfort'>><<npcincr Robin love 1>><<npcincr Robin trauma -3>><</lanLink>><<glove 'Robin'>><<lrtrauma>><br><br>
   <<getouticon>><<lanLink ['Push Robin away and leave alone', '推开罗宾，独自离开'] 'Deadwood Reblooms Robin Temple Abandon'>><<set $Romance.robin.temple.abandoned to true>><<npcincr Robin love -5>><<npcincr Robin dom -10>><<npcincr Robin trauma 5>><</lanLink>><<llove>><<ldom>><<grtrauma>><br>

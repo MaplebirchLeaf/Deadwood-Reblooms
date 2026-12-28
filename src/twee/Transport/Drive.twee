@@ -1,0 +1,70 @@
+:: Deadwood Reblooms Transport Drive
+<<set $outside to 0, $location to 'town'>><<effects>>
+<<set _transport to maplebirch.get('Transport'), _trip to $Transport?.trip>>
+<<if _trip?.kind isnot 'drive'>>
+  <<roadicon>><<lanLink ['Back to the street', '回到街上'] `_transport.routes.passage($bus)`>><</lanLink>><<exit>>
+<</if>>
+<<set _drive to _transport.drive, _lines to _transport.passengers.road, _guests to _trip.guests, _car to _drive.car(_trip)>>
+<<if !_car>>
+  <<roadicon>><<lanLink ['Get out', '下车'] `_transport.routes.passage(_trip.point)`>><</lanLink>><<exit>>
+<</if>>
+<<set _icon to _transport.garage.model(_car.model).icon>>
+<<icon `_icon`>><span class='gold'><<= _transport.routes.name(_trip.point)>></span><br><br>
+<<switch _trip.stage>>
+  <<case 'traffic'>>
+    <<lanSwitch 'The lights turn green. A van noses out of a side street. By the time it squeezes into the queue, the lights have gone red again.' '绿灯亮了。一辆货车从小巷里探出头来，等它挤进车队，灯又红了。'>><br>
+    <<set _action to ['Wait for the lights', '等绿灯'], _delay to _drive.minutes.traffic>>
+  <<case 'bags'>>
+    <<lanSwitch 'You brake. A shopping bag has split at the crossing. A woman chases an orange into the road, dropping two more as she bends down.' '你踩下刹车。斑马线上，有人的购物袋破了。一个女人追着橘子跑到路中间，一弯腰，怀里又掉下来两个。'>><br>
+    <<set _action to ['Drive on', '继续开车'], _delay to 0>>
+  <<case 'spray'>>
+    <<lanSwitch 'A bus ploughs through a puddle. For a moment all you can see is brown water. You pull over and turn the wipers up.' '迎面一辆公交车碾过水坑，泥水糊满了挡风玻璃。你靠边停下，把雨刷拨到最快。'>><br>
+    <<set _action to ['Clean the windscreen', '擦净挡风玻璃'], _delay to _drive.minutes.spray>>
+  <<case 'park'>>
+    <<if _trip.helped>>
+      <<lanSwitch 'You help the woman gather up the oranges. She waves as you pull away.' '你帮女人捡起散落的橘子。车开出去时，她还站在路边朝你挥手。'>><br>
+      <<= _lines.line(_guests, 'helped')>><br><br>
+    <</if>>
+    <<if Time.dayState is 'night'>>
+      <<lanSwitch 'You pull in by the sea wall. A pair of lights drift past the end of the pier. You can hear the engine over the waves.' '你在海堤旁停下车。两盏灯缓缓驶过栈桥尽头，海浪声里夹着渔船的马达声。'>>
+    <<else>>
+      <<lanSwitch 'There’s a space by the sea wall. You pull in. Gulls wheel over a fishing boat on its way back to the pier.' '海堤旁有个空车位。你停好车，一群海鸥正追着渔船往栈桥飞去。'>>
+    <</if>><br><br>
+    <<if _drive.free(_guests, _drive.minutes.park + _trip.minutes)>>
+      <<beachicon>><<lanLink `lanSwitch('Stay by the sea', '停车看海') + ' ' + printTime(_drive.minutes.park, true)`>>
+        <<run _drive.stay(_trip)>>
+        <<deadwood-reblooms-passage-after-action 'Deadwood Reblooms Transport Drive'>>
+      <</lanLink>><<for _guest range _guests>><<glove _guest>><</for>><<lstress>><br><br>
+    <<else>>
+      <<lanSwitch 'A glance at the clock tells you it’s time to head back.' '你瞥了眼时间，该回去了。'>><br><br>
+    <</if>>
+  <<case 'date'>>
+    <<set _flags to []>>
+    <<if _guests.includes('Robin') and C.npc.Robin.trauma gte 40>><<run _flags.push('scared')>><</if>>
+    <<if _guests.includes('Kylar') and (!kylarStatus('Calm') or (_guests.includes('Sydney') and Memories.Kylar.has('jealousOfSydney')))>><<run _flags.push('jealous')>><</if>>
+    <<if _drive.repeat(_guests)>><<run _flags.push('repeat')>><</if>>
+    <<if _guests.includes('Sydney')>>
+      <<run statusCheck('Sydney')>>
+      <<if _sydneyStatus.includes('corrupt')>><<run _flags.push('corrupt')>><</if>>
+    <</if>>
+    <<if _guests.includes('Robin') and C.npc.Robin.dom lt 50>><<run _flags.push('shy')>><</if>>
+    <<= _lines.line(_guests, 'park', ...(_flags))>><br><br>
+<</switch>>
+<<if _action>>
+  <<= _lines.line(_guests, _trip.stage)>><br><br>
+  <<set _remaining to _trip.onward?.minutes ?? 0>>
+  <<if _trip.stage is 'bags'>>
+    <<foodstufficon 'orange'>><<lanLink `lanSwitch('Help pick them up', '帮忙捡橘子') + ' ' + printTime(_remaining + _drive.minutes.bags, true)`>>
+      <<run _drive.next(_trip, true)>>
+      <<deadwood-reblooms-passage-after-action 'Deadwood Reblooms Transport Drive'>>
+    <</lanLink>><br>
+  <</if>>
+  <<icon `_icon`>><<lanLink `lanSwitch(_action[0], _action[1]) + (_remaining + _delay ? ' ' + printTime(_remaining + _delay, true) : '')`>>
+    <<run _drive.next(_trip)>>
+    <<deadwood-reblooms-passage-after-action 'Deadwood Reblooms Transport Drive'>>
+  <</lanLink>><br><br>
+<</if>>
+<<homeicon>><<lanLink `(_trip.stage is 'date' ? lanSwitch('Drive home', '开车回家') : lanSwitch('Head home', '直接回家')) + ' ' + printTime(_trip.early?.minutes ?? _trip.minutes, true)`>>
+  <<set _dest to _drive.home(_trip)>>
+  <<deadwood-reblooms-passage-after-action 'Deadwood Reblooms Transport Drive' _dest>>
+<</lanLink>>

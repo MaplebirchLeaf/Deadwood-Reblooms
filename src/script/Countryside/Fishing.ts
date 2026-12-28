@@ -1,6 +1,5 @@
 import fish from '@/assets/Countryside/fish.yaml';
-
-const sluice = 'fishingDeadwoodSluice';
+import { sluice } from '../DeadwoodReblooms/Fishing';
 
 export default function Fishing(core: typeof maplebirch): void {
   const catalog = core.tool.patch.fishing;
@@ -21,14 +20,6 @@ export default function Fishing(core: typeof maplebirch): void {
     for (const [key, weight] of Object.entries({ baitfish: 0.65, bream: 0.4, rudd: 0.22, barbel: 0.38 })) {
       Object.assign(pool[key].locations, { [sluice]: weight });
     }
-    const discover = window.debugDiscoverAllFishing;
-    window.debugDiscoverAllFishing = () => {
-      discover();
-      V.fishing.locationsFound.pushUnique(sluice);
-      for (const [key, fish] of Object.entries(pool)) {
-        if (Object.hasOwn(fish.locations, sluice)) V.fishing.record[key].foundIn.pushUnique(sluice);
-      }
-    };
 
     // 已穿在钩上的饵已出库。换饵和自动补饵只能再取订单之外的食材。
     const { inventory } = core.get('Countryside')!;
@@ -42,8 +33,6 @@ export default function Fishing(core: typeof maplebirch): void {
       if (bait && V.fishing.autoRebait && !inventory.available(bait)) delete V.fishing.currentBait;
       loss();
     };
-    const name = window.fishingLocationDisplayName;
-    window.fishingLocationDisplayName = location => (location === sluice ? lanSwitch('Old Sluice', '旧闸口') : name(location));
   });
 
   core.tool.inject({
@@ -59,10 +48,6 @@ export default function Fishing(core: typeof maplebirch): void {
           to: '<<run fishingChangeBaitFromDropdown($fishingSelectedBait)>>',
           expected: 1
         }
-      ],
-      'Widgets Journal': [
-        { src: '<<set _fishKeys to Object.keys(setup.fishing.lootTables.fish)>>', applybefore: `<<run _fishingLocations.pushUnique('${sluice}')>>`, expected: 1 },
-        { src: '<<elseif _location is "fishingMoor">>', applybefore: `<<elseif _location is '${sluice}'>><<icon 'farm-sluice.png'>>`, expected: 1 }
       ]
     }
   });

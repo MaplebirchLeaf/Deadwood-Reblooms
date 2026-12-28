@@ -1,0 +1,160 @@
+:: Deadwood Reblooms Transport Travel Widgets [widget]
+
+<<widget 'deadwood-reblooms-transport-entry'>>
+  <<set _transport to maplebirch.get('Transport')>>
+  <<if !_transport.ready>><<exit>><</if>>
+  <<if $passage is 'Shopping Centre'>>
+    <<if _transport.garage.open('bicycle', 1) and maplebirch.get('DeadwoodReblooms').link('Supermarket')>>
+      <<icon 'transport/bicycle.png'>><<lanLink ['Bicycle shop (0:01)', '自行车店 (0:01)'] 'Deadwood Reblooms Transport Bicycle'>><<pass 1>><</lanLink>><br><<numberify ".passage">>
+    <</if>>
+    <<exit>>
+  <</if>>
+  <<if !_transport.routes.canUse($passage)>><<exit>><</if>>
+  <<if $passage is 'Harvest Street' and _transport.garage.open('motors', 2)>>
+    <<icon 'transport/motors.png'>><<lanLink ['Car dealership (0:02)', '车行 (0:02)'] 'Deadwood Reblooms Transport Motors'>><<pass 2>><</lanLink>><br><<numberify ".passage">>
+  <<elseif $passage is 'Elk Street' and _transport.school.open(2)>>
+    <<icon 'transport/driving-school.png'>><<lanLink ['Driving school (0:02)', '驾校 (0:02)'] 'Deadwood Reblooms Transport School'>><<pass 2>><</lanLink>><br><<numberify ".passage">>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-transport-vehicles'>>
+  <<set _transport to maplebirch.get('Transport')>>
+  <<if !_transport.ready or !_transport.routes.canUse($passage)>><<exit>><</if>>
+  <<set $_street to _args[0], $_nearby to _transport.garage.at(_transport.routes.point($passage))>>
+  <<if !$_street and !$_nearby.length>><<exit>><</if>>
+  <div id='deadwood-reblooms-transport'>
+    <<if $_nearby.length>>
+      <<icon `_transport.garage.model($_nearby[0].model).icon`>>
+      <<lanLink `$_nearby.length is 1 ? _transport.garage.label($_nearby[0]) : ['View vehicles', '查看车辆']` 'Deadwood Reblooms Transport Parking'>><</lanLink>>
+    <<else>>
+      <<icon `_transport.garage.model($Transport.vehicles[0].model).icon`>>
+      <<lanLink ['Check parking locations', '查看停车位置'] 'Deadwood Reblooms Transport Parking'>><</lanLink>>
+    <</if>>
+  </div>
+  <<if !$_street>><<numberify ".passage">><</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-transport-menu'>>
+  <<set _transport to maplebirch.get('Transport'), _from to _args[0], _parked to _transport.garage.at(_from)>>
+  <<if !_parked.length>>
+    <ul class='journal'><<deadwood-reblooms-transport-parked>></ul>
+    <<exit>>
+  <</if>>
+  <<if _parked.length is 1 or _args[1]>>
+    <<set _id to _args[1] ?? _parked[0].id>>
+    <<set _cargo to _transport.garage.cargo(_id)>>
+    <<deadwood-reblooms-transport-routes _id _from _cargo>>
+    <<if _parked.length gt 1 or _cargo>><br><</if>>
+    <<if _cargo>>
+      <<icon 'orchard/dispatch.png'>><<deadwood-reblooms-orchard-unload _cargo $passagePrev>><br>
+    <</if>>
+    <<if _parked.length gt 1>>
+      <<capture _from>><<lanLink ['Choose another vehicle', '换辆车']>>
+        <<replace '#deadwood-reblooms-transport-menu'>><<deadwood-reblooms-transport-menu _from>><</replace>>
+      <</lanLink>><</capture>>
+    <</if>>
+    <<exit>>
+  <</if>>
+  <<for _vehicle range _parked>>
+    <<set _model to _transport.garage.model(_vehicle.model), _id to _vehicle.id, _cargo to _transport.garage.cargo(_id)>>
+    <<icon _model.icon>><<capture _id _from>>
+      <<lanLink `_transport.garage.label(_vehicle)`>>
+        <<replace '#deadwood-reblooms-transport-menu'>><<deadwood-reblooms-transport-menu _from _id>><</replace>>
+      <</lanLink>>
+    <</capture>>
+    <<if _cargo>> | <<foodstufficon _cargo.type>> × <<= _cargo.amount>><</if>>
+    <<if _vehicle.condition lte 0 or _vehicle.arrears>> | <span class='red'><<lanSwitch 'Service required' '需要检修'>></span>
+    <<elseif _model.tank and _vehicle.fuel lt _model.tank / 5>> | <span class='orange'><<= _vehicle.fuel>>&nbsp;L</span><</if>><br>
+  <</for>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-transport-routes'>>
+  <<set _transport to maplebirch.get('Transport'), _id to _args[0], _from to _args[1]>>
+  <<set _vehicle to _transport.garage.get(_id), _model to _transport.garage.model(_vehicle.model)>>
+  <<set _cargo to _args[2]>>
+  <<set _blocked to _transport.travel.blocked(_vehicle)>>
+  <<set _routes to _blocked ? [] : _transport.travel.options(_from, _model, _cargo?.amount ?? 0)>>
+  <section class='deadwood-reblooms-card'>
+    <<deadwood-reblooms-transport-dashboard _vehicle _model _cargo>>
+  </section>
+  <<if _blocked>>
+    <span class='red'><<switch _blocked>>
+      <<case 'repair'>><<lanSwitch 'Service required' '需要检修'>>
+      <<case 'licence'>><<lanSwitch 'Licence required' '需要驾照'>>
+      <<case 'bound'>><<lanSwitch 'Your ankles are bound.' '你的双脚被铐住了。'>>
+      <<case 'unfit'>><<lanSwitch 'Unfit to drive' '你现在开不了车。'>>
+    <</switch>></span>
+    <<exit>>
+  <</if>>
+  <<set _drawMap to $options.images and $options.mapMovement and !$options.mapLegacy and !_from.includes(':')>>
+  <<if _routes.some(route => route.fuel gt _vehicle.fuel)>>
+    <span class='red'><<lanSwitch 'Not enough fuel for some routes.' '油量不足，部分地点无法到达。'>></span><br>
+  <</if>>
+  <<if _drawMap>>
+    <<set _town to [], _road to [], _other to []>>
+    <<for _route range _routes.concat({id: _from})>>
+      <<if _route.id.startsWith('farm')>><<run _road.push(_route)>>
+      <<elseif $map.arrayList.includes(_transport.routes.passage(_route.id))>><<run _town.push(_route)>>
+      <<elseif _route.id isnot _from>><<run _other.push(_route)>><</if>>
+    <</for>>
+    <div class='deadwood-reblooms-map no-numberify'>
+      <div class='deadwood-reblooms-town' @data-park="_model.kind is 'bicycle'">
+        <svg viewBox="0 0 12 2" preserveAspectRatio="none" aria-hidden="true">
+          <path vector-effect="non-scaling-stroke" d="M1 1 L2 0 H10 L11 1 10 2 H2 Z M2 0 L3 1 4 0 5 1 7 0 9 1 10 0 M2 2 L3 1 4 2 5 1 7 2 9 1 10 2"></path>
+          <path vector-effect="non-scaling-stroke" d="M5 1 H9 M7 0 V2"></path>
+        </svg>
+        <<for _route range _town>><<deadwood-reblooms-transport-stop _route 'town'>><</for>>
+      </div>
+      <div class='deadwood-reblooms-farm-road'>
+        <<for _route range _road>><<deadwood-reblooms-transport-stop _route 'road'>><</for>>
+      </div>
+    </div>
+  <<else>>
+    <<set _other to _routes>>
+    <<if _cargo?.status is 'pending'>>
+      <<set _delivery to _other.findIndex(route => route.id is 'mer')>>
+      <<if _delivery gt 0>><<run _other.unshift(_other.splice(_delivery, 1)[0])>><</if>>
+    <</if>>
+  <</if>>
+  <<if _other.length>>
+    <div class='deadwood-reblooms-side-roads'>
+      <<for _route range _other>><<deadwood-reblooms-transport-stop _route>><</for>>
+    </div>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-transport-stop'>>
+  <<set $_trip to _args[0], _to to $_trip.id, $_here to _to is _from, $_dry to $_trip.fuel gt _vehicle.fuel>>
+  <<set $_label to _transport.routes.name(_to), $_drop to _to is 'mer' and _cargo?.status is 'pending'>>
+  <<if $_drop>><<set $_label += lanSwitch(' (Docks)', '（码头）')>><</if>>
+  <div class='deadwood-reblooms-stop' @style="_args[1] ? 'grid-area:' + _to : ''" @aria-current="$_here ? 'location' : 'false'" @aria-disabled="$_dry ? 'true' : 'false'">
+    <<if _to is 'farmroad3'>><<forestroadicon 'deep'>>
+    <<elseif _to.startsWith('farmroad')>><<roadicon>>
+    <<elseif _to is 'farmland'>><<farmicon>>
+    <<elseif _to is 'lakeside'>><<busicon>>
+    <<elseif _to.startsWith('forest:')>><<foresticon>>
+    <<elseif _to.startsWith('moor:')>><<mooricon>>
+    <<else>><<print '<<' + _to + 'icon>>'>><</if>>
+    <<if $_here>><span class='gold bold'><<= $_label>></span>
+    <<elseif $_dry>><span class='grey'><<= $_label>></span>
+    <<else>>
+      <<capture _id _from _to>>
+        <<lanLink $_label `_transport.routes.passage(_to)`>>
+          <<if !maplebirch.get('Transport').travel.go(_id, _from, _to)>><<set $nextPassage to $nextPassage || $passagePrev>><</if>>
+        <</lanLink>>
+      <</capture>>
+    <</if>>
+    <<if $_here>><small class='gold'><<lanSwitch 'You are here' '当前位置'>></small>
+    <<else>>
+      <small><<= printTime($_trip.minutes, true)>><<if $_trip.fuel>> · <span @class="$_dry ? 'red' : 'lblue'"><<= $_trip.fuel>>&nbsp;L</span><</if>></small>
+    <</if>>
+  </div>
+<</widget>>
+
+:: Deadwood Reblooms Transport Parking
+<<effects>>
+<<set _transport to maplebirch.get('Transport'), _origin to _transport?.routes.origin>>
+<<if _origin and _transport.ready>>
+  <div id='deadwood-reblooms-transport-menu'><<deadwood-reblooms-transport-menu _origin>></div>
+<</if>>
+<br><<getouticon>><<lanLink ['Back', '返回'] $passagePrev>><<set $eventskip to 1>><</lanLink>>

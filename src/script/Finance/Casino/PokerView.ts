@@ -40,7 +40,7 @@ class TableView {
         if (button.disabled || this.root.inert) return;
         let amount = Number(button.dataset.amount ?? 0);
         if (['holdem', 'private'].includes(mode) && button.dataset.action === 'raise') {
-          const input = this.root.querySelector<HTMLInputElement>('.poker-raise input')!;
+          const input = this.root.querySelector<HTMLInputElement>('.deadwood-reblooms-poker-raise input')!;
           if (!input.reportValidity()) return;
           amount = Math.round(Number(input.value) * 100);
         }

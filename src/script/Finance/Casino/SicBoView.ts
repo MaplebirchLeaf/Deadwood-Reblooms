@@ -4,7 +4,7 @@ import { cardReady } from './PlayingCards';
 /** Displays settled dice only; the passage owns rolling and settlement. */
 export function sicBoView(game: SicBo): HTMLElement {
   const stage = document.createElement('div');
-  stage.className = 'sic-bo-stage';
+  stage.className = 'deadwood-reblooms-sic-bo-stage';
   stage.setAttribute('role', 'img');
   const dice = [...V.Finance.casino.sic_bo.dice];
   stage.setAttribute('aria-label', lanSwitch(dice.length ? `Dice: ${dice.join(', ')}` : 'Dice cup: waiting for bets', dice.length ? `骰子：${dice.join('、')}` : '骰盅：等待下注'));
@@ -15,13 +15,13 @@ export function sicBoView(game: SicBo): HTMLElement {
   const loads: Promise<unknown>[] = [];
   const picture = (path: string, size: number, fallback: string): HTMLElement => {
     const holder = document.createElement('span');
-    holder.className = 'sic-bo-piece';
+    holder.className = 'deadwood-reblooms-sic-bo-piece';
     const img = document.createElement('img');
     img.width = img.height = size;
     img.alt = '';
     img.draggable = false;
     const text = document.createElement('span');
-    text.className = 'sic-bo-fallback';
+    text.className = 'deadwood-reblooms-sic-bo-fallback';
     text.textContent = fallback;
     holder.append(img, text);
     loads.push(
@@ -31,31 +31,31 @@ export function sicBoView(game: SicBo): HTMLElement {
             new Promise<void>(resolve => {
               img.onload = () => resolve();
               img.onerror = () => {
-                holder.classList.add('missing');
+                holder.classList.add('deadwood-reblooms-sic-bo-missing');
                 resolve();
               };
               if (!src) {
-                holder.classList.add('missing');
+                holder.classList.add('deadwood-reblooms-sic-bo-missing');
                 resolve();
                 return;
               }
               img.src = src;
               if (img.complete) {
-                if (!img.naturalWidth) holder.classList.add('missing');
+                if (!img.naturalWidth) holder.classList.add('deadwood-reblooms-sic-bo-missing');
                 resolve();
               }
             })
         )
         .catch(() => {
-          holder.classList.add('missing');
+          holder.classList.add('deadwood-reblooms-sic-bo-missing');
         })
     );
     return holder;
   };
   const cup = picture('img/misc/icon/casino/dice/cup.png', 48, lanSwitch('Cup', '骰盅'));
-  cup.classList.add('sic-bo-cup');
+  cup.classList.add('deadwood-reblooms-sic-bo-cup');
   const tray = document.createElement('div');
-  tray.className = 'sic-bo-tray';
+  tray.className = 'deadwood-reblooms-sic-bo-tray';
   dice.forEach(value => tray.append(picture(`img/misc/icon/casino/dice/${value}.png`, 30, String(value))));
   stage.append(cup, tray);
   void (async () => {

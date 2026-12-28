@@ -16,14 +16,14 @@
   <<set _apiary to _countryside.apiary>>
   <<if $passage is 'Farm Woodland' or $passage is 'Farm Work'>><<deadwood-reblooms-farm-advice _countryside>><</if>>
   <<if _apiary.canVisit and (['Farm Woodland', 'Deadwood Reblooms Orchard'].includes($passage) or ($passage is 'Farm Work' and !$alexFarm.upgrades.woodland))>>
-    <<set _hive_label to _apiary.state.hives.length ? ['Check the hives (0:02)', '去看蜂箱 (0:02)'] : ['Clearing at the edge of the wood (0:02)', '林缘空地 (0:02)']>>
+    <<set _hive_label to _apiary.state?.hives.length ? ['Check the hives (0:02)', '去看蜂箱 (0:02)'] : ['Clearing at the edge of the wood (0:02)', '林缘空地 (0:02)']>>
     <<icon 'countryside/apiary.png'>><<lanLink _hive_label 'Deadwood Reblooms Farm Apiary'>><<pass 2>><</lanLink>><br>
   <</if>>
   <<set _early_berries to $passage is 'Farm Woodland' and !_countryside.orchard.available('farm') and _countryside.berries.canWork>>
   <<if _early_berries>>
     <<icon 'countryside/berry-canes.png'>><<lanLink ['Berry beds (0:01)', '浆果畦 (0:01)'] 'Deadwood Reblooms Berry Patch'>><<pass 1>><</lanLink>><br>
   <</if>>
-  <<if $passage is 'Farm Woodland' and (_raspberries or _countryside.mushrooms.canWork or _apiary.canVisit or _lessons.length or _ask_bees or _early_berries)>>
+  <<if $passage is 'Farm Woodland' and (_raspberries or _countryside.mushrooms.canWork or _apiary.canVisit or _lessons.length or _early_berries)>>
     <br>
   <<elseif ['Farm Work', 'Temple Garden', 'Deadwood Reblooms Farm Apiary'].includes($passage) and $stress lt $stressmax>>
     <<set _orchard_site to $passage is 'Temple Garden' ? 'temple' : 'farm'>>
@@ -43,18 +43,13 @@
 <</widget>>
 
 <<widget 'deadwood-reblooms-farm-advice'>>
-  <<set _ask_trees to $passage is 'Farm Upgrades' and _args[0].orchard.ready('farm'), _ask_bees to $Countryside.knowledge.includes('bees') and _args[0].apiary.canAsk>>
+  <<set _ask_trees to $passage is 'Farm Upgrades' and _args[0].orchard.ready('farm')>>
   <<if _ask_trees>>
     <<icon 'orchard/orchard.png'>><<lanLink ['Ask about planting fruit trees', '问能不能种果树'] 'Deadwood Reblooms Orchard Opening'>>
       <<set $Countryside.orchard.site to 'farm'>>
     <</lanLink>><br>
   <</if>>
   <<deadwood-reblooms-countryside-lessons>>
-  <<if _ask_bees>>
-    <<icon 'countryside/apiary.png'>><<lanLink ['Ask Alex about keeping bees (0:05)', '问艾利克斯能不能养蜂 (0:05)'] 'Deadwood Reblooms Farm Apiary'>>
-      <<if maplebirch.get('Countryside').apiary.ask()>><<pass 5>><</if>>
-    <</lanLink>><br>
-  <</if>>
 <</widget>>
 
 <<widget 'deadwood-reblooms-lake-blueberries'>>

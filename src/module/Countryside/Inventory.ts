@@ -10,9 +10,11 @@ export default class Inventory {
     const cafe = V.Countryside?.cafe_order;
     if (orchard?.order?.type !== type && orchard?.farm_contract?.type !== type && cafe?.type !== type) return [];
     // 同日到期的水果先留给罗宾。
-    return [orchard && orchard.order_day <= day ? orchard.order : null, orchard && orchard.contract_day <= day ? orchard.farm_contract : null, cafe && cafe.day <= day ? cafe : null].filter(
-      (order): order is SupplyOrder => order?.type === type && order.status === 'pending' && day <= order.deadline
-    );
+    return [
+      orchard && orchard.order_day <= day ? orchard.order : null,
+      orchard && orchard.contract_day <= day && !orchard.farm_contract?.freight ? orchard.farm_contract : null,
+      cafe && cafe.day <= day ? cafe : null
+    ].filter((order): order is SupplyOrder => order?.type === type && order.status === 'pending' && day <= order.deadline);
   }
 
   public balance(type: string, day = Time.days, orders = this.orders(type, day)) {

@@ -7,6 +7,7 @@ export default function Orchard(maplebirch: typeof window.maplebirch): void {
   const saleable = (key: string) => `maplebirch.get('Countryside').inventory.balance(${key}).spare`;
   maplebirch.tool.addTo(
     'BeforeLinkZone',
+    { widget: 'deadwood-reblooms-orchard-docks', passage: 'Docks' },
     { widget: 'deadwood-reblooms-farm-projects-next', passage: projects.map(project => project.passage) },
     { widget: 'deadwood-reblooms-alex-rest', passage: 'Farm Rest' }
   );

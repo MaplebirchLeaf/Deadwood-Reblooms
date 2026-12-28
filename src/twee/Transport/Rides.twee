@@ -1,0 +1,69 @@
+:: Deadwood Reblooms Transport Ride Widgets [widget]
+
+<<widget 'deadwood-reblooms-rides'>>
+  <<set $_rides to maplebirch.get('Transport').rides>>
+  <<for $_ride range $_rides.offers>>
+    <<set $_choices to $_rides.cars($_ride)>>
+    <<if !$_choices.length>><<continue>><</if>>
+    <<if !$_shown>><<done>><<run Links.generate()>><</done>><<set $_shown to true>><</if>>
+    <<set $_who to maplebirch.auto($_ride.name)>>
+    <<if $_ride.other>><<set $_who += lanSwitch(' and ', '、') + maplebirch.auto($_ride.other)>><</if>>
+    <<switch $_ride.kind>>
+      <<case 'school'>><<set $_label to lanSwitch('Drive ' + $_who + ' to school', '开车送' + $_who + '上学')>>
+      <<case 'home'>><<set $_label to lanSwitch('Give ' + $_who + ' a lift home', '开车送' + $_who + '回家')>>
+      <<case 'temple'>><<set $_label to lanSwitch('Drive Sydney to the temple', '开车送悉尼去神殿')>>
+      <<case 'drive'>>
+        <<set $_label to $passage is 'Robin Walk' ? lanSwitch('Take the car instead', '开车去兜风') : lanSwitch('Go for a drive with ' + $_who, '和' + $_who + '兜风')>>
+    <</switch>>
+    <<if $_choices.length is 1>>
+      <<deadwood-reblooms-ride-link $_ride $_choices[0] $_label>>
+    <<else>>
+      <<capture $_choices $_ride $_label>>
+        <<getinicon>><<linkreplace $_label>>
+          <span class="gold"><<print $_label>></span><br>
+          <<for $_option range $_choices>>
+            <<if $_option isnot $_choices[0]>><br><</if>>
+            <<deadwood-reblooms-ride-link $_ride $_option>>
+          <</for>>
+        <</linkreplace>>
+      <</capture>>
+    <</if>><br>
+  <</for>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-ride-link'>>
+  <<set $_ride to _args[0], $_choice to _args[1], $_id to $_choice.car.id, $_garage to maplebirch.get('Transport').garage>>
+  <<set $_label to (_args[2] ?? $_garage.label($_choice.car)) + ' ' + printTime($_choice.minutes, true)>>
+  <<capture $_ride $_id>>
+    <<icon `$_garage.model($_choice.car.model).icon`>><<lanLink $_label>>
+      <<set $_source to $passage>>
+      <<if maplebirch.get('Transport').rides.go($_ride, $_id)>>
+        <<goto `$_ride.kind is 'drive' ? 'Deadwood Reblooms Transport Drive' : 'Deadwood Reblooms Transport Ride'`>>
+      <<elseif $nextPassage>>
+        <<deadwood-reblooms-passage-after-action $_source>>
+      <</if>>
+    <</lanLink>><<if $_ride.kind is 'temple'>><<lstress>><</if>><<if $_ride.kind isnot 'drive'>><<glove $_ride.name>><</if>>
+  <</capture>>
+<</widget>>
+
+:: Deadwood Reblooms Transport Ride
+<<set $_result to maplebirch.get('Transport').rides.arrival>>
+<<set $_who to $_result.name, $_kind to $_result.kind>>
+<<set $outside to 1, $location to $_kind is 'temple' ? 'temple' : 'town'>><<effects>>
+<<set $_lines to maplebirch.get('Transport').passengers.road>>
+<<switch $_kind>>
+  <<case 'school'>>
+    <<= $_lines.line([$_who], 'school', C.npc.Robin.trauma gte 40 ? 'scared' : $robin.stayedUp is 'lastNight' ? 'tired' : 'default')>><br><br>
+    <<schoolicon 'building'>><<lanLink ['Enter the courtyard', '走进前院'] 'School Front Courtyard'>><<if $_who is 'Sydney'>><<set $eventskip to 1>><</if>><</lanLink>>
+  <<case 'temple'>>
+    <<run statusCheck('Sydney')>>
+    <<= $_lines.line([$_who], 'temple', _sydneyStatus.includes('corrupt') ? 'corrupt' : 'default')>><br><br>
+    <<sydneyOptions>>
+  <<case 'home'>>
+    <<= $_lines.line([$_who], 'home', C.npc.Robin.trauma gte 40 ? 'scared' : $_result.both ? 'both' : 'default')>><br><br>
+    <<switch $_who>>
+      <<case 'Robin'>><<homeicon>><<lanLink ['Go inside', '走进孤儿院'] 'Orphanage'>><</lanLink>>
+      <<case 'Kylar'>><<danubeicon>><<lanLink ['Get out on Danube Street', '在多瑙河街下车'] 'Danube Street'>><</lanLink>>
+      <<case 'Whitney'>><<barbicon>><<lanLink ['Get out on Barb Street', '在倒钩街下车'] 'Barb Street'>><</lanLink>>
+    <</switch>>
+<</switch>>

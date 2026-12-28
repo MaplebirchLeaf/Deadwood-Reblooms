@@ -1,0 +1,53 @@
+:: Deadwood Reblooms Transport Guest Widgets [widget]
+
+<<widget 'deadwood-reblooms-liner-plan'>>
+  <<for _name range _available>>
+    <<set _chosen to _party.includes(_name)>>
+    <<if !_chosen and _sea.liner.guests.conflict(_party.concat(_name))>><<continue>><</if>>
+    <<capture _name _chosen>>
+      <<icon 'transport/boarding-pass.png'>>
+      <<lanLink `_chosen ? lanSwitch('Cancel ' + _name + '’s invitation', '取消邀请' + maplebirch.auto(_name)) : lanSwitch('Invite ' + _name, '邀请' + maplebirch.auto(_name))`>>
+        <<if _chosen>><<run _party.delete(_name)>><<else>><<run _party.pushUnique(_name)>><</if>>
+        <<replace '#deadwood-reblooms-liner-plan'>><<deadwood-reblooms-liner-plan>><</replace>>
+      <</lanLink>><br>
+    <</capture>>
+  <</for>>
+  <<set _wait to _party.length ? _sea.liner.guests.wait : 0>>
+  <<if _wait>>
+    <span class='lblue'><<lanSwitch 'Times include half an hour at the pier.' '含候船 30 分钟。'>></span><br>
+  <</if>>
+  <<if _available.length>><br><</if>>
+  <<deadwood-reblooms-liner-chart>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-liner-guests'>>
+  <<set $_return to _cruise.returning, $_reply to _cruise.reply>>
+  <<if $_return>>
+    <<= _lines.line(_guests, $_return is 'storm' ? 'storm' : ($_return is 'ghost' or $_reply is 'beam') ? 'retreat' : 'recall')>>
+  <<elseif _sight>>
+    <<= _lines.line(_guests, ['light', 'ghost'].includes(_sight) ? _sight : 'watch', _sight)>>
+  <<elseif _leg?.id is 'banks'>>
+    <<set $_flags to []>>
+    <<if _guests.includes('Sydney') and $sydney.glasses.includes('broken')>><<run $_flags.push('broken')>><</if>>
+    <<if _guests.includes('Kylar') and Memories.Kylar.has('jealousOfSydney')>><<run $_flags.push('jealous')>><</if>>
+    <<if maplebirch.npc.memory(_guests[0]).recall('deadwood-reblooms:telescope')?.data is _cruise.due>><<run $_flags.push('shared')>><</if>>
+    <<= _lines.line(_guests, 'banks', ...($_flags))>>
+  <<elseif _leg?.id is 'cape' or _leg?.id is 'channel'>>
+    <<= _leg.id is 'cape' ? _lines.line(_guests, 'homeward', 'cape_' + $_reply, 'cape') : _lines.line(_guests, 'homeward', $_reply)>>
+  <<elseif $passagePrev is 'Deadwood Reblooms Transport Bridge' or !$passagePrev.startsWith('Deadwood Reblooms Transport ')>>
+    <<set $_seal to _guests.map(name => maplebirch.npc.memory(name).recall('deadwood-reblooms:telescope')?.data)>>
+    <<= _lines.line(_guests, 'coast', $_seal[0] and $_seal.every(at => at is $_seal[0]) ? 'repeat' : 'default')>>
+  <<else>>
+    <<set $_rail to _lines.line(_guests, 'rail')>>
+    <<if $_rail>><<= $_rail>>
+    <<else>>
+      <<set $_names to _guests.map(name => maplebirch.auto(name)).join(lanSwitch(' and ', '和'))>>
+      <<= lanSwitch($_names + (_guests.length === 1 ? ' is' : ' are') + ' by the rail.', $_names + '在船舷边。')>>
+    <</if>>
+  <</if>>
+<</widget>>
+
+:: Deadwood Reblooms Transport Telescope
+<<deadwood-reblooms-liner 'deck'>>
+<<= _lines.line(_guests, !_guests.length or _cruise.returning ? 'telescope_end' : 'telescope')>><br><br>
+<<getouticon>><<lanLink ['Back on deck', '回甲板'] 'Deadwood Reblooms Transport Deck'>><</lanLink>>

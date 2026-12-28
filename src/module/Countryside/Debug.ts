@@ -42,6 +42,7 @@ export default class CountrysideDebug {
     orchard.worker.hired = true;
     orchard.worker.paid_until = Time.date.timeStamp + 2 * TimeConstants.secondsPerDay;
     sample.knowledge.push('bees', 'wine');
+    sample.study.berries = 1;
     orchard.winery.installed = true;
     orchard.winery.batches = [{ id: 0, recipe: 'cider', bottles: 8, ready_at: Time.date.timeStamp }];
     orchard.contract_day = Time.days;
@@ -51,9 +52,9 @@ export default class CountrysideDebug {
     Debug.journal('<<deadwood-reblooms-countryside-journal>>', { Countryside: sample });
   }
 
-  public prepare(scene: string): string {
+  public prepare(scene: string, scope = { module: 'Countryside', passages: scenes }): string {
     Debug.stop();
-    Debug.isolate('Countryside', scenes);
+    Debug.isolate(scope.module, scope.passages);
     this.scene = scene;
     V.Countryside = clone(this.countryside.defaults);
     Object.assign(V, {
@@ -233,12 +234,14 @@ export default class CountrysideDebug {
     }
     this.countryside.orchard.unlock('farm', true);
     if (scene === 'library' || scene === 'lessons') {
+      Weather.set('clear', true, 480);
       V.foodstuff.mushroom.amount = V.foodstuff.wild_honeycomb.amount = 1;
       V.foodstuff.apple.amount = this.countryside.orchard.winery.recipes.cider.amount;
       state.berries.known.push('blackberry');
+      V.arousal = 0;
+      V.sydneyLeightonConfrontTimer = 1;
       if (scene === 'library') {
-        V.arousal = 0;
-        V.sydneyLeightonConfrontTimer = 1;
+        state.study = { mushrooms: 0, bees: 2, berries: 1, wine: 0 };
         return 'School Library';
       }
       this.countryside.core.SugarCube.Wikifier.wikifyEval('<<farm_work_update>>');
@@ -248,7 +251,6 @@ export default class CountrysideDebug {
     }
     if (scene === 'winter-woodland') {
       state.knowledge.push('bees', 'berries', 'mushrooms');
-      state.apiary = { flowers: false, hives: [] };
       Object.assign(state.mushrooms, { day, found: true });
       Object.assign(state.berries, { day, known: ['blackberry'] });
       V.foodstuff.mushroom.amount = 1;

@@ -1,0 +1,71 @@
+:: Deadwood Reblooms Transport Cabin
+<<deadwood-reblooms-liner>>
+<<if _remaining>>
+  <<lanSwitch 'The water rises and falls across the porthole. Each time it dips, a strip of light moves across the bed.' '海水时不时漫过舷窗。水一退，床上就多出一道光。'>>
+<<else>>
+  <<lanSwitch 'Someone’s turned down the covers. A fresh towel hangs over the bath.' '床上的被子掀开了一角。浴缸边搭着条干净的毛巾。'>>
+<</if>><br><br>
+<<deadwood-reblooms-cabin-rest>>
+<<if !pcAreArmsBound('both')>>
+  <<bathroomicon 'shower'>><<lanLink ['Take a shower (0:10)', '冲个澡 (0:10)'] $passage>><<pass 10>><<wash>><<set $hygiene to 0>><<stress -3>><</lanLink>><<lstress>><br>
+  <<bathroomicon 'bath'>><<lanLink ['Have a bath (0:30)', '泡个澡 (0:30)'] $passage>><<pass 30>><<wash>><<set $hygiene to 0>><<stress -6>><</lanLink>><<lstress>><br>
+<</if>>
+<br><<getouticon>><<lanLink ['Back on deck', '回甲板'] 'Deadwood Reblooms Transport Deck'>><</lanLink>>
+
+:: Deadwood Reblooms Transport Pool
+<<deadwood-reblooms-liner>>
+<<outfitChecks>>
+<<if !_sea.calm>>
+  <<lanSwitch 'Water sloshes over the edge of the pool. The crew have roped off the steps.' '池水一阵阵地漫出来。船员已经用绳子拦住了台阶。'>>
+<<elseif Time.hour lt 8 or Time.hour gte 22>>
+  <<lanSwitch 'The pool is covered. A sign by the steps reads "Open 08:00–22:00".' '泳池盖上了篷布。台阶旁的牌子上写着“开放时间 8:00 至 22:00”。'>>
+<<else>>
+  <<lanSwitch 'The pool stretches the width of the ship. You can see the sea through the windows at either end.' '泳池横贯船身。两头都有落地窗，游到哪一头都能看见海。'>>
+  <<if _liner.pool isnot _sea.liner.day>><br><br>
+    <<if !_swimwear or $worn.over_upper.name isnot 'naked' or $worn.over_lower.name isnot 'naked'>>
+      <<lanSwitch 'You need to change into swimwear.' '你得先换上泳装。'>>
+    <<elseif $tiredness gte C.tiredness.max>>
+      <<lanSwitch 'You’re too tired to swim.' '你累得游不动了。'>>
+    <<else>>
+      <<swimicon>><<lanLink ['Swim a few lengths (0:15)', '游几个来回 (0:15)'] $passage>>
+        <<if _liner.pool isnot _sea.liner.day>><<set _liner.pool to _sea.liner.day>><<water>><<pass 15>><<swimmingskilluse>><<tiredness 4>><<stress -3>><</if>>
+      <</lanLink>><<gswimming>><<gtiredness>><<lstress>>
+    <</if>>
+  <</if>>
+<</if>><br><br>
+<<getouticon>><<lanLink ['Back on deck', '回甲板'] 'Deadwood Reblooms Transport Deck'>><</lanLink>>
+
+:: Deadwood Reblooms Transport Ballroom
+<<deadwood-reblooms-liner>>
+<<lanSwitch 'The floor slopes gently beneath your feet. Someone’s left a waltz on the turntable.' '脚下的舞池微微倾斜。唱机上搁着一张圆舞曲唱片。'>><br><br>
+<<if $tiredness lt C.tiredness.max>>
+  <<for _guest range _cruise?.guests ?? []>>
+    <<if !_sea.liner.partner(_guest)>><<continue>><</if>>
+    <<capture _guest>>
+      <<icon 'transport/waltz-shoes.png'>><<lanLink `lanSwitch('Dance with ' + _guest, '和' + maplebirch.auto(_guest) + '跳舞') + ' (0:20)'` 'Deadwood Reblooms Transport Waltz'>>
+        <<if _sea.liner.dance(_guest)>>
+          <<holdHands _guest 'romantic'>><<npcincr _guest love 1>><<danceskill 1>><<tiredness 6>><<pass 20>>
+        <</if>>
+      <</lanLink>><<glove _guest>><<gdanceskill>><<gtiredness>><br>
+    <</capture>>
+  <</for>>
+  <<icon 'transport/waltz-record.png'>><<lanLink ['Practise the waltz (0:20)', '练习华尔兹 (0:20)'] $passage>><<danceskill 1>><<tiredness 6>><<pass 20>><</lanLink>><<gdanceskill>><<gtiredness>><br>
+<</if>>
+<<if _liner.champagne isnot _sea.liner.day and !$worn.face.type.includes('gag')>>
+  <<icon 'transport/champagne-flute.png'>><<lanLink ['Have a glass of champagne (0:10)', '喝杯香槟 (0:10)'] $passage>>
+    <<if _liner.champagne isnot _sea.liner.day>><<set _liner.champagne to _sea.liner.day>><<pass 10>><<stress -8>><<drunk 40>><</if>>
+  <</lanLink>><<lstress>><br>
+<</if>>
+<br><<getouticon>><<lanLink ['Back on deck', '回甲板'] 'Deadwood Reblooms Transport Deck'>><</lanLink>>
+
+:: Deadwood Reblooms Transport Waltz
+<<deadwood-reblooms-liner>>
+<<set _partner to _cruise?.partner>>
+<<= _lines.line(_partner ? [_partner] : [], 'waltz')>>
+<<if _guests.length gt 1 and _partner>>
+  <<set $_other to _guests.find(name => name isnot _partner), $_song to _partner.toLowerCase()>>
+  <<set $_danced to maplebirch.npc.memory($_other).recall('deadwood-reblooms:waltz')?.data is _cruise.due>>
+  <<set $_comment to _lines.line(_guests, 'sidelines', $_song + ($_danced ? '_after' : C.npc[$_other].dom gte 50 ? '_confident' : ''), $_song)>>
+  <<if $_comment>><br><<= $_comment>><</if>>
+<</if>><br><br>
+<<getouticon>><<lanLink ['Back to the ballroom', '回舞厅'] 'Deadwood Reblooms Transport Ballroom'>><<if _cruise>><<unset _cruise.partner>><</if>><</lanLink>>

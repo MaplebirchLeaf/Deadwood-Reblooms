@@ -1,0 +1,47 @@
+:: Deadwood Reblooms Transport Service
+<<effects>>
+<<set _transport to maplebirch.get('Transport'), _garage to _transport.garage, _bike to $location is 'shopping_centre'>>
+<<set _fleet to _garage.fleet(_bike)>>
+<<if !_garage.open(_bike ? 'bicycle' : 'motors')>>
+  <<lanSwitch 'The shop is closed.' '店铺已经打烊。'>><br>
+<<elseif !_fleet.length>>
+  <<lanSwitch 'Sold.' '车卖掉了。'>><br>
+<<else>>
+  <div class='deadwood-reblooms-card-grid'>
+    <<for _vehicle range _fleet>>
+      <<set _id to _vehicle.id, _name to _garage.label(_vehicle), _model to _garage.model(_vehicle.model), _cargo to _garage.cargo(_id)>>
+      <section class='deadwood-reblooms-card'>
+        <<deadwood-reblooms-transport-dashboard _vehicle _model _cargo 'service'>>
+        <div class='deadwood-reblooms-workshop'>
+          <<for _action range ['recover', 'repair', 'fuel']>>
+            <<set _cost to _garage.quote(_vehicle, _action)>>
+            <<if !_cost>><<continue>><</if>>
+            <<set _duration to _garage.minutes(_vehicle, _action)>>
+            <div><span><<switch _action>>
+              <<case 'recover'>><<icon 'transport/recovery.png'>><<set _label to lanSwitch('Have it brought here', '请人把车送来')>>
+              <<case 'repair'>><<icon 'transport/service.png'>><<set _label to _vehicle.arrears ? lanSwitch('Service and pay arrears', '检修并结清欠费') : lanSwitch('Repair', '修车')>>
+              <<case 'fuel'>><<icon 'transport/fuel-pump.png'>><<set _label to lanSwitch('Fill up', '加满油')>>
+            <</switch>>
+            <<if _transport.canPay(_cost)>>
+              <<capture _id _action _duration>>
+                <<lanLink `_label + ' ' + printTime(_duration, true)` $passage>>
+                  <<if maplebirch.get('Transport').garage.service(_id, _action)>><<pass _duration>><</if>>
+                <</lanLink>>
+              <</capture>>
+            <<else>><span class='grey'><<= _label>></span><</if>>
+            </span><span><<printmoney `_transport.price(_cost)`>></span></div>
+          <</for>>
+          <<set _resale to _garage.value(_vehicle)>>
+          <<if _resale gt 0>>
+            <div><span><<shopicon 'register'>><<capture _id _name>>
+              <<linkreplace `lanSwitch('Sell', '卖车')`>>
+                <<lanLink `lanSwitch('Confirm sale of ', '确认出售') + _name` $passage>><<run maplebirch.get('Transport').garage.sell(_id)>><</lanLink>>
+              <</linkreplace>>
+            <</capture>></span><span>+<<printmoney _resale>></span></div>
+          <</if>>
+        </div>
+      </section>
+    <</for>>
+  </div>
+<</if>>
+<<getouticon>><<lanLink ['Back', '返回'] `_bike ? 'Deadwood Reblooms Transport Bicycle' : 'Deadwood Reblooms Transport Motors'`>><</lanLink>>

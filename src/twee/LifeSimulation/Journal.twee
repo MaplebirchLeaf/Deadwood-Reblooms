@@ -6,8 +6,13 @@
     <<if maplebirch.get('LifeSimulation').school.canAppointPresident>>
       <<lanSwitch 'Ask Leighton to make you student council president.' '去校长办公室找礼顿，申请担任学生会长。'>>
     <<else>>
-      <<lanSwitch 'Take morning duty at the school gates from 7:00 to 9:00 on school days. To run for president, complete five shifts and bring student standing and staff trust up to 25.' '上课日 7:00 到 9:00 可在校门口值勤。值勤满五次，学生声望和教职工信任都达到 25 后，可以申请担任学生会长。'>>
-      <<lanSwitch ' Shifts: ' '值勤次数：'>><span class='gold'><<= _school.duties.completed>> / 5</span>
+      <<if _school.duties.completed lt 5>>
+        <<lanSwitch 'School gate duty on school days: ' '上课日在校门口值勤：'>><span class='lblue'><<ampm 7 00>>–<<ampm 9 00>></span><br>
+      <</if>>
+      <<lanSwitch 'To run for president' '申请担任学生会长'>> ·
+      <<lanSwitch 'Shifts ' '值勤 '>><<deadwood-reblooms-school-threshold _school.duties.completed 5>> ·
+      <<lanSwitch 'Student standing ' '学生声望 '>><<deadwood-reblooms-school-threshold _school.student_support 25>> ·
+      <<lanSwitch 'Staff trust ' '教职工信任 '>><<deadwood-reblooms-school-threshold _school.staff_support 25>>
     <</if>>
   <<elseif _rules.canReview>>
     <<lanSwitch 'The trial is over. Speak to Leighton about keeping the rule.' '试行期已满，去校长办公室找礼顿决定是否保留校规。'>>
@@ -30,10 +35,9 @@
 <<widget 'deadwood-reblooms-school-journal'>>
   <<set _school to $LifeSimulation.school>>
   <<set _attendance to maplebirch.get('LifeSimulation').school.attendance>>
-  <<if _school.role is 'student' and !_attendance.step>><<exit>><</if>>
-  <hr>
-  <h1 class='header gold bold'><<lanSwitch 'School affairs' '校园事务'>></h1>
-  <ul class='journal'>
+  <<set _guests to _args[0] ?? maplebirch.get('LifeSimulation').pool_party.companions>>
+  <<if _school.role is 'student' and !_attendance.step and !_guests.length>><<exit>><</if>>
+  <<deadwood-reblooms-journal 'School affairs' '校园事务' '<<schoolicon>>'>>
     <<if _school.role isnot 'student'>>
       <li><<deadwood-reblooms-school-next-step>></li>
     <</if>>
@@ -47,45 +51,38 @@
         <</if>>
       </li>
     <</if>>
-  </ul>
+    <<if _guests.length>>
+      <li>
+        <<if $schoolNightPoolParty gte 1>>
+          <<lanSwitch 'Pool party guests: ' '泳池派对同行者：'>>
+        <<else>>
+          <<lanSwitch 'Sneaking into school with you tonight: ' '今晚一起翻墙进学校的有：'>>
+        <</if>><span class='green'><<for _index, _name range _guests>><<if _index gt 0>><<lanSwitch ', ' '、'>><</if>><<print maplebirch.auto(_name)>><</for>></span>
+      </li>
+    <</if>>
+  <</deadwood-reblooms-journal>>
 <</widget>>
 
 <<widget 'deadwood-reblooms-history-journal'>>
   <<set _life_history to $LifeSimulation.history_project>>
   <<if _life_history.status isnot 'ongoing'>><<exit>><</if>>
-  <hr>
-  <h1 class='header gold bold'><<lanSwitch 'History exhibition' '历史展览'>></h1>
-  <ul class='journal'>
+  <<deadwood-reblooms-journal 'History exhibition' '历史展览' '<<historyicon>>'>>
     <<set $_days to _life_history.deadline - Time.days>>
     <<if !_life_history.draft and $_days gt 0>>
       <li><<lanSwitch 'I have' '离交展品还有'>> <span class='gold'><<= $_days>></span> <<lanSwitch `$_days is 1 ? 'day left to hand in my exhibit.' : 'days left to hand in my exhibit.'` '天。'>></li>
     <</if>>
     <<switch maplebirch.get('LifeSimulation').school.exhibition.stage>>
-      <<case 'library'>><li><<lanSwitch 'Look up the painting in the school library.' '到学校图书馆查阅画作的记录。'>></li>
-      <<case 'museum'>><li><<lanSwitch 'Compare the records with the painting at the museum.' '去博物馆，把记录和画作对照。'>></li>
+      <<case 'library'>><<deadwood-reblooms-note 'Look up the painting in the school library.' '到学校图书馆查阅画作的记录。'>>
+      <<case 'museum'>><<deadwood-reblooms-note 'Compare the records with the painting at the museum.' '去博物馆，把记录和画作对照。'>>
       <<case 'draft'>>
-        <li><<lanSwitch 'Write the exhibition labels at your desk.' '回家在书桌前写展稿。'>></li>
+        <<deadwood-reblooms-note 'Write the exhibition labels at your desk.' '回家在书桌前写展稿。'>>
         <<if !_life_history.ruin>>
           <li><<lanSwitch 'The catalogue mentions a small figure lost in the forest lake. I could look for it by day if the lake is clear of ice (2:00).' '目录里提到有尊小像沉在森林湖里。湖面没结冰的话，白天可以去找找 (2:00)。'>>
-            <<if _life_history.assistant>><<lanSwitch 'Robin could come along if free.' '罗宾有空的话，可以一起去。'>><</if>>
+            <<if _life_history.assistant>><<lanSwitch ' Robin could come along if free.' '罗宾有空的话，可以一起去。'>><</if>>
           </li>
         <</if>>
-      <<case 'present'>><li><<lanSwitch 'Your display is ready. Find Winter at the museum.' '展稿已完成，去博物馆找温特布展。'>></li>
-      <<case 'late'>><li><<lanSwitch 'The deadline has passed. Hand in what you have at the museum.' '已经来不及布展了。把手头的资料交给博物馆的温特吧。'>></li>
+      <<case 'present'>><<deadwood-reblooms-note 'Your display is ready. Find Winter at the museum.' '展稿已完成，去博物馆找温特布展。'>>
+      <<case 'late'>><<deadwood-reblooms-note 'The deadline has passed. Hand in what you have at the museum.' '已经来不及布展了。把手头的资料交给博物馆的温特吧。'>>
     <</switch>>
-  </ul>
-<</widget>>
-
-<!-- 泳池派对 -->
-<<widget 'deadwood-reblooms-pool-party-journal'>>
-  <<set _guests to _args[0] ?? maplebirch.get('LifeSimulation').pool_party.companions>>
-  <<if _guests.length>>
-    <ul class='journal'><li>
-      <<if $schoolNightPoolParty gte 1>>
-        <<lanSwitch 'Going to the school pool party with you: ' '和你一起去泳池派对的人：'>>
-      <<else>>
-        <<lanSwitch 'Sneaking into school with you tonight: ' '今晚和你一起翻墙进学校的人：'>>
-      <</if>><span class='green'><<for _index, _name range _guests>><<if _index gt 0>><<lanSwitch ', ' '、'>><</if>><<print maplebirch.auto(_name)>><</for>></span>
-    </li></ul>
-  <</if>>
+  <</deadwood-reblooms-journal>>
 <</widget>>

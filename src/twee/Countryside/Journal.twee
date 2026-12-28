@@ -1,28 +1,40 @@
 :: Deadwood Reblooms Countryside Journal Widgets [widget]
 
 <<widget 'deadwood-reblooms-countryside-journal'>>
-  <<set $_notes to $(document.createElement('ul')).addClass('journal').wiki(
-    '<<deadwood-reblooms-orchard-staff-journal>><<deadwood-reblooms-orchard-orders-journal>><<deadwood-reblooms-orchard-winery-journal>><<deadwood-reblooms-farm-partnership-journal>><<deadwood-reblooms-countryside-other-journal>>'
-  )>>
-  <<if $_notes.children().length>>
-    <hr>''<<lanSwitch 'Countryside' '田园纪事'>>''
-    <<= $_notes[0]>>
-  <</if>>
+  <<deadwood-reblooms-journal 'Countryside' '田园纪事' '<<farmicon>>'>>
+    <<deadwood-reblooms-orchard-staff-journal>>
+    <<deadwood-reblooms-orchard-orders-journal>>
+    <<deadwood-reblooms-orchard-winery-journal>>
+    <<deadwood-reblooms-farm-partnership-journal>>
+    <<deadwood-reblooms-countryside-other-journal>>
+  <</deadwood-reblooms-journal>>
 <</widget>>
 
 <<widget 'deadwood-reblooms-countryside-other-journal'>>
   <<set _countryside_mod to maplebirch.get('Countryside')>>
   <<if !_countryside_mod>><<exit>><</if>>
+  <<if Object.keys($Countryside.study).length>>
+    <li><<lanSwitch 'School library' '学校图书馆'>> · <<lanSwitch 'Lessons completed' '研习进度'>>
+      <<for _subject, _sessions range $Countryside.study>>
+        <br><<= maplebirch.t('deadwood-reblooms:countryside:trait:' + _subject + ':name')>> <span class='teal'><<= _sessions>>/<<= _countryside_mod.lessons.sessions>></span>
+      <</for>>
+    </li>
+  <</if>>
   <<set _cafe_order to _countryside_mod.cafe.order>>
   <<if _cafe_order>>
-    <li><<lanSwitch 'Deliver honey to Sam at the Ocean Breeze Cafe' '送蜂蜜给海风咖啡馆的萨姆'>> × <<= _cafe_order.amount>><<lanSwitch ' by ' '，最迟 '>>
-      <<deadwood-reblooms-journal-date _cafe_order.deadline>><<lanSwitch '.' '。'>>
+    <<set _cafe_ready to Math.min(_cafe_order.amount, _countryside_mod.inventory.forOrder(_cafe_order))>>
+    <li>
+      <<lanSwitch 'Sam at the Ocean Breeze Cafe: ' '海风咖啡馆的萨姆：'>>
+      <<foodstufficon _cafe_order.type>><<= setup.foodstuff[_cafe_order.type].singular>>
+      <span @class="_cafe_ready is _cafe_order.amount ? 'green' : 'red'"><<= _cafe_ready>> / <<= _cafe_order.amount>></span>
+      · <<lanSwitch 'Payment: ' '货款：'>><<printmoney `_cafe_order.price * _cafe_order.amount`>>
+      · <<lanSwitch 'Due: ' '截止：'>><span class='blue'><<deadwood-reblooms-journal-date _cafe_order.deadline>></span>
     </li>
   <</if>>
   <<set _apiary to _countryside_mod.apiary, _apiary_state to _apiary?.state>>
-  <<if _apiary_state>>
-    <<if _apiary_state.hives.length is 0>>
-      <li><<lanSwitch 'Alex has found a site for your first hive. It’ll cost ' '艾利克斯给你留了块空地。搭第一个蜂箱要 '>><<printmoney _apiary.price>><<lanSwitch '.' '。'>></li>
+  <<if $Countryside.knowledge.includes('bees')>>
+    <<if !_apiary_state?.hives.length>>
+      <li><<lanSwitch 'You can set up a hive at the edge of the wood for ' '你可以在农场林边搭个蜂箱，需要 '>><<printmoney _apiary.price>><<lanSwitch '.' '。'>></li>
     <<else>>
       <<for _hive_idx, _hive range _apiary_state.hives>>
         <<set _hive_stage to _apiary.stage(_hive)>>
@@ -41,17 +53,17 @@
         </li>
       <</for>>
       <<if !_apiary_state.flowers>>
-        <li><<lanSwitch 'Clearing the wildflower patch by the hives would speed up honey and allow splitting a second box.' '把蜂箱旁的花草地清出来，能加快酿蜜，以后也能分出第二箱。'>></li>
+        <<deadwood-reblooms-note 'Clear the wildflower patch to speed up honey production and split the colony.' '清理蜂箱旁的野花地后，酿蜜会更快，也能分蜂。'>>
       <</if>>
     <</if>>
-    <<if ($foodstuff?.honey?.amount ?? 0) gt 0>>
+    <<if $foodstuff.honey.amount gt 0>>
       <li><<lanSwitch 'Spoonfuls of honey in stock: ' '蜂蜜库存：'>><<= $foodstuff.honey.amount>></li>
     <</if>>
   <</if>>
   <<for _brew range ['ghostbrew', 'wolfbrew']>>
     <<set _bottle to $foodstuff[_brew]>>
     <<if _bottle.knows_recipe or _bottle.amount gt 0>>
-      <li><<recipe_name _brew 'cap'>><<if _bottle.amount gt 0>> × <<= _bottle.amount>><</if>><<if _bottle.knows_recipe>> · <<lanSwitch 'Recipe learned' '已学会酿制'>><</if>></li>
+      <li><<foodstufficon _brew>><<recipe_name _brew 'cap'>><<if _bottle.amount gt 0>> × <<= _bottle.amount>><</if>><<if _bottle.knows_recipe>> · <<lanSwitch 'Recipe learned' '已学会酿制'>><</if>></li>
     <</if>>
   <</for>>
 <</widget>>

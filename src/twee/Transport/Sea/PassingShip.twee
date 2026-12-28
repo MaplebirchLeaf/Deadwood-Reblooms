@@ -1,0 +1,119 @@
+:: Deadwood Reblooms Transport Passing Ship
+<<deadwood-reblooms-liner 'deck'>>
+<<set _ship to _sea.liner.sight>>
+<<switch _ship>>
+  <<case 'dolphins'>>
+    <<lanSwitch 'The dolphins roll onto their sides as they pass. For a moment you’re looking straight into a dark, round eye.' '海豚游过船头时侧过了身子。其中一只睁着乌溜溜的眼睛，正往上瞧你。'>><br><br>
+    <<lanLink ['Stay and watch (0:10)', '再看一会儿 (0:10)'] 'Deadwood Reblooms Transport Ship Reply'>><<if _sea.liner.answer('follow')>><<stress -5>><<pass 10>><</if>><</lanLink>><<lstress>><br>
+  <<case 'island'>>
+    <<lanSwitch 'The bowman holds the dinghy steady for you. "We can get you as far as the beach. After that we’re due back in town." <span class="orange">You’ll have to find your own way back.</span>' '水手替你扶稳了小艇。“只送到沙滩啊。送完你，我们还得回镇上。”<span class="orange">回去就得自己想办法了。</span>'>><br><br>
+    <<islandicon>><<lanLink ['Go ashore and return to camp (0:10)', '上岛，回营地 (0:10)']>>
+      <<set _ashore to false>>
+      <<if _sea.liner.sight is 'island' and _sea.liner.answer()>>
+        <<pass 10>>
+        <<if _sea.calm and _sea.transport.ready and _sea.liner.island>>
+          <<set _ashore to true>><<island_init>>
+        <</if>>
+      <</if>>
+      <<deadwood-reblooms-passage-after-action 'Deadwood Reblooms Transport Passing Ship' `_ashore ? 'Island' : 'Deadwood Reblooms Transport Deck'`>>
+    <</lanLink>><br>
+  <<case 'light'>>
+    <<wearProp 'ornate telescope'>>
+    <<set _sharp to (Time.dayState is 'night' or Weather.fog gte 0.6) and $transformationParts.traits.sharpEyes isnot 'disabled'>>
+    <<if _sharp>>
+      <<lanSwitch 'You pick out the stone spires before the light catches them. A guard stands in the lantern room, turning the lamp by hand.' '灯光还没扫过来，你已经能看清海上的石柱了。灯室里，一个守卫正用手转着灯。'>>
+    <<elseif Time.dayState is 'night'>>
+      <<lanSwitch 'For an instant you can see the hand on the lamp. Someone up there is pointing it straight at you.' '灯光偏开了一瞬。你看见一只手扶着灯座。上面有人在拿灯照你。'>>
+    <<else>>
+      <<lanSwitch 'Through the spray you make out a row of narrow windows. A uniformed figure walks along the wall, turns and walks back.' '浪花落下，露出一排窄窗。一个穿制服的人沿着高墙走到尽头，又折回来。'>>
+    <</if>>
+    <<if $prison_intro is 1>><span class='purple'><<lanSwitch ' You recognise the prison.' '你认出了那座监狱。'>></span><</if>><<if _sharp>><<sharp_eyes>><</if>><br><br>
+    <<lanLink ['Keep watching (0:05)', '再看一会儿 (0:05)'] 'Deadwood Reblooms Transport Ship Reply'>><<if _sea.liner.answer('beam')>><<pass 5>><</if>><</lanLink>><br>
+  <<case 'ghost'>>
+    <<lanSwitch 'The bell sounds again. A wet rope slides over the rail and coils at your feet. There’s no one on the other end of it.' '钟又响了。一根湿漉漉的绳子滑过栏杆，在你脚边盘了几圈。另一头没人拉着。'>><br><br>
+    <<lanLink ['Shine a light over the side (0:05)', '打灯往船下照 (0:05)'] 'Deadwood Reblooms Transport Ship Reply'>><<if _sea.liner.answer('bell')>><<pass 5>><</if>><</lanLink>><br>
+  <<case 'zephyr'>>
+    <<set _memory to maplebirch.npc.memory('Zephyr'), _last to _memory.recall('deadwood-reblooms:liner')?.data>>
+    <<set _pub to Memories.Zephyr.has('metPcAtSmugglerPub'), _known to _memory.hasAny('deadwood-reblooms:landing', 'deadwood-reblooms:elin') or $spear_vessel is 'Zephyr'>>
+    <<if Time.dayState is 'night'>>
+      <<lanSwitch 'A lantern swings wildly. You hear a crash, followed by a string of curses.<br>"Mind yer bloody wash! That was me last bottle!"' '灯笼猛地一晃。哗啦一声，紧接着有人破口大骂。<br>“开慢点，浪都打上来了！老子就剩那一瓶了！”'>>
+      <<if _last or _pub or _known or $pirate_intro is 1>>
+        <<lanSwitch 'You recognise Zephyr’s voice.' '你听出了泽菲尔的声音。'>>
+      <</if>><br><br>
+      <<lanLink ['Call down an apology (0:05)', '喊声对不起 (0:05)'] 'Deadwood Reblooms Transport Ship Reply'>><<if _sea.liner.answer('apology')>><<pass 5>><</if>><</lanLink>><br>
+    <<else>>
+      <<set _heard to _guests.find(name => maplebirch.npc.memory(name).has('deadwood-reblooms:heard-zephyr') and !(name is 'Sydney' and $sydney.glasses.includes('broken')))>>
+      <<if _heard>>
+        <<= _lines.line([_heard], 'zephyr')>><br>
+      <</if>>
+      <<if _last is 'owner'>>
+        <<lanSwitch 'Zephyr puts a telescope to one eye. "Aye, it’s you! Tell me, did ye ever get that bar stocked?"' '泽菲尔举起望远镜。“哈，果然是你！怎么样，酒吧里的酒备齐了没？”'>>
+      <<elseif $pirate_intro is 1>>
+        <<if $pirate_rank gte 1>>
+          <<lanSwitch '"Ahoy, mate!" Zephyr hollers. "What do they pay ye on that tub? I’ve got half a mind to sign on meself."' '“喂，伙计！”泽菲尔扯着嗓子喊。“那艘破船给你开多少工钱？老子也想上去干两天。”'>>
+        <<else>>
+          <<lanSwitch '"Well, well. Our little minnow." Zephyr grins up at you. "How’d ye get aboard that one? Swim?"' '“哟，这不咱们的小鱼吗？”泽菲尔仰头冲你咧嘴一笑。“这回又是怎么上去的？游过去的？”'>>
+        <</if>>
+      <<elseif _pub>>
+        <<lanSwitch 'Zephyr squints up at you. "You! From the pub! I offered ye passage on <i>my</i> ship!"' '泽菲尔眯起眼睛打量你。“是你啊！酒馆里见过的那个！当时我说的是搭<i>我的</i>船！”'>>
+      <<elseif _known or _last>>
+        <<lanSwitch 'Zephyr spots you at the rail. "Ahoy! Still got both yer sea legs, then?"' '泽菲尔看见了倚在栏杆上的你。“喂！还站得稳吗？”'>>
+      <<else>>
+        <<lanSwitch 'A long braid whips across the captain’s face. The captain spits out a mouthful of hair. "Oi! You up there! How much for a berth on that thing?"' '一条长辫子甩到了对面船长的脸上。船长呸呸两声，吐掉嘴里的头发。“喂！上面那个！你们船上一个铺位多少钱？”'>>
+      <</if>><br><br>
+      <<if _last is 'owner'>>
+        <<lanLink ['Mime taking a drink (0:05)', '比个喝酒的手势 (0:05)'] 'Deadwood Reblooms Transport Ship Reply'>><<if _sea.liner.answer('toast')>><<pass 5>><</if>><</lanLink>><br>
+      <<else>>
+        <<lanLink ['"It’s my ship." (0:05)', '“这是我的船。” (0:05)'] 'Deadwood Reblooms Transport Ship Reply'>><<if _sea.liner.answer('owner')>><<pass 5>><</if>><</lanLink>><br>
+      <</if>>
+      <<lanLink ['"Want a berth? Make me an offer." (0:05)', '“想上船？出个价。” (0:05)'] 'Deadwood Reblooms Transport Ship Reply'>><<if _sea.liner.answer('hail')>><<pass 5>><</if>><</lanLink>><br>
+    <</if>>
+  <<case 'merchant'>>
+    <<lanSwitch 'The freighter sounds its horn. At the stern the flag slides halfway down its staff, then rises again. A deckhand hands you the rope. "Your turn."' '货轮鸣了声笛。船尾的旗子降到一半，又升了回去。水手把旗绳递给你。“该你了。”'>><br><br>
+    <<icon 'transport/private-ensign.png'>><<lanLink ['Dip your flag (0:05)', '降旗回礼 (0:05)'] 'Deadwood Reblooms Transport Ship Reply'>>
+      <<if _sea.liner.answer('salute')>><<stress -5>><<pass 5>><</if>>
+    <</lanLink>><<lstress>><br>
+  <<case 'smuggler'>>
+    <<lanSwitch 'A small boat slips into your wake. One of the crew wedges a knife under a plank. <span class="purple">The whole seat lifts up.</span>' '一条小船跟进了邮轮的尾流里。有人把刀尖插进木板缝，轻轻一撬。<span class="purple">整张长凳都掀了起来。</span>'>><br><br>
+    <<lanLink ['Keep out of sight and watch (0:05)', '蹲下偷看 (0:05)'] 'Deadwood Reblooms Transport Ship Reply'>>
+      <<if _sea.liner.answer('watch')>><<skulduggery 1>><<pass 5>><</if>>
+    <</lanLink>><<gskulduggery>><br>
+  <<default>>
+    <<lanSwitch 'All that’s left is a trail of foam.' '水面上只剩下一道白沫。'>><br>
+<</switch>>
+<br><<getouticon>><<lanLink ['Back on deck', '回甲板'] 'Deadwood Reblooms Transport Deck'>><<if _ship>><<run _sea.liner.answer()>><</if>><</lanLink>>
+
+:: Deadwood Reblooms Transport Ship Reply
+<<deadwood-reblooms-liner 'deck'>>
+<<switch _cruise?.reply>>
+  <<case 'follow'>>
+    <<lanSwitch 'For a while you can tell them apart by the nicks in their fins. The last one to leave is the smallest. <span class="teal">It jumps once more, just for you.</span>' '看久了，光凭背鳍上的缺口，你就能分清哪只是哪只。最小的那只落在最后。<span class="teal">临走前，它又跳了一回。</span>'>>
+  <<case 'beam'>>
+    <<lanSwitch 'Something hits the water just short of the bow. You hear the crack a moment later.<br>"That’s close enough." The captain puts the helm hard over.' '船头前方溅起一小股水花，接着你才听见枪响。<br>“够近了。”船长把舵打到底。'>>
+  <<case 'bell'>>
+    <<lanSwitch 'Your light catches the water through a hole in a <span class="purple">black hull</span>. Then another. The ship ought to be at the bottom of the sea.<br>"Cut it!" The sailor beside you brings an axe down on the rope. The two ends wriggle away in opposite directions.' '灯光穿过<span class="purple">漆黑的船身</span>，照在了海面上。一个洞，又一个洞。这船早该沉了。<br>“砍断！”身旁的水手一斧头剁在绳子上。两截绳头各自扭动着，朝相反的方向爬开了。'>>
+  <<case 'owner'>>
+    <<lanSwitch '"Yours?" The captain laughs. "Then ye can afford to stand Captain Zephyr a drink!"<br>"Ask for two!" someone shouts from the rigging.' '“你的？”船长哈哈大笑。“那你肯定请得起泽菲尔船长喝一杯！”<br>桅杆上有人喊道。“要两杯啊！”'>>
+  <<case 'hail'>>
+    <<lanSwitch '"Three coppers and a very fine hat!"<br>"That’s my hat, Captain Zephyr!" A sailor snatches it back.' '“三枚铜板，外加一顶上好的帽子！”<br>“那是我的帽子，泽菲尔船长！”一个水手赶紧把帽子抢了回去。'>>
+  <<case 'toast'>>
+    <<lanSwitch 'Zephyr raises a bottle in reply. A wave hits the bow just as <<nnpc_he "Zephyr">> takes a swig. You can hear the crew laughing long after the two ships part.' '泽菲尔也举起了酒瓶。刚喝一口，迎面一个浪头就打了上来。两艘船都驶开老远了，你还能听见水手们的笑声。'>>
+  <<case 'apology'>>
+    <<lanSwitch '"Can’t drink a bloody apology, can I?" The lantern dwindles astern.' '“对不起能当酒喝啊？”那盏灯渐渐落在了船尾。'>>
+  <<case 'salute'>>
+    <<lanSwitch 'You haul the flag back up. A dozen caps go up in the air on the other deck. <span class="teal">One lands in the sea.</span>' '你把旗子重新升起。对面甲板上十几顶帽子一齐飞上了天。<span class="teal">有一顶掉进了海里。</span>'>>
+  <<case 'watch'>>
+    <<lanSwitch 'The crew pack bottles into the hollow under the seat. One twist of a brass screw locks it shut. When they sit back down, you can’t even see the join.' '几个人把酒瓶塞进凳子底下的暗格，拧了一下铜螺丝，凳面就扣牢了。等他们坐回去，连条缝都看不出来。'>>
+  <<default>>
+    <<lanSwitch 'The other ship has gone.' '对方已经开远了。'>>
+<</switch>>
+<<if _guests.length and _cruise.reply>><br>
+  <<if _cruise.reply is 'bell' or _cruise.reply is 'beam'>>
+    <<set $_protect to _guests.includes('Robin') and C.npc.Robin.trauma lte 10 and (C.npc.Robin.dom gte 80 or Memories.Robin.has('promisedToProtectPc'))>>
+    <<= _lines.line(_guests, 'danger', $_protect ? 'protect' : 'default')>>
+  <<else>>
+    <<if _cruise.reply is 'toast' and _guests.includes('Sydney')>><<run statusCheck('Sydney')>><</if>>
+    <<= _lines.line(_guests, 'reply', _cruise.reply is 'toast' and _sydneyStatus?.includes('corrupt') ? 'toast_corrupt' : _cruise.reply, _cruise.reply)>>
+  <</if>>
+<</if>><br><br>
+<<getouticon>><<lanLink ['Back on deck', '回甲板'] 'Deadwood Reblooms Transport Deck'>><</lanLink>>

@@ -1,0 +1,137 @@
+:: Deadwood Reblooms Transport Sea Widgets [widget]
+
+<<widget 'deadwood-reblooms-transport-landing'>>
+  <<if $passage is 'Rocks'>>
+    <<if maplebirch.get('Transport')?.free and $Transport.boats.yacht is 'Rocks' and maplebirch.get('DeadwoodReblooms').link('Sea Rocks')>>
+      <<icon 'transport/sailing-yacht.png'>><<lanLink ['Board your yacht', '登上帆艇'] 'Deadwood Reblooms Transport Yacht'>><</lanLink>><br><<numberify ".passage">>
+    <</if>>
+    <<exit>>
+  <</if>>
+  <<if !maplebirch.get('Transport')?.ready>><<exit>><</if>>
+  <<if $passage is 'Beach' ? !$link_table.some(entry => entry.includes('|Cliff Street]]')) : !maplebirch.get('DeadwoodReblooms').link('Mer Street')>><<exit>><</if>>
+  <<icon 'transport/coastal-ferry.png'>><<lanLink ['Passenger landing', '客船泊位'] 'Deadwood Reblooms Transport Landing'>><</lanLink>><br><<numberify ".passage">>
+<</widget>>
+
+:: Deadwood Reblooms Transport Landing
+<<set _transport to maplebirch.get('Transport'), _sea to _transport.sea, _port to _sea.port, _pier to _port is 'Mer Pier'>>
+<<set _boats to $Transport.boats, $location to _boats.launch is _port ? 'deadwood_cabin_launch' : 'deadwood_coastal_ferry', $outside to 1>><<effects>>
+<<if $passagePrev is 'Deadwood Reblooms Transport Deck' and _pier>>
+  <<lanSwitch 'You step onto the pier. The boards seem to roll under your feet.' '你踏上栈桥，脚下的木板好像还在晃。'>>
+<<elseif _pier>>
+  <<lanSwitch 'Steps lead down to the water beside the bait shop. The bottom two are submerged.' '鱼饵店旁的台阶一直通到水边，最底下两级淹在水里。'>>
+<<else>>
+  <<lanSwitch 'The jetty dips under your weight. A wave slaps the boards beneath your feet.' '你一脚踏上去，浮桥就往下一沉。浪花拍在脚下的木板上。'>>
+<</if>><br><br>
+<<if !_sea.calm>>
+  <span class='orange'><<lanSwitch 'Waves break over the landing. All sailings are suspended.' '浪打上了栈桥。船都停航了。'>></span><br>
+<<else>>
+  <<if !_sea.open>><span class='blue'><<lanSwitch 'Ferry service: 07:00–21:00.' '渡船运营时间为 7:00 至 21:00。'>></span><br><</if>>
+  <<for _boat range ['ferry', 'launch']>>
+    <<if !_sea.offered(_boat)>><<continue>><</if>>
+    <<if _boat is 'ferry'>>
+      <<set _trip to _sea.config.ferry, _label to _pier ? lanSwitch('Ferry to the beach', '乘渡船去海滩') : lanSwitch('Ferry to Mer Pier', '乘渡船去栈桥')>>
+      <<icon 'transport/coastal-ferry.png'>>
+    <<else>>
+      <<set _trip to _sea.config.boats.launch, _label to _pier ? lanSwitch('Take your launch to the beach', '开小艇去海滩') : lanSwitch('Take your launch to Mer Pier', '开小艇去栈桥')>>
+      <<icon 'transport/cabin-launch.png'>>
+    <</if>>
+    <<set _label += ' ' + printTime(_trip.minutes, true)>>
+    <<if _transport.canPay(_trip.fare)>>
+      <<set _to to _pier ? 'Beach' : 'Mer Pier'>>
+      <<capture _boat _port _to>>
+        <<lanLink _label _to>>
+          <<if !_sea.sail(_boat, _port, _to)>><<set $nextPassage to $nextPassage || _port>><</if>>
+        <</lanLink>>
+      <</capture>>
+    <<else>><span class='grey'><<= _label>></span><</if>>
+    - <<printmoney `_transport.price(_trip.fare)`>><br>
+  <</for>>
+  <<for _boat range ['launch', 'cutter']>>
+    <<if !_sea.offered(_boat)>><<continue>><</if>>
+    <<set _trip to _sea.config.boats[_boat]>>
+    <<if !canStartFishing()>>
+      <<if _boat is 'cutter'>><<icon 'transport/fishing-cutter.png'>><span class='grey'><<lanSwitch 'Bring a fishing rod to fish offshore.' '带上鱼竿才能出海钓鱼。'>></span><br><</if>>
+      <<continue>>
+    <</if>>
+    <<set _label to (_boat is 'cutter' ? lanSwitch('Take the fishing boat offshore', '乘海钓船去外海') : lanSwitch('Fish from your launch', '乘小艇去近海钓鱼')) + ' ' + printTime(_trip.minutes / 2, true)>>
+    <<if _boat is 'cutter'>><<icon 'transport/fishing-cutter.png'>><<else>><<fishingRodIcon>><</if>>
+    <<if _transport.canPay(_trip.fare)>>
+      <<capture _boat>>
+        <<lanLink _label 'Deadwood Reblooms Transport Fishing'>>
+          <<if !_sea.cast(_boat)>><<set $nextPassage to $nextPassage || _port>><</if>>
+        <</lanLink>>
+      <</capture>>
+    <<else>><span class='grey'><<= _label>></span><</if>>
+    - <<printmoney `_transport.price(_trip.fare)`>><br>
+  <</for>>
+<</if>>
+<<if _boats.yacht is _port>>
+  <<icon 'transport/sailing-yacht.png'>><<lanLink ['Board your yacht', '登上帆艇'] 'Deadwood Reblooms Transport Yacht'>><</lanLink>><br>
+<</if>>
+<<if _pier and _boats.liner>>
+  <<icon 'transport/private-liner.png'>>
+  <<if _sea.liner.remaining>>
+    <<lanSwitch 'Your liner is due back in' '邮轮预计靠岸还需'>> <span class='lblue'><<= printTime(_sea.liner.remaining, true)>></span>
+  <<else>>
+    <<lanLink ['Board your liner', '登上私人邮轮'] 'Deadwood Reblooms Transport Deck'>><</lanLink>>
+  <</if>><br>
+<</if>>
+<<if _sea.sale and Object.keys(_boats).length lt Object.keys(_sea.config.boats).length>>
+  <<icon 'transport/liner-bridge.png'>><<lanLink ['Boatyard', '船行'] 'Deadwood Reblooms Transport Boatyard'>><</lanLink>><br>
+<</if>>
+<<for _boat range ['launch', 'yacht']>>
+  <<if _boats[_boat] is 'Rocks'>>
+    <span class='lblue'><<lanSwitch 'Your yacht is moored by the rocks. You can reach it by swimming west from the beach.' '帆艇停在岩石旁。从海滩下水，往西游就能到。'>></span><br>
+  <<elseif _boats[_boat] and _boats[_boat] isnot _port>>
+    <span class='lblue'><<= lanSwitch(_sea.config.boats[_boat].name[0], _sea.config.boats[_boat].name[1])>><<if _pier>><<lanSwitch ' is moored at the beach.' '停在海滩。'>><<else>><<lanSwitch ' is moored at Mer Pier.' '停在栈桥。'>><</if>></span><br>
+  <</if>>
+<</for>>
+<br><<getouticon>><<lanLink ['Back ashore', '回岸上'] _port>><<if _port is 'Beach'>><<set $eventskip to 1>><</if>><</lanLink>>
+
+:: Deadwood Reblooms Transport Boatyard
+<<set $location to 'deadwood_coastal_ferry', $outside to 0>><<effects>>
+<<set _transport to maplebirch.get('Transport'), _sea to _transport.sea>>
+<<lanSwitch 'The broker pins a few photographs to a cork board. You recognise the pier in the background.' '经纪人把几张照片钉在软木板上。你认出了照片里的栈桥。'>>
+<<for _boat, _model range _sea.config.boats>>
+  <<if $Transport.boats[_boat]>><<continue>><</if>><br><br>
+  <<icon `'transport/' + _model.icon + '.png'`>>
+  <<set _name to lanSwitch(_model.name[0], _model.name[1])>>
+  <<if _sea.sale and _transport.canPay(_model.price)>>
+    <<capture _boat _name>>
+      <<linkreplace _name>>
+        <<lanLink `lanSwitch('Buy the ' + _name.toLowerCase(), '买下' + _name)` 'Deadwood Reblooms Transport Landing'>><<run _sea.buy(_boat)>><</lanLink>>
+      <</linkreplace>>
+    <</capture>>
+  <<else>><<print _name>><</if>> - <<printmoney `_transport.price(_model.price)`>><br>
+  <<switch _boat>>
+    <<case 'launch'>><<lanSwitch 'Ten minutes to the beach. You can drop anchor and fish just off the coast.' '开到海滩只要十分钟。也可以在近海抛锚钓鱼。'>>
+    <<case 'cutter'>><<lanSwitch 'Fish the banks beyond the headland. There’s a rack for rods along the stern.' '船尾装了竿架，可以去岬角外的渔场钓鱼。'>>
+    <<case 'yacht'>><<lanSwitch 'Sail to the beach or moor by the rocks to the west. There’s a bunk below deck.' '能开到海滩，也能在西边的岩石旁抛锚。舱里有张铺位。'>>
+    <<case 'liner'>><<lanSwitch 'A crewed liner with a private cabin, a dining room, a galley, a swimming pool and a ballroom.' '配有船员的邮轮，船上有私人客舱、餐厅、厨房、泳池和舞厅。'>>
+  <</switch>>
+<</for>><br><br>
+<<getouticon>><<lanLink ['Back to the landing', '回客船泊位'] 'Deadwood Reblooms Transport Landing'>><</lanLink>>
+
+:: Deadwood Reblooms Transport Yacht
+<<set $location to 'deadwood_sailing_yacht', $outside to 0>><<effects>>
+<<set _sea to maplebirch.get('Transport').sea, _port to _sea.port>>
+<<if _port is 'Rocks'>>
+  <<lanSwitch 'The yacht tugs at its mooring every time a wave breaks over the rocks.' '浪头一打上岩石，系着帆艇的缆绳就绷紧了。'>>
+<<else>>
+  <<lanSwitch 'You duck below deck. A coil of rope takes up half the bunk. You push it down to the foot.' '你低头钻进船舱，把占了半张床的一盘缆绳推到床尾。'>>
+<</if>><br><br>
+<<if _sea.offered('yacht')>>
+  <<for _to, _label range {'Mer Pier': ['Sail to Mer Pier', '扬帆去栈桥'], Beach: ['Sail to the beach', '扬帆去海滩'], Rocks: ['Moor by the rocks', '在岩石旁抛锚']}>>
+    <<if _to is _port>><<continue>><</if>>
+    <<if _to is 'Rocks'>><<beachicon 'rocks'>><<elseif _to is 'Beach'>><<beachicon>><<else>><<merpiericon>><</if>>
+    <<capture _to _port>>
+      <<lanLink `lanSwitch(_label[0], _label[1]) + ' ' + printTime(_sea.minutes(_port, _to), true)` _to>>
+        <<if !_sea.sail('yacht', _port, _to)>><<set $nextPassage to $nextPassage || _port>><</if>>
+      <</lanLink>><br>
+    <</capture>>
+  <</for>>
+<<elseif !_sea.calm>>
+  <span class='orange'><<lanSwitch 'It’s too rough to sail.' '风浪太大，不能出航。'>></span><br>
+<</if>>
+<<deadwood-reblooms-cabin-rest>>
+<br><<getouticon>><<lanLink ['Step ashore', '上岸'] `_port is 'Rocks' ? 'Rocks' : 'Deadwood Reblooms Transport Landing'`>><</lanLink>>

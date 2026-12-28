@@ -5,11 +5,11 @@
   <<set _crew to maplebirch.get('Countryside').orchard.staff>>
   <<if _crew.npc or _crew.state.destination isnot null or $Countryside.orchard.worker.hired or $Countryside.orchard.worker.quit_day gte 0>>
     <<if $Countryside.orchard.worker.hired>>
-      <li><<lanSwitch 'Orchard worker paid until: ' '果园雇工薪资已付至：'>><span class='blue'><<deadwood-reblooms-date `new DateTime($Countryside.orchard.worker.paid_until)`>></span><<if $Countryside.orchard.worker.paid_until lte Time.date.timeStamp>> · <span class='red'><<lanSwitch 'Work is suspended until wages are renewed.' '续薪后才能恢复工作。'>></span><</if>></li>
+      <li><<lanSwitch 'Orchard wages paid until ' '果园雇工工资已付至 '>><span class='blue'><<deadwood-reblooms-date `new DateTime($Countryside.orchard.worker.paid_until)`>></span><<if $Countryside.orchard.worker.paid_until lte Time.date.timeStamp>> · <span class='red'><<lanSwitch 'Work has stopped. Pay the wages to resume.' '已停工，补发工资后复工。'>></span><</if>></li>
     <</if>>
     <<set _orchard_journal_report to maplebirch.get('Countryside').orchard.worker.report>>
     <<if _orchard_journal_report?.interrupted>>
-      <li class='blue'><<lanSwitch 'The farm was attacked. No fruit was picked or delivered, and the worker couldn’t water the trees. Wages are still due.' '农场遇袭，雇工没能浇水、采果或送货。工资照付。'>></li>
+      <<deadwood-reblooms-note 'The farm was attacked. No fruit was picked or delivered, and the worker couldn’t water the trees. Wages are still due.' '农场遇袭，雇工没能浇水、采果或送货。工资照付。' 'blue'>>
     <</if>>
     <<if _crew.npc>>
       <li><<deadwood-reblooms-orchard-staff-report>></li>
@@ -62,7 +62,9 @@
   <<if _journal_shop_order>>
     <li><<deadwood-reblooms-orchard-order-note $Countryside.orchard.order 'shop'>></li>
   <</if>>
-  <<if _journal_farm_order>>
+  <<if $Countryside.orchard.farm_contract?.freight>>
+    <li><<deadwood-reblooms-orchard-shipment $Countryside.orchard.farm_contract>></li>
+  <<elseif _journal_farm_order>>
     <li><<deadwood-reblooms-orchard-order-note $Countryside.orchard.farm_contract 'farm'>></li>
   <</if>>
 <</widget>>
@@ -73,12 +75,12 @@
   <<if _journal_winery?.state.batches.length>>
     <<for _journal_batch range _journal_winery.state.batches>>
       <<set _journal_wine to _journal_winery.terms.recipes.find(recipe => recipe.id === _journal_batch.recipe)>>
-      <li><<lanSwitch _journal_wine.name[0] _journal_wine.name[1]>> · <<= _journal_batch.bottles>> <<lanSwitch 'bottles' '瓶'>> ·
+      <li><<icon _journal_wine.icon>><<lanSwitch _journal_wine.name[0] _journal_wine.name[1]>> · <<= _journal_batch.bottles>> <<lanSwitch `_journal_batch.bottles === 1 ? 'bottle' : 'bottles'` '瓶'>> ·
         <<if _journal_batch.ready_at lte Time.date.timeStamp>>
           <span class='green'><<lanSwitch 'Ready to bottle at the winery.' '可到酿酒间装瓶。'>></span>
         <<else>>
           <<set $_hours to Math.ceil((_journal_batch.ready_at - Time.date.timeStamp) / 3600)>>
-          <span class='blue'><<lanSwitch 'Fermenting, about ' '发酵中，约剩'>><<= $_hours>><<lanSwitch `$_hours === 1 ? ' hour remaining.' : ' hours remaining.'` '小时。'>></span>
+          <span class='blue'><<lanSwitch 'Fermenting, about ' '发酵中，约剩 '>><<= $_hours>><<lanSwitch `$_hours === 1 ? ' hour remaining.' : ' hours remaining.'` ' 小时。'>></span>
         <</if>>
       </li>
     <</for>>

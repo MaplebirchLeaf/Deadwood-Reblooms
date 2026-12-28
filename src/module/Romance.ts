@@ -16,7 +16,7 @@ class Romance implements Module {
   public readonly sydney: Sydney;
   public readonly preview = preview;
   public readonly scenes: Record<string, [en: string, cn: string, passage: string, time: number, ...required: string[]]>;
-  public readonly defaults: { state: typeof V.Romance; equipment: { love: number; cost: number }[]; weekly_profit: number };
+  public readonly defaults: { state: typeof V.Romance; equipment: { love: number; cost: number }[]; weekly_profit: number; transfer_fee: number };
   public constructor(private readonly core: typeof maplebirch) {
     this.scenes = core.yaml.load(previews) as typeof this.scenes;
     this.defaults = core.yaml.load(yaml) as typeof this.defaults;

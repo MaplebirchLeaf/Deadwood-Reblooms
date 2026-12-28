@@ -1,5 +1,6 @@
 import { fruit_types, type OrchardFruit } from './Species';
 import type Orchard from '../Orchard';
+import type { Shipment } from './Freight';
 import trade from '@/assets/Countryside/orchard/trade.json';
 
 export interface OrchardContract {
@@ -9,6 +10,8 @@ export interface OrchardContract {
   bond: number;
   deadline: number;
   status: 'pending' | 'fulfilled' | 'failed';
+  freight?: Shipment;
+  receipt?: { accepted: number; payment: number; refund: number };
 }
 
 export default class Contracts {
@@ -23,7 +26,9 @@ export default class Contracts {
 
   public get available(): boolean {
     const state = this.orchard.state;
-    return this.orchard.market.receiving && state.farm_contract?.status !== 'pending' && (state.contract_day < 0 || Time.days - state.contract_day >= trade.order_interval);
+    return (
+      this.orchard.market.receiving && !state.farm_contract?.freight && state.farm_contract?.status !== 'pending' && (state.contract_day < 0 || Time.days - state.contract_day >= trade.order_interval)
+    );
   }
 
   public quote(type: OrchardFruit, amount: number): { price: number; bond: number } | null {
@@ -46,13 +51,35 @@ export default class Contracts {
 
   public deliver(): boolean {
     const contract = this.orchard.state.farm_contract;
-    if (!this.orchard.market.receiving || !contract || contract.status !== 'pending' || Time.days > contract.deadline) return false;
+    if (!this.orchard.market.receiving || !contract || contract.freight || contract.status !== 'pending' || Time.days > contract.deadline) return false;
     if (!this.orchard.inventory.take(contract)) return false;
-    this.orchard.state.contracts_completed++;
-    this.orchard.market.record(contract.type, contract.amount, contract.price * contract.amount, 'farm');
-    this.orchard.core.SugarCube.Wikifier.wikifyEval(`<<money ${contract.bond} 'orchard'>><<npcincr Alex love 2>>`);
-    this.orchard.core.get('Finance')?.recognition.award('business', 'orchard-contract', 3);
+    this.settle(contract, contract.amount, contract.price * contract.amount, contract.bond);
     return true;
+  }
+
+  public sign(day: number, id: number): boolean {
+    const { farm_contract: order, contract_day } = this.orchard.state;
+    if (!order?.freight || contract_day !== day || order.freight.vehicle !== id || !this.orchard.freight.receiving(10)) return false;
+    this.orchard.core.SugarCube.Wikifier.wikifyEval('<<pass 10>>');
+    if (!this.orchard.freight.receiving()) return false;
+    const accepted = order.amount - order.freight.damaged;
+    const value = order.price * accepted;
+    const payment = value + Math.floor(value / 10);
+    const refund = Math.floor((order.bond * accepted) / order.amount);
+    delete order.freight;
+    order.receipt = { accepted, payment, refund };
+    this.settle(order, accepted, payment, refund);
+    return true;
+  }
+
+  private settle(contract: OrchardContract, accepted: number, payment: number, refund: number): void {
+    contract.status = 'fulfilled';
+    if (accepted) this.orchard.market.record(contract.type, accepted, payment, 'farm');
+    if (refund) this.orchard.core.SugarCube.Wikifier.wikifyEval(`<<money ${refund} 'orchard'>>`);
+    if (accepted !== contract.amount) return;
+    this.orchard.state.contracts_completed++;
+    this.orchard.core.SugarCube.Wikifier.wikifyEval('<<npcincr Alex love 2>>');
+    this.orchard.core.get('Finance')?.recognition.award('business', 'orchard-contract', 3);
   }
 
   public expire(day: number): void {

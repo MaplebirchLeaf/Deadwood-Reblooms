@@ -4,6 +4,7 @@ import Growth from './Orchard/Growth';
 import Worker from './Orchard/Worker';
 import Shop from './Orchard/Shop';
 import Contracts, { type OrchardContract } from './Orchard/Contracts';
+import Freight from './Orchard/Freight';
 import Market, { type OrchardSale } from './Orchard/Market';
 import Staff, { type OrchardStaffState } from './Orchard/Staff';
 import Winery, { type WineryState } from './Orchard/Winery';
@@ -101,6 +102,7 @@ export default class Orchard {
   public readonly worker = new Worker(this);
   public readonly shop = new Shop(this);
   public readonly contracts = new Contracts(this);
+  public readonly freight = new Freight(this);
   public readonly market = new Market(this);
   public readonly staff = new Staff(this);
   public readonly winery = new Winery(this);

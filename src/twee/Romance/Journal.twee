@@ -1,11 +1,10 @@
 :: Deadwood Reblooms Romance Journal Widgets [widget]
 
-<!-- 已谈妥的合伙事务和试课附在原版租金日志之后。 -->
 <<widget 'deadwood-reblooms-robin-journal'>>
   <<set _journal_robin to maplebirch.get('Romance')?.robin>>
   <<if !_journal_robin?.available>><<exit>><</if>>
   <<if $Romance.robin.tutor and !$Romance.robin.tutor_lessons and Time.schoolTerm>>
-    <li><<lanSwitch 'Robin has a trial lesson on Danube Street after school. On Tuesdays and Thursdays, arrive between 17:30 and 18:00 to help until 18:30.' '罗宾约好了放学后去多瑙河街试课。周二或周四 17:30 到 18:00 之间过去，可以帮忙到 18:30。'>></li>
+    <<deadwood-reblooms-note 'Robin’s trial lesson on Danube Street is on Tuesday or Thursday. Arrive between 17:30 and 18:00 to help until 18:30.' '周二或周四放学后，罗宾要去多瑙河街试课。17:30 到 18:00 之间过去，可以帮忙到 18:30。'>>
   <</if>>
   <<set _shop_meeting to _journal_robin.shop.meeting>>
   <<if _shop_meeting.booked>>
@@ -22,34 +21,51 @@
   <</if>>
 <</widget>>
 
-<!-- 罗宾：正式店铺账目与尚未解决的收容事件。开店筹备仍在原版时效备忘中。 -->
 <<widget 'deadwood-reblooms-robin-shop-journal'>>
   <<set _journal_robin to maplebirch.get('Romance')?.robin>>
   <<if !_journal_robin or C.npc.Robin.init isnot 1 or !$Romance?.robin?.shop>><<exit>><</if>>
   <<set _shop_terms to $Romance.robin.investment>>
   <<if !$Romance.robin.loan and $Romance.robin.shop_stock gt 0 and (!_shop_terms.agreed or _shop_terms.next_settlement lt 0)>><<exit>><</if>>
   <<if $Romance.robin.shop_stock is 0>>
-    <li class='blue'><<lanSwitch 'Robin’s drinks shop has run out of ingredients for shared shifts. Talk to Robin about restocking.' '罗宾的饮品店缺原料了。下次一起看店前，可以跟罗宾商量补货。'>></li>
+    <<deadwood-reblooms-note 'Robin’s shop is out of ingredients. Talk to Robin about restocking.' '罗宾店里的原料用完了，找罗宾商量补货。' 'blue'>>
   <</if>>
   <<if $Romance.robin.loan gt 0>>
     <li><<lanSwitch 'Robin still owes you ' '罗宾还欠你'>><<printmoney `$Romance.robin.loan * 100`>><<lanSwitch '.' '。'>></li>
   <</if>>
   <<if _shop_terms.agreed and _shop_terms.next_settlement gte 0>>
-    <li><<lanSwitch 'Next dividend date for Robin’s shop: ' '罗宾饮品店下次分红：'>><<deadwood-reblooms-date _journal_robin.shop.partnership.next>></li>
+    <li><<lanSwitch 'Next dividend date for Robin’s shop: ' '罗宾饮品店下次分红：'>><span class='lblue'><<deadwood-reblooms-date _journal_robin.shop.partnership.next>></span></li>
   <</if>>
 <</widget>>
 
 <<widget 'deadwood-reblooms-robin-asylum-journal'>>
-  <<set _journal_asylum to $Romance?.robin?.asylum>>
-  <<if !maplebirch.get('Romance')?.robin or !_journal_asylum?.met or _journal_asylum.status isnot 'admitted' or _journal_asylum.plan lt 1>><<exit>><</if>>
-  <li>
-    <<if _journal_asylum.plan lt 2>>
-      <<lanSwitch 'Robin is watching the staff change shifts. Ask what Robin saw the next time you visit the ward.' '罗宾在留意工作人员换班。下次去病区时，可以问问罗宾看到了什么。'>>
+  <<set $_ward to $Romance.robin.asylum>>
+  <<if $_ward.status is 'recovering' and C.npc.Robin.trauma gte 60>>
+    <<if $_ward.recovery_step is 0 and !maplebirch.get('Romance').robin.asylum.canRecover>>
+      <<deadwood-reblooms-note 'Check on Robin this evening.' '傍晚回去看看罗宾。'>>
+    <<elseif $_ward.recovery_step lt 3>>
+      <<deadwood-reblooms-note 'Spend some time with Robin at home each day.' '罗宾刚出院。每天回去陪陪<<nnpc_him "Robin">>吧。'>>
     <<else>>
-      <<lanSwitch 'You and Robin agreed to slip out after lights out.' '你和罗宾约好熄灯后溜出去。'>>
-      <<if $asylumkeycard isnot 1>><<lanSwitch " You still need Harper's keycard." ' 还缺哈珀的门禁卡。'>><</if>>
+      <<deadwood-reblooms-note 'Robin is home, but still needs comfort.' '罗宾回家了，偶尔还会受惊。'>>
     <</if>>
-  </li>
+  <<elseif $_ward.status is 'admitted'>>
+    <<if !$_ward.met>>
+      <<if maplebirch.npc.memory('Robin').recall('deadwood-reblooms:taken')?.id is $_ward.admitted_day>>
+        <<deadwood-reblooms-note 'Ask about a transfer at the hospital or look for Robin during free time in the asylum.' '去医院前台询问转院的事，或在精神病院自由活动时找罗宾。'>>
+      <<else>>
+        <<deadwood-reblooms-note 'Robin hasn’t been around. Check <<nnpc_his "Robin">> room.' '好一阵没见到罗宾了。去<<nnpc_his "Robin">>房间看看。'>>
+      <</if>>
+    <<elseif !$_ward.steadied>>
+      <<deadwood-reblooms-note 'Sit with Robin or go for a walk together during free time.' '自由活动时，陪罗宾坐坐或去院子里走走。'>>
+    <<elseif $_ward.plan is 0>>
+      <<deadwood-reblooms-note 'Watch the corridor with Robin during free time.' '趁自由活动的机会，和罗宾一起观察走廊。'>>
+    <<elseif $_ward.plan is 1>>
+      <<deadwood-reblooms-note 'Meet Robin by the window on another day to prepare your escape.' '改天再去窗边找罗宾，准备一起逃跑。'>>
+    <<elseif $asylumkeycard isnot 1>>
+      <<deadwood-reblooms-note 'You still need Harper’s keycard to get Robin out.' '带罗宾逃出去还缺哈珀的门禁卡。'>>
+    <<else>>
+      <<deadwood-reblooms-note 'Meet Robin after lights out. You’ll need your arms free.' '熄灯后去找罗宾一起逃跑。记得先解开双臂的束缚。'>>
+    <</if>>
+  <</if>>
 <</widget>>
 
 <!-- 赴约后保留今晚的日程，只结束提醒。 -->
@@ -57,32 +73,35 @@
   <<set _journal_sydney to maplebirch.get('Romance')?.sydney, _journal_estate to $Romance?.sydney?.estate>>
   <<if !_journal_sydney or C.npc.Sydney.init isnot 1 or !_journal_estate>><<exit>><</if>>
   <<if $sydneyScience isnot 1 and $sydneySeen.includes('deadwood-reblooms:science')>>
-    <li><<lanSwitch 'Ask Sydney about switching science classes over lunch or at the library counter.' '和悉尼一起吃午饭时，或去图书馆柜台，问问换科学课的事。'>></li>
+    <<deadwood-reblooms-note 'Ask Sydney about switching science classes over lunch or at the library counter.' '和悉尼一起吃午饭时，或去图书馆柜台，问问换科学课的事。'>>
   <</if>>
   <<set _visit_reminder to _journal_sydney.visitChange.reminder>>
   <<if _visit_reminder is 'visit_pending' and Time.hour gte 17 and Time.hour lt 21>>
-    <li><<lanSwitch 'Sydney is busy tonight. Go to the temple quarters to arrange a visit on ' '悉尼今晚有事。去神殿宿舍找悉尼，可以改约在'>><<deadwood-reblooms-date `Time.startDate.addDays(_journal_estate.visit_change.to)`>><<lanSwitch ' instead.' '去西里斯家。'>></li>
+    <li><<lanSwitch 'Sydney is busy tonight. Go to the temple quarters to arrange a visit on' '悉尼今晚有事。去神殿宿舍找悉尼，可以改约在'>> <span class='lblue'><<deadwood-reblooms-journal-date _journal_estate.visit_change.to>></span> <<lanSwitch 'instead.' '去西里斯家。'>></li>
   <<elseif _visit_reminder is 'visit'>>
-    <<if _journal_sydney.visitChange.rescheduled>>
-      <li><<lanSwitch 'You agreed to see Sydney on ' '你和悉尼改约在'>><<deadwood-reblooms-date `Time.startDate.addDays(_journal_estate.visit_day)`>><<lanSwitch ', after 21:00 at Sirris’s house on Danube Street.' '21:00 以后，在多瑙河街的西里斯家见面。'>></li>
-    <<else>>
-      <li><<lanSwitch "You've arranged to see Sydney at Sirris's house on Danube Street after 21:00." '你和悉尼约好 21:00 后在多瑙河街的西里斯家见面。'>></li>
-    <</if>>
+    <li>
+      <span class='lblue'><<deadwood-reblooms-journal-date _journal_estate.visit_day>> · <<ampm 21 00>><<lanSwitch ' onwards' ' 以后'>></span> ·
+      <<if _journal_sydney.visitChange.rescheduled>>
+        <<lanSwitch 'Meet Sydney at Sirris’s house on Danube Street (rescheduled).' '和悉尼在多瑙河街的西里斯家见面（已改期）。'>>
+      <<else>>
+        <<lanSwitch 'Meet Sydney at Sirris’s house on Danube Street.' '在多瑙河街的西里斯家见悉尼。'>>
+      <</if>>
+    </li>
   <<elseif _journal_estate.access is 'invited'>>
-    <li><<lanSwitch "Sirris invited you to call at the house with the white gate on Danube Street when someone is home." '西里斯说，家里有人时可以去坐坐。多瑙河街，那扇白色大门后面就是。'>></li>
+    <<deadwood-reblooms-note "Sirris invited you to call at the house with the white gate on Danube Street when someone is home." '西里斯说，家里有人时可以去坐坐。多瑙河街，那扇白色大门后面就是。'>>
   <</if>>
   <<if $Romance.sydney.dorm is 'invited'>>
-    <li><<lanSwitch 'Sydney invited you to sit by the bunk in the temple quarters.' '悉尼邀你到神殿宿舍的床铺旁坐坐。'>></li>
+    <<deadwood-reblooms-note 'Sydney invited you to sit by the bunk in the temple quarters.' '悉尼邀你到神殿宿舍的床铺旁坐坐。'>>
   <</if>>
 <</widget>>
 
 <<widget 'deadwood-reblooms-sydney-record'>>
   <<if C.npc.Sydney?.init isnot 1>><<exit>><</if>>
   <<if $Romance.sydney.estate.access is 'visited'>>
-    <li><<lanSwitch 'You’ve been to Sirris’s house on Danube Street.' '你去过多瑙河街的西里斯家。'>></li>
+    <<deadwood-reblooms-note 'You’ve been to Sirris’s house on Danube Street.' '你去过多瑙河街的西里斯家。'>>
   <</if>>
   <<if $Romance.sydney.dorm is 'visited'>>
-    <li><<lanSwitch 'You spent some time by Sydney’s bunk in the temple quarters.' '你在神殿宿舍的悉尼床铺旁小坐过。'>></li>
+    <<deadwood-reblooms-note 'You spent some time by Sydney’s bunk in the temple quarters.' '你在神殿宿舍的悉尼床铺旁小坐过。'>>
   <</if>>
 <</widget>>
 
@@ -103,18 +122,20 @@
     </li>
   <</if>>
   <<if _whitney_state.pier_day gte 0>>
-    <li><<lanSwitch 'You crossed paths with Whitney by the pier.' '你在码头的栈桥边遇见过惠特尼。'>></li>
+    <<deadwood-reblooms-note 'You crossed paths with Whitney by the pier.' '你在码头的栈桥边遇见过惠特尼。'>>
   <</if>>
 <</widget>>
 
 <<widget 'deadwood-reblooms-romance-journal'>>
-  <<deadwood-reblooms-robin-journal>>
-  <<deadwood-reblooms-robin-shop-journal>>
-  <<deadwood-reblooms-robin-asylum-journal>>
-  <<deadwood-reblooms-robin-temple-journal>>
-  <<deadwood-reblooms-secret-promise-journal>>
-  <<deadwood-reblooms-sydney-journal>>
-  <<deadwood-reblooms-sydney-record>>
-  <<deadwood-reblooms-whitney-record>>
-  <<deadwood-reblooms-lost-lamb-record>>
+  <<deadwood-reblooms-journal 'Romance' '恋人' '<<loveicon>>'>>
+    <<deadwood-reblooms-robin-journal>>
+    <<deadwood-reblooms-robin-shop-journal>>
+    <<deadwood-reblooms-robin-asylum-journal>>
+    <<deadwood-reblooms-robin-temple-journal>>
+    <<deadwood-reblooms-secret-promise-journal>>
+    <<deadwood-reblooms-sydney-journal>>
+    <<deadwood-reblooms-sydney-record>>
+    <<deadwood-reblooms-whitney-record>>
+    <<deadwood-reblooms-lost-lamb-record>>
+  <</deadwood-reblooms-journal>>
 <</widget>>

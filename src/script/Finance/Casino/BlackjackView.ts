@@ -19,7 +19,7 @@ export default class BlackjackView {
   ) {
     this.root.id = 'deadwood-reblooms-blackjack';
     const table = document.createElement('div');
-    table.className = 'blackjack-table';
+    table.className = 'deadwood-reblooms-blackjack-table';
     const state = game.state;
     const animation = game.animation;
     game.animation = null;
@@ -29,7 +29,7 @@ export default class BlackjackView {
     table.append(this.hand('player', lanSwitch('Your hand', '你的牌'), state.player, false, animation));
     const context = cashTable ? ` '${cashTable.context}'` : '';
     this.root.append(table, this.core.SugarCube.Wikifier.wikifyEval(`<<deadwood-reblooms-blackjack-status${context}>>`));
-    this.controls.className = 'blackjack-controls';
+    this.controls.className = 'deadwood-reblooms-blackjack-controls';
     this.controls.append(this.core.SugarCube.Wikifier.wikifyEval(`<<deadwood-reblooms-blackjack-controls${context}>>`));
     this.root.append(this.controls);
     for (const button of this.controls.querySelectorAll<HTMLButtonElement>('button[data-action]')) {
@@ -79,21 +79,21 @@ export default class BlackjackView {
 
   private hand(seat: Seat, label: string, cards: PlayingCard[], hidden: boolean, animation: Blackjack['animation']): HTMLElement {
     const row = document.createElement('div');
-    row.className = 'blackjack-hand';
+    row.className = 'deadwood-reblooms-blackjack-hand';
     const heading = document.createElement('div');
-    heading.className = 'blackjack-heading';
+    heading.className = 'deadwood-reblooms-blackjack-heading';
     if (this.game.state.match_lost_seats.includes(seat)) {
       heading.textContent = `${label} — ${lanSwitch('Out of the game', '已出局')}`;
       row.append(heading);
       return row;
     }
     const score = document.createElement('span');
-    score.className = 'blackjack-score';
+    score.className = 'deadwood-reblooms-blackjack-score';
     score.textContent = cards.length === 0 ? '' : hidden ? '?' : String(blackjackScore(cards));
     if (!hidden && Number(score.textContent) > 21) score.classList.add('red');
     heading.append(`${label} `, score);
     const fan = document.createElement('div');
-    fan.className = 'blackjack-cards';
+    fan.className = 'deadwood-reblooms-blackjack-cards';
     row.append(heading, fan);
     const displayed: (PlayingCard | null)[] = cards.length ? cards : [null, null];
     displayed.forEach((card, index) => {

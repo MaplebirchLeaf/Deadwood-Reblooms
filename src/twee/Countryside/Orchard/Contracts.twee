@@ -9,7 +9,11 @@
   <<getouticon>><<lanLink ['Return', '返回'] 'Deadwood Reblooms Orchard Trade'>><</lanLink>><<exit>>
 <</if>>
 <<npc Alex>><<person1>>
-<<if $Countryside.orchard.farm_contract?.status is 'pending'>>
+<<set _order to $Countryside.orchard.farm_contract>>
+<<if _order?.freight>>
+  <<deadwood-reblooms-orchard-shipment _order>><br>
+  <<if !maplebirch.get('Transport')>><<deadwood-reblooms-orchard-unload _order>><br><</if>>
+<<elseif _order?.status is 'pending'>>
   <<language>>
     <<option 'EN'>>
       <<if $Countryside.orchard.contracts_completed gte 3>>
@@ -24,11 +28,11 @@
         艾利克斯指了指两摞箱子中间的空当。“车上给你留了位置。到时一次交齐。箱子要是太沉，就喊我一声。”
       <</if>>
   <</language>><br><br>
-  <<foodstufficon $Countryside.orchard.farm_contract.type>><<= $Countryside.orchard.farm_contract.amount>> · <<lanSwitch 'Unit price: ' '单价：'>><<printmoney $Countryside.orchard.farm_contract.price>><br>
-  <<lanSwitch 'Due: ' '交货期限：'>><<set _contract_date to Time.startDate.addDays($Countryside.orchard.farm_contract.deadline)>><<= _contract_date.year>> / <<= _contract_date.month>> / <<= _contract_date.day>><br>
-  <<lanSwitch 'Deposit back on delivery: ' '交齐后退押金：'>><<printmoney $Countryside.orchard.farm_contract.bond>><br>
-  <<set _contract_fruit_available to _contract_orchard.inventory.forOrder($Countryside.orchard.farm_contract)>>
-  <<if _contract_fruit_available gte $Countryside.orchard.farm_contract.amount>>
+  <<foodstufficon _order.type>><<= setup.foodstuff[_order.type].singular>> × <<= _order.amount>> · <<lanSwitch 'Unit price: ' '单价：'>><<printmoney _order.price>><br>
+  <<lanSwitch 'Due: ' '交货期限：'>><<set _contract_date to Time.startDate.addDays(_order.deadline)>><span class='blue'><<= _contract_date.year>> / <<= _contract_date.month>> / <<= _contract_date.day>></span><br>
+  <<lanSwitch 'Deposit back on delivery: ' '交齐后退押金：'>><<printmoney _order.bond>><br>
+  <<set _contract_fruit_available to _contract_orchard.inventory.forOrder(_order)>>
+  <<if _contract_fruit_available gte _order.amount>>
     <<icon 'orchard/dispatch.png'>><<lanLink ['Deliver the order (0:' + _contract_orchard.market.minutes + ')', '交这批水果 (0:' + _contract_orchard.market.minutes + ')']>>
       <<set _contract_minutes to _contract_orchard.market.minutes>>
       <<if _contract_orchard.contracts.deliver()>>
@@ -38,14 +42,21 @@
         <<replace '#deadwood-reblooms-orchard-contract-note'>><span class='red'><<lanSwitch 'You can’t fill the order.' '这批水果还交不了。'>></span><br><</replace>>
       <</if>>
     <</lanLink>><br>
+    <<deadwood-reblooms-orchard-load>>
   <<else>>
-    <span class='blue'><<lanSwitch 'Ready to deliver: ' '能交的水果：'>><<= _contract_fruit_available>> / <<= $Countryside.orchard.farm_contract.amount>></span><<deadwood-reblooms-order-stock $Countryside.orchard.farm_contract _contract_fruit_available>><br>
-    <<if maplebirch.get('Countryside').debug.test is 'orchard-shortage' and $Countryside.orchard.farm_contract.type is 'apple' and _contract_fruit_available is $Countryside.orchard.farm_contract.amount - 1>>
+    <span class='blue'><<lanSwitch 'Ready to deliver: ' '能交的水果：'>><<= _contract_fruit_available>> / <<= _order.amount>></span><<deadwood-reblooms-order-stock _order _contract_fruit_available>><br>
+    <<if maplebirch.get('Countryside').debug.test is 'orchard-shortage' and _order.type is 'apple' and _contract_fruit_available is _order.amount - 1>>
       <<foodstufficon 'apple'>><span class='lblue'>DEBUG</span> · <<lanLink ['Add one apple', '补一个苹果'] 'Deadwood Reblooms Orchard Farm Contract'>><<tending_give 'apple' 1>><</lanLink>><br>
     <</if>>
   <</if>>
 <<else>>
-  <<if $Countryside.orchard.farm_contract?.status is 'failed'>>
+  <<if _order?.receipt and _order.receipt.accepted lt _order.amount>>
+    <<if _order.receipt.accepted>>
+      <<lanSwitch '"The docks called," Alex says. "I’ll pack the next lot in straw. I’ve got plenty."' '“码头打电话来了。”艾利克斯说。“下回我给你垫些稻草。棚里有的是。”'>>
+    <<else>>
+      <<lanSwitch '“Not one?” Alex looks down at the empty crates. “Shit. I’ll have to pick another load.”' '“一个都没剩？”艾利克斯看着地上的空筐。“妈的，还得再摘一车。”'>>
+    <</if>><br><br>
+  <<elseif _order?.status is 'failed'>>
     <<language>>
       <<option 'EN'>>
         “I had to shift half the bloody load to stop the crates sliding about,” Alex says. “You’ve lost your deposit. Next time, make sure you’ve got the fruit first.”
@@ -119,7 +130,7 @@
 <<if _alex_at_desk>>
   <<npc Alex>><<person1>>
 <</if>>
-<<if $Countryside.orchard.farm_contract?.status is 'fulfilled'>>
+<<if $Countryside.orchard.farm_contract?.status is 'fulfilled' and !$Countryside.orchard.farm_contract.receipt>>
   <<language>>
     <<option 'EN'>>
       <<if _alex_at_desk>>
