@@ -89,13 +89,12 @@ export default class PropertyLife {
     return this.atBath();
   }
 
-  public atBath(residents?: ResidentProfile[]): { partner: string; until: number; minutes: number } | undefined {
-    const property = this.estate.current;
+  public atBath(residents?: ResidentProfile[], property = this.estate.current?.id): { partner: string; until: number; minutes: number } | undefined {
     if (!property || V.replayScene || V.statFreeze || V.combat || V.possessed || V.nextPassage || V.nextPassageCheck) return;
     const now = Time.hour * 60 + Time.minute;
-    const resident = (residents ?? this.estate.residents.home(property.id)).find(profile => {
+    const resident = (residents ?? this.estate.residents.home(property)).find(profile => {
       const start = profile.bath.hour * 60 + profile.bath.minute;
-      return now >= start && now < start + profile.bath.duration && V.Finance.real_estate.life.days[`bath-finished:${property.id}:${profile.id}`] !== Math.floor(Time.days);
+      return now >= start && now < start + profile.bath.duration && V.Finance.real_estate.life.days[`bath-finished:${property}:${profile.id}`] !== Math.floor(Time.days);
     });
     if (!resident) return;
     const minutes = resident.bath.hour * 60 + resident.bath.minute + resident.bath.duration - now;
@@ -158,7 +157,7 @@ export default class PropertyLife {
   private present(partner: string | null, property: string, minutes: number): boolean {
     if (!partner) return false;
     const residents = this.estate.residents.home(property);
-    return residents.some(resident => resident.id === partner) && this.atBath(residents)?.partner !== partner && this.free(partner, minutes);
+    return residents.some(resident => resident.id === partner) && this.atBath(residents, property)?.partner !== partner && this.free(partner, minutes);
   }
 
   public free(name: string, duration: number): boolean {

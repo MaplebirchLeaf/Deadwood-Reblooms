@@ -1,18 +1,20 @@
 :: Deadwood Reblooms Kylar Game
 <<set $outside to 0>><<location 'kylarmanor'>><<effects>>
 <<if $nextPassage or $nextPassageCheck or $combat or $replayScene or $statFreeze>><<exit>><</if>>
-<<if !maplebirch.npc.memory('Kylar').has('deadwood-reblooms:stay') or !isLoveInterest('Kylar')
-  or !maplebirch.get('Romance').kylar.awake or pcAreArmsBound('both') or $Romance.kylar.game_day is Time.days>>
+<<if !maplebirch.get('Romance').kylar.game>>
   <<lanSwitch 'You can play together another time.' '这会儿玩不了。'>>
 <<else>>
-  <<set _kylar_played_before to $Romance.kylar.game_day gte 0>>
+  <<set _kylar_played_before to $Romance.kylar.game_day gte 0, _kylar_invited to Time.hour lt 22 and maplebirch.get('Equipment')?.phone.agenda.accepted('Kylar') is 'game-' + Time.days>>
   <<pass 20>>
   <<if $nextPassage or $nextPassageCheck or $combat or $replayScene or $statFreeze or $sublocation isnot 'kylarmanor' or $passage isnot 'Deadwood Reblooms Kylar Game' or C.npc.Kylar.state isnot 'active'>><<exit>><</if>>
   <<set $Romance.kylar.game_day to Time.days>>
+  <<if _kylar_invited>><<run maplebirch.get('Equipment').phone.agenda.attend('Kylar', Time.date.timeStamp - 20 * 60)>><</if>>
   <<npc Kylar>><<person1>>
   <<language>>
     <<option 'EN'>>
-      <<if _kylar_played_before>>
+      <<if _kylar_invited>>
+        The blue controller is on your chair. Kylar's already picked out the blue knight for you. "I h-had to start a new game for that colour." <<if _kylar_played_before>><<He>> hurries to add, "I didn't delete our save!"<</if>>
+      <<elseif _kylar_played_before>>
         Kylar loads the save you left off on together. "I didn't touch it," <<he>> says, holding out the controller. "I was waiting for you."
       <<else>>
         Kylar scoots over to make room at the desk and hands you the controller whose buttons don't stick. On the monitor, your two tiny figures stand side by side in a ruined castle.
@@ -31,7 +33,10 @@
         When the session ends, <<he>> puts the second controller in a drawer. "That's yours. Nobody else gets to use it."
       <</if>>
     <<option 'CN'>>
-      <<if _kylar_played_before>>
+      <<if _kylar_invited>>
+        蓝色手柄放在你的椅子上。凯拉尔连蓝骑士都替你选好了。“得、得开新档才能换颜色。”
+        <<if _kylar_played_before>><<He>>连忙补了一句。“原来那个我没删！”<</if>>
+      <<elseif _kylar_played_before>>
         凯拉尔打开上次一起玩的存档。“上次之后我就没再动过。”<<he>>把手柄递给你，“我在等你。”
       <<else>>
         凯拉尔往旁边挪了挪，在桌前给你腾出位置，把按键不卡的那只手柄递给你。屏幕上，你们的两个小人并肩站在一座破败的城堡里。

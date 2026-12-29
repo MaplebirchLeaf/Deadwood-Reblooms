@@ -46,6 +46,18 @@ class Kylar {
     return Time.hour >= 18 && this.atManor;
   }
 
+  public get game(): boolean {
+    return (
+      V.Romance.kylar.game_day !== Time.days &&
+      (!this.showNight || Time.hour >= 21) &&
+      this.awake &&
+      Memories.Kylar.has('pcSleptAtManor') &&
+      this.core.npc.memory('Kylar').has('deadwood-reblooms:stay') &&
+      window.isLoveInterest('Kylar') &&
+      !pcAreArmsBound('both')
+    );
+  }
+
   public get canGarden(): boolean {
     return this.available && maplebirch.npc.memory('Kylar').has('deadwood-reblooms:stay') && window.isLoveInterest('Kylar') && !Time.schoolTime && Time.hour >= 8 && Time.hour < 9;
   }

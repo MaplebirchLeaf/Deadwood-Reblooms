@@ -1,0 +1,107 @@
+:: Deadwood Reblooms Sluice Widgets [widget]
+<<widget 'deadwood-reblooms-sluice-choice'>>
+  <<set _choice to _args[0]>>
+  <<capture _choice _scene>>
+    <<lanLink [_args[1] + ' (0:10)', _args[2] + ' (0:10)']>>
+      <<if maplebirch.get('Finance').realEstate.rural.sluice.settle(_scene, _choice)>>
+        <<if _choice is 'glass'>><<stress -6>><<run maplebirch.get('Finance').realEstate.setFloor(2)>><</if>>
+        <<pass 10>>
+        <<if $nextPassage or $nextPassageCheck>><<goto 'Deadwood Reblooms Property Home'>><<else>><<goto 'Deadwood Reblooms Sluice After'>><</if>>
+      <<else>><<goto 'Deadwood Reblooms Property Home'>><</if>>
+    <</lanLink>>
+    <<if _choice is 'wait' and C.npc.Wren.trust lt 300>><<gtrust>><<elseif _choice is 'glass'>><<lstress>><</if>>
+  <</capture>>
+<</widget>>
+
+:: Deadwood Reblooms Sluice Table
+<<set _scene to maplebirch.get('Finance').realEstate.rural.sluice.scene>>
+<<if ['lock', 'cards', 'told'].includes(_scene)>>
+  <<if _scene is 'cards'>>
+    <<lanSwitch '“Fancy a hand?” Wren asks.<br>“What happens if I cheat?”<br>Wren puts the cards down. “I thought we might play for pennies this time.”<br>“You handed me over to those guards.”<br>“I did.”' '“来一局？”伦恩问。<br>“我出千的话，你打算怎么办？”<br>伦恩放下牌。“这回我想赌几个便士就好。”<br>“上回你把我交给了那几个守卫。”<br>“是。”'>>
+  <<elseif _scene is 'told'>>
+    <<lanSwitch '“Does Remy still have a key?” Wren asks. You nod.<br>“I’d change the lock.”<br>“I could just ask for the key back.”<br>Wren takes two identical keys out of a pocket. “You only gave me one.”' '“雷米手里还有钥匙吗？”伦恩问。你点了点头。<br>“换把锁吧。”<br>“把钥匙要回来不就行了？”<br>伦恩从兜里摸出两把一模一样的钥匙。“你当初可只给了我一把。”'>>
+  <<else>>
+    <<lanSwitch 'You try the back door again. The bolt holds.<br>“Pull it towards you,” Wren says. “It sticks when it rains.”<br>“I know. I wanted to make sure it was locked.”<br>Wren takes a hand off the latch. “Oh.”' '你又推了推后门。门闩插得很牢。<br>“往怀里带一下。”伦恩说，“一下雨，这门就卡。”<br>“我知道。我想看看锁好了没。”<br>伦恩把手从门把上移开。“哦。”'>>
+  <</if>><br><br>
+  <<if _scene isnot 'told'>>
+    <<deadwood-reblooms-sluice-choice 'tell' 'Tell Wren what happened under the farm' '告诉伦恩地下农场的事'>><br>
+  <</if>>
+  <<deadwood-reblooms-sluice-choice 'key' 'Change the lock and move Remy out' '换锁，结束与雷米同住'>><br>
+  <<deadwood-reblooms-sluice-choice 'bolt' 'Leave the door bolted tonight' '今晚把门闩上'>>
+<<elseif _scene>>
+  <<if _scene is 'knock'>>
+    <<lanSwitch 'Someone knocks twice. Wren leans across you to peer through the kitchen window.<br>“It’s the boss.”' '有人敲了两下门。伦恩越过你，探头往厨房窗外看了看。<br>“老板来了。”'>><br>
+    <<lanSwitch '“I can see you, Wren.”<br>“Just a minute, boss.” Wren draws the curtain. In a much quieter voice, <<nnpc_he "Wren">> asks, “Am I letting <<nnpc_him "Remy">> in?”' '“伦恩，我看见你了。”<br>“稍等，老板。”伦恩拉上窗帘，压低了声音问你，“开门吗？”'>><br><br>
+    <<deadwood-reblooms-sluice-choice 'letIn' 'Tell Wren you gave Remy a key' '告诉伦恩你给了雷米新钥匙'>><br>
+    <<deadwood-reblooms-sluice-choice 'door' 'Answer the door yourself' '自己去开门'>>
+  <<elseif _scene is 'signal'>>
+    <<lanSwitch 'There’s a knock at the back door. Remy waits for you to open it, though you can see the key in <<nnpc_his "Remy">> hand.<br>“Expecting someone else?”<br>“I was,” Wren says. “Someone with a bottle.”' '后门响了两声。你开门时，雷米手里还拿着钥匙。<br>“怎么，还在等别的客人？”<br>“是啊。”伦恩说，“等个知道带瓶酒来的。”'>><br>
+    <<lanSwitch 'Remy sits down between you and the door. Wren slides an empty <span class="teal">glass</span> across the table to you.' '雷米在你和门之间坐下。伦恩隔着桌子推过来一只<span class="teal">空杯子</span>。'>><br><br>
+    <<deadwood-reblooms-sluice-choice 'glass' 'Turn the glass upside down' '把杯子倒扣过来'>><br>
+    <<deadwood-reblooms-sluice-choice 'seat' 'Ask Remy to change seats' '跟雷米换个座'>>
+  <<else>>
+    <<switch _scene>>
+      <<case 'horse'>>
+        <<lanSwitch '“Of all the drivers you could have picked,” Remy says, “you picked the one who owes you money.”<br>“He’s keen. We were both there at 6:00.” Wren pulls up a chair. “Your lads didn’t start loading till 7:00.”' '“那么多车夫，偏挑了个欠你钱的。”雷米说。<br>“他干活可积极了。今早 6:00 我俩就到了。”伦恩拉开椅子坐下。“你的人到 7:00 才开始装车。”'>>
+      <<case 'rate'>>
+        <<lanSwitch '“Your extra driver turned up,” Remy says. “While I’ve got you here, who else knew about the pigs?”<br>“What pigs?”<br>You’ve heard Wren rehearse that one. “Now, about that hour we spent waiting for your lads to load up…”' '“你要的帮手来了。”雷米说，“正好，跟你打听件事。那几头猪，还有谁知道？”<br>“什么猪？”<br>这句你听伦恩练过。<br>“说起来，我们等你的人装车，足足等了一个钟头……”'>>
+      <<case 'name'>>
+        <<lanSwitch '“I understand you’d like more money,” Remy says.<br>“Wouldn’t you?” Wren asks.<br>Remy waits.<br>“Right. Well. Yesterday I sat on that cart for an hour before your lads brought out the first horse.”' '“听说你想多要点钱。”雷米说。<br>“谁不想呢？”伦恩反问。<br>雷米等着下文。<br>“好吧。昨天我坐在车上等了一个钟头，你的人才牵出第一匹马。”'>>
+      <<default>>
+        <<lanSwitch 'Wren has barely got one boot off when Remy says, “I’ll need you at the stables at 6:00.”<br>“Will you need the cart as well, or can I have my breakfast while I wait?”' '伦恩才脱了一只靴子，雷米就开口了。“明早 6:00 到马厩来。”<br>“车也得一块儿到吗？还是说，我可以边吃早饭边等？”'>>
+    <</switch>><br>
+    <<lanSwitch '“I pay you from the time the wheels start turning,” Remy says.<br>“Lovely,” Wren says. “I’ll drive round the yard.”' '“车轮子动了，我才付钱。”雷米说。<br>“好极了。”伦恩说，“我绕着院子跑几圈。”'>><br><br>
+    <<deadwood-reblooms-sluice-choice 'wait' 'Speak up for Wren' '替伦恩说句话'>><br>
+    <<deadwood-reblooms-sluice-choice 'yard' 'Ask them to leave it for the stables' '让他们去马厩再谈'>>
+  <</if>>
+<<else>>
+  <<getouticon>><<lanLink ['Back to the sitting room', '回起居室'] 'Deadwood Reblooms Property Home'>><</lanLink>>
+<</if>>
+
+:: Deadwood Reblooms Sluice After
+<<effects>>
+<<set _talk to maplebirch.npc.memory('Wren').recall('deadwood-reblooms:sluice')>>
+<<if _talk and _talk.id is maplebirch.get('Romance')?.courtship.remy.evening>>
+  <<switch _talk.data>>
+    <<case 'tell'>>
+      <<lanSwitch '“Under the farm,” you say. “Remy kept me down there with the animals.”' '“就在农场底下。”你说，“雷米把我跟牲口关在一起。”'>><br>
+      <<if maplebirch.get('Romance').courtship.remy.stay?.reasonStart is 'cardCheating'>>
+        <<lanSwitch '“I knew they were taking you to Remy,” Wren says.<br>“You thought I’d be back for another game?”<br>“I hoped you’d come back.”' '“我知道他们要把你交给雷米。”伦恩说。<br>“你还指望我回来陪你打牌？”<br>“我盼着你能回来。”'>>
+      <<else>>
+        <<lanSwitch '“How long?” Wren asks. You tell <<nnpc_him "Wren">>.' '“关了多久？”伦恩问。你告诉了<<nnpc_him "Wren">>。'>><br>
+        <<if maplebirch.npc.memory('Wren').hasAny('deadwood-reblooms:live-cargo', 'deadwood-reblooms:carriage')>>
+          <<lanSwitch '“And you’re still going to work for Remy?”<br>“Yes.”' '“那你还替雷米干活吗？”<br>“干。”'>>
+        <<else>>
+          <<lanSwitch '“I drive for Remy,” Wren says. “I stop at the gate.”' '“我替雷米赶车。”伦恩说，“赶到大门口就停了。”'>>
+        <</if>>
+        <<lanSwitch ' Wren picks at a splinter in the table. “I can get you out of a room. I can’t get you out of there.”' '伦恩抠着桌沿的木刺。“在这间屋里，我还能帮你脱身。在那底下，我办不到。”'>>
+      <</if>><br>
+      <<if maplebirch.npc.memory('Wren').recall('deadwood-reblooms:confided').count gt 1>>
+        <<lanSwitch 'Wren nudges the empty glass towards you. “Same signal.”' '伦恩把空杯子推到你手边。“还是老暗号。”'>>
+      <<else>>
+        <<lanSwitch 'Wren turns a glass over. “Do that if you want to leave. I’ll think of something.”' '伦恩把一只玻璃杯倒扣在桌上。“想走就这么做。我来找借口。”'>>
+      <</if>>
+    <<case 'key'>>
+      <<lanSwitch '“You’re sure?” Wren asks. You nod and fetch the spare lock. Wren holds the lamp while you fit it.<br>“What shall I say if Remy asks?”<br>“Tell <<nnpc_him "Remy">> to knock.”' '“想好了？”伦恩问。你点点头，找出备用的门锁。伦恩替你举着灯，等你把锁换好。<br>“雷米问起来，我怎么说？”<br>“让<<nnpc_him "Remy">>敲门。”'>><br>
+      <span class='blue'><<lanSwitch 'Remy no longer lives here.' '雷米不再住在这里了。'>></span>
+    <<case 'bolt'>>
+      <<lanSwitch 'Wren tests the bolt. “It’ll hold.”<br>You sit on the stairs together. Each time the sluice wheel creaks, you stop talking. After a while Wren goes out the front and wedges the wheel with a bit of wood.' '伦恩试了试门闩。“挺牢的。”<br>你们坐在楼梯上说话。每当水闸的绞盘吱呀一响，你就停下来。后来伦恩从前门绕出去，找了块木头把绞盘卡住了。'>>
+    <<case 'letIn'>>
+      <<lanSwitch '“I gave Remy a new key.”<br>“Oh, good.” Wren draws the bolt. “That’ll save me getting up next time.”<br>“I’ve been asked to knock,” Remy says. “You’ll be getting up.”' '“我给了雷米一把新钥匙。”<br>“那挺好。”伦恩拉开门闩。“下回我就不用起来开门了。”<br>“有人嘱咐我进门前先敲门。”雷米说，“下回还得麻烦你。”'>>
+    <<case 'door'>>
+      <<lanSwitch 'You open the door. Remy hands Wren a coat on the way in.<br>“You can hang that up yourself, boss. I finished work two hours ago.” Wren slips the coat back over Remy’s shoulders.' '你打开门。雷米进屋时顺手把外套递给伦恩。<br>“您自己挂吧，老板。我下班都两个钟头了。”伦恩又把外套披回雷米肩上。'>>
+    <<case 'glass'>>
+      <<lanSwitch 'Wren peels a banknote off a roll. “Before I forget. I owe you for that last hand.”<br>“You’ve paid me,” you say.<br>“Then come upstairs and show me where you put it.” Wren takes your arm. At the top of the stairs <<nnpc_he "Wren">> whispers, <span class="teal">“I’ll have that back, if you don’t mind.”</span>' '伦恩抽出一张钞票。“差点忘了。上回打牌输给你的。”<br>“你给过了呀。”<br>“放哪儿了？走，上楼找找去。”伦恩挽起你的胳膊。刚上完楼梯，耳边就响起一句悄悄话。<span class="teal">“这张能还我了吧？”</span>'>>
+    <<case 'wait'>>
+      <<lanSwitch '“Could Wren take another job while the cart’s waiting?” you ask.<br>“Certainly not.”<br>“Then who’s hired it?”' '“等着装车的时候，伦恩能去接别人的活儿吗？”你问。<br>“当然不行。”<br>“那这段工夫，是谁雇了这辆车？”'>><br>
+      <<lanSwitch 'Remy sets down <<nnpc_his "Remy">> cup. “Half pay. From the time I ask you to be there.”<br>Under the table, <span class="teal">Wren squeezes your knee.</span>' '雷米放下杯子。“从我叫你来的时候算起。等着装车的工夫，算半份工钱。”<br>桌子底下，<span class="teal">伦恩轻轻捏了捏你的膝盖。</span>'>>
+    <<case 'seat'>>
+      <<lanSwitch '“What’s wrong with your chair?” Remy asks.<br>“I want to sit by the door.”<br>Remy glances at your glass, then at Wren. Wren takes a drink. After a moment Remy moves, taking the cushion along.' '“你那把椅子怎么了？”雷米问。<br>“我想挨着门坐。”<br>雷米看了看你的杯子，又看看伦恩。伦恩喝了口酒。过了一会儿，雷米站起身，把坐垫也一块儿带走了。'>>
+    <<case 'yard'>>
+      <<lanSwitch '“Fine. Come and see me at the stables before we load up,” Remy tells Wren.<br>“I’ll be there.” As Remy turns to poke the fire, Wren leans over to you. “Think I’ll get paid for that bit?”' '“好。明天装车前来马厩找我。”雷米对伦恩说。<br>“一定到。”趁着雷米转身拨火，伦恩凑过来问你。“你说，明天去谈工钱的这段工夫，算不算工钱？”'>>
+  <</switch>><br><br>
+  <<if _talk.data is 'glass'>>
+    <<lanLink ['Next', '继续'] 'Deadwood Reblooms Property Landing'>><</lanLink>><<exit>>
+  <</if>>
+<</if>>
+<<getouticon>><<lanLink ['Back to the sitting room', '回起居室'] 'Deadwood Reblooms Property Home'>><</lanLink>>

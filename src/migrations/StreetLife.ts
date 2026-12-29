@@ -2,8 +2,7 @@ type Due = { stage: string; fee: number } | null;
 type OldStreet = {
   stories: Record<'landry' | 'wren' | 'mickey', { stage: number }>;
   jobs: { active: Due };
-  smoke_bombs?: number;
-  bounties: { active: Due; cooperating: boolean; completedTypes?: string[]; completed_types?: string[] };
+  bounties: { active: Due; cooperating: boolean; completedTypes?: string[] };
   races: { played: Partial<Record<'novice' | 'open', number>>; watched: number };
   smuggler_pub: { cards: { mode: string | null; holdem: { joined: boolean; seats: { stack: number }[] } } };
   heist: {
@@ -16,21 +15,20 @@ type OldStreet = {
   };
 };
 
-// 需要早于原版 backComp。已有街头记录的档停用模块后也能交给原版审判。
+// 0.5.14.7 新档的罪行已分类，缺标时 backComp 会按旧数值重建，清空尚未处理的案底。
 export function preserveCrime(): void {
-  if (V.StreetLife && V.objectVersion && V.crime?.events) V.objectVersion.crime ??= 1;
+  if ((V.StreetLife || V.Transport) && V.objectVersion && V.crime?.events) V.objectVersion.crime ??= 1;
 }
 
 export default function convertStreetLife(): void {
   if (!V.StreetLife || !('stories' in V.StreetLife)) return;
-  const { stories, jobs, bounties, heist, smuggler_pub, races, smoke_bombs } = V.StreetLife as unknown as OldStreet;
+  const { stories, jobs, bounties, heist, smuggler_pub, races } = V.StreetLife as unknown as OldStreet;
 
   // 只结清已交货的报酬、已定的个人分成和桌上未下注的筹码。
   if (jobs.active?.stage === 'settlement') V.money += jobs.active.fee;
   if (bounties.active?.stage === 'settlement') {
     const { fee } = bounties.active;
-    const completed = bounties.completed_types ?? bounties.completedTypes;
-    V.money += fee + (bounties.cooperating && completed?.length === 12 ? Math.floor((fee * 15) / 100) : 0);
+    V.money += fee + (bounties.cooperating && bounties.completedTypes?.length === 12 ? Math.floor((fee * 15) / 100) : 0);
   }
   if (heist.stage === 'settlement' && !heist.settled) {
     const { outcome, campaign, shares } = heist;
@@ -59,7 +57,6 @@ export default function convertStreetLife(): void {
     reputation,
     races: { completed, wins, earned, fees }
   } = V.StreetLife;
-  if (smoke_bombs !== undefined) ammo.smoke = smoke_bombs;
   const stage = stories.mickey.stage === 4 ? 'done' : stories.wren.stage === 4 ? 'mickey' : stories.landry.stage === 4 ? 'wren' : 'offer';
   const { played, watched } = races;
   const night = Math.max(played.novice ?? -1, played.open ?? -1, watched);

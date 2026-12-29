@@ -13,6 +13,8 @@ export default function Transport(core: typeof maplebirch): void {
   core.dynamic.State.add('gate', 'deadwood-reblooms-transport-return', {
     action: () => {
       liner.update(true);
+      const { taxi } = transport;
+      if (taxi.active && V.passage !== taxi.passage) taxi.close();
       const trip = transport.state?.trip;
       if (trip && V.passage !== (trip.kind === 'drive' ? transport.drive.passage : transport.roadside.passage)) transport.state.trip = null;
     }

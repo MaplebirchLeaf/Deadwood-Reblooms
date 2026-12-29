@@ -60,18 +60,6 @@ export default class StreetLife implements Module {
       if (source === 'backComp') convertStreetLife();
       this.core.utils.fill(V, { StreetLife: this.defaults });
     });
-    this.core.npc.add({ nam: 'Wren' }, { important: () => C.npc.Wren.trust > 0 });
-    this.core.npc.addStats({
-      trust: {
-        position: 1,
-        name: () => lanSwitch('Trust', '信任'),
-        value: () => T.npcData.trust,
-        maxValue: 300,
-        activeIcon: 'img/misc/icon/wren/trust.png',
-        color: 'gold',
-        requirements: () => T.npcData.nam === 'Wren' && !(V.ivoryWraith.mimic.pcSawThrough && V.ivoryWraith.mimic.npc === 'Wren')
-      }
-    });
     this.debug.register();
   }
 
@@ -100,7 +88,8 @@ export default class StreetLife implements Module {
       !!V.StreetLife.bounty ||
       this.freight.escorting ||
       !!V.StreetLife.shift ||
-      ['load', 'cart', 'people', 'cargo', 'both'].includes(V.StreetLife.stage)
+      ['load', 'cart'].includes(V.StreetLife.stage) ||
+      this.jobs.moved
     );
   }
 

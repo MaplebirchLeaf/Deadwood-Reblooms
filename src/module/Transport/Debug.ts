@@ -10,6 +10,7 @@ export default class TransportDebug {
     if (!Debug.testing('Transport')) return;
     if (this.scene === 'freight' && load) return 'load';
     if (this.scene === 'road') return 'crates';
+    if (this.scene.startsWith('patrol')) return 'police';
   }
 
   public get drive() {
@@ -37,6 +38,12 @@ export default class TransportDebug {
         ['Buy a bicycle', '购物中心买车', 'bicycle'],
         ['Buy a motor vehicle', '丰收街车行', 'motors'],
         ['Driving school', '麋鹿街驾校', 'school'],
+        ...(this.transport.core.get('Equipment') ? [['Phone · Book a taxi', '手机 · 叫车', 'cab']] : []),
+        ['Taxi desk · Register', '出租车 · 司机登记', 'taxi'],
+        ['Taxi shift · Fleet car', '出租车 · 车行配车', 'taxi-fleet'],
+        ['Taxi shift · Midnight', '出租车 · 私家车夜班', 'taxi-night'],
+        ['Driving without a licence · Police check', '无证驾驶 · 警方临检', 'patrol'],
+        ['Driving without a licence · Wanted', '无证驾驶 · 遭到通缉', 'patrol-wanted'],
         ['Two identical cars', '同款车分开停放', 'cars'],
         ['Give Robin a lift to school', '开车送罗宾上学', 'ride-school'],
         ['Pick Robin up on Oxford Street', '牛津街接罗宾放学', 'ride-home'],
@@ -111,7 +118,7 @@ export default class TransportDebug {
     const { routes, garage, defaults, core } = this.transport;
     this.scene = scene;
     const passages = new RegExp(
-      `^(?:Deadwood Reblooms (?:Transport|Orchard).*|Deadwood Reblooms (?:Property (?:Home|Bedroom)|Finance Blackjack(?: Rules)?)|Robin Walk|Robin's Room Entrance|School Front Courtyard|Orphanage|Temple|Sydney Gifts Reconsider|Shopping Centre|Farm Work|Docks|Mer Pier|Beach|Rocks|Sea Rocks|Sea Beach|Rocks Pool|Island(?: .*)?|Balloon (?:Decline|Robin Response)|${routes.passages.join('|')})$`
+      `^(?:Deadwood Reblooms (?:Transport|Orchard).*|Deadwood Reblooms (?:Property (?:Home|Bedroom)|Finance Blackjack(?: Rules)?)|Hospital Arrest Journey|Robin Walk|Robin's Room Entrance|School Front Courtyard|Orphanage|Temple|Sydney Gifts Reconsider|Shopping Centre|Farm Work|Docks|Mer Pier|Beach|Rocks|Sea Rocks|Sea Beach|Rocks Pool|Island(?: .*)?|Balloon (?:Decline|Robin Response)|${routes.passages.join('|')})$`
     );
     const countryside = core.get('Countryside');
     const entry = countryside && ['fleet', 'freight', 'damaged', 'ruined'].includes(scene) ? countryside.debug.prepare('orchard-contract', { module: 'Transport', passages }) : null;
@@ -162,9 +169,9 @@ export default class TransportDebug {
       return 'Docks';
     }
     const ship = scene.startsWith('ship-');
-    const midnight = ['midnight', 'launch', 'angling', 'ship-night', 'ship-ghost', 'ship-prison'].includes(scene);
+    const midnight = ['midnight', 'taxi-night', 'launch', 'angling', 'ship-night', 'ship-ghost', 'ship-prison'].includes(scene);
     const hour = scene === 'ship-guests' ? 17 : ship ? 14 : scene === 'pier' ? 9 : 10;
-    const date = new DateTime(Time.year + 1, 6, 12, midnight ? 23 : hour, midnight ? 59 : 0);
+    const date = new DateTime(Time.year + 1, 6, 12, midnight ? 23 : hour, scene === 'taxi-night' ? 54 : midnight ? 59 : 0);
     if (scene === 'ship-duo-ghost') Debug.date(new DateTime(Time.year + 1, 7, 31, 19, 15));
     else if (scene.startsWith('ship-duo')) Debug.date(new DateTime(Time.year + 1, 6, 12, scene === 'ship-duo' ? 17 : 18, 30));
     else if (scene === 'ship-guests') Debug.date(date.addDays((9 - date.weekDay) % 7));
@@ -184,6 +191,21 @@ export default class TransportDebug {
     });
     delete V.nextPassage;
     delete V.nextPassageCheck;
+    if (scene === 'cab' || scene.startsWith('taxi')) {
+      if (core.get('Equipment')) V.Equipment.phone.owned = true;
+      if (scene === 'cab') {
+        V.Equipment.phone.threads = { 'Town Taxis': [{ topic: 'number', at: Time.date.timeStamp }] };
+        V.Equipment.phone.calls = {};
+        return 'Domus Street';
+      }
+      V.Transport.school.motor_vehicle.licensed = true;
+      V.Transport.taxi.registered = scene !== 'taxi';
+      if (scene === 'taxi-fleet') return 'Deadwood Reblooms Transport Taxi';
+      const night = scene === 'taxi-night';
+      garage.add('saloon', night ? 'domus' : 'harvest');
+      garage.add('saloon', 'harvest');
+      return night ? 'Domus Street' : 'Deadwood Reblooms Transport Taxi';
+    }
     if (['liner', 'angling', 'fleet-sea', 'ship-bay'].includes(scene)) {
       V.worn.handheld = clone(setup.clothes.handheld.find((item: { name: string }) => item.name === 'fishing rod'));
       V.foodstuff.baitfish.amount = 10;
@@ -229,6 +251,13 @@ export default class TransportDebug {
     }
     if (scene === 'school') return 'Deadwood Reblooms Transport School';
     if (scene === 'bicycle') return 'Deadwood Reblooms Transport Bicycle';
+    if (scene.startsWith('patrol')) {
+      core.SugarCube.Wikifier.wikifyEval('<<crimeClear "all">>');
+      if (scene === 'patrol-wanted') core.SugarCube.Wikifier.wikifyEval('<<crimeUpFlat 1200 "thievery">>');
+      V.money = this.transport.price(this.transport.roadside.fine);
+      garage.add('saloon', 'domus');
+      return 'Domus Street';
+    }
     V.Transport.school.motor_vehicle.licensed = true;
     V.Transport.school.motorcycle.licensed = true;
     if (scene === 'traits') {
@@ -308,7 +337,7 @@ export default class TransportDebug {
     V.robin.rent.missedPayments = 0;
     V.daily.robin.wentOnOuting = false;
     if (scene === 'ride-pair') return this.household(['Robin', 'Sydney']);
-    if (scene === 'ride-rain') Weather.set('rain', true, 90);
+    if (scene === 'ride-rain') Weather.set('heavyPrecipitation', true, 90);
     if (scene === 'ride-home') {
       garage.add('saloon', 'oxford');
       return 'Oxford Street';

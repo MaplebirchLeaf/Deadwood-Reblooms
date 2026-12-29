@@ -1,0 +1,40 @@
+:: Deadwood Reblooms Remy Gift Widgets [widget]
+
+<<widget 'deadwood-reblooms-remy-gift'>>
+  <<if Time.weekDay isnot 5 or Time.hour isnot 12 or $replayScene or $statFreeze or $frozenValues>><<exit>><</if>>
+  <<set $_court to maplebirch.get('Romance')?.courtship>>
+  <<if !$_court?.together('Remy') or !$_court.remy.open or !maplebirch.get('DeadwoodReblooms').link('Livestock Job Obey')>><<exit>><</if>>
+  <<if $passage is 'Livestock Barn' and (Time.month is 12 or Time.month lte 3) and !$livestock.winter.exam>><<exit>><</if>>
+  <<if maplebirch.npc.memory('Remy').recall('deadwood-reblooms:remyGift')?.id is Time.date.midnight.timeStamp>><<exit>><</if>>
+  <span id='deadwood-reblooms-remy-gift'>
+    <<if $passage is 'Livestock Barn'>>
+      <<lanSwitch 'A farmhand brings over a small pillow. “For this one?”<br>“Did I ask for two?” Remy holds it out to you.' '农场工人拿来一只小枕头。“就给这一个？”<br>“我让你拿两个了？”雷米把枕头递到你面前。'>>
+    <<else>>
+      <<lanSwitch 'Remy notices you looking at the daisy in <<his>> buttonhole. “A pupil gave it to me.” <<He>> plucks it out. “Want it?”' '雷米注意到你在看那朵别在衣襟上的雏菊。“学员送的。”<<He>>把花摘了下来。“你要？”'>>
+    <</if>><br><br>
+    <<lanLink `$passage === 'Livestock Barn' ? ['Try the pillow', '枕上去试试'] : ['Nod', '点头']`>>
+      <<if maplebirch.npc.memory('Remy').record('deadwood-reblooms:remyGift', true, Time.date.midnight.timeStamp)>>
+        <<stress -6>><<run updateMoment('maplebirch', 'stress')>>
+        <<replace '#deadwood-reblooms-remy-gift'>>
+          <<if $passage is 'Livestock Barn'>>
+            <<lanSwitch 'You rest your cheek on the pillow. It smells of clean linen. “Put it in this one’s cell,” Remy tells the farmhand. “Change the straw while you’re there.”' '你把脸贴上去，枕套有股刚洗过的清香。“放到它的隔间里。”雷米吩咐工人，“顺便把干草换了。”'>>
+          <<else>>
+            <<lanSwitch 'Remy tucks the daisy behind your ear. A farmhand reaches for the leash. “Leave this one to me.”' '雷米把雏菊别在你耳后。工人伸手来接牵绳，雷米没松手。“这个我亲自带。”'>>
+          <</if>>
+        <</replace>>
+      <</if>>
+    <</lanLink>><<lstress>><br>
+    <<lanLink ['Shake your head', '摇头']>>
+      <<if maplebirch.npc.memory('Remy').record('deadwood-reblooms:remyGift', false, Time.date.midnight.timeStamp)>>
+        <<run updateMoment('maplebirch')>>
+        <<replace '#deadwood-reblooms-remy-gift'>>
+          <<if $passage is 'Livestock Barn'>>
+            <<lanSwitch '“Take it back.” Remy waves the farmhand away.' '“拿回去。”雷米挥手打发走了工人。'>>
+          <<else>>
+            <<lanSwitch 'Remy puts the daisy back in <<his>> buttonhole.' '雷米把雏菊别回衣襟上。'>>
+          <</if>>
+        <</replace>>
+      <</if>>
+    <</lanLink>>
+  </span><br><br>
+<</widget>>

@@ -138,10 +138,12 @@ export default class Loan {
         if (bank.loan_missed_payments >= 2) {
           const remaining = bank.loan_debt - this.finance.market.realisePledge(bank.loan_debt, day);
           if (remaining > 0) this.finance.collection.add(remaining, 'bank', day);
+          this.finance.notify?.({ day, topic: 'loan', data: { scheduled, paid, remaining } });
           this.clear(bank);
           return;
         }
       }
+      this.finance.notify?.({ day, topic: 'loan', data: { scheduled, paid } });
       bank.loan_next_payment_day = Loan.next(day, bank.loan_due_day);
     }
     if (bank.loan_debt === 0) this.clear(bank);

@@ -6,6 +6,10 @@ export default function RealEstate(maplebirch: typeof window.maplebirch): void {
   maplebirch.tool.macro.before('farm_cottage_options', function () {
     new maplebirch.SugarCube.Wikifier(this.output, "<<deadwood-reblooms-rural-invite 'Alex'>><<deadwood-reblooms-rural-entry>>");
   });
+  maplebirch.tool.macro.before('smuggler_pub_wren', function () {
+    const wren = maplebirch.get('Romance')?.courtship.wren;
+    if (wren?.free && wren.remaining >= 30) new maplebirch.SugarCube.Wikifier(this.output, "<<deadwood-reblooms-property-invitation-link 'Wren' 'Smuggler Pub Wren'>>");
+  });
   const realEstate = maplebirch.get('Finance')!.realEstate;
   const mirrors = maplebirch.get('Breakthroughs')?.mirrors;
   for (const property of realEstate.properties) {
@@ -29,6 +33,8 @@ export default function RealEstate(maplebirch: typeof window.maplebirch): void {
   // 这些原版 Passage 能与 NPC 当面交谈。课堂入口还需由原版出勤状态与考试阶段筛选。
   maplebirch.tool.addTo(
     'BeforeLinkZone',
+    { widget: "deadwood-reblooms-rural-invite 'Remy'", passage: 'Riding School' },
+    { widget: "deadwood-reblooms-property-invitation-link 'Mason' 'Mason Pond'", passage: ['Mason Beside Pond', 'Mason In Pond', 'Mason Pond Chat', 'Mason Pond Flirt'] },
     { widget: "deadwood-reblooms-property-invitation-link 'Whitney'", passage: 'Maths Lesson' },
     { widget: "deadwood-reblooms-property-invitation-link 'Kylar'", passage: ['English Lesson', 'English Classroom'] },
     { widget: "deadwood-reblooms-property-invitation-link 'Sydney'", passage: ['Science Lesson', 'English Classroom'] },
@@ -91,20 +97,6 @@ export default function RealEstate(maplebirch: typeof window.maplebirch): void {
       'Gwylan Widgets': [{ src: '<<gwylanOptionsService>>', applybefore: "<<deadwood-reblooms-rural-invite 'Gwylan'>>", expected: 1 }],
       'Widgets Kylar': [{ src: '<<if _lewdIdea>>', applybefore: '<<deadwood-reblooms-property-invitation-menu>>\n\t\t', expected: 1 }],
       'Widgets Whitney': [{ src: '<<if !_noOptions>>', applyafter: '\n\t\t\t<<deadwood-reblooms-property-invitation-menu>>', expected: 1 }],
-      'Widgets Mason': [
-        {
-          srcmatch: /<<socialiseicon>>(?=<<link \[\[[^|\]\r\n]+\|Mason Pond Chat\]\]>>)/,
-          applybefore: "<<deadwood-reblooms-property-invitation-link 'Mason' 'Mason Pond'>>\n\t\t",
-          expected: 1
-        }
-      ],
-      'Wren Widgets': [
-        {
-          srcmatch: /<<link \[\[[^|\]\r\n]+\|Smuggler Pub Wren Chat\]\]>>/,
-          applybefore: "<<deadwood-reblooms-property-invitation-link 'Wren' 'Smuggler Pub Wren'>>\n\t",
-          expected: 1
-        }
-      ],
       'Widgets Wardrobe': [
         {
           src: '<<case "Farm Wardrobe">>',

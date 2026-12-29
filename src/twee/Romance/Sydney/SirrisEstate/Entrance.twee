@@ -17,11 +17,7 @@
 
 <<widget 'deadwood-reblooms-sirris-estate-evening-check'>>
   <<sydneySchedule>>
-  <<set _can_arrange_sirris_visit to $Romance.sydney.estate.access
-    and isLoveInterest('Sydney')
-    and _sydney_working
-    and maplebirch.get('Romance').sydney.visitChange.free
-    and !(maplebirch.get('Finance')?.realEstate.outings.live and $Finance.real_estate.outings.plan?.name is 'Sydney')
+  <<set _can_arrange_sirris_visit to maplebirch.get('Romance').sydney.visitChange.free
     and !$replayScene and !$statFreeze and !$combat and !$possessed
     and !$nextPassage and !$nextPassageCheck and !$eventforced
     and $stress lt $stressmax
@@ -54,9 +50,7 @@
   <<elseif _can_arrange_sirris_visit>>
     <<socialiseicon 'ask'>><<lanLink ["Ask Sydney to visit Sirris's house tonight (0:10)", '约悉尼今晚回西里斯家 (0:10)'] 'Deadwood Reblooms Sirris Estate Evening Invitation'>>
       <<deadwood-reblooms-sirris-estate-evening-check>>
-      <<if _can_arrange_sirris_visit>>
-        <<set $Romance.sydney.estate.visit_day to Time.days>>
-        <<unset $Romance.sydney.estate.visit_change>>
+      <<if _can_arrange_sirris_visit and maplebirch.get('Romance').sydney.visitChange.arrange()>>
         <<pass 10>>
       <</if>>
     <</lanLink>><br>
@@ -288,6 +282,7 @@
     <<set _visit_estate to $Romance.sydney.estate>>
     <<if maplebirch.get('Romance').sydney.estateVisitActive and !_sydney_today.met and !$replayScene and !$statFreeze and !$frozenValues>>
       <<set _kept_visit to maplebirch.get('Romance').sydney.visitChange.rescheduled, _sydney_today.met to true>>
+      <<run maplebirch.get('Equipment')?.phone.agenda.attend('Sydney')>>
     <</if>>
     <<if _kept_visit>>
       <<unset _visit_estate.visit_change>>

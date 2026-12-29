@@ -1,0 +1,220 @@
+:: Deadwood Reblooms Mason Widgets [widget]
+
+<<widget 'deadwood-reblooms-mason-status'>>
+  <br><span class="purple"><<lanSwitch 'Reservations:' '顾虑：'>></span><<if maplebirch.get('Romance').courtship.mason.reserved is 'tell'>>
+    <<lanSwitch ' Mason heard you tell the class about the pond.' '梅森听见你把池塘的事告诉了同学。'>>
+  <<else>>
+    <<lanSwitch ' Mason caught you laughing along with the others.' '梅森听见你跟同学一起笑话<<nnpc_him "Mason">>。'>>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-mason-pool'>>
+  <<set $_court to maplebirch.get('Romance').courtship>>
+  <<if !Time.schoolDay or Time.hour isnot 14 or Time.minute isnot 59 or $exposed gt 0 or $replayScene or $statFreeze or $frozenValues or !$_court.known('Mason') or !maplebirch.get('DeadwoodReblooms').link('School Boy Changing Room')>><<exit>><</if>>
+  <<set $_event to maplebirch.npc.memory('Mason').recall('deadwood-reblooms:pool')>>
+  <<if $_event>>
+    <<if $_court.mason.reserved is 'tell'>>
+      <<lanSwitch 'A student calls out, “Going for a swim tonight?” Mason hands the last of the towels to someone else and disappears into the office.' '“今晚还去游泳吗？”一个学生冲梅森喊道。梅森把剩下的毛巾塞给旁边的人，转身进了办公室。'>><br><br>
+    <<elseif $_court.mason.reserved is 'laugh'>>
+      <<lanSwitch 'Someone tries the impression again. Mason turns away to stack the floats.' '又有人学起梅森说话。梅森背过身去收拾浮板。'>><br><br>
+      <<socialiseicon>><<lanLink ['Tell them to give it a rest', '叫他们别闹了'] 'Deadwood Reblooms Mason Pool'>><<run maplebirch.get('Romance').courtship.mason.pool('clear')>><</lanLink>><br><br>
+    <</if>>
+    <<exit>>
+  <</if>>
+  <<lanSwitch '“Walk, please! Walk!” A student with a towel round their neck does an uncanny impression of Mason. “If you want to go fast, get back in the water!”' '“慢点走！慢点！”一个学生往脖子上搭了条毛巾，学梅森说话，学得还真像。“要比快就下水去比！”'>><br>
+  <<lanSwitch 'Mason comes up behind the little group, an armful of towels under <<nnpc_his "Mason">> chin.' '梅森抱着一摞高得快抵到下巴的毛巾，走到那群学生身后。'>><br><br>
+  <<icon 'romance/towels.png'>><<lanLink ['Take some of the towels', '替梅森接过几条毛巾'] 'Deadwood Reblooms Mason Pool'>><<run maplebirch.get('Romance').courtship.mason.pool('help')>><</lanLink>><br>
+  <<socialiseicon>><<lanLink ['Laugh along', '跟着笑'] 'Deadwood Reblooms Mason Pool'>><<run maplebirch.get('Romance').courtship.mason.pool('laugh')>><</lanLink>><br>
+  <<socialiseicon>><<lanLink ['Tell them where Mason goes to swim', '说出梅森平常去哪儿游泳'] 'Deadwood Reblooms Mason Pool'>><<run maplebirch.get('Romance').courtship.mason.pool('tell')>><</lanLink>><br><br>
+<</widget>>
+
+<<widget 'deadwood-reblooms-mason-spring'>>
+  <<set $_memory to maplebirch.npc.memory('Mason'), $_date to $_memory.recall('deadwood-reblooms:date')>>
+  <<if $_memory.has('deadwood-reblooms:dating') and $_date?.id is Time.date.midnight.timeStamp and $_date.data is 'shelter'>>
+    <<lanSwitch 'Halfway up the steps, you find a leaf stuck to your head. Mason points to <<his>> hair. <span class="teal">You’ve got a matching pair.</span>' '上台阶时，你才摸到头顶粘着片树叶。梅森指了指自己的头发。<span class="teal">巧了，一人一片。</span>'>><br><br>
+  <<elseif $mason_pond gte 1 and $_memory.recall('deadwood-reblooms:dating')?.at gte Time.date.midnight.timeStamp>>
+    <<if $mason_pond gte 5>>
+      <<lanSwitch 'You call after Mason. “We got our spring!” <<He>> nearly trips over the kerb. “You did? How deep is it?”' '“我们院子里也有泉水了！”你冲梅森喊。<<He>>险些绊在马路牙子上。“真的？水有多深？”'>><br>
+      <<lanSwitch '“Deep enough to get your feet wet.”<br>“Oh.” <<He>> thinks it over. “Well, I suppose we could paddle.”' '“够泡脚的。”<br>“哦。”<<He>>想了想。“那……什么时候让我也试试？”'>>
+    <<else>>
+      <<lanSwitch 'A bus rattles past. In the quiet that follows, you hear a trickle of water under the grating. Mason looks back and points at the ground. “Hear it?”' '一辆公交车轰隆隆地开过去，街上静下来，你听见脚下的铁篦子底下有流水声。梅森回过头，指了指地面。“听见了吧？”'>>
+    <</if>><br><br>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-mason'>>
+  <<set $_court to maplebirch.get('Romance').courtship>>
+  <<if $_court.met('Mason')>><<exit>><</if>>
+  <<set $_offer to $_court.offer('Mason'), $_reserved to $_court.mason.reserved>>
+  <<if $passage is 'Lake Depths Ice'>>
+    <<lanSwitch 'A gloved hand breaks the surface. Mason pushes <<nnpc_his "Mason">> mask up and blinks at you.' '一只戴着手套的手探出水面。梅森把潜水镜推上额头，朝你眨了眨眼。'>><br>
+    <<if Memories.Mason.has('letPcDiveUnderIce')>>
+      <<lanSwitch '“Going down? There’s a shoal just under the dock. I’ll get out of your way.”' '“要下去吗？栈桥底下有一大群鱼。我给你让点地方。”'>>
+    <<else>>
+      <<lanSwitch '“Careful, please.” <<nnpc_He "Mason">> keeps a hand on the ice between you and the hole. “It was hard enough getting you out the first time.”' '“小心点。”梅森把手撑在你和冰洞之间。“头一回把你捞上来就够费劲的了。”'>>
+    <</if>><br><br>
+    <<walkicon>><<deadwood-reblooms-visit 'Mason' `$_offer ? 'ask' : 'visit'` `['Walk towards shore with Mason (0:12)', '和梅森一起往岸边走 (0:12)']` 12>><<exit>>
+  <</if>>
+  <<run $_court.meet('Mason', $_offer ?? 'visit')>>
+  <<if maplebirch.get('Equipment')?.phone.agenda.accepted('Mason') is 'Mason-' + Time.date.midnight.timeStamp and $phase is 'beside'>>
+    <<lanSwitch 'You shift on the rock. Mason reaches over to tug a dry corner of the towel under you. “Better?”' '你在石头上挪了挪。梅森伸手把毛巾还干着的一角拉到你身下。“好些了吗？”'>><br><br>
+  <</if>>
+  <<if $_reserved>>
+    <<socialiseicon>><<lanLink ['Bring up what happened at the pool', '谈起游泳课上的事'] 'Deadwood Reblooms Company Mason'>><</lanLink>><br>
+  <<elseif $_offer is 'commit'>>
+    <<socialiseicon>><<lanLink ['Ask where you stand', '问梅森怎么看你们的关系'] 'Deadwood Reblooms Company Mason'>><</lanLink>><br>
+  <<elseif $_offer>>
+    <<walkicon>><<lanLink ['Ask Mason out', '约梅森出去'] 'Deadwood Reblooms Company Mason'>><</lanLink>><br>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-mason-finish'>>
+  <<if $phase is 'ice'>>
+    <<lanLink ['Next', '继续'] 'Lake Shallows Ice'>><<unset $phase>><<endevent>><</lanLink>>
+  <<else>>
+    <<mason_actions>>
+  <</if>>
+<</widget>>
+
+:: Deadwood Reblooms Mason Pool
+<<effects>>
+<<switch maplebirch.npc.memory('Mason').recall('deadwood-reblooms:pool')?.data>>
+  <<case 'help'>>
+    <<lanSwitch 'You take half the pile. The student spots Mason and starts to run. “Walk, please!” the two of you call out at once.<br>Mason laughs into the towels.' '你接过一半毛巾。那学生一看见梅森，掉头就跑。“慢点走！”你和梅森异口同声地喊道。<br>梅森把脸埋进毛巾里，笑出了声。'>>
+  <<case 'laugh'>>
+    <<lanSwitch 'You’re still laughing when Mason hands you a towel. “Do I really sound like that?” <<nnpc_He "Mason">> hurries on before you can answer.' '梅森把毛巾递给你时，你还在笑。“我说话真是那样的？”没等你回答，<<nnpc_he "Mason">>已经走远了。'>>
+  <<case 'tell'>>
+    <<lanSwitch '“You should see where Mason goes after school. Follow the stream by the waterfall and…”' '“你们知道梅森下了课去哪儿吗？顺着瀑布旁边的小溪往上走……”'>><br>
+    <<lanSwitch '“Please don’t.” You hadn’t realised Mason was right behind you. The others start asking when you’ll take them there. <span class="purple">Mason puts down the towels and leaves.</span>' '“别说了，行吗？”你这才发现梅森就站在你身后。其他人七嘴八舌地问你什么时候带他们去。<span class="purple">梅森搁下毛巾，走了。</span>'>>
+  <<case 'clear'>>
+    <<lanSwitch '“Give it a rest.” You take the float from the student’s hands and pass it to Mason.<br>“Thanks,” <<nnpc_he "Mason">> says. <<nnpc_He "Mason">> waits for the others to leave. “I did sound a bit like that, didn’t I?”' '“行了，别学了。”你从那学生手里接过浮板，递给梅森。<br>“谢谢。”梅森等他们走远了才问你，“我说话还真有点像那样，对吧？”'>>
+<</switch>><br><br>
+<<destinationpoolchangingroom>>
+
+:: Deadwood Reblooms Company Mason
+<<effects>>
+<<set _court to maplebirch.get('Romance')?.courtship, _scene to _court?.scene('Mason'), _memory to maplebirch.npc.memory('Mason')>>
+<<if $passagePrev is 'Lake Depths Ice'>>
+  <<set $phase to 'ice'>><<npc Mason>><<person1>>
+  <<lanSwitch 'Mason pulls <<his>> boots on over <<his>> wetsuit. By the time you reach the shallows, <<he>> has to stop and empty them.' '梅森没脱潜水服，直接把靴子套了上去。走到浅水区，<<he>>就不得不停下来脱靴子往外倒水。'>><br><br>
+<</if>>
+<<if !_scene>>
+  <<getouticon>><<lanLink ['Leave', '离开'] `$phase is 'ice' ? 'Lake Shallows Ice' : 'Lake Waterfall'`>><<unset $phase>><<endevent>><</lanLink>><<exit>>
+<</if>>
+<<if _scene is 'visit'>>
+  <<if _court.mason.reserved is 'tell'>>
+    <<lanSwitch '“How much did you tell them?” Mason blurts out. “Sorry. I keep thinking one day I’ll go for a swim and the whole class will be there.”' '“你跟他们说了多少？”梅森脱口问道。“对不起。我老在想，万一哪天我去游泳，发现全班都在那儿……”'>><br><br>
+    <<lanLink ['Apologise for giving the place away', '为说出池塘的位置道歉'] 'Deadwood Reblooms Company Mason Together'>><<run maplebirch.get('Romance').courtship.mason.pool('sorry')>><</lanLink>><br>
+  <<elseif _court.mason.reserved is 'laugh'>>
+    <<lanSwitch '“I know I say it a lot,” Mason says. “I’ve seen what happens when someone slips on those tiles.”' '“我知道这话我说了不少遍了。”梅森说。“有人在那地砖上摔过一跤。我亲眼看着的。”'>><br><br>
+    <<lanLink ['Explain what made you laugh', '告诉梅森你当时在笑什么'] 'Deadwood Reblooms Company Mason Together'>><<run maplebirch.get('Romance').courtship.mason.pool('clear')>><</lanLink>><br>
+  <<else>>
+    <<lanSwitch 'Mason tips a little fish out of the second boot. You watch it wriggle in <<his>> palm for a moment before <<he>> slips it back through a crack in the ice.' '第二只靴子里还倒出条小鱼。你看着它在梅森掌心里扑腾了两下，梅森把手贴到冰缝边，让它溜回水里。'>><br><br>
+    <<deadwood-reblooms-mason-finish>><<exit>>
+  <</if>>
+  <<lanLink ['Change the subject', '岔开话题'] 'Deadwood Reblooms Company Mason Later'>><</lanLink>><<exit>>
+<</if>>
+<<set _friends to _memory.has('deadwood-reblooms:friends'), _last to _memory.recall('deadwood-reblooms:date')?.data>>
+<<if _scene is 'commit'>>
+  <<if _friends>>
+    <<lanSwitch '“When I said I wanted to be friends…”<br>“I remember.” Mason looks down. “Oh. Have you changed your mind?”' '“上次我说想跟你做朋友……”<br>“我记得。”梅森低下头。“啊，你改主意了？”'>>
+  <<else>>
+    <<lanSwitch '“Are we going out?” you ask.<br>“I hope so. I mean, I’d like to.” Mason rubs the back of <<his>> neck. “I’ve been trying to ask you that since last time.”' '“咱俩算是在交往吗？”你问。<br>“我希望是。呃，我是说，我想跟你交往。”梅森揉了揉后颈。“上回分开的时候我就想问你了。”'>>
+  <</if>><br><br>
+  <<agreeicon>><<lanLink ['Tell Mason you want to be together', '答应和梅森交往'] 'Deadwood Reblooms Company Mason Together'>><<run maplebirch.get('Romance').courtship.decide('Mason','yes')>><</lanLink>><br>
+<<else>>
+  <<if _friends>>
+    <<lanSwitch '“I’d like to go on a date with you. If you still want to.”<br>“Oh! I thought you…” Mason catches <<himself>>. “Yes, I’d like that.”' '“如果你还愿意的话，我想跟你约会。”<br>“啊！我以为你……”梅森顿了顿。“好啊，我很乐意。”'>><br><br>
+  <<elseif !_last>>
+    <<lanSwitch '“Would you show me the path round the lake?” you ask.<br>“Of course. You go past the waterfall and…”<br>“I meant, would you come with me? On a date?”<br>“Oh!” Mason goes pink. “Yes. That would be lovely.”' '“你能带我绕湖走走吗？”你问。<br>“当然。过了瀑布，往……”<br>“我是说，你愿意跟我一起去吗？就咱俩，约个会。”<br>“哦！”梅森脸红了。“好啊。”'>><br><br>
+  <</if>>
+  <<set _frozen to $phase is 'ice' or Weather.isFrozen('lake')>>
+  <<if _frozen>>
+    <<lanSwitch '“I know a good spot on the bank. You can see right through the ice there.”' '“我知道岸边有个地方，隔着冰都能看清水底。”'>><br><br>
+  <<else>>
+    <<if _last is 'shelter'>>
+      <<lanSwitch '“I’ve found us a better spot,” Mason says. “No trees overhead.” <<He>> brushes a leaf off the face of <<his>> watch.' '“我找了个更好的地方。”梅森说，“头顶上没树。”<<He>>拂去表盘上的一片叶子。'>>
+    <<elseif _last is 'bank'>>
+      <<lanSwitch 'Mason looks at <<his>> watch. “Shall we swim first? I’d quite like to put my feet up with you again afterwards.”' '梅森看了一眼手表。“要不先游一趟？游完我还想跟你在岸上躺一会儿。”'>>
+    <<elseif _last is 'win'>>
+      <<lanSwitch '“I want another go,” Mason says. “I’ve been practising my starts.”' '“我想再比一回。”梅森说。“最近我专门练了起跳。”'>>
+    <<elseif _last is 'watch'>>
+      <<lanSwitch '“I’ve got it down to forty seconds,” Mason says. “Will you time me again?”' '“我已经能游进四十秒了。”梅森说。“能再帮我计一次时吗？”'>>
+    <<else>>
+      <<lanSwitch '“There’s a bend in the bank where I used to time myself.” Mason grins. “Race you across?”' '“前面湖岸拐弯的地方，我以前常在那儿掐表练速度。”梅森笑了。“要不要比比谁先游到对面？”'>>
+    <</if>><br><br>
+    <<swim_check>>
+    <<if _swim_check is 1 and $tiredness lt C.tiredness.max and !pcAreArmsBound('any')>>
+      <<swimicon>><<lanLink ['Race Mason (0:30)', '跟梅森比赛 (0:30)'] 'Deadwood Reblooms Company Mason Together'>>
+        <<if maplebirch.get('Romance').courtship.decide('Mason','yes', $swimmingSuccess ? 'win' : 'race')>>
+          <<deadwood-reblooms-swim>><<pass 30>><<npcincr Mason love 2>><<swimmingskilluse>><<tiredness 5>>
+        <</if>>
+      <</lanLink>><<swimmingdifficulty 400 950>><<gswimming>><<gtiredness>><<glove 'Mason'>><br>
+    <</if>>
+  <</if>>
+  <<if _frozen>><<walkicon>><<else>><<icon 'romance/stopwatch.png'>><</if>><<lanLink `_frozen ? ['Walk along the bank (0:30)','沿岸散步 (0:30)'] : ['Time Mason from the bank (0:30)', '在岸上给梅森计时 (0:30)']` 'Deadwood Reblooms Company Mason Together'>>
+    <<if maplebirch.get('Romance').courtship.decide('Mason','yes', _frozen ? 'ice' : 'watch')>><<pass 30>><<npcincr Mason love 2>><</if>>
+  <</lanLink>><<glove 'Mason'>><br>
+  <<if !_frozen and _court.together('Mason')>>
+    <<relaxicon>><<lanLink ['Sit with Mason on the bank (0:30)', '陪梅森坐会儿 (0:30)'] 'Deadwood Reblooms Company Mason Together'>>
+      <<if maplebirch.get('Romance').courtship.decide('Mason','yes', Weather.precipitation is 'rain' ? 'shelter' : 'bank')>>
+        <<stress -6>><<tiredness -6>><<pass 30>>
+      <</if>>
+    <</lanLink>><<lstress>><<ltiredness>><br>
+  <</if>>
+<</if>>
+<<refuseicon>><<lanLink ['Another time', '改天吧'] 'Deadwood Reblooms Company Mason Later'>><</lanLink>>
+<<if !_court.together('Mason') and !_friends>>
+  <br><<socialiseicon>><<lanLink ['Just friends', '只做朋友'] 'Deadwood Reblooms Company Mason Later'>><<run maplebirch.get('Romance').courtship.decide('Mason','friends')>><</lanLink>>
+<</if>>
+
+:: Deadwood Reblooms Company Mason Later
+<<effects>>
+<<set _memory to maplebirch.npc.memory('Mason')>>
+<<if _memory.recall('deadwood-reblooms:company')?.data is 'visit'>>
+  <<lanSwitch 'You ask how the water is. “Cold,” Mason says. For once <<he>> has nothing to add.' '你问梅森水冷不冷。“冷。”难得这回梅森只答了一个字。'>>
+<<elseif _memory.has('deadwood-reblooms:friends')>>
+  <<lanSwitch '“All right.” Mason looks a little embarrassed. “You’ll still come swimming, won’t you?”' '“好。”梅森有些难为情。“以后你还会来游泳吧？”'>>
+<<else>>
+  <<lanSwitch '“Another day, then.” Mason smiles. “I’ll be here.”' '“那就改天吧。”梅森笑了笑。“我还会来的。”'>>
+<</if>><br><br>
+<<deadwood-reblooms-mason-finish>>
+
+:: Deadwood Reblooms Company Mason Together
+<<effects>>
+<<set _memory to maplebirch.npc.memory('Mason'), _visit to _memory.recall('deadwood-reblooms:company')?.data>>
+<<if _visit is 'visit'>>
+  <<if _memory.recall('deadwood-reblooms:pool')?.data is 'sorry'>>
+    <<lanSwitch '“I’m sorry. I shouldn’t have told them. I won’t show them the way.”<br>“Thank you.” Mason lets out a long breath. “I like going there on my own.”' '“对不起，我不该说出去的。我不会带他们过去。”<br>“谢谢。”梅森长舒了口气。“我喜欢一个人在那儿待着。”'>><br>
+    <<lanSwitch '<<He>> catches your eye. <span class="teal">“Well. I like it when you’re there, too.”</span>' '梅森看了你一眼。<span class="teal">“呃，有你陪着，我也挺喜欢的。”</span>'>>
+  <<else>>
+    <<lanSwitch '“It was the way they did your voice. If I’d had my eyes shut I’d have thought it was you.”<br>“I see.” A moment later Mason leans in. “Go on, then. Let’s hear yours.”' '“那人学你说话太像了。我闭上眼睛，准以为是你。”<br>“这样啊。”过了一会儿，梅森凑了过来。“那你呢？你也学一遍给我听听。”'>>
+  <</if>>
+<<elseif _visit is 'commit'>>
+  <<lanSwitch '“Yes,” you say.<br>“Good. That’s… good.” Mason laughs. “Sorry. I’d practised asking you. I hadn’t thought what to say if you asked me.”' '“我想跟你交往。”你说。<br>“好。那就……太好了。”梅森笑起来。“我练了那么多遍怎么开口，没想过你会先问。”'>><br><br>
+  <<loveInterestSelection>>
+<<else>>
+  <<switch _memory.recall('deadwood-reblooms:date')?.data>>
+    <<case 'shelter'>>
+      <<lanSwitch '“Can we sit this one out?” you ask.<br>“Oh, thank goodness. I’ve done sixty lengths already.” Mason puts <<his>> watch away. “There’s a dry bit under that tree.”' '“这回歇歇行吗？”你问。<br>“太好了。我今天都游了三十个来回了。”梅森收起手表。“那棵树底下有块干地方。”'>><br><br>
+      <<lanSwitch 'It’s just wide enough for two. You settle against <<his>> shoulder. A fat drop lands on your nose.<br>“Sorry.” Mason shifts along a bit. The branch overhead lets go of a whole shower. You spend the rest of the half hour huddled under <<his>> towel.' '那儿刚够挤下两个人。你往梅森肩上一靠，啪嗒，一大滴水落在你鼻尖上。<br>“抱歉。”梅森往旁边让了让。头顶的树枝一晃，积水兜头浇下来。剩下的半小时，你俩只好缩在一条毛巾底下。'>>
+    <<case 'bank'>>
+      <<lanSwitch '“How about a rest?”<br>“Five minutes,” Mason agrees. You lie back on the bank. <<He>> sets <<his>> watch on the grass between you.' '“歇一会儿？”<br>“那就五分钟。”梅森答应了。你在岸边躺下，<<he>>把手表放在你俩中间的草地上。'>><br><br>
+      <<lanSwitch 'You open one eye. Mason is lying quite still, head against yours. <span class="teal">The watch is face down.</span><br>“Has it been five minutes yet?”<br>“I don’t know,” <<he>> murmurs. “I can’t see.”' '你睁开一只眼。梅森的脑袋挨着你的，一动也不动。<span class="teal">手表给翻了个面，表盘朝下。</span><br>“五分钟到了吗？”<br>“不知道。”梅森小声说，“我看不见。”'>>
+    <<case 'win' 'race'>>
+      <<lanSwitch 'You follow the path to a little bay. Mason points out a fallen tree on the far bank. “First one to touch it. Ready?”' '你们沿小路走到一处小水湾。梅森指了指对岸的一棵倒树。“谁先摸到谁赢。准备好了吗？”'>><br><br>
+      <<if _memory.recall('deadwood-reblooms:date').data is 'win'>>
+        <<lanSwitch 'Your fingers scrape the bark just before Mason’s. <<He>> stares at your hand. “Again?”<br>“Already?”<br>“Please?”<br>“Next time.”' '你的指尖刚擦过树皮，梅森的手就到了。<<He>>盯着你的手。“再来一回？”<br>“这就要再比？”<br>“行吗？”<br>“下回吧。”'>>
+      <<else>>
+        <<lanSwitch 'Mason reaches the tree first. Halfway through congratulating <<himself>>, <<he>> slips off the trunk and vanishes with a splash. You’re both laughing too hard to race back.' '梅森抢先摸到了树干。<<He>>刚得意地往上一撑，手一滑，扑通一声又掉进了水里。你俩笑得直不起腰，回程也没力气再比了。'>>
+      <</if>><br>
+      <<lanSwitch 'You walk back to the pond with a towel between you.' '你们共披着一条毛巾，沿小路走回池塘。'>>
+    <<case 'watch'>>
+      <<lanSwitch 'You walk down to the bend together. Mason leaves a watch in your hand and dives in.<br>“How long?” <<he>> calls from the other bank.<br>“Forty-one seconds!”' '你和梅森沿着小路走到湖岸拐弯处。梅森把表往你手里一放，纵身跃进湖里。<br>“多少？”<<he>>在对岸喊。<br>“四十一秒！”'>><br><br>
+      <<lanSwitch '“Was that when I touched the tree, or when I asked?”<br>“When you asked.”<br>“Oh, thank goodness.” <<He>> spends the walk back trying to get you to knock another second off.' '“我摸到树的时候，还是我问你的时候？”<br>“你问我的时候。”<br>“那就好。”回池塘的路上，梅森一直在跟你商量能不能再减掉一秒。'>>
+    <<case 'ice'>>
+      <<lanSwitch 'You walk along the bank until Mason stops and brushes the snow away. Two fish hang motionless below your feet.' '你们沿岸走了一段。梅森停下来，扫开积雪。两条鱼悬在你们脚下，一动不动。'>><br>
+      <<lanSwitch '“How long can they do that?” you whisper.<br>“I don’t know,” Mason whispers back. You squat beside <<him>> to find out. <span class="teal">By the time your knees start to ache, neither fish has moved.</span>' '“它们能这样待多久？”你小声问。<br>“我也不知道。”梅森也压低了声音。你挨着<<him>>蹲下来，打算瞧个究竟。<span class="teal">一直到你蹲得膝盖发酸，两条鱼都没挪窝。</span>'>>
+  <</switch>>
+<</if>><br><br>
+<<deadwood-reblooms-mason-finish>>

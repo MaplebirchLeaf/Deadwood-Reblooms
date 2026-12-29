@@ -1,6 +1,7 @@
 import type { Fund } from './Community/Donations';
 import type Finance from '../Finance';
 import Debug from '../DeadwoodReblooms/Debug';
+import courtship from '../Romance/Courtship/Debug';
 import defaults from './Defaults';
 import type { Product } from './Industry/Industry';
 
@@ -35,6 +36,20 @@ export default class FinanceDebug {
         ['Glide from the balcony', '二层阳台 · 尝试滑翔', 'glide'],
         ['Fly from the roof', '商业街屋顶 · 飞往街道', 'flight'],
         ['Sluice Manor', '水闸庄园', 'sluice'],
+        ...(this.finance.core.get('Romance')
+          ? [
+              ['Sluice Manor · Invite Remy to join Wren', '水闸庄园 · 伦恩入住后邀请雷米', 'sluice-invite'],
+              ['Sluice Manor · Invite Wren to join Remy', '水闸庄园 · 雷米入住后邀请伦恩', 'sluice-wren'],
+              ['Sluice Manor · Wren picks the second driver', '水闸庄园 · 伦恩挑车夫', 'sluice-carriage'],
+              ['Sluice Manor · Wren hasn’t heard about the escape', '水闸庄园 · 逃脱后还没告诉伦恩', 'sluice-escape'],
+              ['Sluice Manor · Wren handed you over', '水闸庄园 · 牌局后被伦恩交给守卫', 'sluice-cards'],
+              ['Sluice Manor · You’ve told Wren about the farm', '水闸庄园 · 已告诉伦恩地下农场的事', 'sluice-confided'],
+              ['Sluice Manor · The old key at riding school', '水闸庄园 · 换锁后在骑术学校重逢', 'sluice-lock'],
+              ['Sluice Manor · Offer Remy a new key', '水闸庄园 · 把新钥匙交给雷米', 'sluice-rekey'],
+              ['Sluice Manor · Wren hears a knock', '水闸庄园 · 伦恩听见敲门声', 'sluice-knock'],
+              ['Sluice Manor · Remy returns', '水闸庄园 · 雷米回来后的暗号', 'sluice-return']
+            ]
+          : []),
         ['Lakeside Manor', '湖畔庄园', 'lakeside'],
         ['Credit card repayment', '信用卡还款', 'bank-payment'],
         ['Limit orders', '证券挂单', 'securities-order'],
@@ -184,8 +199,87 @@ export default class FinanceDebug {
     return 'Deadwood Reblooms Property Daily';
   }
 
+  private sluice(test: string): string | undefined {
+    const { core, realEstate } = this.finance;
+    const romance = core.get('Romance');
+    if (!romance) return;
+    Debug.isolate('Finance', /^(?:Riding School$|Smuggler Pub Wren(?: Approach)?$|Deadwood Reblooms (?:Property |Rural |Sluice |Company (?:Remy|Wren)|Finance Blackjack))/);
+    const invite = test === 'sluice-invite';
+    const pub = test === 'sluice-wren';
+    const changed = ['sluice-lock', 'sluice-rekey', 'sluice-knock'].includes(test);
+    const escaped = changed || ['sluice-escape', 'sluice-cards', 'sluice-confided', 'sluice-return'].includes(test);
+    V.badEndStats = V.badEndStats.filter((entry: { source: string }) => entry.source !== 'Underground Farm');
+    const bar = courtship('wrenPartner');
+    const school = courtship(escaped ? 'remyEscape' : 'remyPaddock');
+    const day = Time.date.getNextWeekdayDate(pub ? 7 : 3).midnight;
+    const schoolVisit = invite || test === 'sluice-lock' || test === 'sluice-rekey';
+    const at = (days: number, hour: number) => new DateTime(day).addDays(days).addHours(hour);
+    const start = pub ? at(0, 18) : schoolVisit ? at(0, 10) : at(0, 23).addMinutes(10);
+    Debug.date(start);
+    if (V.worn.face.type.includes('gag')) V.worn.face = clone(setup.clothes.face[0]);
+    core.SugarCube.Wikifier.wikifyEval('<<upperwear "school shirt">><<lowerwear "school trousers">><<exposure>>');
+    Object.assign(V.loveInterest, { primary: 'Wren', secondary: 'Remy', tertiary: 'None' });
+    if (V.loveInterestList) V.loveInterestList = ['Wren', 'Remy'];
+    V.awareness = Math.max(V.awareness, 300);
+    V.awarelevel = Math.max(V.awarelevel, 2);
+    const wren = core.npc.memory('Wren');
+    wren.delete('deadwood-reblooms:sluice');
+    core.npc.memory('Remy').delete('deadwood-reblooms:sluice');
+    V.alexFarm.assault.daysUntilNext = 3;
+    wren.add('deadwood-reblooms:live-cargo');
+    if (test === 'sluice-carriage') {
+      core.npc.memory('Remy').record('deadwood-reblooms:carriage', 'horse');
+      romance.courtship.wren.report();
+    }
+    if (test === 'sluice-cards') {
+      romance.courtship.remy.stay!.reasonStart = 'cardCheating';
+      core.npc.memory('Remy').delete('deadwood-reblooms:returned');
+    }
+    if (test === 'sluice-confided' || test === 'sluice-return') romance.courtship.wren.hand('confide');
+    if (changed) {
+      Time.setDate(at(-2, 23));
+      wren.record('deadwood-reblooms:sluice', 'key', romance.courtship.remy.evening);
+      if (test !== 'sluice-lock') {
+        Time.setDate(at(-1, 10));
+        V.remy.lastMetAt = 'ridingSchool';
+        C.npc.Remy.suspicion = 20;
+        core.npc.memory('Remy').record('deadwood-reblooms:sluice', 'old');
+        romance.courtship.remy.answer('open');
+      }
+      if (test === 'sluice-knock') {
+        Time.setDate(at(0, 10));
+        realEstate.rural.sluice.invite();
+      }
+      Time.setDate(start);
+      if (core.get('Equipment')) {
+        V.Equipment.phone.owned = true;
+        V.Equipment.phone.threads.Wren = [{ topic: 'number', at: at(-3, 12).timeStamp }];
+        delete V.Equipment.phone.calls.Wren;
+      }
+    }
+    if (test === 'sluice-return') {
+      V.remy.lastMetAt = 'ridingSchool';
+      C.npc.Remy.suspicion = 20;
+      romance.courtship.remy.answer('open');
+      realEstate.rural.sluice.invite();
+      V.stress = 300;
+    }
+    const estate = (V.Finance.real_estate = structuredClone(defaults.real_estate));
+    Object.assign(V.Finance.casino, { guest_night: this.finance.casino.night, wren_visit: false });
+    if (V.avery_mansion) V.avery_mansion.schedule = 'home';
+    estate.owned.sluice = true;
+    estate.residents.sluice = schoolVisit ? ['Wren'] : pub ? ['Remy'] : ['Wren', 'Remy'];
+    realEstate.managementFor('sluice');
+    if (pub) return bar;
+    if (schoolVisit) return school;
+    realEstate.visit('sluice');
+    estate.life.daily_day = Math.floor(Time.days);
+    return 'Deadwood Reblooms Property Home';
+  }
+
   public start(test: string): string | undefined {
     Debug.stop();
+    if (test.startsWith('sluice-')) return this.sluice(test);
     if (test === 'avery-dinner') return this.dinner();
     if (test === 'casino' || test === 'lounge') {
       Debug.isolate('Casino', /^Deadwood Reblooms (?:Casino .*|Finance (?:Casino|Holdem|Three Card|Blackjack(?: Rules)?))$/);
@@ -256,18 +350,15 @@ export default class FinanceDebug {
     const { realEstate, industry, company, insurance } = this.finance;
     const homes = test === 'purchase' || test === 'management' ? realEstate.properties.filter(house => !house.tenure) : [];
     if (test.startsWith('company-') || test.startsWith('factory-')) {
-      const { Finance, avery_tower, avery_mansion, avery_fate, id } = V;
-      const harper = V.npcMemories.Harper;
-      if (test === 'factory-lab') V.npcMemories.Harper = [...harper];
       const tower = test === 'company-tower';
+      const scope = /^Deadwood Reblooms (?:Company |Factory(?: |$)|Harper Laboratory$|Shareholder |Financial Centre Securities)/;
+      Debug.isolate('Finance', scope, tower ? undefined : ['Finance', 'id', 'avery_fate', ...(test === 'factory-lab' ? ['npcMemories'] : [])]);
       V.Finance = structuredClone(defaults);
-      Debug.start('Finance', /^Deadwood Reblooms (?:Company |Factory(?: |$)|Harper Laboratory$|Shareholder |Financial Centre Securities)/, () => {
-        Object.assign(V, { Finance, id, avery_fate });
-        if (tower) Object.assign(V, { avery_tower, avery_mansion });
-        if (test === 'factory-lab') V.npcMemories.Harper = harper;
-      });
       if (test.startsWith('company-')) V.avery_fate = '';
-      if (tower) Object.assign(V, { avery_tower: { stage: 0, progress: 24, intro: 1, effects: [] }, avery_mansion: {} });
+      if (tower) {
+        if (!V.avery_mansion) this.finance.core.SugarCube.Wikifier.wikifyEval('<<avery_mansion_init>>');
+        V.avery_tower = { stage: 0, progress: 24, intro: 1, effects: [] };
+      }
       this.finance.market.advance(day);
     } else if (test === 'purchase' && homes.every(house => realEstate.owns(house.id))) {
       const original = V.Finance;

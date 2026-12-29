@@ -166,7 +166,7 @@ export default class Bounties {
     const { garage, travel } = transport;
     return garage.at(item.point).flatMap(car => {
       const model = garage.model(car.model);
-      if (model.kind !== 'motor_vehicle' || garage.loaded(car.id) || travel.blocked(car) || (V.StreetLife.bounty?.crew && model.seats === 1)) return [];
+      if (model.kind !== 'motor_vehicle' || !transport.school.qualified(model) || garage.loaded(car.id) || travel.blocked(car) || (V.StreetLife.bounty?.crew && model.seats === 1)) return [];
       const leg = travel.options(item.point, model).find(option => option.id === 'barb');
       if (!leg || car.fuel < leg.fuel || car.condition < leg.wear) return [];
       return [{ car, leg, minutes: leg.minutes + 2, icon: model.icon, label: garage.label(car) }];
@@ -244,7 +244,7 @@ export default class Bounties {
     if (lead) core.npc.memory('Grant').record(handover, { id: job.id, result: 'lead' });
     if (lead || !this.wounded) C.npc.Grant.love = Math.min(100, C.npc.Grant.love + (lead ? 1 : 3));
     core.SugarCube.Wikifier.wikifyEval(`<<clearNPC '${this.key}'>><<money ${amount}>>`);
-    core.get('DeadwoodReblooms')!.earn('Deadwood Reblooms Daily Bounty');
+    if (!lead) core.get('DeadwoodReblooms')!.earn('Deadwood Reblooms Daily Bounty');
   }
 
   public follow(): Text | undefined {

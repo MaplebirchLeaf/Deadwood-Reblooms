@@ -25,11 +25,12 @@ export default class Insurance {
 
   public get summary() {
     const today = Finance.day;
-    const policies = Object.values(V.Finance.insurance.policies)
-      .flat()
-      .filter(policy => today < policy.end_day);
+    const policies = Object.entries(V.Finance.insurance.policies).flatMap(([id, periods]) => {
+      const [product, subject] = id.split(':');
+      return periods.filter(period => today < period.end_day).map(period => ({ product, subject, ...period }));
+    });
     const active = policies.filter(policy => policy.start_day <= today);
-    return { active: active.length, upcoming: policies.length - active.length, nextExpiry: active.length ? Math.min(...active.map(policy => policy.end_day)) : undefined };
+    return { policies, active: active.length, upcoming: policies.length - active.length, nextExpiry: active.length ? Math.min(...active.map(policy => policy.end_day)) : undefined };
   }
 
   public periods(product: Product, subject: string): Policy[] {

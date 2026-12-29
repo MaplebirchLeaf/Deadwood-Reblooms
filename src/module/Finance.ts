@@ -125,7 +125,9 @@ interface MarketState {
 
 export interface FinanceState {
   casino: CasinoState;
-  account_receipt?: { bank: BankState; brokerage: BrokerageState; cash: number; market_seed: number };
+  account_receipt?:
+    | { bank: BankState; brokerage: BrokerageState; cash: number; market_seed: number }
+    | { bank: Pick<BankState, 'balance' | 'peak_balance' | 'account_tier'>; brokerage: Pick<BrokerageState, 'cash'> };
   real_estate: RealEstateState;
   adrian: {
     service_location: string;
@@ -158,8 +160,16 @@ export interface FinanceState {
   last_result: string | null;
 }
 
+export type Notice = { day: number } & (
+  | { topic: 'order'; data: { id: number; side: 'buy' | 'sell'; symbol: string; shares: number; price: number | null } }
+  | { topic: 'dividend'; data: { amount: number; company?: true } }
+  | { topic: 'credit' | 'loan'; data: { scheduled: number; paid: number; remaining?: number } }
+  | { topic: 'policy'; data: { id: string; expires: number } }
+);
+
 const PENCE_PER_POUND = 100;
 export default class Finance implements Module {
+  public notify?: (notice: Notice) => void;
   public readonly debug = new FinanceDebug(this);
   public readonly casino: Casino;
   public readonly terms = bankingTerms;
@@ -302,6 +312,12 @@ export default class Finance implements Module {
       this.market.advance(day);
       if (orchard?.state.partnership.agreed) orchard.partnership.settle(day);
       this.bank.settle(day);
+      if (this.notify) {
+        for (const [id, periods] of Object.entries(V.Finance.insurance.policies)) {
+          const expires = periods.at(-1)?.end_day;
+          if (expires === day || (expires === day + 1 && day === today)) this.notify({ day, topic: 'policy', data: { id, expires } });
+        }
+      }
       this.collection.mature(day);
       this.company.suite.advance(day);
       this.realEstate.staff.advance(day);
@@ -370,8 +386,8 @@ export default class Finance implements Module {
     V.money = cash + withdrawn;
   }
 
-  public refresh(loaded = false): void {
-    this.receipt.sync(loaded);
+  public refresh(source: 'counter' | 'phone' | 'load' = 'counter'): void {
+    this.receipt.sync(source);
     this.core.SugarCube.Wikifier.wikifyEval('<<updatesidebarmoney>>');
     if (document.getElementById('deadwood-reblooms-finance-caption'))
       this.core.SugarCube.Wikifier.wikifyEval('<<replace "#deadwood-reblooms-finance-caption">><<deadwood-reblooms-finance-caption-content>><</replace>>');

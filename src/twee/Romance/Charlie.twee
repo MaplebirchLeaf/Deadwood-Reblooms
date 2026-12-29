@@ -1,0 +1,196 @@
+:: Deadwood Reblooms Charlie Widgets [widget]
+
+<<widget 'deadwood-reblooms-charlie'>>
+  <<dancestudioicon>><<deadwood-reblooms-visit 'Charlie' 'visit' `['Practise with Charlie (0:15)', '和查里练舞 (0:15)']`>>
+  <<if _args[0]>><<exit>><</if>>
+  <<set $_offer to maplebirch.get('Romance').courtship.offer('Charlie')>>
+  <<if $_offer is 'commit'>>
+    <<socialiseicon>><<deadwood-reblooms-visit 'Charlie' 'ask' `['Talk about the two of you (0:15)', '谈谈你们的关系 (0:15)']`>>
+  <<elseif $_offer is 'date'>>
+    <<socialiseicon 'dance'>><<deadwood-reblooms-visit 'Charlie' 'ask' `['Ask Charlie out dancing (0:15)', '约查里去跳舞 (0:15)']`>>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-charlie-step'>>
+  <<set $_move to _args[0], $_praise to ['wait', 'lead', 'switch', 'cover', 'tap'].includes($_move), $_learn to $_praise or $_move is 'ask' or $_move is 'solo'>>
+  <<capture $_move $_praise $_learn>>
+    <<lanLink _args[1] 'Deadwood Reblooms Company Charlie Dance'>>
+      <<if maplebirch.get('Romance').courtship.charlie.step($_move)>>
+        <<if $_learn>><<danceskill 1>><</if>>
+        <<if $_praise>><<npcincr Charlie love 2>><</if>>
+        <<if $_move is 'rest'>><<stress -6>><<tiredness -6>><</if>>
+      <</if>>
+    <</lanLink>>
+  <</capture>>
+  <<if $_learn and $danceskill lt 1000>><<gdanceskill>><</if>>
+  <<if $_praise and C.npc.Charlie.love lt 50>><<glove 'Charlie'>><</if>>
+  <<if $_move is 'rest'>><<lstress>><<ltiredness>><</if>>
+  <<if $_move is 'rush' and C.npc.Charlie.rapport gt 0>>
+    <<note `lanSwitch('- Rapport', '- 默契')` 'red'>>
+  <<elseif ($_praise or $_move is 'hand' or $_move is 'side') and C.npc.Charlie.rapport lt 60>>
+    <<note `lanSwitch('+ Rapport', '+ 默契')` 'green'>>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-charlie-practice'>>
+  <<set $_steps to maplebirch.npc.memory('Charlie').history('deadwood-reblooms:duet'), $_last to $_steps.at(-1)?.data>>
+  <<if !_args[0] and $_last is 'rest'>>
+    <<lanSwitch 'Charlie sets two chairs at the front of the studio. “You know that little step we did sitting down? Would you show them?” A few of the older pupils look relieved.' '查里把两把椅子搬到教室前面。“还记得咱俩坐着跳的那几步吗？给大家瞧瞧？”几个上了年纪的学员松了口气。'>><br><br>
+    <<deadwood-reblooms-charlie-step 'tap' `['Tap out the rhythm', '用脚跟打拍子']`>><br>
+    <<deadwood-reblooms-charlie-step 'solo' `['Practise on your own', '自己练习']`>>
+  <<elseif !_args[0] and C.npc.Charlie.rapport gte 40 and $_last isnot 'switch' and !$_steps.some(entry => entry.data === 'cover')>>
+    <<lanSwitch '“I need a partner for the demonstration. Any volunteers?” Before you can answer, the front row parts to let you through.' '“谁愿意上来跟我示范一下？”你还没吭声，前排的学员已经给你让出了一条路。'>><br>
+    <<if $_last is 'rush'>>
+      <<lanSwitch '“Watch my feet this time,” Charlie says, just loud enough for you to hear.' '“这次看着我的脚。”查里小声提醒你。'>>
+    <<else>>
+      <<lanSwitch '“Watch our feet,” Charlie tells the class. “See if you can tell when we change leads.”' '“都看好了，”查里对大家说，“瞧瞧能不能看出我们是什么时候换了人领舞的。”'>>
+    <</if>><br><br>
+    <<lanSwitch 'Halfway through the turn, <<nnpc_his "Charlie">> heel catches in a gap between the boards. Charlie darts a look at you.' '转到一半，查里的鞋跟卡进了地板缝里。<<nnpc_He "Charlie">>连忙朝你使眼色。'>><br><br>
+    <<deadwood-reblooms-charlie-step 'cover' `['Double back', '折回来接应']`>><br>
+    <<deadwood-reblooms-charlie-step 'rush' `['Keep going anyway', '催查里接着转']`>>
+  <<elseif $_last is 'wait' or $_last is 'cover' or $_last is 'switch'>>
+    <<lanSwitch '“Your turn to lead.” Charlie takes a step and stops short. “Sorry. Force of habit.”' '“轮到你领舞了。”查里刚迈出一步，又赶紧收了回来。“抱歉，习惯了。”'>><br><br>
+    <<deadwood-reblooms-charlie-step 'lead' `['Count Charlie in', '数着拍子带查里起步']`>>
+    <<if C.npc.Charlie.rapport gte 20 and $_last isnot 'switch'>>
+      <br><<deadwood-reblooms-charlie-step 'switch' `['Switch leads mid-turn', '转身时交换领舞']`>>
+    <</if>>
+    <br><<deadwood-reblooms-charlie-step 'solo' `['Try the steps on your own', '自己练一遍']`>>
+  <<else>>
+    <<if $_last is 'rush'>>
+      <<lanSwitch '“How about we try that again?” Charlie stands well clear of your feet.' '“再来一遍？”查里往后退了两步。'>><br>
+    <</if>>
+    <<lanSwitch 'You turn together. Charlie hangs back half a beat, eyes on your feet.' '你们同时开始转身。快要面对面时，查里故意慢了半拍，眼睛盯着你的脚。'>><br><br>
+    <<deadwood-reblooms-charlie-step 'wait' `['Shorten your step', '收小步子等查里']`>><br>
+    <<deadwood-reblooms-charlie-step 'ask' `['“Is that the right record?”', '“唱片放对了吗？”']`>><br>
+    <<deadwood-reblooms-charlie-step 'rush' `['Force the pace', '催查里跟上']`>>
+  <</if>>
+<</widget>>
+
+:: Deadwood Reblooms Company Charlie
+<<effects>>
+<<set _court to maplebirch.get('Romance')?.courtship, _scene to _court?.scene('Charlie'), _charlie to maplebirch.npc.memory('Charlie')>>
+<<switch _scene>>
+  <<case 'visit'>>
+    <<if maplebirch.get('Equipment')?.phone.agenda.accepted('Charlie') is 'Charlie-' + Time.date.midnight.timeStamp>>
+      <<lanSwitch 'Charlie has the waltz ready. “Face the windows. Pick a spot to turn back to. No, not the bus!” You settle on a chimney pot.' '查里放起了那支慢华尔兹。“面朝窗户。找个地方盯着，转回来还得看那儿。哎，别盯着公交车呀！”你挑了根烟囱。'>><br><br>
+      <<deadwood-reblooms-charlie-practice true>>
+    <<elseif $danceStudio.anger gt 0>>
+      <<lanSwitch '“Any chance of a turn? I paid my twelve quid as well.” A student taps Charlie on the shoulder.<br>“Fair enough. Let’s see it again.” Charlie goes over the steps with the student. Someone else comes over and asks you for a dance.' '“能轮到我了吗？我也交了十二镑的。”一名学员拍了拍查里的肩膀。<br>“对不住。来，你跳一遍给我看看。”查里过去给那人纠正舞步。另一个学员过来邀你一起练习。'>><br><br>
+      <span id='deadwood-reblooms-charlie-partner'>
+        <<deadwood-reblooms-charlie-step 'class' `['Practise with the other student', '和这名学员练舞']`>><br>
+        <<lanLink ['Wait for Charlie', '等查里回来']>><<replace '#deadwood-reblooms-charlie-partner'>><<deadwood-reblooms-charlie-practice>><</replace>><</lanLink>>
+      </span>
+    <<else>>
+      <<deadwood-reblooms-charlie-practice>>
+    <</if>>
+  <<case 'date'>>
+    <<if _charlie.has('deadwood-reblooms:friends')>>
+      <<lanSwitch '“As partners?” Charlie asks.<br>“I know what I said. I’d like to go on a date, if you still want to.”<br>“Give me a minute.” Charlie hurries to the changing room, then sticks <<nnpc_his "Charlie">> head back out. “That was a yes, by the way.”' '“你是想找个舞伴？”查里问。<br>“上次我说只做舞伴。要是你还愿意，我想跟你约会。”<br>“等我一下。”查里快步走进更衣室，随即又探出头来。“忘了说了，我愿意。”'>>
+    <<elseif _court.together('Charlie')>>
+      <<if $danceStudio.jobOffered and $weekly.danceJob isnot 'done' and Memories.Charlie.has('pcToldAboutBailey')
+        and !maplebirch.get('DeadwoodReblooms').rent.pcFree and ($bailey.rent.daysUntilDue lte 1 or _charlie.recall('deadwood-reblooms:date')?.at lte _charlie.recall('deadwood-reblooms:dating').at)>>
+        <<lanSwitch '“Is it Bailey again?” Charlie asks quietly. “Do you need more work?”<br>“I came to see you.”<br>“Oh.” Charlie puts the phone down. <span class="teal">“I’m glad.”</span>' '“贝利又来找你了？”查里压低声音。“要我帮你找活儿吗？”<br>“我是来找你的。”<br>“哦。”查里放下电话。<span class="teal">“那就好。”</span>'>><br><br>
+      <</if>>
+      <<switch _charlie.recall('deadwood-reblooms:duet')?.data>>
+        <<case 'hand'>>
+          <<lanSwitch 'You hear the opening bars of a familiar tune through the wall. You take a step towards the door.<br>“Wait!” Charlie is already halfway out of <<nnpc_his "Charlie">> teaching shoes. “That’s the one I like.”' '隔壁响起熟悉的前奏。你刚往门口迈了一步，查里就叫住了你。“等等！我喜欢这首。”说话间，<<nnpc_he "Charlie">>已经把上课穿的鞋蹬掉了一只。'>>
+        <<case 'side'>>
+          <<lanSwitch '“Shall we see if they remember us?” Charlie points through the glass. The couple nearest the door are doing your step.' '“去看看他们还记不记得咱们？”查里隔着玻璃指给你看。靠门那对舞伴正跳着你上回教的舞步。'>>
+        <<default>>
+          <<lanSwitch '“There you are!” Charlie calls. “I’ve been saving you a dance.” <<nnpc_He "Charlie">> sits down to rub <<nnpc_his "Charlie">> arches. “Just the one, mind. I’ve been on my feet all day.”' '“你来啦！”查里招呼你。“给你留了一支舞。”<<nnpc_He "Charlie">>坐下来揉着脚心。“说好就一支啊。今天我都站了一整天了。”'>>
+      <</switch>>
+    <<elseif _charlie.has('deadwood-reblooms:date')>>
+      <<lanSwitch '“The dance next door?” Charlie asks. “Only if you promise to stop me counting out loud. I caught myself doing it in the bath.”' '“还去隔壁跳舞？”查里问。“我要是又数出声来，你可得拦着我。昨天泡澡的时候我都在数拍子。”'>>
+    <<else>>
+      <<lanSwitch 'Charlie lifts the needle. You can still hear music through the wall.<br>“They’ve got a dance on next door,” Charlie says. “I’d love to go with you. Somewhere I can put a foot wrong without a dozen people pointing it out.”' '查里抬起唱针。隔着墙，音乐声依旧听得一清二楚。<br>“隔壁在办舞会，”查里说，“我想跟你一块儿去。在那儿踩错一步，起码不会有十几个人抢着指正我。”'>><br>
+      <<lanSwitch '“You mean a date?”<br>“Well, yes.” Charlie scratches <<nnpc_his "Charlie">> head. “I thought that was what you were asking.”' '“你是说，约会？”<br>“对呀。”查里挠了挠头。“我还以为你约我就是这个意思。”'>>
+    <</if>><br><br>
+    <<deadwood-reblooms-courtship-decision 'Charlie' _scene `['Go to the dance (0:30)', '一起去舞会 (0:30)']` `['Just dance partners', '只做舞伴吧']`>>
+  <<case 'commit'>>
+    <<if _charlie.has('deadwood-reblooms:friends')>>
+      <<lanSwitch '“Do you remember me saying I only wanted a dance partner?”<br>“I do.” Charlie waits for you to finish.<br>“I’ve changed my mind. Have you?”<br>“No.” Charlie breaks into a grin. “Still fancy you.”' '“还记得我说过只想跟你做舞伴吗？”<br>“记得。”查里等你说下去。<br>“我改主意了。你呢？”<br>“我没变。”查里笑了起来。“还喜欢你。”'>>
+    <<else>>
+      <<lanSwitch '“You know the worst thing about taking you dancing?” Charlie asks. “Coming back here and having to take turns with everyone else.”' '“跟你约会有件事特别难熬。”查里说。“一回到这儿，想跟你跳支舞还得排队。”'>><br>
+      <<lanSwitch 'You laugh. Charlie looks down at <<nnpc_his "Charlie">> feet. “I’m trying to ask if you’d like to be a couple. How am I doing?”' '你笑了。查里低头看着自己的脚尖。“我想问你愿不愿意跟我交往。听出来了吗？”'>>
+    <</if>><br><br>
+    <<deadwood-reblooms-courtship-decision 'Charlie' _scene `['Tell Charlie you want to be together', '说你愿意和查里交往']` `['Just dance partners', '只做舞伴吧']`>>
+  <<default>>
+    <<lanSwitch 'The next class has started.' '下一堂课已经开始了。'>><br><br>
+    <<lanLink ['Next', '继续'] 'Dance Studio'>><<endevent>><</lanLink>>
+<</switch>>
+
+:: Deadwood Reblooms Company Charlie Together
+<<effects>>
+<<set _charlie to maplebirch.npc.memory('Charlie')>>
+<<if _charlie.recall('deadwood-reblooms:date')?.id is Time.date.midnight.timeStamp and maplebirch.get('Romance')>>
+  <<if _charlie.has('deadwood-reblooms:dating')>>
+    <<if ['rest','tap'].includes(_charlie.recall('deadwood-reblooms:duet')?.data)>>
+      <<lanSwitch 'Charlie pulls two chairs to the edge of the floor. “Just in case.” One of the couples makes room for you.' '查里把两把椅子拉到舞池边。“先占个座。”一对舞伴往旁边挪了挪，给你们腾出地方。'>>
+    <<else>>
+      <<lanSwitch 'You squeeze past the other couples. Charlie tries a turn in the space between two chairs.<br>“Just enough room for two,” <<nnpc_he "Charlie">> says. “Unless you fancy sitting down? I won’t tell if you don’t.”' '你们从几对舞伴之间挤过去。查里在两把椅子中间试着转了一圈。<br>“刚够咱俩跳。”<<nnpc_he "Charlie">>说，“要不坐会儿？别跟我那帮学员说啊。”'>>
+    <</if>><br><br>
+  <<else>>
+    <<lanSwitch 'The couples on the floor make room for you. Charlie starts counting under <<nnpc_his "Charlie">> breath. “One, two…”<br>“Three,” you finish.<br>Charlie laughs and steps aside with a little bow. <span class="teal">“After you.”</span>' '舞池里的几对舞伴给你们让出一块空地。查里又小声数了起来。“一，二……”<br>“三。”你抢先数完。<br>查里笑着退开半步，朝你欠了欠身。<span class="teal">“请。”</span>'>><br><br>
+  <</if>>
+  <<if !pcAreArmsBound('both')>>
+    <<deadwood-reblooms-charlie-step 'hand' `['Take Charlie’s hand', '牵起查里的手']`>><br>
+  <</if>>
+  <<deadwood-reblooms-charlie-step 'side' `['Dance side by side', '并肩跳舞']`>><br>
+  <<if _charlie.has('deadwood-reblooms:dating')>>
+    <<deadwood-reblooms-charlie-step 'rest' `['Sit with Charlie', '陪查里歇一歇']`>>
+  <<else>>
+    <<deadwood-reblooms-charlie-step 'watch' `['Sit out the first dance', '先看一曲']`>>
+  <</if>>
+<<else>>
+  <<if _charlie.has('deadwood-reblooms:dating')>>
+    <<lanSwitch '“Good.” Charlie takes a step towards you. The receptionist knocks on the glass.<br>“Charlie! Your class!”<br>“Oh, hell.” <<nnpc_He "Charlie">> backs through the door, still beaming at you. “Save me a dance.”' '“太好了。”查里往你跟前迈了一步。接待员敲了敲玻璃。<br>“查里！该上课了！”<br>“糟糕。”<<nnpc_He "Charlie">>笑着看你，一路倒退进了教室。“记得给我留一支舞。”'>><br><br>
+    <<loveInterestSelection>>
+  <</if>><br><br>
+  <<lanLink ['Next', '继续'] 'Dance Studio'>><<endevent>><</lanLink>>
+<</if>>
+
+:: Deadwood Reblooms Company Charlie Dance
+<<effects>>
+<<set _duet to maplebirch.npc.memory('Charlie').recall('deadwood-reblooms:duet')>>
+<<if _duet?.id is Time.date.midnight.timeStamp and maplebirch.get('Romance')>>
+  <<switch _duet.data>>
+    <<case 'wait'>>
+      <<if currentSkillValue('danceskill') lte 200>>
+        <<lanSwitch 'You land rather heavily on the wrong foot. Charlie lands on the wrong foot too, a perfect match.' '你脚下咚的一声，踩错了脚。查里也跟着踩错了，连落脚的声音都一模一样。'>>
+      <<elseif currentSkillValue('danceskill') gt 800>>
+        <<lanSwitch 'You slip in a quick half-turn. Charlie has to hurry to keep up.' '你顺势又转了半圈，查里赶紧加快脚步才跟上你。'>>
+      <<else>>
+        <<lanSwitch 'You take a little step to the side. You come to a stop together.' '你往旁边挪了一小步。你们同时停了下来。'>>
+      <</if>><br>
+      <<lanSwitch '“Caught me, did you?” Charlie grins. “I’ve been getting away with that one all week.”' '“被你看出来啦？”查里笑着说。“这星期我用这招，头一回有人跟上。”'>>
+    <<case 'ask'>>
+      <<lanSwitch '“Blaming the record already?” Charlie lifts the needle. “Listen.” <<nnpc_He "Charlie">> taps a rhythm on the boards with one heel. You try the turn to the sound of <<nnpc_his "Charlie">> foot alone.' '“这就怪起唱片来了？”查里抬起唱针。“听好了。”<<nnpc_He "Charlie">>用鞋跟在地板上打起拍子。你听着鞋跟敲地的声音，又转了一圈。'>>
+    <<case 'rush'>>
+      <<lanSwitch 'You charge on. Charlie digs in <<nnpc_his "Charlie">> heels.<br>“Stop. If I’m going too slowly, tell me. I’d like to keep my ankles in one piece.”' '你一个劲地往前冲。查里脚跟一顿，停了下来。<br>“停。嫌我慢就直说。我还想留着这双脚跳舞呢。”'>>
+    <<case 'lead'>>
+      <<lanSwitch 'Your first count comes out rather fast. Charlie takes tiny, hurried steps to match it. You slow down until you can both stretch your legs.<br>“Better,” <<nnpc_he "Charlie">> says. “I was beginning to feel like a pigeon.”' '你起先数得太快，查里只能迈着小碎步跟你。你放慢了些，两个人总算都能迈开腿了。<br>“好多了，”<<nnpc_he "Charlie">>说，“再跳下去我都快成鸽子了。”'>>
+    <<case 'solo'>>
+      <<lanSwitch 'Charlie stands back to give you room. You take the turn slowly, watching your feet. “Keep your chin up. You’ll want to see where you’re going.”' '查里往后退了退，让你自己试试。你盯着脚尖，慢慢转了一圈。“下巴抬起来。得看着点路呀。”'>>
+    <<case 'switch'>>
+      <<lanSwitch 'You let Charlie go past on the turn and fall in behind <<nnpc_him "Charlie">>. When you come round again, <<nnpc_he "Charlie">> gives you the lead back with a nod. You keep it up until the record ends.' '转身时你让查里先过去，跟在<<nnpc_him "Charlie">>身后。又转了一圈，查里点点头，把领舞让还给你。你们就这么轮流领着对方，直到唱片放完。'>>
+    <<case 'cover'>>
+      <<lanSwitch 'You hop back the way you came, giving Charlie time to get free. On the way back <<nnpc_he "Charlie">> copies you, right down to the little hop at the end. The class applauds.' '你往来路蹦了一小步，查里趁机抽出了鞋跟。再往回跳的时候，<<nnpc_he "Charlie">>把你的动作学了个十足，连最后那一小跳也没落下。教室里响起掌声。'>><br>
+      <<lanSwitch '“Could you do that again?” someone asks.<br>“Certainly,” Charlie says, steering you well clear of the loose board.' '“能不能再跳一遍？”有人问。<br>“当然。”查里领着你，远远绕开了那块松动的地板。'>>
+    <<case 'class'>>
+      <<lanSwitch 'Your partner keeps losing a shoe on the turn. You stop to help tighten the buckle. By the time Charlie gets round to you, the two of you have it down pat.' '你的舞伴一转身就掉鞋。你停下来，帮忙把鞋扣收紧了一格。等查里过来的时候，你们已经跳得像模像样了。'>><br>
+      <<lanSwitch '“See, Charlie? All I needed was the right partner.” <span class="green">A few of the others ask you to dance.</span>' '“查里，看见没？我就缺个好舞伴。”<span class="green">又有几名学员来邀你跳舞。</span>'>>
+    <<case 'rest'>>
+      <<lanSwitch 'You sit side by side, watching the other couples turn.<br>Halfway through the tune you feel a toe tapping against your heel. You tap back, twice. Charlie answers with three.' '你们并排坐下，看着舞池里的人一对对转过去。<br>曲子放到一半，你感到脚跟被脚尖轻轻碰了一下。你也跟着敲了两下。查里回了三下。'>><br><br>
+      <<lanSwitch '“That was nice,” <<nnpc_he "Charlie">> says as the music stops. <span class="teal">“Another?”</span>' '音乐停了。“刚才那支跳得真不错。”查里说。<span class="teal">“再来一支？”</span>'>>
+    <<case 'tap'>>
+      <<lanSwitch 'You sit down and tap twice. Charlie taps three times in reply. By the end of the first bar the whole class has joined in.' '你坐下来，用脚跟敲了两下。查里接了三下。头一个小节还没完，全班都跟着敲了起来。'>><br>
+      <<lanSwitch '“Where did you learn this one?” a pupil asks.<br>Charlie nudges your foot. <span class="teal">“I had a private lesson.”</span>' '“这招是跟谁学的？”有个学员问。<br>查里用脚尖碰了碰你。<span class="teal">“有人给我开了小灶。”</span>'>>
+    <<case 'hand'>>
+      <<lanSwitch 'You take Charlie’s hand and lead <<nnpc_him "Charlie">> out onto the floor. The music stops. You start back towards the chairs, but <<nnpc_he "Charlie">> gives your hand a squeeze.<br>“Hang on. I like this next one.”' '你牵着查里的手滑进舞池。音乐一停，你便想往座位走。查里轻轻捏了捏你的手。<br>“再跳一支吧。下一首我喜欢。”'>> <<holdHands 'Charlie' 'romantic'>>
+    <<case 'side'>>
+      <<lanSwitch 'You take up a place beside Charlie. Each time you add a new step, <<nnpc_he "Charlie">> copies it. By the third dance, the whole row is doing it.' '你和查里并排站好。你每添个新动作，<<nnpc_he "Charlie">>就跟着学。跳到第三支曲子，整排人都跟你跳起了一样的舞步。'>>
+    <<case 'watch'>>
+      <<lanSwitch 'Charlie pulls up a chair beside yours. You watch a couple waltz past.<br>“See the one in the blue dress? I bet she’s a teacher.”<br>As she passes again, she tells Charlie to sit up straight.' '查里搬了把椅子坐到你身边。一对舞伴踩着华尔兹的拍子从你们面前转过。<br>“看见穿蓝裙子的那位了吗？我敢打赌她也是个老师。”<br>又转回来的时候，那人叫查里把腰挺直。'>>
+  <</switch>>
+<</if>><br><br>
+<<lanLink ['Next', '继续'] 'Dance Studio'>><<endevent>><</lanLink>>

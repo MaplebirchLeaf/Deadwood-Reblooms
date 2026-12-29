@@ -1,0 +1,90 @@
+:: Deadwood Reblooms Phone Message Widgets [widget]
+
+<<widget 'deadwood-reblooms-phone-time'>>
+  <<set $_stamp to new DateTime(_args[0])>>
+  <time><<if $_stamp.dayDifference(Time.date) isnot 0>><<deadwood-reblooms-date $_stamp>> · <</if>><<ampm $_stamp.hour $_stamp.minute>></time>
+<</widget>>
+
+<<widget 'deadwood-reblooms-phone-app-messages'>>
+  <<set $_inbox to maplebirch.get('Equipment')?.phone.sms.inbox>>
+  <<if !$_inbox.length>><p><<lanSwitch 'No messages yet.' '还没有短信。'>></p><</if>>
+  <<for $_entry range $_inbox>><<deadwood-reblooms-phone-preview $_entry>><</for>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-phone-preview'>>
+  <<set $_contacts to maplebirch.get('Equipment')?.phone.contacts, $_text to _args[0], $_id to $_text.contact>>
+  <button type='button' class='deadwood-reblooms-phone-row' data-phone-open='thread' @data-phone-contact='$_id'>
+    <<deadwood-reblooms-phone-avatar $_id>>
+    <span class='deadwood-reblooms-phone-summary'>
+      <strong><<= $_contacts.name($_id)>></strong>
+      <<if $_text.threadUnread or $_text.unread>><span class='gold' role='img' @aria-label='lanSwitch("Unread", "未读")'>●</span><</if>>
+      <<deadwood-reblooms-phone-time $_text.at>>
+      <small><<if $_text.outgoing>><<lanSwitch 'You: ' '你：'>><</if>><<deadwood-reblooms-phone-text $_id $_text>></small>
+    </span>
+  </button>
+<</widget>>
+
+<<widget 'deadwood-reblooms-phone-app-thread'>>
+  <<set $_phone to maplebirch.get('Equipment')?.phone, $_id to _args[0], $_name to $_phone.contacts.name($_id), $_minute to -1>>
+  <<run $_phone.sms.read($_id)>>
+  <div class='deadwood-reblooms-phone-thread' role='log' @aria-label='$_name'>
+    <<for $_text range $_phone.sms.thread($_id)>>
+      <<if Math.floor($_text.at / 60) isnot $_minute>>
+        <<set $_minute to Math.floor($_text.at / 60)>><<deadwood-reblooms-phone-time $_text.at>>
+      <</if>>
+      <div role='group' @aria-label='$_text.outgoing ? lanSwitch("You", "你") : $_name' @data-out='String(!!$_text.outgoing)'><<deadwood-reblooms-phone-text $_id $_text>></div>
+      <<if $_text.pending>><small><<lanSwitch 'Sent' '已发送'>></small><</if>>
+    <</for>>
+  </div>
+  <div class='deadwood-reblooms-phone-replies'>
+    <button type='button' data-phone-latest hidden><<lanSwitch 'View new messages' '查看新短信'>> ↓</button>
+    <<set $_invite to $_phone.agenda.pending($_id)>>
+    <<if $_id is 'Finance'>>
+      <button type='button' data-phone-open='account'><<lanSwitch 'View accounts' '查看账户'>></button>
+    <<elseif $_invite>>
+      <button type='button' @data-phone-invite='$_invite' data-answer='yes'><<= $_phone.agenda.choice($_id, $_invite, true)>></button>
+      <button type='button' @data-phone-invite='$_invite' data-answer='no'><<= $_phone.agenda.choice($_id, $_invite, false)>></button>
+    <<else>>
+    <<for $_topic range $_phone.sms.questions($_id)>>
+      <button type='button' @data-phone-question='$_topic'><<= $_phone.contacts.line($_id, $_topic)>></button>
+    <</for>>
+    <</if>>
+  </div>
+<</widget>>
+
+<<widget 'deadwood-reblooms-phone-text'>>
+  <<if _args[0] isnot 'Finance'>>
+    <<= maplebirch.get('Equipment').phone.agenda.line(_args[0], _args[1])>>
+    <<exit>>
+  <</if>>
+  <<set $_notice to _args[1], $_data to $_notice.data>>
+  <<switch $_notice.topic>>
+    <<case 'order'>>
+      <<set $_buy to $_data.side is 'buy'>>
+      <<if $_data.price is null>>
+        <<= $_data.symbol>> <<= $_buy ? lanSwitch('buy order', '买单') : lanSwitch('sell order', '卖单')>> × <<= $_data.shares>><<lanSwitch ' expired unfilled.' ' 已到期，未成交。'>>
+      <<else>>
+        <<= $_buy ? lanSwitch('Bought', '买入') : lanSwitch('Sold', '卖出')>> <<= $_data.symbol>> × <<= $_data.shares>><br><<lanSwitch 'Per share: ' '每股 '>><<deadwood-reblooms-finance-money $_data.price>>
+      <</if>>
+    <<case 'dividend'>>
+      <<= $_data.company ? lanSwitch('Company dividend', '公司分红') : lanSwitch('Share dividends', '持股分红')>> · <<deadwood-reblooms-finance-money $_data.amount>><br><<lanSwitch 'Paid into your brokerage account.' '已转入证券账户。'>>
+    <<case 'policy'>>
+      <<set $_policy to $_data.id.split(':')>>
+      <<deadwood-reblooms-insurance-name $_policy[0] $_policy[1]>> · <<= $_data.expires is $_notice.day ? lanSwitch('Expired', '已到期') : lanSwitch('Expires tomorrow', '明天到期')>>
+    <<case 'loan' 'credit'>>
+      <<= $_notice.topic is 'loan' ? lanSwitch('Loan', '贷款') : lanSwitch('Credit card', '信用卡')>> ·
+      <<if $_data.paid is $_data.scheduled>>
+        <<lanSwitch 'Paid' '已扣款'>> <<deadwood-reblooms-finance-money $_data.paid>>
+      <<else>>
+        <<lanSwitch 'Due' '应还'>> <<deadwood-reblooms-finance-money $_data.scheduled>><br>
+        <<lanSwitch 'Paid' '实扣'>> <<deadwood-reblooms-finance-money $_data.paid>><br>
+        <<if $_data.remaining gt 0>>
+          <<deadwood-reblooms-finance-money $_data.remaining 'red'>><<lanSwitch ' sent to collections.' ' 已转交催收。'>>
+        <<elseif $_data.remaining is 0>>
+          <<lanSwitch ' The collateral covered the balance.' '剩余欠款已由质押物抵清。'>>
+        <<else>>
+          <<lanSwitch ' A late fee has been added.' '已加收滞纳金。'>>
+        <</if>>
+      <</if>>
+  <</switch>>
+<</widget>>

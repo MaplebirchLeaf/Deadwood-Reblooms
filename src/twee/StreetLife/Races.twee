@@ -19,6 +19,9 @@
   <<elseif _street.weapons.armed>>
     <<lanSwitch 'Kit spots your weapon. “Put that away. You’ll get us all nicked.”' '基特瞧见了你手里的武器。“快收起来。你想害我们全被抓走吗？”'>><br>
   <<else>>
+    <<if !$Transport.school.motor_vehicle.licensed>>
+      <<policeicon>><span class='orange'><<lanSwitch 'Driving without a licence' '无证驾驶'>></span><<gstress>><br>
+    <</if>>
     <<for $_entry range $_grid>>
       <<set $_car to $_entry.car, $_id to $_car.id>>
       <<icon `$_entry.model.icon`>><span class='gold'><<= _transport.garage.label($_car)>></span> | <<= $_car.condition>>% | <span class='lblue'><<= $_car.fuel>> L</span><br>
@@ -26,7 +29,6 @@
         <span class='red'><<switch $_entry.reason>>
           <<case 'condition'>><<lanSwitch 'Requires at least 45% condition.' '车况需达到 45%。'>>
           <<case 'fuel'>><<lanSwitch 'Fuel needed: ' '至少需要燃油 '>><<= $_entry.fuel>> L
-          <<case 'licence'>><<lanSwitch 'Car licence required.' '需要汽车驾照。'>>
           <<case 'repair'>><<lanSwitch 'Service required.' '需要检修。'>>
           <<case 'loaded'>><<lanSwitch 'Finish the journey or unload first.' '请先结束行程或卸货。'>>
           <<case 'arms'>><<lanSwitch 'You can’t steer with your arms tied.' '手臂被绑住了，你没法打方向。'>>
@@ -124,7 +126,7 @@
       <</if>>
       <<= lanSwitch(_stage.section.scene)>>
       <<if _stage.patrol>>
-        <span class='red'><<lanSwitch 'A police car is parked at the foot of the hill.' '山脚下停着一辆警车。'>></span>
+        <span class='red'><<lanSwitch 'An officer signals for you to slow down at the foot of the hill.' '山脚下，一名警员正挥手示意你减速。'>></span>
       <</if>>
       <<if _stage.wet>> <span class='blue'><<lanSwitch 'The road is slippery with rain.' '雨天路滑。'>></span><</if>><br><br>
       <<for _leg range _stage.options>>
@@ -135,7 +137,7 @@
               <<run maplebirch.get('StreetLife').races.advance(_step, _push)>>
             <</lanLink>>
           <</capture>> | <span class='lblue'><<= _leg.fuel>> L</span>
-          <<if _stage.patrol and _push>><<crime 'petty'>><</if>>
+          <<if _stage.patrol and _push>><<crime 'obstruction'>><</if>>
         <<else>>
           <span class='red'><<lanSwitch 'Not enough fuel' '燃油不足'>> (<<= _leg.fuel>> L)</span><br>
           <<break>>
@@ -151,7 +153,6 @@
         <<case 'drunk'>><<lanSwitch 'You’re too drunk to keep driving.' '你喝醉了，没法继续开车。'>>
         <<case 'repair'>><<lanSwitch 'Your car needs repairs before you can go on.' '车得先送修，没法接着跑了。'>>
         <<case 'missing'>><<lanSwitch 'Your car is no longer here.' '你的车已经不在这里了。'>>
-        <<case 'licence'>><<lanSwitch 'You need a valid car licence.' '你没有有效的汽车驾照。'>>
         <<case 'unfit'>><<lanSwitch 'You’re in no state to keep driving.' '你现在的状态没法继续开车。'>>
         <<default>><<lanSwitch 'You lost sight of the other cars and had to withdraw.' '你跟丢了车队，只好退赛。'>>
       <</switch>></span><br><br>

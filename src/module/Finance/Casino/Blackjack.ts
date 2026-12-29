@@ -75,7 +75,7 @@ class Blackjack {
     const estate = this.estate;
     const property = estate?.current;
     return property && V.location === 'deadwood_reblooms_home' && V.combat !== 1 && V.stress < V.stressmax && !V.nextPassage && !V.nextPassageCheck
-      ? estate.residents.home(property.id).filter(profile => window.isLoveInterest(profile.id) && (profile.id !== 'Robin' || C.npc.Robin.trauma < 50))
+      ? estate.household.home.filter(profile => window.isLoveInterest(profile.id) && (profile.id !== 'Robin' || C.npc.Robin.trauma < 50))
       : [];
   }
 

@@ -1,3 +1,4 @@
+import courtship from './Courtship/Debug';
 import Debug from '../DeadwoodReblooms/Debug';
 
 function clock(scene: string, time: number) {
@@ -496,6 +497,13 @@ export default function preview(scene: string): string | undefined {
     temple.dual_promise = true;
     V.templePromised = 'Sydney';
     return;
+  }
+  if (/^(wren|remy|mason|charlie)/.test(scene)) {
+    Debug.isolate(
+      'Romance',
+      /^(?:Swimming Lesson(?: Socialise)?|Mason (?:Pond(?: Chat| Flirt)?|Beside Pond|In Pond|Walk(?: Refuse)?)|Lake (?:Depths Ice|Shallows Ice|Waterfall)|Danc(?:e Studio(?: .*)?|ing (?:Lesson.*|Job Intro.*))|Smuggler Pub(?: Wren.*)?|Riding School(?: .*)?|Moor Abduction Remy|Street Van (?:Protest|Fight(?: Finish)?|Submit|Escape)|Livestock (?:Field|Barn|Intro.*|Return.*|Cell.*|Dig Escape|Escape Town)|Deadwood Reblooms (?:Company (?:Remy|Wren|Mason|Charlie).*|Mason Pool|Remy Office|Property Invitation|Rural Invitation))$/
+    );
+    return courtship(scene);
   }
   const [, , target, time] = romance.scenes[scene];
   if (scene.startsWith('asylum') || scene === 'trauma' || scene === 'trail' || target.startsWith('Robin Asylum ')) return asylum(scene, target, time);

@@ -1,0 +1,70 @@
+:: Deadwood Reblooms Phone Contact Widgets [widget]
+
+<<widget 'deadwood-reblooms-phone-avatar'>>
+  <<if !$options.images>><<exit>><</if>>
+  <<set $_avatar to _args[0] is 'Finance' ? 'finance/phone-accounts.png' : maplebirch.get('Equipment')?.phone.contacts.get(_args[0])?.avatar>>
+  <<if !$_avatar and !maplebirch.get('MoreLoveInterestsAndNPCAvatars')>><<exit>><</if>>
+  <span class='deadwood-reblooms-phone-avatar' aria-hidden='true'>
+    <<if $_avatar>><<icon $_avatar 'nowhitespace'>>
+    <<else>><<script>>
+      const portrait = maplebirch.get('MoreLoveInterestsAndNPCAvatars').avatars.avatar(T.args[0]);
+      if (portrait) output.append(portrait);
+    <</script>><</if>>
+  </span>
+<</widget>>
+
+<<widget 'deadwood-reblooms-phone-app-contacts'>>
+  <<set $_phone to maplebirch.get('Equipment')?.phone, $_numbers to $_phone.numbers>>
+  <<if !$_numbers.length>><p><<lanSwitch 'No numbers saved.' '还没存号码。'>></p><</if>>
+  <<for $_id range $_numbers>>
+    <button type='button' class='deadwood-reblooms-phone-row' data-phone-open='contact' @data-phone-contact='$_id'>
+      <<deadwood-reblooms-phone-avatar $_id>><strong><<= $_phone.contacts.name($_id)>></strong>
+      <<if $_phone.calls.record($_id)?.status is 'missed'>><small class='red'><<lanSwitch 'Missed call' '未接来电'>></small><</if>>
+    </button>
+  <</for>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-phone-app-contact'>>
+  <<set $_phone to maplebirch.get('Equipment')?.phone, $_id to _args[0], $_name to $_phone.contacts.name($_id)>>
+  <<if $_id is 'Town Taxis'>><<deadwood-reblooms-phone-cab>><<exit>><</if>>
+  <<deadwood-reblooms-phone-avatar $_id>>
+  <<set $_call to $_phone.calls.record($_id)>>
+  <<if $_call?.status is 'missed'>>
+    <p><span class='red'><<lanSwitch 'Missed call' '未接来电'>></span> · <<deadwood-reblooms-phone-time $_call.at>></p>
+  <</if>>
+  <div class='deadwood-reblooms-phone-actions'>
+    <button type='button' data-phone-open='call'><<if $_call?.status is 'missed'>><<lanSwitch 'Call back' '回拨'>><<else>><<= lanSwitch('Call ' + $_name, '打给' + $_name)>><</if>></button>
+    <button type='button' data-phone-open='thread'><<lanSwitch 'Send a text' '发短信'>></button>
+  </div>
+<</widget>>
+
+<<widget 'deadwood-reblooms-phone-app-incoming'>>
+  <div class='deadwood-reblooms-phone-call-card'>
+    <<deadwood-reblooms-phone-avatar _args[0]>>
+    <p><<lanSwitch 'Incoming call' '来电'>></p>
+  </div>
+  <div class='deadwood-reblooms-phone-actions'>
+    <button type='button' data-phone-call='answered'><<lanSwitch 'Answer' '接听'>></button>
+    <button type='button' data-phone-call='declined'><<lanSwitch 'Decline' '拒接'>></button>
+  </div>
+<</widget>>
+
+<<widget 'deadwood-reblooms-phone-app-call'>>
+  <<set $_phone to maplebirch.get('Equipment')?.phone, $_id to _args[0], $_call to $_phone.calls.record($_id)>>
+  <<set $_returning to _args[1] and $_call?.key is _args[1], $_answer to $_returning ? $_call.line : $_phone.contacts.get($_id).reply()>>
+  <div class='deadwood-reblooms-phone-call-card'>
+    <<deadwood-reblooms-phone-avatar $_id>>
+    <p role='status'>
+      <<if $_answer>><<= $_phone.contacts.line($_id, $_returning ? 'incoming' : 'greeting', $_answer)>>
+      <<else>><<lanSwitch 'No answer.' '无人接听。'>><</if>>
+    </p>
+  </div>
+  <<if $_returning and $_call.group is 'date'>>
+    <button type='button' data-phone-ask='coming'><<lanSwitch 'I’m on my way.' '我这就来。'>></button>
+    <button type='button' data-phone-ask='cancel'><<lanSwitch 'Sorry, I can’t make it.' '对不起，我去不了了。'>></button>
+  <<elseif $_answer>>
+    <<for $_topic range $_phone.contacts.questions($_id, $_returning ? $_answer : undefined)>>
+      <button type='button' @data-phone-ask='$_topic'><<= $_phone.contacts.line($_id, $_topic)>></button>
+    <</for>>
+  <</if>>
+<</widget>>

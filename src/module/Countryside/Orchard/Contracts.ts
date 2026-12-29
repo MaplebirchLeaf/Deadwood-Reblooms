@@ -57,21 +57,25 @@ export default class Contracts {
     return true;
   }
 
+  public receipt(order: Pick<OrchardContract, 'amount' | 'price' | 'bond'>, damaged: number, share = 0) {
+    const accepted = order.amount - damaged;
+    const value = order.price * accepted;
+    // 同伙只分实收运费。途中停用街头，仍按装车时谈妥的比例结算。
+    const delivery = Math.floor(value / 10);
+    const cut = Math.floor((delivery * share) / 100);
+    const refund = Math.floor((order.bond * accepted) / order.amount);
+    return { accepted, payment: value + delivery - cut, refund, ...(cut ? { cut } : {}) };
+  }
+
   public sign(day: number, id: number): boolean {
     const { farm_contract: order, contract_day } = this.orchard.state;
     if (!order?.freight || contract_day !== day || order.freight.vehicle !== id || !this.orchard.freight.receiving(10)) return false;
     const start = Time.date.timeStamp;
     this.orchard.core.SugarCube.Wikifier.wikifyEval('<<pass 10>>');
     if (Time.date.timeStamp !== start + 600 || order !== this.orchard.state.farm_contract || order.freight?.vehicle !== id || !this.orchard.freight.receiving()) return false;
-    const accepted = order.amount - order.freight.damaged;
-    const value = order.price * accepted;
-    // 同伙只分实收运费。途中停用街头，仍按装车时谈妥的比例结算。
-    const delivery = Math.floor(value / 10);
-    const cut = Math.floor((delivery * (order.freight.share ?? 0)) / 100);
-    const payment = value + delivery - cut;
-    const refund = Math.floor((order.bond * accepted) / order.amount);
+    order.receipt = this.receipt(order, order.freight.damaged, order.freight.share);
+    const { accepted, payment, refund, cut } = order.receipt;
     delete order.freight;
-    order.receipt = { accepted, payment, refund, ...(cut ? { cut } : {}) };
     this.settle(order, accepted, payment, refund);
     const street = this.orchard.core.get('StreetLife');
     if (payment) street?.missing.open();

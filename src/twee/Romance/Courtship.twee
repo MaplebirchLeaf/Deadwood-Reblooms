@@ -1,0 +1,112 @@
+:: Deadwood Reblooms Courtship Widgets [widget]
+
+<<widget 'deadwood-reblooms-courtship-status'>>
+  <<set $_court to maplebirch.get('Romance').courtship>>
+  <<if _npc is 'Wren'>>
+    <<if C.npc.Wren.trust lt 0>>
+      <<lanSwitch 'Wren <span class="purple">keeps the cards close</span> around you.' '伦恩在你面前<span class="purple">把牌捂得很紧</span>。'>>
+    <<else>>
+      <<lanSwitch 'Wren <span class="teal">saves you a seat</span> at the table.' '伦恩会在牌桌边<span class="teal">给你留个座</span>。'>>
+    <</if>>
+  <<elseif maplebirch.npc.memory('Remy').has('deadwood-reblooms:ended')>>
+    <<lanSwitch 'Remy treats you like <span class="lblue">any other pupil</span>.' '雷米把你当作<span class="lblue">普通学员</span>。'>>
+  <<elseif $_court.remy.terms is 'lessons'>>
+    <<lanSwitch 'Remy only speaks to you <span class="lblue">during lessons</span>.' '雷米只在<span class="lblue">上课时</span>和你说话。'>>
+  <<elseif $_court.remy.terms is 'public'>>
+    <<lanSwitch 'Remy meets you <span class="lblue">in sight of the other riders</span>.' '雷米在<span class="lblue">其他学员看得见的地方</span>和你见面。'>>
+  <<elseif $_court.remy.terms is 'box'>>
+    <<lanSwitch 'Remy <span class="purple">hasn’t mentioned the horsebox</span>.' '雷米<span class="purple">没提过那辆运马车</span>。'>>
+  <<elseif $_court.remy.returning>>
+    <<lanSwitch 'Remy gives <span class="purple">no sign of recognising you</span>.' '雷米<span class="purple">像是没认出你</span>。'>>
+  <<elseif $_court.remy.guarded>>
+    <<lanSwitch 'Remy <span class="purple">keeps an eye on you</span>.' '雷米在<span class="purple">提防你</span>。'>>
+  <<elseif $_court.together('Remy')>>
+    <<lanSwitch 'Remy <span class="teal">makes time for you</span> after lessons.' '雷米下课后会<span class="teal">留些时间陪你</span>。'>>
+  <<else>>
+    <<lanSwitch 'Remy takes an <span class="lblue">interest</span> in your riding.' '雷米开始<span class="lblue">留意你的骑术</span>。'>>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-company'>>
+  <<set $_id to _args[0], $_dates to maplebirch.get('Romance')?.courtship>>
+  <<if !$_dates?.here($_id)>><<exit>><</if>>
+  <<if $_id is 'Mason' and Time.dayState is 'night'>>
+    <<run $_dates.meet('Mason')>><<exit>>
+  <</if>>
+  <<if $_id isnot 'Wren' or !maplebirch.get('StreetLife')>>
+    <<deadwood-reblooms-phone-exchange $_id>>
+  <</if>>
+  <<numberify '.passage'>>
+  <<if $_id is 'Mason'>><<deadwood-reblooms-mason>><<exit>><</if>>
+  <<if $_dates.met($_id)>><<exit>><</if>>
+  <<set $_plan to maplebirch.get('Equipment')?.phone.agenda.plan($_id)>>
+  <<if $_plan and Time.date.timeStamp lt $_plan.at>><<exit>><</if>>
+  <<if $_id is 'Charlie'>><<deadwood-reblooms-charlie `!!$_plan`>><<exit>><</if>>
+  <<set $_memory to maplebirch.npc.memory($_id)>>
+  <<if $_id is 'Remy'>>
+    <<if $_dates.remy.terms is 'lessons'>>
+      <<socialiseicon>><<deadwood-reblooms-visit 'Remy' 'return' `['Speak to Remy after class (0:15)', '课后找雷米谈谈 (0:15)']`>><<exit>>
+    <</if>>
+    <<if $_dates.remy.returning>>
+      <<socialiseicon>><<deadwood-reblooms-visit 'Remy' 'return' `['Approach Remy after class (0:15)', '课后去找雷米 (0:15)']`>><<exit>>
+    <</if>>
+    <<if $_dates.remy.reconsider>>
+      <<socialiseicon>><<deadwood-reblooms-visit 'Remy' 'resume' `['Ask Remy to stay after class (0:15)', '请雷米课后留一会儿 (0:15)']`>>
+    <</if>>
+    <<if !$_plan and $_dates.remy.quote>>
+      <<socialiseicon 'ask'>><<deadwood-reblooms-visit 'Remy' 'fare' `['Ask about transporting animals (0:15)', '打听运牲畜的价钱 (0:15)']`>>
+    <</if>>
+    <<icon 'romance/paddock.png'>><<deadwood-reblooms-visit 'Remy' 'visit' `['Walk the paddock with Remy (0:15)', '陪雷米巡视围场 (0:15)']`>>
+  <<else>>
+    <<if $_dates.wren.reply>>
+      <<deadwood-reblooms-visit 'Wren' 'fare' `['Pass on Remy’s answer (0:15)', '给伦恩捎个回话 (0:15)']`>>
+    <</if>>
+    <<deadwood-reblooms-visit 'Wren' 'visit' `['Play a hand for fun (0:15)', '陪伦恩玩把牌 (0:15)']`>>
+  <</if>>
+  <<if $_plan and $_id is 'Remy'>><<exit>><</if>>
+  <<set $_offer to $_dates.offer($_id)>>
+  <<if $_offer>>
+    <<if $_id is 'Remy'>><<socialiseicon>><</if>>
+    <<if $_offer is 'commit'>>
+      <<deadwood-reblooms-visit $_id 'ask' `['Talk about the two of you (0:15)', '谈谈你们的关系 (0:15)']`>>
+    <<elseif $_id is 'Wren' and !$_memory.hasAny('deadwood-reblooms:date', 'deadwood-reblooms:friends', 'deadwood-reblooms:dating')>>
+      <<deadwood-reblooms-visit $_id 'ask' `['Ask about tonight (0:15)', '问伦恩今晚有空吗 (0:15)']`>>
+    <<elseif $_id is 'Wren'>>
+      <<deadwood-reblooms-visit $_id 'ask' `['Ask Wren out for supper (0:15)', '约伦恩吃晚饭 (0:15)']`>>
+    <<elseif $_offer isnot 'tea'>>
+      <<deadwood-reblooms-visit $_id 'ask' `['Invite Remy out (0:15)', '约雷米出去 (0:15)']`>>
+    <<elseif $_memory.has('deadwood-reblooms:friends') or $_dates.remy.terms is 'open'>>
+      <<deadwood-reblooms-visit $_id 'ask' `['Ask Remy to tea (0:15)', '约雷米喝茶 (0:15)']`>>
+    <<else>>
+      <<deadwood-reblooms-visit $_id 'ask' `['Ask when Remy finishes (0:15)', '问雷米几点下课 (0:15)']`>>
+    <</if>>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-visit'>>
+  <<set $_name to _args[0], $_choice to _args[1], $_minutes to _args[3] ?? 15>>
+  <<capture $_name $_choice $_minutes>>
+    <<lanLink _args[2] `'Deadwood Reblooms Company ' + $_name`>>
+      <<if maplebirch.get('Romance').courtship.meet($_name, $_choice)>><<pass $_minutes>><</if>>
+    <</lanLink>>
+  <</capture>><br>
+<</widget>>
+
+<<widget 'deadwood-reblooms-courtship-decision'>>
+  <<set $_name to _args[0], $_back to $_name is 'Wren' ? 'Smuggler Pub' : $_name is 'Charlie' ? 'Dance Studio' : 'Riding School', $_commit to _args[1] is 'commit'>>
+  <<capture $_name $_commit $_back>>
+    <<lanLink _args[2] `'Deadwood Reblooms Company ' + $_name + ' Together'`>>
+      <<if maplebirch.get('Romance').courtship.decide($_name, 'yes')>>
+        <<if !$_commit>>
+          <<npcincr $_name love 2>>
+          <<if $_name is 'Wren'>><<nourish 'chips'>><<elseif $_name is 'Remy' and maplebirch.npc.memory('Remy').recall('deadwood-reblooms:date').data is 'tea'>><<nourish 'tea'>><</if>>
+          <<pass 30>>
+        <</if>>
+      <</if>>
+    <</lanLink>><<if !$_commit>><<glove $_name>><</if>><br>
+    <<lanLink ['Another time', '改天吧'] $_back>><<endevent>><</lanLink>>
+    <<if !maplebirch.get('Romance').courtship.together($_name) and !maplebirch.npc.memory($_name).has('deadwood-reblooms:friends')>>
+      <br><<lanLink _args[3] $_back>><<run maplebirch.get('Romance').courtship.decide($_name, 'friends')>><<endevent>><</lanLink>>
+    <</if>>
+  <</capture>>
+<</widget>>

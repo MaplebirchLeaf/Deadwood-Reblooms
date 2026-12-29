@@ -107,11 +107,13 @@ export default class Credit {
         bank.credit_missed_payments++;
         if (bank.credit_missed_payments >= 2) {
           this.finance.collection.add(bank.credit_debt, 'bank', bank.credit_due_day);
+          this.finance.notify?.({ day: bank.credit_due_day, topic: 'credit', data: { scheduled: minimum, paid, remaining: bank.credit_debt } });
           Credit.clear(bank);
           bank.credit_card = false;
           return;
         }
       }
+      this.finance.notify?.({ day: bank.credit_due_day, topic: 'credit', data: { scheduled: minimum, paid } });
       bank.credit_due_day += terms.credit_billing_days;
     }
     if (bank.credit_debt === 0) Credit.clear(bank);

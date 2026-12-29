@@ -30,6 +30,10 @@ export default class Jobs {
     return V.StreetLife.stage === 'wren' && !this.street.busy && C.npc.Wren.love >= 20 && this.street.crew.ready;
   }
 
+  public get moved(): boolean {
+    return ['people', 'cargo', 'both'].includes(V.StreetLife.stage);
+  }
+
   public get open(): boolean {
     return Time.hour >= 9 && Time.hour < terms.close;
   }

@@ -9,8 +9,10 @@ import Travel from './Transport/Travel';
 import Passengers from './Transport/Passengers';
 import Drive, { type Excursion } from './Transport/Drive';
 import Rides from './Transport/Rides';
-import Roadside, { type Stop } from './Transport/Roadside';
+import Roadside, { type Check, type Stop } from './Transport/Roadside';
 import Sea, { type Fleet } from './Transport/Sea';
+import Cab from './Transport/Cab';
+import Taxi, { type TaxiState } from './Transport/Taxi';
 import Debug from './Transport/Debug';
 
 export interface TransportState {
@@ -19,9 +21,10 @@ export interface TransportState {
   serials: Record<string, number>;
   boats: Fleet;
   driving: number;
-  trip: Stop | Excursion | null;
+  trip: Stop | Check | Excursion | null;
   event_day: number;
   school: SchoolState;
+  taxi: TaxiState;
 }
 
 export default class Transport implements Module {
@@ -33,6 +36,8 @@ export default class Transport implements Module {
   public readonly school = new School(this);
   public readonly roadside = new Roadside(this);
   public readonly travel = new Travel(this);
+  public readonly cab = new Cab(this);
+  public readonly taxi = new Taxi(this);
   public readonly sea = new Sea(this);
   public readonly debug = new Debug(this);
   public readonly defaults: TransportState;

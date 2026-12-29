@@ -48,11 +48,8 @@ export default class Liner {
   public update(entering = false): void {
     const liner = this.sea.transport.state?.boats.liner;
     if (!liner?.cruise || V.replayScene || V.statFreeze || V.frozenValues) return;
-    if (!this.remaining) {
-      const completed = !liner.cruise.returning;
-      delete liner.cruise;
-      if (completed) this.sea.transport.core.get('DeadwoodReblooms')!.earn('Deadwood Reblooms Private Liner');
-    } else if (entering && !V.passage.startsWith('Deadwood Reblooms Transport ')) this.turn('ashore');
+    if (!this.remaining) delete liner.cruise;
+    else if (entering && !V.passage.startsWith('Deadwood Reblooms Transport ')) this.turn('ashore');
     else if (!this.sea.calm) this.turn('storm');
   }
 

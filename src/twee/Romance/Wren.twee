@@ -1,0 +1,191 @@
+:: Deadwood Reblooms Company Wren
+<<effects>>
+<<set _court to maplebirch.get('Romance')?.courtship, _scene to _court?.scene('Wren'), _memory to maplebirch.npc.memory('Wren')>>
+<<if !_scene>>
+  <<lanSwitch 'Someone else has taken the seat.' '座位上已经换了个人。'>><br><br>
+  <<lanLink ['Leave','离开'] 'Smuggler Pub'>><<endevent>><</lanLink>><<exit>>
+<</if>>
+<<if maplebirch.get('Equipment')?.phone.agenda.accepted('Wren') is 'Wren-' + Time.date.midnight.timeStamp>>
+  <<lanSwitch '“Count them.” Wren fans out four aces. You lift your coaster and find a fifth. “Ah. That one’s from last night.”' '“数数。”伦恩摊开四张 A。你揭开杯垫，底下还压着一张。“哦。昨晚落下的。”'>><br><br>
+<</if>>
+<<switch _scene>>
+  <<case 'fare'>>
+    <<set _answer to _memory.recall('deadwood-reblooms:carriage').data>>
+    <<if _answer is 'name'>>
+      <<lanSwitch '“Remy wants you to name your price in person,” you say.<br>“In person?” Wren stops dealing. “You told Remy I charge extra?”' '“雷米让你当面开价。”你说。<br>“当面？”伦恩停下了发牌的手。“你把我加价的事告诉雷米了？”'>><br>
+      <<lanSwitch 'You nod. Wren puts the cards back in the box. <span class="purple">“Well. I’d best go and earn it.”</span>' '你点点头。伦恩把牌收回盒里。<span class="purple">“得，我这就去挣这笔钱。”</span>'>><<lltrust>>
+    <<elseif _answer is 'rate'>>
+      <<lanSwitch '“Remy will pay for another driver,” you say. “Wanted to know who told me about the pigs, though.”<br>“What pigs?” Wren asks.' '“雷米肯出钱多雇个人了。”你说，“还问我，猪的事是谁告诉我的。”<br>“什么猪？”伦恩问。'>><br>
+      <<lanSwitch 'You open your mouth. Wren puts a finger to your lips. “Just practising. In case Remy asks me.”' '你刚要解释，伦恩伸手抵住你的嘴唇。“我先练练。万一雷米也来问我呢？”'>>
+    <<else>>
+      <<lanSwitch '“Remy will pay for a second driver.”<br>“Will I like this driver?” Wren asks.<br>“You get to pick.”' '“雷米肯出钱多雇个车夫了。”<br>“我跟这人合得来吗？”伦恩问。<br>“人归你挑。”'>><br>
+      <<lanSwitch 'Wren whistles. “I know just the fellow. Plays a terrible hand of cards. I’ll have his wages off him by morning.”' '伦恩吹了声口哨。“我有个人选。牌打得烂透了。天一亮，工钱准得进我兜里。”'>><<gtrust>>
+    <</if>><br><br>
+    <<lanLink ['Next', '继续'] 'Smuggler Pub'>><<endevent>><</lanLink>>
+  <<case 'commit'>>
+    <<if _memory.has('deadwood-reblooms:friends')>>
+      <<if $speech_attitude is 'bratty'>>
+        <<lanSwitch '“You can put the cards away. Unless that’s all you came for?”' '“牌可以收起来了。除非你来这儿就为了打牌？”'>>
+      <<elseif $speech_attitude is 'meek'>>
+        <<lanSwitch '“When I said I just wanted to play cards… I thought you might be teasing me.”' '“上回我说只想打牌……我以为你在逗我。”'>>
+      <<else>>
+        <<lanSwitch '“Remember when I said I only wanted to play cards?”' '“还记得我说过，只想跟你打牌吗？”'>>
+      <</if>><br>
+      <<lanSwitch 'Wren slides the deck across to the next table. “Changed your mind?”' '伦恩把整副牌往邻桌一推。“改主意了？”'>>
+    <<else>>
+      <<lanSwitch '“I’ve been asked if I’m seeing anyone,” Wren says.<br>“What did you tell them?”<br>“That I’d have to ask you.”' '“有人问我，有对象了没。”伦恩说。<br>“你怎么答的？”<br>“我说，得先问问你。”'>>
+    <</if>><br><br>
+    <<deadwood-reblooms-courtship-decision 'Wren' _scene `['Tell Wren you want to be together', '说你想和伦恩交往']` `['Just cards', '只打牌就好']`>>
+  <<case 'date'>>
+    <<if _memory.has('deadwood-reblooms:friends')>>
+      <<lanSwitch '“I thought you said just cards.”<br>“I did. I’d like to take you out, if you’re still interested.”<br>Wren slips the pack into a pocket. “Do go on.”' '“你上回说只打牌的。”<br>“嗯。现在想约你出去。你还愿意吗？”<br>伦恩把牌往兜里一揣。“你接着说。”'>>
+    <<elseif _court.together('Wren')>>
+      <<set _last to _memory.recall('deadwood-reblooms:hand')>>
+      <<if _last and _last.at gt (_memory.recall('deadwood-reblooms:date')?.at ?? 0) and _last.data is 'signal'>>
+        <<lanSwitch 'You tap Wren’s knee once. “Red,” <<nnpc_he "Wren">> says, without looking up.<br>“Hungry, actually.”<br>“Oh. We’ll have to work out a signal for that.”' '你碰了一下伦恩的膝盖。“红的。”<<nnpc_he "Wren">>头也没抬。<br>“我饿了。”<br>“哦。这个得另想个暗号。”'>>
+      <<elseif _memory.has('deadwood-reblooms:confided')>>
+        <<lanSwitch '“The usual?” Wren asks. “I’ll have them leave us the table by the door.”' '“还去老地方？”伦恩问，“我让他们把门边那桌留给咱俩。”'>>
+      <<else>>
+        <<lanSwitch 'Wren leans close. “I know a place where the cook gives me double helpings. You’ll have to pretend you’ve never met me if my luck turns.”' '伦恩凑到你耳边。“有家店的厨子每回都给我盛双份。万一今天翻了脸，你就装不认识我。”'>>
+      <</if>>
+    <<elseif _memory.has('deadwood-reblooms:date')>>
+      <<lanSwitch '“Same place?” Wren asks. “You can have the seat facing the door this time.”' '“还去上回那家？”伦恩问。“这回让你坐朝门的位子。”'>>
+    <<elseif C.npc.Wren.trust lt 30>>
+      <<lanSwitch '“Free tonight? I will be in a minute.” Somebody beckons from the passage. You start to get up.<br>“Ah. Just me for this bit.” Wren puts a coaster on your glass. “Supper when I get back? My treat.”' '“今晚？等我一会儿就有空了。”过道里有人招手。你也跟着站了起来。<br>“哎，这回我得自己去。”伦恩拿杯垫盖住你的杯口。“回来请你吃晚饭，赏个脸？”'>>
+    <<else>>
+      <<lanSwitch '“Depends who’s asking.” Wren grins at you. Someone calls from the passage. “Not you, mate. You’re on your own tonight.”' '“那得看谁问了。”伦恩冲你咧嘴一笑。过道里有人喊了一声。“没说你，老兄。今晚你自己想辙。”'>><br>
+      <<lanSwitch '“Now, where were we?” <<nnpc_He "Wren">> leans across the table. “Ah, yes. I was just about to ask you out for supper.”' '“咱们刚说到哪儿了？”<<nnpc_He "Wren">>隔着桌子凑过来。“对了，我正想问你，肯不肯跟我一块儿吃晚饭？”'>>
+    <</if>><br><br>
+    <<deadwood-reblooms-courtship-decision 'Wren' _scene `['Go for supper (0:30)', '一起去吃晚饭 (0:30)']` `['Just cards', '只打牌就好']`>>
+  <<case 'partners'>>
+    <<set _last to _memory.recall('deadwood-reblooms:hand')?.data, _told to _memory.recall('deadwood-reblooms:confided')>>
+    <<if _told>>
+      <<lanSwitch 'Wren saves you the seat nearest the passage. There’s an <span class="teal">empty glass</span> by your elbow.' '伦恩把靠过道的座位留给了你。你手边放着只<span class="teal">空杯子</span>。'>><br>
+    <</if>>
+    <<if C.npc.Wren.trust lt 30>>
+      <<lanSwitch 'Wren turns out both sleeves for your inspection. “Your turn.”<br>“Don’t you trust me?”<br>“Darling, I know who you play cards with.”' '伦恩把两边袖口都翻出来给你看。“轮到你了。”<br>“信不过我？”<br>“亲爱的，也不想想你成天跟谁打牌。”'>>
+    <<elseif _last is 'signal'>>
+      <<lanSwitch '“Hands where I can see them this time,” says the bartender, drawing a card. Wren obligingly spreads both hands on the table. Underneath, a knee nudges yours.' '“这回把手放桌上。”酒保抽了张牌。伦恩乖乖摊开双手，膝盖在桌下轻轻碰了你一下。'>>
+    <<else>>
+      <<lanSwitch '“Bet I can tell red from black with my eyes shut,” Wren tells the bartender. Leaning over to kiss your cheek, <<nnpc_he "Wren">> whispers, “Once on the knee for red. Twice for black.”' '“打个赌？我闭着眼都能猜中红牌黑牌。”伦恩对酒保说，侧过脸来亲你，贴着你耳朵嘀咕。“红的碰一下膝盖，黑的碰两下。”'>>
+    <</if>><br><br>
+    <<if C.npc.Wren.trust gte 30>>
+      <<lanLink ['Signal to Wren', '替伦恩打暗号'] 'Deadwood Reblooms Company Wren Hand'>>
+        <<if maplebirch.get('Romance').courtship.wren.hand('signal')>><<npcincr Wren love 2>><</if>>
+      <</lanLink>><<glove 'Wren'>><<if C.npc.Wren.trust lt 300>><<gtrust>><</if>><br>
+    <</if>>
+    <<lanLink ['Deal the cards yourself', '自己来发牌'] 'Deadwood Reblooms Company Wren Hand'>><<run maplebirch.get('Romance').courtship.wren.hand('deal')>><</lanLink>><<if C.npc.Wren.trust lt 300>><<gtrust>><</if>>
+    <<if Memories.Remy.has('keptPcAtUndergroundFarm') and (!_told or _told.at lt _court.remy.stay?.trackedStart)>>
+      <br>
+      <<lanLink ['Tell Wren about the farm', '告诉伦恩农场的事'] 'Deadwood Reblooms Company Wren Hand'>><<run maplebirch.get('Romance').courtship.wren.hand('confide')>><</lanLink>>
+    <</if>>
+    <<if _told>>
+      <br><br>
+      <<lanLink ['Turn your glass upside down', '把杯子倒扣在桌上'] 'Deadwood Reblooms Company Wren Hand'>>
+        <<if maplebirch.get('Romance').courtship.wren.hand('leave')>><<stress -6>><</if>>
+      <</lanLink>><<lstress>>
+    <</if>>
+  <<default>>
+    <<if _scene is 'gem'>>
+      <<lanSwitch '“I saw you follow Wren down that passage.” A stranger pulls up a chair. “What did <<nnpc_he "Wren">> buy?”' '“我看见你跟着伦恩进了那条走廊。”一个陌生人拉过椅子。“<<nnpc_he "Wren">>买了什么？”'>><br>
+      <<lanSwitch 'A fiver slips under your glass. Wren is sitting just behind the stranger, well within earshot.' '一张五镑的钞票塞到了你的杯底。伦恩就坐在那人背后，听得一清二楚。'>><br><br>
+      <<lanLink ['“Ask Wren.”', '“你问伦恩吧。”'] 'Deadwood Reblooms Company Wren Hand'>><<run maplebirch.get('Romance').courtship.wren.hand('quiet')>><</lanLink>><<if C.npc.Wren.trust lt 300>><<ggtrust>><</if>><br>
+      <<lanLink ['Describe the gem', '说出宝石的样子'] 'Deadwood Reblooms Company Wren Hand'>>
+        <<if maplebirch.get('Romance').courtship.wren.hand('sell')>><<money 500>><</if>>
+      <</lanLink>> | <span class="gold">£5</span><<if C.npc.Wren.trust gt -100>><<lltrust>><</if>>
+    <<elseif _scene is 'cards'>>
+      <<lanSwitch 'Wren leaves a hand face down and slips out. The player beside you edges a coin towards you. “Let’s have a look.”' '伦恩把手里的牌扣在桌上，起身离席。旁边的牌友推过来一枚硬币。“让我瞧一眼。”'>><br>
+      <<lanSwitch 'In the mirror behind the bar you spot Wren watching.' '吧台后的镜子里，伦恩正往这边看。'>><br><br>
+      <<lanLink ['Push it back', '把硬币推回去'] 'Deadwood Reblooms Company Wren Hand'>>
+        <<if maplebirch.get('Romance').courtship.wren.hand('cover')>><<npcincr Wren love 2>><</if>>
+      <</lanLink>><<glove 'Wren'>><<if C.npc.Wren.trust lt 300>><<gtrust>><</if>><br>
+      <<lanLink ['Show the cards', '翻开牌给人看'] 'Deadwood Reblooms Company Wren Hand'>>
+        <<if maplebirch.get('Romance').courtship.wren.hand('show')>><<money 100>><</if>>
+      <</lanLink>> | <span class="gold">£1</span><<if C.npc.Wren.trust gt -100>><<ltrust>><</if>>
+    <<else>>
+      <<if _court.wren.remaining lt 20>>
+        <<lanSwitch 'Wren glances at the clock. “Damn. You’ll have to take my word for it. I had four aces.” <<nnpc_He "Wren">> scoops up the cards before you can check.' '伦恩看了眼钟。“糟了，得走了。这把我有四张 A，信不信由你。”没等你看清，<<nnpc_he "Wren">>就把牌收走了。'>><br><br>
+        <<lanLink ['Next', '继续'] 'Smuggler Pub'>><<endevent>><</lanLink>><<exit>>
+      <<elseif _scene is 'cargo'>>
+        <<lanSwitch 'A whistle sounds in the passage. “Another load for Remy. I charge extra for live cargo, mind.” Wren folds. “You try keeping a horse on its feet and driving at the same time.”' '过道里响起一声口哨。“又得替雷米跑一趟。运活物，我可得加钱。”伦恩把牌一扣。“又要赶车，又要扶着马不让它摔。你试试。”'>><br>
+        <<lanSwitch '“Won’t Remy pay for a second driver?”<br>“You’re welcome to ask. Keep my seat till I get back?”' '“雷米就不能多雇个车夫？”<br>“你敢问就去问。替我留个座？”'>>
+      <<elseif C.npc.Wren.trust lt 0>>
+        <<lanSwitch 'This time Wren pockets the cards before getting up. “Mind my chair. Reckon I can trust you with that much.”' '这回伦恩起身前先把牌揣进了兜里。“帮我看着椅子。这点事总能托付给你吧。”'>>
+      <<else>>
+        <<lanSwitch 'Wren ducks a hand reaching for <<nnpc_his "Wren">> sleeve. “All right, I’m coming. Save my seat, will you?”' '有人伸手来拽伦恩的袖子，给<<nnpc_he "Wren">>躲开了。“来了，来了。替我留个座，行吗？”'>>
+      <</if>><br><br>
+      <<lanLink ['Save the seat (0:20)', '替伦恩占座 (0:20)'] 'Deadwood Reblooms Company Wren Hand'>>
+        <<if maplebirch.get('Romance').courtship.wren.hand('wait')>><<npcincr Wren love 2>><<pass 20>><</if>>
+      <</lanLink>><<glove 'Wren'>><<if C.npc.Wren.trust lt 300>><<gtrust>><</if>><br>
+      <<lanLink ['Call it a night', '今晚就到这儿'] 'Smuggler Pub'>><<endevent>><</lanLink>>
+    <</if>>
+<</switch>>
+
+:: Deadwood Reblooms Company Wren Hand
+<<effects>>
+<<set _hand to maplebirch.npc.memory('Wren').recall('deadwood-reblooms:hand')>>
+<<if _hand?.id is Time.date.midnight.timeStamp and maplebirch.get('Romance')>>
+  <<if _hand.data is 'confide'>>
+    <<set _again to maplebirch.npc.memory('Wren').recall('deadwood-reblooms:confided').count gt 1, _cards to maplebirch.get('Romance').courtship.remy.stay?.reasonStart is 'cardCheating'>>
+    <<if _cards>>
+      <<lanSwitch 'You draw Wren aside. “Where did you think those guards were taking me?”<br>“To Remy.”<br>“They locked me in a stall under the farm. All over a game of cards.”<br>“You cheated,” Wren says. For once, <<nnpc_he "Wren">> isn’t smiling.' '你把伦恩拉到一边。“你以为那几个守卫要带我去哪儿？”<br>“雷米那儿。”<br>“就为了一局牌，他们把我关在农场底下的牲口棚里。”<br>“你出千了。”伦恩说。这回<<nnpc_he "Wren">>没笑。'>>
+    <<elseif _again>>
+      <<lanSwitch '“They took me back to the farm.”<br>Wren slides the cards across to the next player. “Deal me out.” <<nnpc_He "Wren">> follows you out of earshot.' '“他们又把我送回农场了。”<br>伦恩把牌推给身旁的人。“这把我不跟了。”<<nnpc_He "Wren">>跟着你走到旁人听不见的地方。'>>
+    <<else>>
+      <<lanSwitch 'You draw Wren aside. “Remy kept me underground. With the livestock.”<br>“How long?” Someone squeezes past you. Wren waits until the footsteps die away before asking again. You tell <<nnpc_him "Wren">> what you remember.' '你把伦恩拉到一旁。“雷米把我关在地下，跟牲口关在一起。”<br>“关了多久？”有人从你俩身边挤过去。伦恩等脚步声听不见了，又问了一遍。你把还记得的事都告诉了<<nnpc_him "Wren">>。'>>
+    <</if>><br><br>
+    <<if _again>>
+      <<lanSwitch '“You two coming back?” somebody calls.<br>Wren looks at you. You shake your head.<br>“In a minute, mate.”' '“你俩还来不来了？”里面有人喊。<br>伦恩看向你。你摇了摇头。<br>“等会儿啊，老兄。”'>>
+    <<else>>
+      <<if !_cards and maplebirch.npc.memory('Wren').has('deadwood-reblooms:live-cargo')>>
+        <<lanSwitch '“You still drive for Remy?”<br>“Yes.” Wren looks back towards the bar. “I’d rather you heard it from me.”' '“你还替雷米赶车吗？”<br>“嗯。”伦恩朝吧台那边看了一眼。“这事我还是亲口跟你说的好。”'>><br>
+      <</if>>
+      <<lanSwitch '“See that lot in there? I work with half of them. If you ever want to get away from the table, <span class="teal">turn your glass upside down</span>. Leave the excuses to me.”' '“瞧见里面那帮人了吗？有一半跟我干过活。往后你要是坐不下去了，就<span class="teal">把杯子倒扣过来</span>。借口我来编。”'>>
+    <</if>>
+  <<elseif _hand.data is 'leave'>>
+    <<lanSwitch '“Oh, hell. What time is it?” Wren scrambles to <<nnpc_his "Wren">> feet, scattering cards across the floor. “You were supposed to remind me!”' '“坏了！几点了？”伦恩慌忙站起来，扑克牌撒了一地。“让你提醒我一声的！”'>><br>
+    <<lanSwitch 'You’re halfway down the passage before you can say sorry. <span class="teal">“No need for that.”</span> Wren slows down to walk beside you.' '到了过道里，你才来得及说声对不起。<span class="teal">“跟我道什么歉。”</span>伦恩放慢脚步，等你跟上来。'>>
+  <<elseif _hand.data is 'signal'>>
+    <<if maplebirch.npc.memory('Wren').history('deadwood-reblooms:hand').at(-2)?.data is 'signal'>>
+      <<lanSwitch 'You tap twice. “Black.”<br>The bartender bends down to look under the table. “Aha!”<br>“What, can’t we play footsie?” Wren asks. Everybody else bends down to look.' '你碰了两下。“黑的。”<br>酒保弯腰往桌底下一瞧。“逮着了！”<br>“跟对象勾勾脚也犯规？”伦恩问。整桌人都弯下腰去看。'>>
+    <<else>>
+      <<lanSwitch 'The bartender shows you a red card. You tap Wren’s knee once.<br>“Jack of hearts.”<br>The bartender throws down the jack of hearts and goes back to polishing glasses.' '酒保给你看了张红牌。你轻轻碰了一下伦恩的膝盖。<br>“红桃 J。”<br>酒保把那张红桃 J 往桌上一扔，回去擦杯子了。'>><br><br>
+      <<lanSwitch '“How did you know it was a jack?” you whisper.<br>“I peeked.”<br>“Then what did you need me for?”<br>Wren presses a knee against yours. <span class="teal">“I enjoyed that bit.”</span>' '“你怎么知道是 J？”你小声问。<br>“我偷看了。”<br>“那你还让我碰你干吗？”<br>伦恩的膝盖又贴了过来。<span class="teal">“我喜欢啊。”</span>'>>
+    <</if>>
+  <<elseif _hand.data is 'deal'>>
+    <<if currentSkillValue('skulduggery') gte 400>>
+      <<lanSwitch 'You cut the pack one-handed. Wren watches the other hand. “Would you mind giving me back my watch?” You slip it onto <<nnpc_his "Wren">> wrist.' '你单手切了牌。伦恩一直盯着你的另一只手。“劳驾，手表能还我吗？”你把表给<<nnpc_him "Wren">>戴了回去。'>>
+    <<else>>
+      <<lanSwitch 'Wren taps your wrist. “You give it away every time you deal yourself a good card.”<br>“How?”<br>“You look straight at me.”' '伦恩轻轻敲了下你的手腕。“你一给自己发到好牌就露馅。”<br>“怎么看出来的？”<br>“你会抬头看我。”'>>
+    <</if>>
+  <<elseif _hand.data is 'quiet'>>
+    <<lanSwitch '“I bought a round,” Wren says over the stranger’s shoulder. “And now you’re buying the next.” <<nnpc_He "Wren">> plucks the note from under your glass.' '“我请了一轮酒。”伦恩从那人肩头探出头来，抽走了你杯底的钞票。“这轮你请。”'>>
+  <<elseif _hand.data is 'sell'>>
+    <<lanSwitch '“Pink,” you say, holding your thumb and forefinger just apart. “About this big.”<br>“Too big for you to keep your mouth shut, then.” Wren takes the pack to another table.' '“粉的。”你用拇指和食指比了比。“这么大。”<br>“瞧着挺小，塞不住你的嘴啊。”伦恩拿着牌换了张桌子。'>>
+  <<elseif _hand.data is 'cover'>>
+    <<lanSwitch '“I’d have asked for a fiver.” Wren sits down beside you. Under the table <<nnpc_he "Wren">> shows you a hand worth considerably less.' '“换了我，起码要五镑。”伦恩在你身边坐下，偷偷在桌底下给你看了眼牌。烂得一文不值。'>>
+  <<elseif _hand.data is 'show'>>
+    <<lanSwitch '“A pound?” Wren says behind you. “I’m hurt.” <<nnpc_He "Wren">> deals you out of the next hand.' '“一镑？”身后传来伦恩的声音。“有点伤人啊。”下一把，牌没发到你跟前。'>>
+  <<else>>
+    <<lanSwitch 'Two people try to take the chair before Wren returns. “Kept it warm for me?” <<nnpc_He "Wren">> sits on the arm of yours instead.' '伦恩回来前，已经有两个人想坐这儿了。“替我把座儿都捂热了？”说完，伦恩一屁股坐上了你这把椅子的扶手。'>>
+  <</if>>
+<</if>><br><br>
+<<lanLink ['Next','继续'] 'Smuggler Pub'>><<endevent>><</lanLink>>
+
+:: Deadwood Reblooms Company Wren Together
+<<effects>>
+<<set _wren to maplebirch.npc.memory('Wren')>>
+<<if _wren.recall('deadwood-reblooms:date')?.id is Time.date.midnight.timeStamp>>
+  <<lanSwitch 'The cook tips the last of the chips onto your plate. Wren reaches across for one. You rap the back of <<nnpc_his "Wren">> hand with your fork.' '厨子把最后一点薯条都倒进了你的盘子。伦恩伸手来拿，你用叉子敲了敲<<nnpc_his "Wren">>的手背。'>><br>
+  <<if _wren.has('toldPcFavouriteFlower')>>
+    <<lanSwitch 'Wren offers you a tulip folded out of a napkin. You trade it for half the chips.' '伦恩拿餐巾折了朵郁金香递给你。你分了半盘薯条给<<nnpc_him "Wren">>。'>>
+  <<else>>
+    <<lanSwitch '“I thought we were sharing.”<br>“We are. Yours is over there.”<br>Wren’s plate is heaped twice as high as yours.' '“说好一块儿吃的。”<br>“对呀。你的在那儿。”<br>伦恩那盘薯条堆得比你的高一倍。'>>
+  <</if>>
+<<elseif _wren.has('deadwood-reblooms:dating')>>
+  <<lanSwitch '“Sorry, mate,” Wren calls to the bar. “You’ve lost.” A few coins change hands.<br>“How much did you put on me?”' '“抱歉，老兄。”伦恩朝吧台那头喊了一声，“你输了。”几枚硬币换了主人。<br>“你押了我多少？”'>><br>
+  <<lanSwitch '“They wouldn’t let me bet.” <<if !pcAreArmsBound("both")>>Wren slips a hand into yours under the table. <<else>>Wren winks. <</if>><span class="teal">“Said we were in it together.”</span>' '“他们不让我押。”<<if !pcAreArmsBound("both")>>桌下，伦恩握住你的手。<<else>>伦恩冲你眨了下眼。<</if>><span class="teal">“说咱俩是一伙的。”</span>'>>
+  <<if !pcAreArmsBound('both')>><<holdHands 'Wren' 'romantic'>><</if>>
+  <br><br><<loveInterestSelection>>
+<</if>><br><br>
+<<lanLink ['Next','继续'] 'Smuggler Pub'>><<endevent>><</lanLink>>

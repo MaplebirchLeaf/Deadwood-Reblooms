@@ -80,11 +80,20 @@
   <<if _blocked>>
     <span class='red'><<switch _blocked>>
       <<case 'repair'>><<lanSwitch 'Service required' '需要检修'>>
-      <<case 'licence'>><<lanSwitch 'Licence required' '需要驾照'>>
       <<case 'bound'>><<lanSwitch 'Your ankles are bound.' '你的双脚被铐住了。'>>
       <<case 'unfit'>><<lanSwitch 'Unfit to drive' '你现在开不了车。'>>
     <</switch>></span>
     <<exit>>
+  <</if>>
+  <<if !_transport.school.qualified(_model)>>
+    <<policeicon>><span class='orange'><<lanSwitch 'Driving without a licence. You risk a fine or having your vehicle towed.' '无证驾驶，遇到临检可能被罚款或拖车。'>></span><<gstress>><br>
+  <</if>>
+  <<if _transport.taxi.accepts(_vehicle)>>
+    <<icon 'transport/taxi.png'>><<capture _id>>
+      <<lanLink `lanSwitch('Start a taxi shift', '出车接客') + ' ' + printTime(_transport.taxi.config.refresh_minutes, true)`>>
+        <<if _transport.taxi.start(_id)>><<deadwood-reblooms-passage-after-action 'Deadwood Reblooms Transport Parking' _transport.taxi.passage>><</if>>
+      <</lanLink>>
+    <</capture>><br><br>
   <</if>>
   <<set _drawMap to $options.images and $options.mapMovement and !$options.mapLegacy and !_from.includes(':')>>
   <<if _routes.some(route => route.fuel gt _vehicle.fuel)>>

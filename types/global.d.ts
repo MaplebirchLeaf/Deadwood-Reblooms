@@ -3,7 +3,7 @@ import type { StreetLifeState } from '../src/module/StreetLife';
 import type { TransportState } from '../src/module/Transport';
 import type { BirdTowerState } from '../src/module/BirdTower';
 import type { HandItem, HandSlot } from '../src/module/Equipment/Hands';
-import type { CarryState } from '../src/module/Equipment/Carry';
+import type { EquipmentState } from '../src/module/Equipment';
 import type { CountrysideState } from '../src/module/Countryside';
 import type { KylarState } from '../src/module/Romance/Kylar';
 import type { WhitneyState } from '../src/module/Romance/Whitney';
@@ -33,10 +33,10 @@ declare module 'twine-sugarcube/userdata' {
   }
 
   interface SugarCubeStoryVariables {
-    Romance: { kylar: KylarState; whitney: WhitneyState; robin: RobinState; sydney: SydneyState; remy?: { romance: boolean; ended: boolean } };
+    Romance: { kylar: KylarState; whitney: WhitneyState; robin: RobinState; sydney: SydneyState };
     Finance: FinanceState;
     Countryside: CountrysideState;
-    Equipment: CarryState;
+    Equipment: EquipmentState;
     BirdTower: BirdTowerState;
     Transport: TransportState;
     StreetLife: StreetLifeState;

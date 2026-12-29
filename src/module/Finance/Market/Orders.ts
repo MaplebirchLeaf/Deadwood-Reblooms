@@ -101,6 +101,10 @@ export default class Orders {
     if (reason !== 'filled') brokerage.cash += order.reserve;
     const { reserve: _reserve, ...details } = order;
     state.history.unshift({ ...details, reason, day, price });
+    if (reason !== 'cancelled') {
+      const { id, side, symbol, shares } = order;
+      this.finance.notify?.({ day, topic: 'order', data: { id, side, symbol, shares, price } });
+    }
     if (state.history.length > this.terms.history) state.history.length = this.terms.history;
   }
 }

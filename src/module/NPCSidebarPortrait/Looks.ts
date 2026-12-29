@@ -40,7 +40,7 @@ export const looks: Record<string, [chinese: string, ...outfits: Look[]]> = {
   ],
   Bailey: ['贝利', ['At home', '居家', 'bailey-home'], ['Outdoors', '外出', 'bailey-formal']],
   Briar: ['布莱尔', ['Club', '俱乐部', 'briar-suit', 'briar-gown']],
-  Charlie: ['查理', ['Dance', '舞蹈服', 'charlie-dance']],
+  Charlie: ['查里', ['Dance', '舞蹈服', 'charlie-dance']],
   Darryl: ['达里尔', ['Formal', '晚礼服', 'tuxedo', 'feathered-dress', 'darryl-glasses'], ['Office', '办公室初见', 'tuxedo', 'feathered-dress', 'darryl-glasses-up']],
   Doren: [
     '多伦',

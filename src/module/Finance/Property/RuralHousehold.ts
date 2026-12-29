@@ -1,3 +1,4 @@
+import Sluice from './Residents/Sluice';
 import type RealEstate from './RealEstate';
 import type { RuralResidentProfile } from './Residents/Profiles';
 
@@ -5,10 +6,14 @@ type Table = { sitting: string; diners: string[] };
 export type HouseholdMeal = Table & { dish: string };
 
 export default class RuralHousehold {
+  public readonly sluice: Sluice;
+
   constructor(
     private readonly estate: RealEstate,
     private readonly core: typeof maplebirch
-  ) {}
+  ) {
+    this.sluice = new Sluice(estate, core);
+  }
 
   public home(id: string): boolean {
     return Object.values(this.estate.residents.config.rural).some(profile => profile.homes[0] === id);
@@ -26,8 +31,10 @@ export default class RuralHousehold {
   public canAsk(guest: RuralResidentProfile): boolean {
     if (V.passage !== guest.visit.invite_passage || this.interrupted) return false;
     switch (guest.id) {
-      case 'Remy':
-        return false;
+      case 'Remy': {
+        const court = this.core.get('Romance')?.courtship;
+        return !!court?.together('Remy') && court.here('Remy') && court.remy.privateVisit;
+      }
       case 'Alex':
         return C.npc.Alex.state === 'active' && !this.farmBusy && (Time.hour === 5 || (Time.hour >= 6 && Time.hour < 21 && V.alexFarm.workday?.alexTask === 'relax'));
       case 'Great Hawk':
@@ -66,6 +73,7 @@ export default class RuralHousehold {
     const before = (end: number) => minutes < ((end - hour + 24) % 24) * 60 - Time.minute;
     switch (name) {
       case 'Remy':
+        if ((hour >= 23 || hour < 5) && before(5) && this.sluice.remy) return day - Number(hour < 5);
         break;
       case 'Alex':
         if (!this.farmBusy && C.npc.Alex.state === 'active' && (hour >= 22 || hour < 5) && before(5)) return day - Number(hour < 5);

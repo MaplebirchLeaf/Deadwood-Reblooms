@@ -7,7 +7,7 @@ import type { LocalizedText } from './Catalog';
 import type RealEstate from './RealEstate';
 import Profiles, { type HouseholdProfile, type NightDialogue, type ResidentProfile } from './Residents/Profiles';
 
-export type Invitation = 'joined' | 'full' | 'bed' | 'conflict';
+export type Invitation = 'joined' | 'rekey' | 'resume' | 'full' | 'bed' | 'conflict';
 
 const minutes = home.resident_minutes;
 type Action = keyof typeof minutes;
@@ -98,6 +98,10 @@ export default class Residents {
       if (profile.id === 'Robin') return maplebirch.npc.Schedule.get('Robin').location === 'deadwood_reblooms_home';
       if (profile.id === 'Kylar') return maplebirch.npc.Schedule.get('Kylar').location === 'deadwood_reblooms_home';
       if (profile.id === 'Whitney') return this.location('Whitney', 'flats') === 'deadwood_reblooms_home';
+      if (profile.id === 'Wren') {
+        if (Time.hour >= 7 && Time.hour < 22) return false;
+        return !V.wren.heist.tonight && V.location !== 'prison' && !/^(Estate Cards |Wren Heist )/.test(V.passage) && !this.core.get('Finance')!.casino.wrenExpected && this.estate.canVisit(id);
+      }
       const visit = this.estate.outings.home(profile.id, id);
       if (visit !== null) return visit;
       switch (profile.id) {
@@ -107,10 +111,6 @@ export default class Residents {
           return Debug.testing('Adrian') || this.core.npc.Schedule.get('Adrian').location === 'deadwood_reblooms_home';
         case 'Mason':
           return C.npc.Mason.state === 'active' && (Time.hour >= 21 || Time.hour < 7);
-        case 'Wren': {
-          if (V.location === 'prison' || V.passage.startsWith('Estate Cards ') || V.passage.startsWith('Wren Heist ') || this.core.get('Finance')!.casino.wrenExpected) return false;
-          return (Time.hour >= 22 || Time.hour < 7) && this.estate.canVisit(id);
-        }
         case 'Avery':
           return (
             C.npc.Avery.state === 'active' &&
@@ -179,11 +179,17 @@ export default class Residents {
     if (name === 'Wren' && !this.available(name)) return;
     const guest = this.config.rural[name];
     const names = this.members(id);
-    if (names.includes(name) || (guest && !this.estate.rural.canAsk(guest))) return;
+    if (guest && !this.estate.rural.canAsk(guest)) return;
+    const lock = name === 'Remy' && this.estate.rural.sluice.lock;
+    if (lock === 'changed' || lock === 'today') return;
+    if (names.includes(name)) {
+      if (name === 'Remy' && this.estate.rural.sluice.paused) return { result: 'resume', refused_by: null };
+      return;
+    }
     if (!guest?.visit.rest && this.occupants(id).length >= home.resident_capacity) return { result: 'full', refused_by: null };
     if (!guest && !this.estate.furniture.doubleBed(id)) return { result: 'bed', refused_by: null };
     const refusedBy = guest ? this.estate.rural.refusal(name, names) : this.refusal([...names, name], id);
-    return { result: refusedBy ? 'conflict' : 'joined', refused_by: refusedBy };
+    return { result: refusedBy ? 'conflict' : lock === 'ready' ? 'rekey' : 'joined', refused_by: refusedBy };
   }
 
   public invite(name: string, id: string): Invitation | undefined {
@@ -191,10 +197,12 @@ export default class Residents {
     const offer = this.offer(name, id);
     if (!offer) return;
     const state = V.Finance.real_estate;
-    if (offer.result === 'joined') {
+    const joining = offer.result === 'joined' || offer.result === 'rekey';
+    if (joining) {
       for (const other of Object.keys(state.residents)) if (other !== id) this.remove(name, other);
       (state.residents[id] ??= []).push(name);
     }
+    if (name === 'Remy' && (joining || offer.result === 'resume')) this.estate.rural.sluice.invite();
     state.household_message = { name, property: id, ...offer };
     return offer.result;
   }
@@ -284,7 +292,8 @@ export default class Residents {
     if (id === 'Whitney') return C.npc.Whitney.dom >= 15 && C.npc.Whitney.love < 25;
     if (id === 'Kylar') return C.npc.Kylar.rage >= 60;
     if (id === 'Avery') return V.averyragerevealed === 1 && C.npc.Avery.rage >= 20;
-    if (id === 'Remy') return C.npc.Remy.love < 40;
+    if (id === 'Mason') return !!this.core.get('Romance')?.courtship.mason.reserved;
+    if (id === 'Remy') return C.npc.Remy.love < 40 || this.core.get('Romance')?.courtship.remy.privateVisit === false;
     if (id === 'Eden') return C.npc.Eden.lust >= 40 && C.npc.Eden.love < 40;
     return false;
   }

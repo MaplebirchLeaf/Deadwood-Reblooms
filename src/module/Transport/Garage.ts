@@ -84,7 +84,7 @@ export default class Garage {
   public label(vehicle: Vehicle): string {
     const model = this.model(vehicle.model);
     const name = lanSwitch(model.name[0], model.name[1]);
-    return this.transport.state.serials[vehicle.model] > 1 ? `${name} - ${vehicle.serial}` : name;
+    return vehicle.serial && this.transport.state.serials[vehicle.model] > 1 ? `${name} - ${vehicle.serial}` : name;
   }
 
   public add(modelId: string, point: string): Vehicle {

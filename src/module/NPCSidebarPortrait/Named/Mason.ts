@@ -7,6 +7,7 @@ export default class Mason {
     divingSuit: 'deadwood-reblooms:swim-diving',
     get neutralSwim(): string {
       const title = maplebirch.passage.title;
+      if (title.startsWith('Deadwood Reblooms Company Mason') && Weather.isFrozen('lake')) return Mason.outfits.divingSuit;
       if (title === 'Lake Underwater' || ['Lake Mason Reassure', 'Lake Mason Thank', 'Lake Mason Angry'].includes(title)) return Mason.outfits.divingSuit;
       if (title.startsWith('Lake Mason') && Memories.Mason.has('pcCaughtMasonSwimmingNaked')) return 'naked';
       if (V.location === 'park') return Mason.outfits.townTrack;

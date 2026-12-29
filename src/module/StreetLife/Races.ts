@@ -130,7 +130,7 @@ export default class Races {
     const model = garage.model(car.model);
     const section = legs[step];
     const base = travel.estimate(model)(course[step]);
-    const patrol = section.patrol && (group === 'open' || this.street.wanted);
+    const patrol = section.patrol && (group === 'open' || this.street.wanted || !V.Transport.school.motor_vehicle.licensed);
     const wet = Weather.precipitation === 'rain';
     const options = [false, true].map(push => ({
       label: push ? section.push : section.steady,
@@ -175,7 +175,7 @@ export default class Races {
     V.location = section.location;
     V.bus = car.point === 'farmland' ? 'farm' : car.point;
     run.seen = patrol && push;
-    if (run.seen) core.SugarCube.Wikifier.wikifyEval(`<<crimeUp ${groups[run.group].crime} 'petty'>>`);
+    if (run.seen) core.SugarCube.Wikifier.wikifyEval(`<<crimeUp ${groups[run.group].crime} 'obstruction'>>`);
     run.incident = crash ? 'crash' : slip ? 'slide' : undefined;
     if (crash) return;
     run.scores[0] += pace + bonus + random.int(-4, 4) - (slip ? 16 : 0);

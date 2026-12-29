@@ -108,6 +108,7 @@ export default class Dividends {
       brokerage.dividends += player;
       distribution.paid += total;
       distribution.last_payment = receipt;
+      if (player > 0) this.company.finance.notify?.({ day, topic: 'dividend', data: { amount: player, company: true } });
     }
     distribution.minutes = { day, motion, fund, trust };
     return true;

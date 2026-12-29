@@ -1,0 +1,31 @@
+:: Deadwood Reblooms Phone Calendar Widgets [widget]
+
+<<widget 'deadwood-reblooms-phone-app-agenda'>>
+  <<set $_phone to maplebirch.get('Equipment')?.phone, $_plans to $_phone.agenda.plans, $_day to -1>>
+  <<if !$_plans.length>><p><<lanSwitch 'Nothing scheduled.' '暂无日程。'>></p><</if>>
+  <<for $_plan range $_plans>>
+    <<set $_from to new DateTime($_plan.at)>>
+    <<if $_day isnot $_from.midnight.timeStamp>>
+      <<set $_day to $_from.midnight.timeStamp>>
+      <div class='gold deadwood-reblooms-phone-date'><<deadwood-reblooms-date $_from>></div>
+    <</if>>
+    <<if $_plan.contact and $_phone.has($_plan.contact)>>
+      <button type='button' class='deadwood-reblooms-phone-plan' data-phone-open='thread' @data-phone-contact='$_plan.contact'><<deadwood-reblooms-phone-plan $_plan $_from>></button>
+    <<else>>
+      <div class='deadwood-reblooms-phone-plan'><<deadwood-reblooms-phone-plan $_plan $_from>></div>
+    <</if>>
+  <</for>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-phone-plan'>>
+  <<set $_item to _args[0], $_start to _args[1]>>
+  <time @class='$_item.until and $_item.at lte Time.date.timeStamp ? "teal" : "lblue"'>
+    <<if $_item.allDay>><<lanSwitch 'All day' '全天'>>
+    <<elseif $_item.until>>
+      <<set $_end to new DateTime($_item.until)>>
+      <<ampm $_start.hour $_start.minute>>–<<if $_end.dayDifference($_start)>><<lanSwitch 'next day ' '次日 '>><</if>><<ampm $_end.hour $_end.minute>>
+    <<else>><<lanSwitch 'By ' ''>><<ampm $_start.hour $_start.minute>><<lanSwitch '' ' 截止'>><</if>>
+  </time>
+  <strong><<= $_item.title>></strong>
+  <span><<= $_item.detail>></span>
+<</widget>>

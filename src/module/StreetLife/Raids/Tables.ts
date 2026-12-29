@@ -87,7 +87,7 @@ export default class Tables {
     if (choice === 'repaid') {
       Wikifier.wikifyEval(`<<money ${-owed} 'pub' \`{cashOnly:true}\`>>`);
       core.get('DeadwoodReblooms')!.earn('Deadwood Reblooms Gold Claim Repaid');
-    } else if (choice === 'share' || choice === 'staff' || choice === 'kept') core.get('DeadwoodReblooms')!.earn('Deadwood Reblooms Casino Heist');
+    }
   }
 
   public raid(route: 'dealer' | 'quiet' | 'rush'): boolean {
@@ -129,6 +129,7 @@ export default class Tables {
     core.SugarCube.Wikifier.wikifyEval(`<<npcincr Wren love ${Math.sign(trust) * 3}>>`);
     const { rescue, price } = this.raids.terms.casino;
     this.raids.secure(result, { warned: 0, saved: rescue!, abandoned: price }[result]);
+    if (result !== 'warned') core.get('DeadwoodReblooms')!.earn('Deadwood Reblooms Casino Heist');
   }
 
   public debug(id: Id, variant: string): string {

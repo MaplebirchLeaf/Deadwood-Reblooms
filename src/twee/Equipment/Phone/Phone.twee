@@ -1,0 +1,58 @@
+:: Deadwood Reblooms Phone Widgets [widget]
+
+<<widget 'deadwood-reblooms-phone-store'>>
+  <<if maplebirch.get('DeadwoodReblooms').link('Toy Shop') and maplebirch.get('Equipment')?.phone.open>>
+    <<icon 'equipment/phone-shop.png'>><<lanLink ['Phone shop (0:01)', '手机店 (0:01)'] 'Deadwood Reblooms Phone Shop'>><<pass 1>><</lanLink>><br>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-phone-exchange'>>
+  <<set $_phone to maplebirch.get('Equipment')?.phone, $_id to _args[0]>>
+  <<if !$_phone?.exchange($_id)>><<exit>><</if>>
+  <<set $_gift to $_phone.contacts.get($_id).exchange is 'gift'>>
+  <<capture $_id>>
+    <<icon `$_gift ? 'equipment/phone-gift.png' : 'equipment/phone-exchange.png'`>><<linkreplace `$_gift ? lanSwitch('Give ' + $_id + ' a phone', '送' + $_phone.contacts.name($_id) + '一部手机') : lanSwitch('Exchange numbers', '交换号码')`>>
+      <<if maplebirch.get('Equipment')?.phone.connect($_id)>>
+        <span class='teal'><<= maplebirch.get('Equipment')?.phone.contacts.line($_id, 'exchange')>></span>
+      <</if>>
+    <</linkreplace>><br>
+  <</capture>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-debug-phone'>>
+  <<if !$debug or !maplebirch.get('Equipment')?.phone>><<exit>><</if>>
+  <<deadwood-reblooms-debug-end-scene>>
+  <<set _destination to maplebirch.get('Equipment')?.phone.debug.prepare(_args[0])>>
+  <<goto _destination>>
+<</widget>>
+
+:: Deadwood Reblooms Phone Shop
+<<set $outside to 0, $location to 'shopping_centre'>><<effects>>
+<<set _phone to maplebirch.get('Equipment')?.phone>>
+<<if !_phone?.open>>
+  <<lanSwitch 'The assistant is putting the display phones away.' '店员正在收拾柜台上的样机。'>>
+<<elseif $exposed gt 0>>
+  <<lanSwitch '“Get dressed first,” the assistant says, pointing at the door.' '“穿好衣服再来。”店员指了指门口。'>>
+<<else>>
+  <<set _stock to _phone.stock>>
+  <<if _stock>>
+    <<lanSwitch 'You pick up a phone. The coiled cord tugs it back towards the stand.' '你拿起一部手机，底下的弹簧线险些把支架也拽了起来。'>><br><br>
+    <<icon 'equipment/phone-buy.png'>>
+    <<if _stock is 'money'>>
+      <<lanSwitch 'Phone' '手机'>>
+    <<else>>
+      <<capture _stock>>
+        <<lanLink `_stock is 'owned' ? ['Buy a phone (0:05)', '买部手机 (0:05)'] : ['Buy a spare phone (0:05)', '再买一部手机 (0:05)']` 'Deadwood Reblooms Phone Shop'>>
+          <<if maplebirch.get('Equipment')?.phone.stock is _stock>>
+            <<money `-_phone.cost` 'shopping'>><<set $Equipment.phone[_stock] to true>><<pass 5>>
+          <</if>>
+        <</lanLink>>
+      <</capture>>
+    <</if>> - <<printmoney _phone.price>>
+  <<else>>
+    <<lanSwitch 'The assistant has moved on to another customer.' '店员转身去招呼别的顾客了。'>>
+  <</if>>
+  <<deadwood-reblooms-taxi-number>>
+<</if>>
+<br><br>
+<<getouticon>><<lanLink ['Leave (0:01)', '离开 (0:01)'] 'Shopping Centre Top'>><<pass 1>><</lanLink>>

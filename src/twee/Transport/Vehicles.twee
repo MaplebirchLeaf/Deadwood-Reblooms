@@ -67,8 +67,11 @@
 
 <<widget 'deadwood-reblooms-transport-journal'>>
   <<set _transport to maplebirch.get('Transport')>>
-  <<if !_transport or (!$Transport.vehicles.length and !Object.keys($Transport.boats).length)>><<exit>><</if>>
+  <<if !_transport or (!$Transport.vehicles.length and !Object.keys($Transport.boats).length and !$Transport.taxi.registered)>><<exit>><</if>>
   <<deadwood-reblooms-journal 'Vehicles' '载具' '<<icon "transport/coastal-chart.png">>'>>
+    <<if $Transport.taxi.registered>>
+      <li><<icon 'transport/taxi.png'>><<lanSwitch 'Taxi fares' '出租车'>> | <<= $Transport.taxi.completed>><<lanSwitch ' trips' ' 单'>> | <<lanSwitch 'Paid out' '已入账'>> <<printmoney $Transport.taxi.earnings>><<if $Transport.taxi.shift and typeof $Transport.taxi.shift.car is 'object'>> | <<lanSwitch 'Due at handover' '待交班'>> <<printmoney $Transport.taxi.shift.earned>><</if>></li>
+    <</if>>
     <<deadwood-reblooms-transport-parked>>
     <<for _boat, _model range _transport.sea.config.boats>>
       <<set _berth to $Transport.boats[_boat]>>

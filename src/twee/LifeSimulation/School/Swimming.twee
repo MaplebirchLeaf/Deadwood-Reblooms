@@ -10,7 +10,8 @@
     and Time.schoolDay and Time.hour is 14 and $schoolstate is 'fifth' and $poolroomstate is 'own'
     and !($swimnudecounter gte 10 and $swimall isnot 1 and !maplebirch.get('LifeSimulation').school.dressCode.allowsNudity)>>
   <<set _swimming_lesson_ready to _swimming_lesson_safe and Time.minute lt 59 and $phase is 0>>
-  <<set _swimming_after_class to _swimming_pool_safe and Time.schoolDay
+  <<set _swimming_reserved to maplebirch.get('Romance')?.courtship.mason.reserved>>
+  <<set _swimming_after_class to _swimming_pool_safe and !_swimming_reserved and Time.schoolDay
     and ((Time.hour is 14 and Time.minute is 59) or (Time.hour is 15 and Time.minute lte 10))>>
   <<set _swimming_private_ready to _swimming_after_class and $LifeSimulation.school.swimming.coached_day is Time.days>>
 <</widget>>
@@ -98,7 +99,7 @@
   <<swimicon 'dive'>><<lanLink ['Tease Mason underwater', '潜下去捉弄梅森'] 'Deadwood Reblooms Swimming Underwater'>><</lanLink>><<promiscuityLabel 2>><br>
 <</if>>
 
-<<if (C.npc.Mason.love gte 15 or C.npc.Mason.lust gte 15) and $LifeSimulation.school.swimming.coached_day isnot Time.days and $LifeSimulation.school.swimming.requested_day isnot Time.days>>
+<<if !_swimming_reserved and (C.npc.Mason.love gte 15 or C.npc.Mason.lust gte 15) and $LifeSimulation.school.swimming.coached_day isnot Time.days and $LifeSimulation.school.swimming.requested_day isnot Time.days>>
   <<socialiseicon 'ask'>><<lanLink ['Ask to practise after class', '问梅森课后能不能加练'] 'Deadwood Reblooms Swimming Private Request'>><</lanLink>><<glove 'Mason'>><br>
 <</if>>
 <br>
@@ -413,7 +414,7 @@
 :: Deadwood Reblooms Swimming Private Request
 <<schooleffects>><<effects>>
 <<deadwood-reblooms-swimming-lesson-check>>
-<<if !_swimming_lesson_ready or (C.npc.Mason.love lt 15 and C.npc.Mason.lust lt 15) or $LifeSimulation.school.swimming.requested_day is Time.days or $LifeSimulation.school.swimming.coached_day is Time.days>><<deadwood-reblooms-swimming-lesson-return>><<exit>><</if>>
+<<if !_swimming_lesson_ready or _swimming_reserved or (C.npc.Mason.love lt 15 and C.npc.Mason.lust lt 15) or $LifeSimulation.school.swimming.requested_day is Time.days or $LifeSimulation.school.swimming.coached_day is Time.days>><<deadwood-reblooms-swimming-lesson-return>><<exit>><</if>>
 <<npc Mason>><<person1>>
 <<lanSwitch '“Have you got a minute after class?” you ask.' '“下课能再教我一会儿吗？”你问。'>><br>
 <<lanSwitch '“A few.” Mason blows the whistle at a pair of students racing along the wet tiles. “Walk! Sorry. Meet me by the steps when the bell goes.”' '“行。”两个学生沿着湿漉漉的池边追跑，梅森冲他们吹了声哨。“不许跑！抱歉，刚才说到哪儿了？哦，下课在扶梯那儿等我。”'>><br><br>

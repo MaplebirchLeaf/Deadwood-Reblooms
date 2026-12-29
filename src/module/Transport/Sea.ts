@@ -41,8 +41,10 @@ export default class Sea {
   public buy(boat: keyof Fleet): boolean {
     const { boats } = this.transport.state;
     if (V.passage !== 'Deadwood Reblooms Transport Boatyard' || !this.sale || boats[boat] || !this.transport.pay(this.config.boats[boat].price)) return false;
-    if (boat === 'liner') boats.liner = {};
-    else boats[boat] = 'Mer Pier';
+    if (boat === 'liner') {
+      boats.liner = {};
+      this.transport.core.get('DeadwoodReblooms')!.earn('Deadwood Reblooms Private Liner');
+    } else boats[boat] = 'Mer Pier';
     return true;
   }
 

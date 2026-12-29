@@ -14,22 +14,25 @@ export default class EquipmentDebug {
       }
     });
     Debug.register('Equipment', {
-      title: ['Equipment', '携带与副手'],
+      title: ['Equipment', '携带与装备'],
       tests: [
-        ['Wardrobe · Swap hands', '衣柜 · 换手与耐久', 'wardrobe'],
-        ['Packs · Pockets and wear', '登山背包与战术背包 · 收纳与耐久', 'packs'],
-        ['Hiking backpack · Pick apples', '登山背包 · 采苹果', 'forage'],
-        ['Backpacks · Contents', '背包 · 更换与收纳', 'bag'],
-        ['Umbrella · Rain', '雨伞 · 雨天出门', 'rain'],
-        ['School bag · Science', '书包 · 科学课', 'school'],
-        ['Fishing rod · Pier', '鱼竿 · 码头钓鱼', 'fish'],
-        ['Locker · Deposit and retrieve', '储物柜 · 存取背包', 'locker'],
-        ['Bailey · Reclaim two backpacks', '贝利 · 赎回两个背包', 'reclaim'],
-        ['Repair crate · Two backpacks', '修理箱 · 送修两个背包', 'repair'],
-        ['Pier · Lose the rod', '码头 · 鱼竿落水', 'drop'],
-        ['Gwylan · Try on costumes', '格威岚 · 试穿戏服', 'costume'],
-        ['Whitney · Borrow a rod', '惠特尼 · 借鱼竿', 'loan']
-      ].map(([en, cn, scene]) => [en, cn, `<<deadwood-reblooms-debug-equipment '${scene}'>>`])
+        ...[
+          ['Wardrobe · Swap hands', '衣柜 · 换手与耐久', 'wardrobe'],
+          ['Packs · Pockets and wear', '登山背包与战术背包 · 收纳与耐久', 'packs'],
+          ['Hiking backpack · Pick apples', '登山背包 · 采苹果', 'forage'],
+          ['Backpacks · Contents', '背包 · 更换与收纳', 'bag'],
+          ['Umbrella · Rain', '雨伞 · 雨天出门', 'rain'],
+          ['School bag · Science', '书包 · 科学课', 'school'],
+          ['Fishing rod · Pier', '鱼竿 · 码头钓鱼', 'fish'],
+          ['Locker · Deposit and retrieve', '储物柜 · 存取背包', 'locker'],
+          ['Bailey · Reclaim two backpacks', '贝利 · 赎回两个背包', 'reclaim'],
+          ['Repair crate · Two backpacks', '修理箱 · 送修两个背包', 'repair'],
+          ['Pier · Lose the rod', '码头 · 鱼竿落水', 'drop'],
+          ['Gwylan · Try on costumes', '格威岚 · 试穿戏服', 'costume'],
+          ['Whitney · Borrow a rod', '惠特尼 · 借鱼竿', 'loan']
+        ].map<[string, string, string]>(([en, cn, scene]) => [en, cn, `<<deadwood-reblooms-debug-equipment '${scene}'>>`]),
+        ...this.equipment.phone.debug.tests
+      ]
     });
   }
 
@@ -59,7 +62,7 @@ export default class EquipmentDebug {
       hands.hold('handheld', blue);
       hands.hold('handheld_left', clone(setup.clothes.handheld_left[0]));
       hands.refresh();
-      V.Equipment = { pockets: [] };
+      V.Equipment.pockets = [];
       V.wardrobe.handheld_left = [];
       if (scene === 'forage') {
         V.tendingSuccess = true;
@@ -78,7 +81,7 @@ export default class EquipmentDebug {
     const bag = make('backpack', 'blue');
     bag.deadwood_reblooms_contents = [make('paper fan', 'pink')];
     const rod = make('fishing rod');
-    V.Equipment = { pockets: [make('balloon', 'purple')] };
+    V.Equipment.pockets = [make('balloon', 'purple')];
     V.wardrobe.handheld_left = [];
     if (['reclaim', 'repair', 'costume', 'loan'].includes(scene)) {
       bag.integrity = 63;

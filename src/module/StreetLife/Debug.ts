@@ -120,7 +120,7 @@ export default class StreetDebug {
       V.worn[slot] = clone(setup.clothes[slot][0]);
       V.carried[slot] = clone(setup.clothes[slot][0]);
     }
-    if (equipment) V.Equipment = { pockets: [] };
+    if (equipment) V.Equipment.pockets = [];
     V.money = id === 'seller' ? 750000 : 20000;
     if (core.get('Countryside')) V.Countryside.orchard.farm_contract = null;
     for (const member of crew.members) {

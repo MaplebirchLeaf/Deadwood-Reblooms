@@ -34,7 +34,7 @@ export default function convertRomance(romance: typeof V.Romance): void {
   const orchard = V.Orchard ?? V.Countryside?.orchard;
   if (orchard?.remy) {
     const { romance: dating, ended } = orchard.remy;
-    if (dating || ended) romance.remy = { romance: dating, ended };
+    if (ended || dating) maplebirch.npc.memory('Remy').add(ended ? 'deadwood-reblooms:ended' : 'deadwood-reblooms:dating');
     delete orchard.remy;
   }
 

@@ -8,7 +8,23 @@ export default class VisitChange {
   }
 
   public get free(): boolean {
-    return V.Romance.sydney.estate.visit_day < Time.days && !this.held;
+    const { access, visit_day } = V.Romance.sydney.estate;
+    if (!access || !this.sydney.available || !isLoveInterest('Sydney') || visit_day >= Time.days || this.held || V.Romance.robin.temple.punish?.joint) return false;
+    const { core } = this.sydney;
+    const { location, activity } = core.npc.Schedule.get('Sydney').current;
+    if (location !== 'temple' || activity !== 'quarters') return false;
+    const plan = core.get('Finance')?.realEstate.outings.live && V.Finance.real_estate.outings.plan;
+    if (plan && plan.name === 'Sydney' && plan.at < Time.date.midnight.addDays(1).timeStamp) return false;
+    const ride = core.get('Transport')?.state;
+    return !(ride?.trip?.kind === 'drive' && ride.trip.guests.includes('Sydney')) && !ride?.boats.liner?.cruise?.guests?.includes('Sydney');
+  }
+
+  public arrange(): boolean {
+    if (!this.free) return false;
+    const estate = V.Romance.sydney.estate;
+    estate.visit_day = Time.days;
+    delete estate.visit_change;
+    return true;
   }
 
   public get reminder(): 'visit' | 'visit_pending' | undefined {
@@ -29,14 +45,16 @@ export default class VisitChange {
   public chores(): void {
     const estate = V.Romance.sydney.estate;
     if (!this.sydney.estateVisitTonight || this.reminder !== 'visit') return;
+    sydneySchedule();
     const { location, activity } = this.sydney.core.npc.Schedule.get('Sydney').current;
     if (location !== 'temple' || activity !== 'quarters' || (estate.visit_change && estate.visit_change.status !== 'closed') || V.replayScene || V.statFreeze || V.frozenValues) return;
     const vigil = Time.startDate.addDays(estate.visit_day + 1).weekDay === 1 && V.sydney.rank === 'initiate';
     estate.visit_change = { from: Time.days, to: Time.days + (vigil ? 2 : 1) };
+    this.sydney.core.get('Equipment')?.phone.agenda.receive('Sydney');
   }
 
   public answer(coming: boolean): boolean {
-    if (!T.sydney_working || this.reminder !== 'visit_pending' || V.frozenValues) return false;
+    if (this.reminder !== 'visit_pending' || V.frozenValues || V.statFreeze || V.replayScene) return false;
     const change = V.Romance.sydney.estate.visit_change!;
     change.status = coming ? 'accepted' : 'declined';
     V.Romance.sydney.estate.visit_day = coming ? change.to : -1;

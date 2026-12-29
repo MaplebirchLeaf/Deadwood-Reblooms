@@ -1,0 +1,48 @@
+:: Deadwood Reblooms Remy Paddock Widgets [widget]
+
+<<widget 'deadwood-reblooms-remy-paddock'>>
+  <<set $_last to _memory.recall('deadwood-reblooms:yard')?.data, $_public to _court.remy.terms is 'public'>>
+  <<if $_public and $_last is 'lead'>>
+    <<lanSwitch 'A horsebox pulls up between you and the gate. Before you can say anything, Remy raps on the cab window. “You can park that round the back.”' '一辆运马车停在你和大门之间。你还没开口，雷米已经敲了敲车窗。“停到后面去。”'>>
+  <<elseif $_public and $_last is 'tack'>>
+    <<lanSwitch 'There are three saddles on the fence today. “Which one’s mine?” you ask.<br>“The nearest. I told the other two I’d be happy to help. At my usual rate.”' '今天围栏上搭着三副马鞍。“哪副归我？”你问。<br>“手边这副。剩下那两个想让人帮忙，我叫他们交学费。”'>>
+  <<elseif $_public>>
+    <<lanSwitch 'Remy brings a saddle out to the rail. “Here?” You can see the whole class from where you’re standing. You nod.' '雷米把马鞍拿到围栏边。“这儿行吗？”从你站的地方能看见整班学员。你点点头。'>>
+  <<elseif $_last is 'tack'>>
+    <<lanSwitch 'A groom starts to lift a saddle down. “Leave it,” Remy says. “I’ve got someone rather particular about the fit.”' '马夫伸手要把鞍取下来。“放着吧。”雷米说，“有人比你还挑剔。”'>>
+  <<elseif $_last is 'lead'>>
+    <<lanSwitch 'The mare leaves the groom standing by the gate and trots straight up to you. Remy checks your pockets for sugar. “Well. That’s rather insulting.”' '母马把马夫晾在门边，径直小跑到你跟前。雷米摸了摸你的口袋，没摸到糖。“白养你了。”'>>
+  <<elseif _court.remy.guarded>>
+    <<lanSwitch 'You hear the latch click behind you. Remy slips the office key into a pocket and follows you out to the paddock.' '你听见身后门锁咔哒一响。雷米收起办公室的钥匙，跟你到了围场。'>>
+  <<else>>
+    <<lanSwitch '“Have you got a moment?” Remy has a saddle over one arm and a set of reins in the other hand. A mare rubs her forehead against <<nnpc_his "Remy">> shoulder, pushing <<nnpc_him "Remy">> sideways.' '“有空吗？”雷米一只胳膊挎着马鞍，另一只手拿着缰绳。母马把脑袋搁在<<nnpc_his "Remy">>肩上蹭了蹭，把人挤得往旁边挪了半步。'>>
+  <</if>><br><br>
+  <<lanLink ['Lead the mare round', '牵着母马走一圈'] 'Deadwood Reblooms Company Remy Yard'>>
+    <<if maplebirch.get('Romance').courtship.remy.yard('lead')>><<stress -3>><</if>>
+  <</lanLink>><<lstress>><<if C.npc.Remy.suspicion gt 0>><<note `lanSwitch('- Suspicion', '- 戒心')` 'green'>><</if>><br>
+  <<lanLink ['Check the saddle', '检查马鞍'] 'Deadwood Reblooms Company Remy Yard'>>
+    <<if maplebirch.get('Romance').courtship.remy.yard('tack')>><<npcincr Remy love 2>><</if>>
+  <</lanLink>><<if C.npc.Remy.love lt 100>><<glove 'Remy'>><</if>><<if C.npc.Remy.suspicion gt 0>><<note `lanSwitch('- Suspicion', '- 戒心')` 'green'>><</if>><br><br>
+  <<lanLink ['Leave it to the groom', '留给马夫处理'] 'Riding School'>><<endevent>><</lanLink>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-remy-work'>>
+  <<set $_public to maplebirch.get('Romance').courtship.remy.terms is 'public'>>
+  <<if _visit.data is 'lead'>>
+    <<if $_public and C.npc.Remy.suspicion gte 60>>
+      <<lanSwitch 'You stop where the track turns behind the stables. Remy looks back at you, then steps aside. “One more lap of the paddock, then.”<br>You keep the mare on the inside. <span class="teal">The gate stays in sight.</span>' '小路拐向马厩后头，你停下来。雷米回头看了你一眼，让开了路。“那就再绕围场走一圈。”<br>你牵着母马走在内圈。<span class="teal">大门一直在你视线里。</span>'>>
+    <<elseif $_public>>
+      <<lanSwitch 'Remy walks along the other side of the fence. At the far corner the mare stops and waits for <<nnpc_him "Remy">> to catch up.<br>“Keep going,” Remy says. “I’ve walked quite enough for one day.”' '雷米隔着围栏跟你一起走。到了拐角，母马停下来等<<nnpc_him "Remy">>跟上。<br>“走你的。”雷米对母马说，“我今天可走够了。”'>>
+    <<elseif Weather.precipitation is 'rain'>>
+      <<lanSwitch 'The mare tries to shelter under the same narrow eaves as you. You get the dry end. Remy takes off a dripping hat and empties the brim at your feet.' '母马也来跟你挤屋檐下那一小块干地。你没淋着雨。雷米摘下湿透的帽子，往你脚边倒了一帽檐的水。'>>
+    <<else>>
+      <<lanSwitch 'You walk slowly, listening to the clop of hooves on the hard ground. Remy falls into step beside you.<br>“You usually charge me if we go round twice,” you say.<br>“Three times.” Remy takes the reins. “I count.”' '你慢慢走着，听马蹄在硬地上嗒嗒作响。雷米在你身旁跟着你的步子走。<br>“平时绕两圈你就要收我钱了。”你说。<br>“三圈。”雷米接过缰绳。“我数着呢。”'>>
+    <</if>>
+  <<elseif $_public and C.npc.Remy.suspicion lt 60>>
+    <<lanSwitch 'The mare holds her breath as you do up the girth. You wait. So does she.<br>“You’ve got all afternoon,” Remy tells her. “So have we.” She sighs.' '你一收肚带，母马就憋住气。你等着。它也等着。<br>“你耗得起一下午，”雷米对它说，“我们也耗得起。”母马叹了口气。'>>
+  <<elseif currentSkillValue('thighskill') gte 400>>
+    <<lanSwitch 'You run a stirrup leather through your fingers. One of the holes has stretched almost to the next. Remy gives it a hard tug. It tears through.<br>“Which fool put this back?”<br>You point to the initials stamped into the leather. Remy turns it over. “Ah.”' '你捋了捋镫带。有个孔快跟下一个连在一起了。雷米用力一扯，皮带就裂了。<br>“哪个蠢货把这东西放回去的？”<br>你指了指皮带上压着的姓名缩写。雷米把带子翻过去。“哦。”'>>
+  <<else>>
+    <<lanSwitch '“Try the girth.” Remy shows you where to slip two fingers under the strap. The mare lets out a long breath. Your whole hand fits.<br>“Every time,” Remy says, moving the buckle up a hole.' '“再试试肚带。”雷米示意你把两根手指伸进带子底下。母马长长地吐了口气。现在你整只手都能塞进去了。<br>“回回都来这招。”雷米把带扣又收紧了一格。'>>
+  <</if>>
+<</widget>>

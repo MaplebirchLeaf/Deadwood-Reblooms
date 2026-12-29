@@ -1,3 +1,4 @@
+import Phone from './Equipment/Phone';
 import Model from './Equipment/Model';
 import Carry from './Equipment/Carry';
 import Effects from './Equipment/Effects';
@@ -10,4 +11,5 @@ export default function Equipment(core: typeof maplebirch): void {
   Effects(core);
   Model(core);
   Carry(core);
+  Phone(core);
 }

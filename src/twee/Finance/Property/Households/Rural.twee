@@ -2,9 +2,13 @@
 
 <<widget 'deadwood-reblooms-rural-invite'>>
   <<set _rural_estate to maplebirch.get('Finance').realEstate, _rural_guest to _rural_estate?.residents.config.rural[_args[0]]>>
-  <<if _rural_guest and _rural_estate.residents.offer(_rural_guest.id, _rural_guest.homes[0])>>
+  <<set _rural_offer to _rural_guest and _rural_estate.residents.offer(_rural_guest.id, _rural_guest.homes[0])>>
+  <<if _rural_offer>>
+    <<set _rural_label to [_rural_guest.visit.offer.EN, _rural_guest.visit.offer.CN]>>
+    <<if _rural_offer.result is 'resume'>><<set _rural_label to ['Invite Remy back to Sluice Manor', '请雷米回水闸庄园住']>>
+    <<elseif _rural_offer.result is 'rekey'>><<set _rural_label to ['Give Remy a new key to Sluice Manor', '把水闸庄园的新钥匙交给雷米']>><</if>>
     <<capture _rural_estate _rural_guest>>
-      <<deadwood-reblooms-property-icon _rural_guest.homes[0]>><<lanLink [_rural_guest.visit.offer.EN, _rural_guest.visit.offer.CN]>>
+      <<deadwood-reblooms-property-icon _rural_guest.homes[0]>><<lanLink _rural_label>>
         <<if _rural_estate.residents.invite(_rural_guest.id, _rural_guest.homes[0])>>
           <<goto 'Deadwood Reblooms Rural Invitation'>>
         <</if>>
@@ -18,8 +22,15 @@
 <<set _guest to _estate.residents.config.rural[_reply?.name]>>
 <<if _guest>>
   <<switch _reply.result>>
+    <<case 'rekey'>>
+      <<lanSwitch 'You hold out the <span class="gold">new key</span>. “You can come back and live with me.”<br>Remy closes the office door on a pair of curious faces. “How long for?”<br>“Knock before you come in. We’ll see.”' '你把<span class="gold">新钥匙</span>递给雷米。“你可以回来跟我一起住了。”<br>两个学员正探头往里瞧。雷米关上办公室的门。“这回能住多久？”<br>“进门先敲门。往后再说。”'>><br>
+      <<lanSwitch 'Remy takes the key. “I finish late. You’ll have to stay up.”' '雷米接过钥匙。“我下班晚。你得等我。”'>>
+    <<case 'resume'>>
+      <<lanSwitch '“You can come back to the house,” you say. “Knock first.”<br>Remy takes the key out of a waistcoat pocket. “Even with this?”<br>“Even with that.”' '“你可以回水闸那边住了。”你说，“进门前先敲门。”<br>雷米从马甲口袋里掏出钥匙。“有这个也得敲？”<br>“也得敲。”'>>
     <<case 'joined'>>
-      <<if _reply.name is 'Eden' and _estate.residents.members('lakeside').includes('Gwylan')>>
+      <<if _reply.name is 'Remy' and _estate.residents.members('sluice').includes('Wren')>>
+        <<lanSwitch '“Wren lives there too,” you say.<br>“Does Wren pay you rent?”<br>“No.”<br>“Interesting.” Remy pockets the key. “I was told the rent had gone up.”' '“伦恩也住那儿。”你说。<br>“伦恩给你交房租？”<br>“不交。”<br>“有意思。”雷米把钥匙揣进兜里。“前几天还跟我说房租涨了。”'>>
+      <<elseif _reply.name is 'Eden' and _estate.residents.members('lakeside').includes('Gwylan')>>
         <<lanSwitch '“When does Gwylan come round?” Eden asks. You say it’s after the shop closes. Eden pockets the key. “Fine. I’ll come for lunch.”' '“格威岚几点来？”伊甸问。你说得等店里打了烊。伊甸这才把钥匙揣进口袋。“行。我中午来。”'>>
       <<elseif _reply.name is 'Gwylan' and _estate.residents.members('lakeside').includes('Eden')>>
         <<lanSwitch '“Eden stops there for lunch, you said?” Gwylan waits for your nod before slipping a ribbon through the key. “Then you can expect me after closing, dear.”' '“你说伊甸中午过去歇脚？”见你点头，格威岚才拿了根丝带穿过钥匙。“那就晚上见，亲爱的。等我关了店。”'>>
@@ -29,7 +40,7 @@
     <<case 'full'>><<lanSwitch 'There’s no room left. You let it drop.' '家里已经住满了，你便没再提。'>>
     <<case 'conflict'>>
       <<switch _reply.name>>
-        <<case 'Alex'>><<lanSwitch '“With Remy? You know what happens when Remy crosses my fence.” Alex puts the key back in your hand.' '“跟雷米一起住？你又不是没见过雷米翻过我家栅栏的时候。”艾利克斯把钥匙塞回你手里。'>>
+        <<case 'Alex'>><<lanSwitch '“Remy? I spend half my nights keeping the bastard out.” Alex presses the key back into your hand.' '“雷米？我成天晚上守着栅栏，就为了防着那混蛋。”艾利克斯把钥匙塞回你手里。'>>
         <<case 'Remy'>><<lanSwitch '“Alex has a key? Then you know who to give mine to.” Remy leaves it on the table.' '“艾利克斯也有钥匙？那这把该给谁，你心里有数。”雷米把钥匙留在了桌上。'>>
         <<case 'Eden'>><<lanSwitch '“Gwylan’s got one of these?” Eden pushes the key back across the table. “Come to the cabin if you want to see me.”' '“格威岚也有一把？”伊甸把钥匙推回你手边。“想见我就来木屋。”'>>
         <<case 'Gwylan'>><<lanSwitch '“You’ve given the hunter a key?” Gwylan lets the key drop back into your palm. “I think you’d better visit me here, dear.”' '“你给了猎人一把钥匙？”格威岚松开手，让钥匙落回你掌心。“亲爱的，你还是来店里找我吧。”'>>
@@ -45,13 +56,26 @@
 <<set _rural_names to _rural_estate.residents.members(_rural_estate.current.id)>>
 <<set _rural_guests to _rural_names.map(name => _rural_estate.residents.config.rural[name]).filter(Boolean)>>
 <<set _rural_outside to $passage is 'Deadwood Reblooms Property Outdoor'>>
+<<if !_rural_outside and _rural_estate.current.id is 'sluice'>>
+  <<set _sluice_scene to _rural_estate.rural.sluice.scene>>
+  <<if _sluice_scene>>
+    <<set _at_door to ['knock', 'signal'].includes(_sluice_scene)>>
+    <<if _at_door>>
+      <<dooricon>><<set _sluice_label to ['See who’s knocking', '看看是谁在敲门']>>
+    <<else>>
+      <<socialiseicon>><<set _sluice_label to ['lock', 'cards', 'told'].includes(_sluice_scene) ? ['Speak to Wren in private', '单独找伦恩谈谈'] : ['Sit down with Remy and Wren', '和雷米、伦恩坐一会儿']>>
+    <</if>>
+    <<lanLink _sluice_label 'Deadwood Reblooms Sluice Table'>><</lanLink>><br>
+  <</if>>
+<</if>>
 <<if _rural_outside and _rural_names.includes('Black Wolf') and _rural_estate.rural.present('Eden')>>
   <<lanSwitch 'Eden sets a boot beside the claw marks on the bottom step. "Big visitor." The outside end of the porch stays clear.' '伊甸把靴子挨着最下一级台阶上的爪印比了比。“个头不小。”回廊外侧照样空着，谁也没往那儿堆东西。'>><br>
 <</if>>
 <<for _rural_guest range _rural_guests>>
+  <<if _at_door and _rural_guest.id is 'Remy'>><<continue>><</if>>
   <<capture _rural_guest _rural_estate>>
     <<if Boolean(_rural_guest.visit.rest) is _rural_outside and _rural_estate.rural.present(_rural_guest.id)>>
-      <<= lanSwitch(_rural_guest.evening.EN, _rural_guest.evening.CN)>><br><br>
+      <<if !_sluice_scene>><<= lanSwitch(_rural_guest.evening.EN, _rural_guest.evening.CN)>><br><br><</if>>
       <<if _rural_estate.rural.available(_rural_guest.id)>>
         <<socialiseicon>><<lanLink [_rural_guest.activity.label.EN + ' (0:10)', _rural_guest.activity.label.CN + ' (0:10)']>>
           <<if _rural_estate.rural.spend(_rural_guest.id)>>
@@ -89,7 +113,28 @@
 <<set _estate to maplebirch.get('Finance').realEstate, _guest to _estate.residents.config.rural[$Finance.real_estate.meeting_resident]>>
 <<if _guest and _estate.current?.id is _guest.homes[0] and _estate.rural.present(_guest.id)>>
   <<capture $pronoun>>
-    <<set $pronoun to C.npc[_guest.id]?.pronoun, _moment to _estate.residents.activity(_guest)>><<= lanSwitch(_moment.EN, _moment.CN)>>
+    <<set $pronoun to C.npc[_guest.id]?.pronoun>>
+    <<if _guest.id is 'Remy' and _estate.residents.here('Wren')>>
+      <<set _last_talk to maplebirch.npc.memory('Wren').recall('deadwood-reblooms:sluice')>>
+      <<if _last_talk?.id is Time.date.midnight.addDays(Time.hour lt 5 ? -2 : -1).timeStamp>>
+        <<set _last_choice to _last_talk.data>>
+      <</if>>
+    <</if>>
+    <<if _last_choice is 'door'>>
+      <<lanSwitch '“Shall I get a key cut for the boss?” Wren asks you by the fire.<br>“I’ve got one, thank you.” Remy holds it up.<br>“Oh, good. I had plans for my day off.”' '你在炉边坐下，伦恩凑过来问你。“要我去给老板配把钥匙吗？”<br>“我有，谢谢。”雷米把钥匙亮给伦恩看。<br>“那就好。我难得歇一天，还想出去玩呢。”'>>
+    <<elseif _last_choice is 'letIn'>>
+      <<lanSwitch '“Tomorrow night it’s your turn to get up,” Wren tells you.<br>“You could just leave me to it,” Remy says.<br>“I tried that, boss. You knocked louder.”' '“明晚轮到你去开门了。”伦恩对你说。<br>“你可以不来开。”雷米说。<br>“我试过了，老板。您越敲越响。”'>>
+    <<elseif _last_choice is 'glass'>>
+      <<lanSwitch '“How much did Wren owe you last night?” Remy asks.<br>“Depends, boss.” Wren looks up from the cards. “Are you offering to pay?”' '“昨天晚上，伦恩欠了你多少钱？”雷米问。<br>“那得看您了，老板。”伦恩从牌后抬起头。“您打算替我还？”'>>
+    <<elseif _last_choice is 'seat'>>
+      <<lanSwitch 'You pull up a stool by the fire. “I thought you liked that one.” Remy points to the chair nearest the door. The cushion is back on it.' '你拉了张矮凳坐到炉边。“你不是喜欢坐那儿吗？”雷米指了指离门最近的那把椅子。坐垫又放回去了。'>>
+    <<elseif _last_choice is 'wait'>>
+      <<lanSwitch 'You sit down beside Remy. Wren leans round the door. “Ask how much I earned waiting today.”<br>“Nothing,” Remy says, quite pleased. “I had the horses ready before you got there.”<br>“First time in my life I’ve finished a round in time for lunch.” Wren winks at you.' '你挨着雷米坐下。伦恩从门边探出头来。“猜我今天等车挣了多少钱？”<br>“一个子儿也没挣着。”雷米颇为得意。“你来之前，我就让人备好了马。”<br>“我跑完一趟车，居然还赶得上午饭。头一回。”伦恩冲你眨眨眼。'>>
+    <<elseif _last_choice is 'yard'>>
+      <<lanSwitch 'You sit down by the fire. “Did you two settle on a price?” you ask.<br>“I’d love to tell you,” Wren says. Remy holds up a finger.<br>“But you’ll have to come down to the stables.”' '你坐到炉边。“价钱谈妥了吗？”<br>“我倒想告诉你。”伦恩刚开口，雷米就竖起了一根手指。<br>“不过嘛，得请你亲自跑一趟马厩了。”'>>
+    <<else>>
+      <<set _moment to _estate.residents.activity(_guest)>><<= lanSwitch(_moment.EN, _moment.CN)>>
+    <</if>>
   <</capture>><br><br>
   <<deadwood-reblooms-home-resident-flirt _guest>>
   <<if !_guest.visit.rest>>

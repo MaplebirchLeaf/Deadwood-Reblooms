@@ -32,7 +32,7 @@ maplebirch.define('Romance', new Romance(maplebirch), ['DeadwoodReblooms', 'var'
 maplebirch.define('Temple', new Temple(maplebirch), ['DeadwoodReblooms', 'var', 'npc', 'combat']);
 maplebirch.define('MoreTransformations', new MoreTransformations(maplebirch), ['DeadwoodReblooms', 'var', 'char', 'npc', 'combat', 'tool', 'dynamic']);
 maplebirch.define('Countryside', new Countryside(maplebirch), ['DeadwoodReblooms', 'var', 'npc', 'tool', 'dynamic']);
-maplebirch.define('Equipment', new Equipment(maplebirch), ['DeadwoodReblooms', 'var', 'char', 'tool', 'dynamic']);
+maplebirch.define('Equipment', new Equipment(maplebirch), ['DeadwoodReblooms', 'var', 'char', 'npc', 'tool', 'dynamic']);
 maplebirch.define('BirdTower', new BirdTower(maplebirch), ['DeadwoodReblooms', 'var', 'npc', 'tool', 'dynamic']);
 maplebirch.define('Transport', new Transport(maplebirch), ['DeadwoodReblooms', 'var', 'npc', 'tool', 'dynamic']);
 maplebirch.define('StreetLife', new StreetLife(maplebirch), ['DeadwoodReblooms', 'var', 'npc', 'tool']);

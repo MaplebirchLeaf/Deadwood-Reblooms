@@ -1,0 +1,53 @@
+:: Deadwood Reblooms Phone Cab Widgets [widget]
+
+<<widget 'deadwood-reblooms-taxi-number'>>
+  <<set $_phone to maplebirch.get('Equipment')?.phone>>
+  <<if $_phone?.exchange('Town Taxis')>>
+    <br><br><<icon 'transport/taxi-contact.png'>><<linkreplace `lanSwitch('Save the number for Town Taxis', '存下出租车行的号码')`>>
+      <<if maplebirch.get('Equipment').phone.connect('Town Taxis')>>
+        <span class='teal'><<= maplebirch.get('Equipment').phone.contacts.line('Town Taxis', 'exchange')>></span>
+      <</if>>
+    <</linkreplace>>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-phone-cab'>>
+  <<set $_transport to maplebirch.get('Transport')>>
+  <<if !$_transport or !maplebirch.get('Equipment')?.phone.has('Town Taxis')>><<exit>><</if>>
+  <<set $_pickup to $_transport.cab.pickup>>
+  <div class='deadwood-reblooms-phone-accounts'>
+    <<if $_transport.taxi.active>>
+      <<lanSwitch 'End your shift before booking a taxi.' '下班后才能叫车。'>>
+    <<elseif !$_pickup>>
+      <<lanSwitch 'No pick-up available here.' '这里叫不到车。'>>
+    <<else>>
+      <<set $_source to $passage, $_time to Time.date.timeStamp, $_rides to $_transport.cab.routes($_pickup)>>
+      <<lanSwitch 'Pick-up: ' '上车点：'>><span class='gold'><<= $_pickup.name>></span>
+      <div id='deadwood-reblooms-cab-status' role='status'>
+        <<if !$_rides.length>><<lanSwitch 'No taxis available.' '暂时没有车。'>>
+        <<elseif !$_transport.canPay($_rides[0].price)>><<lanSwitch 'Insufficient funds.' '余额不足。'>><</if>>
+      </div>
+      <<for $_ride range $_rides>>
+        <div @data-phone-cab='$_ride.id'>
+          <<if $_transport.canPay($_ride.price)>>
+            <<capture $_source $_time $_pickup $_ride>>
+              <<link $_ride.name>>
+                <<set $_cab to maplebirch.get('Transport')?.cab>>
+                <<set $_booking to $passage is $_source and Time.date.timeStamp is $_time and $_cab?.book($_pickup.id, $_ride)>>
+                <<if $_booking>>
+                  <<pass $_booking.minutes>>
+                  <<set $_destination to $passage is $_source and Time.date.timeStamp gte $_time + $_booking.minutes * TimeConstants.secondsPerMinute and maplebirch.get('Transport').free ? $_cab.arrive($_pickup.point, $_booking) : $_source>>
+                  <<deadwood-reblooms-passage-after-action $_source $_destination>>
+                <<else>>
+                  <<replace '#deadwood-reblooms-cab-status'>><<lanSwitch 'This fare is no longer available.' '这趟车现在叫不了了。'>><</replace>>
+                <</if>>
+              <</link>>
+            <</capture>>
+          <<else>>
+            <span class='grey'><<= $_ride.name>></span>
+          <</if>> - <<printmoney $_ride.fare>>
+        </div>
+      <</for>>
+    <</if>>
+  </div>
+<</widget>>

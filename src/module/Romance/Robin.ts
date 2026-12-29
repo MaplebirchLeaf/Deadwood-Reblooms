@@ -1,3 +1,4 @@
+import Invitations from '../DeadwoodReblooms/Invitations';
 import Debug from '../DeadwoodReblooms/Debug';
 import RobinAsylum, { type RobinAsylumState } from './Robin/Asylum';
 import RobinBalloon from './Robin/Balloon';
@@ -156,6 +157,7 @@ class Robin {
   }
 
   public get canSwim(): boolean {
+    const start = Time.hour * 60 + Time.minute;
     return (
       this.available &&
       V.Romance.robin.swim_day !== Time.days &&
@@ -166,6 +168,8 @@ class Robin {
       C.npc.Robin.love >= 20 &&
       C.npc.Robin.trauma < 80 &&
       Weather.precipitation !== 'rain' &&
+      !Invitations.robinBusy(start, start + 60) &&
+      !this.schedule.temple(new DateTime(Time.date).addMinutes(59)) &&
       maplebirch.npc.Schedule.get('Robin').location === 'beach'
     );
   }

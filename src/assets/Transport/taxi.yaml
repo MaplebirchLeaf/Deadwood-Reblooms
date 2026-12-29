@@ -1,0 +1,161 @@
+# 金额均为便士。自备车与车行配车按整数百分比分成，小费全归司机。
+registration: 7500
+own_share: 80
+fleet_share: 55
+fleet_model: saloon
+recovery_cost: 3000
+models: [used_saloon, hatchback, saloon, estate_car, van, luxury_saloon, luxury_suv]
+
+# 按路网的步行分钟计价。夜间加价，商务预约另计车型附加费。
+base_fare: 800
+distance_fare: 40
+night_multiplier: 1.25
+luxury_multiplier: 1.35
+# 玩家叫车按零售价，候车时间不参与里程计价。
+passenger: { distance_fare: 80, pickup_minutes: 5, travel_ratio: 0.5 }
+
+# 等待下一批派单和订单有效期，单位为分钟。
+refresh_minutes: 5
+offer_minutes: 45
+# start 含起始整点，end 不含结束整点。跨午夜的酒吧订单延续到次日凌晨。
+# people 不含司机，cargo 与车辆 capacity 同单位。没有指定 event 的订单随机抽取乘客反应。
+requests:
+  - kind: commuter
+    name: [Morning shift, 赶早班]
+    from: [domus, danube, barb]
+    to: [high, elk, nightingale]
+    start: 6
+    end: 11
+    people: 1
+    cargo: 5
+    boarding:
+      [
+        'Your passenger hurries over, still buttoning up a shirt. “Morning,” comes a muffled greeting through a mouthful of toast.',
+        '乘客一边扣衬衫扣子一边小跑过来，嘴里还叼着片吐司，含含糊糊地跟你道了声早。'
+      ]
+    arrival: ['“Sorry about the crumbs.” Your passenger brushes the seat down with a sleeve.', '“不好意思。”乘客用袖子掸了掸座椅上的面包屑。']
+
+  - kind: homeward
+    name: [After work, 下班回家]
+    from: [high, elk, nightingale]
+    to: [domus, danube, barb]
+    start: 16
+    end: 22
+    people: 1
+    cargo: 5
+    boarding:
+      ['“Tell them I’ve gone home.” Your passenger hangs up. The phone starts ringing again and gets shoved into a pocket.', '“就说我下班了。”乘客挂了电话。铃声又响了起来，这回直接把手机塞进了口袋。']
+    arrival: ['The phone rings as you pull up. This time your passenger answers. “Yes, love. I’m outside.”', '车一停，手机又响了。这回乘客接了。“嗯，亲爱的。我到门口了。”']
+
+  - kind: shopping
+    name: [Shopping trip, 购物返程]
+    from: [high]
+    to: [domus, danube, oxford, cliff]
+    start: 8
+    end: 21
+    people: 2
+    cargo: 20
+    event: bags
+    boarding:
+      [
+        'Two shoppers emerge from the shopping centre laden with bags. A long cardboard box is wedged under one arm. “You said it’d fit.” “I meant in the hall.”',
+        '两个人拎着大包小包从购物中心出来，其中一个腋下还夹着个长纸箱。“你说放得下的。”“我说的是家里门厅放得下。”'
+      ]
+    arrival: ['They take an end each. “You did measure the hall, didn’t you?”', '两人各抬起纸箱的一头。“你量过门厅了吧？”']
+
+  - kind: hospital
+    name: [Hospital pickup, 医院接客]
+    from: [nightingale]
+    to: [domus, oxford, danube]
+    start: 0
+    end: 24
+    people: 1
+    cargo: 5
+    boarding:
+      [
+        'A patient in slippers waves you over from the hospital entrance. There’s a pair of shoes in the carrier bag dangling from one wrist.',
+        '医院门口，一名穿着拖鞋的病人朝你招手。手腕上挂着个塑料袋，里面装着一双鞋。'
+      ]
+    arrival: ['“Right here, please. Any closer and I’d have to ask you in for tea.”', '“就停这儿吧。再往里开，我可得请你进屋喝杯茶了。”']
+
+  - kind: seaside
+    name: [Back from the beach, 海滩返程]
+    from: [starfish, cliff]
+    to: [high, mer, harvest]
+    start: 9
+    end: 21
+    people: 2
+    cargo: 10
+    boarding:
+      [
+        'A pair of beachgoers are emptying sand from their shoes. A little crab drops out of one and scuttles down a drain.',
+        '两个刚从海滩上来的人在路边倒鞋里的沙子。一只小螃蟹从鞋里掉出来，横着爬进了下水道。'
+      ]
+    arrival: ['One of the pair peers under the seat. “Just checking.”', '其中一人又往座位底下瞧了瞧。“我看看还有没有。”']
+
+  - kind: group
+    name: [Party of three, 三人同行]
+    from: [starfish, harvest]
+    to: [domus, danube, mer]
+    start: 10
+    end: 24
+    people: 3
+    cargo: 35
+    event: bags
+    boarding:
+      [
+        'Two people wait beside a pile of cases. “There’s three of us,” one tells you. A third sits up, blinking, from behind the pile.',
+        '两个人守着一堆行李箱。“我们有三个人。”话音刚落，箱子后面又坐起来一个，睡眼惺忪地望着你。'
+      ]
+    arrival: ['“Give us a hand with these.” One of the three has fallen asleep again.', '“搭把手啊。”刚才那位又睡着了。']
+
+  - kind: pub
+    name: [After a few drinks, 酒后回家]
+    from: [harvest, connudatus]
+    to: [domus, danube, barb]
+    start: 19
+    end: 4
+    people: 2
+    cargo: 0
+    event: drunk
+    boarding: ['Two friends stagger over from the bar, arm in arm. Each insists the other needs a lift home.', '两个朋友勾肩搭背地从酒吧晃过来，都说是对方醉了，得叫辆车送回家。']
+    arrival: ['As they get out, one leans over to the other. “SHH! Everyone’s asleep!”', '车一停，其中一个就凑到另一个耳边，大声嚷道：“嘘！人家都睡了！”']
+
+  - kind: appointment
+    name: [Executive booking, 商务预约]
+    from: [high, oxford]
+    to: [cliff, mer, danube]
+    start: 9
+    end: 19
+    people: 1
+    cargo: 10
+    models: [luxury_saloon, luxury_suv]
+    boarding: ['A smartly dressed passenger inspects the back seat. “Excellent. I’ve told them you’re my chauffeur.”', '一位衣着考究的乘客打量了一眼后座。“很好。我跟他们说，你是我的私人司机。”']
+    arrival: ['Your passenger waits for you to open the door. A face at an upstairs window disappears behind a curtain.', '乘客坐着没动，等你去开门。楼上窗口有张脸缩回了窗帘后面。']
+
+# line 接上车描写，reaction 只在选择对应动作后出现。车费争议留到抵达后再说。
+events:
+  quiet:
+    line: ['', '']
+  bags:
+    line: ['They stand at the open boot, debating what to put in first.', '后备箱开着，几个人还在商量先放哪件。']
+    action: [Repack the boot, 帮忙摆好行李]
+    reaction: ['You lay the longest piece diagonally across the bottom. The rest fits snugly on top.', '你把最长的那件斜放在底下，余下的正好能摞在上面。']
+  anxious:
+    line: ['“I get a bit carsick. Could you go easy round the bends?”', '“我有点晕车。拐弯的时候能开慢些吗？”']
+    action: [Promise to take it slowly, 答应开慢点]
+    reaction: ['“Thanks. I’ll just wind the window down a bit, if that’s all right.”', '“谢谢。我把窗户摇下来一点儿，行吧？”']
+  talk:
+    line: ['“Do you get many people telling you which way to go?”', '“坐你车的人，爱给你指路的多吗？”']
+    action: [Chat for a bit, 聊几句]
+    reaction:
+      [
+        '“Only the ones who know a shortcut,” you say. “Oh.” Your passenger was pointing down a side street. The hand drops.',
+        '“都说自己知道近路。”你说。“哦。”乘客刚抬手指向旁边的小巷，又把手收了回去。'
+      ]
+  drunk:
+    line: ['They both reach for the same seat belt.', '两人同时伸手去拉同一条安全带。']
+    action: [Wait for both of them to belt up, 等两人系好安全带]
+    reaction: ['“Oh, there’s another one!” Click. Click. You pull away.', '“咦，这儿还有一条！”听见两声咔嗒响，你才发动车子。']
+  dispute:
+    line: ['“That should cover it.” Your passenger drops a handful of change on the seat. It’s well short of the fare.', '“这些够了吧。”乘客往座位上丢了一把零钱，离车费还差一截。']

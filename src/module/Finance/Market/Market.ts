@@ -257,6 +257,7 @@ export default class Market {
         position.fees += Math.floor(position.units * market.prices[position.symbol] * (item?.weekly_dividend_rate ?? 0) * (position.symbol === 'AVY' ? averyRate : 1));
       }
       brokerage.dividend_day = recordDay;
+      if (payment > 0) this.finance.notify?.({ day: recordDay, topic: 'dividend', data: { amount: payment } });
     }
   }
 

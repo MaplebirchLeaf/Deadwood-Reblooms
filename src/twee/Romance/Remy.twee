@@ -1,0 +1,240 @@
+:: Deadwood Reblooms Remy Office Widgets [widget]
+
+<<widget 'deadwood-reblooms-remy-office'>>
+  <<set $_night to maplebirch.get('Romance')?.courtship.remy.night>>
+  <<if !$_night>><<exit>><</if>>
+  <<investigateicon>><<lanLink ['Listen at the office window (0:05)', '贴近办公室窗户听听 (0:05)'] 'Deadwood Reblooms Remy Office'>>
+    <<if maplebirch.get('Romance').courtship.remy.listen()>><<pass 5>><</if>>
+  <</lanLink>><<if $_night is 3>><<note `lanSwitch('+ + + Suspicion', '+ + + 戒心')` 'red'>><</if>><br><<numberify '.passage'>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-remy-escort'>>
+  <<if $passage is 'Deadwood Reblooms Remy Office'>>
+    <<lanSwitch 'Remy slides the window up. “Show this one out.” You turn. A groom is standing right behind you.' '雷米推开窗户。“送这位出去。”你一回头，身后站着个马夫。'>>
+  <<else>>
+    <<lanSwitch 'Remy beckons to a groom. “Show this one out.”' '雷米朝马夫招了招手。“送这位出去。”'>>
+  <</if>><br>
+  <<lanSwitch 'You follow the groom round the back of the stables. “Hang on. The gate’s the other way.”' '你跟着马夫绕到马厩后头。“等等。大门在那边啊。”'>><br>
+  <<lanSwitch '“I know.” The groom shoves you into a horsebox. <span class="red">The ramp slams shut behind you.</span>' '“我知道。”马夫一把将你推进运马车里。<span class="red">身后的跳板砰地合上了。</span>'>><br><br>
+  <<if Memories.Remy.has('keptPcAtUndergroundFarm')>>
+    <<lanSwitch 'The wheels rattle over a cattle grid. The driver changes down for the long climb. You know where you are before the ramp comes down.' '车轮轧过拦牛栅，司机挂上低挡，开始爬那段长坡。没等车门打开，你就知道自己又回来了。'>>
+  <<else>>
+    <<lanSwitch 'Your legs are stiff by the time they haul you out. Beyond a row of cages, you can just make out the sign on the gate. <span class="red">“Remy Estate.”</span>' '下车时，你的腿都坐麻了。隔着一排笼子，你勉强能看清大门上的字。<span class="red">“雷米庄园”</span>。'>>
+  <</if>><br><br>
+  <<lanLink ['Next (1:00)', '继续 (1:00)'] 'Moor Abduction Remy'>><<endevent>><<pass 60>><<run maplebirch.npc.memory('Remy').record('deadwood-reblooms:returned', 'escort')>><<set $location to 'farm', $outside to 0>><</lanLink>>
+<</widget>>
+
+:: Deadwood Reblooms Remy Office
+<<effects>>
+<<set _office to maplebirch.npc.memory('Remy').recall('deadwood-reblooms:office')>>
+<<if maplebirch.get('Romance') and _office?.id is maplebirch.get('Romance').courtship.remy.evening>>
+  <<switch _office.count>>
+    <<case 1>>
+      <<lanSwitch 'A man is arguing with Remy. “I’m paid to look after the stock. You want me chasing people all over town as well?”' '有个男人在跟雷米争辩。“我领的是看牲口的钱。现在还得满镇子替你抓人？”'>><br>
+      <<lanSwitch '“Do you want paying this month?”<br>A chair scrapes back. You duck below the sill. The man goes past, swearing under his breath.' '“这个月的工钱还要吗？”<br>椅子腿刮过地板。你赶紧蹲到窗台底下。那人从你身旁走过，嘴里还在骂。'>>
+      <<if Memories.Remy.has('keptPcAtUndergroundFarm')>>
+        <br><<lanSwitch 'You know that voice. <span class="purple">You used to hear it outside your stall.</span>' '你认得这声音。<span class="purple">以前隔着栏门，你常听见他说话。</span>'>>
+      <</if>>
+    <<case 2>>
+      <<lanSwitch 'Remy is on the telephone, feet up on the desk. “You can have the pigs. I need the horses.”' '雷米正打着电话，双脚搁在办公桌上。“猪可以借你。马我自己要用。”'>><br>
+      <<lanSwitch 'You edge closer. “<span class="gold">Thirty per cent.</span> …Then find someone else to supply your show.” The receiver clicks into place. It rings again almost at once. Remy lets it ring.' '你又凑近了些。“<span class="gold">我要三成。</span>……嫌贵，演出用的牲口你另找人借吧。”听筒才搁下，电话又响了。雷米没接。'>>
+    <<case 3>>
+      <<lanSwitch 'The office is dark. You press your nose to the glass.<br><span class="red">The light comes on.</span> Remy is inches from your face.' '办公室里黑漆漆的。你贴着玻璃往里瞧。<br><span class="red">灯亮了。</span>隔着玻璃，雷米的脸几乎贴上了你的。'>><br><br>
+      <<if C.npc.Remy.suspicion gte 100>>
+        <<deadwood-reblooms-remy-escort>><<exit>>
+      <<elseif Memories.Remy.has('keptPcAtUndergroundFarm')>>
+        <<lanSwitch '“Back again?” The riding crop taps the sill. Your knees go weak at the sound.' '“又回来了？”马鞭敲了敲窗台。听见这声音，你的膝盖一软。'>>
+      <<else>>
+        <<lanSwitch '“Looking for something?” Remy taps the latch with a riding crop. “Try the front door. In daylight.”' '“找什么呢？”雷米用马鞭敲敲窗闩。“明天白天，走正门。”'>>
+      <</if>><br>
+      <span class='purple'><<lanSwitch 'Remy has seen you.' '雷米看见你了。'>></span>
+  <</switch>>
+<<else>><<lanSwitch 'The office is quiet.' '办公室里静悄悄的。'>><</if>><br><br>
+<<getouticon>><<lanLink ['Leave','离开'] 'Riding School'>><<endevent>><</lanLink>>
+
+:: Deadwood Reblooms Company Remy
+<<effects>>
+<<set _court to maplebirch.get('Romance')?.courtship, _scene to _court?.scene('Remy'), _memory to maplebirch.npc.memory('Remy')>>
+<<if !_scene>>
+  <<lanSwitch 'The yard is empty.' '院子里空无一人。'>><br><br>
+  <<lanLink ['Leave','离开'] 'Riding School'>><<endevent>><</lanLink>><<exit>>
+<</if>>
+<<if _scene is 'visit' and maplebirch.get('Equipment')?.phone.agenda.accepted('Remy') is 'Remy-' + Time.date.midnight.timeStamp>>
+  <<lanSwitch 'Remy tests the bolt as you arrive. “Good. You remembered.”' '你赶到时，雷米正伸手试门闩。“很好。你还记得。”'>><br><br>
+<</if>>
+<<set _key to _memory.recall('deadwood-reblooms:sluice')>>
+<<if _key?.data is 'old' and _key.at is _memory.recall('deadwood-reblooms:company').at>>
+  <<lanSwitch '“I’ve changed the lock at the sluice,” you say.<br>Remy keeps a finger on the list of pupils. “I see. Have you got the new key on you?”' '“水闸庄园的锁我换了。”你说。<br>雷米的手指还按在学员名单上。“知道了。新钥匙带来了吗？”'>><br>
+  <<if $speech_attitude is 'bratty'>>
+    <<lanSwitch '“What do you think I changed it for?”' '“你猜我干吗换锁？”'>>
+  <<elseif $speech_attitude is 'meek'>>
+    <<lanSwitch '“I’d just like the old one back, please.”' '“能把旧的还给我吗？”'>>
+  <<else>>
+    <<lanSwitch '“I came for the old one.”' '“我来拿回旧的。”'>>
+  <</if>><br>
+  <<lanSwitch 'Remy slips the <span class="gold">old key</span> off the ring and drops it into your palm. “One moment,” <<nnpc_he "Remy">> tells the next pupil, who’s already counting out the change.' '雷米把<span class="gold">旧钥匙</span>从圈上卸下来，放进你手里。旁边有个学员掏出零钱，雷米抬手拦住了。“等会儿。”'>><br><br>
+<</if>>
+<<switch _scene>>
+  <<case 'return' 'resume'>>
+    <<deadwood-reblooms-remy-return>>
+  <<case 'fare'>>
+    <<if $speech_attitude is 'bratty'>>
+      <<lanSwitch '“A horse breaks a leg on the road. Whose pocket does that come out of?” you ask.' '“路上颠断一条马腿，算谁的？”你问。'>>
+    <<elseif $speech_attitude is 'meek'>>
+      <<lanSwitch '“I was wondering if you could spare a little extra. For the people who move your livestock.”' '“我想问问，运牲口的人……工钱能不能多给一点？”'>>
+    <<else>>
+      <<lanSwitch '“How much extra would you pay for a load of live animals?” you ask.' '“运一车活物，你肯多付多少？”你问。'>>
+    <</if>><br>
+    <<lanSwitch 'Remy slides the bolt home. “Who’s asking?”' '雷米插上门闩。“谁让你来问的？”'>><br><br>
+    <<lanLink ['Suggest a second driver', '提议多雇个车夫'] 'Deadwood Reblooms Company Remy Yard'>><<run maplebirch.get('Romance').courtship.remy.yard('horse')>><</lanLink>><br>
+    <<lanLink ['Tell Remy what Wren charges', '说伦恩要加价'] 'Deadwood Reblooms Company Remy Yard'>><<run maplebirch.get('Romance').courtship.remy.yard('name')>><</lanLink>><<note `lanSwitch('+ Suspicion', '+ 戒心')` 'red'>><br>
+    <<if _memory.recall('deadwood-reblooms:office')?.count gte 2>>
+      <<lanLink ['Mention the thirty per cent', '提起那三成'] 'Deadwood Reblooms Company Remy Yard'>><<run maplebirch.get('Romance').courtship.remy.yard('rate')>><</lanLink>><<note `lanSwitch('+ + Suspicion', '+ + 戒心')` 'red'>><br>
+    <</if>>
+    <<lanLink ['Drop it', '不再追问'] 'Riding School'>><<endevent>><</lanLink>>
+  <<case 'commit'>>
+    <<if _memory.has('deadwood-reblooms:friends')>>
+      <<lanSwitch '“I’d like to see you outside the school again,” you say.<br>“You were quite clear about that last time.” Remy puts down the pen. “And this time, how shall I introduce you?”' '“我想再约你出去。”你说。<br>“上回你可说得很清楚。”雷米搁下笔。“这回要我怎么介绍你？”'>>
+    <<else>>
+      <<lanSwitch '“Was that a private lesson last time?” a groom asks.<br>“No. I’ll pay for it.” Remy waves the groom out.' '“上回那半个钟头，也算一节私教课吗？”马夫问。<br>“不算。记我名下。”雷米挥手让马夫出去。'>><br>
+      <<lanSwitch 'The door shuts. “I’m tired of having to call you a pupil. How would you like me to introduce you?”' '门关上了。“我不想再跟人说你是我的学员了。下次有人问，你希望我怎么介绍你？”'>>
+    <</if>><br><br>
+    <<deadwood-reblooms-courtship-decision 'Remy' _scene `['As your partner', '说你们在交往']` `['As your pupil', '还是叫我学员吧']`>>
+  <<case 'tea' 'drive' 'stable'>>
+    <<if _memory.has('deadwood-reblooms:friends') and _court.remy.terms isnot 'open'>>
+      <<lanSwitch '“You said you wanted to keep this professional.” Remy waits.<br>“I’m asking you out.”<br>“Then I can spare half an hour.”' '“你说过只谈骑术。”雷米等着你开口。<br>“这回我想约你出去。”<br>“那我能腾出半个钟头。”'>>
+    <<elseif _scene is 'tea' and _court.remy.terms is 'open'>>
+      <<lanSwitch 'Remy takes two cups off the shelf. “Out by the rail again?”<br>“In here. Leave the door open.”<br>Remy wedges a boot against the door and pours.' '雷米从架子上取下两只杯子。“还去围栏边？”<br>“就在这儿吧。门开着。”<br>雷米用靴子抵住门，给你倒茶。'>>
+    <<elseif _scene is 'tea'>>
+      <<lanSwitch '“I’ve finished.” Remy hands the reins to a groom and opens the office door. “Tea?”' '“刚下课。”雷米把缰绳交给马夫，推开办公室的门。“进来喝杯茶？”'>><br>
+      <<lanSwitch '“To talk about my riding?”<br>“It’s a date. Save the questions for your lesson.”' '“要谈我的骑术吗？”<br>“我在约你。骑术留到课上谈。”'>>
+    <<elseif _scene is 'stable'>>
+      <<if _memory.recall('deadwood-reblooms:date').count gte 2>>
+        <<lanSwitch '“Let’s stay here today.” Remy leads you to the stables. “Did I ever show you how to plait a mane?”' '“今天就在这儿吧。”雷米领你往马厩走。“我教过你怎么给马编辫子吗？”'>>
+      <<elseif C.npc.Remy.suspicion gt 0>>
+        <<lanSwitch '“How about a drive?” you ask.<br>Remy glances at the office window. “I think we’ll stay where I can see the door. You can help me pick a name for the foal.”' '“去兜个风？”你问。<br>雷米朝办公室的窗户看了一眼。“在这儿吧。这儿看得见门。来，帮我给小马起个名。”'>>
+      <<else>>
+        <<lanSwitch '“In this weather?” Remy motions you under the eaves. “Come and see the foal. I haven’t named her yet.”' '“这种天气还想出去？”雷米招手让你到屋檐下来。“来看看小马吧。我还没给它起名。”'>>
+      <</if>>
+    <<elseif _memory.recall('deadwood-reblooms:date').count gte 2>>
+      <<lanSwitch 'Remy calls for the trap. “If we leave now we can get to the top of the hill before the next class.”' '雷米叫人去套车。“现在走，下节课前还能上趟山。”'>>
+    <<else>>
+      <<lanSwitch '“My turn to choose,” you say. “I’d like to see the lane beyond the school.”<br>“It’s a long walk.” Remy calls to a groom. “Have the trap brought round.”' '“这次我来挑地方。”你说，“我想去学校后面那条小路看看。”<br>“走过去可有点远。”雷米叫住一个马夫。“把车套上。”'>>
+    <</if>><br><br>
+    <<deadwood-reblooms-courtship-decision 'Remy' _scene `_scene is 'tea' ? ['Stay for tea (0:30)', '留下喝茶 (0:30)'] : _scene is 'stable' ? ['See the foal (0:30)', '一起去看小马 (0:30)'] : ['Go for a drive (0:30)', '乘马车兜风 (0:30)']` `['Keep it professional', '只谈骑术']`>>
+  <<default>>
+    <<if _court.remy.terms is 'public' or _court.together('Remy')>>
+      <<deadwood-reblooms-remy-paddock>>
+    <<elseif C.npc.Remy.suspicion gt 0>>
+      <<lanSwitch 'A groom follows you the length of the paddock. You stop. So does the groom.' '马夫跟了你一路。你停下脚步，马夫也停了。'>><br>
+      <<lanSwitch '“The saddles go back in the tack room,” Remy tells you. “Leave the key with me.”' '“把鞍放回马具室。”雷米说，“钥匙交给我。”'>><br><br>
+      <<lanLink ['Put away the saddles and return the key (0:15)', '放好马鞍，交还钥匙 (0:15)'] 'Deadwood Reblooms Company Remy Yard'>>
+        <<if maplebirch.get('Romance').courtship.remy.yard('help')>><<pass 15>><</if>>
+      <</lanLink>><<note `lanSwitch('- Suspicion', '- 戒心')` 'green'>><br>
+      <<lanLink ['Leave it to the groom','留给马夫处理'] 'Riding School'>><<endevent>><</lanLink>>
+    <<else>>
+      <<if !_memory.has('deadwood-reblooms:yard')>>
+        <<lanSwitch 'A mare noses the bolt back and trots out of the paddock. The groom drops the bucket. “I shut that gate. I swear I did.”' '一匹母马用鼻子顶开门闩，小跑着出了围场。马夫手里的桶掉在地上。“我关上了。我发誓我关上了。”'>><br>
+        <<lanSwitch '“Fetch her,” Remy says. “We’ll discuss your wages when you get back.”' '“把马牵回来。”雷米说，“回来再谈你的工钱。”'>><br><br>
+        <<lanLink ['Catch the mare', '去牵马'] 'Deadwood Reblooms Company Remy Yard'>>
+          <<if maplebirch.get('Romance').courtship.remy.yard('gate')>><<npcincr Remy love 5>><</if>>
+        <</lanLink>><<gglove 'Remy'>><br>
+        <<lanLink ['Speak up for the groom', '替马夫作证'] 'Deadwood Reblooms Company Remy Yard'>>
+          <<if maplebirch.get('Romance').courtship.remy.yard('groom')>><<npcincr Remy love 3>><</if>>
+        <</lanLink>><<gglove 'Remy'>>
+        <<exit>>
+      <</if>>
+      <<if _memory.has('cameToAlexFarm') and $alexFarm.stage gte 5 and _memory.recall('deadwood-reblooms:yard').count is 1>>
+        <<lanSwitch '“Do you still work for Alex?” Remy asks. You ask why.<br>“I could use another pair of hands. I pay rather better, too.”' '“你还在给艾利克斯干活？”雷米问。你问<<nnpc_him "Remy">>怎么了。<br>“我这儿缺人手。工钱也比那边高。”'>>
+      <<elseif _memory.recall('deadwood-reblooms:yard').data is 'ride'>>
+        <<lanSwitch 'The mare stands by the gate with her nose against a shiny new bolt. Remy watches her try it. “That’s the third one.”' '母马站在门边，鼻子抵着一道锃亮的新门闩。雷米看着它上下摆弄。“第三道了。”'>>
+      <<else>>
+        <<lanSwitch 'Remy lays a pair of reins across your palms. “Close your fingers.” A tug. The leather slides an inch. “Better.”' '雷米把缰绳搭在你掌心。“手指收拢。”雷米一扯，皮带在你手里滑过一小截。“好多了。”'>>
+      <</if>><br>
+      <<lanSwitch 'The office phone rings. Remy goes to answer it, leaving the door ajar.' '办公室的电话响了。雷米进去接电话，门还虚掩着。'>><br><br>
+      <<lanLink ['Lead the mare round', '牵着母马走一圈'] 'Deadwood Reblooms Company Remy Yard'>>
+        <<if maplebirch.get('Romance').courtship.remy.yard('ride')>><<npcincr Remy love 2>><</if>>
+      <</lanLink>><<glove 'Remy'>><br>
+      <<lanLink ['Look inside the office', '往办公室里瞧瞧'] 'Deadwood Reblooms Company Remy Yard'>><<run maplebirch.get('Romance').courtship.remy.yard('snoop')>><</lanLink>><<note `lanSwitch('+ + Suspicion', '+ + 戒心')` 'red'>>
+    <</if>>
+<</switch>>
+
+:: Deadwood Reblooms Company Remy Yard
+<<effects>>
+<<set _visit to maplebirch.npc.memory('Remy').recall('deadwood-reblooms:yard')>>
+<<if _visit?.id is Time.date.midnight.timeStamp and maplebirch.get('Romance')>>
+  <<if C.npc.Remy.suspicion gte 100 and ['name', 'rate'].includes(_visit.data)>>
+    <<if _visit.data is 'rate'>>
+      <<lanSwitch '“Thirty per cent,” you begin.<br>Remy slides the bolt back. “So you could hear me through the window.”' '“你要了三成……”<br>雷米又把门闩拉开了。“原来隔着窗户也能听得这么清楚。”'>>
+    <<else>>
+      <<lanSwitch '“Wren wants more money.”<br>“Then Wren can come and ask for it.” Remy looks past you.' '“伦恩想加钱。”<br>“让伦恩自己来要。”雷米看向你身后。'>>
+    <</if>><br>
+    <<deadwood-reblooms-remy-escort>><<exit>>
+  <</if>>
+  <<switch _visit.data>>
+    <<case 'name'>>
+      <<lanSwitch '“Wren told you that?” Remy pulls off a glove, one finger at a time. “Wren can tell me in person.”' '“伦恩跟你说的？”雷米一根指头一根指头地褪下手套。“要加多少，叫伦恩当面跟我说。”'>>
+    <<case 'horse'>>
+      <<lanSwitch '“One to drive, one to mind the animals. It’s cheaper than replacing a horse,” you say.<br>“Cheaper than replacing a driver, too. Very well. Tell your friend to pick someone.”' '“一个赶车，一个看着牲口。总比赔匹马便宜。”你说。<br>“也比另找个车夫便宜。行，让你那位朋友自己挑人吧。”'>>
+    <<case 'rate'>>
+      <<lanSwitch '“You’re getting thirty per cent. Surely you can pay for two drivers.”<br>“For the pigs. Not the haulage.” Remy turns to face you. <span class="purple">“Who told you about the pigs?”</span>' '“你拿三成，总请得起两个车夫吧。”<br>“三成是租猪的钱。车钱另算。”雷米转过身来。<span class="purple">“谁跟你提过那几头猪？”</span>'>><br>
+      <<lanSwitch 'You say nothing. “Have your second driver. I’ll see to the rest.”' '你没吭声。“第二个车夫我出钱。剩下的事我自己查。”'>>
+    <<case 'lead' 'tack'>>
+      <<deadwood-reblooms-remy-work>>
+    <<case 'help'>>
+      <<lanSwitch 'You hand back the key. Remy tries it in the lock, then calls the groom away.' '你交回钥匙。雷米把钥匙插进锁孔试了试，叫走了马夫。'>>
+    <<case 'snoop'>>
+      <<lanSwitch '“Wrong door.” You turn. Remy has a clear view of you in the office window. <span class="purple">“The way out is behind you.”</span>' '“走错门了。”你转过身。办公室的窗玻璃上，清清楚楚映着你俩的身影。<span class="purple">“出口在你身后。”</span>'>>
+    <<case 'gate'>>
+      <<lanSwitch 'You pick up the bucket. A few oats rattle about inside. The mare wheels round and comes straight to you.' '你捡起桶晃了晃。几粒燕麦在桶底沙沙作响，母马扭头就往你这儿跑。'>><br>
+      <<lanSwitch '“You’ll get on well here.” Remy takes the bucket. “Next time leave her something to eat. She’ll remember.”' '“你挺适合在这儿干活。”雷米接过桶。“下回记得给它留口吃的。它可记仇。”'>>
+    <<case 'groom'>>
+      <<if $speech_attitude is 'bratty'>>
+        <<lanSwitch '“You’d better dock the mare’s wages, then. She opened it.”' '“那你扣母马的工钱吧。门是它开的。”'>>
+      <<elseif $speech_attitude is 'meek'>>
+        <<lanSwitch '“Excuse me… the gate was shut. I saw the mare open it.”' '“那个……门关好了的。我看见是马自己开的。”'>>
+      <<else>>
+        <<lanSwitch '“I saw the mare open it.”' '“我亲眼看见是马开的门。”'>>
+      <</if>>
+      <<lanSwitch 'You point to the wet streak on the bolt. Remy runs a thumb along it. “With her nose?”' '你指了指门闩上的水印。雷米用拇指一抹。“拿鼻子顶开的？”'>><br>
+      <<lanSwitch 'By the time the groom gets back, Remy has decided where to put the second catch. There’s no more talk of wages.' '马夫牵着马回来时，雷米已经挑好了装第二道搭扣的位置。扣工钱的事，<<nnpc_he "Remy">>没再提。'>>
+    <<case 'ride'>>
+      <<if currentSkillValue('thighskill') gte 400>>
+        <<lanSwitch 'Remy waves you on for another lap. This time <<nnpc_he "Remy">> walks beside you. “How much would you want for an afternoon?”' '雷米示意你再走一圈。这回<<nnpc_he "Remy">>跟你并肩走。“请你来干一下午，你开个什么价？”'>>
+      <<else>>
+        <<lanSwitch 'Remy catches up just as the mare makes a grab for your sleeve. “Keep walking. She’s looking for oats.”' '母马伸嘴来叼你的袖子，雷米正好跟了上来。“接着走。它在找燕麦。”'>>
+      <</if>>
+  <</switch>>
+<</if>><br><br>
+<<lanLink ['Next','继续'] 'Riding School'>><<endevent>><</lanLink>>
+
+:: Deadwood Reblooms Company Remy Together
+<<effects>>
+<<set _remy to maplebirch.npc.memory('Remy'), _outing to _remy.recall('deadwood-reblooms:date')>>
+<<if _outing?.id is Time.date.midnight.timeStamp>>
+  <<if _outing.data is 'tea' and maplebirch.get('Romance')?.courtship.remy.terms is 'open'>>
+    <<if !pcAreArmsBound('both')>><<wearProp 'tea'>><</if>>
+    <<lanSwitch 'Halfway through your tea a groom comes in with a question about a delivery. “Shall I bring the box round?”<br>Your cup rattles against the saucer.<br>“Tomorrow,” Remy says. “Use the other gate.” <<nnpc_He "Remy">> takes the saucer off your hands.' '茶喝到一半，马夫进来问送马的事。“我把运马车开过来？”<br>你手里的杯子磕在茶碟上，叮地一声。<br>“明天再送。走后门。”雷米接过你手里的茶碟。'>>
+  <<elseif _outing.data is 'tea'>>
+    <<if !pcAreArmsBound('both')>><<wearProp 'tea'>><</if>>
+    <<lanSwitch 'Remy fills two cups and leaves the pot within your reach. Halfway through a question about your riding, <<nnpc_he "Remy">> catches you looking at the clock.' '雷米倒了两杯茶，把茶壶放在你手边。问起你的骑术时，话说到一半，<<nnpc_he "Remy">>发现你在看钟。'>><br>
+    <<lanSwitch '“Am I paying by the hour?” you ask.<br>“Not today.” Remy turns the clock to face the wall. “Milk?”' '“这也算课时吗？”你问。<br>“今天不算。”雷米把钟转向墙壁。“加奶吗？”'>>
+  <<elseif _outing.data is 'stable' and _outing.count gt 2>>
+    <<lanSwitch 'Remy finishes three plaits in the time it takes you to do one. The mare shakes her head. Yours is the only one that holds.' '你编好一条辫子的工夫，雷米已经编了三条。母马甩了甩头，只有你编的那条没散。'>><br>
+    <<lanSwitch '“Well?” you ask.<br>Remy hands you the comb. “I’d like to see you do that again.”' '“怎么样？”你问。<br>雷米把梳子递给你。“你再编一次给我看看。”'>>
+  <<elseif _outing.data is 'stable'>>
+    <<lanSwitch 'The foal catches the end of Remy’s tie. You suggest “Pickpocket.”<br>“Absolutely not.” Remy prises the damp silk out of her mouth.' '小马一口叼住了雷米的领带。你提议叫它“小偷”。<br>“不行。”雷米把湿漉漉的领带从它嘴里抽出来。'>><br>
+    <<lanSwitch 'Half an hour later, on your way out, you hear Remy telling a groom to fetch a clean blanket for Pickpocket.' '半个钟头后，你正要离开，听见雷米吩咐马夫给小偷拿条干净毯子来。'>>
+  <<else>>
+    <<lanSwitch 'The lane forks. Remy puts the reins in your hands. The horse tries to turn back towards the stables.' '到了岔路口，雷米把缰绳交给你。马一心想拐回马厩。'>><br>
+    <<if currentSkillValue('thighskill') gte 400>>
+      <<lanSwitch 'You check the turn. Remy settles back against the seat. “Take the long way.”' '你轻轻一带，马又走上了小路。雷米往椅背上一靠。“绕远路吧。”'>>
+    <<else>>
+      <<lanSwitch 'Remy folds a hand over yours. “Loosen up. There. Feel the difference?” By the next bend you’re holding the reins alone.' '雷米的手覆上你的手背。“松一点。对。感觉到了吗？”到了下一个弯，你才发现缰绳已经全交给你了。'>>
+    <</if>>
+  <</if>>
+<<elseif _remy.has('deadwood-reblooms:dating')>>
+  <<lanSwitch 'A groom knocks. “Shall I book your pupil in for next week?”<br>“Leave the last half hour free,” Remy says. “I’m taking <span class="teal">my partner</span> out.”' '一个马夫来敲门。“这位学员下周还来上课吗？”<br>“最后半个钟头空出来。”雷米说，“我要陪<span class="teal">我的恋人</span>出去。”'>>
+  <br><br><<loveInterestSelection>>
+<</if>><br><br>
+<<lanLink ['Next','继续'] 'Riding School'>><<endevent>><</lanLink>>

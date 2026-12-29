@@ -1,0 +1,613 @@
+/* transform 会把固定定位的手机也绑到口袋上。 */
+.deadwood-reblooms-carry:has(> .deadwood-reblooms-handset) {
+  inset-block: 0;
+  block-size: max-content;
+  margin-block: auto;
+  transform: none;
+}
+
+.deadwood-reblooms-handset {
+  --deadwood-reblooms-phone-top: max(1.75rem, env(safe-area-inset-top));
+  position: fixed;
+  inset-block-start: var(--deadwood-reblooms-phone-top);
+  inset-inline-end: env(safe-area-inset-right);
+  overflow: visible;
+}
+
+#deadwood-reblooms-phone-button {
+  position: relative;
+}
+
+#deadwood-reblooms-phone-button[data-ringing='true'] {
+  border-color: var(--gold);
+}
+
+#deadwood-reblooms-phone-button:is([data-ringing='true'], [data-unread='true'])::after {
+  position: absolute;
+  inset: 2px 2px auto auto;
+  width: 0.4rem;
+  height: 0.4rem;
+  border-radius: 50%;
+  background: var(--gold);
+  content: '';
+}
+
+.deadwood-reblooms-phone-screen {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: calc(100% + 0.375rem);
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  box-sizing: border-box;
+  aspect-ratio: 71.6 / 147.6;
+  inline-size: min(13.5rem, calc(100vw - 2.875rem - env(safe-area-inset-right) - env(safe-area-inset-left)));
+  max-block-size: calc(100dvh - var(--deadwood-reblooms-phone-top) - max(0.5rem, env(safe-area-inset-bottom)));
+  min-block-size: 0;
+  padding: 0.25rem;
+  overflow: hidden;
+  border: 2px solid var(--600);
+  border-radius: 0.45rem;
+  background: var(--850);
+  box-shadow:
+    0 0.65rem 1.75rem rgb(0 0 0 / 0.65),
+    inset 0 0 0 1px var(--750);
+  color: var(--000);
+  font: inherit;
+  line-height: 1.35;
+  text-align: start;
+}
+
+.deadwood-reblooms-phone-screen::before {
+  position: absolute;
+  z-index: 2;
+  inset: 0.48rem 0 auto;
+  inline-size: 2.1rem;
+  block-size: 0.28rem;
+  margin: auto;
+  border: 1px solid var(--750);
+  border-radius: 1px;
+  background: #060606;
+  pointer-events: none;
+  content: '';
+}
+
+.deadwood-reblooms-phone-display {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  min-block-size: 0;
+  overflow: hidden;
+  padding-block-start: 0.25rem;
+  padding-block-end: 0.55rem;
+  border: 1px solid var(--750);
+  border-radius: 0.2rem;
+  background: var(--900);
+}
+
+.deadwood-reblooms-phone-display::after {
+  position: absolute;
+  z-index: 2;
+  inset: auto 0 0.22rem;
+  inline-size: 28%;
+  block-size: 0.14rem;
+  margin: auto;
+  border-radius: 1px;
+  background: var(--600);
+  pointer-events: none;
+  content: '';
+}
+
+.deadwood-reblooms-phone-screen button {
+  box-sizing: border-box;
+  min-block-size: 2.4rem;
+  margin: 0;
+  padding: 0.35rem 0.4rem;
+  border: 1px solid var(--600);
+  border-radius: 2px;
+  background: var(--850);
+  box-shadow: inset 0 0 0 1px var(--750);
+  color: var(--link);
+  font: inherit;
+  font-size: 0.8rem;
+  overflow-wrap: anywhere;
+}
+
+.deadwood-reblooms-phone-screen [hidden],
+.deadwood-reblooms-phone-screen[data-screen='home'] header {
+  display: none;
+}
+
+.deadwood-reblooms-phone-screen button:focus-visible,
+.deadwood-reblooms-phone-upload:focus-within {
+  outline: 2px solid var(--link);
+  outline-offset: -2px;
+}
+
+.deadwood-reblooms-phone-bar {
+  display: grid;
+  grid-template-columns: 2.4rem minmax(0, 1fr) 2.4rem;
+  align-items: center;
+  padding-block-start: 0.35rem;
+  border-bottom: 1px solid var(--700);
+  background: var(--850);
+}
+
+.deadwood-reblooms-phone-bar button,
+.deadwood-reblooms-phone-apps button {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  color: inherit;
+}
+
+.deadwood-reblooms-phone-bar button {
+  padding: 0;
+  color: var(--200);
+  font-size: 1.35rem;
+}
+
+.deadwood-reblooms-phone-bar h2 {
+  grid-column: 2;
+  margin: 0;
+  border: 0;
+  font-size: 0.88rem;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+
+.deadwood-reblooms-phone-page {
+  grid-row: 2;
+  min-block-size: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+  scrollbar-width: thin;
+}
+
+.deadwood-reblooms-phone-page:focus {
+  outline: none;
+}
+
+.deadwood-reblooms-phone-page p {
+  margin: 0.75rem;
+  font-size: 0.84rem;
+  text-align: center;
+}
+
+.deadwood-reblooms-phone-screen :is([data-phone-call='declined'], [data-phone-call='end']) {
+  color: var(--red);
+}
+
+.deadwood-reblooms-phone-screen [data-phone-call='answered'] {
+  color: var(--green);
+}
+
+.deadwood-reblooms-phone-screen :is([data-phone-ask], [data-phone-call='end']) {
+  inline-size: calc(100% - 1rem);
+  margin: 0.3rem 0.5rem;
+}
+
+.deadwood-reblooms-phone-screen [data-phone-call='end'] {
+  border-color: color-mix(in srgb, var(--red) 60%, var(--700));
+  background: color-mix(in srgb, var(--red) 14%, var(--850));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--red) 25%, transparent);
+  font-weight: 600;
+}
+
+.deadwood-reblooms-phone-call-card {
+  display: grid;
+  justify-items: center;
+  gap: 0.55rem;
+  margin: 0.55rem 0.5rem 0.15rem;
+  padding: 0.65rem 0.6rem;
+  border: 1px solid var(--700);
+  border-radius: 2px;
+  background: var(--850);
+  box-shadow: inset 0 0 0 1px var(--800);
+}
+
+.deadwood-reblooms-phone-call-card p {
+  margin: 0;
+  line-height: 1.45;
+}
+.deadwood-reblooms-phone-screen[data-screen='thread'] .deadwood-reblooms-phone-page {
+  display: flex;
+  flex-direction: column;
+}
+
+.deadwood-reblooms-phone-clock {
+  margin: 0.75rem 0.5rem 0.5rem;
+  padding: 0.45rem 0.5rem 0.55rem;
+  border-block-end: 1px solid color-mix(in srgb, var(--700) 70%, transparent);
+  text-align: center;
+}
+
+.deadwood-reblooms-phone-clock time {
+  display: block;
+  color: var(--000);
+  font-size: 2rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+  line-height: 1.1;
+}
+
+.deadwood-reblooms-phone-clock span {
+  display: inline-block;
+  margin-block-start: 0.2rem;
+  color: var(--200);
+  font-size: 0.72rem;
+  letter-spacing: 0.03em;
+}
+
+.deadwood-reblooms-phone-actions,
+.deadwood-reblooms-phone-apps {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.35rem;
+  padding: 0.5rem;
+}
+
+.deadwood-reblooms-phone-apps {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.4rem 0.15rem;
+  margin: 0.5rem 0.45rem;
+  padding: 0.35rem 0.15rem;
+  border: 1px solid var(--600);
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--850) 92%, transparent);
+  box-shadow: inset 0 0 0 1px var(--750);
+}
+
+.deadwood-reblooms-phone-apps button {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.22rem;
+  padding: 0.2rem 0;
+  font-size: 0.72rem;
+  line-height: 1.15;
+  text-align: center;
+}
+
+.deadwood-reblooms-phone-apps small {
+  position: absolute;
+  inset: 0 0 auto auto;
+  min-inline-size: 0.95rem;
+  padding-inline: 0.1rem;
+  border: 1px solid var(--900);
+  border-radius: 2px;
+  background: var(--gold);
+  color: #131313;
+  font-weight: 700;
+  font-size: 0.64rem;
+  line-height: 0.9rem;
+}
+
+.deadwood-reblooms-phone-apps button:not(:has(img)) small {
+  inset-block-start: -0.4rem;
+}
+
+.deadwood-reblooms-phone-tile {
+  display: grid;
+  place-items: center;
+  inline-size: 2.25rem;
+  block-size: 2.25rem;
+  position: relative;
+}
+
+.deadwood-reblooms-phone-tile .deadwood-reblooms-phone-day {
+  position: absolute;
+  padding-block-start: 4px;
+  color: #804048;
+  font: bold 12px/12px sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+.deadwood-reblooms-phone-screen img {
+  display: block;
+  image-rendering: pixelated;
+  margin: 0;
+}
+
+.deadwood-reblooms-phone-tile img,
+.deadwood-reblooms-phone-avatar img {
+  width: 30px;
+  height: 30px;
+}
+
+.deadwood-reblooms-phone-screen .deadwood-reblooms-phone-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  inline-size: calc(100% - 0.8rem);
+  min-block-size: 2.7rem;
+  margin: 0.4rem;
+  padding: 0.45rem 0.55rem;
+  color: inherit;
+  font-size: 0.875rem;
+  text-align: start;
+}
+
+.deadwood-reblooms-phone-avatar {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  inline-size: 2.1rem;
+  block-size: 2.1rem;
+  border: 1px solid var(--700);
+  border-radius: 2px;
+  background: var(--900);
+  box-shadow: inset 0 0 0 2px var(--850);
+}
+
+.deadwood-reblooms-phone-avatar:empty {
+  display: none;
+}
+
+.deadwood-reblooms-phone-page > .deadwood-reblooms-phone-avatar {
+  margin: 1rem auto;
+}
+
+.deadwood-reblooms-phone-summary {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  column-gap: 0.25rem;
+  flex: 1;
+  min-width: 0;
+}
+
+.deadwood-reblooms-phone-summary small {
+  width: 100%;
+  font-size: 0.74rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--200);
+}
+
+.deadwood-reblooms-phone-summary time,
+.deadwood-reblooms-phone-row > small {
+  margin-left: auto;
+  font-size: 0.7rem;
+}
+
+.deadwood-reblooms-phone-thread {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.35rem;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 0.45rem 0.5rem;
+  scrollbar-width: thin;
+}
+
+.deadwood-reblooms-phone-thread time,
+.deadwood-reblooms-phone-thread small {
+  align-self: center;
+  color: var(--200);
+  font-size: 0.7rem;
+}
+
+.deadwood-reblooms-phone-thread > div {
+  align-self: start;
+  max-inline-size: 86%;
+  font-size: 0.82rem;
+  padding: 0.35rem 0.5rem;
+  border: 1px solid var(--750);
+  border-radius: 3px;
+  background: var(--850);
+}
+
+.deadwood-reblooms-phone-thread [data-out='true'] {
+  align-self: end;
+  border-color: color-mix(in srgb, var(--link) 45%, var(--700));
+  background: color-mix(in srgb, var(--link) 18%, var(--850));
+}
+
+.deadwood-reblooms-phone-thread small {
+  align-self: end;
+}
+
+.deadwood-reblooms-phone-replies {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.3rem;
+  max-height: 40%;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 0.45rem;
+  border-top: 1px solid var(--700);
+  font-size: 0.8rem;
+}
+
+.deadwood-reblooms-phone-replies:has([data-phone-latest]:only-child[hidden]),
+.deadwood-reblooms-phone-replies:has([data-phone-latest]:not([hidden])) button:not([data-phone-latest]) {
+  display: none;
+}
+
+.deadwood-reblooms-phone-replies button {
+  padding: 0.25rem 0.3rem;
+  background: var(--900);
+  font-size: 0.75rem;
+}
+
+.deadwood-reblooms-phone-replies > [data-phone-latest],
+.deadwood-reblooms-phone-replies > button:last-child:nth-child(even) {
+  grid-column: 1 / -1;
+}
+
+.deadwood-reblooms-phone-screen[data-screen='home'] .deadwood-reblooms-phone-row {
+  border-inline-start: 3px solid var(--gold);
+  background: color-mix(in srgb, var(--850) 90%, transparent);
+}
+
+.deadwood-reblooms-phone-date {
+  margin: 0.7rem 0.6rem 0.25rem;
+  font-weight: bold;
+}
+
+.deadwood-reblooms-phone-screen .deadwood-reblooms-phone-plan {
+  display: grid;
+  gap: 0.15rem;
+  inline-size: calc(100% - 1rem);
+  margin: 0.35rem 0.5rem;
+  padding: 0.45rem;
+  border-inline-start: 2px solid var(--600);
+  box-sizing: border-box;
+  text-align: start;
+}
+
+.deadwood-reblooms-phone-plan span {
+  color: var(--100);
+}
+.deadwood-reblooms-phone-plan span,
+.deadwood-reblooms-phone-plan time {
+  font-size: 0.8rem;
+}
+.deadwood-reblooms-phone-accounts {
+  padding: 0 0.55rem 0.4rem;
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.deadwood-reblooms-phone-accounts button {
+  inline-size: 100%;
+  margin-block-start: 0.4rem;
+}
+
+.deadwood-reblooms-phone-page [data-phone-cab] {
+  padding-block: 0.3rem;
+  border-block-start: 1px solid var(--750);
+}
+
+.deadwood-reblooms-phone-page [data-phone-cab] a {
+  padding-block: 0.3rem;
+}
+
+.deadwood-reblooms-phone-transfer,
+.deadwood-reblooms-phone-transfer label {
+  display: grid;
+  gap: 0.4rem;
+  min-width: 0;
+}
+
+.deadwood-reblooms-phone-transfer :is(input, select) {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+}
+
+.deadwood-reblooms-phone-accounts section {
+  margin-block: 0.45rem;
+  padding: 0.5rem 0.55rem;
+  border: 1px solid var(--700);
+  border-radius: 2px;
+  background: var(--850);
+  box-shadow: inset 0 0 0 1px var(--800);
+}
+
+.deadwood-reblooms-phone-accounts h3 {
+  margin: 0 0 0.3rem;
+  padding-block-end: 0.2rem;
+  border-block-end: 1px solid var(--700);
+  color: var(--000);
+  font-size: inherit;
+}
+
+.deadwood-reblooms-phone-accounts :is(dl, dd) {
+  margin: 0;
+}
+
+.deadwood-reblooms-phone-accounts dl > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 0.35rem;
+  padding-block: 0.13rem;
+}
+
+.deadwood-reblooms-phone-accounts dd {
+  margin-inline-start: auto;
+  text-align: end;
+}
+
+.deadwood-reblooms-phone-accounts dt,
+.deadwood-reblooms-phone-holding small {
+  color: var(--200);
+}
+
+.deadwood-reblooms-phone-holding {
+  display: grid;
+  padding-block-start: 0.35rem;
+}
+
+.deadwood-reblooms-phone-screen[data-screen='home'] .deadwood-reblooms-phone-display {
+  background-image: linear-gradient(180deg, color-mix(in srgb, var(--850) 65%, var(--900)), var(--900) 55%, color-mix(in srgb, var(--850) 80%, var(--900)));
+}
+
+.deadwood-reblooms-phone-screen[data-screen='home'][data-wallpaper] .deadwood-reblooms-phone-display {
+  background-image: linear-gradient(color-mix(in srgb, var(--900) 70%, transparent), color-mix(in srgb, var(--900) 50%, transparent)), var(--deadwood-reblooms-phone-wallpaper);
+  background-position: center;
+  background-size: cover;
+}
+
+.deadwood-reblooms-phone-theme {
+  display: grid;
+  gap: 0.45rem;
+  padding: 0.6rem 0.5rem;
+  font-size: 0.84rem;
+  text-align: center;
+}
+
+.deadwood-reblooms-phone-upload {
+  position: relative;
+  display: grid;
+  min-block-size: 8.5rem;
+  cursor: pointer;
+  gap: 0.45rem;
+  place-content: center;
+  justify-items: center;
+  overflow: hidden;
+  border: 1px dashed var(--600);
+  border-radius: 2px;
+  background-color: var(--850);
+  box-shadow: inset 0 0 0 1px var(--750);
+  background-image: var(--deadwood-reblooms-phone-wallpaper, none);
+  background-position: center;
+  background-size: cover;
+  color: var(--link);
+}
+
+.deadwood-reblooms-phone-screen[data-wallpaper] .deadwood-reblooms-phone-upload {
+  border-style: solid;
+}
+
+.deadwood-reblooms-phone-screen[data-wallpaper] .deadwood-reblooms-phone-upload > span:not(.deadwood-reblooms-phone-tile) {
+  padding: 0.15rem 0.45rem;
+  border: 1px solid var(--700);
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--900) 88%, transparent);
+}
+
+.deadwood-reblooms-phone-upload input {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .deadwood-reblooms-phone-screen button:hover {
+    border-color: var(--link);
+    background-color: var(--800);
+  }
+}

@@ -174,16 +174,15 @@ class Casino {
   }
 
   public get wrenExpected(): boolean {
-    return (
-      V.Finance?.casino?.guest_night === this.night &&
-      V.Finance.casino.wren_visit &&
-      [3, 5].includes(Time.weekDay) &&
-      Time.hour >= 22 &&
-      C.npc.Wren?.init === 1 &&
-      C.npc.Wren.state === 'active' &&
-      Memories.Wren.has('toldPcName') &&
-      !V.wren.heist.tonight
-    );
+    if (Time.hour < 22 || ![3, 5].includes(Time.weekDay) || V.wren.heist.tonight || C.npc.Wren?.init !== 1 || C.npc.Wren.state !== 'active' || !Memories.Wren.has('toldPcName')) return false;
+    const { casino } = V.Finance;
+    return casino.guest_night === this.night ? casino.wren_visit : this.guests().wren_visit;
+  }
+
+  // 入场前查日程和进门时用同一夜的种子，不提前重置赌馆。
+  private guests() {
+    const guests = this.core.get('DeadwoodReblooms')!.rand(`casino:${this.night}`);
+    return { wren_visit: guests.int(1, 100) <= 35, atmosphere: guests.int(0, 9) };
   }
 
   public get wrenPresent(): boolean {
@@ -414,13 +413,11 @@ class Casino {
     V.bus = 'connudatus';
     const night = this.night;
     if (casino.guest_night !== night) {
-      const guests = this.core.get('DeadwoodReblooms')!.rand(`casino:${night}`);
+      Object.assign(casino, this.guests());
       delete casino.watch;
       casino.guest_night = night;
       casino.suspicion = 0;
       casino.cheating_caught = 0;
-      casino.wren_visit = guests.int(1, 100) <= 35;
-      casino.atmosphere = guests.int(0, 9);
     }
   }
 

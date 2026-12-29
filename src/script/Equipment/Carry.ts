@@ -47,8 +47,12 @@ export default function Carry(core: typeof maplebirch): void {
     const previous = document.getElementById('deadwood-reblooms-carry');
     if (!previous) return;
     const content = panel();
-    const bag = content.querySelector('details');
-    if (bag && previous.querySelector('details[open]')) bag.open = true;
+    const bag = content.querySelector<HTMLDetailsElement>('details.deadwood-reblooms-backpack');
+    const phone = content.querySelector<HTMLDetailsElement>('details.deadwood-reblooms-handset');
+    const bagWasOpen = !!previous.querySelector('details.deadwood-reblooms-backpack[open]');
+    const phoneWasOpen = !!previous.querySelector('details.deadwood-reblooms-handset[open]');
     previous.replaceWith(content);
+    if (bag && bagWasOpen) bag.open = true;
+    if (phone && phoneWasOpen) phone.open = true;
   }
 }

@@ -104,6 +104,7 @@
   <</if>>
   <!-- Science Lesson 在特殊检查分支先将事件计数加一，并把计时器设为 14，然后才执行 BeforeLinkZone。 -->
   <<if _invite_estate.residents.partner($_invite_name)
+    and ($_invite_name isnot 'Mason' or (maplebirch.get('DeadwoodReblooms').link('Mason Pond Chat') and !maplebirch.get('Romance')?.courtship.mason.reserved))
     and !$combat and !$statFreeze and !$replayScene and $stress lt $stressmax
     and _invite_estate.properties.some(property => _invite_estate.residents.allows(property.id, $_invite_name) || _invite_estate.residents.members(property.id).includes($_invite_name))
     and ($passage isnot 'Library Rental Counter' or _sydney_location is 'library')
@@ -140,9 +141,13 @@
   <<if $_invite_message && $_invite_message.name is $_invite_name>>
     <<switch $_invite_message.result>>
       <<case 'joined'>>
-        <span class='green'><<if $_invite_name is 'Wren' and $_invite_message.property is 'sluice'>>
-          <<lanSwitch '“The old house by the sluice? I know the way. Don’t wait up.” Wren closes a hand over the key. A moment later the hand is empty.' '“水闸边上那栋？路我认得。晚上别等我。”伦恩合手扣住钥匙，再摊开手掌时，钥匙已经不见了。'>>
-        <<else>><<= lanSwitch($_invite_profile.welcome.EN, $_invite_profile.welcome.CN)>><</if>></span><br><br>
+        <<if $_invite_name is 'Wren' and $_invite_message.property is 'sluice'>>
+          <<if _invite_residents.members('sluice').includes('Remy')>>
+            <<lanSwitch '“Remy’s got a key too,” you say.<br>“Right. If the subject comes up, you charge me a fortune to live there.” Wren pockets the key. “I’m due a rise.”' '“雷米也有一把。”你说。<br>“成。万一雷米问起，你就说房租贵得要命。”伦恩收起钥匙。“我正想让雷米给我涨点工钱呢。”'>>
+          <<else>>
+            <<lanSwitch '“The old house by the sluice? I know the way. Don’t wait up.” Wren closes a hand over the key. A moment later the hand is empty.' '“水闸边上那栋？路我认得。晚上别等我。”伦恩合手扣住钥匙，再摊开手掌时，钥匙已经不见了。'>>
+          <</if>>
+        <<else>><span class='green'><<= lanSwitch($_invite_profile.welcome.EN, $_invite_profile.welcome.CN)>></span><</if>><br><br>
         <<set $_joined_home to _invite_residents.address($_invite_name)>>
         <<if $_joined_home>>
           <<set $_other_residents to _invite_residents.town($_joined_home.id).filter(profile => profile.id !== $_invite_name)>>

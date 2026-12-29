@@ -1,7 +1,42 @@
 :: Deadwood Reblooms Transport Roadside
-<<set $outside to 1, $location to 'moor', $bus to 'farmroad4', $phase to 0>><<effects>>
 <<set _transport to maplebirch.get('Transport'), _stop to $Transport?.trip, _vehicle to _transport?.roadside.vehicle>>
+<<if _stop?.kind is 'police'>>
+  <<set $outside to 1, $bus to _stop.id, $location to 'town'>>
+  <<switch $bus>>
+    <<case 'farmroad2' 'farmroad4' 'farmroad5'>><<set $location to 'moor'>>
+    <<case 'farmroad3'>><<location 'farmroad3'>>
+    <<case 'farmland' 'farmroad6'>><<set $location to 'farm', $bus to 'farm'>>
+    <<case 'lakeside'>><<set $location to 'lake', $bus to 'lakebus'>>
+  <</switch>><<effects>>
+  <<set _road to _transport.roadside, _destination to _transport.routes.passage(_stop.id)>>
+  <<if !_vehicle or !_transport.ready or $stress gte $stressmax>>
+    <<set $Transport.trip to null>>
+    <<roadicon>><<lanLink ['Continue', '继续'] _destination>><</lanLink>><<exit>>
+  <</if>>
+  <<policeicon>><span class='gold'><<= _transport.routes.name(_stop.id)>></span><br><br>
+  <<if _transport.garage.model(_vehicle.model).kind is 'motorcycle'>>
+    <<lanSwitch 'You’ve barely got one foot on the ground when an officer steps in front of the bike. “Switch the engine off. Let’s see your licence.”' '你一只脚刚沾地，警员就拦在了车前。“熄火。驾照给我看看。”'>>
+  <<else>>
+    <<lanSwitch 'Someone taps on the window as you park. You wind it down. A police officer holds out a hand. “Driving licence, please.”' '车刚停稳，就有人敲了敲车窗。你摇下玻璃，警员朝你伸出手。“请出示驾照。”'>>
+  <</if>><br><br>
+  <<capture _stop>>
+    <<if crimeSumCurrent() gte 1000>>
+      <<lanSwitch '“Hang on. I know that face.” The officer calls over a colleague. “You’re under arrest.”' '“等等。这张脸我认得。”警员招手叫来同事。“你被捕了。”'>><br><br>
+      <<runicon>><<lanLink ['Run for it (0:02)', '拔腿就跑 (0:02)'] _destination>><<run maplebirch.get('Transport').roadside.ticket(_stop, 'run')>><</lanLink>><<athleticsdifficulty 600 1200>><<crime 'resisting'>><br>
+      <<policeicon>><<lanLink ['Go quietly', '乖乖跟他们走'] _destination>><<run maplebirch.get('Transport').roadside.ticket(_stop, 'surrender')>><</lanLink>>
+    <<else>>
+      <<lanSwitch 'You explain you’re not licensed to drive it. “Right. That’s a fine. Can’t pay? We’ll tow it to the garage on Harvest Street. You can settle up there.”' '你只好承认自己没资格开这辆车。“那就得罚款了。钱不够？我们把车拖去丰收街的车行，你带够钱再去领。”'>><br><br>
+      <<birdicon 'wallet'>><<if _transport.canPay(_road.fine)>>
+        <<lanLink ['Pay the fine (0:05)', '交罚款 (0:05)'] _destination>><<run maplebirch.get('Transport').roadside.ticket(_stop, 'pay')>><</lanLink>>
+      <<else>><span class='grey'><<lanSwitch 'Pay the fine' '交罚款'>></span><</if>> - <<printmoney `_transport.price(_road.fine)`>><br>
+      <<icon 'transport/recovery.png'>><<lanLink ['Hand over the keys (0:15)', '交出车钥匙 (0:15)'] _destination>><<run maplebirch.get('Transport').roadside.ticket(_stop, 'tow')>><</lanLink>> | <<lanSwitch 'Fine and towing: ' '罚款和拖车费：'>><<printmoney `_transport.price(_road.fine + _road.tow)`>>
+    <</if>>
+  <</capture>>
+  <<exit>>
+<</if>>
+<<set $outside to 1, $location to 'moor', $bus to 'farmroad4', $phase to 0>><<effects>>
 <<if !_vehicle or !_transport.ready>>
+  <<if _stop>><<set $Transport.trip to null>><</if>>
   <<roadicon>><<lanLink ['Back to the road', '回到公路上'] 'Farm Road 4'>><</lanLink>><<exit>>
 <</if>>
 <<if !_stop.result>>

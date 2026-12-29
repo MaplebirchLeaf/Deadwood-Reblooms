@@ -4,6 +4,12 @@ import type { Leg } from './Travel';
 
 type Incident = 'load' | 'crates' | 'tyre' | 'skid';
 
+export interface Check {
+  kind: 'police';
+  vehicle: number;
+  id: string;
+}
+
 export interface Stop extends Leg {
   vehicle: number;
   kind: Incident;
@@ -13,20 +19,28 @@ export interface Stop extends Leg {
 export default class Roadside {
   public readonly passage = 'Deadwood Reblooms Transport Roadside';
   public readonly point = 'farmroad4';
+  public readonly fine = 15000;
+  public readonly tow = 5000;
 
   public constructor(private readonly transport: Transport) {}
 
-  /** 农场公路第四段是山顶，只在路线实际经过山顶时停车。 */
-  public encounter(vehicle: Vehicle, to: string, load: number): Incident | undefined {
-    const { state, core, debug } = this.transport;
-    const beyond = (id: string) => id === 'farmland' || id === 'farmroad5' || id === 'farmroad6' || id.startsWith('moor:');
+  public encounter(vehicle: Vehicle, leg: Leg, load: number): Incident | 'police' | undefined {
+    const { state, core, debug, school, garage } = this.transport;
     const from = vehicle.point;
-    if (from === this.point || to === this.point || beyond(from) === beyond(to) || state.event_day === Time.days) return;
-    const incident = debug.incident(load);
-    if (incident) return incident;
+    const to = leg.id;
+    if (from.includes(':') || to.includes(':')) return;
     const random = core.get('DeadwoodReblooms')!.random;
+    const incident = debug.incident(load);
+    const unlicensed = !school.qualified(garage.model(vehicle.model));
+    if (unlicensed) {
+      const chance = 4 + Math.min(12, Math.ceil(leg.minutes / 3)) + (Time.dayState === 'night' ? 4 : 0) + (V.drunk >= 120 ? 8 : 0) + (window.crimeSumCurrent() >= 1000 ? 8 : 0);
+      if (incident === 'police' || random.int(1, 100) <= chance) return 'police';
+    }
+    const beyond = (id: string) => id === 'farmland' || id === 'farmroad5' || id === 'farmroad6';
+    if (from === this.point || to === this.point || beyond(from) === beyond(to) || state.event_day === Time.days) return;
+    if (incident && incident !== 'police') return incident;
     const wet = Weather.isSnow || Weather.precipitation === 'rain';
-    if (random.int(1, 100) > 18 + 10 * load + (wet ? 8 : 0) + (vehicle.condition < 25 ? 12 : 0)) return;
+    if (random.int(1, 100) > 18 + 10 * load + (unlicensed ? 8 : 0) + (wet ? 8 : 0) + (vehicle.condition < 25 ? 12 : 0)) return;
     const pool: Incident[] = ['crates', 'tyre'];
     if (wet) pool.push('skid', 'skid');
     if (vehicle.condition < 25) pool.push('tyre', 'tyre');
@@ -37,7 +51,33 @@ export default class Roadside {
   public get vehicle(): Vehicle | undefined {
     const { state, garage, core } = this.transport;
     if (!state.trip || state.trip.kind === 'drive' || core.passage.title !== this.passage) return;
-    return garage.get(state.trip.vehicle, this.point);
+    return garage.get(state.trip.vehicle, state.trip.kind === 'police' ? state.trip.id : this.point);
+  }
+
+  public ticket(check: Check, action: 'pay' | 'tow' | 'surrender' | 'run'): void {
+    const { state, core, ready } = this.transport;
+    const vehicle = this.vehicle;
+    if (!ready || !vehicle || state.trip !== check) return;
+    if (action === 'pay' && !this.transport.pay(this.fine)) {
+      V.nextPassage = this.passage;
+      return;
+    }
+    state.trip = null;
+    const { Wikifier } = core.SugarCube;
+    if (action === 'run') {
+      Wikifier.wikifyEval('<<crimeUp 100 "resisting">><<stress 6>><<pass 2>>');
+      if (V.athleticsSuccess || !this.transport.ready) return;
+    }
+    if (action === 'surrender' || action === 'run') {
+      Wikifier.wikifyEval('<<generatePolice 1>><<generatePolice 2>><<person1>>');
+      V.nextPassage = 'Hospital Arrest Journey';
+    } else if (action === 'pay') {
+      Wikifier.wikifyEval('<<stress 3>><<pass 5>>');
+    } else {
+      vehicle.point = 'harvest';
+      vehicle.arrears = this.fine + this.tow;
+      Wikifier.wikifyEval('<<stress 6>><<pass 15>>');
+    }
   }
 
   public delay(kind: Incident): number {
