@@ -248,10 +248,14 @@
     <</if>>
   <</lanLink>><<glove>><br>
   <<if !_avery_notes.business_only>>
-    <<socialiseicon 'ask'>><<lanLink ['Keep it business (0:15)', '只谈生意 (0:15)'] 'Deadwood Reblooms Company Avery Talk'>>
+    <<socialiseicon 'ask'>><<lanLink `_avery_notes.date_state === 'scheduled' ? ['Cancel dinner and keep it business (0:15)', '取消晚餐，以后只谈公事 (0:15)'] : ['Keep it business (0:15)', '只谈生意 (0:15)']` 'Deadwood Reblooms Company Avery Talk'>>
       <<if maplebirch.get('Finance').company.avery.canTalk>>
-        <<set $Finance.company.avery.talk_day to Math.floor(Time.days)>><<set $Finance.company.avery.topic to 'boundary'>>
-        <<set $Finance.company.avery.business_only to true>>
+        <<set $Finance.company.avery.talk_day to Math.floor(Time.days), $Finance.company.avery.business_only to true>>
+        <<if $Finance.company.avery.date_state is 'scheduled'>>
+          <<set $Finance.company.avery.date_state to 'cancelled', $Finance.company.avery.topic to 'cancel'>>
+        <<else>>
+          <<set $Finance.company.avery.topic to 'boundary'>>
+        <</if>>
         <<def 1>>
         <<if $averyragerevealed is 1 and C.npc.Avery.rage gte 20>><<npcincr Avery rage 1>><</if>>
         <<pass 15>>
@@ -323,7 +327,7 @@
             “这张就给你吧。”职员说，“想看图纸的话，麋鹿街的工地外面贴着呢。”
         <</language>>
         <<if $Finance.company.ascension.jordan_account is 'drafted'>>
-          <br><br><<lanSwitch 'A pass for the goods lift is stapled to the programme. The night porter has drawn a little bell after the signature.' '日程表上钉着一张货梯通行证。夜班门房在签名的末尾画了个小铃铛。'>>
+          <br><br><<lanSwitch 'A copy of a goods lift pass is stapled to the programme. The night porter signed it at <span class="gold">midnight</span>.' '日程表上钉着一张货梯通行证的副本。夜班门房签字的时间是<span class="gold">午夜</span>。'>>
         <</if>>
       <</replace>>
     <</lanLink>>
@@ -408,6 +412,9 @@
           You unfold it. “What about these?”<br>
           “Those are the people who owe us money. Go on. Which of them would you trust to pay on time?” <<He>> pulls up a chair beside you.
         <</if>>
+      <<case 'cancel'>>
+        “About Saturday. I’d rather we stuck to business.”<br>
+        Avery picks up the phone. “Cancel the table for two.” <<He>> listens for a moment. “Did I ask you to rebook it?”
       <<case 'boundary'>>
         <<if $speech_attitude is 'meek' or $speech_attitude_avery>>
           “Could we keep the other invitations between us? Everyone at reception knows when I’m coming.”
@@ -509,6 +516,9 @@
           你把纸展开。“这些呢？”<br>
           “这些人欠咱们钱。”<<He>>拉了把椅子坐到你身边。“你瞧瞧，哪几个能按时还？”
         <</if>>
+      <<case 'cancel'>>
+        “周六的晚餐就算了吧。以后还是只谈公事。”<br>
+        艾弗里拿起电话。“把那张双人桌退了。”<<He>>听了一会儿。“我说了要换个日子吗？”
       <<case 'boundary'>>
         <<if $speech_attitude is 'meek' or $speech_attitude_avery>>
           “私下见面的事，能只跟我说吗？我什么时候来，前台的人全知道。”

@@ -92,7 +92,7 @@ export default class CompanyAscension {
   public draft(): void {
     const { ascension, avery } = V.Finance.company;
     if (ascension.jordan_account || !this.company.finance.core.get('Temple') || V.statFreeze || V.replayScene || V.frozenValues) return;
-    if (ascension.clues.includes('freight') || (avery.papers_read && ['monk', 'priest'].includes(V.temple_rank))) ascension.jordan_account = 'drafted';
+    if (ascension.clues.includes('freight') || avery.papers_read) ascension.jordan_account = 'drafted';
   }
 
   public get testimony(): boolean {

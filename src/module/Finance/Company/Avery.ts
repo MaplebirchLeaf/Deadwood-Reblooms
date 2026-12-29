@@ -3,7 +3,7 @@ import PrivateCards, { privateCardsPassage, type PrivateCardsState } from './Pri
 
 export interface CompanyAveryState {
   talk_day: number;
-  topic: 'work' | 'boundary' | 'personal' | 'competition' | 'invitation' | 'dream' | null;
+  topic: 'work' | 'boundary' | 'cancel' | 'personal' | 'competition' | 'invitation' | 'dream' | null;
   business_only: boolean;
   invitation_day: number;
   invitation_choice: 'accepted' | 'declined' | 'business' | null;

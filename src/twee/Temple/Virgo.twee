@@ -14,7 +14,6 @@
 
 <<widget 'deadwood-reblooms-virgo-wake'>>
   <<if $passagePrev?.startsWith('Deadwood Reblooms Temple Virgo Tower') and maplebirch.get('Temple').virgo.sealed>>
-    <<lanSwitch 'Above the screaming you hear the bell toll once, right where Avery held the knife.' '尖叫声中，你听见一声铃响，就在刚才艾弗里刀尖所指的地方。'>><br>
     <<deadwood-reblooms-virgo-seal>>
   <</if>>
 <</widget>>
@@ -27,31 +26,27 @@
   <</if>><br><br>
 <</widget>>
 
-:: Deadwood Reblooms Temple Virgo Bell
+:: Deadwood Reblooms Temple Virgo Vault
 <<set $location to 'temple', $outside to 0>><<effects>>
-<<if $spear_vessel is 'temple' and maplebirch.get('Temple').virgo.eligible and maplebirch.get('Temple').duties.ready and !$Temple.virgo>>
+<<deadwood-reblooms-temple-duty-check>>
+<<if _dutySafe and _duties.watchDay isnot undefined and !$Temple.virgo and $spear_vessel is 'temple' and maplebirch.get('Temple').virgo.eligible>>
   <<language>>
     <<option 'EN'>>
-      You go down the steps the three clerics took with the spear. On the landing, a young initiate is trying to muffle a brass bell in the folds of a robe.<br>
-      “I’m sorry, <<sister>>. It’s been doing it all evening. Here, feel.”<br><br>
-      You take the bell and turn it upside down. There’s no clapper. When it rings again, you feel it in your chest.<br>
-      “We put the clapper under that great slab at the old lime kiln. We thought we’d hear if anyone moved it.”
+      At the foot of the stairs, you recognise the cleric who took the spear from you. “Back for it, <<sister>>?”<br>
+      The door swings open. In the lamplight, <span class='gold'>the gilded point</span> shines as brightly as the day you brought it back.<br><br>
+      You reach for the shaft. The cleric coughs and offers you a pen.
     <<option 'CN'>>
-      你认得这段楼梯。当初那三个教士就是从这里把长矛带到地下去的。拐角处，一名见习生正手忙脚乱地拿袍子裹住一只铜铃。<br>
-      “对不起，<<sister>>。响了一晚上了。您摸摸。”<br><br>
-      你接过铜铃，翻过来一看，里面没有铃舌。铃又响了，你胸口也跟着一震。<br>
-      “铃舌埋在旧石灰窑那块大石板底下。我们想着，谁要是挪动石板，这边就能听见。”
+      你走下楼梯，认出了当初从你手里接过长矛的那名教士。“来取矛吗，<<sister>>？”<br>
+      门开了。灯光下，<span class='gold'>镀金的矛尖</span>还跟你把它带回来的那天一样亮。<br><br>
+      你伸手去拿长矛。教士咳了一声，递给你一支笔。
   <</language>><br><br>
-  <<if maplebirch.get('Finance') and ['recorded', 'sealed', 'shared'].includes($Finance.company.ascension.jordan_account)>>
-    <<lanSwitch 'The keeper used to draw a little bell after each signature. You saw the same flourish on the goods lift pass. <span class="gold">That bell, too, was missing its clapper.</span>' '守矛人每次签完名，总要在末尾画一只小铃。货梯通行证上也有一只。<span class="gold">那只铃也没有铃舌。</span>'>><br><br>
+  <<set $_keeper to $Temple.duties.spear_questioned and $Temple.duties.spear_disclosure is 'sealed'>>
+  <<if $_keeper>>
+    <<lanSwitch 'It’s the book you saw through the gap in the door. The line for the keeper’s name is still crossed out.<br>“Has anyone taken the post?”<br>“Are you offering?”' '这是你从门缝里见过的那本名册。守矛人那一栏依旧划着一道墨杠。<br>“还没人接班吗？”<br>“你愿意接吗？”'>><br><br>
   <</if>>
-  <<if $Temple.duties.spear_questioned and $Temple.duties.spear_disclosure is 'sealed'>>
-    <<lanSwitch '“Who’s keeping the spear?” you ask. The initiate points up at the empty landing. Three pairs of slippers stand neatly on the step. On a stool beside them lies the open register. <span class="purple">You remember the line through the keeper’s name.</span>' '“谁在看守长矛？”你问。见习生往上一指。台阶上摆着三双拖鞋，旁边的矮凳上摊着一本名册。<span class="purple">你想起了那行被划掉的名字。</span>'>><br><br>
-  <</if>>
-  <<lanSwitch '“If it rings again, will you get help?”<br>“Of course.” The initiate looks down at the hollow bell. “Er. I’ll shout.”' '“要是再响，你能帮我摇铃叫人吗？”<br>“当然能。”见习生低头看了看空荡荡的铜铃。“呃。我扯开嗓子喊吧。”'>><br><br>
   <<icon 'clothes/virgo-spear.png'>><<lanLink ['Sign for the spear', '签领维戈之矛'] 'Deadwood Reblooms Temple Virgo Watch'>><<set $Temple.virgo to 'watch'>><<run maplebirch.get('Temple').virgo.spear.take()>><</lanLink>><br>
-  <<if $Temple.duties.spear_questioned and $Temple.duties.spear_disclosure is 'sealed'>>
-    <<icon 'temple/sealed-note.png'>><<lanLink ['Sign as keeper of the spear', '签下名字，接班'] 'Deadwood Reblooms Temple Virgo Watch'>><<set $Temple.virgo to 'keeper'>><<run maplebirch.get('Temple').virgo.spear.take()>><</lanLink>><br>
+  <<if $_keeper>>
+    <<icon 'temple/sealed-note.png'>><<lanLink ['Take the keeper’s place', '接任守矛人'] 'Deadwood Reblooms Temple Virgo Watch'>><<set $Temple.virgo to 'keeper'>><<run maplebirch.get('Temple').virgo.spear.take()>><</lanLink>><br>
   <</if>>
   <br>
 <</if>>
@@ -61,31 +56,26 @@
 <<set $location to 'temple', $outside to 0>><<effects>>
 <<if maplebirch.get('Temple').virgo.sworn>>
   <<if $Temple.virgo is 'keeper'>>
-    <<lanSwitch 'You sign below the crossed-out name. Before the ink dries, the bolt slides back. An elderly cleric takes a key from the door and puts it round your neck.<br>“About bloody time. I’ve been waiting for my relief since Easter.”' '你在那道墨杠下签了名。墨水还没干，门闩就滑开了。一位上了年纪的教士拔下门上的钥匙，挂到你脖子上。<br>“可算有人来接班了。我从复活节等到现在。”'>><br>
-    <<lanSwitch '“You turn the key when I tell you. I’ll mind the door.”' '“到那儿我给你看着门。我叫你拧钥匙，你再拧。”'>>
+    <<lanSwitch 'You sign beneath the line. “You can go home now,” the cleric calls into the vault.<br>“About bloody time.” An elderly cleric comes out, rubbing a stiff knee. “Where are you taking it?”' '你在墨杠下签了名。“您可以回去歇着了。”教士朝门里喊道。<br>“可算等到这一天了。”一位老教士揉着膝盖走了出来。“你打算把矛带到哪儿去？”'>><br>
+    <<lanSwitch '“I might need it at the old lime kiln.”<br>The old cleric sighs. “I’d better come along when you go, then.”' '“去旧石灰窑的时候，可能用得上。”<br>老教士叹了口气。“那我还是陪你走一趟吧。”'>>
   <<else>>
-    <<lanSwitch 'The initiate runs upstairs. By the time you reach the landing, two of the night watch have arrived. One hands you the spear. The other waits for you to sign.' '见习生跑上楼。等你走到拐角，两名守卫已经赶到了。一个递来长矛，另一个等着你签字。'>>
-  <</if>><br><br>
-  <<if !maplebirch.get('Temple').virgo.spear.hand>><<lanSwitch 'Your hands are full. The watch take the spear to your wardrobe.' '你腾不出手来。守卫把长矛送去了你的衣柜。'>><br><</if>>
-  <<if !$avery_fate>>
-    <<lanSwitch '“Last blood moon, it woke the whole dormitory,” the guard says. “If it rings again, keep that thing close.”' '“上回血月，整间宿舍都给吵醒了。”守卫说，“再听见铃响，可别让长矛离手。”'>>
-  <<else>>
-    <<lanSwitch '“We’ll meet you at the lake after dusk, <<sister>>. Give the rope a tug if you need us.” A loop of cord goes round your wrist. When you look again, <span class="gold">all that’s left is the dent in your skin.</span>' '“天黑后在湖边碰头，<<sister>>。有事就拉一下绳子。”有人把绳圈套在你腕上。你再低头时，<span class="gold">手腕上只剩一圈勒痕。</span>'>>
+    <<lanSwitch 'You sign for the spear. The cleric wraps a cloth round the point. “Mind the turn at the top. We took a great lump out of the plaster bringing it down.”' '你签好名字。教士拿布裹住矛尖。“上去拐弯的时候当心。我们抬下来的时候，把墙皮蹭掉了好大一块。”'>>
   <</if>>
-  <br><br>
+  <<if !maplebirch.get('Temple').virgo.spear.hand>><br><<lanSwitch 'Your hands are full. The cleric has the spear sent to your wardrobe.' '你腾不出手来。教士托人把长矛送去了你的衣柜。'>><</if>>
+  <<if $avery_fate>><br><br><<lanSwitch 'After dusk, you can take the path from the lake to the old lime kiln.' '天黑后，可以从湖岸的小路去旧石灰窑。'>><</if>><br><br>
 <</if>>
 <<getouticon>><<lanLink ['Go back upstairs', '上楼'] 'Temple Cloister'>><</lanLink>><br>
 
 :: Deadwood Reblooms Temple Virgo Kiln
 <<set $location to 'forest', $outside to 1>><<effects>>
 <<if maplebirch.get('Temple').virgo.kiln>>
-  <<lanSwitch 'The tip of your spear catches on a sliver of brass beneath the altar stone.' '你用矛尖探了探祭坛下的缝隙，碰到了一小块黄铜。'>><br>
+  <<lanSwitch 'You slip the point of the spear under the altar stone. Something pushes back.' '你把矛尖探进祭坛底下的石缝。有什么东西顶了回来。'>><br>
   <<if $auriga_scar and $avery_fate is 'ascended'>>
     <<lanSwitch 'You hear the guests chanting again. Your scar throbs in time with them. You remember the cold tip of Avery’s knife.' '你又听见宴会上那阵唱诵声。每唱一句，心口就疼一下，像是艾弗里那把冰凉的刀还抵在上头。'>>
   <<else>>
     <<lanSwitch '“A little further,” a muffled voice pleads. “I can almost reach.” You recognise your own voice.' '“再近一点，”底下有人求你，“我快够着了。”你听出来了。那是你自己的声音。'>>
   <</if>><br><br>
-  <<if $Temple.virgo is 'keeper'>><<lanSwitch 'At the old cleric’s nod, you slip the key into the gap and turn it. One corner of the slab drops back with a crunch.' '老教士冲你点点头。你把钥匙插进缝里，转了半圈。石板一角砰地落回去，底下传来一声脆响。'>><br><</if>>
+  <<if $Temple.virgo is 'keeper'>><<lanSwitch 'The old cleric crouches beside you and braces a shoulder against the stone. “Go on. I’ll hold it.”' '老教士挨着你蹲下，用肩膀抵住石板。“动手吧，我撑着。”'>><br><</if>>
   <<if $settings.tentaclesEnabled>><span class='purple'><<lanSwitch 'Black tendrils prise up the stone.' '漆黑的触手撬起了石板。'>></span><br><</if>>
   <<if !$settings.tentaclesEnabled>><<lanSwitch 'Three masked figures step out from behind the kiln. One puts a foot on the slab.' '三个戴面具的人从窑后转了出来，其中一个一脚踩住石板。'>><br><</if>>
   <br><<deadwood-reblooms-virgo-choice false>>
@@ -117,9 +107,7 @@
 :: Deadwood Reblooms Temple Virgo Relief
 <<set $location to 'forest', $outside to 1>><<effects>>
 <<if maplebirch.get('Temple').virgo.sealed>>
-  <<lanSwitch 'The point goes in up to the socket. The stone closes round it. You wrench the spear free, and a little brass clapper rolls out at your feet.' '矛尖齐根没入石缝，石板紧紧咬住了它。你用力拔出长矛，一枚铜铃舌滚到脚边。'>><br>
-  <<lanSwitch 'The clapper lies still in the dirt. Deep in your chest, the bell rings once.' '铃舌静静地躺在泥地上。你听见胸口传来一声铃响。'>><br>
+  <<lanSwitch 'The stone closes round the spear. You brace a foot against the slab and pull. The point comes free, sending you sprawling in the dirt. When you get up, you can’t find the crack.' '石板夹住了矛尖。你一脚蹬住石板，用力一拔，整个人向后摔进泥里。等你爬起来，石板上连条缝也找不到了。'>><br>
   <<deadwood-reblooms-virgo-seal>>
-  <<if $spear_vessel is 'held'>><<lanSwitch 'You leave the clapper beside the altar.' '你把铃舌放在祭坛旁。'>><<else>><<lanSwitch 'One of the watch stoops to pick up the clapper. “Best get this back. Poor sod’s going hoarse.”' '守卫弯腰捡起铃舌。“得赶紧送回去。那孩子嗓子都喊哑了。”'>><</if>><br><br>
 <</if>>
 <<lakeicon>><<lanLink ['Return to the lake (0:10)', '回到湖岸 (0:10)'] 'Lake Shore'>><<pass 10>><</lanLink>><br>

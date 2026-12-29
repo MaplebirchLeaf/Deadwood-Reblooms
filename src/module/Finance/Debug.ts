@@ -107,13 +107,17 @@ export default class FinanceDebug {
   }
 
   private dinner(): string {
+    const avery = ['averyromance', 'averyragerevealed', 'averySeen', 'avery_mansion', 'avery_injury', 'avery_fate'];
     Debug.isolate(
       'Finance',
       /^Deadwood Reblooms Property Daily(?: Finish)?$/,
-      ['Finance', 'dateCount', 'loveInterest', 'averyromance', 'averyragerevealed', 'averySeen', 'npcMemories', 'NPCList', 'daily', 'weatherObj', 'stress', 'location', 'outside', 'phase'],
+      ['Finance', 'dateCount', 'loveInterest', ...avery, 'npcMemories', 'NPCList', 'daily', 'weatherObj', 'stress', 'location', 'outside', 'phase'],
       ['Avery']
     );
     Time.setTime(22, 10);
+    if (V.avery_mansion) V.avery_mansion.schedule = 'home';
+    V.avery_fate = '';
+    delete V.avery_injury;
     this.finance.core.SugarCube.Wikifier.wikifyEval("<<initnpc 'Avery'>><<endevent>>");
     Object.assign(C.npc.Avery, { state: 'active', love: 60, rage: 0 });
     V.dateCount.Avery = 1;
@@ -523,9 +527,9 @@ export default class FinanceDebug {
       Object.assign(V.Temple.duties, { enrolled: true, bishop: 'refused', rewards: ['echo', 'roots', 'crate'] });
       state.avery.papers_read = true;
       state.ascension.clues.push('freight');
+      this.finance.company.ascension.draft();
       return 'Deadwood Reblooms Temple Office';
     }
-    if (test === 'ritual-signature') state.ascension.jordan_account = 'sealed';
     if (test === 'ritual-invite' || test === 'ritual-reign') {
       const { year, month, day: date, lastDayOfMonth } = Time.date;
       const opening = new DateTime(year, month, date);
@@ -581,6 +585,10 @@ export default class FinanceDebug {
       return 'Deadwood Reblooms Remy Laboratory';
     }
     Debug.skyscraper();
+    if (test === 'ritual-signature') {
+      state.ascension.jordan_account = 'sealed';
+      return 'Deadwood Reblooms Company Ascension Proposal';
+    }
     if (test === 'ritual-pulse') {
       V.avery_fate = 'ascended';
       state.ascension.stage = 'ascended';
