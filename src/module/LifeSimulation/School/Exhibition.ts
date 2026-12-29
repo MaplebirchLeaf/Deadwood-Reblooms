@@ -34,6 +34,16 @@ export default class Exhibition {
     return project.museum ? 'draft' : 'museum';
   }
 
+  // 牛津街的博物馆只在周末白天开放，外勤期间闭馆。
+  public get lastOpening() {
+    const project = V.LifeSimulation.history_project;
+    if (project.status !== 'ongoing' || V.town_projects.diving === 3) return;
+    const day = Time.date.midnight.addDays(project.deadline - Time.days - 1);
+    if (!day.weekEnd) day.addDays(1 - day.weekDay);
+    const closing = day.addHours(18).timeStamp;
+    if (closing > Time.date.timeStamp) return closing;
+  }
+
   public begin(assistant: boolean): void {
     const project = V.LifeSimulation.history_project;
     if (project.status !== 'none') return;
@@ -45,6 +55,12 @@ export default class Exhibition {
   public get reversed(): boolean {
     const project = V.LifeSimulation.history_project;
     return project.assistant && project.kylar_visit === 'met';
+  }
+
+  public get kylar(): boolean {
+    if (maplebirch.get('LifeSimulation')!.testing) return true;
+    if (C.npc.Kylar.init !== 1 || C.npc.Kylar.state !== 'active' || V.kylar.searchingForPc || V.kylar.stalking.inProgress || Time.schoolTime) return false;
+    return ['unknown', 'park', 'arcade'].includes(maplebirch.npc.Schedule.get('Kylar').location);
   }
 
   public finish(answer: 'evidence' | 'speech' | 'stumble' | 'credit' | 'late', action: 'guard' | 'sabotage' | 'caught' | 'crowd' = 'guard'): boolean {

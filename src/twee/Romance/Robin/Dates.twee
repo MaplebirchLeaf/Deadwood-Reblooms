@@ -68,7 +68,7 @@
 <<set $outside to 1>><<set $location to 'beach'>><<effects>><<npc Robin>><<person1>>
 <<if maplebirch.get('Romance').robin.canSwim>>
   <<set $Romance.robin.swim_day to Time.days>>
-  <<set _buoys to currentSkillValue('swimmingskill') gte 300>>
+  <<set _buoys to !playerBellyVisible() and C.npc.Robin.trauma lt 50 and currentSkillValue('swimmingskill') gte 300>>
   <<if maplebirch.get('Equipment')?.phone.agenda.accepted('Robin') is 'swim-' + Time.date.midnight.timeStamp>>
     <<run maplebirch.get('Equipment').phone.agenda.attend('Robin')>>
     <<lanSwitch '“Here you go!” Robin hands you a folded towel from under the counter. A little shower of sand falls on your feet. “Oh. That one’s mine.”' '“给！”罗宾从柜台底下拿出一条叠好的毛巾递给你。细沙簌簌地落在你脚背上。“啊，拿成我那条了。”'>>
@@ -81,22 +81,22 @@
     <<lanSwitch 'Robin pencils the orphan’s name onto the rota and tucks it under the till.' '罗宾把代班人的名字添到班表上，压在钱匣底下。'>>
   <</if>>
   <br><br><<lanSwitch 'Robin kicks off a shoe, hops on one foot to get the other one off, and follows you in.' '罗宾踢掉一只鞋，单脚蹦了两下才脱掉另一只，跟着你下了水。'>>
-  <<if playerBellyVisible()>>
+  <<if C.npc.Robin.trauma gte 50>>
+    <<lanSwitch ' A wave breaks against your knees. Robin catches your hand. “Can we stay here a bit?” You stand together in the shallows. <span class="teal">After a while, <<his>> grip loosens.</span>' ' 一个浪头打在膝盖上，罗宾一把抓住你的手。“就在这儿待一会儿，好吗？”你们并肩站在浅水里。<span class="teal">过了一会儿，握着你的那只手渐渐放松了。</span>'>>
+  <<elseif playerBellyVisible()>>
     <<lanSwitch ' Robin notices the surf knocking against your belly and stays beside you in the calmer shallows. “<span class="teal">We don’t have to go out far.</span>”' ' 见海浪往你肚子上拍，罗宾拉着你留在了平缓的浅水里。“<span class="teal">不用游太远。</span>”'>>
   <<elseif _buoys>>
     <<lanSwitch 'You reach the first buoy a stroke ahead. “<span class="teal">Best of three!</span>” Robin calls, already halfway to the next one.' '你抢先一个身位摸到浮标。“<span class="teal">三局两胜！</span>”罗宾喊完，已经朝下一只游出去好几米。'>>
   <<else>>
     <<lanSwitch 'You put your feet down when a wave catches you. Robin wades back. “<span class="teal">Try blowing bubbles. Look.</span>” You practise side by side where you can still feel sand under your toes.' '一个浪过来，你赶紧踩住沙底。罗宾蹚回来。“<span class="teal">往水里吹气，你看。</span>”你们并排练了一会儿，脚尖一伸就能站稳。'>>
   <</if>>
-  <<if C.npc.Robin.trauma gte 50>>
-    <<lanSwitch ' Out in the deeper swell, <span class="purple">Robin’s smile falters whenever a wave breaks too close</span>, and <<he>> paddles straight back to your side to keep you within arm’s reach.' ' 游到稍深些的地方时，<span class="purple">浪头一拍近，罗宾脸上的笑意就绷紧几分</span>，立刻划水贴回你身边，确保一伸手就能碰到你。'>>
-  <<elseif C.npc.Robin.lust gte 60>>
-    <<lanSwitch ' When <<he>> treads water beside you, <span class="lewd"><<his>> wet shirt clings to <<his>> chest, and <<his>> gaze lingers on the water beading along your collarbones.</span>' ' <<He>>踩水停在你身旁，<span class="lewd">湿透的衣料贴在胸口，视线顺着水珠滑落的方向停在你锁骨上。</span>'>>
-  <<elseif C.npc.Robin.dom gte 60>>
-    <<lanSwitch ' <<He>> grins as <<he>> splashes you lightly, then swims ahead with confident, even strokes, calling back to make sure you keep up.' ' <<He>>笑着朝你轻轻泼了一捧水，随后动作利落又自信地往前游去，还不忘回头喊你跟上。'>>
+  <<if C.npc.Robin.trauma lt 50 and C.npc.Robin.lust gte 60>>
+    <<lanSwitch ' You catch Robin looking at you. <<He>> ducks under the water, <span class="lewd">blushing.</span>' ' 你发现罗宾在偷看你。四目一对，<<he>>就<span class="lewd">红着脸</span>钻进了水里。'>>
+  <<elseif _buoys and C.npc.Robin.dom gte 60>>
+    <<lanSwitch ' “Hey! No head starts!” you call after <<him>>.' ' “喂！不许抢跑！”你冲着<<nnpc_him "Robin">>的背影喊道。'>>
   <</if>>
   <<physique 1>><<swimmingskilluse>><<pass 60>><<stress -9>><<npcincr Robin trauma -2>><<npcincr Robin love 2>><<lstress>><<lrtrauma>><<glove>>
-  <<if _buoys and $passage is 'Deadwood Reblooms Robin Swim Date' and isLoveInterest('Robin') and C.npc.Robin.trauma lt 50 and maplebirch.npc.Schedule.get('Robin').location is 'beach' and hasSexStat('promiscuity', 2)>>
+  <<if _buoys and $passage is 'Deadwood Reblooms Robin Swim Date' and isLoveInterest('Robin') and maplebirch.npc.Schedule.get('Robin').location is 'beach' and hasSexStat('promiscuity', 2)>>
     <br><br>
     <!-- 游完泳后游过最后一个浮标，礁石挡住栈道的视线。复用摊位那套亲密链路。 -->
     <<loveicon>>

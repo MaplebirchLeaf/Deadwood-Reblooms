@@ -67,13 +67,15 @@
   <<set _life_history to $LifeSimulation.history_project>>
   <<if _life_history.status isnot 'ongoing'>><<exit>><</if>>
   <<deadwood-reblooms-journal 'History exhibition' '历史展览' '<<historyicon>>'>>
-    <<set $_days to _life_history.deadline - Time.days>>
-    <<if $_days gt 0>>
-      <li><<lanSwitch 'I have' '离交展品还有'>> <span class='gold'><<= $_days>></span> <<lanSwitch `$_days is 1 ? 'day left to hand in my exhibit.' : 'days left to hand in my exhibit.'` '天。'>></li>
+    <<set $_exhibition to maplebirch.get('LifeSimulation').school.exhibition, $_closing to $_exhibition.lastOpening, $_stage to $_exhibition.stage>>
+    <<if $_closing>>
+      <li><<lanSwitch 'Last day to set up' '最迟布展日期'>> · <span class='gold'><<deadwood-reblooms-date `new DateTime($_closing)`>></span></li>
+    <<elseif $_stage isnot 'late' and $town_projects.diving isnot 3>>
+      <<deadwood-reblooms-note 'The museum won’t open again before the deadline.' '展览截止前，博物馆不会再开门了。' 'orange'>>
     <</if>>
-    <<switch maplebirch.get('LifeSimulation').school.exhibition.stage>>
+    <<switch $_stage>>
       <<case 'library'>><<deadwood-reblooms-note 'Look up the painting in the school library.' '到学校图书馆查阅画作的记录。'>>
-      <<case 'museum'>><<deadwood-reblooms-note 'Compare the records with the painting at the museum.' '去博物馆，把记录和画作对照。'>>
+      <<case 'museum'>><<if $_closing>><<deadwood-reblooms-note 'Compare the records with the painting at the museum.' '去博物馆，把记录和画作对照。'>><</if>>
       <<case 'draft'>>
         <<deadwood-reblooms-note 'Write the exhibition labels at your desk.' '回家在书桌前写展稿。'>>
         <<if !_life_history.ruin>>
@@ -81,8 +83,13 @@
             <<if _life_history.assistant>><<lanSwitch ' Robin could come along if free.' '罗宾有空的话，可以一起去。'>><</if>>
           </li>
         <</if>>
-      <<case 'present'>><<deadwood-reblooms-note 'Your display is ready. Find Winter at the museum.' '展稿已完成，去博物馆找温特布展。'>>
-      <<case 'late'>><<deadwood-reblooms-note 'The deadline has passed. Hand in what you have at the museum.' '已经来不及布展了。把手头的资料交给博物馆的温特吧。'>>
+      <<case 'present'>><<if $_closing>><<deadwood-reblooms-note 'The labels are ready. Find Winter at the museum.' '展稿已完成，去博物馆找温特布展。'>><</if>>
+      <<case 'late'>><<deadwood-reblooms-note 'I missed the exhibition. Speak to Winter at the museum.' '错过了展览，去博物馆找温特谈谈。'>>
     <</switch>>
+    <<if $town_projects.diving is 3>>
+      <li class='blue'><<lanSwitch 'Winter is doing fieldwork at the lake. The museum is closed.' '温特在湖边出外勤，博物馆暂时闭馆。'>></li>
+    <<elseif $_closing or $_stage is 'late'>>
+      <li><<lanSwitch 'The museum opens at weekends.' '博物馆周末开放。'>> <span class='lblue'><<ampm 9 00>>–<<ampm 18 00>></span></li>
+    <</if>>
   <</deadwood-reblooms-journal>>
 <</widget>>

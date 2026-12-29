@@ -4,7 +4,7 @@
   <<if !Time.schoolDay or !['morning', 'lunch', 'afternoon'].includes($schoolstate) or $exposed gt 0 or $combat or $statFreeze or $replayScene or $nextPassage or $nextPassageCheck>><<exit>><</if>>
   <<set _campus to maplebirch.get('LifeSimulation').school, $_seen to $daily.school.deadwood_reblooms>>
   <<if passage() is 'School Rear Courtyard'>>
-    <<if !$_seen?.robin_kylar and _campus.present('Robin') and _kylarLocation.area is 'rear_courtyard' and _campus.present('Kylar')>>
+    <<if !$_seen?.robin_kylar and _campus.present('Robin') and _kylarLocation?.area is 'rear_courtyard' and _campus.present('Kylar')>>
       <<investigateicon>><<lanLink ['Check on Robin and Kylar (0:05)', '过去看看罗宾和凯拉尔 (0:05)'] 'Deadwood Reblooms School Cross Robin Kylar'>><<pass 5>><</lanLink>><br>
     <</if>>
     <<exit>>
@@ -135,29 +135,31 @@
 <<if $LifeSimulation.school.subphase is 'friendly'>>
   <<language>>
     <<option 'EN'>>
-      You crouch down to hand Robin the last stray sheet and chat easily for a moment, giving Kylar room to slip away without feeling cornered.
+      You pick up the last sheet. Kylar reaches for it, but you hand it to Robin.
       <<if _robinTrauma>>
-        Robin lets out a small breath of relief and hugs the folder close, thanking you quietly.
+        “Thanks.” Robin takes hold of your sleeve. “Can we walk back together?”
       <<elseif _robinConfident>>
-        Robin smiles warmly, tucking the bundle neatly under <<person1>><<his>> arm before waving Kylar off.
+        “Oh, good. I was hoping I’d lost that one.” Robin grins. “Fancy doing the last two for me?”
       <<else>>
-        Robin thanks you with a gentle smile while Kylar tucks the sketchbook into <<person2>><<his>> bag and slips down the path.
+        “Thanks.” Robin tucks the sheet into <<his>> bag and does the zip up all the way this time.
       <</if>>
+      <<if _kylarJealous>><br>“I could’ve done that.” Kylar’s still holding <<nnpc_his "Kylar">> hand out.<</if>>
     <<option 'CN'>>
-      你弯腰帮罗宾捡起最后一张散落的纸，随口聊了两句，顺势给凯拉尔留出脱身的空档。
+      你捡起最后一张纸。凯拉尔伸手来接，你却把纸递给了罗宾。
       <<if _robinTrauma>>
-        罗宾松了口气，把文件夹抱在怀里，低声向你道了谢。
+        “谢谢。”罗宾拉住你的袖子。“能陪我一起回去吗？”
       <<elseif _robinConfident>>
-        罗宾笑着把讲义夹好在臂弯里，大方地向你道谢，又朝凯拉尔挥了挥手。
+        “唉，我还指望这张真丢了呢。”罗宾冲你一笑。“最后两题也帮我做了呗？”
       <<else>>
-        罗宾温声向你道谢，凯拉尔也趁势把素描本收进书包，快步走开了。
+        “谢谢。”罗宾把纸塞进书包，这回把拉链一直拉到了头。
       <</if>>
+      <<if _kylarJealous>><br>“我也能帮忙啊。”凯拉尔的手还伸在半空。<</if>>
   <</language>>
   <<stress -2>><<lstress>><br><br>
   <<set $LifeSimulation.school.subphase to null>>
   <<lanLink ['Continue', '继续'] 'School Rear Courtyard'>><<endevent>><</lanLink>>
 <<elseif $LifeSimulation.school.subphase is 'distract_kylar'>>
-  <<set $seductiondifficulty to (_kylarJealous ? 450 : 250)>>
+  <<set $seductiondifficulty to (_kylarJealous ? 4000 : 2000)>>
   <<silently>><<seductioncheck>><</silently>>
   <<set _seduceOk to $seductionrating gte $seductionrequired>>
   <<lanSwitch '“Can I have a look later?” you ask Kylar, leaning over the sketchbook.' '你凑到凯拉尔的素描本前。“晚点给我看看，行吗？”'>>
@@ -169,7 +171,7 @@
   <<if $robin.romance>>
     <br><<lanSwitch '“I’ll see you in class, then.” Robin stuffs the last sheet into <<nnpc_his "Robin">> bag without looking up.' '“那，教室见。”罗宾低着头，把最后一张纸塞进包里。'>>
   <</if>>
-  <<seductionskilluse>>
+  <<seductionskill 5>><<gseduction>>
   <<if _seduceOk>>
     <<npcincr Kylar rage -5>><<npcincr Kylar lust 2>><<arousal 150>><<lksuspicion>><<glust 'Kylar'>><<garousal>>
   <<else>>
@@ -181,9 +183,9 @@
 <<elseif $LifeSimulation.school.subphase is 'sleight'>>
   <<language>>
     <<option 'EN'>>
-      You catch the pencil on the toe of your shoe and flick it up into your hand. Even Kylar looks impressed.
+      You roll the pencil onto the toe of your shoe and flick it up into your hand. “D-do that again,” Kylar says as you hand it back.
     <<option 'CN'>>
-      你用鞋尖接住铅笔，往上一挑，稳稳抓在手里。连凯拉尔也多看了你一眼。
+      你把铅笔拨到鞋尖上，往上一挑，伸手接住。你把笔递还给凯拉尔时，<<nnpc_he "Kylar">>说：“再、再来一次。”
   <</language>>
   <<skulduggery 2>><<stress -2>><<gskulduggery>><<lstress>><br><br>
   <<set $LifeSimulation.school.subphase to null>>
@@ -191,9 +193,9 @@
 <<elseif $LifeSimulation.school.subphase is 'council_cover'>>
   <<language>>
     <<option 'EN'>>
-      You point at the noticeboard. "Robin, give me a hand with this?" Robin hurries over. Kylar stays by the wall, watching you both.
+      You point at the noticeboard. "Robin, give me a hand with this?" Robin hurries over. Kylar watches you both from the stump.
     <<option 'CN'>>
-      你指了指告示栏。“罗宾，来搭把手？”罗宾赶紧走了过来。凯拉尔倚在墙边，盯着你们两个。
+      你指了指告示栏。“罗宾，来搭把手？”罗宾赶紧走了过来。凯拉尔坐在树桩上，盯着你们两个。
   <</language>>
   <<control 2>><<stress -1>><<gcontrol>><<lstress>><br><br>
   <<set $LifeSimulation.school.subphase to null>>
@@ -201,7 +203,7 @@
 <<else>>
   <<language>>
     <<option 'EN'>>
-      Near the rear courtyard steps, Robin is kneeling to gather a few loose worksheets that slipped from <<his>> bag. A few feet away by the wall, Kylar sits with an open sketchbook balanced on <<person2>><<his>> knees.
+      Robin kneels to pick up some worksheets that have slipped out of <<his>> bag. A sheet has landed at Kylar’s feet. Kylar sits on a stump with a sketchbook open on <<person2>><<his>> knees.
       <br><br>
       <<if C.npc.Kylar.love gte 20>>
         A pencil drops out of Kylar’s sketchbook. “Is that a drawing of...” Robin begins. Kylar snaps the book shut.
@@ -233,7 +235,7 @@
         <</if>>
       <</if>>
     <<option 'CN'>>
-      在后院台阶旁，罗宾正蹲在地上收拾从书包里滑出来的几张活页纸。几步外的墙根边，凯拉尔正抱着摊开的素描本坐在那里。
+      罗宾蹲下来捡从书包里滑出来的几张讲义。有一张落在了凯拉尔脚边。凯拉尔坐在树桩上，膝上摊着一本素描本。
       <br><br>
       <<if C.npc.Kylar.love gte 20>>
         一支铅笔从凯拉尔的素描本里掉出来。“你画的是……”罗宾话还没说完，凯拉尔啪地合上了本子。
@@ -271,10 +273,10 @@
     <<lanLink ['Lean closer to distract Kylar', '凑近些，岔开凯拉尔的注意'] 'Deadwood Reblooms School Cross Robin Kylar'>><<set $LifeSimulation.school.subphase to 'distract_kylar'>><</lanLink>><<seductiondifficulty>><br>
   <</if>>
   <<if currentSkillValue('skulduggery') gte 200>>
-    <<lanLink ['Catch the stationery', '接住文具'] 'Deadwood Reblooms School Cross Robin Kylar'>><<set $LifeSimulation.school.subphase to 'sleight'>><</lanLink>><<gskulduggery>><br>
+    <<lanLink ['Flick up the pencil', '用脚尖挑起铅笔'] 'Deadwood Reblooms School Cross Robin Kylar'>><<set $LifeSimulation.school.subphase to 'sleight'>><</lanLink>><<gskulduggery>><br>
   <</if>>
   <<if _isCouncil>>
-    <<lanLink ['Call Robin away for a quick council errand', '借口学生会事务把罗宾叫走'] 'Deadwood Reblooms School Cross Robin Kylar'>><<set $LifeSimulation.school.subphase to 'council_cover'>><</lanLink>><br>
+    <<lanLink ['Call Robin over', '叫罗宾过来'] 'Deadwood Reblooms School Cross Robin Kylar'>><<set $LifeSimulation.school.subphase to 'council_cover'>><</lanLink>><br>
   <</if>>
 <</if>>
 
@@ -301,7 +303,7 @@
       <<if _robinTrauma>>
         罗宾把椅子挪到你旁边。“你念给我听好吗？那边太吵了。”
       <<elseif _robinConfident>>
-        “我知道他去哪儿了。”罗宾把粘在一起的两页纸一撕。悉尼听得一哆嗦。
+        “我知道他去哪儿了。”罗宾揭开粘在一起的两页纸。悉尼听见那一声响，打了个哆嗦。
       <</if>>
   <</language>>
   <<historyskill 1>><<stress -2>><<ghistory>><<lstress>><br><br>
@@ -398,7 +400,7 @@
         罗宾把纸翻了过去。“下一个我用笔写。错了就大家一块儿错。”
       <</if>>
   <</language>><br><br>
-  <<lanLink ['Sit down and trade notes together', '坐下来一起对照笔记'] 'Deadwood Reblooms School Cross Robin Sydney'>><<set $LifeSimulation.school.subphase to 'study'>><</lanLink>><br>
+  <<lanLink ['Compare notes', '一起看笔记'] 'Deadwood Reblooms School Cross Robin Sydney'>><<set $LifeSimulation.school.subphase to 'study'>><</lanLink>><br>
   <<if hasSexStat('promiscuity', 2) and !_robinTrauma and ($robin.romance or $sydneyromance is 1)>>
     <<lanLink `[$sydneyromance is 1 and !$robin.romance ? 'Press close to Sydney under the table' : 'Tease Robin subtly under the table', $sydneyromance is 1 and !$robin.romance ? '在桌下悄悄贴近悉尼撩拨' : '在桌下悄悄贴近罗宾撩拨']` 'Deadwood Reblooms School Cross Robin Sydney'>><<set $LifeSimulation.school.subphase to 'table_tease'>><</lanLink>><<promiscuityLabel 2>><br>
   <</if>>
