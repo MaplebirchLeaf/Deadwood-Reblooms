@@ -620,6 +620,7 @@ export default function preview(scene: string): string | undefined {
     'attendant',
     'sydney_templeWork'
   ];
+  if (scene === 'rentNote') keys.push('currentLoveInterest', 'arousal', 'trackedArousal', 'trauma', 'traumagain', 'sexStats', 'handholding', 'stressgain');
   if (scene === 'kylarStalk' || scene === 'kylarConfront')
     keys.push('molestationstart', 'stalk', 'stalk_end', 'feetuse', 'position', 'combatgoal', 'combat', 'enemyanger', 'feats', 'trauma', 'traumagain', 'stressgain');
   if (scene === 'canteen') keys.push('sexstart', 'consensual', 'speechDisable', 'corruptionEvent', 'worn', 'arousal', 'trackedArousal', 'sexStats', 'fame');
@@ -669,13 +670,15 @@ export default function preview(scene: string): string | undefined {
   const npcs = people.map(name => clone(C.npc[name]));
   Debug.start(
     scene.startsWith('lamb') ? 'LostLamb' : kylar ? 'Kylar' : bully ? 'Whitney' : home ? 'RobinHome' : scene === 'dream' ? 'RobinDream' : 'Robin',
-    rent
-      ? /^(?:Orphanage|Rent Pay|Deadwood Reblooms (?:Robin Pays Rent|Orphanage Buyout(?: Finish)?))$/
-      : uprising
-        ? /^(?:Deadwood Reblooms Robin Bailey (?:Reckoning|Fight(?: Finish)?)|Orphanage)$/
-        : kylar || bully
-          ? /^(?:Deadwood Reblooms (?:Kylar |Whitney |Lost Lamb |Deviancy Mirror Kylar)|Manor |Kylar |Whitney |Underground Cell Lock|Underground Robin Escape Orphanage|Prison Kylar|Street Kylar Stalk|School Rear Courtyard|School Front Courtyard)/
-          : /^(?:Deadwood Reblooms (?:Robin |Sydney |Sirris |Temple Confess |Shop Investment|Property |Finance Blackjack(?: Rules)?$)|Temple|Robin |Robin's|Sydney |Science |Canteen|School Library|Library Rental Counter|Balloon Stand|Lake|Asylum)/,
+    scene === 'rentNote'
+      ? /^(?:Deadwood Reblooms Robin Independent Note|Robin Romance|Robin Options)$/
+      : rent
+        ? /^(?:Orphanage|Rent Pay|Deadwood Reblooms (?:Robin Pays Rent|Orphanage Buyout(?: Finish)?))$/
+        : uprising
+          ? /^(?:Deadwood Reblooms Robin Bailey (?:Reckoning|Fight(?: Finish)?)|Orphanage)$/
+          : kylar || bully
+            ? /^(?:Deadwood Reblooms (?:Kylar |Whitney |Lost Lamb |Deviancy Mirror Kylar)|Manor |Kylar |Whitney |Underground Cell Lock|Underground Robin Escape Orphanage|Prison Kylar|Street Kylar Stalk|School Rear Courtyard|School Front Courtyard)/
+            : /^(?:Deadwood Reblooms (?:Robin |Sydney |Sirris |Temple Confess |Shop Investment|Property |Finance Blackjack(?: Rules)?$)|Temple|Robin |Robin's|Sydney |Science |Canteen|School Library|Library Rental Counter|Balloon Stand|Lake|Asylum)/,
     () => {
       if (scene === 'kylarStalk' && V.stalk && V.NPCList[0]?.fullDescription === 'Kylar') maplebirch.SugarCube.Wikifier.wikifyEval('<<endcombat>>');
       if (scene === 'canteen' && V.combat === 1 && V.NPCList[0]?.fullDescription === 'Sydney') maplebirch.SugarCube.Wikifier.wikifyEval('<<endcombat>>');
@@ -743,6 +746,14 @@ export default function preview(scene: string): string | undefined {
     V.Finance.real_estate.residents = { high: [scene === 'unease' ? 'Whitney' : 'Robin', 'Adrian'] };
     estate.visit('high');
     return 'Deadwood Reblooms Property Household';
+  }
+  if (scene === 'rentNote') {
+    partners();
+    V.Romance.robin.self_rent = true;
+    V.robin.locationOverride = { location: 'orphanage', during: [18, 19, 20] };
+    Memories.Robin.add('confessionNoteRead');
+    maplebirch.npc.memory('Robin').delete('deadwood-reblooms:friends');
+    return 'Deadwood Reblooms Robin Independent Note';
   }
   if (scene === 'plans') {
     maplebirch.SugarCube.Wikifier.wikifyEval('<<npc Robin>><<person1>>');
