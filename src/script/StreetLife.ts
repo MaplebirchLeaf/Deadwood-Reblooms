@@ -1,6 +1,5 @@
 import Shop from './StreetLife/Shop';
 import Combat from './StreetLife/Combat';
-import Grip from './StreetLife/Grip';
 import Grant from './StreetLife/Grant';
 
 export default function StreetLife(core: typeof maplebirch): void {
@@ -27,7 +26,6 @@ export default function StreetLife(core: typeof maplebirch): void {
   });
   Grant(core);
   Combat(core);
-  Grip(core);
   tool.addTo('Journal', 'deadwood-reblooms-street-journal');
   tool.addTo(
     'BeforeLinkZone',

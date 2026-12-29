@@ -1,5 +1,18 @@
+import Grip from './Grip';
+
 /** 服装由框架统一注册，穿戴效果与商店是否营业无关。 */
 export default function Clothes(core: typeof maplebirch): void {
+  // 美化选择器按顺序取第一张图。兼容图先于两套底图，玩家保存的顺序仍由选择器读入。
+  const packs = window.addonBeautySelectorAddon.getTypeOrder();
+  const goose = packs.findIndex(pack => pack.type === 'Fem Goose ImagePack');
+  const addon = packs.findIndex(pack => pack.type === 'Deadwood-Reblooms-Fem-Goose-Compilation');
+  const base = Math.min(
+    goose,
+    packs.findIndex(pack => pack.type === 'Deadwood-Reblooms-Images')
+  );
+  if (base >= 0 && addon > base) packs.splice(base, 0, ...packs.splice(addon, 1));
+
+  Grip(core);
   core.tool.onInit(() => {
     setup.shopDetails.weapon ??= {
       get name() {

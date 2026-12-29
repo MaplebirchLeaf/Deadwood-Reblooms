@@ -30,7 +30,7 @@ export default function Combat(core: typeof maplebirch): void {
       cond: () => !!weapons.attack(hand),
       display: () => {
         const weapon = weapons.held(hand)!;
-        return weapon.streetWeapon ? lanSwitch(`Fire ${weapon.name}`, `用${weapon.cn_name_cap}开火`) : lanSwitch(`Use ${weapon.name}`, `使用${weapon.cn_name_cap}`);
+        return weapons.guns[weapon.variable] ? lanSwitch(`Fire ${weapon.name}`, `用${weapon.cn_name_cap}开火`) : lanSwitch(`Use ${weapon.name}`, `使用${weapon.cn_name_cap}`);
       },
       value: () => `streetWeapon${hand}`,
       color: 'def',
@@ -40,7 +40,7 @@ export default function Combat(core: typeof maplebirch): void {
         const { rounds, shots, aim, crime } = attack;
         const warning = crime ? ' <<combatcrime "assault">>' : '';
         if (!shots) return (attack.weapon.variable === 'street_stunner' ? lanSwitch('Can free your other arm', '另一条手臂被抓时可用来挣脱') : lanSwitch('Melee attack', '近身攻击')) + warning;
-        const shared = hand === 'right' && V.leftaction === 'streetWeaponleft' && weapons.attack('left')?.weapon.streetWeapon?.ammo === attack.weapon.streetWeapon.ammo;
+        const shared = hand === 'right' && V.leftaction === 'streetWeaponleft' && weapons.attack('left')?.gun?.ammo === attack.gun.ammo;
         let hint = lanSwitch(`${rounds} left · Fires ${shared ? 'up to ' : ''}${shots} round${shots === 1 ? '' : 's'}`, `剩余 ${rounds} 发 · ${shared ? '最多' : ''}消耗 ${shots} 发`);
         if (shared) hint += lanSwitch(' (left hand fires first)', '（左手优先）');
         if (!V.settings.blindStatsEnabled) hint += lanSwitch(' · Damage ', ' · 伤害 ') + Number((aim * 100).toFixed(2)) + '%';
@@ -56,7 +56,8 @@ export default function Combat(core: typeof maplebirch): void {
       if (V.combat !== 1 || V.consensual !== 0 || V.position === 'stalk' || V.finish || T.combatend) return;
       for (const hand of hands) {
         const weapon = weapons.held(hand);
-        if (!weapon?.streetWeapon || V.StreetLife.ammo[weapon.streetWeapon.ammo] > 0) continue;
+        const gun = weapon && weapons.guns[weapon.variable];
+        if (!gun || V.StreetLife.ammo[gun.ammo] > 0) continue;
         const line = document.createElement('div');
         line.className = 'grey';
         line.textContent = lanSwitch(`${weapon.name_cap}: out of ammunition.`, `${weapon.cn_name_cap}没有子弹了。`);

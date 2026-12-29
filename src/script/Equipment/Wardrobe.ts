@@ -1,3 +1,4 @@
+import { contents } from '@/module/Equipment/Carry';
 import { isHand } from '@/module/Equipment/Hands';
 
 export default function Wardrobe(core: typeof maplebirch): void {
@@ -115,5 +116,5 @@ export default function Wardrobe(core: typeof maplebirch): void {
   }
 
   // 修理箱按白名单重新构造物品，保留送修书包里的东西。
-  core.tool.inject({ locationPassage: { 'Wardrobe Repair Crate Result': [{ src: '"inherited_attributes",', applyafter: ' "deadwood_reblooms_contents",', expected: 1 }] } });
+  core.tool.inject({ locationPassage: { 'Wardrobe Repair Crate Result': [{ src: '"inherited_attributes",', applyafter: ` "${contents}",`, expected: 1 }] } });
 }

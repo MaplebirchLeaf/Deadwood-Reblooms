@@ -30,6 +30,7 @@ export interface Bounty {
   stage: 'search' | 'identified' | 'pursuit' | 'fight' | 'willing' | 'escort' | 'wounded' | 'settlement' | 'failed';
   due: number;
   crew: boolean;
+  gunshot?: boolean;
 }
 
 const terms = maplebirch.yaml.load(yaml) as { hours: number; lead_percent: number; cases: Record<string, Notice> };
@@ -153,9 +154,11 @@ export default class Bounties {
     this.street.core.SugarCube.Wikifier.wikifyEval(`<<deadwood-reblooms-street-fight ${resist}>>`);
   }
 
-  public finish(caught: boolean, wounded: boolean): void {
+  public finish(caught: boolean): void {
     const job = V.StreetLife.bounty;
-    if (job?.stage === 'fight') job.stage = !caught ? 'failed' : wounded ? 'wounded' : 'escort';
+    if (job?.stage !== 'fight') return;
+    job.stage = !caught ? 'failed' : job.gunshot ? 'wounded' : 'escort';
+    delete job.gunshot;
   }
 
   // 到警局才交人，不给车辆另存乘客。同行时只用有空位的车，已载货的车照常跑自己的订单。

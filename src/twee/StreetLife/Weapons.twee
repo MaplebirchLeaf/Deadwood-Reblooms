@@ -24,7 +24,7 @@
   <!-- 框架按左、右手依次执行。每次重新检查目标和余弹，手枪与冲锋枪共用弹药。 -->
   <<set $_attack to maplebirch.get('StreetLife')?.weapons.attack(_args[0])>>
   <<if !$_attack>><<exit>><</if>>
-  <<set $_weapon to $_attack.weapon, $_npc to $_attack.npc, $_gun to $_weapon.streetWeapon, $_damage to 0>>
+  <<set $_weapon to $_attack.weapon, $_npc to $_attack.npc, $_gun to $_attack.gun, $_damage to 0>>
   <<if $_gun>>
     <<set $StreetLife.ammo[$_gun.ammo] -= $_attack.shots>>
     <<set $StreetLife.shooting to Math.min(1000, $StreetLife.shooting + 2 * $_attack.shots)>>
@@ -36,7 +36,7 @@
     <<set $_max to $enemyno gte 2 ? $_npc.healthmax : $enemyhealthmax>>
     <<set $_damage to ($_gun.damage + $_max * $_gun.damage_percent / 100) * $_attack.shots * $_attack.aim, $enemyanger += 30>>
     <<if $StreetLife.bounty?.stage is 'fight' and $_attack.index is 0 and $_npc.per is maplebirch.get('StreetLife').bounties.key>>
-      <<set $_npc.deadwoodGunshot to true>>
+      <<set $StreetLife.bounty.gunshot to true>>
     <</if>>
   <<elseif $_weapon.variable is 'street_stunner'>>
     <<set $_other to _args[0] is 'left' ? 'right' : 'left', $_grips to ['arms', $_other + 'arm']>>
@@ -57,7 +57,7 @@
       <<case 'street_machete'>><<lanSwitch 'You slash at your attacker with your machete.' '你挥起砍刀，劈向袭击者。'>>
       <<case 'street_riot_baton'>><<lanSwitch 'You swing the baton at your attacker.' '你挥起防暴警棍，打向袭击者。'>>
     <</switch>>
-    <<defiance $_weapon.streetMelee $_attack.index>>
+    <<defiance $_attack.power $_attack.index>>
   <</if>>
   <<if $_attack.crime>><<crimeUp $_attack.crime 'assault'>><</if>>
   <<if $_damage gt 0>>

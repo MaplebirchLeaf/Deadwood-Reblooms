@@ -1,4 +1,4 @@
-import yaml from '@/assets/StreetLife/ammunition.yaml';
+import yaml from '@/assets/StreetLife/weapons.yaml';
 import type StreetLife from '../StreetLife';
 
 interface Box {
@@ -8,8 +8,19 @@ interface Box {
   icon: string;
 }
 
+interface Gun {
+  ammo: string;
+  damage: number;
+  damage_percent: number;
+  shots: number;
+  crime: number;
+}
+
+const { guns, melee, ammo } = maplebirch.yaml.load(yaml) as { guns: Record<string, Gun>; melee: Record<string, number>; ammo: Record<string, Box> };
+
 export default class Weapons {
-  public readonly ammo = maplebirch.yaml.load(yaml) as Record<string, Box>;
+  public readonly guns = guns;
+  public readonly ammo = ammo;
 
   public constructor(private readonly street: StreetLife) {}
 
@@ -51,17 +62,18 @@ export default class Weapons {
     const target = this.target(hand);
     if (!target) return;
     const { index, npc } = target;
-    const gun = weapon.streetWeapon;
+    const gun = guns[weapon.variable];
     const undead = npc.fullDescription === 'Ivory Wraith' || ['deadwood_reblooms_ship_undead', 'deadwood_reblooms_harbour_ghost', 'deadwood_reblooms_coin_guard'].includes(npc.per ?? '');
     if (!gun) {
-      if (weapon.streetMelee > 0 || weapon.variable === 'street_stunner') return { weapon, index, npc, crime: undead ? 0 : weapon.streetMelee ? 100 : 50 };
+      const power = melee[weapon.variable];
+      if (power || weapon.variable === 'street_stunner') return { weapon, index, npc, power, crime: undead ? 0 : power ? 100 : 50 };
       return;
     }
     const rounds = V.StreetLife.ammo[gun.ammo];
     if (!(rounds > 0)) return;
     const shots = Math.min(gun.shots, rounds);
     const aim = Math.clamp(0.6 + Math.clamp((V.stat_shoot + V.StreetLife.shooting) / 1000, 0, 1) * 0.4 - Math.clamp(V.pain / 100, 0, 1) * 0.1, 0.6, 1);
-    return { weapon, index, npc, rounds, shots, aim, crime: undead ? 0 : gun.crime };
+    return { weapon, index, npc, gun, rounds, shots, aim, crime: undead ? 0 : gun.crime };
   }
 
   public afford(cost: number): boolean {

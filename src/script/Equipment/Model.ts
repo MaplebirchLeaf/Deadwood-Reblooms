@@ -24,8 +24,8 @@ export default function Model(core: typeof maplebirch): void {
       const original = setup.clothes.handheld[item.index];
       if (original?.name !== item.name) return;
       // 专用左手图随实物显示，关闭街头玩法也保留副手外观。
-      if (original.variable.startsWith('street_')) {
-        if (item.integrity > 0 && (!V.combat || V.leftarm === 0)) options.streetLeft = original.variable;
+      if (original.variable.startsWith('street_') || original.variable === 'virgo_spear') {
+        if (item.integrity > 0 && (!V.combat || V.leftarm === 0)) options.handLeft = original.variable === 'virgo_spear' && V.spear_vessel === 'held' ? 'virgo_spear/tarnished' : original.variable;
         return;
       }
       if (options.arm_right === 'none') return;
@@ -97,8 +97,8 @@ export default function Model(core: typeof maplebirch): void {
     const layers: CanvasLayerMap = {
       street_left: {
         animation: 'idle',
-        showfn: options => !!options.streetLeft && options.show_clothes && !options.hide_all && options.arm_left !== 'none',
-        srcfn: options => `img/clothes/handheld/${options.streetLeft}/left-${options.arm_left}.png`,
+        showfn: options => !!options.handLeft && options.show_clothes && !options.hide_all && options.arm_left !== 'none',
+        srcfn: options => `img/clothes/handheld/${options.handLeft}/left-${options.arm_left}.png`,
         zfn: options => (options.arm_left === 'cover' ? core.char.ZIndices.left_cover_arm : core.char.ZIndices.armsidle) - 0.1
       }
     };

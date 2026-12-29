@@ -1,3 +1,4 @@
+import { contents, loan } from '@/module/Equipment/Carry';
 import { isHand } from '@/module/Equipment/Hands';
 import source from '@/assets/Equipment/loans.yaml';
 
@@ -13,7 +14,7 @@ export default function Recovery(core: typeof maplebirch): void {
     function () {
       const [slot] = this.args;
       const place = loans[V.passage]?.[slot];
-      if (place) V.worn[slot].deadwood_reblooms_loan = place;
+      if (place) V.worn[slot][loan] = place;
     },
     ':storyinit'
   );
@@ -25,7 +26,7 @@ export default function Recovery(core: typeof maplebirch): void {
       const before = core.SugarCube.State.current!.variables.worn as typeof V.worn;
       for (const slot of Object.keys(loans[V.passage])) {
         const item = V.worn[slot];
-        if (item.deadwood_reblooms_loan || !item.index || item.index !== before[slot].index) continue;
+        if (item[loan] || !item.index || item.index !== before[slot].index) continue;
         item.integrity = before[slot].integrity;
         item.colour = before[slot].colour;
       }
@@ -54,6 +55,27 @@ export default function Recovery(core: typeof maplebirch): void {
     }
   });
 
+  // 原版脱下整套衣物会逐件复制到衣柜。只拦截本次正要归还的借物。
+  for (const name of ['generalUndress', 'carriedSend']) {
+    macro.wrap(
+      name,
+      function (next) {
+        const [place, slot] = this.args;
+        const outfit = name === 'generalUndress' ? V.worn : V.carried;
+        if (!outfit[slot]?.[loan] || !(place === 'wardrobe' || V.wardrobes[place])) return next();
+        const skip = setup.wardrobeSkip;
+        const start = skip.length;
+        for (const key in outfit) if (outfit[key][loan] === outfit[slot][loan]) skip.push(outfit[key].name);
+        try {
+          return next();
+        } finally {
+          skip.length = start;
+        }
+      },
+      ':storyinit'
+    );
+  }
+
   // 舞蹈室分件取回时，原版只按名字查找。穿回该地点的实物，整套换回时仍由原版收尾。
   macro.wrap(
     'storeloaditem',
@@ -78,7 +100,7 @@ export default function Recovery(core: typeof maplebirch): void {
         // 餐厅先把衣物脱到 carried，再取回原装。两个位置都只收走本次借物。
         if (stored && first && !mode) {
           for (const gear of [V.worn, V.carried]) {
-            if (gear[slot].deadwood_reblooms_loan === first) gear[slot] = clone(setup.clothes[slot][0]);
+            if (gear[slot][loan] === first) gear[slot] = clone(setup.clothes[slot][0]);
           }
         }
         if (!isHand(slot)) return next();
@@ -138,24 +160,32 @@ export default function Recovery(core: typeof maplebirch): void {
       const [slot] = this.args;
       // 试装结束、赠送气球和拆布只消耗眼前这一件，不动暂时放下的物品。
       if (removeWorn.has(V.passage)) this.args[2] = 'worn';
-      if (V.worn[slot]?.deadwood_reblooms_loan || V.carried[slot]?.deadwood_reblooms_loan) {
-        this.args[2] ??= V.worn[slot].deadwood_reblooms_loan ? 'worn' : 'carried';
-        T.noRebuy = true;
-      }
-      if (V.passage === 'Home Balloon' || V.passage === 'Bird Tower Look') T.noRebuy = true;
-      if (!isHand(slot)) return next();
       const worn = V.worn[slot];
       const carried = V.carried[slot];
+      if (worn?.[loan] || carried?.[loan]) this.args[2] ??= worn[loan] ? 'worn' : 'carried';
+      const ruin = () => {
+        const item = this.args[2] === 'carried' ? carried : worn;
+        if (!item?.[loan] && V.passage !== 'Home Balloon' && V.passage !== 'Bird Tower Look') return next();
+        const noRebuy = T.noRebuy;
+        T.noRebuy = true;
+        try {
+          return next();
+        } finally {
+          if (noRebuy === undefined) delete T.noRebuy;
+          else T.noRebuy = noRebuy;
+        }
+      };
+      if (!isHand(slot)) return ruin();
       if (hawk.passage.includes(V.passage) || this.contextHas(ctx => ctx.name === 'bind' || ctx.name === 'unbind')) this.args[2] = 'worn';
       if (this.contextHas(ctx => ctx.name === 'generalSteal')) {
         const strip = this.contextHas(ctx => ctx.name === 'generalSteal' && ctx.args[1] === 'strip');
         this.args[2] = strip && worn.index && !worn.cursed && !worn.type.includes('heavy') ? 'worn' : 'carried';
       }
-      const result = next();
+      const result = ruin();
       // 原版补购的是空包。只有原件确实离手，才把里面的物品各自送回衣柜。
       for (const item of [worn, carried]) {
         if (item === V.worn[slot] || item === V.carried[slot]) continue;
-        for (const piece of item.deadwood_reblooms_contents ?? []) if (piece) hands.return(piece);
+        for (const piece of item[contents] ?? []) if (piece) hands.return(piece);
         if (item.type.indexOf('fishing_rod') !== -1) delete V.fishing.currentBait;
       }
       if (slot === 'handheld_left') hands.collect();

@@ -1,6 +1,9 @@
 import type Hands from './Hands';
 import type { HandItem, HandSlot } from './Hands';
 
+export const contents = 'deadwood_reblooms_contents';
+export const loan = 'deadwood_reblooms_loan';
+
 type Compartment = 'pocket' | 'bag';
 type Slots = (CarriedItem | null)[];
 
@@ -8,9 +11,10 @@ interface CarriedItem extends HandItem {
   integrity: number;
   cursed?: number;
   temp?: number;
+  [loan]?: string;
   outfitPrimary?: unknown;
   outfitSecondary?: unknown;
-  deadwood_reblooms_contents?: Slots;
+  [contents]?: Slots;
 }
 
 export interface CarryState {
@@ -44,7 +48,7 @@ export default class Carry {
 
   public get room(): number {
     const bag = this.bag;
-    return bag ? this.size(bag) - (bag.deadwood_reblooms_contents?.filter(Boolean).length ?? 0) : 0;
+    return bag ? this.size(bag) - (bag[contents]?.filter(Boolean).length ?? 0) : 0;
   }
 
   public get visible(): boolean {
@@ -69,11 +73,11 @@ export default class Carry {
   // 书包跟着实物走，换包、入柜都不共用格子。只查物品自身的类型。
   public owns(type: string): boolean {
     const matches = (item: CarriedItem | null) => !!item && item.type.indexOf(type) !== -1;
-    return !!(V.Equipment?.pockets.some(matches) || this.bag?.deadwood_reblooms_contents?.some(matches));
+    return !!(V.Equipment?.pockets.some(matches) || this.bag?.[contents]?.some(matches));
   }
 
   public item(compartment: Compartment, index: number): CarriedItem | null {
-    const slots = compartment === 'pocket' ? V.Equipment?.pockets : this.bag?.deadwood_reblooms_contents;
+    const slots = compartment === 'pocket' ? V.Equipment?.pockets : this.bag?.[contents];
     return slots?.[index] ?? null;
   }
 
@@ -84,10 +88,11 @@ export default class Carry {
       model.holdPosition !== 'idle_both' &&
       !item.cursed &&
       !item.temp &&
+      !item[loan] &&
       !item.outfitPrimary &&
       !item.outfitSecondary &&
       !(fishing && item.type.indexOf('fishing_rod') !== -1) &&
-      !item.type.some(type => ['bookbag', 'event', 'asylum', 'prison'].includes(type))
+      !item.type.some(type => ['bookbag', 'event', 'asylum', 'prison', 'virgo_spear'].includes(type))
     );
   }
 
@@ -122,11 +127,12 @@ export default class Carry {
   public quick(hand: HandSlot, take = false) {
     const bag = this.bag;
     if (bag?.name !== 'tactical backpack' || bag.integrity <= 0 || V.worn[hand].index || V.carried[hand].index || this.restricted || !this.dressed) return;
-    const slots = bag.deadwood_reblooms_contents;
+    const slots = bag[contents];
     const item = slots?.[0];
     if (!item || item.integrity <= 0 || item.type.indexOf('weapon') === -1 || !this.stowable(item, false) || !this.held.prepare(item, hand)) return;
     if (!take) return item;
-    slots[0] = null;
+    if (slots.length === 1) delete bag[contents];
+    else slots[0] = null;
     this.held.hold(hand, item);
     window.resetClothingState(hand);
     this.held.refresh();
@@ -164,9 +170,13 @@ export default class Carry {
     if (!hand) return;
     const incoming = this.item(compartment, index) ?? clone(setup.clothes[hand][0]);
     const outgoing = V.worn[hand];
-    const slots = compartment === 'pocket' ? V.Equipment!.pockets : (this.bag!.deadwood_reblooms_contents ??= []);
+    const bag = compartment === 'bag' ? this.bag : undefined;
+    const slots = bag ? (bag[contents] ??= []) : V.Equipment!.pockets;
     while (slots.length < index) slots.push(null);
     slots[index] = outgoing.name === 'naked' ? null : outgoing;
+    // 保留中间的空位，避免战术包其他物品自动移到快取格。
+    while (slots.at(-1) === null) slots.pop();
+    if (bag && !slots.length) delete bag[contents];
     this.held.hold(hand, incoming);
     window.resetClothingState(hand);
     this.held.refresh();
