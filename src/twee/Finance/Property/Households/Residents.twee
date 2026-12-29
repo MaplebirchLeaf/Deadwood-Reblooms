@@ -1,6 +1,5 @@
 :: Deadwood Reblooms Property Household
-<<set _property to maplebirch.get("Finance").realEstate.current>>
-<<set _housemates to _property ? maplebirch.get('Finance').realEstate.residents.home(_property.id) : []>>
+<<set _estate to maplebirch.get('Finance').realEstate, _property to _estate.current, _housemates to _estate.household.home>>
 <<if _housemates.length isnot 2>>
   <<language>>
     <<option 'EN'>>
@@ -9,10 +8,15 @@
       你没能碰上两人都在的时候。
   <</language>><br><br>
 <<else>>
-  <<run maplebirch.get("Finance").realEstate.enter()>><<effects>>
+  <<run _estate.enter()>><<effects>>
+  <<if $nextPassage or $nextPassageCheck>>
+    <span id='next'><<lanLink ['Continue', '继续'] 'Deadwood Reblooms Property Home'>><</lanLink>></span><<nexttext>><<exit>>
+  <</if>>
   <<set _pair_ids to _housemates.map(profile => profile.id).sort()>>
-  <<set _pair to _pair_ids.join(':'), _conflict to maplebirch.get('Finance').realEstate.residents.refusal(_pair_ids, _property.id)>>
-  <<if _conflict>>
+  <<set _pair to _pair_ids.join(':'), _conflict to _estate.residents.refusal(_pair_ids, _property.id)>>
+  <<if _pair is 'Kylar:Sydney'>>
+    <<deadwood-reblooms-housemates _housemates[0].id _estate.residents.evening>><br><br>
+  <<elseif _conflict>>
     <<switch _pair>>
       <<case 'Adrian:Robin'>>
         <<lanSwitch 'Robin starts to sit beside you. Adrian looks up. “Oh. Sorry,” Robin says, getting up again. “I thought you were on your own.”' '罗宾挨着你坐下。阿德里安一抬头，罗宾又站了起来。“啊，对不起。我还以为就你一个人。”'>><br>
@@ -206,36 +210,13 @@
                     <</replace>>
                   <</lanLink>><br><br>
                 <</if>>
-              <<case 'Kylar:Robin' 'Kylar:Sydney'>>
-                <<if C.npc.Kylar.rage gte 60>>
-                  <<language>>
-                    <<option 'EN'>>
-                      Kylar pushes the chair back. "You said you wanted time with me." The key rattles against the tabletop. Before you can answer, Kylar leaves for the bedroom.
-                    <<option 'CN'>>
-                      凯拉尔猛地推开椅子。“你说过要陪我的。”钥匙磕在桌上。你还没来得及答话，卧室的门就合上了。
-                  <</language>><br><br>
-                  <<run maplebirch.get("Finance").realEstate.meetResident('Kylar', _property.id)>>
-                  <span class='teal'><<language>>
-                    <<option 'EN'>>
-                      Kylar has left the conversation. You can speak privately in the bedroom, or leave some space.
-                    <<option 'CN'>>
-                      凯拉尔已经退出这场谈话。你可以去卧室单独聊聊，也可以先留些空间。
-                  <</language>></span><br><br>
-                <<elseif _pair is 'Kylar:Robin'>>
-                  <<language>>
-                    <<option 'EN'>>
-                      "I wanted time with you," Kylar says, looking past Robin. Robin puts the blanket back and asks whether you would rather talk separately. You do not draw the chairs together.
-                    <<option 'CN'>>
-                      “我想和你单独待着。”凯拉尔说着，没有看罗宾。罗宾把毯子放回去，问你是不是更适合分别聊聊。你没有把椅子拉到一起。
-                  <</language>><br><br>
-                <<else>>
-                  <<language>>
-                    <<option 'EN'>>
-                      Sydney starts to answer, but Kylar shakes their head. "Not like this." Sydney closes the book and looks between you. "Then we'll leave it."
-                    <<option 'CN'>>
-                      悉尼刚要回答，凯拉尔便摇了摇头。“我不想这样。”悉尼合上书，看了看你们。“那就先放着吧。”
-                  <</language>><br><br>
-                <</if>>
+              <<case 'Kylar:Robin'>>
+                <<language>>
+                  <<option 'EN'>>
+                    "I wanted time with you," Kylar says, looking past Robin. Robin puts the blanket back and asks whether you would rather talk separately. You do not draw the chairs together.
+                  <<option 'CN'>>
+                    “我想和你单独待着。”凯拉尔说着，没有看罗宾。罗宾把毯子放回去，问你是不是更适合分别聊聊。你没有把椅子拉到一起。
+                <</language>><br><br>
               <<case 'Sydney:Whitney'>>
                 <<language>>
                   <<option 'EN'>>
@@ -292,12 +273,24 @@
     <</capture>>
   <</if>>
   <<for _resident range _housemates>>
-    <<capture _resident _property>>
-      <<socialiseicon>><<lanLink ['Talk privately with ' + (maplebirch.services.translator.get(_resident.id)?.EN ?? _resident.id), '单独和' + (maplebirch.services.translator.get(_resident.id)?.CN ?? _resident.id) + '聊聊'] 'Deadwood Reblooms Property Evening Together'>>
+    <<if !_estate.life.free(_resident.id, 20)>><<continue>><</if>>
+    <<set _suspicion to 0>>
+    <<if _pair is 'Kylar:Sydney' and _home_jealous>>
+      <<if _resident.id is 'Sydney' and C.npc.Kylar.rage lt 100>><<set _suspicion to 1>>
+      <<elseif _resident.id is 'Kylar' and C.npc.Kylar.rage gt 0>><<set _suspicion to -1>><</if>>
+    <</if>>
+    <<capture _resident _property _pair _suspicion>>
+      <<socialiseicon>><<lanLink ['Talk privately with ' + _resident.id + ' (0:20)', '单独和' + (maplebirch.services.translator.get(_resident.id)?.CN ?? _resident.id) + '聊聊 (0:20)'] 'Deadwood Reblooms Property Evening Together'>>
         <<if !$nextPassageCheck and !$eventforced and !$combat and !$possessed and !$replayScene and !$statFreeze and !$frozenValues
           and maplebirch.get('Finance').realEstate.current?.id is _property.id
           and maplebirch.get('Finance').realEstate.life.free(_resident.id, 20)
           and maplebirch.get('Finance').realEstate.meetResident(_resident.id, _property.id)>>
+          <<if _pair is 'Kylar:Sydney' and _estate.household.home.length is 2>>
+            <<set _witness to _resident.id is 'Kylar' ? 'Sydney' : 'Kylar'>>
+            <<if maplebirch.npc.memory(_witness).record('deadwood-reblooms:aside', _resident.id, _estate.residents.evening) and _suspicion>>
+              <<npcincr Kylar rage _suspicion>>
+            <</if>>
+          <</if>>
           <<pass 20>>
           <<if $nextPassageCheck or $eventforced or $combat or $possessed or $replayScene or $statFreeze or $frozenValues>>
             <<set $nextPassage to $nextPassage || 'Deadwood Reblooms Property Home'>>
@@ -305,7 +298,7 @@
         <<else>>
           <<set $nextPassage to $nextPassage || 'Deadwood Reblooms Property Home'>>
         <</if>>
-      <</lanLink>><br>
+      <</lanLink>><<if _suspicion gt 0>><<gksuspicion>><<elseif _suspicion lt 0>><<lksuspicion>><</if>><br>
     <</capture>>
   <</for>>
   <br>

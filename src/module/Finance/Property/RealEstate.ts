@@ -33,7 +33,7 @@ export interface RealEstateState {
   last_auction: AuctionRecord | null;
   residents: Record<PropertyId, string[]>;
   invitation: { name: string; origin: string } | null;
-  household_message: { name: string; result: Invitation | 'left'; refused_by: string | null; property?: string } | null;
+  household_message: { name: string; result: Invitation | 'left' | 'agreed' | 'moved'; refused_by: string | null; property?: string } | null;
   meeting_resident: string | null;
   daily_evening: string[];
   daily_night_wake: boolean;
@@ -130,6 +130,20 @@ class RealEstate {
           return { location, activity: location === 'deadwood_reblooms_home' && original!.activity === 'sleeping' ? 'sleeping' : 'visiting' };
         }
       );
+    if (!this.core.get('Romance')) {
+      // 日程按首条命中规则返回。只在同住改变地点时接管，其余交给后续规则。
+      let location: string;
+      this.core.npc.Schedule.get('Sydney')
+        .bind()
+        .when(
+          ({ original }) => {
+            if (!original || original.activity === 'mass' || original.activity === 'anguish') return false;
+            location = this.residents.location('Sydney', original.location);
+            return location !== original.location;
+          },
+          () => location
+        );
+    }
     this.core.on(':passagestart', ({ title }) => {
       const estate = V.Finance?.real_estate;
       if (!estate || V.replayScene || V.statFreeze || V.frozenValues) return;
@@ -215,7 +229,8 @@ class RealEstate {
     else if (Time.hour !== 23 && occupants.length < 2) resident = remaining[0];
     const others = remaining.filter(profile => profile !== resident);
     const useGuestRoom = property.rooms.guest && Time.hour !== 23;
-    return { home, bedroom: resident ? [resident] : [], guest: useGuestRoom ? others : [], common: useGuestRoom ? [] : others, kitchen };
+    const guest = useGuestRoom ? others.slice(-1) : [];
+    return { home, bedroom: resident ? [resident] : [], guest, common: others.filter(profile => !guest.includes(profile)), kitchen };
   }
 
   public meetResident(name: string, id: PropertyId): boolean {

@@ -1,59 +1,124 @@
 :: Deadwood Reblooms Household Agreement Widgets [widget]
-<!-- 面谈前后复用原版地点，不把十分钟讨论延伸到下一堂课或下一项职责。 -->
+<!-- 原版悉尼日程在当页的临时变量中，交谈跨时段后再查一次。 -->
 <<widget 'deadwood-reblooms-home-sharing-ready'>><<silently>>
-  <<set $_name to _args[0], $_origin to _args[2]>>
-  <<set _home_sharing_ready to maplebirch.get('Finance').realEstate.residents.canDiscuss($_name, _args[1])>>
-  <<if _home_sharing_ready>>
-    <<schooleffects>>
-    <<if $_name is 'Sydney'>>
-      <<sydneySchedule>>
-      <<set _home_sharing_ready to ($_origin is 'Temple Sydney' and _sydney_location is 'temple' and ['pray', 'quarters'].includes($sydney_templeWork))
-        or ($_origin is 'Library Rental Counter' and _sydney_location is 'library')
-        or ($_origin is 'English Classroom' and _sydney_location is 'rehearsal' and !$englishPlayLate)>>
-    <<else>>
-      <<set $_area to maplebirch.npc.Schedule.get('Kylar').location>>
-      <<set _home_sharing_ready to ({'Kylar Library': 'library', 'Kylar Courtyard': 'rear_courtyard', 'Kylar Park': 'park', 'English Classroom': 'english'})[$_origin] is $_area>>
+  <<set $_name to _args[0], $_origin to _args[1]>>
+  <<set _home_minutes to 0>>
+  <<if $_name is 'Sydney'>>
+    <<if !_sydney_location or _args[2]>><<sydneySchedule>><</if>>
+    <<if $_origin is 'Temple Sydney' and _sydney_location is 'temple' and ['pray', 'quarters'].includes($sydney_templeWork)>>
+      <<set _home_minutes to 60 - Time.minute>>
+    <<elseif $_origin is 'Library Rental Counter' and _sydney_location is 'library'>>
+      <<set $_closing to Time.hour lt 10 ? ($sydneyScience is 1 ? 9 : 10) * 60 : 16 * 60 + 41>>
+      <<set _home_minutes to $_closing - Time.hour * 60 - Time.minute>>
+    <<elseif $_origin is 'English Classroom' and _sydney_location is 'rehearsal' and !$englishPlayLate>>
+      <<set _home_minutes to (17 - Time.hour) * 60 - Time.minute>>
+    <</if>>
+  <<elseif $_name is 'Kylar'>>
+    <<set $_area to maplebirch.npc.Schedule.get('Kylar').location>>
+    <<if ({'Kylar Library': 'library', 'Kylar Courtyard': 'rear_courtyard', 'Kylar Park': 'park', 'English Classroom': 'english'})[$_origin] is $_area>>
+      <<set $_closing to $_area is 'park' ? 18 : Time.hour is 12 ? 13 : 17>>
+      <<set _home_minutes to ($_closing - Time.hour) * 60 - Time.minute>>
     <</if>>
   <</if>>
 <</silently>><</widget>>
 
-<!-- 特殊同住路线分别与本人面谈。原版特质不替另一位恋人作决定，也不开放三人亲密。 -->
 <<widget 'deadwood-reblooms-home-sharing'>>
-  <<set $_estate to maplebirch.get('Finance').realEstate, $_name to _args[0], $_home to _args[1], $_return to _args[2], $_origin to _args[3]>>
-  <<deadwood-reblooms-home-sharing-ready $_name $_home $_origin>>
-  <<if !_home_sharing_ready>><<exit>><</if>>
-  <<set $_living to $_estate.residents.town($_home).some(profile => profile.id === $_name)>>
-  <<if $_name is 'Sydney'>><<run statusCheck('Sydney')>><</if>>
-  <<if $_estate.managementFor($_home).sharing?.includes($_name)>>
-    <<capture $_name>><<language>>
-      <<option 'EN'>>
-        <<if $_name is 'Kylar'>>“Fine. Sydney can stay. I didn’t say I liked it.”<<elseif _sydneyStatus.includes('corrupt')>>“I agreed to share a house. You’ll have to tell Kylar where that ends.”<<else>>“I gave you my word. I’ll make sure Kylar knows that too.”<</if>>
-      <<option 'CN'>>
-        <<if $_name is 'Kylar'>>“行，悉尼可以住。我可没说我喜欢这样。”<<elseif _sydneyStatus.includes('corrupt')>>“我答应的是合住。还有什么能分，什么不能分，你去跟凯拉尔解释。”<<else>>“我既然答应你了，就会跟凯拉尔好好相处。”<</if>>
-    <</language>><</capture>><br><br>
-  <<else>>
-    <<capture $_living $_name>><<language>>
-      <<option 'EN'>>
-        <<if $_name is 'Kylar'>>
-          <<if C.npc.Kylar.rage gte 50>>“Sydney asked for the room next to yours, didn’t <<nnpc_he 'Sydney'>>? I knew it. Which side?”<<elseif $_living>>“You’re not moving me out for Sydney, are you?”<<else>>“You said I could live with you. You never said anything about Sydney.”<</if>>
-        <<else>>
-          <<if _sydneyStatus.includes('corrupt')>>“Does Kylar know? I’d rather not find out by having someone try my door at midnight.”<<else>>“I get up before dawn to pray. If Kylar sees me leaving your room at that hour... I’ll need my own.”<</if>>
+  <<set $_residents to maplebirch.get('Finance').realEstate.residents, $_name to _args[0], $_property to _args[1], $_origin to _args[2]>>
+  <<set $_home to $_property.id, $_address to lanSwitch($_property.name.EN, $_property.name.CN)>>
+  <<set $_agreed to $Finance.real_estate.management[$_home]?.sharing ?? []>>
+  <<if $_agreed.includes($_name) and !kylarStatus('Rage')>>
+    <<if $_agreed.length is 1>>
+      <span class='blue'><<= $_address>> · <<if $_name is 'Kylar'>><<lanSwitch 'Ask Sydney first' '还得问问悉尼'>><<else>><<lanSwitch 'Ask Kylar first' '还得问问凯拉尔'>><</if>></span><br>
+    <</if>>
+  <<elseif _home_minutes gt 10 and $_residents.canDiscuss($_name, $_home)>>
+    <<capture $_name $_home $_origin $_residents>>
+      <<icon 'property/household-agreement.png'>><<lanLink ['Discuss who sleeps where at ' + $_property.name.EN + ' (0:10)', '商量谁睡哪间房 · ' + $_property.name.CN + ' (0:10)'] $passage>>
+        <<if $_residents.canDiscuss($_name, $_home) and !$Finance.real_estate.management[$_home]?.sharing?.includes($_name)>>
+          <<pass 10>><<deadwood-reblooms-home-sharing-ready $_name $_origin true>>
+          <<if _home_minutes gt 0>><<run $_residents.agree($_name, $_home)>><</if>>
         <</if>>
-      <<option 'CN'>>
-        <<if $_name is 'Kylar'>>
-          <<if C.npc.Kylar.rage gte 50>>“悉尼要住你隔壁，对不对？我就知道。哪一边？”<<elseif $_living>>“你不会为了让悉尼搬进来，就赶我走吧？”<<else>>“你说让我跟你住。你可没提过悉尼。”<</if>>
-        <<else>>
-          <<if _sydneyStatus.includes('corrupt')>>“凯拉尔知道吗？我可不想等到半夜有人拧我的门把手，才知道你没说。”<<else>>“我天不亮就得起来祷告。要是让凯拉尔撞见我那时候从你房里出来……还是给我单独留一间吧。”<</if>>
-        <</if>>
-    <</language>><</capture>><br><br>
-    <<capture $_name $_home $_return $_origin>>
-      <<icon 'property/household-agreement.png'>><<lanLink ['Talk about who sleeps where (0:10)', '商量谁睡哪间房 (0:10)'] $_return>>
-        <<deadwood-reblooms-home-sharing-ready $_name $_home $_origin>>
-        <<if _home_sharing_ready and !maplebirch.get('Finance').realEstate.managementFor($_home).sharing?.includes($_name)>>
-          <<pass 10>><<deadwood-reblooms-home-sharing-ready $_name $_home $_origin>>
-          <<if _home_sharing_ready>><<run maplebirch.get('Finance').realEstate.residents.agree($_name, $_home)>><</if>>
-        <</if>>
-      <</lanLink>><br><br>
+      <</lanLink>><br>
     <</capture>>
+  <<elseif _args[3]>>
+    <span class='blue'><<= $_address>> · <<if !$kylar.stockholm or kylarStatus('Rage')>><<lanSwitch 'Kylar won’t share with Sydney' '凯拉尔不肯和悉尼同住'>><<elseif _home_minutes lte 10>><<lanSwitch 'No time to talk now' '来不及细谈了'>><<else>><<lanSwitch 'Discuss the rooms in private' '得找个空当单独谈谈'>><</if>></span><br>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-home-agreed'>>
+  <<set $_name to _args[0], $_home to _args[1], $_living to $Finance.real_estate.residents[$_home].includes($_name)>>
+  <<set $_both to $Finance.real_estate.management[$_home].sharing.length is 2>>
+  <<if $_name is 'Kylar'>>
+    <<if $_living>>
+      <<lanSwitch '“Would you mind if Sydney took the spare room?” you ask.' '“让悉尼住客房，行吗？”你问。'>>
+    <<else>>
+      <<lanSwitch '“Sydney lives there too,” you say. “You can have the spare room.”' '“悉尼也住那儿。”你说，“客房可以留给你。”'>>
+    <</if>><br>
+    <<if $_both>>
+      <<lanSwitch '“D-does Sydney know about me?”<br>“I’ve already asked. It’s fine.”' '“你跟悉、悉尼提过我了？”<br>“我问过了，悉尼同意了。”'>><br>
+    <</if>>
+    <<if $daily.kylar.libraryJealousy or Memories.Kylar.has('jealousOfSydney') or kylarStatus('Sus')>>
+      <<lanSwitch '“And which room will you be in?” Kylar asks. You point it out. “All right. You’ll still say goodnight to me, won’t you? <span class="purple">Even if Sydney’s there?</span>”' '“那你睡哪间？”你指给凯拉尔看。“好。你还会来跟我道晚安的，对吧？<span class="purple">就算悉尼也在？</span>”'>>
+    <<elseif $_living>>
+      <<lanSwitch '“I suppose so. Sydney used to come round all the time.” Kylar tugs on your sleeve. “I still get to sit next to you at breakfast, don’t I?”' '“也、也行。以前悉尼就常来我家。”凯拉尔拉了拉你的袖子。“早饭的时候，我还能坐你旁边吧？”'>>
+    <<else>>
+      <<lanSwitch '“So I’ll get to see you every morning?” Kylar smiles. “I get up early. I could make you breakfast. I, um. I could make enough for three.”' '“那每天早上都能见到你了？”凯拉尔笑了。“我起得早，可以给你做早饭。我、我可以做三份。”'>>
+    <</if>>
+  <<else>>
+    <<if $_living>>
+      <<lanSwitch '“How would you feel about Kylar moving in?” you ask.' '“要是凯拉尔也搬来，你觉得怎么样？”你问。'>>
+    <<else>>
+      <<lanSwitch '“Kylar’s already moved in,” you say. “There’s a spare room if you want it.”' '“凯拉尔已经搬进去了。”你说，“还空着一间客房，你想住吗？”'>>
+    <</if>><br>
+    <<if $_both>>
+      <<lanSwitch '“Have you asked Kylar?”<br>“Yes. We’ve been over the rooms.”' '“你问过凯拉尔了吗？”<br>“问过了，连住哪间都商量好了。”'>><br>
+    <</if>>
+    <<run statusCheck('Sydney')>>
+    <<if _sydneyStatus.includes('corrupt')>>
+      <<lanSwitch '“Fine by me. Tell Kylar I don’t take returns at home. Lunch is bad enough.”' '“我没意见。帮我跟凯拉尔说一声，还书去图书馆。午休都没得清静，回了家可得饶了我。”'>>
+    <<else>>
+      <<lanSwitch '“I’d like that.” Sydney hesitates. “I’ll have to get out of the habit of asking about overdue books whenever I see Kylar.”' '“好啊。”悉尼想了想。“不过我得改改了，不能一见到凯拉尔就催人还书。”'>>
+    <</if>>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-housemates'>>
+  <<run statusCheck('Sydney')>>
+  <<set $_kylar to maplebirch.npc.memory('Kylar').recall('deadwood-reblooms:aside')?.id is _args[1]>>
+  <<set $_sydney to maplebirch.npc.memory('Sydney').recall('deadwood-reblooms:aside')?.id is _args[1]>>
+  <<set _home_jealous to !$_kylar and !$_sydney and ($daily.kylar.libraryJealousy or Memories.Kylar.has('jealousOfSydney') or !kylarStatus('Calm'))>>
+  <<if kylarStatus('Rage')>>
+    <<lanSwitch '“Sydney, will you <span class="red">go away</span>?”<br>“Kylar.”<br>“Please,” Kylar adds through clenched teeth.' '“悉尼，你能不能<span class="red">走开</span>？”<br>“凯拉尔。”<br>“请。”凯拉尔从牙缝里挤出一个字。'>><br><br>
+    <<if $_kylar>>
+      <<lanSwitch '“You had your turn. I waited. How much longer do I have to wait?”<br>“All right, Kylar. Let go of my sleeve.”' '“刚才你们俩走了，我就一直等。还要我等多久？”<br>“好吧，凯拉尔。你先松开我的袖子。”'>>
+    <<else>>
+      <<lanSwitch 'Sydney puts the book down. “You could ask for a moment alone. I do know what that means.”' '悉尼把书放下。“你想单独待一会儿，直说就行了。我听得懂。”'>>
+    <</if>>
+  <<elseif $_kylar and $_sydney>>
+    <<lanSwitch '“Is it my turn again?” Kylar asks.<br>“I thought we were all staying this time.” Sydney looks at you. “We are, aren’t we?”' '“又轮到我了吗？”凯拉尔问。<br>“我还以为这回咱们三个能坐一会儿呢。”悉尼看向你。“可以吧？”'>>
+  <<elseif $_kylar>>
+    <<lanSwitch '“What were you talking about?” Kylar whispers.<br>“I’m right here, Kylar.”<br>“I know. T-that’s why I was whispering.”' '“刚才你们聊什么了？”凯拉尔小声问。<br>“凯拉尔，我还在这儿呢。”<br>“我知道。所、所以我才说得这么小声。”'>>
+  <<elseif $_sydney>>
+    <<lanSwitch '“I can give you a little longer,” Sydney offers.<br>“H-how much did you hear?”<br>“I saw you go out together, Kylar. I didn’t follow you.”' '“你们要是还没说完，我可以再等一会儿。”悉尼说。<br>“你、你听见了多少？”<br>“凯拉尔，我只看见你们一起出去了。又没跟过去。”'>>
+  <<elseif _home_jealous>>
+    <<lanSwitch 'Sydney leans across you to show Kylar a page. Kylar stares at the arm resting against yours.<br>“I c-can see it from here.”<br>“Can you? Then whose handwriting is that in the margin?”' '悉尼隔着你把书递给凯拉尔。凯拉尔盯着贴在你胳膊上的那只手。<br>“我、我坐这儿也看得见。”<br>“看得见？那你说说，书边上这行字是谁写的？”'>><br><br>
+    <<if _sydneyStatus.includes('corrupt')>>
+      <<lanSwitch '“D-don’t read it out!”<br>“I wasn’t going to.” Sydney grins. “You can do it.”' '“别、别念出来！”<br>“我没打算念呀。”悉尼笑了。“你来。”'>>
+    <<else>>
+      <<lanSwitch 'Kylar turns scarlet. Sydney hands over an eraser. “There’s more on the next page.”' '凯拉尔的脸红透了。悉尼递来一块橡皮。“下一页也有。”'>>
+    <</if>>
+  <<elseif maplebirch.npc.memory('Kylar').has('deadwood-reblooms:playmates')>>
+    <<lanSwitch 'Kylar deals three hands of cards.<br>“Are you letting me win?” Sydney asks.<br>“N-no!”<br>“Then you’d better stop showing me your hand.” Kylar pulls the cards in against <<nnpc_his "Kylar">> chest.' '凯拉尔把牌分成三份。<br>“你在让我吗？”悉尼问。<br>“我、我才没有！”<br>“那你可得藏好牌，别老让我看见。”凯拉尔赶紧把牌捂在胸口。'>>
+  <<elseif maplebirch.get('Romance') and $Romance.sydney.estate.kylar_talk is 'ask'>>
+    <<npcRemember 'Kylar' 'deadwood-reblooms:playmates'>>
+    <<lanSwitch '“Kylar, can I come over and play?”<br>Kylar blinks. “B-but you’re already here.”<br>“I know.” Sydney tries to keep a straight face.' '“凯拉尔，我能去你家玩吗？”<br>凯拉尔眨了眨眼。“可、可你已经在这儿了呀。”<br>“我知道。”悉尼努力忍着笑。'>><br><br>
+    <<lanSwitch '“You can,” Kylar says at last. “I mean, if you still want to.”<br>“I do.”' '“可以。”过了一会儿，凯拉尔才说。“我是说，要是你还想来的话。”<br>“我想啊。”'>>
+  <<elseif $sydneySeen?.includes('Kylar manor') or (maplebirch.get('Romance') and $Romance.sydney.estate.kylar_talk is 'walk')>>
+    <<npcRemember 'Kylar' 'deadwood-reblooms:playmates'>>
+    <<lanSwitch '“Do you remember when I stopped coming round?” Sydney asks.<br>Kylar nods.<br>“I did want to. I thought you ought to know.”' '“你还记得后来我不去你家玩了吗？”悉尼问。<br>凯拉尔点点头。<br>“其实我还想去的。我一直想跟你说一声。”'>><br><br>
+    <<lanSwitch 'Kylar rubs a thumb along the seam of the cushion. “I used to wait by the window.”' '凯拉尔用拇指搓着坐垫的缝线。“我那时候老趴在窗边等你。”'>>
+  <<elseif _args[0] is 'Kylar'>>
+    <<lanSwitch '“That’s my seat,” Kylar tells Sydney.<br>“You were over there a minute ago.”<br>“That was before.”<br>Sydney follows Kylar’s gaze to you. “Ah.”' '“你坐了我的位置。”凯拉尔说。<br>“可你刚才坐在那头呀。”<br>“刚才是刚才。”<br>悉尼顺着凯拉尔的目光看向你。“噢。”'>>
+  <<else>>
+    <<lanSwitch '“You can put your things on my shelf, Kylar.”<br>“A-all of them?”<br>Sydney glances at the pile by the door. “How about I clear another one?”' '“凯拉尔，你的东西可以搁我那层书架上。”<br>“都、都可以吗？”<br>悉尼看了看门边那一堆。“要不我再腾一层？”'>>
   <</if>>
 <</widget>>

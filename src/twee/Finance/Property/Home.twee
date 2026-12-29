@@ -41,12 +41,22 @@
     <<icon 'property/repair.png'>><<lanLink ['Inspect the worn fittings', '检查磨损的门窗'] 'Deadwood Reblooms Property Small Repair'>><</lanLink>><br>
   <</if>>
   <<set _household to _home_estate.household>>
+  <<set _home_pair to _household.home.map(profile => profile.id).sort().join(':')>>
+  <<set _rivals to _home_pair is 'Kylar:Sydney' and _household.common.length is 2>>
+  <<if _rivals>>
+    <<if _household.common[0].id is 'Kylar'>>
+      <<lanSwitch 'Kylar has saved you a seat on the sofa. Sydney lifts a pile of books off the cushion on your other side.' '凯拉尔在沙发上给你留了个座。悉尼把另一边坐垫上的书抱到了膝上。'>>
+    <<else>>
+      <<lanSwitch 'Sydney shifts along the sofa to make room for you. Kylar squeezes past the empty armchair to sit on your other side.' '悉尼往沙发那头挪了挪，给你腾出个位置。凯拉尔绕过空着的扶手椅，挤到你另一边。'>>
+    <</if>><br><br>
+  <</if>>
   <<for _resident range _household.common>>
     <<if _resident.id is 'Wren' and _sluice_scene>><<continue>><</if>>
     <<capture _resident _property _home_estate>>
       <<npc _resident.id>><<person1>>
-      <<= lanSwitch(_resident.evening.EN, _resident.evening.CN)>><br><br>
       <<deadwood-reblooms-banquet-followup _resident.id>>
+      <<if _rivals>><<continue>><</if>>
+      <<if !['Kylar', 'Sydney'].includes(_resident.id)>><<= lanSwitch(_resident.evening.EN, _resident.evening.CN)>><br><br><</if>>
       <<switch _resident.id>>
         <<case 'Robin'>>
           <<if C.npc.Robin.trauma gte 20>>
@@ -116,7 +126,7 @@
             <</language>>
           <</if>><br><br>
         <<case 'Kylar'>>
-          <<if C.npc.Kylar.rage gte 50>>
+          <<if kylarStatus('Rage')>>
             <<language>>
               <<option 'EN'>>
                 Kylar is waiting by the door, <<his>> eyes narrowing the moment you step inside. "<span class='red'>Where were you?</span> Who were you with?"
@@ -224,8 +234,7 @@
   <<for _resident range _household.common>>
     <<deadwood-reblooms-home-resident-spend _property.id _resident.id>>
   <</for>>
-  <<set _home_pair to _household.home.map(profile => profile.id).sort().join(':')>>
-  <<if _household.home.length is 2>>
+  <<if _household.home.length is 2 and _household.home.every(profile => _home_estate.life.free(profile.id, 20))>>
     <<socialiseicon>><<lanLink `_home_pair is 'Robin:Sydney' ? ['Ask Robin and Sydney to stay (0:20)', '请罗宾和悉尼留下 (0:20)'] : ['Invite both lovers to talk (0:20)', '请两位恋人一起聊聊 (0:20)']` 'Deadwood Reblooms Property Household'>><<pass 20>><</lanLink>><br>
   <</if>>
   <<deadwood-reblooms-company-suite-home>>

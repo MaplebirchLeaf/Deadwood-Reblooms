@@ -10,6 +10,7 @@ import Profiles, { type HouseholdProfile, type NightDialogue, type ResidentProfi
 export type Invitation = 'joined' | 'rekey' | 'resume' | 'full' | 'bed' | 'conflict';
 
 const minutes = home.resident_minutes;
+const housemates = ['Kylar', 'Sydney'];
 type Action = keyof typeof minutes;
 
 export default class Residents {
@@ -25,6 +26,7 @@ export default class Residents {
 
   public partner(name: string): boolean {
     if (Debug.testing('RobinHome') && ['Robin', 'Adrian', 'Whitney'].includes(name)) return true;
+    if (housemates.includes(name)) return window.isLoveInterest(name) && window.isPossibleLoveInterest(name);
     if (name === 'Adrian') return Debug.testing('Adrian') || (this.core.npc.memory('Adrian').has('romance') && window.isLoveInterest(name));
     if (name === 'Tsukihan' && (!this.core.get('MoreTransformations') || !V.MoreTransformations.shrine.home_invited)) return false;
     return window.isLoveInterest(name) || (name === 'Avery' && !!V.averyromance && !V.Finance?.company?.avery?.business_only);
@@ -133,9 +135,10 @@ export default class Residents {
   public prune(): void {
     for (const [id, names] of Object.entries(V.Finance.real_estate.residents)) {
       const members = this.members(id);
-      if (members.length === names.length) continue;
-      V.Finance.real_estate.residents[id] = members;
-      this.estate.managementFor(id).sharing = [];
+      const sharing = V.Finance.real_estate.management[id]?.sharing;
+      if (members.length !== names.length) V.Finance.real_estate.residents[id] = members;
+      // 另一人可能已经答应，却还没拿钥匙。分手后不能沿用那次答复。
+      if (sharing?.length && (members.length !== names.length || !V.kylar.stockholm || !housemates.every(name => this.partner(name)))) sharing.length = 0;
     }
   }
 
@@ -157,13 +160,12 @@ export default class Residents {
   }
 
   public canDiscuss(name: string, id: string): boolean {
-    if (!['Kylar', 'Sydney'].includes(name) || !this.available(name) || !V.kylar.stockholm || C.npc.Kylar.rage >= 60) return false;
+    if (!housemates.includes(name) || !this.available(name) || !V.kylar.stockholm || Invitations.conflict(housemates)) return false;
     if (V.combat || V.possessed || V.eventforced || V.statFreeze || V.replayScene || V.frozenValues || V.nextPassage || V.nextPassageCheck) return false;
     const property = this.estate.config(id);
     if (!property || !this.allows(id, name) || property.resident_capacity < 2 || !property.rooms.guest || !this.estate.furniture.doubleBed(id)) return false;
-    if (!['Kylar', 'Sydney'].every(npc => window.isLoveInterest(npc) && C.npc[npc]?.init === 1 && ['active', 'rescued'].includes(C.npc[npc].state))) return false;
-    const residents = this.members(id);
-    return residents.includes(name === 'Kylar' ? 'Sydney' : 'Kylar') || (residents.length === 1 && residents[0] === name);
+    const members = this.members(id);
+    return members.length === 1 && housemates.includes(members[0]) && housemates.every(npc => this.partner(npc) && C.npc[npc].init === 1 && ['active', 'rescued'].includes(C.npc[npc].state));
   }
 
   public agree(name: string, id: string): boolean {
@@ -171,13 +173,14 @@ export default class Residents {
     const sharing = (this.estate.managementFor(id).sharing ??= []);
     if (sharing.includes(name)) return false;
     sharing.push(name);
+    V.Finance.real_estate.household_message = { name, property: id, result: 'agreed', refused_by: null };
     return true;
   }
 
   public offer(name: string, id: string): { result: Invitation; refused_by: string | null } | undefined {
     const home = this.estate.config(id);
     if (!home || !V.Finance?.real_estate || !this.allows(id, name) || !this.partner(name)) return;
-    if ((name === 'Wren' || name === 'Kylar') && !this.available(name)) return;
+    if ((name === 'Wren' || housemates.includes(name)) && !this.available(name)) return;
     const guest = this.config.rural[name];
     const names = this.members(id);
     if (guest && !this.estate.rural.canAsk(guest)) return;
@@ -199,12 +202,14 @@ export default class Residents {
     if (!offer) return;
     const state = V.Finance.real_estate;
     const joining = offer.result === 'joined' || offer.result === 'rekey';
+    let moved = false;
     if (joining) {
-      for (const other of Object.keys(state.residents)) if (other !== id) this.remove(name, other);
+      for (const other of Object.keys(state.residents)) if (other !== id && this.remove(name, other)) moved = true;
       (state.residents[id] ??= []).push(name);
     }
     if (name === 'Remy' && (joining || offer.result === 'resume')) this.estate.rural.sluice.invite();
     state.household_message = { name, property: id, ...offer };
+    if (moved && housemates.includes(name)) state.household_message.result = 'moved';
     return offer.result;
   }
 
@@ -240,6 +245,11 @@ export default class Residents {
     );
     if (destination) residents[destination.id] = displaced;
     return destination;
+  }
+
+  /** 同一晚跨过午夜仍算一次。只记当面看见谁跟玩家离开。 */
+  public get evening(): string {
+    return this.estate.current?.id + ':' + Math.floor((Time.date.timeStamp - 6 * 3600) / 86400);
   }
 
   public welcome(name: string): LocalizedText {

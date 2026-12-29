@@ -215,6 +215,35 @@ export default class FinanceDebug {
   public start(test: string): string | undefined {
     Debug.stop();
     if (test.startsWith('sluice-')) return this.sluice(test);
+    if (test === 'kylar-first' || test === 'sydney-first') {
+      Debug.isolate('Finance', home, undefined, ['Kylar', 'Sydney']);
+      const first = test === 'kylar-first';
+      const { core, realEstate } = this.finance;
+      const day = new DateTime(Time.year, 6, 12, 23, 33);
+      Debug.date(day.addDays((4 - day.weekDay + 7) % 7));
+      core.SugarCube.Wikifier.wikifyEval('<<initnpc Kylar>><<initnpc Sydney>><<endevent>>');
+      Object.assign(V, { awareness: 1000, awarelevel: 3, sydneyromance: 1, stress: 0, englishPlay: 'none' });
+      Debug.partners('Kylar', 'Sydney');
+      V.kylar.romance = V.kylar.stockholm = true;
+      V.daily.kylar.libraryJealousy = false;
+      core.npc.memory('Kylar').delete('deadwood-reblooms:playmates');
+      V.kylar.searchingForPc = V.kylar.stalking.inProgress = false;
+      V.badEndStats = V.badEndStats.filter((entry: { source: string }) => entry.source !== 'Kylar Abduction');
+      V.daily.sydney.punish = 0;
+      Object.assign(C.npc.Kylar, { state: 'active', love: 72, rage: first ? 36 : 10 });
+      Object.assign(C.npc.Sydney, { state: 'active', love: 75, purity: first ? 0 : 80, corruption: first ? 60 : 0, lust: 0 });
+      for (const name of ['Kylar', 'Sydney']) core.npc.memory(name).delete('deadwood-reblooms:aside');
+      if (first) Memories.Kylar.add('jealousOfSydney');
+      else Memories.Kylar.delete('jealousOfSydney');
+      if (core.get('Romance')) V.Romance.sydney.estate.kylar_talk = first ? '' : 'ask';
+      const estate = (V.Finance.real_estate = structuredClone(defaults.real_estate));
+      estate.owned.danube = true;
+      estate.residents.danube = first ? ['Kylar', 'Sydney'] : ['Sydney', 'Kylar'];
+      realEstate.managementFor('danube').sharing = [...estate.residents.danube];
+      estate.outings.offer_day = Math.floor(Time.days);
+      realEstate.visit('danube');
+      return 'Deadwood Reblooms Property Home';
+    }
     if (test === 'kylar-home') {
       Debug.isolate('Finance', home);
       Time.setTime(21, 0);

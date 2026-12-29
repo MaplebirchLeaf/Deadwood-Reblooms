@@ -10,6 +10,9 @@ export default function RealEstate(maplebirch: typeof window.maplebirch): void {
     const wren = maplebirch.get('Romance')?.courtship.wren;
     if (wren?.free && wren.remaining >= 30) new maplebirch.SugarCube.Wikifier(this.output, "<<deadwood-reblooms-property-invitation-link 'Wren' 'Smuggler Pub Wren'>>");
   });
+  maplebirch.tool.macro.before('sydneyOptionsTalk', function () {
+    new maplebirch.SugarCube.Wikifier(this.output, '<<deadwood-reblooms-property-invitation-menu>>');
+  });
   const realEstate = maplebirch.get('Finance')!.realEstate;
   const mirrors = maplebirch.get('Breakthroughs')?.mirrors;
   for (const property of realEstate.properties) {
