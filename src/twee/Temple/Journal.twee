@@ -8,9 +8,11 @@
     <<set $_necklace to !$statFreeze and !$replayScene and $museumAntiques?.antiques?.antiqueivorynecklace>>
     <<set $_office to $Temple.necklace.known and ['talk', 'museum'].includes($_necklace)>>
     <<set $_plinth to $_necklace is 'found' and ($ivoryWraith.necklace.takenBy is 'pc' or $Temple.necklace.reclaimed)>>
-    <<if maplebirch.get('Temple').virgo.sworn>>
-      <li><<lanSwitch 'The watch will bring the spear to the old lime kiln. Take the path from the lake at dusk or at night.' '守卫会把维戈之矛送到旧石灰窑。黄昏或夜里从湖岸进林子。'>></li>
-    <<elseif !$Temple.virgo and maplebirch.get('Temple').virgo.eligible>>
+    <<if maplebirch.get('Temple').virgo.sworn and !$avery_fate>>
+      <li><<lanSwitch 'Keep the spear of Virgo to hand when the moon turns red.' '血月之夜，记得把维戈之矛带在身边。'>></li>
+    <<elseif maplebirch.get('Temple').virgo.sworn>>
+      <li><<lanSwitch 'Take the spear to the old lime kiln after dusk. The path starts at the lake.' '黄昏后带维戈之矛去旧石灰窑。小路在湖岸边。'>></li>
+    <<elseif !$Temple.virgo and $spear_vessel is 'temple' and maplebirch.get('Temple').virgo.eligible>>
       <li><<lanSwitch 'You can hear a bell beneath the cloister after dusk.' '入夜后，回廊的石板下传来铃声。'>></li>
     <</if>>
     <<if $_sing>>
@@ -106,9 +108,9 @@
                 <<if !$_clues.includes('den-found')>>
                   <<deadwood-reblooms-note 'Follow the cart tracks from the lake to the old lime kiln.' '顺着湖岸的车辙，去找林中的旧石灰窑。'>>
                 <<elseif !$_clues.includes('den-humans-cleared')>>
-                  <<deadwood-reblooms-note 'The cultists are guarding the prisoners at the old lime kiln. You could sneak past or fight them.' '邪教徒守着旧石灰窑里的俘虏。可以偷偷溜进去，也可以硬闯。'>>
+                  <<deadwood-reblooms-note 'Two people are watching the path to the kiln. The back door is unguarded.' '两个人守着通往窑口的小路。后门没人看守。'>>
                 <<elseif !$_clues.includes('den-tentacles-cleared')>>
-                  <<deadwood-reblooms-note 'Get past the altar to reach the people behind the bars.' '被关的人就在栅栏后面。得先想办法绕过祭坛。'>>
+                  <<deadwood-reblooms-note 'Put out the brazier by the altar to reach the prisoners.' '先熄灭祭坛旁的火盆，才能救出栅栏后的人。'>>
                 <<elseif !$_clues.includes('den-evacuated')>>
                   <<deadwood-reblooms-note 'The smoke is clearing. Lift the bar and let everyone out.' '烟散了，趁现在抬起门闩放人。'>>
                 <<else>>
@@ -118,7 +120,7 @@
                 <<if $_clues.includes('help') and !$_clues.includes('departed')>>
                   <<deadwood-reblooms-note 'Jordan has sent help. Meet the senior monk on the shore before going back to the hollow.' '约旦派了人来帮忙。回低地前，先去湖岸和那位老修士碰头。'>>
                 <</if>>
-                <<if !$_clues.includes('rescued') and ($_clues.includes('cultist-defeated') or $_clues.includes('cultist-spent') or $_clues.includes('cultist-retreated'))>>
+                <<if !$_clues.includes('rescued') and $_clues.includesAny('cultist-defeated', 'cultist-retreated')>>
                   <<deadwood-reblooms-note 'The way to the stone is clear. Untie the prisoner and lead them back to the shore.' '石台前已经没人挡路了。解开那人身上的绳子，带人回湖岸。'>>
                 <<elseif $_clues.includesAll('interrupt', 'evacuated')>>
                   <<deadwood-reblooms-note 'The prisoner is safe. Go back to the clearing by the lake to see what’s still there.' '获救的人已经有人照看了。回湖边那片空地看看还有什么。'>>
@@ -162,11 +164,11 @@
         </li>
       <</if>>
 
-      <<if $_rota.bishop is 'accepted'>>
+      <<if ['accepted', 'copied'].includes($_rota.bishop)>>
         <li>
-          <<if $_rota.bishop_checked>>
+          <<if $_rota.bishop is 'copied'>>
             <<lanSwitch 'Take the sealed copy to the bishop at the side door of the cloister after dusk.' '天黑后，把封好的抄本交给回廊侧门的主教。'>>
-          <<elseif !$_rota.archive.topics.includes('deliveries')>>
+          <<elseif !$_rota.archive.includes('deliveries')>>
             <<lanSwitch 'The bishop wants you to check the seal on the crate against the old delivery book in the scriptorium.' '主教想知道货箱上的封印和旧交货簿上的是不是同一个。去抄写室翻翻看。'>>
           <<elseif !$_rota.rewards.includes('crate')>>
             <<lanSwitch 'Tell Jordan the truth about the crate before making a copy for the bishop.' '先把货箱的事如实告诉约旦，再给主教抄一份。'>>

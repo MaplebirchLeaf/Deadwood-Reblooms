@@ -7,13 +7,13 @@
       <br><br>
       "Come now. A little help around the house was part of the invitation, and you accepted." <<He>> holds your gaze. "Our business arrangements haven't changed."
       <br><br>
-      "Tell me, what was it like living with Bailey?"
+      <<if maplebirch.get('DeadwoodReblooms').rent.evicted>>"I hope you’re not planning to throw me out of my own house."<<elseif $Finance.orphanage.avery_adoption_refused>>"You chose to come here. You’re free to leave."<<else>>"Tell me, what was it like living with Bailey?"<</if>>
     <<option 'CN'>>
       你告诉艾弗里，你没想到来做客还得做家务。<<He>>挑了挑眉。
       <br><br>
       “怎么？请你来之前我就说过，屋里的事总得帮点忙。是你答应的。”<<He>>看着你，“生意上的安排照旧。”
       <br><br>
-      “说起来，你以前跟着贝利住，过得怎么样？”
+      <<if maplebirch.get('DeadwoodReblooms').rent.evicted>>“你总不至于在我家里把我也赶出去吧？”<<elseif $Finance.orphanage.avery_adoption_refused>>“是你自己要来的。想走，随时都可以。”<<else>>“说起来，你以前跟着贝利住，过得怎么样？”<</if>>
   <</language>>
 <</widget>>
 
@@ -66,9 +66,11 @@
 <</widget>>
 
 <<widget 'deadwood-reblooms-avery-ceremony-link'>>
-  <<if maplebirch.get('Finance').company.ascension.canPropose>>
+  <<deadwood-reblooms-ascension-header>>
+  <<if _ascension.canPropose>>
     <<lanLink ['Ask about the guest list (0:05)', '问起宾客名单 (0:05)'] 'Deadwood Reblooms Company Ascension Proposal'>><<pass 5>><</lanLink>><br>
   <<elseif maplebirch.get('Finance').company.avery.ceremony>>
+    <<if _ascension.testimony>><<deadwood-reblooms-ascension-testimony>><</if>>
     <<linkreplace `lanSwitch('Ask Harper now', '现在就问哈珀')`>>
       <<language>>
         <<option 'EN'>>
@@ -295,8 +297,9 @@
   <span id="deadwood-reblooms-avery-programme">
     <<icon 'company/project-files.png'>><<lanLink `_avery_notes.papers_read ? ['Read the programme again', '再看一遍日程'] : ['Read the project files (0:15)', '查看工程文件 (0:15)']`>>
       <<if !$Finance.company.avery.papers_read>>
-        <<set $Finance.company.avery.papers_read to true>><<pass 15>><<run updateMoment()>>
+        <<set $Finance.company.avery.papers_read to true>><<pass 15>>
       <</if>>
+      <<run maplebirch.get('Finance').company.ascension.draft()>><<run updateMoment()>>
       <<replace '#deadwood-reblooms-avery-programme'>>
         <<wearProp 'papers'>>
         <<language>>
@@ -319,6 +322,9 @@
             <br><br>
             “这张就给你吧。”职员说，“想看图纸的话，麋鹿街的工地外面贴着呢。”
         <</language>>
+        <<if $Finance.company.ascension.jordan_account is 'drafted'>>
+          <br><br><<lanSwitch 'A pass for the goods lift is stapled to the programme. The night porter has drawn a little bell after the signature.' '日程表上钉着一张货梯通行证。夜班门房在签名的末尾画了个小铃铛。'>>
+        <</if>>
       <</replace>>
     <</lanLink>>
   </span><br>

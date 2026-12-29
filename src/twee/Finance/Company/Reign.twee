@@ -1,0 +1,158 @@
+:: Deadwood Reblooms Company Reign Widgets [widget]
+<<widget 'deadwood-reblooms-reign-header'>>
+  <<deadwood-reblooms-company-header>>
+  <<set _host to _company.ascension.reign, _supper to _company_state.ascension.reign>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-reign-leave'>>
+  <<if _supper.response and _host.tonight>>
+    <<getouticon>><<lanLink ['Send your guest home', '送客人回家'] 'Elk Street'>><<run maplebirch.get('Finance').company.ascension.reign.close(false)>><<endevent>><</lanLink>><br>
+  <<else>>
+    <<getouticon>><<lanLink ['Leave', '离开'] 'Elk Street'>><<endevent>><</lanLink>><br>
+  <</if>>
+<</widget>>
+
+:: Deadwood Reblooms Company Reign Invitation
+<<deadwood-reblooms-reign-header>>
+<<if !_host.open or !_company.open or !_company.available or !_company_state.office>>
+  <<deadwood-reblooms-company-return>><<exit>>
+<</if>>
+<<if _supper.guest>>
+  <<if _supper.guest is 'volunteer'>>
+    <<lanSwitch 'A photograph has arrived from the manor. Your guest is wearing a fox mask. On the back, in a neat hand, “Will I be allowed to keep it?”' '庄园送来一张照片。你请的客人戴着狐狸面具。背面有一行工整的小字。“这副面具能送给我吗？”'>>
+  <<else>>
+    <<lanSwitch 'The house on Danube Street has sent you a pawn ticket. It’s for a wedding ring. They’ve written the owner’s name on your invitation.' '多瑙河街那户人家寄来一张当票，当的是一枚婚戒。请柬上已经填好了戒指主人的名字。'>>
+  <</if>><br>
+  <<lanSwitch 'A car will bring your guest to <span class="gold">Elk Street</span> on the night of the blood moon.' '血月那晚，会有车把客人送到<span class="gold">麋鹿街</span>。'>><br><br>
+  <<lanLink ['Withdraw the invitation', '撤回邀请'] 'Deadwood Reblooms Company Office'>><<run maplebirch.get('Finance').company.ascension.reign.invite('')>><</lanLink>><br>
+<<else>>
+  <<language>>
+    <<option 'EN'>>
+      A black envelope is waiting on your desk. There’s a trace of red pollen on the flap.<br><br>
+      <i>Night Raven,<br>
+      <<if _supper.count>>Your last guest made quite an impression. I trust you can find us another.<<else>>You had the best view at the opening. It seems only fair that you should offer someone else the opportunity.<</if>> Bring one guest to the top floor when the moon turns red. I shall provide the flowers.<br>
+      High Elk</i><br><br>
+      Two cards fall out. A servant at the manor on the moor would like you to introduce them to the Children. “Nine years I’ve worn a rat mask. Just once I’d like to go in through the front door.”<br>
+      The other card is a menu from a house on Danube Street. Someone has pencilled a name and a sum beside <i>pudding</i>.
+    <<option 'CN'>>
+      桌上放着一个黑信封，封口沾了些红色花粉。<br><br>
+      <i>夜渡鸦，<br>
+      <<if _supper.count>>上回那位客人，大家至今还常提起。想必你还能再找一位。<<else>>开幕那晚，数你看得最清楚。这回也该让旁人见识见识了。<</if>>月色转红那晚，请携一位宾客到顶楼来。花由我备下。<br>
+      高麋鹿</i><br><br>
+      两张卡片掉了出来。荒原上那座庄园里有个侍者，想请你引荐加入奥利加之子。“老鼠面具我戴了九年。哪怕就一回，我也想走正门进去。”<br>
+      另一张是多瑙河街一户人家的菜单。有人在<i>甜点</i>旁边用铅笔写了个名字和一笔欠款。
+  <</language>><br>
+  <<if maplebirch.get('DeadwoodReblooms').rent.evicted>>
+    <<lanSwitch 'Bailey’s name has been crossed out. The house now takes bookings direct.' '贝利的名字被划掉了。那户人家现在自己接生意。'>>
+  <<else>>
+    <<lanSwitch 'For enquiries, you’re to ring Bailey.' '底下还注了一行，有事请致电贝利。'>>
+  <</if>><br><br>
+  <<lanLink ['Sponsor the servant', '替侍者引荐'] $passage>><<run maplebirch.get('Finance').company.ascension.reign.invite('volunteer')>><</lanLink>><br>
+  <<lanLink ['Send for the debtor', '叫他们把欠债人送来'] $passage>><<run maplebirch.get('Finance').company.ascension.reign.invite('debtor')>><</lanLink>><br>
+<</if>>
+<<deadwood-reblooms-company-return>>
+
+:: Deadwood Reblooms Company Reign Doors
+<<deadwood-reblooms-reign-header>>
+<<if !_host.tonight>><<deadwood-reblooms-reign-leave>><<exit>><</if>>
+<<if _host.watched and !_supper.response>>
+  <<lanSwitch 'The protesters from the temple stand well clear of the photographers. A pair in plain clothes are watching the service entrance.' '神殿来抗议的那群人站得离记者远远的。还有两个穿便服的，守着后门。'>><br>
+  <<if _supper.guest is 'debtor'>>
+    <<lanSwitch 'One of them is holding a missing person poster. You look from the photograph to your guest getting out of the car. A match.' '其中一人拿着一张寻人启事。你看看照片，又看看刚下车的客人。是同一个人。'>>
+  <<elseif _supper.count>>
+    <<lanSwitch 'One of them is asking the doorman if he remembers the last guest you brought here.' '其中一人正向门童打听，上回跟你一道来的客人长什么样。'>>
+  <<else>>
+    <<lanSwitch 'One of them is copying the names on the passes issued for the goods lift.' '其中一人正抄下货梯通行证上的名字。'>>
+  <</if>><br><br>
+  <<if maplebirch.get('Finance').politics.canCover>>
+    <<lanLink ['Call in a favour from Quinn', '请奎恩出面'] $passage>><<run maplebirch.get('Finance').company.ascension.reign.respond('mayor')>><</lanLink>><br>
+  <<elseif _host.hire>>
+    <<lanLink ['Hire a protester', '雇人搅局'] $passage>><<run maplebirch.get('Finance').company.ascension.reign.respond('hire')>><</lanLink>> - <<deadwood-reblooms-finance-money _company.terms.ascension.actor_fee>><br>
+  <</if>>
+  <<if $temple_rank is 'priest'>>
+    <<lanLink ['Send them to the wrong door', '把他们支到另一扇门'] $passage>>
+      <<if maplebirch.get('Finance').company.ascension.reign.respond('priest')>><<grace -20>><</if>>
+    <</lanLink>><<lgrace>><br>
+  <</if>>
+  <<lanLink ['Walk past the cameras', '径直走过去'] $passage>>
+    <<if maplebirch.get('Finance').company.ascension.reign.respond('ignore')>><<famegood -10>><<stress 12>><</if>>
+  <</lanLink>><<gstress>><br><br>
+<<else>>
+  <<switch _supper.response>>
+    <<case 'hire'>>
+      <<lanSwitch '“A pillar of fire!” The cameras swing round. You slip past while a guard wrestles your hireling to the ground.' '“一道火柱！”镜头齐刷刷转了过去。趁保安把你雇来的人按倒在地，你溜进了大厅。'>>
+    <<case 'mayor'>>
+      <<lanSwitch 'A call from the mayor’s office. A fire officer ushers the protesters away from the exits.' '市长办公室来了通电话。消防员随即把守在出口的人请走了。'>>
+    <<case 'priest'>>
+      <<lanSwitch '“Thank you, <<sister>>.” One of them even holds the door for you on the way out.' '“多谢，<<sister>>。”他们走的时候，还有人替你扶着门。'>>
+    <<case 'ignore'>>
+      <<lanSwitch 'A flash catches your face. Someone calls out your name.' '闪光灯照亮了你的脸。有人喊出了你的名字。'>>
+    <<default>>
+      <<lanSwitch 'The staff make way for you. The last party of seven is already on its way up.' '侍者给你让开一条路。最后七位宾客已经上楼了。'>>
+  <</switch>><br><br>
+  <<if _supper.guest is 'debtor'>>
+    <<lanSwitch 'Your guest is old enough to be your parent. “They said I could have my ring back. I just have to do a shift in the kitchen.” The lift attendant hands over a fox mask.' '你的客人年纪都够当你长辈了。“他们说只要在厨房帮一晚忙，就把戒指还我。”电梯工递来一副狐狸面具。'>>
+  <<else>>
+    <<lanSwitch 'The servant lifts the fox mask. “Do you think they’ll recognise me without the whiskers?”' '侍者掀起狐狸面具。“你说，少了那几根鼠须，他们还认得我吗？”'>>
+  <</if>><br><br>
+  <<lanLink ['Take your guest upstairs', '带客人上楼'] 'Deadwood Reblooms Company Reign Table'>><</lanLink>><br><br>
+<</if>>
+<<deadwood-reblooms-reign-leave>>
+
+:: Deadwood Reblooms Company Reign Table
+<<deadwood-reblooms-reign-header>>
+<<if !_host.tonight or (_host.watched and !_supper.response)>><<deadwood-reblooms-reign-leave>><<exit>><</if>>
+<<language>>
+  <<option 'EN'>>
+    Avery’s desk has been pushed up against the windows. The silver fox takes your guest by the elbow and leads the way to the table under the skylight. A ring of antlers dips as you pass.<br><br>
+    “Your guest, Night Raven.” Remy offers you the silver knife, hilt first. “Your privilege.”<br>
+    <<if _supper.guest is 'debtor'>>“Where’s the kitchen?” The fox looks back at you. Harper puts a finger to the lips of the mask.<<else>>The servant pulls up a chair. Harper quietly slides it out of reach. “You’ll want to stand for this.”<</if>><br><br>
+    The chanting begins. A sliver of red light runs down the blade. You tilt it. <span class='purple'>The cut hangs in the air.</span> On the other side you see a familiar table, a fox, and yourself on your knees.<br>
+    Avery’s voice, very close to your ear. “Don’t look down.”
+  <<option 'CN'>>
+    艾弗里的办公桌被推到了窗边。银狐挽起客人的胳膊，把人领到天窗下的长桌旁。你走过时，一圈鹿角纷纷低了下去。<br><br>
+    “夜渡鸦，人是你带来的。”雷米把银刀递给你，刀柄朝外。“请吧。”<br>
+    <<if _supper.guest is 'debtor'>>“厨房在哪儿？”狐狸回头望着你。哈珀竖起手指，抵在面具的嘴唇上。<<else>>侍者拉过一把椅子。哈珀悄悄把椅子推远。“还是站着看得清楚。”<</if>><br><br>
+    唱诵声响起来了。一线红光沿着刀刃淌下。你把刀一偏，<span class='purple'>那道口子还留在半空。</span>缝那头也有一张长桌，一只狐狸。你看见自己跪在桌边。<br>
+    艾弗里在你耳边说：“别往下看。”
+<</language>><br><br>
+<<set _coerced to _supper.guest is 'debtor'>>
+<<lanLink ['Draw the knife across the gap', '挥刀划开裂口'] 'Deadwood Reblooms Company Reign Flowers'>>
+  <<if maplebirch.get('Finance').company.ascension.reign.close(true)>>
+    <<world_corruption 'hard' 1>><<awareness 6>><<famegood -10>>
+    <<if _coerced>><<crimeUp 500 'coercion'>><</if>>
+  <</if>>
+<</lanLink>><<gawareness>><<if _coerced>><<crime 'coercion'>><</if>><br>
+<<lanLink ['Turn the knife on the mask', '挑断面具的系带'] 'Deadwood Reblooms Company Reign Release'>>
+  <<if maplebirch.get('Finance').company.ascension.reign.close(false)>><<famegood 6>><<npcincr Remy love -5>><</if>>
+<</lanLink>><br>
+<<set _virgo to maplebirch.get('Temple')?.virgo>>
+<<if _virgo?.sworn and _virgo.spear.hand>>
+  <br><<lanSwitch 'A bell tolls. For an instant you can see the slab at the lime kiln through the cut.' '一声铃响。透过裂口，你看见了旧石灰窑的那块石板。'>><br>
+  <<icon 'temple/lime-kiln.png'>><<lanLink ['Free the guest and head for the lake (0:40)', '放人，赶往湖岸 (0:40)'] 'Lake Shore'>>
+    <<if maplebirch.get('Finance').company.ascension.reign.close(false)>><<endevent>><<pass 40>><</if>>
+  <</lanLink>><br>
+  <<if Time.hour gte 3 and Time.hour lt 12>>
+    <<lanSwitch 'If dawn catches you on the road, the path will open again at dusk.' '路上要是天亮了，得等到黄昏才能再进林子。'>><br>
+  <</if>>
+<<elseif _virgo?.eligible and ($Temple.virgo or $spear_vessel is 'held')>>
+  <br><<lanSwitch 'You see the kiln through the cut. The knife bends against the slab. You need the spear of Virgo.' '裂口里映出了旧石灰窑。刀刃抵上石板，弯了。得带上维戈之矛。'>><br>
+<<elseif _virgo?.eligible and $spear_vessel is 'temple' and !$Temple.virgo>>
+  <br><<lanSwitch 'The sound of a bell cuts through the chanting. You remember the three clerics carrying the spear down the steps.' '唱诵声中传来一声铃响。你想起那三个教士，想起他们拿着长矛走下楼梯的背影。'>><br>
+  <<templeicon 'cloister'>><<lanLink ['Free the guest and go to the cloister (0:15)', '放人，赶往神殿回廊 (0:15)'] 'Temple Cloister'>>
+    <<if maplebirch.get('Finance').company.ascension.reign.close(false)>><<endevent>><<pass 15>><</if>>
+  <</lanLink>><br>
+<</if>>
+
+:: Deadwood Reblooms Company Reign Flowers
+<<deadwood-reblooms-reign-header>>
+<<lanSwitch 'A flash of white. You blink. There’s an empty place where the fox stood. The elks are coming up to shake your hand, one after the other.' '白光一闪。等你睁开眼，狐狸站过的地方已经空了。麋鹿们挨个走上前来，跟你握手。'>><br><br>
+<<lanSwitch '“For the lucky one.” Remy lowers a wreath of blood-red flowers onto your head. A petal falls. It lands the wrong way up, pressed flat against the skylight.' '“献给今晚的幸运儿。”雷米把一顶血红的花冠戴在你头上。一片花瓣从你额前飘落。你抬头一看，它正贴在天窗上。'>><br>
+<<if _supper.count gt 1>><<lanSwitch 'Harper reaches for your wrist. “Same as last time?”' '哈珀伸手握住你的手腕。“跟上回一样？”'>><<else>><<lanSwitch 'You look down at the knife. It’s clean.' '你低头看了看刀。刀刃上一滴血也没有。'>><</if>><br><br>
+<<deadwood-reblooms-reign-leave>>
+
+:: Deadwood Reblooms Company Reign Release
+<<deadwood-reblooms-reign-header>>
+<<lanSwitch 'The mask slips off. “Run.” Your guest needs no telling twice. For a moment the chanting falters. The cut in the air snaps shut.' '面具从客人脸上滑了下来。“快跑。”客人拔腿就跑。唱诵声一乱，半空的裂口合上了。'>><br><br>
+<<lanSwitch 'Remy holds out a hand for the knife. “I believe you’ve misunderstood the invitation.”' '雷米伸手要刀。“看来你没读懂请柬。”'>><br><br>
+<<deadwood-reblooms-reign-leave>>

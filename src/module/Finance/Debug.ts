@@ -513,6 +513,43 @@ export default class FinanceDebug {
     state.shareholders.funded_stages = shareholders.terms.tower_stages.map(part => part.stage);
     state.ascension.prepared_day = day - 1;
     if (test !== 'ritual-blind') state.ascension.clues = ['road', 'bank', 'equipment'];
+    const temple = this.finance.core.get('Temple');
+    if (test === 'ritual-jordan' && temple) {
+      V.Temple = clone(temple.defaults.state);
+      Time.setTime(10, 0);
+      Wikifier.wikifyEval('<<initnpc "Jordan">><<endevent>><<clotheson>><<dry_full>>');
+      Object.assign(V, { temple_rank: 'monk', temple_entrance: 1, temple_cloister_progress: 1, stress: 0, exposed: 0, eventforced: 0 });
+      V.daily.jordan.leftAfterRitualReport = false;
+      Object.assign(V.Temple.duties, { enrolled: true, bishop: 'refused', rewards: ['echo', 'roots', 'crate'] });
+      state.avery.papers_read = true;
+      state.ascension.clues.push('freight');
+      return 'Deadwood Reblooms Temple Office';
+    }
+    if (test === 'ritual-signature') state.ascension.jordan_account = 'sealed';
+    if (test === 'ritual-invite' || test === 'ritual-reign') {
+      const { year, month, day: date, lastDayOfMonth } = Time.date;
+      const opening = new DateTime(year, month, date);
+      if (test === 'ritual-invite') Debug.date(opening.addDays((9 - opening.weekDay) % 7).addHours(10));
+      else Debug.date(new DateTime(year, month, lastDayOfMonth).addHours(21));
+      Object.assign(V, { id: 1, stress: 0, pain: 0, exposed: 0, avery_fate: 'ascended', auriga_scar: 1, grace: 80, eventskip: 1, eventforced: 0, money: 60000 });
+      Wikifier.wikifyEval('<<initnpc "Quinn">><<endevent>><<clotheson>><<dry_full>>');
+      C.npc.Quinn.state = 'active';
+      V.Finance.politics.quinn_favours = 1;
+      state.ascension.stage = 'recognized';
+      if (temple) {
+        V.Temple = clone(temple.defaults.state);
+        Object.assign(V, { temple_rank: 'priest', spear_vessel: 'temple', temple_entrance: 1, temple_cloister_progress: 1 });
+        V.Temple.virgo = 'watch';
+        V.Temple.duties.rewards = ['echo', 'roots', 'crate', 'ritual'];
+        V.Temple.duties.enrolled = true;
+        temple.virgo.spear.return();
+        Wikifier.wikifyEval('<<generalUndress "wardrobe" "handheld">>');
+        temple.virgo.spear.take();
+      }
+      if (test === 'ritual-invite') return 'Deadwood Reblooms Company Reign Invitation';
+      state.ascension.reign.guest = 'debtor';
+      return 'Deadwood Reblooms Company Reign Doors';
+    }
     if (['ritual-freight', 'ritual-bailey', 'ritual-harper', 'ritual-still'].includes(test)) {
       const { industry } = this.finance;
       Time.setTime(11, 0);

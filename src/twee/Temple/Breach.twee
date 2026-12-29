@@ -1,0 +1,183 @@
+:: Deadwood Reblooms Temple Virgo Battle Widgets [widget]
+<<widget 'deadwood-reblooms-virgo-strike'>>
+  <<if _args[0] is maplebirch.get('Temple').virgo.hand>>
+    <<set $_pierced to maplebirch.get('Temple').virgo.strike()>>
+    <<if $_pierced gt 0>>
+      <<if $enemytype is 'tentacles'>>
+        <<tentacle_record 'damage' $_pierced null 'settled'>>
+        <<lanSwitch 'You pin a tendril to the ground. It twists round the blade.' '你把一根触手钉在地上。它扭动着缠上矛尖。'>>
+      <<else>>
+        <<set _thedamage to $_pierced>>
+        <<if $enemyno gte 2>><<npcdamage>><</if>>
+        <<set $enemyhealth -= _thedamage>>
+        <<lanSwitch 'You catch a mask with the butt of the spear. Porcelain shatters.' '你抡起矛杆，砸碎了一张瓷面具。'>>
+      <</if>><br>
+    <</if>>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-virgo-roots'>>
+  <<switch maplebirch.get('Temple').virgo.mend(_args[0])>>
+    <<case 'sealed'>><<lanSwitch 'The cut starts to knit shut. <span class="gold">The seal over your heart burns</span> and the edges curl apart.' '触手上的伤口刚要合拢，<span class="gold">心口的圣印一热</span>，伤口又裂开了。'>><br>
+    <<case 'regrow'>><span class='purple'><<lanSwitch 'The cut knits shut.' '触手上的伤口愈合了。'>></span><br>
+  <</switch>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-virgo-start'>>
+  <<if !$combat and maplebirch.get('Temple').virgo.sworn and maplebirch.get('Temple').virgo.spear.hand>>
+    <<endevent>><<set $turnCount to 0, $molestationstart to 0>>
+    <<if $settings.tentaclesEnabled>>
+      <<set $enemytype to 'tentacles', $combat to 1, $enemyhealth to 0>>
+      <<tentaclestart `_args[0] ? 3 : 5` `_args[0] ? 34 : 22` 'tendril'>>
+    <<else>>
+      <<generateCultist 1>><<generateCultist 2>>
+      <<if !_args[0]>><<generateCultist 3>><</if>>
+      <<for $_i to 0; $_i lt $enemyno; $_i++>>
+        <<set $_foe to $NPCList[$_i], $_foe.healthmax to Math.ceil($_foe.healthmax * (_args[0] ? 1.6 : 1)), $_foe.health to $_foe.healthmax>>
+      <</for>>
+      <<neutral 1>><<maninit>><<npcidlegenitals>><<set $enemyanger to 30, $enemytrust to -25>>
+    <</if>>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-virgo-end'>>
+  <<if $combat>><<capture $eventforced>><<clotheson>><<endcombat>><</capture>><</if>>
+  <<if _args[0]>>
+    <<npc 'Avery'>><<npc 'Remy' 2>><<npc 'Harper' 3>><<npc 'Quinn' 4>><<person1>>
+    <<if _args[1]>><<world_corruption 'hard' -1>><</if>>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-virgo-retreat'>>
+  <<if _tower>>
+    <<skyscrapericon 'bloodmoon'>><<lanLink ['Struggle', '挣扎'] 'Skyscraper Party Struggle'>><<deadwood-reblooms-virgo-end true false>><</lanLink>>
+  <<else>>
+    <<if !_args[0]>><br><</if>>
+    <<lakeicon>><<lanLink ['Withdraw to the lake (0:10)', '撤回湖岸 (0:10)'] 'Lake Shore'>><<deadwood-reblooms-virgo-end false false>><<pass 10>><</lanLink>>
+  <</if>><br>
+<</widget>>
+
+<<widget 'deadwood-reblooms-virgo-choice'>>
+  <<set _tower to _args[0]>>
+  <<capture _tower>>
+    <<icon 'clothes/virgo-spear.png'>><<lanLink ['Raise the spear', '举起维戈之矛'] `_tower ? 'Deadwood Reblooms Temple Virgo Tower Ward' : 'Deadwood Reblooms Temple Virgo Kiln Ward'`>>
+      <<deadwood-reblooms-virgo-start false>>
+    <</lanLink>><br>
+  <</capture>>
+  <<deadwood-reblooms-virgo-retreat>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-virgo-interrupt-turn'>>
+  <<capture _tower>>
+    <<lanLink ['Continue', '继续']>>
+      <<deadwood-reblooms-virgo-end _tower false>>
+      <<deadwood-reblooms-passage-after-action $passage `typeof $nextPassageCheck is 'string' ? $nextPassageCheck : (_tower ? 'Skyscraper Party Struggle' : 'Lake Shore')`>>
+    <</lanLink>>
+  <</capture>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-virgo-combat'>>
+  <<set _tower to _args[0], _core to _args[1], _virgo to maplebirch.get('Temple').virgo>>
+  <<if $combat isnot 1 or !['man', 'tentacles'].includes($enemytype)>>
+    <<if _tower>><<link [[Next|Skyscraper Party 16]]>><</link>><<else>><<lakeicon>><<lanLink ['Return to the lake', '回到湖岸'] 'Lake Shore'>><</lanLink>><</if>><<exit>>
+  <</if>>
+  <<deadwood-reblooms-temple-den-priority>>
+  <<if _denTickBlocked>><<deadwood-reblooms-virgo-interrupt-turn>><<exit>><</if>>
+  <<set $turnCount++>>
+  <<if $enemytype is 'man'>>
+    <<effects>><<effectsman>><<man>><<stateman>>
+    <<set _won to $enemyhealth lte 0>>
+  <<else>>
+    <<statetentacles>><<effects>><<effectstentacles>><<tentacles>>
+    <<set _won to $tentacles.active is 0>>
+    <<if maplebirch.get('Temple').duties.exorcism.active and _virgo.spear.hand and !_virgo.hand>>
+      <<for $_i to 0; $_i lt $tentacles.max; $_i++>>
+        <<if $tentacles[$_i].head is _virgo.spear.hand + 'arm' or $tentacles[$_i].shaft is _virgo.spear.hand + 'arm'>>
+          <<tentacleadvdisable $tentacles[$_i]>>
+          <<lanSwitch 'The gold burns through the coil round your wrist.' '缠在腕上的触手被镀金的矛杆烫开了。'>><br>
+        <</if>>
+      <</for>>
+    <</if>>
+  <</if>>
+  <<deadwood-reblooms-temple-den-priority>>
+  <<if _denTickBlocked>><<deadwood-reblooms-virgo-interrupt-turn>><<exit>><</if>>
+  <<set _trained to maplebirch.get('Temple').duties.exorcism.active>>
+  <<set _ward to !_tower and $Temple.virgo is 'keeper'>>
+  <<set _limit to (_core ? 9 : 11) + (_virgo.steadfast ? 4 : 0) + (_ward ? 2 : 0)>>
+  <<if !_won and !$possessed>>
+    <<if _virgo.interference>>
+      <<lanSwitch 'A pale hand slips through the gap and claws at the eye. <span class="wraith">Thou shalt not have what is mine.</span>' '一只苍白的手从裂口探出，抓向那只眼睛。<span class="wraith">吾之所有，岂容汝夺。</span>'>>
+      <<if $enemytype is 'tentacles'>><<run _virgo.rend()>><<else>>
+        <<set _thedamage to Math.min(25,$enemyhealth - 1)>>
+        <<if $enemyno gte 2>><<npcdamage>><</if>><<set $enemyhealth -= _thedamage>>
+      <</if>><br>
+    <<elseif $turnCount % 3 is 0>>
+      <<if _ward>><<lanSwitch 'The old cleric turns the key. For a moment the chanting falters.' '老教士拧动钥匙，唱诵声断了一拍。'>>
+      <<else>><<lanSwitch 'You catch yourself chanting along.' '你发觉自己也跟着念了起来。'>>
+        <<stress `_virgo.steadfast ? 2 : 8`>><<gstress>>
+        <<if !_trained>><<purity -5>><<lpurity>><</if>>
+      <</if>><br>
+    <</if>>
+    <<if $enemytype is 'tentacles'>>
+      <<deadwood-reblooms-virgo-roots true>>
+    <<elseif !_trained and !_virgo.interference and $enemyhealth lt $enemyhealthmax>>
+      <<set $_heal to Math.min(18, $enemyhealthmax - $enemyhealth)>>
+      <<if $enemyno gte 2>>
+        <<set $_wound to $NPCList.find(npc => npc.active === 'active' && npc.stance !== 'defeated' && npc.health < npc.healthmax)>>
+        <<set $_heal to $_wound ? Math.min($_heal, $_wound.healthmax - $_wound.health) : 0>>
+        <<if $_wound>><<set $_wound.health += $_heal>><</if>>
+      <</if>>
+      <<set $enemyhealth += $_heal>>
+      <<lanSwitch 'The fragments draw together. <span class="purple">The mask is whole again.</span>' '碎瓷片浮上半空。<span class="purple">面具又拼了回去。</span>'>><br>
+    <</if>>
+    <<if $turnCount is _limit - 2>><span class="red"><<lanSwitch 'The eye is almost open.' '那只眼睛快睁开了。'>></span><br><</if>>
+  <</if>>
+  <<if !_virgo.sworn or !_virgo.spear.hand or $possessed or $stress gte $stressmax or ($pain gte 100 and !$willpowerpain) or (!_won and ($turnCount gte _limit or _combatend or maplebirch.combat.climax))>>
+    <<lanSwitch 'You lose your grip. <span class="red">The eye opens.</span>' '矛杆从指间滑脱。<span class="red">那只眼睛睁开了。</span>'>><br><br>
+    <<deadwood-reblooms-virgo-retreat 'alone'>>
+  <<elseif _won>>
+    <<if !_core>>
+      <<lanSwitch 'The crack opens another inch. You can see a great eye, still half shut. From the other side comes a voice you know. <span class="purple">“Let me in.”</span> It’s yours.' '裂缝又宽了一寸。缝里有只半睁的眼睛。<span class="purple">“让我进去。”</span>你听出了自己的声音。'>><br>
+      <<if $enemytype is 'man'>><<lanSwitch 'Two empty masks turn to face you. Their wearers are still on the floor.' '两张空面具转向你。戴面具的人还倒在地上。'>><<else>><<lanSwitch 'Three tendrils force the crack wider.' '三根粗壮的触手从里面撑开了裂口。'>><</if>><br><br>
+      <<icon 'temple/breach.png'>><<lanLink ['Hold the breach', '守住裂口'] `_tower ? 'Deadwood Reblooms Temple Virgo Tower Core' : 'Deadwood Reblooms Temple Virgo Kiln Core'`>>
+        <<clotheson>><<endcombat>><<deadwood-reblooms-virgo-start true>>
+      <</lanLink>><br>
+    <<else>>
+      <<lanSwitch 'You wedge the point beneath the lid. On the other side, something enormous flinches.' '你把矛尖抵进那只眼睛的眼皮下。裂缝那头，有个庞然大物猛地一缩。'>><br><br>
+      <<if _tower>>
+        <<lanSwitch 'The glass gives way. You fall backwards into a dozen outstretched arms. Avery’s knife follows you down.' '玻璃碎了。你向后倒去，十几只手一齐接住你。艾弗里的刀也跟着落了下来。'>><br><br>
+      <</if>>
+      <<capture _tower>>
+        <<icon 'temple/seal-breach.png'>><<lanLink ['Drive the spear into the breach', '把矛刺进裂口'] `_tower ? 'Skyscraper Fall' : 'Deadwood Reblooms Temple Virgo Relief'`>>
+          <<if maplebirch.get('Temple').virgo.spear.hand and maplebirch.get('Temple').virgo.sworn>>
+            <<set $Temple.virgo to 'sealed'>>
+            <<earnFeat 'Deadwood Reblooms The Bell Tolls Once'>>
+            <<deadwood-reblooms-virgo-end _tower true>>
+          <</if>>
+        <</lanLink>><br>
+      <</capture>>
+    <</if>>
+    <<deadwood-reblooms-virgo-retreat>>
+  <<else>>
+    <<if $enemytype is 'man'>><<actionsman>><<else>><<actionstentacles>><</if>>
+    <<capture _tower>>
+      <span id='next'><<lanLink ['Next', '继续']>>
+        <<if $nextPassage>><<deadwood-reblooms-virgo-end _tower false>><</if>>
+        <<deadwood-reblooms-passage-after-action $passage>>
+      <</lanLink>></span><<nexttext>>
+    <</capture>>
+    <<if !pcAreArmsBound('both')>><br><<deadwood-reblooms-virgo-retreat>><</if>>
+  <</if>>
+<</widget>>
+
+:: Deadwood Reblooms Temple Virgo Tower Ward
+<<deadwood-reblooms-virgo-combat true false>>
+
+:: Deadwood Reblooms Temple Virgo Tower Core
+<<deadwood-reblooms-virgo-combat true true>>
+
+:: Deadwood Reblooms Temple Virgo Kiln Ward
+<<deadwood-reblooms-virgo-combat false false>>
+
+:: Deadwood Reblooms Temple Virgo Kiln Core
+<<deadwood-reblooms-virgo-combat false true>>

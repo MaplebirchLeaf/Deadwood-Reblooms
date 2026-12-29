@@ -21,11 +21,13 @@ export default class Exorcism {
 
   public damage(target: Target, amount: number): number {
     if (!target || amount <= 0 || !this.active) return amount;
+    const sealed = maplebirch.get('Temple')!.virgo.sealed;
     if (typeof target.tentaclehealth === 'number') {
-      return tentacleTypes.includes(target.type ?? '') && !target.fullDesc?.includes('metal') ? amount * 1.2 : amount;
+      return tentacleTypes.includes(target.type ?? '') && !target.fullDesc?.includes('metal') ? amount * (sealed ? 1.6 : 1.2) : amount;
     }
     if (V.enemytype === 'struggle') return Object.values(V.struggle.enemy).includes(target) ? amount * 1.2 : amount;
     if (!['man', 'beast', 'plant'].includes(V.enemytype)) return amount;
+    if (sealed && (ghosts.has(target.per ?? '') || target.fullDescription === 'Ivory Wraith' || (V.abomination === 1 && target === V.NPCList[0]))) return amount * 1.6;
     const species = String(target.type ?? '').replace(/(boy|girl)$/, '');
     return V.BeastList?.includes(species) ||
       nonhumanSpecies.includes(species) ||

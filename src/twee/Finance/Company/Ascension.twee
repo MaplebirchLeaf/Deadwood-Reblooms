@@ -30,6 +30,21 @@
   <</if>>
 <</widget>>
 
+<<widget 'deadwood-reblooms-ascension-testimony'>>
+  <<linkreplace `lanSwitch('Ask Harper about the night porter', '问哈珀夜班门房的事')`>>
+    <<if maplebirch.get('Finance').company.ascension.testimony and maplebirch.get('Finance').company.avery.ceremony>>
+      <<lanSwitch '“Our porter?” Harper says. “I was under the impression the temple had sent us a volunteer.”' '“我们的门房？”哈珀说，“我还以为那是神殿派来帮忙的。”'>><br>
+      <<if $Finance.company.ascension.jordan_account is 'sealed'>>
+        <<lanSwitch '“Then why did the keeper sign in at the temple at the very same hour?” You leave Jordan’s name out of it.' '“那怎么同一个钟头，守矛人还在神殿签了到？”你没提约旦的名字。'>>
+      <<else>>
+        <<lanSwitch '“Jordan put both signatures in the register. You can look for yourself. Same hour, same hand.”' '“两处签名约旦都登在簿子上了。你自己去看吧。同一个钟头，同一个人的字。”'>>
+      <</if>><br>
+      <<lanSwitch '“Do look closely at the bell,” Harper says. “<span class="gold">I always forget the clapper.</span>” Avery reaches past you and presses the call button again.' '“你仔细瞧瞧那个铃铛，”哈珀说，“<span class="gold">我总忘了画铃舌。</span>”艾弗里越过你，又按了一次电梯。'>>
+      <<set $Finance.company.ascension.jordan_account to 'shared'>><<run updateMoment()>>
+    <</if>>
+  <</linkreplace>><br>
+<</widget>>
+
 <<widget 'deadwood-reblooms-ascension-offering'>>
   <<deadwood-reblooms-ascension-header>>
   <<set _backing to _ascension.backing>>
@@ -50,8 +65,11 @@
         <br>
         “我也很想知道啊。”
     <</language>>
+    <<if _ascension_state.jordan_account is 'shared'>>
+      <br><<lanSwitch '“And if I tell Remy who let you into the lift?” Harper takes a hand off the box. “Then I dare say you’ll manage without my help.”' '“要是我把货梯签名的事告诉雷米呢？”哈珀把手从盒底挪开。“那我想，你也用不着我扶着了。”'>>
+    <</if>>
     <<if !_ascension.steady>>
-      <br><<lanSwitch 'You look away from Harper.' '你避开了哈珀的目光。'>> | <span class='red'><<lanSwitch 'Willpower 75%' '意志 75%'>></span>
+      <br><<lanSwitch 'You look away from Harper.' '你避开了哈珀的目光。'>> | <span class='red'><<lanSwitch 'Willpower ' '意志 '>><<= _ascension.resolve>>%</span>
     <</if>>
   <</if>><br><br>
   <<if _backing and _ascension.steady>>
@@ -286,6 +304,7 @@
 <<lanSwitch '“If you need me up there, I’d like a seat,” you say.' '“既然楼上用得着我，总该有我的位子吧？”你说。'>><br>
 <<lanSwitch '“There’s <span class="gold">one vacancy</span>,” Avery says. “I’ve waited years for it.”' '“只空出<span class="gold">一个位子</span>。”艾弗里说，“我等了好些年了。”'>><br>
 <<lanSwitch '“Quite.” Harper looks down at your chest. “I was hoping you’d let me try something. Can you feel your heart beating just now?”' '“当然。”哈珀的目光落到你胸前。“我想请你帮个忙。你现在能感觉到自己的心跳吗？”'>><br><br>
+<<if _ascension.testimony>><<deadwood-reblooms-ascension-testimony>><</if>>
 <<lanLink ['Hear Harper out', '听哈珀说下去'] 'Skyscraper Party 12'>>
   <<run maplebirch.get('Finance').company.ascension.propose()>>
 <</lanLink>><br>

@@ -194,7 +194,7 @@
     <<gscience>><<if _steady>><<ggrace>><</if>><br>
   <</if>>
   <<icon 'temple/shutter-latch.png'>>
-  <<set _echoMinutes to currentSkillValue('science') gte 200 or $Temple.duties.case.prepared or $Temple.duties.archive.topics.includes('buildings') ? 10 : 15>>
+  <<set _echoMinutes to currentSkillValue('science') gte 200 or $Temple.duties.case.prepared or $Temple.duties.archive.includes('buildings') ? 10 : 15>>
   <<deadwood-reblooms-temple-duty-action `['Fasten the shutter (0:' + _echoMinutes + ')', '扣好百叶窗 (0:' + _echoMinutes + ')']` `_echoMinutes` 'Deadwood Reblooms Temple Report'>>
     <<scienceskill 1>>
     <<set $Temple.duties.case.result to 'resolved'>>
@@ -209,7 +209,7 @@
 <<else>>
   <<if !$Temple.duties.case.clues.includes('route')>>
     <<icon 'temple/route-notes.png'>>
-    <<set _routeMinutes to $Temple.duties.case.prepared or $Temple.duties.archive.topics.includes('buildings') or currentSkillValue('skulduggery') gte 400 ? 10 : 20>>
+    <<set _routeMinutes to $Temple.duties.case.prepared or $Temple.duties.archive.includes('buildings') or currentSkillValue('skulduggery') gte 400 ? 10 : 20>>
     <<deadwood-reblooms-temple-duty-action `['Mark a way out (0:' + _routeMinutes + ')', '标出退路 (0:' + _routeMinutes + ')']` `_routeMinutes`>>
       <<run $Temple.duties.case.clues.pushUnique('route')>>
       <<set $Temple.duties.note to 'route'>>
@@ -218,8 +218,8 @@
   <<if !$Temple.duties.case.clues.includes('marks')>>
     <<investigateicon>>
     <<set _markMinutes to currentSkillValue('history') gte 300
-      or $Temple.duties.archive.topics.includes('ward-notes')
-      or $Temple.duties.case.id is 'crate' and $Temple.duties.archive.topics.includes('deliveries') ? 10 : 20>>
+      or $Temple.duties.archive.includes('ward-notes')
+      or $Temple.duties.case.id is 'crate' and $Temple.duties.archive.includes('deliveries') ? 10 : 20>>
     <<set _markLabel to $Temple.duties.case.id is 'roots'
       ? ['Compare the seals (0:' + _markMinutes + ')', '对照两枚印记 (0:' + _markMinutes + ')']
       : ['Lift the loose board (0:' + _markMinutes + ')', '撬开箱底的松板 (0:' + _markMinutes + ')']>>
@@ -253,11 +253,11 @@
         <<deadwood-reblooms-temple-field-cover>>
         <<set $Temple.duties.case.stage to 'combat'>>
         <<set $combat to 1>>
-        <<set $enemytype to 'tentacles'>>
+        <<set $enemytype to 'tentacles', $enemyhealth to 0>>
         <<molested>>
         <<controlloss>>
         <<set _fieldCount to ($Temple.duties.case.prepared and $Temple.duties.case.clues.includes('route') ? 4 : 8)
-          - ($Temple.duties.archive.topics.includes('ward-notes') ? 1 : 0)
+          - ($Temple.duties.archive.includes('ward-notes') ? 1 : 0)
           - ($Temple.duties.case.id is 'roots' and !$Temple.duties.rewards.includes('roots') ? 1 : 0)>>
         <!-- 生命仍交由原生 tentaclestart 初始化，保留分支版本的难度倍率。 -->
         <<if $Temple.duties.case.id is 'roots'>>

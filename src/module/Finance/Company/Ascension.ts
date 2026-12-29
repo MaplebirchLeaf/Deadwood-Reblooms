@@ -1,16 +1,23 @@
 import type Company from './Company';
+import Reign, { type ReignState } from './Reign';
 
 type Clue = 'bank' | 'salon' | 'freight' | 'paper' | 'road' | 'bailey' | 'incense' | 'equipment' | 'driver';
 
 export interface CompanyAscensionState {
   clues: Clue[];
+  jordan_account: '' | 'drafted' | 'recorded' | 'sealed' | 'shared';
+  reign: ReignState;
   prepared_day: number;
   stage: 'idle' | 'proposed' | 'accepted' | 'ascended' | 'recognized';
   pulse: 'alone' | 'both' | 'refused' | null;
 }
 
 export default class CompanyAscension {
-  public constructor(private readonly company: Company) {}
+  public readonly reign: Reign;
+
+  public constructor(private readonly company: Company) {
+    this.reign = new Reign(company);
+  }
 
   public preInit(): void {
     const core = this.company.finance.core;
@@ -77,8 +84,19 @@ export default class CompanyAscension {
     if (V.avery_fate && this.company.finance.core.passage.title !== 'Deadwood Reblooms Company Office') return false;
     if (V.alternateCharacter || V.replayScene || V.statFreeze || V.frozenValues || V.Finance.company.ascension.clues.includes(clue)) return false;
     V.Finance.company.ascension.clues.push(clue);
+    if (clue === 'freight') this.draft();
     if (!this.company.finance.debug.inRitual && !this.missing.length) this.company.finance.core.get('DeadwoodReblooms')!.earn('Deadwood Reblooms Follow the Money');
     return true;
+  }
+
+  public draft(): void {
+    const { ascension, avery } = V.Finance.company;
+    if (ascension.jordan_account || !this.company.finance.core.get('Temple') || V.statFreeze || V.replayScene || V.frozenValues) return;
+    if (ascension.clues.includes('freight') || (avery.papers_read && ['monk', 'priest'].includes(V.temple_rank))) ascension.jordan_account = 'drafted';
+  }
+
+  public get testimony(): boolean {
+    return !!this.company.finance.core.get('Temple') && ['recorded', 'sealed'].includes(V.Finance.company.ascension.jordan_account);
   }
 
   public get missing(): Clue[] {
@@ -95,8 +113,12 @@ export default class CompanyAscension {
     return executive && board.candidate.factories >= 3 && shareholders.controller && shareholders.terms.tower_stages.every(stage => V.Finance.company.shareholders.funded_stages.includes(stage.stage));
   }
 
+  public get resolve(): number {
+    return V.Finance.company.ascension.jordan_account === 'shared' ? 60 : 75;
+  }
+
   public get steady(): boolean {
-    return V.willpower >= V.willpowermax * 0.75;
+    return V.willpower >= (V.willpowermax * this.resolve) / 100;
   }
 
   public get canPrepare(): boolean {

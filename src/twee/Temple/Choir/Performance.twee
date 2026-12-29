@@ -30,13 +30,13 @@
       <<case 'banquet'>>
         <<set _choirHost to maplebirch.get('Finance')?.realEstate.banquet>>
         <<set _performanceSafe to _performanceSafe and $passage is 'Deadwood Reblooms Property Banquet Dinner'
-          and Boolean(_choirHost?.valid) and _choirHost?.state.stage is 'dinner' and _choirHost.guests.seated.length gt 0>>
+          and Boolean(_choirHost?.valid) and $Finance.real_estate.banquet.stage is 'dinner' and _choirHost.guests.seated.length gt 0>>
       <<default>>
         <<set _performanceSafe to false>>
     <</switch>>
     <<set _performanceCurrent to _performance and _performance.venue is _performanceVenue
       and _performance.source is $passage
-      and (_performanceVenue is 'banquet' ? _performance.banquet_day is _choirHost?.state.last_day : (_performance.day ?? $Temple.choir.performance_day) is Time.days)>>
+      and (_performanceVenue is 'banquet' ? _performance.banquet_day is $Finance?.real_estate.banquet.last_day : (_performance.day ?? $Temple.choir.performance_day) is Time.days)>>
     <<set _performanceActive to _performanceSafe and _performanceCurrent and !_performance.done>>
     <<set _performanceReady to _performanceSafe and !_performanceActive
       and (_performanceVenue is 'banquet' ? !_performanceCurrent : $Temple.choir.performance_day isnot Time.days
@@ -70,7 +70,7 @@
       <<deadwood-reblooms-temple-choir-performance-check _performanceVenue>>
       <<if _performanceReady>>
         <<set $Temple.choir.performance to {venue: _performanceVenue, source: $passage, day: Time.days,
-          banquet_day: _performanceVenue is 'banquet' ? _choirHost.state.last_day : -1,
+          banquet_day: _performanceVenue is 'banquet' ? $Finance.real_estate.banquet.last_day : -1,
           round: 0, score: 0, attention: _performanceVenue is 'pub' ? 35 : _performanceVenue is 'park' ? 20 : 40,
           last: '', tips: 0, done: false}>>
         <<run Dynamic.render('deadwood-reblooms-temple-choir-performance')>>
@@ -205,7 +205,7 @@
         <<if $passage is $_songSource and !$statFreeze and !$frozenValues and !$replayScene>>
           <<if $nextPassage or $nextPassageCheck or $eventforced>>
             <<deadwood-reblooms-passage-after-action $_songSource>>
-          <<elseif _performance.done and _performance.venue is 'banquet' and _choirHost?.state.stage is 'farewell'>>
+          <<elseif _performance.done and _performance.venue is 'banquet' and $Finance.real_estate.banquet.stage is 'farewell'>>
             <<goto 'Deadwood Reblooms Property Banquet Farewell'>>
           <<elseif _performance.venue is 'banquet' and !_choirHost.guests.seated.length>>
             <<goto $_songSource>>

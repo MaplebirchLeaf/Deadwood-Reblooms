@@ -3,7 +3,7 @@
   <<deadwood-reblooms-temple-duty-check>>
   <<if !_duty_bishop>><<exit>><</if>>
   <<deadwood-reblooms-temple-manor-check>>
-  <<if $Temple.duties.bishop is 'accepted' or _bishop_note
+  <<if ['accepted', 'copied'].includes($Temple.duties.bishop) or _bishop_note
       or (_temple_manor_available and ['none', 'accepted', 'copied'].includes($Temple.duties.manor))
       or ($spear_vessel is 'temple' and $Temple.duties.spear_disclosure and !$Temple.duties.spear_questioned and ['dusk', 'night'].includes(Time.dayState))>>
     <<if _bishop_note>>
@@ -46,9 +46,9 @@
       <<set $Temple.duties.note to 'bishop-refused'>>
     <</deadwood-reblooms-temple-duty-action>>
     <<exit>>
-  <<elseif $Temple.duties.bishop is 'accepted'>>
-    <<if !$Temple.duties.bishop_checked>>
-      <<if !$Temple.duties.archive.topics.includes('deliveries')>>
+  <<elseif ['accepted', 'copied'].includes($Temple.duties.bishop)>>
+    <<if $Temple.duties.bishop is 'accepted'>>
+      <<if !$Temple.duties.archive.includes('deliveries')>>
         <<lanSwitch 'The old delivery book should be in the scriptorium.' '旧交货簿应该还在抄写室里。'>>
       <<elseif !$Temple.duties.rewards.includes('crate')>>
         <<lanSwitch 'You still owe Jordan a report on the crate.' '那只货箱的事，你还得向约旦交差。'>>
@@ -59,7 +59,7 @@
       <<lanSwitch 'A single lamp burns on the other side of the door.' '门缝里透出一盏灯的光。'>><br><br>
       <<icon 'temple/delivery-records.png'>>
       <<deadwood-reblooms-temple-duty-action `['Hand over the copy (0:05)', '交出副本 (0:05)']` 5 'Deadwood Reblooms Temple Bishop'>>
-        <<if _duty_bishop and $Temple.duties.bishop is 'accepted' and $Temple.duties.bishop_checked and ['dusk', 'night'].includes(Time.dayState)>>
+        <<if _duty_bishop and $Temple.duties.bishop is 'copied' and ['dusk', 'night'].includes(Time.dayState)>>
           <<set $Temple.duties.bishop to 'reported'>>
           <<historyskill 3>>
         <</if>>

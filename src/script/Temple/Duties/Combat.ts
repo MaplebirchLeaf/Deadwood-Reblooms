@@ -5,7 +5,7 @@ export default function Combat(core: typeof maplebirch): void {
     core.combat.actions.reg({
       id: 'virgo-spear-' + hand,
       actionType: `${hand}action`,
-      combatType: 'Tentacle',
+      combatType: ['Tentacle', 'Default'],
       cond: () => virgo.hand === hand,
       display: () => lanSwitch('Thrust the spear', '挥矛刺击'),
       value: () => 'VirgoSpear' + hand,

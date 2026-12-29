@@ -7,7 +7,7 @@
     letters: State.hasPlayed('Temple Scriptorium Altar Letters') or $kylar?.altar?.researchDone?.includes('pages'),
     tape: State.hasPlayed('Manor Tape 4') or $feats?.currentSave?.['Sancta Vexatio'] != null,
     kiln: $Temple?.duties?.rewards.includes('ritual') or $Temple?.duties?.case?.clues.includes('den-cleared'),
-    archive: $Temple?.duties?.archive?.topics.includes('monstrance'),
+    archive: $Temple?.duties?.archive?.includes('monstrance'),
     dream: $Romance?.kylar?.lost_lamb?.endings?.includes('main')
   }>>
 <</widget>>
@@ -47,22 +47,22 @@
       <<icon `({buildings:'temple/building-plans.png', deliveries:'temple/delivery-records.png', 'ward-notes':'temple/ward-vellum.png', monstrance:'temple/monstrance-sketch.png'})[_archive_topic]`>>
       <<deadwood-reblooms-temple-duty-action _archive_name _archive_minutes>>
         <<set $Temple.duties.note to _archive_topic>>
-        <<if !$Temple.duties.archive.topics.includes(_archive_topic)>>
-          <<run $Temple.duties.archive.topics.push(_archive_topic)>>
+        <<if !$Temple.duties.archive.includes(_archive_topic)>>
+          <<run $Temple.duties.archive.push(_archive_topic)>>
           <<historyskill 2>>
         <</if>>
       <</deadwood-reblooms-temple-duty-action>>
       <<printTime _archive_minutes true>><br>
     <</capture>>
   <</for>>
-  <<if $Temple.duties.bishop is 'accepted' and !$Temple.duties.bishop_checked
-      and $Temple.duties.archive.topics.includes('deliveries')
+  <<if $Temple.duties.bishop is 'accepted'
+      and $Temple.duties.archive.includes('deliveries')
       and $Temple.duties.rewards.includes('crate')>>
     <<icon 'temple/delivery-records.png'>>
     <<set _archive_minutes to $temple_calligraphy gte 11 ? 10 : 15>>
     <<deadwood-reblooms-temple-duty-action `['Make the bishop’s copy', '给主教誊一份抄本']` _archive_minutes>>
-      <<if !$Temple.duties.bishop_checked>>
-        <<set $Temple.duties.bishop_checked to true>>
+      <<if $Temple.duties.bishop is 'accepted'>>
+        <<set $Temple.duties.bishop to 'copied'>>
         <<set $Temple.duties.note to 'bishop-checked'>>
         <<earnFeat 'Deadwood Reblooms Bishop Copy'>>
       <</if>>

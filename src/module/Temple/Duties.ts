@@ -12,9 +12,7 @@ export interface TempleDutiesState {
   enrolled: boolean;
   duties: number;
   duty_day: number;
-  archive: {
-    topics: string[];
-  };
+  archive: string[];
   case: {
     id: TempleCase;
     stage: 'field' | 'combat' | 'report';
@@ -29,8 +27,7 @@ export interface TempleDutiesState {
   rota: { day: number; policy: RotaPolicy } | null;
   patrol: { from: string; day: number; danger: boolean; partner: TempleGuest | ''; stage: 'ready' | 'combat' | 'won' | 'walked' } | null;
   guard_day: number;
-  bishop: 'none' | 'accepted' | 'refused' | 'reported';
-  bishop_checked: boolean;
+  bishop: 'none' | 'accepted' | 'copied' | 'refused' | 'reported';
   spear_disclosure: '' | 'jordan' | 'sealed';
   spear_questioned: boolean;
   manor: 'none' | 'accepted' | 'declined' | 'copied' | 'complete';
@@ -41,8 +38,11 @@ export default class Duties {
   public readonly wages = { lamps: 1800, kitchen: 2500, blankets: 3000 };
 
   public get ready(): boolean {
+    return ['initiate', 'monk', 'priest'].includes(V.temple_rank) && this.available;
+  }
+
+  public get available(): boolean {
     return (
-      ['initiate', 'monk', 'priest'].includes(V.temple_rank) &&
       V.exposed <= 0 &&
       !V.combat &&
       !V.possessed &&

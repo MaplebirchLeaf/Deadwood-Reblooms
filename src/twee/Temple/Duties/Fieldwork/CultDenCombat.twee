@@ -1,0 +1,226 @@
+:: Deadwood Reblooms Temple Cult Den Combat Widgets [widget]
+<<widget 'deadwood-reblooms-temple-den-start'>>
+  <<set $_case to $Temple.duties.case, $_altar to $_case.clues.includes('den-humans-cleared')>>
+  <<set $_ambush to _args[0] is 'ambush' or ($_altar and $_case.clues.includes('den-altar-disrupted')), $_help to $_case.clues.includes('help')>>
+  <<run $_case.clues.delete('den-incense', 'den-reinforced', 'den-ambush', 'den-glow')>>
+  <<if $_altar and $settings.tentaclesEnabled>>
+    <<deadwood-reblooms-temple-field-cover>>
+  <<else>>
+    <<deadwood-reblooms-temple-field-combat-roster>>
+  <</if>>
+  <<endevent>>
+  <<if $_altar and $settings.tentaclesEnabled>>
+    <<set $enemytype to 'tentacles', $enemyhealth to 0, $turnCount to 0>><<molested>><<controlloss>>
+    <<tentaclestart `8 - _fieldCover - Number($_help) - Number($_case.prepared)` `$_case.clues.includes('den-altar-disrupted') ? 18 : 23`>>
+  <<else>>
+    <<if $_ambush>><<run $_case.clues.pushUnique('den-ambush')>><</if>>
+    <<generateCultist 1>>
+    <<if !$_help>><<generateCultist 2>><</if>>
+    <<if !$_ambush>><<generateCultist `$enemyno + 1`>><</if>>
+    <<set $_leader to $NPCList[0]>>
+    <<set $_leader.healthmax to Math.ceil($_leader.healthmax * ($_altar ? 2 : 1.75)), $_leader.health to $_leader.healthmax>>
+    <<neutral 1>><<maninit>><<npcidlegenitals>>
+    <<set $enemytrust to -100, $enemyanger to $_ambush ? 35 : 150>>
+    <<if $_ambush>>
+      <<set $_hit to Math.floor($_leader.healthmax / 4)>>
+      <<set $_leader.health -= $_hit, $enemyhealth -= $_hit>>
+    <</if>>
+    <<for _fieldCombatName range _fieldCombatParty>><<companions-add `C.npc[_fieldCombatName]` 'deadwood-reblooms-temple-field-support'>><</for>>
+  <</if>>
+  <<set $_case.stage to 'combat', $_case.result to ''>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-temple-den-chant'>>
+  <<set $_case to $Temple.duties.case, $_leader to $NPCList[0]>>
+  <<if $_leader.stance is 'defeated'>><<exit>><</if>>
+  <<set $_health to $enemyno is 1 ? $enemyhealth : $_leader.health>>
+  <<if $_health lt $_leader.healthmax / 2 and !$_case.clues.includes('den-incense')>>
+    <<run $_case.clues.pushUnique('den-incense')>>
+    <<lanSwitch 'A fistful of incense hits the coals. You taste blood.' '一把熏香撒进炭火里。你嘴里泛起一股血腥味。'>>
+    <<if maplebirch.get('Temple').virgo.sealed>>
+      <span class='gold'><<lanSwitch 'The seal over your heart grows warm. The taste fades.' '心口的圣印微微发热。血腥味散了。'>></span>
+    <<elseif _denWill or $purity gte 800 or $_case.clues.includes('den-altar-disrupted')>>
+      <span class='green'><<lanSwitch 'You hold your breath until the smoke clears.' '你屏住呼吸，等浓烟散去。'>></span>
+    <<else>>
+      <span class='purple'><<lanSwitch 'Your knees buckle. You want to kneel.' '你双腿发软，竟想跪下来。'>></span>
+      <<stress 30>><<arousal 2300>><<gggstress>><<gggarousal>>
+    <</if>><br><br>
+  <</if>>
+  <<if $turnCount % 3 is 2>>
+    <<lanSwitch '“And at the sound of the bell…” The masks turn towards the door.' '“听见钟声，便当……”一张张面具转向门口。'>><br><br>
+  <<elseif $turnCount % 3 is 0>>
+    <<if _denSydney>>
+      <<lanSwitch '“Be still,” Sydney cuts in. “I know that prayer. <span class="teal">It ends there.</span>” The answer dies in their throats.' '“当肃静。”悉尼抢先接了下去。“这段祷词我背过。<span class="teal">到这儿就完了。</span>”应和声戛然而止。'>><br><br>
+      <<run $_case.clues.pushUnique('deed:Sydney:cover')>>
+    <<elseif $_health lt _denBefore>>
+      <<lanSwitch 'Your blow cuts the prayer short.' '你打断了祷告。'>><br><br>
+    <<else>>
+      <<lanSwitch '“<span class="purple">Come to the feast!</span>” The answer comes from the far side of the partition. Even the prisoners are saying it.' '“<span class="purple">前来赴宴！</span>”栅栏那边传来了应答声。连囚徒也跟着念了起来。'>><<stress 14>><<ggstress>><br>
+      <<set $enemyanger to $enemyangermax, $enemyarousal to Math.max(0, $enemyarousal - 50 * $enemyno)>>
+      <<if !$_case.clues.includes('den-reinforced')>>
+        <<if _denRobin>>
+          <<lanSwitch 'The latch lifts. <span class="teal">Robin throws <<nnpc_his Robin>> weight against the door.</span> “Hurry!”' '门闩抬了起来。<span class="teal">罗宾赶紧用肩膀抵住门。</span>“快点儿！”'>>
+          <<run $_case.clues.pushUnique('deed:Robin:cover')>>
+        <<else>>
+          <<lanSwitch '<span class="red">Another guard ducks through the doorway.</span>' '<span class="red">又一名看守低头钻进门来。</span>'>>
+          <<run $_case.clues.pushUnique('den-reinforced')>>
+          <!-- 原版最后一人只扣总血量，增援前把剩余量还给领祷者。 -->
+          <<if $enemyno is 1>><<set $_leader.health to $enemyhealth>><</if>>
+          <<generateCultist `$enemynomax + 1`>>
+          <<set $_guard to $NPCList[$enemynomax], $_guard.active to 'active', $_guard.bold to $allure / 10>>
+          <<set $enemynomax++, $enemyhealth += $_guard.health, $enemyhealthmax += $_guard.healthmax, $enemyarousalmax += 500>>
+        <</if>><br>
+      <</if>><br>
+    <</if>>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-temple-den-ward'>>
+  <<if $tentacles.active gt $tentacles.max / 2>><<exit>><</if>>
+  <<set $_clues to $Temple.duties.case.clues>>
+  <<if !$_clues.includes('den-glow')>>
+    <<run $_clues.pushUnique('den-glow')>>
+    <<if $_clues.includes('den-altar-disrupted')>>
+      <<lanSwitch 'Light runs along the grooves in the stone. <span class="teal">It stops at the scratch across the last letter.</span>' '一道光顺着石上的刻痕游走，<span class="teal">到了最后一个字的划痕处就灭了。</span>'>>
+    <<else>>
+      <<lanSwitch 'The coals flare. <span class="purple">The letters on the stone light up one by one.</span>' '炭火猛地一亮，<span class="purple">石上的字一个接一个地亮了起来。</span>'>>
+    <</if>><br><br>
+  <</if>>
+  <<if $_clues.includes('den-altar-disrupted') or maplebirch.get('Temple').virgo.sealed or (maplebirch.get('Breakthroughs') and $Breakthroughs.trinity.expunge_used)>><<exit>><</if>>
+  <<set $_mended to false, $_heal to maplebirch.get('Temple').duties.exorcism.active ? 2 : 5>>
+  <<for $_i to 0; $_i lt $tentacles.max; $_i++>>
+    <<set $_limb to $tentacles[$_i]>>
+    <<if $_limb.shaft isnot 'finished' and $_limb.tentaclehealth gt 0 and $_limb.tentaclehealth lt $_limb.tentaclehealthstart - 1>>
+      <<set $_limb.tentaclehealth to Math.min($_limb.tentaclehealthstart, $_limb.tentaclehealth + $_heal), $_mended to true>>
+    <</if>>
+  <</for>>
+  <<if $_mended>><span class='purple'><<lanSwitch 'The cuts on the remaining tentacles begin to close.' '余下的触手身上，伤口正逐渐愈合。'>></span><br><br><</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-temple-den-smoke'>>
+  <<set $_case to $Temple.duties.case>>
+  <<set _denWill to maplebirch.get('Temple').virgo.steadfast>>
+  <<set _denStrong to currentSkillValue('physique') gte 11000 or (maplebirch.get('Breakthroughs') and $Breakthroughs.traits.physique)>>
+  <<if $enemytype is 'man'>>
+    <<deadwood-reblooms-temple-den-chant>>
+  <<else>>
+    <<deadwood-reblooms-temple-field-guest-check 'Robin' 0>>
+    <<set _denRobin to _field_guest_free and _field_guest_departed>>
+    <<deadwood-reblooms-temple-field-guest-check 'Sydney' 0>>
+    <<set _denSydney to _field_guest_free and _field_guest_departed>>
+    <<deadwood-reblooms-temple-den-ward>>
+  <</if>>
+  <<set _denAir to 9 + ($_case.prepared ? 4 : 0) + ($_case.clues.includes('help') ? 10 : 0)
+    + (_denRobin ? 8 : 0) + (_denSydney ? 8 : 0) + (_denStrong ? 6 : 0) + (_denWill ? 6 : 0) - $turnCount>>
+  <<if _denAir lte 0>>
+    <span class='red'><<lanSwitch 'You can’t draw breath. Someone tugs hard on the rope.' '你喘不上气了。有人猛地拽了一下绳子。'>></span><br><br>
+  <<elseif $turnCount is 1 or _denAir lte 3>>
+    <span @class="_denAir lte 3 ? 'red' : 'lblue'"><<lanSwitch 'The smoke is getting thicker.' '烟越来越浓。'>> <<print lanSwitch('Turns left: ', '剩余回合：') + _denAir>></span><br><br>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-temple-den-turn'>>
+  <<deadwood-reblooms-temple-den-priority>>
+  <<if _denTickBlocked>>
+    <<deadwood-reblooms-temple-den-interrupt>><<exit>>
+  <</if>>
+  <<set _denCase to $Temple.duties.case, _denHuman to $enemytype is 'man'>>
+  <<if _denCase?.id isnot 'ritual' or _denCase.stage isnot 'combat' or !$combat or (!_denHuman and $enemytype isnot 'tentacles')>>
+    <<deadwood-reblooms-temple-case-return>><<exit>>
+  <</if>>
+  <<set _denAltar to _denCase.clues.includes('den-humans-cleared')>>
+  <<if !$turnCount>>
+    <<if _denAltar and _denCase.clues.includes('deed:Sydney:altar') and _denCase.clues.includes('party:Sydney')>>
+      <<lanSwitch '“Here, under the wax!” Sydney scrapes the last letter away with a fingernail.' '“在这儿，蜡底下！”悉尼用指甲刮掉了最后一个字。'>><br>
+    <</if>>
+    <<if !_denHuman>>
+      <<lanSwitch 'Purple tentacles spill out of the crack and coil round the brazier.' '紫色触手从裂口涌出，缠住火盆。'>>
+    <<elseif _denAltar>>
+      <<if _denCase.clues.includes('den-ambush')>>
+        <<lanSwitch 'You hear a cry behind the screen as the inscription breaks. You shove it over, knocking a masked figure to the ground.' '铭文一断，屏风后响起一声惨叫。你顺势推倒屏风，砸翻了一个戴面具的人。'>>
+      <<else>>
+        <<lanSwitch 'The screen tips over. Behind it, another group is chanting the same prayer. A masked figure kicks the brazier towards the prisoners.' '屏风倒了。后头还有一群人在念同一段祷词。一个戴面具的人把火盆踢向栅栏。'>>
+      <</if>>
+    <<elseif _denCase.clues.includes('den-ambush')>>
+      <<lanSwitch 'You bolt one guard out and ram the door into the leader’s face. A prayer book falls open at your feet.' '你把一名看守闩在门外，猛地推开内门，正撞在领祷者脸上。祷告书摔在你脚边。'>>
+    <<else>>
+      <<lanSwitch 'Both guards rush back inside. The leader sets down a prayer book. “Bolt the door.”' '两个看守都冲了进来。领祷者放下祷告书。“把门闩上。”'>>
+    <</if>><br>
+    <<if _denCase.clues.includes('help')>>
+      <<lanSwitch `_denHuman ? ['The old monk catches a guard by the ankle with his whip. “Go on!”', '老修士一鞭缠住一名看守的脚踝。“快去！”'] : ['The monk holds a coil back with his whip.', '老修士挥鞭挡开一条触手。']`>><br>
+    <</if>><br>
+  <</if>>
+  <<set $turnCount++>>
+  <<if _denHuman>>
+    <<set _denBefore to $enemyno is 1 ? $enemyhealth : $NPCList[0].health>>
+    <<effects>><<effectsman>>
+    <<set _denRobin to maplebirch.combat.companions.get(C.npc.Robin), _denSydney to maplebirch.combat.companions.get(C.npc.Sydney)>>
+    <<set _denRobin to _denRobin?.active and !_denRobin.stun, _denSydney to _denSydney?.active and !_denSydney.stun>>
+    <<set _denWon to $enemyhealth lte 0>>
+    <<if !_denWon and maplebirch.combat.climax>><<set _combatend to 1>><</if>>
+    <!-- 领祷和反诵占用回合，仍在场的看守照常出手。 -->
+    <<set _denChanting to $enemyno is 1 and $NPCList[0].stance isnot 'defeated' and ($turnCount % 3 is 2 or (_denSydney and $turnCount % 3 is 0))>>
+    <<if !_denWon and !_combatend and !_denChanting and !($turnCount is 1 and _denCase.clues.includes('den-ambush'))>><<man>><</if>>
+  <<else>>
+    <<statetentacles>><<effects>><<effectstentacles>><<tentacles>>
+    <<deadwood-reblooms-temple-tentacle-outcome false 0>>
+    <<set _denWon to _templeTentacleOutcome is 'resolved'>>
+  <</if>>
+  <<deadwood-reblooms-temple-den-priority>>
+  <<if !_denForced and !_denWon and !_combatend>><<deadwood-reblooms-temple-den-smoke>><</if>>
+  <<if _denHuman>><<stateman>><</if>>
+  <<if _denTickBlocked>>
+    <<deadwood-reblooms-temple-den-interrupt>>
+  <<elseif $possessed or $stress gte $stressmax or ($pain gte 100 and $willpowerpain is 0) or (!_denWon and (_combatend or _denAir lte 0))>>
+    <<set _denCase.result to 'withdrawn'>>
+    <<getouticon>><<lanLink ['Fall back', '撤退'] 'Deadwood Reblooms Temple Cult Den Extraction'>><</lanLink>>
+  <<elseif _denWon>>
+    <<if _denAltar>>
+      <<icon 'temple/ritual-burner.png'>><<lanLink ['Smother the coals with ash', '用灰盖灭炭火'] 'Deadwood Reblooms Temple Cult Den Release'>>
+        <<deadwood-reblooms-temple-den-finish 'den-tentacles-cleared'>>
+      <</lanLink>>
+    <<else>>
+      <<templeicon 'altar'>><<lanLink ['Approach the altar', '走近祭坛'] 'Deadwood Reblooms Temple Cult Den Inner'>>
+        <<deadwood-reblooms-temple-den-finish 'den-humans-cleared'>>
+      <</lanLink>>
+    <</if>>
+  <<else>>
+    <<deadwood-reblooms-temple-den-retreat-link>>
+    <<if _denHuman>><<actionsman>><<else>><<actionstentacles>><</if>>
+    <span id='next'><<lanLink ['Next', '继续']>>
+      <<if $nextPassage>><<deadwood-reblooms-temple-den-finish 'withdrawn'>><</if>>
+      <<deadwood-reblooms-passage-after-action $passage>>
+    <</lanLink>></span><<nexttext>>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-temple-den-interrupt'>>
+  <<lanLink ['Continue', '继续']>>
+    <<deadwood-reblooms-temple-den-finish 'withdrawn'>>
+    <<deadwood-reblooms-passage-after-action $passage `typeof $nextPassageCheck is 'string' ? $nextPassageCheck : 'Lake Shore'`>>
+  <</lanLink>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-temple-den-finish'>>
+  <<set $_case to $Temple.duties.case>>
+  <<if !$combat or $_case?.id isnot 'ritual' or $_case.stage isnot 'combat' or $statFreeze or $replayScene or $frozenValues>><<exit>><</if>>
+  <<deadwood-reblooms-temple-den-priority>>
+  <<if _args[0] is 'withdrawn' or _denForced>>
+    <<set $_case.stage to 'report', $_case.result to 'withdrawn'>>
+    <<companions-leave `C.npc.Robin` `C.npc.Sydney`>>
+    <!-- 只松开临时绳缚。原版 unbind 会毁掉手持物、拘束衣和脚镣。 -->
+    <<if !$worn.upper.type.includes('binding') and pcAreArmsBound('any')>><<arm_unbind>><</if>>
+    <<if !$worn.feet.type.includes('shackle') and $feetuse is 'bound'>><<leg_unbind>><</if>>
+    <<if $head is 'bound'>><<set $head to 0>><</if>>
+  <<else>>
+    <<run $_case.clues.pushUnique(_args[0])>>
+    <<set $_case.stage to 'field'>>
+  <</if>>
+  <<capture $eventforced>><<clotheson>><<endcombat>><</capture>>
+<</widget>>
+
+:: Deadwood Reblooms Temple Cult Den Fight
+<<deadwood-reblooms-temple-den-turn>>
+
+:: Deadwood Reblooms Temple Cult Den Tentacles
+<<deadwood-reblooms-temple-den-turn>>

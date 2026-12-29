@@ -69,8 +69,8 @@
 <<widget 'deadwood-reblooms-temple-priest-guard-link'>>
   <<deadwood-reblooms-temple-duty-check>>
   <<set _night to maplebirch.get('Temple')?.duties.watchDay>>
-  <<if _dutySafe and $passage is 'Temple Cloister' and _night isnot undefined and !$Temple.virgo and maplebirch.get('Temple').virgo.eligible>>
-    <<icon 'temple/watch-lamp.png'>><<lanLink ['Answer the bell', '循着铃声下楼'] 'Deadwood Reblooms Temple Virgo Bell'>><<endevent>><</lanLink>><br>
+  <<if _dutySafe and $passage is 'Temple Cloister' and _night isnot undefined and !$Temple.virgo and $spear_vessel is 'temple' and maplebirch.get('Temple').virgo.eligible>>
+    <<icon 'temple/brass-bell.png'>><<lanLink ['Answer the bell', '循着铃声下楼'] 'Deadwood Reblooms Temple Virgo Bell'>><<endevent>><</lanLink>><br>
   <</if>>
   <<if _dutySafe and $temple_rank is 'priest' and _night isnot undefined and $Temple.duties.guard_day isnot _night>>
     <<templeicon 'garden'>><<lanLink ['Patrol the garden', '巡查花园'] 'Deadwood Reblooms Priest Guard'>>
@@ -257,7 +257,14 @@
 <<if _patrol?.stage is 'combat' and ($molestationstart is 1 or $combat is 1)>>
   <<set $location to 'temple', $outside to 1>>
   <<if $molestationstart is 1>>
-    <<set $molestationstart to 0, $combat to 1, $enemytype to 'tentacles'>>
+    <<set $molestationstart to 0, $combat to 1, $enemytype to 'tentacles', $enemyhealth to 0>>
+    <<if $Temple.duties.rewards.includes('ritual')>>
+      <<if maplebirch.get('Temple').virgo.sealed>>
+        <<lanSwitch 'The bell rings in the empty confessional. You feel it against the seal. <span class="teal">You keep your footing.</span>' '空无一人的告解室里响起了铃声。心口的圣印轻轻一震，<span class="teal">你站稳了脚跟。</span>'>>
+      <<else>>
+        <<lanSwitch 'The bell rings in the empty confessional. For an instant you feel the ground give way beneath you.' '空无一人的告解室里响起了铃声。一瞬间，你觉得脚下踩了个空。'>><<stress 6>><<gstress>>
+      <</if>><br><br>
+    <</if>>
     <<set _count to _patrol.partner ? 3 : 4>>
     <<if $Temple.duties.rota?.day is _patrol.day and $Temple.duties.rota.policy is 'cover'>>
       <<set _count to Math.max(2, _count - 1)>>

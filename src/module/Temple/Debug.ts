@@ -54,7 +54,7 @@ export default class TempleDebug {
     duties.rewards.push(...investigations);
     sample.virgo = 'watch';
     duties.case = { id: 'ritual', stage: 'field', clues: ['den-lead'], prepared: true, result: '' };
-    duties.archive.topics.pushUnique('deliveries');
+    duties.archive.pushUnique('deliveries');
     duties.bishop = 'accepted';
     duties.manor = 'accepted';
     sample.necklace.known = true;
@@ -69,6 +69,7 @@ export default class TempleDebug {
   public prepare(scene: string): string {
     Debug.stop();
     if (scene.startsWith('virgo')) return this.virgo(scene);
+    if (scene.startsWith('ritual-den')) return this.kiln(scene);
     Debug.isolate(
       'Temple',
       templePassages,
@@ -148,11 +149,10 @@ export default class TempleDebug {
       const id = investigations[step];
       duties.duties = 1;
       duties.rewards = investigations.slice(0, step);
-      if (id !== 'echo') duties.archive.topics.push('ward-notes');
+      if (id !== 'echo') duties.archive.push('ward-notes');
       const clues = scene === id ? [] : ['rescued', 'den-lead', 'evacuated'];
       if (id === 'ritual' || id === 'crate') clues.push('departed', 'party-day:' + Math.floor(Time.days));
       duties.case = { id, stage: 'field', clues, prepared: true, result: '' };
-      if (scene === 'ritual-den') return 'Deadwood Reblooms Temple Cult Den Approach';
       if (scene === 'ritual-release') {
         clues.push('den-found', 'den-humans-cleared', 'den-tentacles-cleared');
         return 'Deadwood Reblooms Temple Cult Den Release';
@@ -198,7 +198,7 @@ export default class TempleDebug {
         return 'Soup Kitchen';
       case 'archive':
         duties.bishop = 'accepted';
-        duties.archive.topics.pushUnique('deliveries');
+        duties.archive.pushUnique('deliveries');
         duties.rewards.pushUnique('crate');
         return 'Temple Scriptorium';
       case 'patrol':
@@ -221,7 +221,7 @@ export default class TempleDebug {
         return 'Deadwood Reblooms Temple Office';
       case 'bishop':
         initConfessor();
-        Object.assign(duties, { bishop: 'accepted', bishop_checked: true, spear_questioned: false });
+        Object.assign(duties, { bishop: 'copied', spear_questioned: false });
         V.spear_vessel = 'temple';
         return 'Deadwood Reblooms Temple Side Door';
       case 'spear-witness':
@@ -252,6 +252,45 @@ export default class TempleDebug {
     }
   }
 
+  private kiln(scene: string): string {
+    Debug.isolate('Temple', templePassages);
+    if (V.combat) wikify('<<clotheson>><<endcombat>>');
+    V.Temple = clone(this.temple.defaults.state);
+    setTime(14, 1);
+    baseTemple();
+    const team = scene !== 'ritual-den';
+    const clues = ['rescued', 'evacuated', 'den-lead', 'departed', 'party-day:' + Math.floor(Time.days)];
+    Object.assign(V, { pain: 0, arousal: 0, physique: team ? 12000 : 3500, willpower: team ? 750 : 250, purity: team ? 850 : 300, skulduggery: 500 });
+    if (team) {
+      wikify("<<initnpc 'Sydney'>><<endevent>>");
+      V.sydney.rank = 'monk';
+      V.daily.sydney.punish = 0;
+      C.npc.Sydney.state = 'active';
+      C.npc.Sydney.virginity.temple = true;
+      clues.push('help', 'party:Sydney', 'marks');
+      const robin = maplebirch.get('Romance')?.robin;
+      if (robin) {
+        wikify("<<initnpc 'Robin'>><<endevent>>");
+        V.robin.punishment.current = 'none';
+        V.robin.hurt.daysLeft = 0;
+        V.Romance.robin.asylum.status = 'home';
+        Object.assign(C.npc.Robin, { state: 'active', trauma: 0, conviction: 60, doubt: 0 });
+        C.npc.Robin.virginity.temple = true;
+        Object.assign(V.Romance.robin.temple, { stage: 'member', vigil_result: 'passed', punish: null });
+        clues.push('party:Robin', 'route');
+      }
+    }
+    V.Temple.duties.archive.push('ward-notes');
+    V.Temple.duties.rewards = ['echo', 'roots', 'crate'];
+    V.Temple.duties.case = { id: 'ritual', stage: 'field', clues, prepared: team, result: '' };
+    if (scene === 'ritual-den-guards') {
+      V.settings.tentaclesEnabled = false;
+      clues.push('den-found', 'den-humans-cleared');
+      return 'Deadwood Reblooms Temple Cult Den Inner';
+    }
+    return 'Deadwood Reblooms Temple Cult Den Approach';
+  }
+
   private virgo(scene: string): string {
     Debug.isolate('Temple', /^(?:Deadwood Reblooms (?:Temple|Priest)|Temple(?: |$)|Lake Shore$|Skyscraper )/);
     V.Temple = clone(this.temple.defaults.state);
@@ -259,12 +298,22 @@ export default class TempleDebug {
     V.pain = 0;
     baseTemple('priest');
     V.spear_vessel = 'temple';
-    Object.assign(V.Temple.duties, { rewards: [...investigations], spear_disclosure: 'sealed', spear_questioned: true, bishop: 'reported', bishop_checked: true });
+    Object.assign(V.Temple.duties, { rewards: [...investigations], spear_disclosure: 'sealed', spear_questioned: true, bishop: 'reported' });
+    this.temple.virgo.spear.return();
+    Object.assign(V, { avery_fate: '', auriga_scar: 0, physique: 10500, willpower: 850, arousal: 0, leftarm: 0, rightarm: 0 });
     if (scene === 'virgo-watch') return 'Temple Cloister';
-    if (scene === 'virgo-dream') {
-      V.Temple.virgo = 'watch';
+    if (scene === 'virgo-island') {
+      V.spear_vessel = 'held';
+      V.Temple.duties.rewards = [];
+    } else V.Temple.virgo = 'watch';
+    if (scene !== 'virgo-guard') {
+      wikify('<<generalUndress "wardrobe" "handheld">>');
+      this.temple.virgo.spear.take();
+    }
+    if (scene === 'virgo-tower' || scene === 'virgo-island') {
+      V.phase = 0;
       Debug.skyscraper();
-      return 'Skyscraper Dream 4';
+      return 'Skyscraper Party 15';
     }
     V.avery_fate = 'ascended';
     V.auriga_scar = 1;
