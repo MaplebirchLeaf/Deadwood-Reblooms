@@ -2,7 +2,7 @@
 
 **含剧透。** 本文按人物、关键选择和后续分支梳理《枯木逢春》。完整模块索引见[全项目玩法导图](project-map.md)。
 
-对照 `dev` 的 `505e111` 和旧版 `v3.1.7`（`b7632cb`）。Thalia 0.5.14.7 中英文实测覆盖查里与梅森的婉拒、重提、确认交往和恋人栏，水闸庄园换锁后的知情差分，手机改约、来电和叫车，以及神殿的两条封印路线。其余条目按源码梳理，未逐条通关。
+对照 `dev` 的 `31f971a`，旧版为 `v3.1.7`（`b7632cb`）。Thalia 0.5.14.7 中英文实测覆盖查里与梅森的婉拒、重提、确认交往和恋人栏，水闸庄园换锁后的知情差分，凯拉尔与悉尼的两种入住顺序和跨夜私聊，手机改约、来电和叫车，以及神殿的两条封印路线。其余条目按源码梳理，未逐条通关。
 
 ## 故事总览
 
@@ -109,6 +109,7 @@ mindmap
 
 - **艾利克斯与果园。** 从帮农场处理余货、商定分账开始，果圃另有自己的账。开垦、合同和交货把伙伴关系延伸到雇工与酒庄；蜂场、采集、酿造和咖啡馆供货在这一带另有日常往来。[合伙](../src/twee/Countryside/Orchard/Partnership.twee) · [合同](../src/twee/Countryside/Orchard/Contracts.twee) · [酒庄](../src/twee/Countryside/Orchard/Winery.twee)
 - **伊甸、梅森与住处。** 伊甸在森林小屋有相处日常；梅森在湖边有见面场景。房产支线让一些关系发展到招待、留宿和同住；邀请已有伴侣或另一位住客入住时，有人会要求先谈清房间和边界。[伊甸](../src/twee/Countryside/Eden/Daily.twee) · [湖边梅森](../src/twee/Countryside/LakeMason.twee) · [同住约定](../src/twee/Finance/Property/Households/Agreement.twee)
+- **凯拉尔与悉尼。** 不论谁先搬来，两人都得分别答应与对方同住。换了住处还得再谈。三人同坐时，悉尼可能提起小时候去凯拉尔家玩的事。若玩家单独带走一人，留下的那位只看见两人离开。凯拉尔已经起疑时，玩家当晚第一次这样选才会影响嫉妒。[起居室](../src/twee/Finance/Property/Households/Residents.twee) · [同住与旧事](../src/twee/Finance/Property/Households/Agreement.twee)
 - **水闸住处：伦恩、雷米与门钥匙。** 工作里的工钱纠纷和地下农场的旧账跟进了起居室。玩家可告诉伦恩发生过什么、请两人回马厩再谈，也可以用共同暗号要求离场。钥匙的问题可以通过当面定界线解决，也可换锁并结束与雷米同住。伦恩是熟人、牌友还是恋人，会带着既有记忆出现在场景里。[水闸同住](../src/twee/Finance/Property/Households/Sluice.twee) · [分支逻辑](../src/module/Finance/Property/Residents/Sluice.ts)
 - **鸟塔里的幼鸟。** 在鸟塔筑巢、照料并喂养后，随成长进入共同行动：初飞可在旁陪同，初猎可教选猎物或带回巢中。之后还有荒原狩猎、拾荒、闯入者与幼鸟相关遭遇；初飞和初猎是这条家庭线的成长节点。[筑巢](../src/twee/BirdTower/Nest.twee) · [初飞](../src/twee/BirdTower/FirstFlight.twee) · [初猎](../src/twee/BirdTower/FirstHunt.twee) · [荒原遭遇](../src/twee/BirdTower/Hunt/)
 
