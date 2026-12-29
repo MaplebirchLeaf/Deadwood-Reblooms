@@ -49,6 +49,11 @@ export default class Debug {
     Weather.set('clear', true, 180);
   }
 
+  public static skyscraper(): void {
+    Object.assign(V, { avery_tower: { intro: 1, stage: 3, progress: 100, effects: [] }, avery_fate: '', fake_artefact: false, silenceNotifications: true, willpower: V.willpowermax });
+    maplebirch.SugarCube.Wikifier.wikifyEval("<<initnpc 'Gwylan'>><<endevent>><<npc 'Avery'>><<npc 'Remy' 2>><<npc 'Harper' 3>><<npc 'Quinn' 4>><<generate5>><<generate6>><<person1>>");
+  }
+
   public static stop(): void {
     this.scene?.restore?.();
     this.scene = undefined;

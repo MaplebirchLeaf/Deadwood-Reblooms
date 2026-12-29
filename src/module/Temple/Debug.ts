@@ -51,7 +51,8 @@ export default class TempleDebug {
     const { duties } = sample;
     duties.enrolled = true;
     duties.duty_day = Math.floor(Time.days);
-    duties.rewards.push('echo', 'roots', 'crate');
+    duties.rewards.push(...investigations);
+    sample.virgo = 'watch';
     duties.case = { id: 'ritual', stage: 'field', clues: ['den-lead'], prepared: true, result: '' };
     duties.archive.topics.pushUnique('deliveries');
     duties.bishop = 'accepted';
@@ -59,13 +60,15 @@ export default class TempleDebug {
     sample.necklace.known = true;
     Debug.journal('<<deadwood-reblooms-temple-journal>>', {
       Temple: sample,
-      temple_rank: 'monk',
+      temple_rank: 'priest',
+      spear_vessel: 'temple',
       museumAntiques: { antiques: { antiqueivorynecklace: 'museum' } }
     });
   }
 
   public prepare(scene: string): string {
     Debug.stop();
+    if (scene.startsWith('virgo')) return this.virgo(scene);
     Debug.isolate(
       'Temple',
       templePassages,
@@ -249,11 +252,39 @@ export default class TempleDebug {
     }
   }
 
+  private virgo(scene: string): string {
+    Debug.isolate('Temple', /^(?:Deadwood Reblooms (?:Temple|Priest)|Temple(?: |$)|Lake Shore$|Skyscraper )/);
+    V.Temple = clone(this.temple.defaults.state);
+    setTime(21, 3);
+    V.pain = 0;
+    baseTemple('priest');
+    V.spear_vessel = 'temple';
+    Object.assign(V.Temple.duties, { rewards: [...investigations], spear_disclosure: 'sealed', spear_questioned: true, bishop: 'reported', bishop_checked: true });
+    if (scene === 'virgo-watch') return 'Temple Cloister';
+    if (scene === 'virgo-dream') {
+      V.Temple.virgo = 'watch';
+      Debug.skyscraper();
+      return 'Skyscraper Dream 4';
+    }
+    V.avery_fate = 'ascended';
+    V.auriga_scar = 1;
+    if (V.Finance) V.Finance.company.ascension.stage = 'recognized';
+    if (scene === 'virgo-kiln') {
+      V.Temple.virgo = 'keeper';
+      V.eventskip = 1;
+      return 'Lake Shore';
+    }
+    V.Temple.virgo = 'sealed';
+    V.Temple.duties.patrol = { from: 'Temple Cloister', day: this.temple.duties.watchDay!, danger: true, partner: '', stage: 'ready' };
+    return 'Deadwood Reblooms Priest Guard';
+  }
+
   public register(): void {
     const { debug } = maplebirch.get('DeadwoodReblooms')!;
     const launch = (scene: string) => `<<deadwood-reblooms-debug-temple '${scene}'>>`;
     debug.register('Temple', {
       title: ['Temple', '神殿'],
+      traits: launch('traits'),
       journal: "<<run maplebirch.get('Temple').debug.journal()>>",
       tests: [
         ['Choir audition', '唱诗班试音', launch('audition')],
@@ -275,6 +306,10 @@ export default class TempleDebug {
         ['Ordination ceremony', '司祭任命', launch('ordination')],
         ['Sydney’s ordination', '悉尼受任司祭', launch('sydney-ordination')],
         ['Bishop side door', '主教侧门密会', launch('bishop')],
+        ['Bell beneath the cloister', '回廊下的铃声', launch('virgo-watch')],
+        ['Spear in the dream', '梦中的维戈之矛', launch('virgo-dream')],
+        ['The breach after ascension', '飞升后的旧石灰窑', launch('virgo-kiln')],
+        ['Seal and scar on patrol', '圣印与伤痕 · 夜巡', launch('virgo-guard')],
         ['Spear witness', '维戈之矛问询', launch('spear-witness')],
         ['Monstrance: told Jordan', '圣体匣 · 只告诉过约旦', launch('monstrance')],
         ['Monstrance: met the bishop in the street', '圣体匣 · 在街上见过主教', launch('monstrance-street')],

@@ -559,7 +559,7 @@ export default class FinanceDebug {
 
   private ritual(test: string): string {
     const { Wikifier } = this.finance.core.SugarCube;
-    Debug.isolate('Skyscraper', /^(?:Skyscraper |Deadwood Reblooms (?:Company Ascension Proposal|(?:Remy|Harper) Laboratory$))/);
+    Debug.isolate('Skyscraper', /^(?:Skyscraper |Deadwood Reblooms (?:Temple Virgo Dream|Company Ascension Proposal|(?:Remy|Harper) Laboratory$))/);
     const harper = this.finance.core.npc.memory('Harper');
     harper.delete('deadwood-reblooms:pulseDiscussed');
     harper.delete('deadwood-reblooms:stillAtTower');
@@ -605,7 +605,7 @@ export default class FinanceDebug {
       });
       return 'Deadwood Reblooms Remy Laboratory';
     }
-    Object.assign(V, { avery_tower: { intro: 1, stage: 3, progress: 100, effects: [] }, avery_fate: '', fake_artefact: false, silenceNotifications: true, willpower: V.willpowermax });
+    Debug.skyscraper();
     if (test === 'ritual-pulse') {
       V.avery_fate = 'ascended';
       state.ascension.stage = 'ascended';

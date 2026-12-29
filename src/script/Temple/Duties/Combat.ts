@@ -1,5 +1,19 @@
 export default function Combat(core: typeof maplebirch): void {
   const { macro } = core.tool;
+  const { virgo } = core.get('Temple')!;
+  for (const hand of ['right', 'left'] as const) {
+    core.combat.actions.reg({
+      id: 'virgo-spear-' + hand,
+      actionType: `${hand}action`,
+      combatType: 'Tentacle',
+      cond: () => virgo.hand === hand,
+      display: () => lanSwitch('Thrust the spear', '挥矛刺击'),
+      value: () => 'VirgoSpear' + hand,
+      color: 'def',
+      order: 1,
+      effect: `<<deadwood-reblooms-virgo-strike '${hand}'>>`
+    });
+  }
   const { exorcism } = core.get('Temple')!.duties;
 
   macro.wrap('defiance', function (next) {
