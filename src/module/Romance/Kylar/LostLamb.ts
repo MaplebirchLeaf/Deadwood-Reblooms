@@ -1,4 +1,3 @@
-import Debug from '../../DeadwoodReblooms/Debug';
 import routes from '@/assets/Romance/lost-lamb.yaml';
 export type LostLambEnding = 'main' | 'stay' | 'verdict';
 export type LostLambPart = 'before' | LostLambEnding;
@@ -49,11 +48,9 @@ export interface LostLambState {
   talk: LostLambTalk | '';
   talk_vow: 'offered' | 'refused' | 'sealed' | 'broken' | '';
   known: { bishop: boolean; gwylan: boolean; auriga: boolean };
-  auriga_heard?: boolean;
   sydney_talk?: boolean;
   gwylan_talk?: boolean;
   bishop_talk?: boolean;
-  sydney_return?: string;
 }
 
 /** 使用原版演绎冻结机制，进度在恢复真实存档后单独保留。 */
@@ -75,7 +72,7 @@ export default class LostLamb {
   }
 
   private get history(): boolean {
-    return this.core.SugarCube.State.hasPlayed('Manor Kylar Word 2') || this.core.npc.memory('Kylar').has('deadwood-reblooms:parents');
+    return this.core.npc.memory('Kylar').has('deadwood-reblooms:parents');
   }
 
   private get recallReady(): boolean {
@@ -83,7 +80,7 @@ export default class LostLamb {
   }
 
   public get available(): boolean {
-    return V.location === 'kylar_manor' && this.recallReady && (this.history || Debug.testing('LostLamb'));
+    return V.location === 'kylar_manor' && this.recallReady && this.history;
   }
 
   /** 清理完庄园后，原版不再提供打听父母的入口。 */

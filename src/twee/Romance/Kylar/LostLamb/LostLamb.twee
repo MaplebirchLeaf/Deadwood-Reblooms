@@ -53,19 +53,20 @@
 <<widget 'deadwood-reblooms-lost-lamb-home'>>
   <<set _lambEntry to maplebirch.get('Romance').kylar.lostLamb>>
   <<if _lambEntry.talkReady>>
-    <<socialiseicon 'ask'>><<linkreplace `lanSwitch('Tell Kylar about the dream (0:10)', '告诉凯拉尔你梦见了什么 (0:10)')`>>
+    <<linkreplace `lanSwitch('Tell Kylar about the dream (0:10)', '告诉凯拉尔你梦见了什么 (0:10)')`>>
       <<deadwood-reblooms-lost-lamb-talk-action 'night'>>
       <<if $Romance.kylar.lost_lamb.talk is 'night'>>
-        <<lanSwitch '“You heard me?” Kylar looks down at the key. “I thought if I kept still they’d go away.”' '“你听见我了？”凯拉尔低头看着钥匙。“我以为躲着不动，他们就会走。”'>>
         <<if $Romance.kylar.lost_lamb.talk_vow is 'sealed'>>
-          <<lanSwitch ' “You didn’t tell them where I was, did you?”' '“你没告诉他们我躲在哪儿吧？”'>><<llove 'Kylar'>><<gksuspicion>><<gstress>>
+          <<lanSwitch 'You tell Kylar what the visitor in your dream promised if you kept quiet about <<nnpc_his "Kylar">> parents.' '你告诉凯拉尔，梦里那位客人说，只要你保密，<<nnpc_his "Kylar">>父母就不会有事。'>><br>
+          <<lanSwitch '“Who told you that?” Kylar presses the teeth of the key into <<nnpc_his "Kylar">> thumb. “I know you said it was a dream. W-what did they look like?”' '“谁告诉你的？”钥匙齿抵进凯拉尔的拇指肚。“我知道你说是做梦。那、那人长什么样？”'>><<llove 'Kylar'>><<gksuspicion>><<gstress>>
         <<else>>
+          <<lanSwitch 'You tell Kylar about the child you heard calling in your dream. “I hid under the covers. I d-don’t remember calling out.” Kylar looks down at the key.' '你说起梦里那个喊人的孩子。“我躲在被子里。我、我不记得自己喊过。”凯拉尔低头看着手里的钥匙。'>>
           <<lanSwitch ' “Could we leave the light on tonight?”' '“今晚能不能别关灯？”'>><<glove 'Kylar'>><<lstress>>
-        <</if>><<run updateMoment()>>
+        <</if>><br><<run updateMoment()>>
       <</if>>
     <</linkreplace>><br>
   <<elseif _lambEntry.recallTalkReady>>
-    <<socialiseicon 'ask'>><<linkreplace `lanSwitch('Ask about Kylar’s parents', '问起凯拉尔的父母')`>>
+    <<linkreplace `lanSwitch('Ask about Kylar’s parents', '问起凯拉尔的父母')`>>
       <<if _lambEntry.recallTalkReady>>
         <<run maplebirch.npc.memory('Kylar').add('deadwood-reblooms:parents')>>
         <<lanSwitch '“They sent me to bed early that night. Then all the glass started breaking.” Kylar turns the key over. “I hid under the covers. When I got up, they were already like that.”' '“那晚他们很早就催我上床。接着，窗玻璃就碎了。”凯拉尔翻弄着钥匙。“我躲进了被窝。早上起来，他们就已经是那样了。”'>><<run updateMoment()>>
@@ -77,20 +78,11 @@
 <<widget 'deadwood-reblooms-lost-lamb-entry'>>
   <<set _lambEntry to maplebirch.get('Romance').kylar.lostLamb>>
   <<if $Romance.kylar.lost_lamb.endings.includes('main')>>
-    <<language>>
-      <<option 'EN'>>
-        <<if Time.hour gte 7 and Time.hour lt 18>>
-          A thin line of daylight slips through the parted curtains onto the floorboards. Outside, the third stair no longer creaks the way it used to. In the hand-width gap between two thick encyclopedias on the shelf, an old, carefully folded paper tower still stands upright, untouched.
-        <<else>>
-          The steady hum of the computer fan fills the quiet room. In the hand-width gap between two heavy books on the shelf, the faded paper tower from long ago still sits in its place.
-        <</if>>
-      <<option 'CN'>>
-        <<if Time.hour gte 7 and Time.hour lt 18>>
-          厚窗帘拉开了一道缝，天光斜斜落在地板上。门外第三级台阶也不再像从前那样让人心惊地吱呀作响了。书架上两本厚百科全书之间、那道一掌宽的缝隙里，多年前折好的褪色纸塔还稳稳立在原处，一点没坏。
-        <<else>>
-          电脑风扇平稳的低鸣填满了安静的房间。书架上两本厚书之间的缝隙里，那座多年前折好的褪色小纸塔依旧安静地立在那里。
-        <</if>>
-    <</language>><br><br>
+    <<if Time.hour gte 7 and Time.hour lt 18>>
+      <<lanSwitch 'Sunlight catches a scrap of paper between two books. For a moment you expect to see a little window cut into it.' '阳光照在两本书之间露出的一角白纸上。你凑近了些，想找那扇剪出来的小窗。'>>
+    <<else>>
+      <<lanSwitch 'In the light of the monitor you can just make out a little tower on the shelf. The picture changes. Two books, leaning against each other.' '借着屏幕的光，你看见书架上立着一座小塔。画面一闪。原来是两本书，书脊斜靠在一起。'>>
+    <</if>><br><br>
   <</if>>
   <<if $Romance.kylar.lost_lamb.talk and Time.hour gte 18 and _lambEntry.kylarHere>>
     <<language>>
@@ -147,7 +139,7 @@
     <<case 'bishop'>>
       <<set _lambFollowupReady to !$Romance.kylar.lost_lamb.bishop_talk
         and $kylar.altar.storyStage gte 3 and Boolean($per_npc?.bishop) and $location is 'temple'
-        and $passage is 'Temple Confessor Intro Ask'>>
+        and $passage is 'Temple Confessor Intro Ask' and $confessorQuestions.includes('remember')>>
     <<default>><<set _lambFollowupReady to false>>
   <</switch>>
 <</widget>>
@@ -169,25 +161,15 @@
           <<switch _lambName>>
             <<case 'Sydney'>>
               <<set $Romance.kylar.lost_lamb.sydney_talk to true>>
-              <<set $Romance.kylar.lost_lamb.sydney_return to ({school: 'School Library', adult_shop: 'Adult Shop', temple: 'Temple Sydney'})[$location]>>
               <<npcincr Sydney love 2>><<stress -5>>
             <<case 'Gwylan'>>
               <<set $Romance.kylar.lost_lamb.gwylan_talk to true>>
-              <<stress -10>><<trauma -5>><<npcincr Gwylan love 1>>
+              <<stress -10>><<trauma -5>>
             <<case 'bishop'>>
-              <<set $Romance.kylar.lost_lamb.bishop_talk to true>>
+              <<set $Romance.kylar.lost_lamb.bishop_talk to true, $confessorQuestion to 'deadwood-reblooms:lost-lamb'>>
               <<awareness 5>><<stress 5>>
           <</switch>>
-          <<if _lambName is 'bishop' and _lambSource is 'Temple Confessor Intro Ask'>>
-            <!-- 原版问答仍要使用三名告解员和 $phase2，原位回答以保留场景。 -->
-            <<replace '#deadwood-reblooms-lost-lamb-question'>>
-              <<set _lambSpeaker to $index>><<person1>>
-              <<deadwood-reblooms-lost-lamb-bishop-answer>><<gawareness>><<gstress>><br><br>
-              <<personSelect _lambSpeaker>>
-            <</replace>>
-          <<else>>
-            <<goto _lambTarget>>
-          <</if>>
+          <<goto _lambTarget>>
         <<elseif $passage is _lambSource>>
           <<deadwood-reblooms-passage-after-action _lambSource>>
         <</if>>
@@ -197,89 +179,76 @@
 <</widget>>
 
 <<widget 'deadwood-reblooms-lost-lamb-sydney-link'>>
-  <<deadwood-reblooms-lost-lamb-followup-link 'Sydney' `['Tap the secret rhythm (0:05)', '敲出暗号 (0:05)']` 5 'Deadwood Reblooms Lost Lamb Sydney Talk'>>
+  <<deadwood-reblooms-lost-lamb-followup-link 'Sydney' `['Tell Sydney about the knocking (0:05)', '提起梦里的敲门声 (0:05)']` 5 'Deadwood Reblooms Lost Lamb Sydney Talk'>>
 <</widget>>
 
 <<widget 'deadwood-reblooms-lost-lamb-gwylan-link'>>
-  <<deadwood-reblooms-lost-lamb-followup-link 'Gwylan' `['Ask Gwylan about the past (0:10)', '向格威岚打听旧事 (0:10)']` 10 'Deadwood Reblooms Lost Lamb Gwylan Talk'>>
+  <<deadwood-reblooms-lost-lamb-followup-link 'Gwylan' `['Tell Gwylan about the dream (0:10)', '跟格威岚谈谈那个梦 (0:10)']` 10 'Deadwood Reblooms Lost Lamb Gwylan Talk'>>
 <</widget>>
 
 <<widget 'deadwood-reblooms-lost-lamb-bishop-link'>>
-  <span id='deadwood-reblooms-lost-lamb-question'>
-    <<deadwood-reblooms-lost-lamb-followup-link 'bishop' `['Ask about the sealed manor (0:10)', '询问封死的宅邸 (0:10)']` 10>>
-  </span>
-<</widget>>
-
-<<widget 'deadwood-reblooms-lost-lamb-bishop-answer'>>
+  <<if $confessorQuestion isnot 'deadwood-reblooms:lost-lamb'>>
+    <<deadwood-reblooms-lost-lamb-followup-link 'bishop' `['Ask about the child in your dream (0:10)', '问起梦里的孩子 (0:10)']` 10 'Temple Confessor Intro Ask'>>
+    <<exit>>
+  <</if>>
+  <<person1>>
   <<language>>
     <<option 'EN'>>
-      The bishop listens from beneath <<his>> cowl. "A dream about the manor?" <<He>> folds <<his>> hands inside <<his>> sleeves. "And what would you have me do with a dream, child?"
-      <br><br>
-      You ask about the punishment <<he>> described, and the parents who begged for their child. The bishop's smile thins. "You heard me the first time. They transgressed. Their child was spared."
-      <br><br>
-      <<He>> smooths a crease in <<his>> sleeve. A silver hook glints beneath it. "You may dislike the judgement. That does not make it yours to undo."
-      <br><br>
-      You mention the child left in the house. The bishop looks at you for a moment. "Jordan has living people to care for here. Do not trouble <<nnpc_him 'Jordan'>> over what you heard in your sleep."
+      "I dreamt about the child you spared. Did anyone go back to see how <<nnpc_he 'Kylar'>> was?"<br>
+      "Go back?"<br>
+      "Inside?"<br><br>
+      The <<bishop>> laughs. "You did, dear <<sister>>." <<He>> leans towards you. "<span class='purple'>How did you find <<nnpc_him 'Kylar'>>?</span>"
     <<option 'CN'>>
-      主教在兜帽下听着。“梦见了那座庄园？”<<He>>把双手收进袖中。“孩子，你想让我拿一个梦怎么办？”
-      <br><br>
-      你问起<<he>>说过的惩罚，还有那对请求放过孩子的父母。主教收起了些笑意。“我说过了。他们犯下罪行。他们的孩子得到了宽恕。”
-      <br><br>
-      <<He>>抚平袖口，一枚银钩在下面闪过。“你可以不喜欢这场审判。但这不表示，你有资格推翻它。”
-      <br><br>
-      你提起被留在屋里的孩子。主教看了你一会儿。“约旦还得照看这里的活人。别为了睡梦里听来的事情去烦<<nnpc_him 'Jordan'>>。”
-  <</language>>
+      “我梦见了你们放过的那个孩子。后来有人回去看过<<nnpc_him 'Kylar'>>吗？”<br>
+      “回去？”<br>
+      “进屋？”<br><br>
+      <<bishop>>笑了。“你去过呀，亲爱的<<sister>>。”<<He>>朝你探过身来。“<span class='purple'>你看<<nnpc_he 'Kylar'>>过得怎么样？</span>”
+  <</language>><<gawareness>><<gstress>><br><br>
 <</widget>>
 
 :: Deadwood Reblooms Lost Lamb Recall
 <<if maplebirch.get('Romance')?.kylar.lostLamb.available>>
-  <!-- 原版在开始搜寻或播放时写入流程标记，回想具体内容须等玩家看过对应场景。 -->
-  <<set _kylarClues to {
-    attic: $kylar.altar.storyStage gte 2 or State.hasPlayed('Manor Kylar Secret 4'),
-    library: $kylar.altar.researchDone?.includes('library'),
-    letters: State.hasPlayed('Temple Scriptorium Altar Letters') or $kylar.altar.researchDone?.includes('pages'),
-    tape: State.hasPlayed('Manor Tape 4') or $feats?.currentSave?.['Sancta Vexatio'] != null
-  }>>
+  <<deadwood-reblooms-kylar-clues>>
   <<language>>
     <<option 'EN'>>
-      <<if $Romance.kylar.lost_lamb.marks.includes('promised')>>You kept the unfinished drawing safe, the way you said you would. <</if>>You rest a hand on one of Kylar's pillows.
+      <<if $Romance.kylar.lost_lamb.marks.includes('promised')>>In the dream, you promised to leave Sydney’s half of the drawing unfinished. <</if>>You rest a hand on one of Kylar's pillows.
       <<if _kylarClues.attic>>
-        You remember the light coming on in the attic. The silver had bent inwards where one point had snapped. You remember how quietly Kylar asked why their parents had shown it to the two of you.
+        You can still see the jagged top of the monstrance in the attic. <<if _kylarClues.question>>Back in the lab, Kylar kept asking why <<nnpc_his 'Kylar'>> parents had shown it to you. Why now?<</if>>
       <</if>>
       <br><br>
-      When you asked about the change, <<nnpc_he 'Kylar'>> could only describe the night around it. <<nnpc_His 'Kylar'>> parents were excited. They put <<nnpc_him 'Kylar'>> to bed early. Windows broke below. <<nnpc_He 'Kylar'>> hid under the covers. By morning, they were different.
+      Kylar told you about the night it happened. An early bedtime, the sound of breaking glass. <<nnpc_He 'Kylar'>> hid under the covers. By morning, <<nnpc_his 'Kylar'>> parents had changed.
       <br><br>
-      <<if $sydneySeen?.includes('Kylar manor')>>Sydney used to visit this house. Their parents knew one another. Then Sydney was told not to come again. You try to recall whether <<nnpc_he 'Sydney'>> ever said why.<br><br><</if>>
-      <<if $kylar.altar.storyStage gte 3>>The bishop said Kylar's parents had unknowingly befriended servants of Auriga. The account mentioned an altar and a blood moon. You remember how easily the bishop said “us” when describing who they begged to spare their child.<br><br><</if>>
+      <<if $sydneySeen?.includes('Kylar manor')>>Sydney used to come here to play. You remember waiting for <<nnpc_him 'Sydney'>> to tell you why the visits stopped. <<nnpc_He 'Sydney'>> got as far as “My <<sydneyOtherParent>>” and changed the subject.<br><br><</if>>
+      <<if $kylar.altar.storyStage gte 3>>You can still hear the bishop laughing. An altar, a blood moon. “They asked <span class='purple'>us</span> to spare their child.”<br><br><</if>>
       <<if _kylarClues.tape>>
-        You remember Kylar shaking beneath the covers while the tape looped. <<if State.hasPlayed('Manor Tape 5')>>Their parents reached out to touch them. You keep thinking about how their hands stopped just short.<<else>>The first time through, you only watched the child. It took another pass to notice someone moving through the audience and whispering to people.<</if>>
+        You remember Kylar shaking beneath the covers while the tape looped. <<if _kylarClues.tapeParents>>You can still see <<nnpc_his 'Kylar'>> parents reaching out, their claws hovering just above the sheets.<<else>>The first time through, you only watched the child. It took another pass to notice someone moving through the audience and whispering to people.<</if>>
         <br><br>
       <<elseif _kylarClues.letters>>
         The letters advised other families to keep their children away from Kylar. You wonder how long a child would wait by the door before realising no one was coming.
         <br><br>
       <<elseif _kylarClues.library>>
-        Sydney showed you the place where the page numbers skipped. You try to remember whether Kylar ever spoke of anyone from the temple visiting the house that week.
+        In the library, you and Sydney noticed a gap in the page numbers. Who would take just those pages?
         <br><br>
       <</if>>
       You lie down. A door closes somewhere in the house. Before the footsteps fade, you almost hear someone calling a child downstairs for supper.
     <<option 'CN'>>
-      <<if $Romance.kylar.lost_lamb.marks.includes('promised')>>那幅没画完的画，你答应过要替凯拉尔留好。<</if>>你把手放在凯拉尔的枕头上。
+      <<if $Romance.kylar.lost_lamb.marks.includes('promised')>>梦里，悉尼让你把画留着，等<<nnpc_him 'Sydney'>>回来再画完。你答应了。<</if>>你把手放在凯拉尔的枕头上。
       <<if _kylarClues.attic>>
-        你记得阁楼的灯亮起来时，断掉一根尖刺的地方，银片向里折了进去。你记得凯拉尔很小声地问，父母为什么要把它给你们看。
+        你还记得阁楼里那座圣体匣，顶上缺了一块。<<if _kylarClues.question>>回到实验室，凯拉尔还在问，爸妈为什么要给你们看那个？怎么偏偏是现在？<</if>>
       <</if>>
       <br><br>
-      问起异变时，<<nnpc_he 'Kylar'>>只能说出围绕它的那个夜晚。父母很兴奋，让<<nnpc_him 'Kylar'>>早点上床。楼下的窗户碎了。<<nnpc_He 'Kylar'>>藏在被子下面。到了早晨，他们就变得不一样了。
+      凯拉尔跟你说过，那天晚上爸妈早早就催<<nnpc_him 'Kylar'>>上了床。后来听见窗玻璃碎了，<<nnpc_he 'Kylar'>>就躲进被窝里。等到天亮，爸妈已经变成了那副模样。
       <br><br>
-      <<if $sydneySeen?.includes('Kylar manor')>>悉尼以前会来这所房子玩，两家的父母互相认识。后来，悉尼被告知不能再来。你努力回想，<<nnpc_he 'Sydney'>>有没有说过原因。<br><br><</if>>
-      <<if $kylar.altar.storyStage gte 3>>主教说过，凯拉尔的父母并不知晓自己结交的是奥利加的仆从。他提起祭坛和血月，说他们求「我们」放过孩子。你仍记得他说出「我们」时有多平静。<br><br><</if>>
+      <<if $sydneySeen?.includes('Kylar manor')>>悉尼小时候常来这里玩，后来家里就不许了。说到缘由，<<nnpc_he 'Sydney'>>才说了句“我<<sydneyOtherParent>>说……”，就不肯往下讲了。<br><br><</if>>
+      <<if $kylar.altar.storyStage gte 3>>主教说到祭坛和血月时笑了一声。那句话你还记得很清楚。“他们求<span class='purple'>我们</span>放过他们的孩子。”<br><br><</if>>
       <<if _kylarClues.tape>>
-        你记得带子一遍遍重放，凯拉尔在被子底下发抖。<<if State.hasPlayed('Manor Tape 5')>>父母本来伸手想碰<<nnpc_him 'Kylar'>>，手伸到一半，又停住了。你总想起停下的那一刻。<<else>>第一遍，你只顾着看台上的孩子。再放一遍，才留意到有人在观众之间走动，俯身跟他们低声说话。<</if>>
+        你记得带子一遍遍重放，凯拉尔在被子底下发抖。<<if _kylarClues.tapeParents>><<nnpc_His 'Kylar'>>父母伸出手，爪尖几乎碰到了被单。<<else>>第一遍，你只顾着看台上的孩子。再放一遍，才留意到有人在观众之间走动，俯身跟他们低声说话。<</if>>
         <br><br>
       <<elseif _kylarClues.letters>>
         那些信劝各家别让孩子再接近凯拉尔。你不知道，一个孩子会在门边等多久，才明白今天不会有人来了。
         <br><br>
       <<elseif _kylarClues.library>>
-        悉尼曾指给你看，那本书的页码从哪里断开了。你试着回想，那一周有没有神殿里的人到过庄园，凯拉尔有没有提过。
+        你和悉尼在图书馆翻过的那本书，中间缺了几页。谁会偏偏拿走那几页？
         <br><br>
       <</if>>
       你躺下。房子里有扇门关上。脚步声还没消失，你几乎听见有人喊一个孩子下楼吃晚饭。
@@ -521,10 +490,11 @@
 <<getouticon>><<lanLink ['Return to the room', '回到房间'] 'Manor Kylar Room'>><</lanLink>><br>
 
 :: Deadwood Reblooms Lost Lamb Sydney Talk
+<<set _lambReturn to ({school: 'School Library', adult_shop: 'Adult Shop', temple: 'Temple Sydney'})[$location]>>
 <<set $outside to 0>><<effects>>
 <<if $passage isnot 'Deadwood Reblooms Lost Lamb Sydney Talk'>><<exit>><</if>>
 <<if $nextPassageCheck or $nextPassage>>
-  <<lanLink ['Continue', '继续'] `$nextPassage || $Romance?.kylar?.lost_lamb?.sydney_return || 'Temple Sydney'`>><</lanLink>><br><<exit>>
+  <<lanLink ['Continue', '继续'] `$nextPassage || _lambReturn`>><</lanLink>><br><<exit>>
 <</if>>
 <<if !maplebirch.get('Romance')?.kylar.lostLamb or !$Romance?.kylar?.lost_lamb?.sydney_talk>>
   <<getouticon>><<lanLink ['Return', '返回'] 'Temple'>><</lanLink>><br><<exit>>
@@ -533,55 +503,49 @@
 <<run statusCheck('Sydney')>>
 <<language>>
   <<option 'EN'>>
-    <<if $Romance.kylar.lost_lamb.sydney_return is 'Temple Sydney'>>You tap the back of the pew twice.<<else>>You tap the counter twice.<</if>> You wait a moment, then tap once more.
-    <br><br>
-    Sydney falls silent. <<nnpc_He 'Sydney'>> looks at your fingers, then taps once beside them. "That was our knock. At the garden door." <<nnpc_He 'Sydney'>> lowers <<nnpc_his 'Sydney'>> voice. "Where did you hear it?"<br>
-    "In a dream. I was upstairs at Kylar’s. I heard that, and I knew it was you."
-    <br><br>
+    <<if $location is 'temple'>>You tap the back of the pew twice.<<else>>You tap twice on the counter.<</if>> A pause, then one more.<br>
+    "I dreamt I was in Kylar’s room. You knocked like that."<br><br>
     <<if $sydneySeen?.includes('Kylar manor')>>
-      "Do you remember that day outside the manor? I kept looking past the gatepost to see if the little door was still there."
+      "Do you remember the temple symbol on the gatepost?" Sydney asks. "That day, I very nearly went up to the door." <<nnpc_He 'Sydney'>> tries the knock.
+      <<if $Romance.sydney.estate.kylar_talk is 'ask'>><br>"I still want to ask <<nnpc_him 'Kylar'>> myself. You haven’t said anything, have you?" You shake your head.<</if>>
     <<else>>
-      "You’ve been to the manor?" You nod. "Our parents knew each other. I used to go over quite often. Then one day I wasn’t allowed to go any more."
+      "What made you think it was me?" Sydney asks.<br>
+      "I looked out of the window. You were waving."<br>
+      Sydney tries it. Two quick taps, a pause, then a third.
     <</if>>
-    <br>
-    "Sometimes I’d only get as far as the second knock." Sydney smiles. "You could hear <<nnpc_him 'Kylar'>> running down the stairs."
     <br><br>
     <<if _sydneyStatus.includes('pure')>>
-      "I still pray for <<nnpc_him 'Kylar'>>." Sydney folds <<nnpc_his 'Sydney'>> hands. "I ought to ask <<nnpc_him 'Kylar'>> how <<nnpc_he 'Kylar'>> is. I never do."
+      "I hope you let me in." <<nnpc_He 'Sydney'>> looks up. "Did you?"
     <<elseif _sydneyStatus.includes('corrupt')>>
-      "I wonder if <<nnpc_he 'Kylar'>> remembers the knock." Sydney meets your eyes. "There’s one way to find out."
+      "And how long did you keep me waiting?" Sydney taps again, louder this time.
     <<else>>
-      "I wouldn’t know what to say," Sydney admits. "It was easier when all I had to do was knock."
+      "Well?" Sydney waits, knuckles poised. "Aren’t you going to answer?"
     <</if>>
-    <br><br>
-    Sydney repeats the knock. <<if isLoveInterest('Sydney')>>You rest your hand beside <<nnpc_his 'Sydney'>>.<<else>>You leave <<nnpc_him 'Sydney'>> a moment before stepping back.<</if>>
+    <<if isLoveInterest('Sydney')>> You catch <<nnpc_his 'Sydney'>> hand. <span class='teal'><<nnpc_He 'Sydney'>> laces <<nnpc_his 'Sydney'>> fingers through yours.</span><<else>> You knock back. Sydney smiles.<</if>>
   <<option 'CN'>>
-    <<if $Romance.kylar.lost_lamb.sydney_return is 'Temple Sydney'>>你在长椅靠背上敲了两下。<<else>>你在柜台上敲了两下。<</if>>停了一会儿，又敲了一下。
-    <br><br>
-    悉尼忽然不说话了。<<nnpc_He 'Sydney'>>看看你的手指，在旁边轻叩了一下。“这是我们以前的暗号。在花园门口用的。”<<nnpc_He 'Sydney'>>压低了声音。“你在哪里听到的？”<br>
-    “梦里。我在凯拉尔家楼上，一听见有人这么敲门，就知道是你来了。”
-    <br><br>
+    <<if $location is 'temple'>>你在长椅靠背上敲了两下。<<else>>你在柜台上敲了两下。<</if>>停了停，又敲了一下。<br>
+    “我梦见自己在凯拉尔的房间里。你就在外头这么敲门。”<br><br>
     <<if $sydneySeen?.includes('Kylar manor')>>
-      “还记得那天在庄园门口吗？我老往门柱后头瞧，想看看那扇小门还在不在。”
+      “你还记得门柱上那个神殿的标志吗？”悉尼问。“那天我差点就走过去敲门了。”<<nnpc_He 'Sydney'>>也照着敲了一遍。
+      <<if $Romance.sydney.estate.kylar_talk is 'ask'>><br>“我还是想自己去问<<nnpc_him 'Kylar'>>。你没跟<<nnpc_him 'Kylar'>>说吧？”你摇摇头。<</if>>
     <<else>>
-      “你去过那座庄园？”你点点头。“我们两家以前很熟，我常去凯拉尔家玩。后来有一天，家里就再也不许我去了。”
+      “你怎么知道是我？”悉尼问。<br>
+      “我往窗下一看，你正冲我招手呢。”<br>
+      悉尼试着敲了两下，停了停，又敲了一下。
     <</if>>
-    <br>
-    “有时候我才敲了两下，”悉尼笑了起来，“就能听见<<nnpc_he 'Kylar'>>咚咚咚地跑下楼了。”
     <br><br>
     <<if _sydneyStatus.includes('pure')>>
-      “我还常为凯拉尔祈祷。”悉尼双手交握。“我也该当面问问<<nnpc_he 'Kylar'>>过得怎么样。一次都没问过。”
+      “你让我进去了吧？”<<nnpc_He 'Sydney'>>抬起头。“嗯？”
     <<elseif _sydneyStatus.includes('corrupt')>>
-      “不知道凯拉尔还记不记得这个暗号。”悉尼看着你。“找个机会试试？”
+      “那你让我在门外等了多久呀？”悉尼又敲了一遍，这回响多了。
     <<else>>
-      “我都不知道该怎么开口。”悉尼说，“以前多容易啊，敲几下门就行了。”
+      “怎么啦？”悉尼的手还悬着。“不给我开门吗？”
     <</if>>
-    <br><br>
-    悉尼照着你的节奏又敲了一遍。<<if isLoveInterest('Sydney')>>你把手放在<<nnpc_his 'Sydney'>>手边。<<else>>你等了一会儿，才退开一步。<</if>>
+    <<if isLoveInterest('Sydney')>>你握住<<nnpc_his 'Sydney'>>的手，<span class='teal'><<nnpc_he 'Sydney'>>的手指从你指缝间穿了过去。</span><<else>>你也敲了两下。悉尼笑了。<</if>>
 <</language>>
 <<glove 'Sydney'>><<lstress>>
 <br><br>
-<<lanLink ['Next', '继续'] `$Romance.kylar.lost_lamb.sydney_return || 'Temple Sydney'`>><<unset $Romance.kylar.lost_lamb.sydney_return>><<endevent>><</lanLink>><br>
+<<lanLink ['Next', '继续'] _lambReturn>><<endevent>><</lanLink>><br>
 
 :: Deadwood Reblooms Lost Lamb Gwylan Talk
 <<set $outside to 0>><<effects>>
@@ -595,34 +559,28 @@
 <<npc Gwylan>><<person1>>
 <<language>>
   <<option 'EN'>>
-    Gwylan puts down the herbs when you ask about the manor. <<He>> listens without interrupting, <<his>> arms folded.
-    <br><br>
+    "I dreamt I was a child. I could hear the windows breaking." Gwylan sets the pestle down. "I think I know what happened that night," you go on.<br><br>
     <<if Memories.Gwylan.has('kylarParents')>>
-      "I remember what you told me. And I've seen them in the forest myself." <<He>> glances towards the trees. "That doesn't mean I can tell you what happened inside that house."
+      "At Kylar’s house, dear?" You nod. "I’ve seen those two hunting in the woods. I wasn’t in the room that night. Neither were you."<br>
+      "Should I ask Kylar?"<br>
+      "And if <<nnpc_he 'Kylar'>> asks you to stop?" <<He>> waits for an answer before picking up the pestle.
     <<else>>
-      "I know the house you mean." <<He>> looks towards the forest. "And I've seen the things that wander out of it. Be careful where you go looking for answers."
+      "Did you see what broke the windows?"<br>
+      "I was under the covers."<br>
+      "Ah." Gwylan pushes the mortar aside. "Well, that sounds like a very sensible place to be." <<He>> pulls up a stool. "What frightened you so?"
     <</if>>
-    <br><br>
-    You describe what you remember of the dream. Gwylan's fingers tighten around a stalk. "A dream isn't a witness. But don't let someone tell you cruelty becomes kindness because they call it a punishment."
-    <br><br>
-    <<He>> tears the dried leaves from the stalk, dropping them into a bowl. "You have seen Kylar, then?" You nod. Gwylan is quiet for a moment. "Then mind what you take back to <<nnpc_him 'Kylar'>>. Those are <<nnpc_his 'Kylar'>> parents, whatever anyone else calls them."
-    <br><br>
-    <<He>> resumes sorting the herbs. The snapped stalk remains beside the bowl.
   <<option 'CN'>>
-    你问起庄园时，格威岚放下草药，抱着双臂听你说完。
-    <br><br>
+    “我梦见自己变成了一个小孩，听见窗玻璃碎了。”格威岚放下药杵。你接着说：“我好像知道那晚出了什么事。”<br><br>
     <<if Memories.Gwylan.has('kylarParents')>>
-      “我记得你说过什么。我也在森林里见过它们。”<<He>>望向林间。“但我没看见那所房子里发生的事。”
+      “凯拉尔家里，亲爱的？”你点点头。“我在林子里见过那两位捕猎。可那天晚上，我没在那间屋子里。你也没在。”<br>
+      “那我去问问凯拉尔？”<br>
+      “要是<<nnpc_he 'Kylar'>>不想让你再问下去呢？”<<He>>等你答了，才重新拿起药杵。
     <<else>>
-      “我知道你说的是哪所房子。”<<He>>望向森林。“也见过从里面出来的东西。想找答案，得留心自己会走到哪里。”
+      “你看见是什么打碎了窗户吗？”<br>
+      “我躲在被窝里。”<br>
+      “啊。”格威岚把药臼推到一边。“换了我也躲那儿。”<<He>>拉过一张凳子。“来，跟我说说，什么把你吓成这样？”
     <</if>>
-    <br><br>
-    你说起梦里记得的情形。格威岚捏紧了一根草茎。“梦不能作证。但有人把残害叫作惩罚，你也不必因此相信他们是在行善。”
-    <br><br>
-    <<He>>摘下草茎上的枯叶，放进碗里。“你见过凯拉尔？”你点点头。格威岚沉默了片刻。“那就想想，哪些话该带回去。无论别人怎么叫他们，那都是<<nnpc_his 'Kylar'>>的父母。”
-    <br><br>
-    <<He>>重新整理起草药。那根折断的草茎留在碗边。
 <</language>>
-<<glove 'Gwylan'>><<lstress>><<ltrauma>>
+<<lstress>><<ltrauma>>
 <br><br>
 <<getouticon>><<lanLink ['Return to the shop', '返回店内'] 'Forest Shop Entrance'>><<endevent>><</lanLink>><br>

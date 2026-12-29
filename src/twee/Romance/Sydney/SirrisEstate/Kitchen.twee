@@ -61,10 +61,6 @@
       <<else>>
         The kettle has cooled. No one is in the kitchen.
       <</if>>
-      <<if _sydney_at_estate and $sydneySeen?.includes('Kylar manor')>>
-        <br><br>
-        Sydney finds an old recipe for <span class='gold'>apple crumble</span> tucked into the shopping list. "I used to ask my <<sydneyOtherParent>> to make this," <<he>> says. <<He>> folds the paper carefully and puts it back.
-      <</if>>
     <<option 'CN'>>
       厨房里，一长排料理台沿窗铺开，抬眼就能望见后花园。水槽旁的沥水架上晾着三只洗净的马克杯。炉上搁着水壶，旁边的橱柜门上钉着一张购物单。
       <br><br>
@@ -77,14 +73,17 @@
       <<else>>
         水壶已经凉了。厨房里没有人。
       <</if>>
-      <<if _sydney_at_estate and $sydneySeen?.includes('Kylar manor')>>
-        <br><br>
-        悉尼从购物单后面抽出一张旧食谱，上面写着<span class='gold'>苹果酥</span>的做法。“小时候，我总缠着我<<sydneyOtherParent>>做这个。”<<he>>说着，小心地把食谱叠好，放回原处。
-      <</if>>
   <</language>>
 <</if>>
 <br><br>
 <<if _can_bake>>
+  <<language>>
+    <<option 'EN'>>
+      Sydney slips a folded sheet of paper out from behind the shopping list. "Remember that <span class='gold'>apple crumble</span> you gave me? I found my <<sydneyOtherParent>>’s recipe. Shall we try it?"
+    <<option 'CN'>>
+      悉尼从购物单后面抽出一张折好的纸。“还记得你送我的<span class='gold'>苹果酥</span>吗？我找到我<<sydneyOtherParent>>写的食谱了。咱们试试？”
+  <</language>>
+  <br><br>
   <<icon 'tending/apple-crumble.png'>>
   <<lanLink ['Make apple crumble with Sydney (0:30)', '和悉尼做苹果酥 (0:30)'] 'Deadwood Reblooms Sirris Estate Recipe'>><</lanLink>><br>
 <</if>>
@@ -106,38 +105,54 @@
 :: Deadwood Reblooms Sirris Estate Recipe
 <<set $outside to 0>><<set $location to 'sirris_estate'>><<effects>>
 <<deadwood-reblooms-sirris-estate-presence>>
-<<npc Sydney>><<person1>><<run statusCheck('Sydney')>>
-<<if !_can_bake>>
-  <<lanSwitch 'Sydney is not free to cook with you now.' '悉尼现在没空和你一起做点心。'>>
-<<else>>
-  <span id='deadwood-reblooms-sirris-recipe'>
-    <<language>>
-      <<option 'EN'>>
-        Sydney unfolds the recipe beside two apples and a wide ceramic mixing bowl. The paper has worn soft along the creases. "I remember the smell better than the measurements," <<he>> says, brushing flour off <<his>> cuff.
-        <br><br>
-        <<if _sirris_at_estate>>
-          "There's plenty of butter in the fridge!" Sirris calls from the living room. Sydney shuts the cupboard and opens the fridge.
-        <<else>>
-          The house is quiet. Sydney reads each line aloud while you find the ingredients.
-        <</if>>
-      <<option 'CN'>>
-        悉尼把食谱摊在两个苹果和一只宽口陶碗旁。纸上的折痕都磨软了。“该放多少我记不清了，”<<he>>掸了掸袖口的面粉，“可那股香味我还记得。”
-        <br><br>
-        <<if _sirris_at_estate>>
-          “冰箱里还有好多黄油呢！”西里斯在客厅喊道。悉尼关上橱柜，拉开了冰箱门。
-        <<else>>
-          屋里很安静。悉尼一行行读着做法，你照着找齐材料。
-        <</if>>
-    <</language>>
+<<if ['sirris-measure', 'sirris-season'].includes($phase)>>
+  <<run statusCheck('Sydney')>>
+  <<if $phase is 'sirris-measure'>>
+    <<if currentSkillValue('housekeeping') gte 400>>
+      <<lanSwitch 'You rub the cold butter into the flour. By the time Sydney has sliced the last apple, the topping is ready. “How did you know when to stop?” Sydney dips a finger into the crumbs to feel them.' '你用指尖把冷黄油揉进面粉。悉尼刚切完最后一片苹果，你手里的酥粒也好了。“怎么知道揉到这儿就行？”悉尼伸手捻了一点试试。'>>
+    <<else>>
+      <<lanSwitch 'Sydney cuts the apples while you level off each spoonful of flour. You nearly tip in the salt. “Other jar.” Sydney nudges the sugar towards you with an elbow.' '悉尼切苹果，你照着单子，把每一勺面粉都刮平。你差点倒成了盐。“旁边那罐。”悉尼用胳膊肘把糖推过来。'>>
+    <</if>>
+  <<else>>
+    <<lanSwitch 'Sydney adds a little extra cinnamon, tastes the filling and asks you to try it. The crumble comes out uneven at the edges, but Sydney takes the first bite with a shy smile.' '悉尼多撒了一点肉桂，尝过馅料，又让你尝尝。苹果酥的边缘烤得不太齐整，悉尼却红着脸先吃了一口。'>>
+  <</if>>
+  <<if _sydneyStatus.includes('pure')>>
     <br><br>
-    <<lanLink ['Follow the recipe carefully', '按食谱慢慢烤']>>
-      <<set _sirris_recipe_style to 'careful'>>
-      <<replace '#deadwood-reblooms-sirris-recipe'>><<deadwood-reblooms-sirris-recipe-finish 'careful'>><</replace>>
-    <</lanLink>><br>
-    <<lanLink ['Let Sydney choose the seasoning', '让悉尼决定调味']>>
-      <<set _sirris_recipe_style to 'sydney'>>
-      <<replace '#deadwood-reblooms-sirris-recipe'>><<deadwood-reblooms-sirris-recipe-finish 'sydney'>><</replace>>
-    <</lanLink>>
-  </span>
+    <span class='teal'><<lanSwitch 'Sydney saves the recipe under a clean plate, ready for another day.' '悉尼把食谱压在干净的盘子下，留着下次再做。'>></span>
+  <<elseif _sydneyStatus.includes('corrupt')>>
+    <br><br><span class='lewd'><<lanSwitch 'Sydney brushes a crumb from your lip with a finger, then licks it away.' '悉尼用手指抹去你唇边的碎屑，又舔了舔指尖。'>></span>
+  <</if>>
+  <<if $phase is 'sirris-measure'>><<ghousekeeping>><<else>><<glove>><</if>><<lstress>><<unset $phase>>
+<<elseif _can_bake>>
+  <<npc Sydney>><<person1>>
+  <<language>>
+    <<option 'EN'>>
+      Sydney unfolds the recipe beside two apples and a wide ceramic mixing bowl. The paper has worn soft along the creases. "I remember the smell better than the measurements," <<he>> says, brushing flour off <<his>> cuff.
+      <br><br>
+      <<if _sirris_at_estate>>
+        "There's plenty of butter in the fridge!" Sirris calls from the living room. Sydney shuts the cupboard and opens the fridge.
+      <<else>>
+        The house is quiet. Sydney reads each line aloud while you find the ingredients.
+      <</if>>
+    <<option 'CN'>>
+      悉尼把食谱摊在两个苹果和一只宽口陶碗旁。纸上的折痕都磨软了。“该放多少我记不清了，”<<he>>掸了掸袖口的面粉，“可那股香味我还记得。”
+      <br><br>
+      <<if _sirris_at_estate>>
+        “冰箱里还有好多黄油呢！”西里斯在客厅喊道。悉尼关上橱柜，拉开了冰箱门。
+      <<else>>
+        屋里很安静。悉尼一行行读着做法，你照着找齐材料。
+      <</if>>
+  <</language>>
+  <br><br>
+  <<lanLink ['Follow the recipe carefully', '按食谱慢慢烤'] 'Deadwood Reblooms Sirris Estate Recipe'>>
+    <<set $phase to 'sirris-measure', _sydney_today.estate_recipe to true>>
+    <<housekeeping 1>><<stress -3>><<pass 30>>
+  <</lanLink>><br>
+  <<lanLink ['Let Sydney choose the seasoning', '让悉尼决定调味'] 'Deadwood Reblooms Sirris Estate Recipe'>>
+    <<set $phase to 'sirris-season', _sydney_today.estate_recipe to true>>
+    <<npcincr Sydney love 2>><<stress -3>><<pass 30>>
+  <</lanLink>>
+<<else>>
+  <<lanSwitch 'Sydney is not free to cook with you now.' '悉尼现在没空和你一起做点心。'>>
 <</if>>
 <br><br><<getouticon>><<lanLink ["Return to the kitchen", "返回厨房"] 'Deadwood Reblooms Sirris Estate Kitchen'>><<endevent>><</lanLink>>

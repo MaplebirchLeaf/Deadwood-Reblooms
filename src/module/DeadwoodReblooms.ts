@@ -22,7 +22,7 @@ class DeadwoodReblooms implements Module {
   }
 
   public get auriga(): boolean {
-    return !!V.Romance?.kylar.lost_lamb.auriga_heard || (!!V.per_npc.bishop && this.core.npc.memory('per:bishop').has('deadwood-reblooms:auriga'));
+    return !!V.per_npc.bishop && this.core.npc.memory('per:bishop').has('deadwood-reblooms:auriga');
   }
 
   public get seed(): number {

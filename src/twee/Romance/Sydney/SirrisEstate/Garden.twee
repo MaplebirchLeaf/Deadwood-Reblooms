@@ -58,9 +58,9 @@
     <<language>>
       <<option 'EN'>>
         <<if $Romance.kylar.lost_lamb.sydney_talk>>
-          Sydney taps twice on the gatepost, waits, then taps once more. "Do you think <<nnpc_he 'Kylar'>> would still come running?"
-        <<elseif $kylar.parentsTrust gte 40>>
-          You mention the work that’s gone into the manor. "Oh, good. I hope they’ve left the little door in the garden wall alone."
+          "I keep thinking of that knock you heard in your dream." Sydney raises a hand to the gatepost, then lets it fall. "If I tried that, I’d give <<nnpc_him 'Kylar'>> quite a fright."
+        <<elseif maplebirch.npc.memory('Kylar').has('deadwood-reblooms:trim')>>
+          You tell Sydney about trying to cut back the thorns in Kylar’s garden. "I could help you. Though I can hardly turn up on <<nnpc_his 'Kylar'>> doorstep after all these years with a pair of shears."
         <<else>>
           "What am I supposed to say? ‘Hello, Kylar. Can I come over and play?’" Sydney laughs. "It’s been years."
         <</if>>
@@ -69,9 +69,9 @@
         "No, thank you. I’d like to ask <<nnpc_him 'Kylar'>> myself."
       <<option 'CN'>>
         <<if $Romance.kylar.lost_lamb.sydney_talk>>
-          悉尼在门柱上敲了两下，等了等，又敲了一下。“你说，<<nnpc_he 'Kylar'>>还会跑来开门吗？”
-        <<elseif $kylar.parentsTrust gte 40>>
-          你说起近来有人在收拾庄园。“那就好。希望他们没拆掉花园墙上那扇小门。”
+          “我老想起你梦里听见的敲门声。”悉尼朝门柱抬了抬手，又放下了。“我要是真那么敲，准得吓<<nnpc_him 'Kylar'>>一跳。”
+        <<elseif maplebirch.npc.memory('Kylar').has('deadwood-reblooms:trim')>>
+          你说起在凯拉尔家修剪荆棘的事。“我可以帮忙呀。可我都多少年没去过了，总不能一上门就拎着把大剪子吧。”
         <<else>>
           “怎么开口呢？‘嗨，凯拉尔，我能去你家玩吗？’”悉尼笑了。“都过了这么多年了。”
         <</if>>
@@ -84,11 +84,11 @@
       <<option 'EN'>>
         You turn down the garden path. Sydney walks beside you for a while before speaking again.
         <br><br>
-        "I did like going over there. For a while I thought that if I said so, someone would ask me why I stopped." <<He>> holds the gate for you on your way back. "I'm glad you didn't."
+        "When I was told I couldn't go round any more, I thought I'd done something wrong." <<He>> holds the gate open for you. "I hope Kylar didn't think it was <<nnpc_his 'Kylar'>> fault."
       <<option 'CN'>>
         你沿花园小路拐了个弯。悉尼陪你走了一段，才又开口。
         <br><br>
-        “我那时候是真的喜欢去凯拉尔家。后来我一说起这个，就怕有人问，那怎么不去了。”回去时，悉尼替你扶住门。“还好你没问。”
+        “家里不许我再去的时候，我还以为自己做错了什么。”回去时，悉尼替你扶住门。“希望凯拉尔没觉得是<<nnpc_he 'Kylar'>>的错。”
     <</language>>
   <</if>>
   <<glove>>
@@ -117,7 +117,6 @@
   <</language>>
 <</if>>
 <br><br>
-<<set _can_ask to _sydney_at_estate and Time.hour gte 6 and $sydneySeen?.includes('Kylar manor') and !$Romance.sydney.estate.kylar_talk>>
 <<set _can_shelter to ['rain', 'snow'].includes(Weather.precipitation) and _sydney_at_estate and !_sydney_today.estate_garden_rain>>
 <<if _can_ask>>
   <<socialiseicon 'ask'>>
@@ -144,23 +143,21 @@
 :: Deadwood Reblooms Sirris Estate Kylar Talk
 <<set $outside to 1>><<set $location to 'sirris_estate_outside'>><<effects>>
 <<deadwood-reblooms-sirris-estate-presence>>
-<<if !_sydney_at_estate or !$sydneySeen?.includes('Kylar manor')>>
-  <<lanSwitch 'Sydney is not here to talk.' '悉尼现在不在这里。'>>
-<<else>>
+<<if _can_ask>>
   <<npc Sydney>><<person1>>
   <<language>>
     <<option 'EN'>>
       You mention the temple symbol on the gatepost at Kylar’s manor. Sydney stops beside the gate.
       <br><br>
-      "We used to see who could get to the gate first. I always lost." <<He>> smiles. "I’d forgotten that until we went there."
+      "Do you know what I wanted to ask <<nnpc_him 'Kylar'>> that day? If I could come round again." <<He>> picks at a fleck of loose paint. "I still do."
     <<option 'CN'>>
-      你提起凯拉尔家门柱上的神殿标记。悉尼在花园门边停了下来。
+      你提起凯拉尔家门柱上的神殿标志。悉尼在花园门边停了下来。
       <br><br>
-      “以前我们老比谁先跑到大门口。我一次也没赢过。”<<He>>笑了。“那天看见那扇门，我才想起来。”
+      “那天我好想问问<<nnpc_him 'Kylar'>>，我还能去你家玩吗？”悉尼抠着门上翘起的一小片漆。“现在也想问。”
   <</language>>
   <br><br>
   <<socialiseicon 'ask'>>
-  <<lanLink ['Ask Sydney what to say to Kylar', '问悉尼想怎么跟凯拉尔说'] 'Deadwood Reblooms Sirris Estate Garden'>><<set $phase to 'sirris-kylar'>>
+  <<lanLink ['Ask what Sydney would say', '问悉尼打算怎么开口'] 'Deadwood Reblooms Sirris Estate Garden'>><<set $phase to 'sirris-kylar'>>
     <<if !$Romance.sydney.estate.kylar_talk>>
       <<set $Romance.sydney.estate.kylar_talk to 'ask'>>
       <<npcincr Sydney love 1>>
@@ -172,9 +169,8 @@
       <<set $Romance.sydney.estate.kylar_talk to 'walk'>>
       <<npcincr Sydney love 1>>
     <</if>>
-  <</lanLink>><br>
+  <</lanLink>><br><br>
 <</if>>
-<br>
 <<icon 'sirris/glasshouse.png'>><<lanLink ['Back garden', '后花园'] 'Deadwood Reblooms Sirris Estate Garden'>><<endevent>><</lanLink>>
 
 :: Deadwood Reblooms Sirris Estate Rainy Glasshouse
