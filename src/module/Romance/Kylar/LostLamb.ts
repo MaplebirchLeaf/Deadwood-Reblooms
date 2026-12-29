@@ -49,7 +49,7 @@ export interface LostLambState {
   talk: LostLambTalk | '';
   talk_vow: 'offered' | 'refused' | 'sealed' | 'broken' | '';
   known: { bishop: boolean; gwylan: boolean; auriga: boolean };
-  auriga_heard: boolean;
+  auriga_heard?: boolean;
   sydney_talk?: boolean;
   gwylan_talk?: boolean;
   bishop_talk?: boolean;
@@ -184,7 +184,7 @@ export default class LostLamb {
     const known = {
       bishop: V.kylar.altar.storyStage >= 3,
       gwylan: Memories.Gwylan.has('kylarParents'),
-      auriga: dream.auriga_heard
+      auriga: this.core.get('DeadwoodReblooms')!.auriga
     };
     // 与绝望轮回共用原版快照。定点设置演绎时间，不触发现实日结和框架时间事件。
     new this.core.SugarCube.Wikifier(null, '<<freezePlayerStats>><<visionPrepMorph>>');

@@ -34,6 +34,14 @@ export default function Romance(maplebirch: typeof window.maplebirch): void {
       }
     });
   }
+  if (romance || maplebirch.get('Temple')) {
+    // 离开原版问答就会清空问题列表。凯拉尔的梦和石灰窑共用主教实际讲过的回答。
+    maplebirch.dynamic.State.add('append', ':deadwood-reblooms-auriga', {
+      extra: { passage: ['Temple Confessor Intro Ask'] },
+      cond: () => V.confessorQuestion === 'auriga' && V.confessorQuestions?.includes('auriga') && V.per_npc.bishop && !V.replayScene && !V.statFreeze && !V.frozenValues,
+      action: () => maplebirch.npc.memory('per:bishop').add('deadwood-reblooms:auriga')
+    });
+  }
   if (!romance) return;
   tool.macro.wrap(
     'relationshiptext',
