@@ -72,13 +72,13 @@ export default class Scandal {
 
   private evidence(source: Source): Evidence | undefined {
     const { underworld } = this.finance;
-    const casino = V.Finance?.casino;
+    const { casino, underworld: freight } = V.Finance;
     const inquiry = this.finance.core.get('StreetLife')?.inquiry;
     const { fame } = V;
     const publicBody = (fame?.exhibitionism ?? 0) >= this.terms.public_fame;
     const evidence: [Evidence, boolean][] = [
       ['wanted', !!inquiry?.poster && Object.keys(inquiry.reports).length > 0],
-      ['freight', V.Finance.underworld.heat >= underworld.terms.raid_heat],
+      ['freight', !!(freight.active_job || freight.last_job) && freight.heat >= underworld.terms.raid_heat],
       ['casino', (casino?.cheating_caught ?? 0) > 0],
       ['exhibitionism', publicBody],
       ['sex', (fame?.sex ?? 0) >= this.terms.public_fame],
@@ -87,7 +87,7 @@ export default class Scandal {
     return evidence.find(([key, exposed]) => exposed && (source !== 'old_guard' || ['freight', 'casino', 'wanted'].includes(key)) && !V.Finance.scandal.resolved_tags.includes(`public:${key}`))?.[0];
   }
 
-  private get fee(): number {
+  private fee(evidence: Evidence): number {
     const { realEstate, industry, company } = this.finance;
     const state = V.Finance;
     const shares = Object.entries(state.brokerage.holdings).reduce((value, [symbol, count]) => value + count * (state.market.prices[symbol] ?? 0), 0);
@@ -96,7 +96,8 @@ export default class Scandal {
     const factories = industry.owned.reduce((value, item) => value + item.purchase_price, 0);
     const debts = state.bank.loan_debt + state.bank.credit_debt + state.collection.amount + (realEstate.mortgage.current?.outstanding ?? 0);
     const assets = Finance.cashOnHand + state.bank.balance + state.brokerage.cash + shares + founder + property + factories - debts;
-    const base = Math.max(this.terms.minimum_fee, Math.floor((assets * this.terms.asset_percent) / 100));
+    const demand = evidence === 'wanted' ? (this.finance.core.get('StreetLife')?.raids.demand ?? 0) : 0;
+    const base = Math.max(this.terms.minimum_fee, demand, Math.floor((assets * this.terms.asset_percent) / 100));
     return Math.min(this.terms.maximum_fee, Math.floor((base * (100 + V.Finance.scandal.paid_count * this.terms.repeat_percent)) / 100));
   }
 
@@ -114,7 +115,7 @@ export default class Scandal {
     if (!evidence) return null;
     const property = V.passage === home ? (this.finance.realEstate.current?.id ?? null) : null;
     state.cooldown_day = Finance.day + this.terms.cooldown_days;
-    state.active_threat = { source, evidence, fee: this.fee, origin: V.passage, read_at: V.passage, property, school: this.president };
+    state.active_threat = { source, evidence, fee: this.fee(evidence), origin: V.passage, read_at: V.passage, property, school: this.president };
     return state.active_threat;
   }
 

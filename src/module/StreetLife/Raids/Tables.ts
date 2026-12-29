@@ -111,7 +111,8 @@ export default class Tables {
     V.Finance.casino.banned_night = casino.night;
     V.Finance.casino.suspicion = 100;
     casino.leave();
-    core.SugarCube.Wikifier.wikifyEval('<<crimeUp 3000 "thievery" "deadwood-reblooms:casino">>' + (route === 'rush' ? '<<crimeUp 500 "destruction">>' : ''));
+    this.raids.report('casino');
+    if (route === 'rush') core.SugarCube.Wikifier.wikifyEval('<<crimeUp 500 "destruction">>');
     return true;
   }
 

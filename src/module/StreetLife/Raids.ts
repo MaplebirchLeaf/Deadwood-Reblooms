@@ -39,9 +39,9 @@ const terms = maplebirch.yaml.load(yaml) as Record<
     broker: number;
     wren?: number;
     rep: number;
-    quiet?: number;
   }
->;
+> &
+  Record<'casino' | 'bank', { crime: number; heat: number; fee: number; quiet: number }> & { bank: { extra: { crime: number; heat: number } } };
 const order = Object.keys(terms) as Id[];
 const table = 'Deadwood Reblooms Street Back Room';
 
@@ -75,8 +75,26 @@ export default class Raids {
   }
 
   public get until(): number {
-    const raid = this.street.core.npc.memory('Landry').recall('deadwood-reblooms:casino');
-    return raid ? raid.at + terms.casino.quiet! * TimeConstants.secondsPerDay : 0;
+    const landry = this.street.core.npc.memory('Landry');
+    for (const id of ['bank', 'casino'] as const) {
+      const raid = landry.recall(`deadwood-reblooms:${id}`);
+      if (raid && raid.data !== 'empty') return raid.at + terms[id].quiet * TimeConstants.secondsPerDay;
+    }
+    return 0;
+  }
+
+  public report(id: 'casino' | 'bank', extra = 0): void {
+    const { core } = this.street;
+    const crime = terms[id].crime + extra * terms.bank.extra.crime;
+    core.SugarCube.Wikifier.wikifyEval(`<<crimeUp ${crime} 'thievery' 'deadwood-reblooms:${id}'>>`);
+    core.get('Finance')?.underworld.changeHeat(terms[id].heat + extra * terms.bank.extra.heat);
+  }
+
+  public get demand(): number {
+    if (!C.crime.thievery) return 0;
+    const reports = this.street.inquiry.reports;
+    if (reports['deadwood-reblooms:bank']) return terms.bank.fee;
+    return reports['deadwood-reblooms:casino'] ? terms.casino.fee : 0;
   }
 
   public enabled(id: Id): boolean {
@@ -84,7 +102,7 @@ export default class Raids {
   }
 
   public open(id: Id): boolean {
-    return this.enabled(id) && (id !== 'files' || (this.street.mickey && Time.date.timeStamp >= this.until));
+    return this.enabled(id) && Time.date.timeStamp >= this.until && (id !== 'files' || this.street.mickey);
   }
 
   public get wren(): boolean {
@@ -127,7 +145,7 @@ export default class Raids {
     const raid = V.StreetLife.raid;
     if (!raid || raid.stage || raid.step === 'ready') return;
     raid.step = 'ready';
-    raid.gross = (gross ?? terms[raid.id].price) * 100;
+    raid.gross = gross ?? terms[raid.id].price;
     raid.result = result;
   }
 

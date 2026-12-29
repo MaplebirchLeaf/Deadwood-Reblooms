@@ -42,7 +42,7 @@ export default class Freight {
   }
 
   public get offers() {
-    if (!this.street.jobs.open) return [];
+    if (!this.street.jobs.open || Time.date.timeStamp < this.street.raids.until) return [];
     const today = Math.floor(Time.date.timeStamp / TimeConstants.secondsPerDay);
     const contacts = this.contacts;
     const buyer = contacts.length === 2 && contacts.every(person => person.bank === 'crew');

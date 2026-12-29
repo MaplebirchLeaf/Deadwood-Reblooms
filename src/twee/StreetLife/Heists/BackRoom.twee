@@ -23,12 +23,14 @@
 <<widget 'deadwood-reblooms-raid-journal'>>
   <<set $_raids to maplebirch.get('StreetLife').raids, $_jobId to $StreetLife.raid?.id || $_raids.next>>
   <<if _args[0]>><<deadwood-reblooms-note 'Talk to Landry at the pub about the red box.' '去酒吧找兰德里打听红盒的事。'>><<exit>><</if>>
+  <<if !$StreetLife.raid and Time.date.timeStamp lt $_raids.until>>
+    <<set $_until to new DateTime($_raids.until)>>
+    <li><<lanSwitch 'Landry and the crew are turning down work until ' '兰德里和同伙暂不接活，'>> <span class='lblue'><<deadwood-reblooms-date $_until>> <<ampm $_until.hour $_until.minute>></span><<lanSwitch '.' '再去找他们。'>></li>
+    <<exit>>
+  <</if>>
   <<if !$_jobId or (!$StreetLife.raid and !$_raids.enabled($_jobId))>><<exit>><</if>>
   <<if !$StreetLife.raid>>
-    <<if $_jobId is 'files' and Time.date.timeStamp lt $_raids.until>>
-      <<set $_until to new DateTime($_raids.until)>>
-      <li><<lanSwitch 'Landry wants you to lie low until ' '兰德里让你避避风头，等到'>> <span class='lblue'><<deadwood-reblooms-date $_until>> <<ampm $_until.hour $_until.minute>></span><<lanSwitch '.' '再去酒吧。'>></li>
-    <<elseif $_jobId is 'files' and !maplebirch.get('StreetLife').mickey>>
+    <<if $_jobId is 'files' and !maplebirch.get('StreetLife').mickey>>
       <<deadwood-reblooms-note 'Mickey’s lying low. Try the pub later.' '米奇在避风头，过几天再去酒吧。'>>
     <<else>>
       <<deadwood-reblooms-note 'Landry has another job for you at the pub.' '兰德里有活给你，去酒吧问问。'>>
@@ -60,13 +62,16 @@
   <<elseif _id is 'bank'>><<deadwood-reblooms-raid-vault-brief _id>>
   <<else>><<deadwood-reblooms-raid-trail-brief _id>><</if>><br><br>
   <<set _rates to _raids.rates(_id, _id is 'casino' or _raids.wren)>>
-  <<set _low to _id is 'bank' ? _raids.vault.bag * 4 : (_terms.rescue || _terms.rushed || _terms.price) * 100>>
-  <<set _high to _id is 'bank' ? _raids.vault.bag * 6 : (_terms.full || _terms.price) * 100>>
+  <<set _low to _id is 'bank' ? _raids.vault.bag * 4 : _terms.rescue || _terms.rushed || _terms.price>>
+  <<set _high to _id is 'bank' ? _raids.vault.bag * 6 : _terms.full || _terms.price>>
   <<lanSwitch 'Haul' '估价'>> <<printmoney _low>><<if _high gt _low>>–<<printmoney _high>><</if>><br>
   <<lanSwitch 'Crew' '同伙'>> <<= _street.crew.cut>>%
   <<if _rates.broker>> | <<lanSwitch 'Landry' '兰德里'>> <<= _rates.broker>>%<</if>>
   <<if _rates.wren>> | <<lanSwitch 'Wren' '伦恩'>> <<= _rates.wren>>%<</if>>
   <<if _rates.relief>> | <<lanSwitch 'Hired help' '另雇人手'>> <<= _rates.relief>>%<</if>>
+  <<if _terms.quiet>><br>
+    <span class='orange'><<lanSwitch 'After the split, the crew will lie low for ' '分赃后，同伙要歇 '>> <<= _terms.quiet>><<lanSwitch ' days.' ' 天。'>></span>
+  <</if>>
   <<if _id is 'bank'>><br>
     <span class='lblue'><<lanSwitch 'Landry takes less if your street reputation is at least ' '分赃时街头声誉达到'>> <<= _terms.standing>>%<<lanSwitch ' and your photo’s off the noticeboard.' '，且警局没贴出你的通缉照，兰德里会少抽成。'>></span>
   <</if>><br><br>

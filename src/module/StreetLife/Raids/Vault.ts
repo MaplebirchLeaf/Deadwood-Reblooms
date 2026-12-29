@@ -105,7 +105,7 @@ export default class Vault {
   }
 
   public get bag(): number {
-    return (this.raids.terms.bank.price * 100) / 5;
+    return this.raids.terms.bank.price / 5;
   }
 
   public load(full: boolean): void {
@@ -115,7 +115,8 @@ export default class Vault {
     raid.gross = bags * this.bag;
     raid.alarm! += bags - 4;
     raid.step = 'exit';
-    this.raids.street.core.SugarCube.Wikifier.wikifyEval(`<<pass ${bags - 2}>><<crimeUp ${bags * 1000} 'thievery' 'deadwood-reblooms:bank'>>`);
+    this.raids.report('bank', bags - 4);
+    this.raids.street.core.SugarCube.Wikifier.wikifyEval(`<<pass ${bags - 2}>>`);
   }
 
   public get pursuit(): boolean {
@@ -138,7 +139,7 @@ export default class Vault {
       raid.gross = Math.min(4 * this.bag, raid.gross!);
     }
     // 已甩掉保安，同伙接手金条。途中强制转场只中断玩家的行程，分成留在兰德里处。
-    this.raids.secure(raid.rescued === false ? 'short' : 'crew', raid.gross! / 100);
+    this.raids.secure(raid.rescued === false ? 'short' : 'crew', raid.gross!);
     this.raids.street.core.get('DeadwoodReblooms')!.earn('Deadwood Reblooms Bank Heist');
     if (transport && car && trip) transport.travel.move(car, trip);
     else this.raids.street.core.SugarCube.Wikifier.wikifyEval('<<pass 5>>');

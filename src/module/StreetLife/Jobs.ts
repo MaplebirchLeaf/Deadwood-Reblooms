@@ -54,6 +54,7 @@ export default class Jobs {
   public get offer(): boolean {
     return (
       !this.street.busy &&
+      Time.date.timeStamp >= this.street.raids.until &&
       ['wren', 'mickey', 'done'].includes(V.StreetLife.stage) &&
       this.street.crew.ready &&
       this.open &&
