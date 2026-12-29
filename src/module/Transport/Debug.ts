@@ -235,7 +235,7 @@ export default class TransportDebug {
       delete V.avery_injury;
       delete V.avery_fate;
       delete V.avery_mansion;
-      Object.assign(V.Finance.company.avery, { business_only: false, date_state: 'none' });
+      Object.assign(V.Finance.company.avery, { business_only: false, date_state: null });
       return this.household(['Avery']);
     }
     if (scene === 'ride-rivals') {

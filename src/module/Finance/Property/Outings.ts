@@ -1,3 +1,4 @@
+import Invitations from '../../DeadwoodReblooms/Invitations';
 import type RealEstate from './RealEstate';
 
 export type OutingActivity = 'meal' | 'shopping' | 'walk';
@@ -64,8 +65,9 @@ export default class PropertyOutings {
   private hour(name: string, day: number): number | null {
     const date = new DateTime(this.at(day, 18));
     const weekDay = date.weekDay;
-    // 原版在午夜扣减演出倒计时，罗宾和悉尼在演出当晚 17:00–21:00 有安排。
-    if (['Robin', 'Sydney'].includes(name) && V.englishPlay === 'ongoing' && V.englishPlayDays === day - this.day(Time.date.timeStamp)) return null;
+    if (V.englishPlay === 'ongoing' && V.englishPlayDays === day - this.day(Time.date.timeStamp)) {
+      if (['Robin', 'Sydney'].includes(name) || (name === 'Kylar' && V.englishPlayRoles?.Kylar && V.englishPlayRoles.Kylar !== 'none')) return null;
+    }
     if (!['Robin', 'Sydney'].includes(name)) return 18;
     if ((date.month === 10 && date.day === 31) || (date.month === 12 && date.day === 25)) return null;
     if (name === 'Robin') {
@@ -467,6 +469,7 @@ export default class PropertyOutings {
     const plan = V.Finance.real_estate.outings.plan;
     const visit = V.Finance.real_estate.outings.visits[name];
     if ((plan?.name !== name && !visit) || !this.valid(name, property)) return;
+    if (name === 'Kylar' && V.kylar.stalking.inProgress) return original;
     if (plan?.name === name && this.travelling) return plan.activity !== 'meal' || name !== 'Robin' || original === 'orphanage' || original === 'sleep' ? 'deadwood_reblooms_outing' : original;
     if (visit?.property === property && visit.until > Time.date.timeStamp) {
       // 接回家只覆盖空闲时段，店铺、家教、排练和神殿事务仍按原日程进行。
@@ -484,7 +487,7 @@ export default class PropertyOutings {
       name === 'Robin'
         ? ['orphanage', 'sleep'].includes(original)
         : name === 'Kylar'
-          ? original === 'unknown' && Time.hour >= 18
+          ? Invitations.kylarHome(original)
           : original === 'temple' && Time.hour >= 17 && Time.hour <= 20 && !(Time.weekDay === 1 && V.sydney.rank === 'initiate');
     if (free) return 'deadwood_reblooms_home';
   }

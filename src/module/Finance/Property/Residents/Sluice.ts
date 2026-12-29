@@ -35,7 +35,7 @@ export default class Sluice {
     const court = this.core.get('Romance')?.courtship;
     if (!court?.known('Remy') || !court.together('Remy') || !court.remy.privateVisit || this.paused) return false;
     if (V.alexFarm.stage >= 7 && V.alexFarm.assault.daysUntilNext === 0 && Time.hour >= 21) return false;
-    return !['party_prepare', 'party'].includes(V.avery_mansion?.schedule);
+    return V.avery_mansion?.guest !== 'Remy' || !['party_prepare', 'party'].includes(V.avery_mansion.schedule);
   }
 
   public get scene() {

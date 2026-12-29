@@ -39,7 +39,7 @@ export default function Street(core: typeof maplebirch, phone: Phone, meet: (id:
         if (!topic) return 'greeting';
         if (topic === 'flirt') return core.npc.memory('Wren').recall('deadwood-reblooms:hand')?.data === 'signal' ? 'three' : 'bet';
         if (topic === 'chat') return core.npc.memory('Wren').has('deadwood-reblooms:cart') && C.npc.Wren.trust >= 20 ? 'keys' : 'chat';
-        if (street?.wren ?? ([1, 7].includes(Time.weekDay) && Time.dayState === 'dusk')) return 'there';
+        if (street?.wren ?? (romance?.courtship.familiar('Wren') && romance.courtship.wren.free)) return 'there';
         if (finance?.casino.wrenExpected) return finance.casino.admission && !finance.casino.barred ? 'casino' : 'busy';
         if (home && residents.some(person => person.id === 'Wren')) {
           if (V.location === 'deadwood_reblooms_home' && estate.current?.id === home.id) return 'nearby';

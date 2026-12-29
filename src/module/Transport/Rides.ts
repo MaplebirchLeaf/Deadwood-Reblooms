@@ -126,7 +126,6 @@ export default class Rides {
       Wikifier.wikifyEval(`<<run setRobinLocationOverride('${kind === 'school' ? 'school' : 'orphanage'}', Time.hour)>>`);
     }
     if (kind === 'temple') {
-      V.daily.sydney.templeSkip = true;
       delete V.sydneyExit;
       Wikifier.wikifyEval('<<stress -3>>');
     }

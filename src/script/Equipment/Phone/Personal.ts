@@ -185,8 +185,8 @@ export default function Personal(core: typeof maplebirch, phone: Phone): void {
         if (!available('Kylar') || !free()) return;
         const { location: place, activity } = core.npc.Schedule.get('Kylar').current;
         if (activity === 'rehearsal' || activity === 'dual_rehearsal') return;
+        if (V.kylar.stalking.inProgress) return 'hush';
         if (!topic) return 'greeting';
-        if (activity === 'stalking') return 'hush';
         if (topic === 'flirt') return C.npc.Kylar.rage >= 50 ? 'alone' : 'dream';
         if (topic === 'manor') return (romance?.kylar.atManor ?? place === 'manor_bedroom') ? 'home' : 'away';
         if (topic === 'save') return C.npc.Kylar.rage >= 50 ? 'exclusive' : 'saved';

@@ -73,27 +73,30 @@ export default function Business(core: typeof maplebirch, phone: Phone): void {
         return Memories.Doren.has('tookPcToFlat') ? 'dog' : 'marking';
       }
     });
+    const exhibition = life.school.exhibition;
     const winter = () => C.npc.Winter.state === 'active' && !Time.schoolTime && Time.betweenHours(9, 19);
     meet('Winter', ['Deadwood Reblooms History Project Begin', 'Deadwood Reblooms History Project Result'], {
       name: '温特',
       questions: ['notes', 'sources', 'chat'],
       known: {
-        notes: () => V.LifeSimulation.history_project.status === 'ongoing',
+        notes: () => !!exhibition.lastOpening && !V.LifeSimulation.history_project.draft,
         sources: () => V.LifeSimulation.history_project.archive > 0
       },
       present: () => V.LifeSimulation.history_project.status !== 'none' && V.NPCList[0]?.fullDescription === 'Winter' && C.npc.Winter.state === 'active',
       incoming: key => {
-        const { status, deadline, draft } = V.LifeSimulation.history_project;
-        if (!winter() || status !== 'ongoing' || draft || deadline !== Time.days + 1 || ['school', 'museum'].includes(V.location)) return;
-        const id = 'exhibition-' + deadline;
-        if (key ? key === id : Time.betweenHours(15, 18)) return { key: id, line: 'deadline' };
+        if (!winter() || Time.dayState !== 'day' || ['school', 'museum'].includes(V.location)) return;
+        if (exhibition.lastOpening !== Time.date.midnight.addHours(18).timeStamp) return;
+        const id = 'exhibition-' + V.LifeSimulation.history_project.deadline;
+        if (key ? key === id : Time.hour < 15) return { key: id, line: 'deadline' };
       },
       reply: topic => {
         if (!winter()) return;
         if (!topic) return 'greeting';
         const project = V.LifeSimulation.history_project;
         if (topic === 'sources') return project.source === 'paintingward' ? 'letter' : 'gaoler';
-        if (topic === 'notes') return project.status !== 'ongoing' || life.school.exhibition.stage === 'late' ? 'closed' : 'length';
+        if (topic === 'notes') return exhibition.lastOpening && !project.draft ? 'length' : 'closed';
+        if (V.town_projects.diving === 3) return 'lake';
+        if (!Time.isWeekEnd() || Time.dayState !== 'day') return 'shut';
         return Memories.Winter.has('askedPcToFindPaintings') ? 'paintings' : 'labels';
       }
     });
@@ -242,15 +245,18 @@ function tasks(core: typeof maplebirch): Plan[] {
     plans.push({ at: friday.timeStamp, allDay: true, contact: 'Harper', title: lanSwitch('Appointment with Doctor Harper', '哈珀医生的预约'), detail: lanSwitch('Hospital foyer', '医院大厅') });
   }
   jobs(core, plans);
-  const stage = core.get('LifeSimulation')?.school.exhibition.stage;
-  if (stage === 'library' || stage === 'museum' || stage === 'draft') {
+  const exhibition = core.get('LifeSimulation')?.school.exhibition;
+  const closing = exhibition?.lastOpening;
+  const stage = exhibition?.stage;
+  if (closing && (stage === 'library' || stage === 'museum' || stage === 'draft' || stage === 'present')) {
     const next = {
       library: lanSwitch('Look up the painting in the school library.', '去学校图书馆查资料。'),
       museum: lanSwitch('See the original at the museum.', '去博物馆看原画。'),
-      draft: lanSwitch('Finish the labels at your desk.', '在书桌前写完展稿。')
+      draft: lanSwitch('Finish the labels at your desk.', '在书桌前写完展稿。'),
+      present: lanSwitch('Present the exhibition at the museum (2:00).', '去博物馆举办展览 (2:00)。')
     };
     plans.push({
-      at: Time.startDate.addDays(V.LifeSimulation.history_project.deadline).timeStamp,
+      at: closing,
       contact: 'Winter',
       title: lanSwitch('History exhibition', '历史展览'),
       detail: next[stage]

@@ -75,7 +75,9 @@ export default class Guests {
     const npc = C.npc[name];
     if (!npc || npc.init !== 1 || !['active', 'rescued'].includes(npc.state)) return false;
     if (name === 'Avery') return !V.avery_injury && !['away', 'party', 'party_prepare', 'date'].includes(V.avery_mansion?.schedule) && !['fallen', 'kicked'].includes(V.avery_fate);
-    if (name === 'Remy') return !['party_prepare', 'party'].includes(V.avery_mansion?.schedule);
+    if (name === V.avery_mansion?.guest && ['party_prepare', 'party'].includes(V.avery_mansion.schedule)) return false;
+    if (name === 'Remy') return this.finance.core.get('Romance')?.courtship.remy.privateVisit !== false;
+    if (name === 'Kylar') return !V.kylar.stalking.inProgress;
     if (name === 'Robin' || name === 'Sydney') return this.estate.residents.available(name);
     if (name === 'Leighton') return V.pillory?.tenant?.special?.name !== 'Leighton';
     return true;
@@ -90,9 +92,7 @@ export default class Guests {
     const npc = C.npc[name];
     switch (name) {
       case 'Robin':
-        return (
-          ['orphanage', 'sleep', 'deadwood_reblooms_home'].includes(maplebirch.npc.Schedule.get('Robin').location) && npc.love >= 40 && npc.trauma < 50 && !(Time.month === 10 && Time.monthDay === 31)
-        );
+        return npc.love >= 40 && npc.trauma < 50 && !(Time.month === 10 && Time.monthDay === 31) && Invitations.robinFree(remaining, 'away');
       case 'Kylar':
         return Time.hour >= 18 && !Time.schoolTime && npc.love >= 40 && npc.rage < 60;
       case 'Whitney':
@@ -114,7 +114,7 @@ export default class Guests {
         if (Time.weekDay === 7) return Time.hour >= 18;
         return Time.hour >= 21;
       default:
-        return V.Finance.real_estate.banquet.formal && (!remaining || (Time.hour >= 18 && Time.hour <= 20));
+        return V.Finance.real_estate.banquet.formal && (V.Finance.real_estate.banquet.stage !== 'plan' || Time.hour < 21);
     }
   }
 }

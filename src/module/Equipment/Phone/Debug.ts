@@ -101,7 +101,8 @@ export default class PhoneDebug {
   }
 
   private school(scene: string): string {
-    Debug.date(Time.date.getNextWeekdayDate(2).midnight.addHours(scene === 'exhibition' ? 13 : 17));
+    const labels = scene === 'labels';
+    Debug.date(Time.date.getNextWeekdayDate(labels ? 1 : 2).midnight.addHours(scene === 'gym' ? 17 : 13));
     if (scene === 'gym') {
       maplebirch.SugarCube.Wikifier.wikifyEval("<<initnpc 'Doren'>>");
       Object.assign(C.npc.Doren, { state: 'active', love: 15 });
@@ -118,7 +119,8 @@ export default class PhoneDebug {
     C.npc.Winter.state = 'active';
     life.school.exhibition.begin(false);
     if (scene === 'exhibition') return 'Deadwood Reblooms History Project Begin';
-    Object.assign(project, { archive: 30, museum: 30, deadline: Time.days + 1 });
+    V.town_projects.diving = 0;
+    Object.assign(project, { archive: 30, museum: 30, deadline: Time.days + 3 });
     this.incoming('Winter');
     return 'Bedroom';
   }

@@ -39,7 +39,7 @@ export const robin: Invitation = {
     return lanSwitch(...(C.npc.Robin.trauma >= 50 ? lines.swim.quiet : lines.swim.call));
   },
   retry: () => lanSwitch(...lines.swim.retry),
-  variant: () => (T.buoys && !playerBellyVisible() ? 'buoys' : 'after'),
+  variant: () => (T.buoys ? 'buoys' : C.npc.Robin.trauma >= 50 ? 'shallows' : 'after'),
   after: key => lanSwitch(...lines.swim[key]),
   schedule(key) {
     if (!key || !robin.valid(key)) return;
