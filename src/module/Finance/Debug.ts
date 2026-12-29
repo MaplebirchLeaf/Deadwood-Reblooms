@@ -535,7 +535,19 @@ export default class FinanceDebug {
       const opening = new DateTime(year, month, date);
       if (test === 'ritual-invite') Debug.date(opening.addDays((9 - opening.weekDay) % 7).addHours(10));
       else Debug.date(new DateTime(year, month, lastDayOfMonth).addHours(21));
-      Object.assign(V, { id: 1, stress: 0, pain: 0, exposed: 0, avery_fate: 'ascended', auriga_scar: 1, grace: 80, eventskip: 1, eventforced: 0, money: 60000 });
+      Object.assign(V, {
+        id: 1,
+        stress: 0,
+        pain: 0,
+        exposed: 0,
+        avery_fate: 'ascended',
+        auriga_scar: 1,
+        grace: 80,
+        eventskip: 1,
+        eventforced: 0,
+        money: this.finance.company.terms.ascension.actor_fee,
+        skulduggery: 800
+      });
       Wikifier.wikifyEval('<<initnpc "Quinn">><<endevent>><<clotheson>><<dry_full>>');
       C.npc.Quinn.state = 'active';
       V.Finance.politics.quinn_favours = 1;
