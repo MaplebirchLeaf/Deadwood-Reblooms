@@ -11,24 +11,30 @@ export default class Spear {
     }
   }
 
-  // 归属由原版决定。只在交接时查两手、寄存处和各地衣柜，丢失后才允许从库房领回。
+  // 查重只认还能用的矛。交还时连损毁的原件也一并收回。
   private find(remove = false): boolean {
+    const matches = (item?: { name: string; integrity: number }) => item?.name === name && (remove || item.integrity > 0);
+    let removed = false;
     const lockers = [V.store, V.wardrobe, ...Object.values(V.wardrobes)];
     for (const slot of slots) {
       for (const outfit of [V.worn, V.carried]) {
-        if (outfit[slot]?.name !== name) continue;
-        if (remove) outfit[slot] = clone(setup.clothes[slot][0]);
-        return true;
+        if (!matches(outfit[slot])) continue;
+        if (!remove) return true;
+        outfit[slot] = clone(setup.clothes[slot][0]);
+        removed = true;
       }
       for (const locker of lockers) {
-        const i = locker[slot]?.findIndex((item: HandItem) => item.name === name);
-        if (i >= 0) {
-          if (remove) locker[slot].splice(i, 1);
-          return true;
+        const items = locker[slot];
+        if (!items) continue;
+        for (let i = items.length - 1; i >= 0; i--) {
+          if (!matches(items[i])) continue;
+          if (!remove) return true;
+          items.splice(i, 1);
+          removed = true;
         }
       }
     }
-    return false;
+    return removed;
   }
 
   public get missing(): boolean {
@@ -37,6 +43,7 @@ export default class Spear {
 
   public take(): void {
     if (!this.missing) return;
+    this.return();
     const slot = slots.find(s => V.worn[s] && !V.worn[s].index && (s === 'handheld' || setup.clothes.handheld[V.worn.handheld.index]?.holdPosition !== 'idle_both'));
     if (slot) maplebirch.SugarCube.Wikifier.wikifyEval(`<<generalWear "${slot}" "${name}">>`);
     else window.selectWardrobe('wardrobe', 'return').handheld.push(clone(setup.clothes.handheld.find((item: HandItem) => item.name === name)));

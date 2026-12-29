@@ -8,7 +8,7 @@ export default function Spear(core: typeof maplebirch): void {
       if ((slot !== 'handheld' && slot !== 'handheld_left') || V.replayScene || V.statFreeze || V.frozenValues) return next();
       const item = [V.worn[slot], V.carried[slot]].find(piece => piece?.name === 'spear of Virgo');
       const result = next();
-      if (item && spear.missing) {
+      if (item && item !== V.worn[slot] && item !== V.carried[slot] && spear.missing) {
         item.integrity = Math.max(1, item.integrity);
         item.slot = 'handheld';
         item.holdPosition = setup.clothes.handheld[item.index].holdPosition;

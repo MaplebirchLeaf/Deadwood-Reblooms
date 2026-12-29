@@ -73,7 +73,11 @@ export default class Weapons {
     if (!(rounds > 0)) return;
     const shots = Math.min(gun.shots, rounds);
     const aim = Math.clamp(0.6 + Math.clamp((V.stat_shoot + V.StreetLife.shooting) / 1000, 0, 1) * 0.4 - Math.clamp(V.pain / 100, 0, 1) * 0.1, 0.6, 1);
-    return { weapon, index, npc, gun, rounds, shots, aim, crime: undead ? 0 : gun.crime };
+    const den = npc.role === 'cultist' && T.denHuman && T.denCase?.id === 'ritual';
+    const breach = npc.role === 'cultist' && /^Deadwood Reblooms Temple Virgo (Tower|Kiln) (Ward|Core)$/.test(V.passage);
+    // 领祷者与祭坛后的面具人抗枪击。普通看守只免去这场战斗的开枪罪行。
+    const warded = breach || (den && (index === 0 || T.denAltar));
+    return { weapon, index, npc, gun, rounds, shots, aim: warded ? aim / 4 : aim, crime: undead || den || breach ? 0 : gun.crime };
   }
 
   public afford(cost: number): boolean {
