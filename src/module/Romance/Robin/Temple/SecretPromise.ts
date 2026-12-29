@@ -28,12 +28,12 @@ const bond = { Robin: 80, Sydney: 125 };
 export default class SecretPromise {
   constructor(private readonly temple: RobinTemple) {}
 
-  public get willpowerUnlocked(): boolean {
-    return !!this.temple.core.get('Breakthroughs') && V.Breakthroughs.lock.willpower;
+  public get unbroken(): boolean {
+    return !!this.temple.core.get('Breakthroughs') && !!V.Breakthroughs?.traits?.willpower;
   }
 
   public get steady(): boolean {
-    return this.willpowerUnlocked || currentSkillValue('willpower') >= 500;
+    return this.unbroken || currentSkillValue('willpower') >= 500;
   }
 
   public get first(): Partner | '' {

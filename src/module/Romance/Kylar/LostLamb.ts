@@ -74,17 +74,21 @@ export default class LostLamb {
     return !V.possessed && !V.nextPassage && !V.nextPassageCheck && !V.eventforced && V.stress < V.stressmax && !isPregnancyEnding();
   }
 
+  private get history(): boolean {
+    return this.core.SugarCube.State.hasPlayed('Manor Kylar Word 2') || this.core.npc.memory('Kylar').has('deadwood-reblooms:parents');
+  }
+
   private get recallReady(): boolean {
-    return V.location === 'kylar_manor' && this.kylarReady && V.kylar.altar.storyStage >= 1 && Memories.Kylar.has('pcSleptAtManor') && this.canAct;
+    return this.kylarReady && V.kylar.altar.storyStage >= 1 && Memories.Kylar.has('pcSleptAtManor') && this.canAct;
   }
 
   public get available(): boolean {
-    return this.recallReady && (this.core.SugarCube.State.hasPlayed('Manor Kylar Word 2') || Debug.testing('LostLamb'));
+    return V.location === 'kylar_manor' && this.recallReady && (this.history || Debug.testing('LostLamb'));
   }
 
   /** 清理完庄园后，原版不再提供打听父母的入口。 */
   public get recallTalkReady(): boolean {
-    return this.recallReady && !this.core.SugarCube.State.hasPlayed('Manor Kylar Word 2') && this.core.get('Romance')!.kylar.awake;
+    return this.recallReady && !this.history && this.kylarHere && Time.hour >= 18;
   }
 
   public get active(): boolean {
@@ -115,7 +119,11 @@ export default class LostLamb {
   }
 
   public get kylarHere(): boolean {
-    return V.location === 'kylar_manor' && this.kylarReady && !V.Romance.kylar.lost_lamb.active && this.core.get('Romance')?.kylar.atManor === true;
+    if (!this.kylarReady || V.Romance.kylar.lost_lamb.active) return false;
+    if (V.location === 'kylar_manor') return this.core.get('Romance')?.kylar.atManor === true;
+    if (V.location !== 'deadwood_reblooms_home') return false;
+    const estate = this.core.get('Finance')?.realEstate;
+    return !!estate?.current && estate.household.home.some(profile => profile.id === 'Kylar');
   }
 
   public get reaction(): 'guarded' | 'close' | 'quiet' {

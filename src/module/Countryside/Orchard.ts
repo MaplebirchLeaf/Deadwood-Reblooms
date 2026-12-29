@@ -87,7 +87,6 @@ export interface OrchardState extends Record<OrchardSite, (OrchardTree | null)[]
     fertilise: boolean;
     auto_renew?: boolean;
     haul?: boolean;
-    quit_day: number;
     quit_name: string;
   };
 }

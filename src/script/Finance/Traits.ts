@@ -1,13 +1,9 @@
+import traits from '../DeadwoodReblooms/Traits';
+
 export default function Traits(core: typeof maplebirch): void {
   const { company, casino, industry, donations } = core.get('Finance')!;
   const { shareholders } = company;
-  const trait = (id: string, colour: string, has: () => boolean, title = 'Special Traits') => ({
-    title,
-    name: () => core.t('deadwood-reblooms:finance:trait:' + id + ':name'),
-    text: () => core.t('deadwood-reblooms:finance:trait:' + id + ':text'),
-    colour,
-    has
-  });
+  const trait = traits(core, 'finance', 'Special Traits');
   core.tool.patch.traits.add(
     trait('ascended', 'purple', () => company.ascension.active, '???'),
     trait('buyout', 'lblue', () => V.Finance.orphanage.pc_bought_out),

@@ -529,13 +529,13 @@
         你拿起一根原木，示意<<deadwood-reblooms-chicks>>也照着做。
     <</language>>
     <<if maplebirch.get('BirdTower').party.length gt 1>>
-      <<set _other_hawk_ids to $BirdTower.hunt.ids.filter(id => id !== $BirdTower.hunt.leader)>>
-      <<set _rng to maplebirch.get('DeadwoodReblooms').random.int(0, maplebirch.get('BirdTower').party.length-2)>>
+      <<set _other_hawk_ids to maplebirch.get('BirdTower').party.map(child => child.childId).filter(id => id !== $BirdTower.hunt.leader)>>
+      <<set _other_hawk to maplebirch.get('DeadwoodReblooms').random.pick(_other_hawk_ids)>>
       <<language>>
         <<option 'EN'>>
-          <<childname $BirdTower.hunt.leader>> and <<childname _other_hawk_ids[_rng]>> grab another log together.
+          <<childname $BirdTower.hunt.leader>> and <<childname _other_hawk>> grab another log together.
         <<option 'CN'>>
-          <<childname $BirdTower.hunt.leader>>和<<childname _other_hawk_ids[_rng]>>一起抓起了另一根原木。
+          <<childname $BirdTower.hunt.leader>>和<<childname _other_hawk>>一起抓起了另一根原木。
       <</language>>
     <<else>>
       <<language>>
@@ -865,8 +865,8 @@
   <<option 'CN'>>
     你拿上其中一根树枝，然后示意你的孩子拿上另一根。
 <</language>>
-<<set _rng to maplebirch.get('DeadwoodReblooms').random.int(0, maplebirch.get('BirdTower').party.length-1)>>
-<<childSelect $BirdTower.hunt.ids[_rng]>>
+<<set _hunter to maplebirch.get('DeadwoodReblooms').random.pick(maplebirch.get('BirdTower').party).childId>>
+<<childSelect _hunter>>
 <<if $cmonster is 1>>
   <<language>>
     <<option 'EN'>>
@@ -1319,17 +1319,17 @@
   <</language>>
   <br><br>
 <<elseif $enemyhealth gt 0>>
-  <<set _rng to maplebirch.get('DeadwoodReblooms').random.int(0, maplebirch.get('BirdTower').party.length-1)>>
+  <<set _hunter to maplebirch.get('DeadwoodReblooms').random.pick(maplebirch.get('BirdTower').party).childId>>
   <<switch maplebirch.get('DeadwoodReblooms').random.int(1,4)>>
     <<case 1>>
       <<language>>
         <<option 'EN'>>
-          <span class="blue"><<childname $BirdTower.hunt.ids[_rng]>>'s talons sink into the <<beasttype>>'s fur. <<bHe>> shrieks and attacks you.</span>
+          <span class="blue"><<childname _hunter>>'s talons sink into the <<beasttype>>'s fur. <<bHe>> shrieks and attacks you.</span>
         <<option 'CN'>>
-          <span class="blue"><<childname $BirdTower.hunt.ids[_rng]>>的爪子没入<<beasttype>>的皮毛。<<bHe>>尖叫着攻击你们。</span>
+          <span class="blue"><<childname _hunter>>的爪子没入<<beasttype>>的皮毛。<<bHe>>尖叫着攻击你们。</span>
       <</language>>
     <<case 2>>
-      <span class="blue"><<childname $BirdTower.hunt.ids[_rng]>><<= $cmonster ? lanSwitch("rips out","扯下了") : lanSwitch("pecks out","啄下了")>>
+      <span class="blue"><<childname _hunter>><<= $cmonster ? lanSwitch("rips out","扯下了") : lanSwitch("pecks out","啄下了")>>
       <<language>>
         <<option 'EN'>>
           a big tuft of the <<beasttype>>'s fur. <<bHe>> cries out in pain
@@ -1358,19 +1358,19 @@
           。
       <</language>></span>
     <<case 3>>
-      <span class="blue"><<childname $BirdTower.hunt.ids[_rng]>><<= $cmonster ? lanSwitch("grabs","抓住") : lanSwitch("bites","叼住")>>
+      <span class="blue"><<childname _hunter>><<= $cmonster ? lanSwitch("grabs","抓住") : lanSwitch("bites","叼住")>>
       <<language>>
         <<option 'EN'>>
-          the <<beasttype>>'s ear and tugs at it. The <<beasttype>> whips <<bhis>> head around, trying to shake <<childhim $BirdTower.hunt.ids[_rng]>> off.
+          the <<beasttype>>'s ear and tugs at it. The <<beasttype>> whips <<bhis>> head around, trying to shake <<childhim _hunter>> off.
         <<option 'CN'>>
-          <<beasttype>>的耳朵撕扯。<<beasttype>>猛地甩头，试图甩开<<childhim $BirdTower.hunt.ids[_rng]>>。
+          <<beasttype>>的耳朵撕扯。<<beasttype>>猛地甩头，试图甩开<<childhim _hunter>>。
       <</language>></span>
     <<case 4>>
       <<language>>
         <<option 'EN'>>
-          <span class="blue"><<childname $BirdTower.hunt.ids[_rng]>> beats <<childhis $BirdTower.hunt.ids[_rng]>> wings and clings tightly to the <<beasttype>>. Feathers and down scatter through the air.</span>
+          <span class="blue"><<childname _hunter>> beats <<childhis _hunter>> wings and clings tightly to the <<beasttype>>. Feathers and down scatter through the air.</span>
         <<option 'CN'>>
-          <span class="blue"><<childname $BirdTower.hunt.ids[_rng]>>拍打着翅膀紧紧抓着<<beasttype>>不放。羽毛和绒毛漫天飞散。</span>
+          <span class="blue"><<childname _hunter>>拍打着翅膀紧紧抓着<<beasttype>>不放。羽毛和绒毛漫天飞散。</span>
       <</language>>
   <</switch>>
   <br><br>
@@ -1605,7 +1605,7 @@
     <<tending 1>><<gtending>>
     <br><br>
     <<if maplebirch.get('BirdTower').party.length gt 1>>
-      <<set _other_hawk_ids to $BirdTower.hunt.ids.filter(id => id !== $BirdTower.hunt.leader)>>
+      <<set _other_hawk_ids to maplebirch.get('BirdTower').party.map(child => child.childId).filter(id => id !== $BirdTower.hunt.leader)>>
       <<language>>
         <<option 'EN'>>
           <<childrenNames _other_hawk_ids>> come over too, chattering at you, wanting a crown of their own.

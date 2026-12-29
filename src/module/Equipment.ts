@@ -22,11 +22,11 @@ export default class Equipment implements Module {
 
   public preInit(): void {
     const defaults = this.core.yaml.load(yaml) as EquipmentState;
+    this.debug.init();
     this.core.on(':variable', () => {
       this.core.utils.fill(V, { Equipment: defaults });
       this.hands.refresh();
     });
-    this.debug.register();
   }
 }
 

@@ -3,30 +3,17 @@ import type MoreLoveInterestsAndNPCAvatars from '../MoreLoveInterestsAndNPCAvata
 export default class Social {
   public static preInit({ core, avatars, loveInterests }: MoreLoveInterestsAndNPCAvatars): void {
     const { tool } = core;
-    tool.wrap(
-      'loveInterestAdd',
-      function (next) {
-        const [name] = this.args;
-        const before = { ...V.loveInterest };
-        const result = next();
-        if (typeof name === 'string' && loveInterests.slots.some(slot => V.loveInterest[slot] === name && before[slot] !== name)) loveInterests.add(name);
-        return result;
-      },
-      ':storyinit'
-    );
-    tool.wrap(
+    tool.macro.after(
       'loveInterestRemove',
-      function (next) {
-        const [name] = this.args;
-        if (typeof name !== 'string') return next();
-        loveInterests.remove(name);
+      function () {
+        if (!V.alternateCharacter && V.MoreLoveInterestsAndNPCAvatars.extra.length) loveInterests.remove(this.args[0]);
       },
       ':storyinit'
     );
     tool.wrap(
       'loveInterest',
       function (next) {
-        if (this.output instanceof HTMLElement && this.output.id !== 'loveInterest') return next();
+        if (V.alternateCharacter || (this.output instanceof HTMLElement && this.output.id !== 'loveInterest')) return next();
         this.output.replaceChildren(loveInterests.menu());
       },
       ':storyinit'

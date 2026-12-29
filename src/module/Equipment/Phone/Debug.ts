@@ -7,66 +7,6 @@ import type Phone from '../Phone';
 export default class PhoneDebug {
   public constructor(private readonly phone: Phone) {}
 
-  public get tests(): [string, string, string][] {
-    return [
-      ['Phone shop', '手机店', 'shop'],
-      ['Empty contacts', '空通讯录', 'empty'],
-      ...Object.entries(numbers).map(([id, preset]) => [...preset.title, id]),
-      ['Harper · Friday check-up', '哈珀 · 周五复诊', 'checkup'],
-      ['Avery · Saturday dinner', '艾弗里 · 周六晚餐', 'dinner'],
-      ['Robin · Give a phone', '罗宾 · 送手机', 'gift'],
-      ['Sydney · Library counter', '悉尼 · 图书馆租借柜台', 'Sydney'],
-      ['Whitney · In the park', '惠特尼 · 公园', 'Whitney'],
-      ['Kylar · At the manor', '凯拉尔 · 庄园', 'Kylar'],
-      ...(maplebirch.get('Finance')
-        ? [
-            ['Phone · Accounts and transfers', '手机 · 账户与转账', 'account'],
-            ['Phone · Account alerts', '手机 · 账户通知', 'alerts']
-          ]
-        : []),
-      ...(maplebirch.get('Countryside') && maplebirch.get('Transport') ? [['Alex · Dock receipt', '艾利克斯 · 码头签收', 'shipment']] : []),
-      ...(maplebirch.get('LifeSimulation')
-        ? [
-            ['Doren · At the gym', '多伦 · 健身房', 'gym'],
-            ['Winter · History exhibition', '温特 · 历史展览', 'exhibition'],
-            ['Winter · Labels due', '温特 · 展稿催交', 'labels']
-          ]
-        : []),
-      ['Two unread texts', '两条未读短信', 'inbox'],
-      ['Robin · Call from the beach', '罗宾 · 海滩来电', 'ring'],
-      ['Robin · Missed call', '罗宾 · 未接来电', 'missed'],
-      ...(maplebirch.get('Romance')
-        ? [
-            ['Kylar · Try again next Friday', '凯拉尔 · 上周爽约后再邀', 'retryKylar'],
-            ['Whitney · Breakfast call', '惠特尼 · 清早来电', 'callWhitney'],
-            ['Charlie · Waiting at the studio', '查里 · 舞室来电', 'callCharlie'],
-            ['Kylar · Jealousy', '凯拉尔 · 吃醋', 'jealous'],
-            ['Kylar · Games at the manor', '凯拉尔 · 庄园游戏之夜', 'games'],
-            ['Robin · Swim at the beach', '罗宾 · 海滩游泳', 'swim'],
-            ['Whitney · Breakfast tomorrow', '惠特尼 · 次日早餐', 'breakfast'],
-            ['Sydney · Invitation to tea', '悉尼 · 家访邀约', 'tea'],
-            ['Sydney · Change of plans', '悉尼 · 家访改约', 'move'],
-            ['Charlie · Practise a turn', '查里 · 练习转身', 'Charlie'],
-            ['Remy · Paddock', '雷米 · 围场', 'Remy'],
-            ['Wren · Cards', '伦恩 · 牌局', 'Wren'],
-            ['Mason · Pond', '梅森 · 池塘', 'Mason']
-          ]
-        : []),
-      ...(maplebirch.get('StreetLife')
-        ? [
-            ['Grant · Missing freight', '格兰特 · 失货案来电', 'grant'],
-            ['Grant · Signed statement', '格兰特 · 署名证词', 'signed'],
-            ['Grant · Anonymous tip', '格兰特 · 匿名证词', 'anonymous'],
-            ['Grant · Reward ready', '格兰特 · 待领赏金', 'reward'],
-            ['Grant · Bounty deadline', '格兰特 · 悬赏期限', 'bounty'],
-            ['Landry · Empty bottles', '兰德里 · 空酒瓶', 'bottles'],
-            ['Mickey · Cafe', '米奇 · 咖啡馆', 'cafe'],
-            ['Wren · Piano', '伦恩 · 钢琴', 'piano']
-          ]
-        : [])
-    ].map(([en, cn, scene]) => [en, cn, `<<deadwood-reblooms-debug-phone '${scene}'>>`]);
-  }
-
   public prepare(scene: string): string {
     Debug.stop();
     const preset = numbers[scene];
@@ -103,8 +43,7 @@ export default class PhoneDebug {
     if (['Sydney', 'Whitney', 'Kylar'].includes(scene)) {
       maplebirch.SugarCube.Wikifier.wikifyEval(`<<initnpc '${scene}'>>`);
       Object.assign(C.npc[scene], { state: 'active', love: scene === 'Whitney' ? 25 : 98, lust: 10 });
-      V.loveInterest.primary = scene;
-      V.loveInterestList = [scene];
+      Debug.partners(scene);
       if (scene === 'Sydney') {
         const term = new DateTime(Time.year, 9, 14, 8);
         Debug.date(term.addDays((10 - term.weekDay) % 7));
@@ -129,7 +68,7 @@ export default class PhoneDebug {
     const id = outings[scene] ?? scene.replace(/^(?:call|retry)/, '');
     if (Object.hasOwn(dates, id)) {
       const passage = dates[id].debug(scene === 'move');
-      if (outings[scene] || scene !== id) V.loveInterestList = [id];
+      if (outings[scene] || scene !== id) Debug.partners(id);
       V.Equipment.phone.threads[id] = [{ topic: 'number', at: Time.date.timeStamp - 3600 }];
       if (scene === 'retryKylar') {
         const at = new DateTime(Time.date).addDays(-7).timeStamp;

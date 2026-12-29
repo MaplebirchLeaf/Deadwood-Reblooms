@@ -36,6 +36,7 @@ export default class CompanyEvents {
       orphanage_buyout: Number(V.Finance.orphanage.pc_bought_out || V.Finance.orphanage.robin_bought_out),
       orphanage_supplies: Number(maplebirch.get('Finance')?.donations.ready('orphanage') ?? false),
       orphanage_dispute: Number(Rent.evicted),
+      ...maplebirch.get('StreetLife')?.inquiry.reports,
       ...Object.fromEntries(events.factory.targets.map(symbol => [`factory_${symbol}`, factories.reduce((sum, factory) => sum + (factory.supplied?.[symbol] ?? 0), 0)])),
       ...Object.fromEntries(events.factory.targets.map(symbol => [`default_${symbol}`, Number(factories.some(factory => factory.unpaid_customers?.includes(symbol)))]))
     };

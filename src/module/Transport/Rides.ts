@@ -57,7 +57,10 @@ export default class Rides {
     }
     const available = rides.filter(({ name, kind }) => {
       if (!this.transport.passengers.partner(name) || (kind === 'drive' && C.npc[name].love < 20)) return false;
-      if (name === 'Robin' && (Rent.admitted || V.robin.hurt.daysLeft || V.robin.punishment.current !== 'none' || (kind === 'drive' && V.daily.robin.wentOnOuting))) return false;
+      if (name === 'Robin') {
+        if (Rent.admitted || V.robin.hurt.daysLeft || V.robin.punishment.current !== 'none') return false;
+        if (kind === 'drive') return !V.daily.robin.wentOnOuting;
+      }
       if (name === 'Sydney' && V.daily.sydney.punish === 1) return false;
       return !core.npc
         .memory(name)
@@ -108,8 +111,10 @@ export default class Rides {
     if (kind === 'drive') {
       const guests = ride.other ? [name, ride.other] : [name];
       if (!this.transport.drive.start(choice.car, guests, ride.walk, choice.leg, choice.back!)) return false;
-      for (const guest of guests) core.npc.memory(guest).record(memory, kind, Time.days + ':' + kind);
-      if (guests.includes('Robin')) V.daily.robin.wentOnOuting = true;
+      for (const guest of guests) {
+        if (guest === 'Robin') V.daily.robin.wentOnOuting = true;
+        else core.npc.memory(guest).record(memory, kind, Time.days + ':' + kind);
+      }
       if (source === 'Robin Walk') Wikifier.wikifyEval('<<endevent>>');
       return true;
     }

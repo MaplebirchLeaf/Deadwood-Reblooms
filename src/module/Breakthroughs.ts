@@ -31,14 +31,6 @@ export default class Breakthroughs implements Module {
     const defaults = this.core.yaml.load(yaml) as typeof V.Breakthroughs;
     this.core.on(':variable', () => this.core.utils.fill(V, { Breakthroughs: defaults }));
     Achievements(this);
-    this.core.get('DeadwoodReblooms')!.debug.register('Breakthroughs', {
-      title: ['Attribute breakthroughs', '属性突破'],
-      traits: "<<deadwood-reblooms-debug-breakthroughs 'all'>>",
-      tests: [
-        ['Travel through mirrors', '诡异镜子穿梭', "<<deadwood-reblooms-debug-breakthroughs 'mirror'>>"],
-        ['Combat with all traits', '全特质战斗', "<<deadwood-reblooms-debug-breakthroughs 'combat'>>"]
-      ]
-    });
     this.mirrors.preInit();
     this.core.dynamic.State.add('gate', 'deadwood-reblooms-trinity', {
       priority: 100,

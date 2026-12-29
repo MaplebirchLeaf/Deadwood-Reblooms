@@ -6,7 +6,6 @@ export default function Duties(core: typeof maplebirch): void {
 
   Combat(core);
   tool.addTo('CustomLinkZone', { widget: [-1, 'deadwood-reblooms-temple-duty-link'], passage: 'Temple Jordan' }, { widget: [-1, 'deadwood-reblooms-temple-ritual-lake-link'], passage: 'Lake Shore' });
-  tool.addTo('Journal', 'deadwood-reblooms-temple-journal');
 
   tool.addTo(
     'BeforeLinkZone',

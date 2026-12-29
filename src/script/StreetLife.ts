@@ -26,7 +26,6 @@ export default function StreetLife(core: typeof maplebirch): void {
   });
   Grant(core);
   Combat(core);
-  tool.addTo('Journal', 'deadwood-reblooms-street-journal');
   tool.addTo(
     'BeforeLinkZone',
     { widget: 'deadwood-reblooms-street-seller', passage: 'Smuggler Pub' },

@@ -25,7 +25,7 @@ export default class Dialogue {
 
   private get stage(): 'early' | 'middle' | 'late' {
     const options = V.options.maplebirch.LongerCombat;
-    const round = options.rounds + 1;
+    const round = (V.DeadwoodReblooms.encounter_rounds ?? 0) + 1;
     const max = options.unlimited ? 10 : options.max;
     const early = Math.max(1, Math.floor(max / 3));
     const middle = Math.max(early + 1, Math.floor((max * 2) / 3));

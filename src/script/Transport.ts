@@ -40,7 +40,6 @@ export default function Transport(core: typeof maplebirch): void {
     ':storyinit'
   );
 
-  tool.addTo('Journal', 'deadwood-reblooms-transport-journal');
   // 街道与公园由原版生成出行列表。与公交并列，地图模式仍可取车。
   tool.macro.before('loiter', () => {
     if (routes.point(V.passage) && transport.state.vehicles.length) core.SugarCube.Wikifier.wikifyEval('<<add_link "<<deadwood-reblooms-transport-vehicles true>>">><<hideDisplay>>');

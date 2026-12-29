@@ -82,9 +82,9 @@ declare module 'twine-sugarcube/userdata' {
       };
     };
     AMCTraits?: Partial<Record<Attribute, number>>;
-    loveInterestList: string[];
-    moreLoveInterest_message: boolean;
+    MoreLoveInterestsAndNPCAvatars: { extra: string[]; accepted: boolean };
     DeadwoodReblooms: {
+      encounter_rounds?: number;
       active_tab: 'Hint' | 'Content';
       rand: DeadwoodReblooms['random']['state'];
     };

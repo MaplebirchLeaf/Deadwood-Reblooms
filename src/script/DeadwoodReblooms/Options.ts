@@ -1,6 +1,16 @@
 import type { MaplebirchCore } from '@scml-dol-maplebirch/types';
 
+declare const Links: { generate(): void };
+
 export default function (maplebirch: MaplebirchCore): void {
+  // 原版编号早于链接区域挂载，只有实际插入操作时才重新收集快捷键。
+  const { defaultConfig } = maplebirch.tool.link;
+  const previous = defaultConfig.onAfterApply;
+  defaultConfig.onAfterApply = (applied, config) => {
+    previous?.(applied, config);
+    if (applied && document.querySelector(':is(#beforeLinkZone, #afterLinkZone, [data-link-zone-position]) .link-internal')) Links.generate();
+  };
+
   maplebirch.tool.addTo('Options', 'deadwood-reblooms-options');
   maplebirch.tool.addTo('Cheats', 'deadwood-reblooms-cheat');
   maplebirch.tool.addTo('Statistics', 'deadwood-reblooms-statistics');

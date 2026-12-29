@@ -25,7 +25,7 @@ export default class DockHeist {
 
   public get offer(): boolean {
     const street = this.street;
-    return V.StreetLife.stage === 'done' && !street.busy && street.landry && street.crew.ready && !street.core.npc.memory('Landry').has(job);
+    return V.StreetLife.stage === 'done' && !street.busy && street.landry && street.crew.ready && !street.raids.cooling && !street.core.npc.memory('Landry').has(job);
   }
 
   public get open(): boolean {
@@ -109,6 +109,13 @@ export default class DockHeist {
       // 贪拿第二箱时，第一箱已在调包成功时记过罪。
       this.street.core.SugarCube.Wikifier.wikifyEval(`<<crimeUp ${raid.extra ? '500 "thievery"' : '1000 "thievery" "deadwood-reblooms:bell"'}>>`);
     } else this.street.reputation -= outcome === 'lost' ? 2 : 1;
+  }
+
+  public cancel(): void {
+    const stage = V.StreetLife.heist?.stage;
+    if (!stage || !['plan', 'alarm', 'drop', 'lost'].includes(stage)) return;
+    if (stage !== 'plan') this.street.core.npc.memory('Landry').record('deadwood-reblooms:botched', 'bell');
+    V.StreetLife.heist = null;
   }
 
   public split(): void {

@@ -1,3 +1,4 @@
+import Rent from '../../DeadwoodReblooms/Rent';
 import { trading as marketTerms } from '@/module/Finance/Rules';
 import Finance, { type FinanceState } from '../../Finance';
 import bankingTerms from './Terms';
@@ -7,7 +8,7 @@ type AdvanceSource = 'bailey' | 'casino';
 export interface CollectionState {
   amount: number;
   due_day: number;
-  source: 'mortgage' | 'margin' | 'bank' | 'transport' | 'inspection' | 'mixed' | AdvanceSource;
+  source: 'mortgage' | 'margin' | 'bank' | 'inspection' | 'mixed' | AdvanceSource;
   advance: { source: AdvanceSource; amount: number; due_day: number } | null;
   casino_amount: number;
   destination: 'farm' | 'brothel' | null;
@@ -142,7 +143,16 @@ export default class Collection {
   public get encounter(): boolean {
     const debt = V.Finance.collection;
     return (
-      !V.eventforced && debt.amount > 0 && Time.days >= debt.due_day && Time.days > debt.encounter_day && !V.statFreeze && V.combat !== 1 && V.exposed <= 0 && V.stress < V.stressmax && !V.possessed
+      !Rent.evicted &&
+      !V.eventforced &&
+      debt.amount > 0 &&
+      Time.days >= debt.due_day &&
+      Time.days > debt.encounter_day &&
+      !V.statFreeze &&
+      V.combat !== 1 &&
+      V.exposed <= 0 &&
+      V.stress < V.stressmax &&
+      !V.possessed
     );
   }
 
@@ -151,7 +161,7 @@ export default class Collection {
   }
 
   public get cannotPay(): boolean {
-    return V.Finance.collection.amount > 0 && Time.days >= V.Finance.collection.due_day && !this.quote();
+    return !Rent.evicted && V.Finance.collection.amount > 0 && Time.days >= V.Finance.collection.due_day && !this.quote();
   }
 
   public surrender(): boolean {

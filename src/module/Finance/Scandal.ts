@@ -3,7 +3,7 @@ import Finance from '../Finance';
 import CompanyEvents from './Market/CompanyEvents';
 
 type Source = 'letter' | 'old_guard' | 'shareholder';
-type Evidence = 'exhibitionism' | 'sex' | 'prostitution' | 'casino' | 'freight';
+type Evidence = 'wanted' | 'exhibitionism' | 'sex' | 'prostitution' | 'casino' | 'freight';
 type Response = 'pay' | 'landry' | 'quinn' | 'avery' | 'public';
 
 const notice = 'Deadwood Reblooms Private Notice';
@@ -73,16 +73,18 @@ export default class Scandal {
   private evidence(source: Source): Evidence | undefined {
     const { underworld } = this.finance;
     const casino = V.Finance?.casino;
+    const inquiry = this.finance.core.get('StreetLife')?.inquiry;
     const { fame } = V;
     const publicBody = (fame?.exhibitionism ?? 0) >= this.terms.public_fame;
     const evidence: [Evidence, boolean][] = [
+      ['wanted', !!inquiry?.poster && Object.keys(inquiry.reports).length > 0],
       ['freight', V.Finance.underworld.heat >= underworld.terms.raid_heat],
       ['casino', (casino?.cheating_caught ?? 0) > 0],
       ['exhibitionism', publicBody],
       ['sex', (fame?.sex ?? 0) >= this.terms.public_fame],
       ['prostitution', (fame?.prostitution ?? 0) >= this.terms.public_fame]
     ];
-    return evidence.find(([key, exposed]) => exposed && (source !== 'old_guard' || ['freight', 'casino'].includes(key)) && !V.Finance.scandal.resolved_tags.includes(`public:${key}`))?.[0];
+    return evidence.find(([key, exposed]) => exposed && (source !== 'old_guard' || ['freight', 'casino', 'wanted'].includes(key)) && !V.Finance.scandal.resolved_tags.includes(`public:${key}`))?.[0];
   }
 
   private get fee(): number {

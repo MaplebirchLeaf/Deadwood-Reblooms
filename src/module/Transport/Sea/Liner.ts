@@ -124,7 +124,7 @@ export default class Liner {
     if (ship === 'island') return this.island ? ship : undefined;
     if (this.cruise?.course === 'bay' && (Weather.bloodMoon || (ship === 'ghost' && Weather.dayState === 'night')) && this.sea.transport.core.get('MoreTransformations')) return 'ghost';
     if (Number(Weather.fog) >= 0.6 && !(ship === 'light' && V.transformationParts.traits.sharpEyes !== 'disabled')) return;
-    if (ship === 'ghost' || ship === 'dolphins') return Weather.dayState === 'night' ? undefined : 'dolphins';
+    if (ship === 'ghost' || (ship === 'dolphins' && Weather.dayState === 'night')) return;
     if (ship === 'zephyr' && (V.pirate_journey !== undefined || V.pirate_attack !== undefined)) return;
     return ship;
   }

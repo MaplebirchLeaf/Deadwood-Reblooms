@@ -1,3 +1,4 @@
+import Payment from '../Finance/Banking/Payment';
 import type Carry from './Carry';
 import Contacts from './Phone/Contacts';
 import Calls, { type Call } from './Phone/Calls';
@@ -70,7 +71,7 @@ export default class Phone {
   }
 
   public get price(): number {
-    return setup.inflation.spendPrice(this.cost, 'shopping');
+    return Payment.price(this.cost, 'shopping');
   }
 
   public get open(): boolean {

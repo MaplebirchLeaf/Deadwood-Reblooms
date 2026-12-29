@@ -31,8 +31,6 @@ export interface Vehicle {
   point: string;
   condition: number;
   fuel: number;
-  garage?: string | null;
-  stolen?: boolean;
   arrears?: number;
 }
 
@@ -57,7 +55,7 @@ export default class Garage {
   }
 
   private parked(vehicle: Vehicle, point: string): boolean {
-    return vehicle.point === point && !vehicle.garage && !vehicle.stolen;
+    return vehicle.point === point;
   }
 
   public at(point: string): Vehicle[] {
@@ -70,7 +68,7 @@ export default class Garage {
 
   // 暂停委托模块时车上的货仍然占位，不能重复装货或卖车。
   public loaded(id: number): boolean {
-    return V.Countryside?.orchard.farm_contract?.freight?.vehicle === id || V.StreetLife?.freight?.vehicle === id;
+    return V.Countryside?.orchard?.farm_contract?.freight?.vehicle === id || V.StreetLife?.freight?.vehicle === id;
   }
 
   public cargo(id: number) {
@@ -133,7 +131,7 @@ export default class Garage {
   }
 
   public minutes(vehicle: Vehicle, action: Service): number {
-    if (action === 'recover') return vehicle.stolen ? 180 : 60;
+    if (action === 'recover') return 60;
     if (action === 'repair') return Math.ceil((100 - vehicle.condition) / 10) * 5 + 10;
     return 5;
   }
@@ -147,7 +145,7 @@ export default class Garage {
       const distance = this.transport.routes.distance(model.point, vehicle.point);
       if (distance === null) return 0;
       const base = model.kind === 'bicycle' ? 1500 : model.kind === 'motorcycle' ? 3500 : 10000;
-      return base + distance * 50 + (vehicle.stolen ? 5000 : 0);
+      return base + distance * 50;
     }
     if (!local) return 0;
     if (action === 'repair') {
@@ -165,10 +163,7 @@ export default class Garage {
     if (cost <= 0 || !this.transport.pay(cost)) return false;
     const model = this.model(vehicle.model);
     if (action === 'recover') {
-      if (vehicle.stolen) vehicle.condition = Math.max(0, Math.round((vehicle.condition - 8) * 1000) / 1000);
       vehicle.point = model.point;
-      delete vehicle.stolen;
-      delete vehicle.garage;
     } else if (action === 'repair') {
       vehicle.condition = 100;
       delete vehicle.arrears;

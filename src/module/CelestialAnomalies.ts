@@ -53,7 +53,6 @@ export default class CelestialAnomalies implements Module {
   }
 
   public preInit(): void {
-    const deadwoodreblooms = this.core.get('DeadwoodReblooms')!;
     const defaults = this.core.yaml.load(yaml) as { state: typeof V.CelestialAnomalies; options: Record<string, boolean> };
     this.core.var.options.define('CelestialAnomalies', defaults.options);
     this.core.on(':variable', source => {
@@ -74,16 +73,6 @@ export default class CelestialAnomalies implements Module {
       if (!change) return;
       Rainbow.record();
       Rainbow.refresh();
-    });
-    deadwoodreblooms.debug.register('CelestialAnomalies', {
-      title: ['Celestial Anomalies', '天体异象'],
-      tests: [
-        ['Preview a solar eclipse', '预览日蚀', "<<deadwood-reblooms-debug-sky 'eclipse'>>"],
-        ['Preview a meteor shower', '预览流星雨', "<<deadwood-reblooms-debug-sky 'meteor'>>"],
-        ['Preview a rainbow', '预览彩虹', "<<deadwood-reblooms-debug-sky 'rainbow'>>"],
-        ['Preview an aurora', '预览极光', "<<deadwood-reblooms-debug-sky 'aurora'>>"],
-        ['Preview banners', '横幅预览', "<<run maplebirch.get('CelestialAnomalies').banner.open()>>"]
-      ]
     });
     applySolarEclipseLayer();
     applyMeteorShowerLayer();

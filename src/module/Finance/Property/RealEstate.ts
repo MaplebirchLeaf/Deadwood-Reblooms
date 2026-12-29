@@ -1,4 +1,3 @@
-import { earn } from '../Achievements';
 import Rental from './Rental';
 import properties, { type Property } from './Catalog';
 import Gardens from './Gardens';
@@ -333,7 +332,7 @@ class RealEstate {
     estate.management[id] = management;
     estate.owned[id] = true;
     if (estate.last_managed_day < 0) estate.last_managed_day = Finance.day;
-    earn(this.core, 'Deadwood Reblooms Own Keys');
+    this.core.get('DeadwoodReblooms')!.earn('Deadwood Reblooms Own Keys');
   }
 
   public occupy(id: PropertyId): boolean {

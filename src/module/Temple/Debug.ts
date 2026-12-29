@@ -58,7 +58,7 @@ export default class TempleDebug {
     duties.bishop = 'accepted';
     duties.manor = 'accepted';
     sample.necklace.known = true;
-    Debug.journal('<<deadwood-reblooms-temple-journal>>', {
+    Debug.journal('Temple', {
       Temple: sample,
       temple_rank: 'priest',
       spear_vessel: 'temple',
@@ -277,45 +277,5 @@ export default class TempleDebug {
     V.Temple.virgo = 'sealed';
     V.Temple.duties.patrol = { from: 'Temple Cloister', day: this.temple.duties.watchDay!, danger: true, partner: '', stage: 'ready' };
     return 'Deadwood Reblooms Priest Guard';
-  }
-
-  public register(): void {
-    const { debug } = maplebirch.get('DeadwoodReblooms')!;
-    const launch = (scene: string) => `<<deadwood-reblooms-debug-temple '${scene}'>>`;
-    debug.register('Temple', {
-      title: ['Temple', '神殿'],
-      traits: launch('traits'),
-      journal: "<<run maplebirch.get('Temple').debug.journal()>>",
-      tests: [
-        ['Choir audition', '唱诗班试音', launch('audition')],
-        ['Choir practice', '唱诗班排练', launch('practice')],
-        ['Choir Sunday mass', '周日弥撒唱诗', launch('mass')],
-        ['Pub singing', '酒馆献唱', launch('pub')],
-        ['Park singing', '公园献唱', launch('park')],
-        ['Duties book', '神殿职务簿', launch('office')],
-        ['Quarters duty', '宿舍值班', launch('quarters')],
-        ['Soup kitchen duty', '施粥所值班', launch('kitchen')],
-        ['Scriptorium archive', '抄写室档案', launch('archive')],
-        ['Case: echo', '外勤：回声调查', launch('echo')],
-        ['Case: roots', '外勤：根须调查', launch('roots')],
-        ['Case: crate', '外勤：退回货箱', launch('crate')],
-        ['Case: ritual', '外勤：林间仪式', launch('ritual')],
-        ['Old lime kiln', '旧石灰窑', launch('ritual-den')],
-        ['Free the prisoners', '石灰窑救人', launch('ritual-release')],
-        ['Priest night patrol', '司祭夜巡', launch('patrol')],
-        ['Ordination ceremony', '司祭任命', launch('ordination')],
-        ['Sydney’s ordination', '悉尼受任司祭', launch('sydney-ordination')],
-        ['Bishop side door', '主教侧门密会', launch('bishop')],
-        ['Bell beneath the cloister', '回廊下的铃声', launch('virgo-watch')],
-        ['Spear in the dream', '梦中的维戈之矛', launch('virgo-dream')],
-        ['The breach after ascension', '飞升后的旧石灰窑', launch('virgo-kiln')],
-        ['Seal and scar on patrol', '圣印与伤痕 · 夜巡', launch('virgo-guard')],
-        ['Spear witness', '维戈之矛问询', launch('spear-witness')],
-        ['Monstrance: told Jordan', '圣体匣 · 只告诉过约旦', launch('monstrance')],
-        ['Monstrance: met the bishop in the street', '圣体匣 · 在街上见过主教', launch('monstrance-street')],
-        ['Ivory necklace return', '归还象牙项链', launch('wraith-return')],
-        ['Ivory necklace recovery', '取回象牙项链', launch('wraith-recovery')]
-      ]
-    });
   }
 }

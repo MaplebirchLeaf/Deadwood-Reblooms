@@ -42,7 +42,6 @@ export default class Resolve implements Module {
 
   public preInit(): void {
     this.core.on(':variable', () => this.core.utils.fill(V, { Resolve: this.defaults }));
-    Debug.register();
   }
 
   public get frozen(): boolean {

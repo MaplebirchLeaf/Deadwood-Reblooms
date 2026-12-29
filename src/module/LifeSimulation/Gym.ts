@@ -105,7 +105,7 @@ export default class Gym {
     gym.sessions_today++;
     if (gym.training_days.at(-1) !== this.day) {
       gym.training_days = [...gym.training_days.filter(day => day > this.day - 14 && day < this.day), this.day];
-      if (gym.training_days.at(-7) === this.day - 6) this.core.SugarCube.Wikifier.wikifyEval('<<earnFeat "Deadwood Reblooms No Days Off">>');
+      if (gym.training_days.at(-7) === this.day - 6) this.core.get('DeadwoodReblooms')!.earn('Deadwood Reblooms No Days Off');
     }
     if (activity !== 'stretch') this.core.get('LifeSimulation')!.bodyGrowth.train();
     return true;

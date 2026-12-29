@@ -1,7 +1,4 @@
-import definitions from '@/assets/MoreTransformations/achievements.json';
-
 export default function Achievements(core: typeof maplebirch): void {
-  for (const { id, ...config } of definitions) core.tool.patch.feats.add(id, config);
   const mod = core.get('DeadwoodReblooms')!;
   const forms = core.get('MoreTransformations')!;
   core.dynamic.State.add('append', 'deadwood-reblooms-transformation-feats', {

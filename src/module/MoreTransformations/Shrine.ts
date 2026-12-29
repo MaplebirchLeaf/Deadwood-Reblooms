@@ -105,6 +105,7 @@ export default class Shrine {
   /** 只供月羽在场时判断能否做完眼前的事。入浴、用餐、采购或去庄园过夜前结束。 */
   public get minutes(): number {
     const { hour, minute, weekDay } = Time;
+    if (hour === this.bath && minute < 30) return 30 - minute;
     let end: number;
     if (hour < 7) end = 7;
     else if (hour < 9) end = 9;
@@ -116,7 +117,7 @@ export default class Shrine {
     else if (hour < 18) end = 18;
     else if (hour < 20 && this.bath === 20) end = 20;
     else if (hour >= 22) end = 24 + 7;
-    else end = maplebirch.get('Finance')?.realEstate.residents.members('lakeside').includes('Tsukihan') ? 21 : 22;
+    else end = hour < 21 && maplebirch.get('Finance')?.realEstate.residents.members('lakeside').includes('Tsukihan') ? 21 : 22;
     return (end - hour) * 60 - minute;
   }
 }

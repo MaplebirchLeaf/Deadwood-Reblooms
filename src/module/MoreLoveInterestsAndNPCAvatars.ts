@@ -1,11 +1,11 @@
 import type { Module } from '@scml-dol-maplebirch/types';
+import convertPartners from '@/migrations/Partners';
 import yaml from '@/assets/State/MoreLoveInterestsAndNPCAvatars.yaml';
 import NPCAvatars from './MoreLoveInterestsAndNPCAvatars/Avatars';
 import Social from './MoreLoveInterestsAndNPCAvatars/Social';
 
 class MoreLoveInterests {
   private partners: string[] = [];
-  public readonly slots = ['primary', 'secondary', 'tertiary'];
 
   public constructor(
     readonly core: typeof maplebirch,
@@ -18,19 +18,29 @@ class MoreLoveInterests {
       output: 'deadwood-reblooms-love-interest-message',
       action: () => {
         if (this.limit >= 4) {
-          V.moreLoveInterest_message = true;
+          V.MoreLoveInterestsAndNPCAvatars.accepted = true;
           return;
         }
-        V.loveInterestList = V.loveInterestList.slice(0, this.limit);
-        this.sync();
+        this.selected = this.selected.slice(0, this.limit);
       },
-      cond: () => V.loveInterestList?.length > this.limit && (this.limit < 4 || !V.moreLoveInterest_message)
+      cond: () => !V.alternateCharacter && (this.limit < 4 || !V.MoreLoveInterestsAndNPCAvatars.accepted) && this.selected.length > this.limit
     });
-    const defaults = this.core.yaml.load(yaml) as Pick<typeof V, 'loveInterestList' | 'moreLoveInterest_message'>;
-    this.core.on(':variable', () => {
-      this.core.utils.fill(V, defaults);
-      this.sync(true);
+    const defaults = this.core.yaml.load(yaml) as typeof V.MoreLoveInterestsAndNPCAvatars;
+    this.core.on(':variable', source => {
+      this.core.utils.fill(V, { MoreLoveInterestsAndNPCAvatars: defaults });
+      if (source === 'backComp') convertPartners();
     });
+  }
+
+  private get selected(): string[] {
+    const { primary, secondary, tertiary } = V.loveInterest;
+    return [primary, secondary, tertiary, ...V.MoreLoveInterestsAndNPCAvatars.extra].filter(name => name !== 'None');
+  }
+
+  private set selected(names: string[]) {
+    const [primary = 'None', secondary = 'None', tertiary = 'None', ...extra] = names;
+    Object.assign(V.loveInterest, { primary, secondary, tertiary });
+    V.MoreLoveInterestsAndNPCAvatars.extra = extra;
   }
 
   private get limit(): number {
@@ -57,18 +67,11 @@ class MoreLoveInterests {
   }
 
   public remove(name: string): void {
-    V.loveInterestList = V.loveInterestList.filter(partner => partner !== name);
-    this.sync();
-  }
-
-  public add(name: string): void {
-    if (!V.loveInterestList.includes(name)) V.loveInterestList.push(name);
-    this.sync();
+    this.selected = this.selected.filter(partner => partner !== name);
   }
 
   public menu(): HTMLElement {
-    this.sync();
-    this.partners = V.loveInterestList.slice();
+    this.partners = this.selected;
     return this.panel;
   }
 
@@ -81,8 +84,9 @@ class MoreLoveInterests {
     title.textContent = this.core.t('deadwood-reblooms:loveInterests:title');
     panel.append(title);
 
-    const candidates = setup.loveInterestNpc.filter((name: string) => window.isPossibleLoveInterest(name) && !V.loveInterestList.includes(name));
-    panel.append(this.group('deadwood-reblooms:loveInterests:selected', V.loveInterestList, true));
+    const selected = this.selected;
+    const candidates = setup.loveInterestNpc.filter((name: string) => window.isPossibleLoveInterest(name) && !selected.includes(name));
+    panel.append(this.group('deadwood-reblooms:loveInterests:selected', selected, true));
     panel.append(this.group('deadwood-reblooms:loveInterests:available', candidates, false));
 
     V.LIChanged = V.transformationParts.traits.mateForLife !== 'disabled' && this.partners.some(name => !window.isLoveInterest(name));
@@ -104,7 +108,7 @@ class MoreLoveInterests {
     label.textContent = `${this.core.t(labelKey)} (${names.length})`;
     group.append(label);
 
-    if (!selected && names.length === 0 && V.loveInterestList.length > 0) {
+    if (!selected && names.length === 0 && this.selected.length > 0) {
       const complete = document.createElement('div');
       complete.className = `gold deadwood-reblooms-love-interests-complete${V.options.textAnimsAll ? ' deadwood-reblooms-love-interests-complete-animated' : ''}`;
       complete.textContent = this.core.t('deadwood-reblooms:loveInterests:allSelected');
@@ -118,7 +122,7 @@ class MoreLoveInterests {
 
     const swap = (from: number, to: number) => {
       [names[from], names[to]] = [names[to], names[from]];
-      this.sync();
+      this.selected = names;
       group.closest('.deadwood-reblooms-love-interests')?.replaceWith(this.panel);
     };
 
@@ -137,7 +141,7 @@ class MoreLoveInterests {
       main.append(text);
       main.addEventListener('click', () => {
         if (selected) this.remove(name);
-        else this.add(name);
+        else this.selected = [...this.selected, name];
         group.closest('.deadwood-reblooms-love-interests')?.replaceWith(this.panel);
       });
       item.append(main);
@@ -178,16 +182,6 @@ class MoreLoveInterests {
     group.append(list);
     return group;
   }
-
-  private sync(importNative = false): void {
-    const native = Object.values(V.loveInterest ?? {});
-    const stored = V.loveInterestList ?? native;
-    const names = importNative ? [...stored, ...native] : stored;
-    V.loveInterestList = [...new Set(names.filter((name: unknown): name is string => typeof name === 'string' && name !== 'None'))];
-    V.loveInterest = Object.fromEntries(this.slots.map((slot, index) => [slot, V.loveInterestList[index] ?? 'None']));
-    V.loveInterest_message = 0;
-    V.loveInterestAwareMessage = 0;
-  }
 }
 
 class MoreLoveInterestsAndNPCAvatars implements Module {
@@ -226,7 +220,7 @@ class MoreLoveInterestsAndNPCAvatars implements Module {
 
   public Init(): void {
     const original = window.isLoveInterest;
-    window.isLoveInterest = name => V.loveInterestList?.includes(name) || original(name);
+    window.isLoveInterest = name => original(name) || (!V.alternateCharacter && V.MoreLoveInterestsAndNPCAvatars?.extra.includes(name));
   }
 }
 

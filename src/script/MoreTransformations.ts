@@ -15,7 +15,6 @@ export default function MoreTransformations(core: typeof maplebirch): void {
   Foxfire(core);
   Traits(core);
   Reactions(core);
-  tool.addTo('Journal', 'deadwood-reblooms-exploration-journal');
 
   const antiques = () => {
     for (const [id, key, name, cn_name, icon] of [

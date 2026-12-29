@@ -110,7 +110,7 @@ export default class PoolParty {
     V.LifeSimulation.pool_party.companions = guests;
     if (!guests.length) return false;
     this.once('greeting');
-    if (companions.every(name => guests.includes(name))) this.core.SugarCube.Wikifier.wikifyEval('<<earnFeat "Deadwood Reblooms Pool Party Plus Ones">>');
+    if (companions.every(name => guests.includes(name))) this.core.get('DeadwoodReblooms')!.earn('Deadwood Reblooms Pool Party Plus Ones');
     return true;
   }
 

@@ -7,38 +7,12 @@ const scenes = /^(?:Bird (?:Tower|Hunt)(?: .*)?|Deadwood Reblooms BirdTower .*|C
 export default class BirdTowerDebug {
   public constructor(private readonly tower: BirdTower) {}
 
-  public register(): void {
-    Debug.register('BirdTower', {
-      title: ['Bird Tower', '高塔扩展'],
-      journal: "<<run maplebirch.get('BirdTower').debug.journal()>>",
-      traits: "<<deadwood-reblooms-debug-birdtower 'traits'>>",
-      tests: [
-        ['Feed the chicks', '喂小鹰', 'feed'],
-        ['Great Hawk · Milk at the pool', '巨鹰 · 池边的乳汁', 'milk'],
-        ['Rain at the tower', '雨中的高塔', 'rain'],
-        ['Build a windbreak', '搭建挡风栖台', 'build'],
-        ['Care at the windbreak', '栖台照料与代喂', 'windbreak'],
-        ['First moult', '雏鸟换羽', 'moult'],
-        ['First flight', '初飞', 'flight'],
-        ['First hunt', '初猎', 'hunt'],
-        ['An intruder at the nest', '出猎时有鹰袭巢', 'intruder'],
-        ['Chicks from different broods', '多窝雏鸟与分巢', 'broods'],
-        ['Build a new nest', '搭建新巢', 'nest'],
-        ['Meet an orphaned chick', '荒原上的孤雏', 'orphan'],
-        ['Hunt with your adopted chick', '带收养的小鹰出猎', 'party'],
-        ['Ambush on the pillar', '石柱伏击', 'ambush'],
-        ['The ring in the old nest', '旧巢里的戒指', 'ring'],
-        ['Return from a solo hunt', '小鹰独自出猎归来', 'return']
-      ].map(([en, cn, scene]) => [en, cn, `<<deadwood-reblooms-debug-birdtower '${scene}'>>`])
-    });
-  }
-
   public journal(): void {
     const sample = clone(this.tower.defaults);
     sample.nest.windbreak = 'planned';
     sample.ring.hint = 1;
-    const childRecords = ['grow_hint_subadult', 'grow_hint_immature'].map(hint => ({ species: 'hawk', bornDate: Time.date.timeStamp, development: { location: 'tower', [hint]: 1 } }));
-    Debug.journal('<<deadwood-reblooms-birdtower-journal>>', { BirdTower: sample, bird: { upgrades: { otherNest: 0 } }, childRecords });
+    const childRecords = ['flight', 'hunt'].map(hint => ({ species: 'hawk', bornDate: Time.date.timeStamp, development: { location: 'tower' }, deadwood_reblooms: { pending: [hint] } }));
+    Debug.journal('BirdTower', { BirdTower: sample, bird: { upgrades: { otherNest: 0 } }, childRecords });
   }
 
   private child(name: string, gender: string, features: Record<string, unknown>, trait: BirdTowerTrait, days: number, location: string): number {
@@ -61,7 +35,7 @@ export default class BirdTowerDebug {
     const id = pushChildRecord({ pregnancyId, species: 'hawk', name, gender, features, bornDate });
     const child = V.childRecords![id] as HawkChild;
     beginRearing(child, location, 'unknown');
-    if (days >= BIRD_TOWER_FLIGHT_AGE) child.development.trait = trait;
+    if (days >= BIRD_TOWER_FLIGHT_AGE) child.deadwood_reblooms = { trait };
     this.tower.growth.init(child, Time.date.timeStamp);
     return id;
   }
@@ -120,9 +94,11 @@ export default class BirdTowerDebug {
       const older = this.child(lanSwitch('Ash', '小灰'), 'm', { ...features }, 'clever', 130, 'otherNest');
       const hunter = this.child(lanSwitch('Fern', '小蕨'), 'f', { ...features }, 'sympathy', 91, 'tower');
       const younger = this.child(lanSwitch('Pip', '小栗'), 'f', { ...features }, 'dominant', 35, 'tower');
-      Object.assign(V.childRecords![older].development, { activity: 'hunting', timer: 30, hunt_loot: 'wood' });
-      V.childRecords![hunter].development.grow_hint_immature = 1;
-      V.childRecords![younger].development.grow_hint_fledgling = 1;
+      const chicks = V.childRecords as HawkChild[];
+      chicks[older].development.activity = 'hunting';
+      Object.assign(chicks[older].deadwood_reblooms, { timer: 30, hunt_loot: 'wood' });
+      chicks[hunter].deadwood_reblooms.pending = ['hunt'];
+      chicks[younger].deadwood_reblooms.pending = ['moult'];
       seen.subadult = seen.fledgling = true;
       return 'Bird Tower';
     }
@@ -130,7 +106,7 @@ export default class BirdTowerDebug {
     if (scene === 'moult') days = BIRD_TOWER_FLEDGLING_AGE;
     if (scene === 'flight') days = BIRD_TOWER_FLIGHT_AGE;
     const id = this.child(lanSwitch('Pip', '小栗'), 'f', features, 'clever', days, other ? 'otherNest' : 'tower');
-    const chick = V.childRecords![id].development;
+    const { development: chick, deadwood_reblooms: growth } = V.childRecords![id] as HawkChild;
     if (scene === 'milk') {
       Object.assign(V, { lactating: 1, milk_amount: 100, milk_volume: 100, arousal: 0 });
       V.settings.breastFeedingEnabled = true;
@@ -155,7 +131,7 @@ export default class BirdTowerDebug {
     }
     switch (scene) {
       case 'moult':
-        chick.grow_hint_fledgling = 1;
+        growth.pending = ['moult'];
         break;
       case 'ambush':
         hunt.ids = [id];
@@ -186,17 +162,18 @@ export default class BirdTowerDebug {
         Weather.set('heavyPrecipitation', true, 90);
         return 'Deadwood Reblooms BirdTower Windbreak';
       case 'flight':
-        chick.grow_hint_subadult = 1;
+        growth.pending = ['flight'];
         return 'Bird Tower Perch';
       case 'hunt':
         seen.subadult = true;
-        chick.grow_hint_immature = 1;
+        growth.pending = ['hunt'];
         return 'Bird Tower Hunt Ask';
       case 'nest':
         V.housekeeping = 300;
         return 'Bird Tower Build';
       case 'return':
-        Object.assign(chick, { activity: 'hunting', timer: 0, hunt_loot: 'wood' });
+        chick.activity = 'hunting';
+        Object.assign(growth, { timer: 0, hunt_loot: 'wood' });
         break;
     }
     return 'Bird Tower';

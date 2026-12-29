@@ -1,3 +1,4 @@
+import Invitations from '../DeadwoodReblooms/Invitations';
 import LostLamb, { type LostLambState } from './Kylar/LostLamb';
 
 export interface KylarState {
@@ -28,17 +29,8 @@ class Kylar {
     return C.npc.Kylar.state === 'active' && !this.core.get('Finance')?.realEstate.residents.address('Kylar');
   }
 
-  // 原版舞台剧入口在演出当日 17:00–21:00 开放。
-  private get showNight(): boolean {
-    const role = V.englishPlayRoles?.Kylar;
-    return V.englishPlay === 'ongoing' && V.englishPlayDays === 0 && !!role && role !== 'none';
-  }
-
-  /** 原版傍晚未指定去处时才补庄园日常，学校的排练和演出优先。 */
   public get atManor(): boolean {
-    if (!this.available) return false;
-    const area = this.core.npc.Schedule.get('Kylar').location;
-    return area === 'manor_bedroom' || (area === 'unknown' && Time.hour >= 18 && (!this.showNight || Time.hour >= 21));
+    return this.available && Invitations.kylarHome(this.core.npc.Schedule.get('Kylar').location);
   }
 
   /** 卧室里也能遇上睡着的凯拉尔。原版从 18:00 起才可在电脑前搭话。 */
@@ -49,7 +41,6 @@ class Kylar {
   public get game(): boolean {
     return (
       V.Romance.kylar.game_day !== Time.days &&
-      (!this.showNight || Time.hour >= 21) &&
       this.awake &&
       Memories.Kylar.has('pcSleptAtManor') &&
       this.core.npc.memory('Kylar').has('deadwood-reblooms:stay') &&

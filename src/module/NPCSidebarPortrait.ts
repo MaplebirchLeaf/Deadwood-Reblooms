@@ -88,10 +88,6 @@ export default class NPCSidebarPortrait implements Module {
         'Temple Jordan Sneak': [{ src: '<<if $skulduggerysuccess is 1>>', applyafter: "<<deadwood-reblooms-priest-robe 'stolen'>>", expected: 1 }]
       }
     });
-    this.core.get('DeadwoodReblooms')!.debug.register('NPCSidebarPortrait', {
-      title: ['NPC portraits', 'NPC 立绘'],
-      tests: [['Preview outfits', '服饰预览', "<<run maplebirch.get('NPCSidebarPortrait').preview()>>"]]
-    });
     this.core.on(':npcInit', name => {
       if (name === 'Black Wolf') {
         const wolf = C.npc[name];

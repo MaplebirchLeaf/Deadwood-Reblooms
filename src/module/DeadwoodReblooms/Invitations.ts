@@ -57,6 +57,15 @@ export default class Invitations {
     return (V.Finance.real_estate.outings.plan?.name !== 'Robin' || !outings.travelling) && life.free('Robin', minutes);
   }
 
+  /** 原版傍晚留空，先让出跟踪、排练和演出的时间。 */
+  public static kylarHome(location: string): boolean {
+    if (V.kylar.stalking.inProgress) return false;
+    if (location === 'manor_bedroom') return true;
+    if (location !== 'unknown' || Time.hour < 18) return false;
+    const role = V.englishPlayRoles?.Kylar;
+    return Time.hour >= 21 || V.englishPlay !== 'ongoing' || V.englishPlayDays !== 0 || !role || role === 'none';
+  }
+
   // 原版 sydneySchedule 同时执行学校事件。这里只查晚班，不在邀约页推进剧情。
   public static get sydneyShift(): boolean {
     if (Time.weekDay === 7) return V.adultshopopeningsydney === true && Time.hour < 21;

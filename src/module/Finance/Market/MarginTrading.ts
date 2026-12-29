@@ -1,4 +1,3 @@
-import { earn } from '../Achievements';
 import { trading as terms } from '@/module/Finance/Rules';
 import Securities from './Securities';
 import type Finance from '../../Finance';
@@ -195,6 +194,7 @@ export default class MarginTrading {
     if (reason === 'liquidated' && profit < 0 && debt > 0) state.recovery ??= { loss: -profit, profit_base: state.realised + V.Finance.brokerage.realised, repaid: false };
     state.history.push({ day, symbol: position.symbol, kind: position.kind, side: position.side, reason, profit });
     if (state.history.length > terms.history_limit) state.history.shift();
-    if (profit > 0 && state.history.some(trade => trade.symbol === position.symbol && trade.side === -position.side && trade.profit > 0)) earn(this.finance.core, 'Deadwood Reblooms Both Ways');
+    if (profit > 0 && state.history.some(trade => trade.symbol === position.symbol && trade.side === -position.side && trade.profit > 0))
+      this.finance.core.get('DeadwoodReblooms')!.earn('Deadwood Reblooms Both Ways');
   }
 }

@@ -2,12 +2,10 @@
 
 <<widget 'deadwood-reblooms-birdtower-resolve-activity'>>
   <!-- 只由原活动链接调用，记录本次耗材与同伴，结果页不再结算。 -->
-  <<if !$childActivityEvent or $childActivityEvent.settled or $statFreeze or $replayScene or $combat or !$childRecords[$childActivityEvent.childid] or !childIsBorn($childRecords[$childActivityEvent.childid])>><<exit>><</if>>
+  <<if !$childActivityEvent or $childActivityEvent.ids or $statFreeze or $replayScene or $combat or !$childRecords[$childActivityEvent.childid] or !childIsBorn($childRecords[$childActivityEvent.childid])>><<exit>><</if>>
   <<set $_activity_child to $childRecords[$childActivityEvent.childid]>>
-  <<set $childActivityEvent.settled to true, $childActivityEvent.ids to [$_activity_child.childId]>>
-  <<if !$childActivityEvent.recorded>>
-    <<childInteractedWith $_activity_child.childId>><<set $childActivityEvent.recorded to true>>
-  <</if>>
+  <<set $childActivityEvent.ids to [$_activity_child.childId]>>
+  <<childInteractedWith $_activity_child.childId>>
   <<set $_activity_child.development.event to false>>
   <<set $_activity_stress to -5>>
   <<switch $childActivityEvent.event>>
@@ -57,16 +55,16 @@
           <<set $daily.birdSelfPreen to 1, $bird.materials.feathers += 1>>
         <</if>>
       <<elseif !$childActivityEvent.preen_raven>>
-        <<set $childActivityEvent.hair to $_activity_child.development.stage is 'Immature' ? 'all down' : either('ruffled', 'bedhead')>>
+        <<set $childActivityEvent.hair to $_activity_child.deadwood_reblooms.stage is 'Immature' ? 'all down' : either('ruffled', 'bedhead')>>
         <<set $hairtype to $childActivityEvent.hair>>
       <</if>>
       <<set $_activity_child.development.activity to 'rest'>>
     <<case 'Subadult_perch'>>
       <<run $childActivityEvent.ids.push(...maplebirch.get('BirdTower').gather($_activity_child, 'Subadult_perch'))>>
-      <<set $childActivityEvent.hunting to $_activity_child.development.fed_daily lt 2 and $_activity_child.development.location is 'otherNest'>>
+      <<set $childActivityEvent.hunting to $_activity_child.deadwood_reblooms.fed_daily lt 2 and $_activity_child.development.location is 'otherNest'>>
       <<set $_activity_child.development.activity to $childActivityEvent.hunting ? 'hunting' : 'rest'>>
       <<if $childActivityEvent.hunting>>
-        <<set $_activity_child.development.timer to 30>>
+        <<set $_activity_child.deadwood_reblooms.timer to 30>>
       <<elseif $childActivityEvent.ids.length gt 1>>
         <<trauma -5>>
       <</if>>

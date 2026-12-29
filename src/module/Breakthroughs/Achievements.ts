@@ -1,9 +1,7 @@
-import definitions from '@/assets/Breakthroughs/achievements.json';
 import type Breakthroughs from '../Breakthroughs';
 
 export default function Achievements(breakthroughs: Breakthroughs): void {
   const { core, attributes, progress } = breakthroughs;
-  for (const { id, ...config } of definitions) core.tool.patch.feats.add(id, config);
 
   const mod = core.get('DeadwoodReblooms')!;
   core.dynamic.State.add('append', 'deadwood-reblooms-breakthrough-feats', {

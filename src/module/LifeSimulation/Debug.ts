@@ -11,7 +11,7 @@ export default function preview(this: LifeSimulation, scene: string): string | u
     sample.school.bailey_signed = true;
     Object.assign(sample.history_project, { status: 'ongoing', deadline: Time.days + 4, assistant: true, archive: 30, museum: 30 });
     sample.pool_party.companions = [...SCHOOL_STUDENT_ROSTER];
-    Debug.journal('<<deadwood-reblooms-school-journal $LifeSimulation.pool_party.companions>><<deadwood-reblooms-history-journal>>', {
+    Debug.journal('LifeSimulation', {
       LifeSimulation: sample,
       schoolNightPoolParty: 1
     });
@@ -90,7 +90,7 @@ export default function preview(this: LifeSimulation, scene: string): string | u
     }
     if (scene === 'opening') {
       this.school.exhibition.begin(true);
-      Object.assign(project, { archive: 30, museum: 30, companion: true, kylar_street: true, kylar_prepared: true, lake_route: 'robin', ruin: 2, recovery: 'recorded' });
+      Object.assign(project, { archive: 30, museum: 30, companion: true, kylar_visit: 'checked', lake_route: 'robin', ruin: 2, recovery: 'recorded' });
       return 'Deadwood Reblooms History Project Draft';
     }
     return 'Deadwood Reblooms History Project Lesson';

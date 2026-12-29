@@ -1,4 +1,3 @@
-import { earn } from '../../Achievements';
 import type Company from '../Company';
 import Industry, { type FactoryState, type Order, type Product } from '../../Industry/Industry';
 
@@ -110,7 +109,7 @@ export default class Orders {
     if (!programme || leg?.id !== order.id || leg.stage !== (stage === 'invoice' || stage === 'cancelled' ? 'production' : 'invoice')) return;
     leg.stage = stage;
     leg.amount = stage === 'invoice' || stage === 'paid' ? order.total : 0;
-    if (stage === 'paid' && programme.legs.every(item => item.stage === 'paid')) earn(this.company.finance.core, 'Deadwood Reblooms Open for Business');
+    if (stage === 'paid' && programme.legs.every(item => item.stage === 'paid')) this.company.finance.core.get('DeadwoodReblooms')!.earn('Deadwood Reblooms Open for Business');
   }
 
   public leg(site: number): Leg | undefined {

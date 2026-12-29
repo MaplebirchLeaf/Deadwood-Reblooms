@@ -68,7 +68,6 @@ export default function Romance(maplebirch: typeof window.maplebirch): void {
   Kylar(maplebirch);
   Whitney(maplebirch);
   LostLamb(maplebirch);
-  tool.addTo('Journal', 'deadwood-reblooms-romance-journal');
   tool.macro.before('sydneyOptionsTalk', function () {
     new maplebirch.SugarCube.Wikifier(
       this.output,
@@ -88,35 +87,4 @@ export default function Romance(maplebirch: typeof window.maplebirch): void {
     new maplebirch.SugarCube.Wikifier(this.output, '<<deadwood-reblooms-robin-chocolate-links>>');
   });
   tool.addTo('BeforeLinkZone', { widget: 'deadwood-reblooms-robin-savings', passage: "Robin's Room Entrance" });
-
-  const couples = [
-    ['Remy', '雷米'],
-    ['Wren', '伦恩'],
-    ['Mason', '梅森'],
-    ['Charlie', '查里']
-  ];
-  maplebirch.get('DeadwoodReblooms')!.debug.register('Romance', {
-    title: ['Romance', '恋人'],
-    traits: "<<deadwood-reblooms-debug-romance 'traits'>>",
-    journal: "<<run maplebirch.get('Romance').preview('journal')>>",
-    tests: Object.entries(romance.scenes).flatMap<[string, string, string]>(([id, [en, cn, target, , ...required]]) => {
-      if (required.some(name => !maplebirch.get(name))) return [];
-      const group =
-        couples.find(([name]) => id.startsWith(name.toLowerCase())) ??
-        (id.startsWith('kylar')
-          ? ['Kylar', '凯拉尔']
-          : id.startsWith('lamb')
-            ? ['Lost Lamb', '迷途羔羊']
-            : id.startsWith('whitney') || id === 'unease'
-              ? ['Whitney', '惠特尼']
-              : target.startsWith('Sirris') || id === 'reschedule'
-                ? ['Sirris Estate', '西里斯庄园']
-                : target.startsWith('Robin Temple') || ['vigil', 'folio', 'confess', 'confessVow', 'confessRent'].includes(id)
-                  ? ['Robin at the temple', '神殿罗宾']
-                  : /Sydney|Science|Canteen/.test(target) || id === 'late' || id === 'transferLibrary'
-                    ? ['Sydney', '悉尼']
-                    : ['Robin', '罗宾']);
-      return [[group[0] + ' · ' + en, group[1] + ' · ' + cn, `<<deadwood-reblooms-debug-romance '${id}'>>`]];
-    })
-  });
 }

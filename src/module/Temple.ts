@@ -1,6 +1,5 @@
 import type { Module } from '@scml-dol-maplebirch/types';
 import yaml from '@/assets/State/Temple.yaml';
-import feats from '@/assets/Temple/achievements.json';
 import Virgo from './Temple/Virgo';
 import Allowance from './Temple/Allowance';
 import Choir, { type TempleChoirState } from './Temple/Choir';
@@ -38,8 +37,6 @@ class Temple implements Module {
 
   public preInit(): void {
     this.core.on(':variable', () => this.core.utils.fill(V, { Temple: this.defaults.state }));
-    for (const { id, ...config } of feats) this.core.tool.patch.feats.add(id, config);
-    this.debug.register();
   }
 }
 

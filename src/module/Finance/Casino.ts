@@ -1,4 +1,3 @@
-import { earn } from './Achievements';
 import Collection from './Banking/Collection';
 import Blackjack, { type BlackjackState } from './Casino/Blackjack';
 import Holdem, { type HoldemState } from './Casino/Holdem';
@@ -398,7 +397,7 @@ class Casino {
     if (game !== 'slots' && game !== 'sic_bo' && stake > 0) {
       if (profit > 0 && !stats.winning_games.includes(game)) {
         stats.winning_games.push(game);
-        if (stats.winning_games.length === 3) earn(this.core, 'Deadwood Reblooms Full House');
+        if (stats.winning_games.length === 3) this.core.get('DeadwoodReblooms')!.earn('Deadwood Reblooms Full House');
       }
       stats.win_streak = profit > 0 ? stats.win_streak + 1 : 0;
       stats.best_streak = Math.max(stats.best_streak, stats.win_streak);

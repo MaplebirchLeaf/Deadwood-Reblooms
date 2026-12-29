@@ -2,7 +2,9 @@
 
 <<widget 'deadwood-reblooms-street-bell'>>
   <<set $_street to maplebirch.get('StreetLife')>>
-  <<if $_street.heist.offer>>
+  <<if $_street.raids.cooling and !$_street.busy>>
+    <<lanSwitch '“Not today,” Landry mutters. “Give it a day. Let them get bored of watching the place.”' '“今天免谈。”兰德里压低声音。“等一天。让他们在那儿盯个够。”'>><br>
+  <<elseif $_street.heist.offer>>
     <<socialiseicon 'ask'>><<lanLink ['Ask about the ship’s bell', '打听船钟'] 'Deadwood Reblooms Street Bell'>><</lanLink>><br>
   <<elseif $_street.heist.quote>>
     <<icon 'street/cash-bundle.png'>><<lanLink ['Split the takings', '分船钟的钱'] 'Deadwood Reblooms Street Bell'>><</lanLink>><br>
@@ -10,7 +12,7 @@
     <<if $StreetLife.heist.stage is 'plan' and $_street.mickey and !$_street.heist.tips.mickey>>
       <<socialiseicon>><<lanLink ['Ask Mickey about the auction', '找米奇打听拍卖的事'] 'Deadwood Reblooms Street Bell Mickey'>><<generateMickey 2>><<npcRemember 'per:hacker' 'deadwood-reblooms:bell'>><</lanLink>><br>
     <</if>>
-    <<lanLink ['Call it off', '取消这票'] 'Pub Landry'>><<set $StreetLife.heist to null, $phase to 1>><</lanLink>><br>
+    <<lanLink ['Call it off', '取消这票'] 'Pub Landry'>><<run maplebirch.get('StreetLife').heist.cancel()>><<set $phase to 1>><</lanLink>><br>
   <</if>>
 <</widget>>
 
@@ -83,7 +85,7 @@
   <<set _choice to _night ? ['Switch the crates (0:10)', '调换木箱 (0:10)'] : ['Pose as the buyer (0:10)', '冒充买家 (0:10)']>><<lanLink _choice 'Deadwood Reblooms Street Dock Result'>><<run _heist.enter(false)>><</lanLink>><<skulduggerydifficulty>><<crime 'thievery'>><br>
   <<lanLink ['Kick the side door in (0:10)', '踹开侧门 (0:10)'] 'Deadwood Reblooms Street Dock Combat'>><<run _heist.enter(true)>><<deadwood-reblooms-dock-combat>><</lanLink>><<crime 'destruction'>><<crime 'thievery'>><br><br>
 <</if>>
-<<lanLink ['Call it off', '取消这票'] `_night ? 'Docks Sneak' : 'Docks'`>><<if $StreetLife.heist?.stage is 'plan'>><<set $StreetLife.heist to null>><</if>><<if _night>><<set $eventskip to 1>><</if>><</lanLink>>
+<<lanLink ['Call it off', '取消这票'] `_night ? 'Docks Sneak' : 'Docks'`>><<if $StreetLife.heist?.stage is 'plan'>><<run maplebirch.get('StreetLife').heist.cancel()>><</if>><<if _night>><<set $eventskip to 1>><</if>><</lanLink>>
 
 :: Deadwood Reblooms Street Dock Result
 <<effects>>
@@ -97,7 +99,7 @@
     <</if>><br>
     <<lanSwitch '<span class="red">The gate starts sliding shut.</span>' '<span class="red">铁门正缓缓合拢。</span>'>><br><br>
     <<runicon>><<lanLink ['Run with the crate', '带着箱子跑'] 'Deadwood Reblooms Street Dock Combat'>><<run _heist.run()>><<deadwood-reblooms-dock-combat>><</lanLink>><<crime 'thievery'>><br>
-    <<lanLink ['Leave the crate', '放下箱子'] 'Docks'>><<set $StreetLife.heist to null, $bus to 'mer'>><<endevent>><</lanLink>><<exit>>
+    <<lanLink ['Leave the crate', '放下箱子'] 'Docks'>><<run _heist.cancel()>><<set $bus to 'mer'>><<endevent>><</lanLink>><<exit>>
   <<case 'clean'>>
     <<set _tips to _heist.tips>>
     <<if Time.dayState is 'night'>>
@@ -124,6 +126,6 @@
     <<lanSwitch 'You let go. The guard lunges for the cart as it rolls towards the water. You and your mates slip out through the gate.' '你一松手，车子直朝水里滑去。保安扑过去拽车，你们趁机溜出了大门。'>><br><br>
   <<case 'lost'>>
     <<lanSwitch 'A second guard catches you by the collar. Your mates scatter, leaving the cart behind.' '另一个保安揪住了你的衣领。两个同伙扔下车，分头跑了。'>><br><br>
-    <<lanLink ['Next', '继续'] 'Docks Caught'>><<set $StreetLife.heist to null, $bus to 'mer'>><<endevent>><<generateSecurity 1>><<generateSecurity 2>><</lanLink>><<exit>>
+    <<lanLink ['Next', '继续'] 'Docks Caught'>><<run _heist.cancel()>><<set $bus to 'mer'>><<endevent>><<generateSecurity 1>><<generateSecurity 2>><</lanLink>><<exit>>
 <</switch>>
-<<getouticon>><<lanLink ['Back to the docks', '回到码头'] 'Docks'>><<if _stage is 'drop'>><<set $StreetLife.heist to null>><</if>><<set $bus to 'mer'>><<endevent>><</lanLink>>
+<<getouticon>><<lanLink ['Back to the docks', '回到码头'] 'Docks'>><<if _stage is 'drop'>><<run maplebirch.get('StreetLife').heist.cancel()>><</if>><<set $bus to 'mer'>><<endevent>><</lanLink>>

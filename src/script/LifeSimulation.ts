@@ -1,3 +1,4 @@
+import traits from './DeadwoodReblooms/Traits';
 import Exhibition from './LifeSimulation/School/Exhibition';
 import Gym from './LifeSimulation/Gym';
 import School from './LifeSimulation/School';
@@ -9,39 +10,13 @@ export default function LifeSimulation(maplebirch: typeof window.maplebirch): vo
   const life = maplebirch.get('LifeSimulation')!;
   const { tool } = maplebirch;
   tool.addTo('Options', 'deadwood-reblooms-life-options');
-  tool.addTo('Journal', 'deadwood-reblooms-school-journal', 'deadwood-reblooms-history-journal');
-  maplebirch.get('DeadwoodReblooms')!.debug.register('LifeSimulation', {
-    title: ['Life Simulation', '模拟人生'],
-    traits: "<<deadwood-reblooms-debug-life 'traits'>>",
-    journal: "<<run maplebirch.get('LifeSimulation').preview('journal')>>",
-    tests: [
-      ['Symbiosis in combat', '共生战斗', 'symbiosis'],
-      ['Gym training', '健身房训练', 'gym'],
-      ['Morning duty', '校门值勤', 'duty'],
-      ['Council presidency', '学生会长任命', 'promotion'],
-      ['Dress code proposal', '校规提案', 'policy'],
-      ['Student council', '学生会事务', 'council'],
-      ['Final dress code review', '校规最终复核', 'review'],
-      ['History exhibition · Red moon', '历史展览全程 · 血月画', 'history'],
-      ['History exhibition · Snake woman', '历史展览全程 · 蛇女画', 'snake'],
-      ['History exhibition · Opening day', '历史展览 · 开幕日', 'opening'],
-      ['Missed exhibition deadline', '历史展览逾期', 'late'],
-      ['Lake survey with Robin', '与罗宾勘察森林湖', 'lake']
-    ].map(([en, cn, scene]) => [en, cn, `<<deadwood-reblooms-debug-life '${scene}'>>`])
-  });
-  const trait = (id: string, has: () => boolean, title = 'School Traits', colour = 'green') => ({
-    title,
-    colour,
-    has,
-    name: () => maplebirch.t('deadwood-reblooms:LifeSimulation:' + id + ':name'),
-    text: () => maplebirch.t('deadwood-reblooms:LifeSimulation:' + id + ':text')
-  });
+  const trait = traits(maplebirch, 'lifesimulation', 'School Traits');
   tool.patch.traits.add(
-    trait('academic:history', life.school.grades.honours.history),
-    trait('school:trait:attendancePass', () => V.LifeSimulation.school.attendance_exempt),
-    trait('school:trait:prefect', () => V.LifeSimulation.school.role === 'prefect'),
-    trait('school:trait:president', () => V.LifeSimulation.school.role === 'president'),
-    trait('symbiosis', () => life.symbiosis.unlocked, 'Special Traits', 'lewd')
+    trait('history', 'green', life.school.grades.honours.history),
+    trait('attendancePass', 'green', () => V.LifeSimulation.school.attendance_exempt),
+    trait('prefect', 'green', () => V.LifeSimulation.school.role === 'prefect'),
+    trait('president', 'green', () => V.LifeSimulation.school.role === 'president'),
+    trait('symbiosis', 'lewd', () => life.symbiosis.unlocked, 'Special Traits')
   );
   const antique = () => {
     const t = (key: string) => maplebirch.t('deadwood-reblooms:LifeSimulation:history:antique:' + key);

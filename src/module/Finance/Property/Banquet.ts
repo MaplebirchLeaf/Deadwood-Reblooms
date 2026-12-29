@@ -1,5 +1,4 @@
 import type Finance from '../../Finance';
-import { earn } from '../Achievements';
 import { rentals } from '../Rules';
 import Guests, { type Guest } from './Banquet/Guests';
 import type RealEstate from './RealEstate';
@@ -203,7 +202,7 @@ export default class PropertyBanquet {
     }
     if (estate.banquet.interrupted || estate.banquet.result === 'poor' || !estate.banquet.result) return true;
     const housewarming = this.housewarming;
-    if (housewarming) earn(this.core, 'Deadwood Reblooms Housewarming');
+    if (housewarming) this.core.get('DeadwoodReblooms')!.earn('Deadwood Reblooms Housewarming');
     this.finance.recognition.award('social', 'private-banquet', housewarming ? 5 : estate.banquet.result === 'good' ? 2 : 1);
     if (estate.banquet.formal && present.some(name => ['Avery', 'Harper', 'Leighton', 'Quinn'].includes(name))) this.finance.recognition.award('business', 'private-banquet-business', 1);
     for (const name of present) {

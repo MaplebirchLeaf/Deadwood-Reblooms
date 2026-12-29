@@ -47,7 +47,7 @@
   <<if $_orchard.irrigated>>
     <<gardenicon 'water'>><span class='green'><<lanSwitch 'The farm irrigation keeps the fruit trees watered.' '农场的灌溉系统为果树补足水分。'>></span><br>
   <</if>>
-  <<if $_orchard.state.worker.quit_day gte 0>>
+  <<if $_orchard.state.worker.quit_name>>
     <span class='red'>
       <<capture $_orchard>><<language>>
         <<option 'EN'>>
@@ -131,8 +131,9 @@
       <<else>>
         <<lanSwitch ' Trees watered: ' ' 浇灌果树：'>><span class='green'><<print $_report.watered>></span><<lanSwitch '.' '。'>><br>
       <</if>>
-      <<if $_report.delivered gt 0>>
-        <<lanSwitch 'Fruit sent / bank payment after transport: ' '运输水果／扣除运费后到账：'>><span class='green'><<= $_report.delivered>></span> / <span class='gold'><<printmoney $_report.income>></span><br>
+      <<set $_delivery to $_orchard.carrier?.orchard_delivery>>
+      <<if $_delivery?.day is $_report.day and $_delivery.amount gt 0>>
+        <<lanSwitch 'Fruit sent / bank payment after transport: ' '运输水果／扣除运费后到账：'>><span class='green'><<= $_delivery.amount>></span> / <span class='gold'><<printmoney $_delivery.income>></span><br>
       <</if>>
       <<if $_report.fertilised gt 0>>
         <<lanSwitch 'Bags of fertiliser used: ' '使用肥料：'>><span class='green'><<print $_report.fertilised>></span><<lanSwitch '.' ' 袋。'>><br>
@@ -203,11 +204,10 @@
 :: Deadwood Reblooms Orchard Opening
 <<set _orchard_opening to maplebirch.get('Countryside')?.orchard>>
 <<if !_orchard_opening>>
-  <<getouticon>>
   <<if $Countryside.orchard.site is 'farm'>>
-    <<lanLink ['Back to the desk', '回到桌边'] 'Farm Upgrades'>><</lanLink>>
+    <<getouticon>><<lanLink ['Back to the desk', '回到桌边'] 'Farm Upgrades'>><</lanLink>>
   <<else>>
-    <<lanLink ['Return to the garden', '返回花园'] 'Temple Garden'>><</lanLink>>
+    <<templeicon 'garden'>><<lanLink ['Return to the garden', '返回花园'] 'Temple Garden'>><</lanLink>>
   <</if>><<exit>>
 <</if>>
 <<if $Countryside.orchard.site is 'farm'>>
@@ -255,14 +255,14 @@
     <</if>>
   <</lanLink>><<ggtiredness>><br><br>
 <</if>>
-<<getouticon>><<lanLink ['Return to the garden', '返回花园'] 'Temple Garden'>><</lanLink>>
+<<templeicon 'garden'>><<lanLink ['Return to the garden', '返回花园'] 'Temple Garden'>><</lanLink>>
 
 :: Deadwood Reblooms Orchard
 <<if !maplebirch.get('Countryside')?.orchard>>
   <<if $Countryside?.orchard?.site is 'farm'>>
     <<getouticon>><<lanLink ['Farmyard', '农场院子'] 'Farm Work'>><</lanLink>>
   <<else>>
-    <<getouticon>><<lanLink ['Return to the garden', '返回花园'] 'Temple Garden'>><</lanLink>>
+    <<templeicon 'garden'>><<lanLink ['Return to the garden', '返回花园'] 'Temple Garden'>><</lanLink>>
   <</if>><<exit>>
 <</if>>
 <<set $outside to 1>>
@@ -336,7 +336,7 @@
   <<if $Countryside.orchard.site is 'farm'>>
     <<getouticon>><<lanLink ['Farmyard (0:02)', '农场院子 (0:02)'] 'Farm Work'>><<pass 2>><</lanLink>>
   <<else>>
-    <<getouticon>><<lanLink ['Return to the garden (0:02)', '返回花园 (0:02)'] 'Temple Garden'>><<pass 2>><</lanLink>>
+    <<templeicon 'garden'>><<lanLink ['Return to the garden (0:02)', '返回花园 (0:02)'] 'Temple Garden'>><<pass 2>><</lanLink>>
   <</if>>
 <</if>>
 <<set $eventskip to 0>>
@@ -446,7 +446,7 @@
 <<else>>
   <span class='red'><<lanSwitch 'You cannot afford a week of work.' '你付不起一周的薪资。'>></span> (<<printmoney _orchard_worker_wage>>)<br><br>
 <</if>>
-<<getouticon>><<lanLink ['Refuse', '拒绝'] 'Pub'>>
+<<refuseicon>><<lanLink ['Refuse', '拒绝'] 'Pub'>>
   <<endevent>>
   <<if maplebirch.get('Countryside').orchard.worker.candidate>>
     <<clearNPC 'deadwood_orchard_worker'>>
@@ -476,6 +476,6 @@
 <<refuseicon>><<lanLink ['Dismiss', '辞退'] 'Deadwood Reblooms Orchard'>>
   <<run maplebirch.get('Countryside').orchard.worker.dismiss()>><<endevent>><<set $Countryside.orchard.site to 'farm'>><<set $eventskip to 1>>
 <</lanLink>><br><br>
-<<getouticon>><<lanLink ['Keep the worker', '继续雇用'] 'Deadwood Reblooms Orchard'>>
+<<agreeicon>><<lanLink ['Keep the worker', '继续雇用'] 'Deadwood Reblooms Orchard'>>
   <<endevent>><<set $Countryside.orchard.site to 'farm'>><<set $eventskip to 1>>
 <</lanLink>>

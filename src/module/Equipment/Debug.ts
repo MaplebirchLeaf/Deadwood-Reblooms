@@ -1,10 +1,11 @@
+import { contents } from './Carry';
 import Debug from '../DeadwoodReblooms/Debug';
 import type Equipment from '../Equipment';
 
 export default class EquipmentDebug {
   public constructor(private readonly equipment: Equipment) {}
 
-  public register(): void {
+  public init(): void {
     // 只在测试中省去等裁缝的时间。回到衣柜仍由原版领取。
     maplebirch.dynamic.State.add('append', 'deadwood-reblooms-debug-repair', {
       extra: { passage: ['Wardrobe Repair Crate Result'] },
@@ -12,27 +13,6 @@ export default class EquipmentDebug {
       action: () => {
         V.wardrobeRepair.timeLeft = 0;
       }
-    });
-    Debug.register('Equipment', {
-      title: ['Equipment', '携带与装备'],
-      tests: [
-        ...[
-          ['Wardrobe · Swap hands', '衣柜 · 换手与耐久', 'wardrobe'],
-          ['Packs · Pockets and wear', '登山背包与战术背包 · 收纳与耐久', 'packs'],
-          ['Hiking backpack · Pick apples', '登山背包 · 采苹果', 'forage'],
-          ['Backpacks · Contents', '背包 · 更换与收纳', 'bag'],
-          ['Umbrella · Rain', '雨伞 · 雨天出门', 'rain'],
-          ['School bag · Science', '书包 · 科学课', 'school'],
-          ['Fishing rod · Pier', '鱼竿 · 码头钓鱼', 'fish'],
-          ['Locker · Deposit and retrieve', '储物柜 · 存取背包', 'locker'],
-          ['Bailey · Reclaim two backpacks', '贝利 · 赎回两个背包', 'reclaim'],
-          ['Repair crate · Two backpacks', '修理箱 · 送修两个背包', 'repair'],
-          ['Pier · Lose the rod', '码头 · 鱼竿落水', 'drop'],
-          ['Gwylan · Try on costumes', '格威岚 · 试穿戏服', 'costume'],
-          ['Whitney · Borrow a rod', '惠特尼 · 借鱼竿', 'loan']
-        ].map<[string, string, string]>(([en, cn, scene]) => [en, cn, `<<deadwood-reblooms-debug-equipment '${scene}'>>`]),
-        ...this.equipment.phone.debug.tests
-      ]
     });
   }
 
@@ -58,7 +38,7 @@ export default class EquipmentDebug {
     };
     if (scene === 'packs' || scene === 'forage') {
       const blue = make('hiking backpack', 'blue', 35);
-      blue.deadwood_reblooms_contents = [make('paper fan', 'pink', 3)];
+      blue[contents] = [make('paper fan', 'pink', 3)];
       hands.hold('handheld', blue);
       hands.hold('handheld_left', clone(setup.clothes.handheld_left[0]));
       hands.refresh();
@@ -71,26 +51,26 @@ export default class EquipmentDebug {
         return 'Forest Apple Pick';
       }
       const red = make('hiking backpack', 'red', 72);
-      red.deadwood_reblooms_contents = [make('feather duster')];
+      red[contents] = [make('feather duster')];
       const black = make('tactical backpack', 'black', 49);
-      black.deadwood_reblooms_contents = [make('umbrella', 'red', 10)];
+      black[contents] = [make('umbrella', 'red', 10)];
       V.wardrobe.handheld = [red, black, make('tactical backpack', 'green'), make('umbrella', 'blue', 5)];
       return 'Wardrobe';
     }
     const red = make('umbrella', 'red', 20);
     const bag = make('backpack', 'blue');
-    bag.deadwood_reblooms_contents = [make('paper fan', 'pink')];
+    bag[contents] = [make('paper fan', 'pink')];
     const rod = make('fishing rod');
     V.Equipment.pockets = [make('balloon', 'purple')];
     V.wardrobe.handheld_left = [];
     if (['reclaim', 'repair', 'costume', 'loan'].includes(scene)) {
       bag.integrity = 63;
-      bag.deadwood_reblooms_contents[0].integrity = 28;
+      bag[contents][0].integrity = 28;
     }
     if (scene === 'reclaim' || scene === 'repair' || scene === 'costume') {
       const spare = make('backpack', 'red', 78);
       rod.integrity = 37;
-      spare.deadwood_reblooms_contents = [rod];
+      spare[contents] = [rod];
       if (scene === 'costume') {
         maplebirch.SugarCube.Wikifier.wikifyEval('<<endevent>><<npc Gwylan>><<person1>>');
         V.location = 'forest_shop';
@@ -158,7 +138,7 @@ export default class EquipmentDebug {
     if (scene === 'bag') {
       hands.swap();
       V.wardrobe.handheld.push(make('messenger bag', 'brown'), make('gym bag', 'blue'), make('luggage', 'black'), make('vintage suitcase', 'brown'));
-      V.wardrobe.handheld[1].deadwood_reblooms_contents = [make('feather duster')];
+      V.wardrobe.handheld[1][contents] = [make('feather duster')];
     }
     return 'Wardrobe';
   }

@@ -1,6 +1,5 @@
 import type { Module } from '@scml-dol-maplebirch/types';
 import yaml from '@/assets/State/Countryside.yaml';
-import achievements from '@/assets/Countryside/achievements.json';
 import convertCountryside from '@/migrations/Countryside';
 import Gardens from './Finance/Property/Gardens';
 import Apiary, { type ApiaryGarden, type ApiaryState } from './Countryside/Apiary';
@@ -73,11 +72,6 @@ export default class Countryside implements Module {
     };
     core.dynamic.Time.add('onDay', 'deadwood-reblooms-beds-growth', { exact: true, action: grow });
     core.dynamic.Weather.add('deadwood-reblooms-beds-rain', { precip: 'rain', onEnter: grow });
-    for (const { id, ...config } of achievements) {
-      if (id === 'Deadwood Reblooms Orchard Supply' && !core.get('Romance')) continue;
-      core.tool.patch.feats.add(id, config);
-    }
-    this.debug.register();
   }
 
   // 田园的基础产量对应原版默认的五倍收成。成熟时结算，采收时不再计算。

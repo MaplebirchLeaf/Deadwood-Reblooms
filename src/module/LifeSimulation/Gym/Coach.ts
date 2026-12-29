@@ -41,8 +41,8 @@ export default class Coach {
     npc.gym_training ??= { weights: 0, run: 0, stretch: 0 };
     npc.gym_training[routine]++;
     npc.gym_last_day = day;
-    if (npc.gym_advice_day !== day || npc.gym_plan !== routine || npc.gym_guided_day === day) return false;
-    npc.gym_guided_day = day;
+    if (npc.gym_advice_day !== day || npc.gym_plan !== routine) return false;
+    delete npc.gym_plan;
     return true;
   }
 }

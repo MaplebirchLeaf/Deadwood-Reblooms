@@ -44,8 +44,7 @@ function clock(scene: string, time: number) {
     if ((scene.startsWith('whitney') && !school) || ['survey', 'fish', 'grill', 'meteor', 'swim', 'balloon'].includes(scene)) date = new DateTime(summer, 7, 22);
     date = date.addDays((weekday + 7 - date.weekDay) % 7);
   }
-  Time.timeTravel(date.midnight);
-  Time.setTime(hour, minute);
+  Debug.date(date.midnight.addHours(hour).addMinutes(minute));
   if (scene.startsWith('whitney') || scene.startsWith('kylar') || ['meteor', 'swim', 'fish', 'grill', 'lemonade', 'survey', 'secret'].includes(scene)) Weather.set('clear', true, 360);
   if (scene === 'whitneyPark') Weather.set('lightPrecipitation', true, 120);
   if (scene === 'rain') Weather.set('heavyPrecipitation', true, 90);
@@ -140,9 +139,7 @@ function temple(scene: string) {
 }
 
 function partners(...names: string[]) {
-  const [primary = 'None', secondary = 'None'] = names;
-  Object.assign(V.loveInterest, { primary, secondary, tertiary: 'None' });
-  if (V.loveInterestList) V.loveInterestList = names;
+  Debug.partners(...names);
   if (names.length > 1) {
     V.awareness = Math.max(V.awareness, 300);
     V.awarelevel = Math.max(V.awarelevel, 2);
@@ -161,8 +158,6 @@ function sydney(scene: string, target: string) {
   V.schoolevent = 0;
   V.schooleventtimer = 1;
   V.phase = 0;
-  delete V.daily.sydney.deadwood_reblooms_chat;
-  delete V.daily.sydney.deadwood_reblooms_focus;
   if (target === 'Sydney Science Event' || ['study', 'chat', 'tease', 'anatomy'].includes(scene)) V.sydneySeen.pushUnique('science');
   if (target === 'Sydney Science Event') V.eventPoolOverride = scene === 'partner' ? 'scienceGroup' : scene === 'note' ? 'scienceSydneyTease' : 'scienceDelinquents';
   if (scene === 'reschedule') {
@@ -465,7 +460,7 @@ export default function preview(scene: string): string | undefined {
     // 直接提供一条已存在的记忆，预览期间不触发 :npcMemory。
     const at = Time.date.timeStamp;
     const memories = { 'deadwood-reblooms:rescued': [{ at, first: at, count: 1 }] };
-    Debug.journal('<<deadwood-reblooms-debug-romance-journal>>', {
+    Debug.journal('Romance', {
       Romance: sample,
       NPCName: V.NPCName.map(npc => (['Robin', 'Sydney', 'Whitney', 'Gwylan'].includes(npc.nam) ? { ...npc, init: 1, state: 'active', trauma: 0 } : npc)),
       maplebirch: { ...V.maplebirch, npc: { ...V.maplebirch.npc, whitney: { memories } } },
@@ -505,7 +500,7 @@ export default function preview(scene: string): string | undefined {
     );
     return courtship(scene);
   }
-  const [, , target, time] = romance.scenes[scene];
+  const [target, time] = Debug.groups.get('Romance')!.routes[scene];
   if (scene.startsWith('asylum') || scene === 'trauma' || scene === 'trail' || target.startsWith('Robin Asylum ')) return asylum(scene, target, time);
   const signal = scene === 'signal';
   if (signal) scene = 'secret';
@@ -554,7 +549,7 @@ export default function preview(scene: string): string | undefined {
     'NPCList',
     'LifeSimulation',
     'loveInterest',
-    'loveInterestList',
+    'MoreLoveInterestsAndNPCAvatars',
     'awareness',
     'awarelevel',
     'loveInterest_message',

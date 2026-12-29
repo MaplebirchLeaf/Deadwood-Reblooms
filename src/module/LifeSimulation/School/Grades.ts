@@ -20,7 +20,7 @@ export default class Grades {
       if (subject === 'science' && science_unfair) continue;
       distinctions.push(subject);
       V[subject + '_exam'] = 0;
-      if (distinctions.length === 4) maplebirch.SugarCube.Wikifier.wikifyEval('<<earnFeat "Deadwood Reblooms Straight S">>');
+      if (distinctions.length === 4) maplebirch.get('DeadwoodReblooms')!.earn('Deadwood Reblooms Straight S');
     }
   }
 

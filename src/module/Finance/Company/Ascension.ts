@@ -1,4 +1,3 @@
-import { earn } from '../Achievements';
 import type Company from './Company';
 
 type Clue = 'bank' | 'salon' | 'freight' | 'paper' | 'road' | 'bailey' | 'incense' | 'equipment' | 'driver';
@@ -78,7 +77,7 @@ export default class CompanyAscension {
     if (V.avery_fate && this.company.finance.core.passage.title !== 'Deadwood Reblooms Company Office') return false;
     if (V.alternateCharacter || V.replayScene || V.statFreeze || V.frozenValues || V.Finance.company.ascension.clues.includes(clue)) return false;
     V.Finance.company.ascension.clues.push(clue);
-    if (!this.company.finance.debug.inRitual && !this.missing.length) earn(this.company.finance.core, 'Deadwood Reblooms Follow the Money');
+    if (!this.company.finance.debug.inRitual && !this.missing.length) this.company.finance.core.get('DeadwoodReblooms')!.earn('Deadwood Reblooms Follow the Money');
     return true;
   }
 

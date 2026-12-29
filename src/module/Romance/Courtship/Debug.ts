@@ -53,7 +53,7 @@ export default function courtship(scene: string): string {
   const fare = scene === 'remyFare' || scene === 'remyFareLimit';
   const caught = scene === 'remyNight3' || scene === 'remyNightLimit';
   const name = wren ? 'Wren' : scene.startsWith('remy') ? 'Remy' : scene.startsWith('mason') ? 'Mason' : 'Charlie';
-  const [, , target, time] = maplebirch.get('Romance')!.scenes[scene];
+  const [target, time] = Debug.groups.get('Romance')!.routes[scene];
   const winter = scene === 'masonIce' || scene === 'masonDive';
   const date = new DateTime(Time.year, winter ? 1 : 9, 12, Math.floor(time / 100), time % 100);
   const weekday = scene === 'remyGift' ? 5 : wren ? 7 : name === 'Charlie' ? 6 : target === '*Swimming Lesson' ? 2 : 1;

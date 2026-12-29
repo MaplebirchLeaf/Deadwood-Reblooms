@@ -34,6 +34,11 @@ export default class Inquiry {
     }
   }
 
+  // 只取已报案的劫案。撤销的计划、未动手的通风报信均不影响行情。
+  public get reports(): Record<string, number> {
+    return Object.fromEntries(reports.filter(item => V.crime.events[item.key]?.length).map(item => [item.key, 1]));
+  }
+
   public get poster(): boolean {
     return window.crimeSumCurrent() >= 5000;
   }

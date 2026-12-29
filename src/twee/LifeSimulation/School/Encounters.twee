@@ -2,15 +2,15 @@
 
 <<widget 'deadwood-reblooms-school-encounters'>>
   <<if !Time.schoolDay or !['morning', 'lunch', 'afternoon'].includes($schoolstate) or $exposed gt 0 or $combat or $statFreeze or $replayScene or $nextPassage or $nextPassageCheck>><<exit>><</if>>
-  <<set _campus to maplebirch.get('LifeSimulation').school>>
+  <<set _campus to maplebirch.get('LifeSimulation').school, $_seen to $daily.school.deadwood_reblooms>>
   <<if passage() is 'School Rear Courtyard'>>
-    <<if !$daily.school.crossRobinKylar and _campus.present('Robin') and _kylarLocation.area is 'rear_courtyard' and _campus.present('Kylar')>>
+    <<if !$_seen?.robin_kylar and _campus.present('Robin') and _kylarLocation.area is 'rear_courtyard' and _campus.present('Kylar')>>
       <<investigateicon>><<lanLink ['Check on Robin and Kylar (0:05)', '过去看看罗宾和凯拉尔 (0:05)'] 'Deadwood Reblooms School Cross Robin Kylar'>><<pass 5>><</lanLink>><br>
     <</if>>
     <<exit>>
   <</if>>
   <<set _lunch to passage() is 'Canteen'>>
-  <<if $LifeSimulation.school.role isnot 'student' and !$daily.school.crossCouncilAuthority>>
+  <<if $LifeSimulation.school.role isnot 'student' and !$_seen?.council>>
     <<if $LifeSimulation.school.role is 'president'>><<icon 'school/council.png'>><<else>><<icon 'school/prefect.png'>><</if>>
     <<lanLink `_lunch ? ['Step in at the canteen queue (0:05)', '维持食堂秩序 (0:05)'] : ['Patrol the corridor (0:05)', '巡视走廊 (0:05)']` 'Deadwood Reblooms School Cross Council'>><<set $phase to passage() is 'Canteen' ? 1 : 0>><<pass 5>><</lanLink>><br>
   <</if>>
@@ -21,17 +21,17 @@
   <<elseif $schoolstate is 'lunch' or !_campus.present('Sydney')>>
     <<exit>>
   <</if>>
-  <<if !$daily.school.crossWhitneySydney and _campus.present('Whitney')>>
+  <<if !$_seen?.whitney_sydney and _campus.present('Whitney')>>
     <<investigateicon>><<lanLink ['Watch Whitney and Sydney (0:05)', '看看惠特尼和悉尼 (0:05)'] 'Deadwood Reblooms School Cross Whitney Sydney'>><<set $phase to passage() is 'Canteen' ? 1 : 0>><<pass 5>><</lanLink>><br>
   <</if>>
-  <<if _lunch and !$daily.school.crossRobinSydney and _robin_free and _campus.present('Robin')>>
+  <<if _lunch and !$_seen?.robin_sydney and _robin_free and _campus.present('Robin')>>
     <<socialiseicon>><<lanLink ['Greet Robin and Sydney (0:05)', '去打个招呼 (0:05)'] 'Deadwood Reblooms School Cross Robin Sydney'>><<pass 5>><</lanLink>><br>
   <</if>>
 <</widget>>
 
 :: Deadwood Reblooms School Cross Whitney Sydney
 <<set $outside to 0, $location to 'school'>><<schooleffects>><<effects>>
-<<set $daily.school.crossWhitneySydney to true>>
+<<set ($daily.school.deadwood_reblooms ??= {}).whitney_sydney to true>>
 <<set _choice to $LifeSimulation.school.subphase>>
 <<if !_choice>><<npc Whitney>><<npc Sydney 2>><</if>><<person1>>
 <<run statusCheck('Sydney')>>
@@ -124,7 +124,7 @@
 
 :: Deadwood Reblooms School Cross Robin Kylar
 <<set $outside to 1, $location to 'school_rear_courtyard'>><<schooleffects>><<effects>>
-<<set $daily.school.crossRobinKylar to true>>
+<<set ($daily.school.deadwood_reblooms ??= {}).robin_kylar to true>>
 <<if !$LifeSimulation.school.subphase>><<npc Robin>><<npc Kylar 2>><</if>><<person1>>
 <<set _robinTrauma to (C.npc.Robin.trauma ?? 0) gte 40>>
 <<set _robinConfident to (C.npc.Robin.dom ?? 0) gte 15 and !_robinTrauma>>
@@ -280,7 +280,7 @@
 
 :: Deadwood Reblooms School Cross Robin Sydney
 <<set $outside to 0, $location to 'school'>><<schooleffects>><<effects>>
-<<set $daily.school.crossRobinSydney to true>>
+<<set ($daily.school.deadwood_reblooms ??= {}).robin_sydney to true>>
 <<if !$LifeSimulation.school.subphase>><<npc Robin>><<npc Sydney 2>><</if>><<person1>>
 <<run statusCheck('Sydney')>>
 <<set _sydneyCorrupt to _sydneyStatus.includes('corrupt')>>
@@ -412,7 +412,7 @@
 
 :: Deadwood Reblooms School Cross Council
 <<set $outside to 0, $location to 'school'>><<schooleffects>><<effects>>
-<<set $daily.school.crossCouncilAuthority to true>>
+<<set ($daily.school.deadwood_reblooms ??= {}).council to true>>
 <<set _returnPassage to $phase is 1 ? 'Canteen' : 'Hallways'>>
 <<if $LifeSimulation.school.subphase is 1>>
   <<run maplebirch.get('LifeSimulation').school.adjustStanding(1, 0)>>

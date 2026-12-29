@@ -296,7 +296,6 @@ export default class RobinTemple {
     if (V.fox >= 6 && visible('fox', 'tail')) forms.push('fox');
     if (V.wolfgirl >= 6 && visible('wolf', 'ears')) forms.push('wolf');
     if (V.cat >= 6 && visible('cat', 'ears')) forms.push('cat');
-    if (V.harpy >= 6 && visible('bird', 'wings')) forms.push('bird');
     if (V.cow >= 6 && visible('cow', 'horns')) forms.push('cow');
     if (maplebirch.get('MoreTransformations')) {
       const { horse, whale, raven } = V.maplebirch.transformation;
@@ -304,6 +303,7 @@ export default class RobinTemple {
       if (whale.level >= 6 && visible('whale', 'fins')) forms.push('whale');
       if (raven.level >= 6 && visible('raven', 'wings')) forms.push('raven');
     }
+    if (!forms.includes('raven') && V.harpy >= 6 && visible('bird', 'wings')) forms.push('bird');
     return forms;
   }
 

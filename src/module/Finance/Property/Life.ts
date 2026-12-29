@@ -36,7 +36,6 @@ export interface PropertyLifeState {
   } | null;
   daily_day: number;
   daily: {
-    day: number;
     property: string;
     kind: 'resident' | 'staff' | 'house';
     variant: number;
@@ -109,8 +108,8 @@ export default class PropertyLife {
   }
 
   public pending(minutes = 10) {
-    const daily = V.Finance.real_estate.life.daily;
-    if (!daily || daily.property !== this.estate.current?.id || daily.day !== Math.floor(Time.days) || !this.available) return;
+    const { daily, daily_day } = V.Finance.real_estate.life;
+    if (!daily || daily.property !== this.estate.current?.id || daily_day !== Time.days || !this.available) return;
     if (daily.choice && !(daily.kind === 'resident' && daily.choice === 'leave')) return;
     const outings = this.estate.outings;
     if (outings.note || outings.memory || outings.offer || outings.waiting || outings.travelling || this.estate.banquet.active) return;
@@ -125,7 +124,7 @@ export default class PropertyLife {
     if (!property || !this.available) return;
     const outings = this.estate.outings;
     if (outings.note || outings.memory || outings.offer || outings.waiting || outings.travelling || this.estate.banquet.active || outings.propose()) return;
-    if (estate.life.daily_day >= Math.floor(Time.days)) return;
+    if (estate.life.daily_day >= Time.days) return;
     const residents = this.estate.household.home.filter(resident => (Time.hour >= 17 || Time.hour < 7) && this.free(resident.id, 10));
     const roles = this.estate.staff.roles.filter(role => this.estate.staff.active(role) && V.per_npc?.[this.estate.staff.key(role)]);
     const kinds: Array<'resident' | 'staff' | 'house'> = ['house'];
@@ -133,9 +132,8 @@ export default class PropertyLife {
     if (roles.length) kinds.push('staff');
     const pick = this.core.SugarCube.Scripting.evalJavaScript('random') as (min: number, max: number) => number;
     const kind = kinds[pick(0, kinds.length - 1)];
-    estate.life.daily_day = Math.floor(Time.days);
+    estate.life.daily_day = Time.days;
     estate.life.daily = {
-      day: estate.life.daily_day,
       property: property.id,
       kind,
       variant: pick(0, (kind === 'house' ? this.events.house.length : kind === 'resident' ? this.events.variants : 3) - 1),

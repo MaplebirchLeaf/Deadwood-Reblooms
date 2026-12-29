@@ -1,3 +1,5 @@
+import { renameNPC } from './Names';
+
 type Due = { stage: string; fee: number } | null;
 type OldStreet = {
   stories: Record<'landry' | 'wren' | 'mickey', { stage: number }>;
@@ -43,11 +45,9 @@ export default function convertStreetLife(): void {
     const old = 'deadwood_street_heist_' + id;
     const npc = V.per_npc[old];
     if (!npc) continue;
-    const key = 'deadwood-reblooms:street:' + id;
-    Object.assign(npc, { per: key, name_known: 1, street_role: npc.heist.role });
+    renameNPC(old, 'deadwood-reblooms:street:' + id);
+    Object.assign(npc, { name_known: 1, street_role: npc.heist.role });
     delete npc.heist;
-    V.per_npc[key] = npc;
-    delete V.per_npc[old];
   }
   if (bounties.cooperating) maplebirch.npc.memory('Grant').add('cooperating');
 

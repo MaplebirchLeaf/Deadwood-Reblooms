@@ -18,7 +18,6 @@ export default function Countryside(core: typeof maplebirch): void {
   Planting(core);
   Brewing(core);
   Traits(core);
-  core.tool.addTo('Journal', 'deadwood-reblooms-countryside-journal');
   core.tool.addTo(
     'CustomLinkZone',
     { widget: [0, 'deadwood-reblooms-lake-mason'], passage: 'Lake Mason' },

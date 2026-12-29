@@ -1,15 +1,8 @@
-import introCN from '@/assets/Hint/CN/DeadwoodReblooms.md';
-import introEN from '@/assets/Hint/EN/DeadwoodReblooms.md';
-
 export default class Guide {
   public constructor(private readonly core: typeof maplebirch) {}
 
   private get content(): HTMLElement {
     return document.getElementById('deadwood-reblooms-content')!;
-  }
-
-  public render(): string {
-    return this.core.marked.parse(lanSwitch(introEN, introCN), { async: false });
   }
 
   public search(input: string): void {

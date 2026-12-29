@@ -3,6 +3,7 @@ import yaml from '@/assets/State/DeadwoodReblooms.yaml';
 import { preserveCrime } from '@/migrations/StreetLife';
 import Food from './Resolve/Food';
 import Inquiry from './StreetLife/Inquiry';
+import Registry from './DeadwoodReblooms/Registry';
 import Debug from './DeadwoodReblooms/Debug';
 import Rent from './DeadwoodReblooms/Rent';
 import Guide from './DeadwoodReblooms/Guide';
@@ -44,7 +45,7 @@ class DeadwoodReblooms implements Module {
 
   public earn(feat: string): void {
     const { core } = this;
-    if (V.feats.currentSave[feat]) return;
+    if (V.replayScene || V.frozenValues || V.statFreeze || V.feats.currentSave[feat]) return;
     core.SugarCube.Wikifier.wikifyEval(`<<earnFeat "${feat}">>`);
     const date = V.feats.currentSave[feat];
     const saved = core.SugarCube.State.current?.variables.feats as typeof V.feats | undefined;
@@ -63,7 +64,7 @@ class DeadwoodReblooms implements Module {
     const defaults = this.core.yaml.load(yaml) as { state: typeof V.DeadwoodReblooms; options: Record<string, string | boolean> };
     this.core.on(':variable', () => this.core.utils.fill(V, { DeadwoodReblooms: defaults.state }));
     this.core.var.options.define(defaults.options);
-    Debug.init(this.core);
+    Registry(this.core);
     this.core.tool.macro.before('backComp', preserveCrime, ':storyinit');
     // 共餐与饮品也出现在独立运行的田园、住宅和船舱中。
     this.core.tool.defineS('nourish', (key: string, portions?: number) => this.core.get('Resolve')?.eat(key, portions));
@@ -73,7 +74,6 @@ class DeadwoodReblooms implements Module {
       Inquiry.charges();
       setup.maplebirch.hint ??= new this.core.tool.text.Store();
       setup.maplebirch.content ??= new this.core.tool.text.Store();
-      setup.maplebirch.hint.push('<<= maplebirch.get("DeadwoodReblooms").guide.render()>>');
     });
     this.core.tool.wrap(
       'rng',

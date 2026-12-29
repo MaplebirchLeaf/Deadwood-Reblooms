@@ -18,7 +18,8 @@
         雨水从石缝里飘进来，巨鹰张开翅膀护住小鹰。巢边的石台上正好能搭个<span class="teal">挡风栖台</span>。
     <</language>><br><br>
   <<elseif _windbreak.feedOnReturn()>>
-    <<lanSwitch 'The Great Hawk tears strips of meat off a lurker. The chicks crowd under the windbreak for a bite.' '巨鹰正把潜伏者的肉撕成小条。小鹰挤在挡风栖台下，争着伸长脖子来接。'>><br><br>
+    <<lanSwitch 'The Great Hawk tears strips of meat off a lurker. The chicks crowd under the windbreak for a bite.' '巨鹰正把潜伏者的肉撕成小条。小鹰挤在挡风栖台下，争着伸长脖子来接。'>><br>
+    <<deadwood-reblooms-birdtower-feeding-receipt>><br><br>
   <</if>>
   <<if $bird.state is "home" and !$bird.injured and ["rest", "sing", "groom"].includes($bird.activity) and hasSexStat("deviancy", 3)>>
     <<birdicon "preen">><<lanLink ["Tease <<your_bird_text>> while preening (0:15)", "理羽时挑逗<<your_bird_text>> (0:15)"] "Deadwood Reblooms BirdTower Nest Preen">>
@@ -338,7 +339,7 @@
         <<deadwood-reblooms-birdtower-resolve-activity>>
       <</lanLink>>
     <<case "rest">>
-      <<switch $childRecords[_args[0]].development.trait>>
+      <<switch $childRecords[_args[0]].deadwood_reblooms.trait>>
         <<case "clumsy">>
           <<language>>
             <<option 'EN'>>
@@ -386,14 +387,14 @@
 <</widget>>
 <<widget "deadwood-reblooms-birdtower-child-feeding">>
   <<set _chick to $childRecords[_args[0]]>>
-  <<if _chick.species isnot "hawk" or !childIsBorn(_chick)>><<exit>><</if>>
-  <<if _chick.development.fed_daily>>
-    <<lanSwitch "Meals today:" "今日进食：">> <<= Number(_chick.development.fed_daily.toFixed(2))>> / 2<br>
+  <<if _chick.species isnot "hawk" or !childIsBorn(_chick) or !_chick.deadwood_reblooms>><<exit>><</if>>
+  <<if _chick.deadwood_reblooms.fed_daily>>
+    <<lanSwitch "Meals today:" "今日进食：">> <<= Number(_chick.deadwood_reblooms.fed_daily.toFixed(2))>> / 2<br>
   <</if>>
   <<if $cheatsEnabled or $debug>>
-    <<if _chick.development.stage>>
+    <<if _chick.deadwood_reblooms.stage>>
       <<lanSwitch "Stage:" "阶段：">>
-      <<switch _chick.development.stage>>
+      <<switch _chick.deadwood_reblooms.stage>>
         <<case 'Hatchling'>><<lanSwitch 'Hatchling' '刚破壳'>>
         <<case 'Nestling'>><<lanSwitch 'Nestling' '雏鹰'>>
         <<case 'Fledgling'>><<lanSwitch 'Fledgling' '换羽期'>>
@@ -401,9 +402,9 @@
         <<case 'Immature'>><<lanSwitch 'Immature' '幼鹰'>>
       <</switch>><br>
     <</if>>
-    <<if _chick.development.trait>>
+    <<if _chick.deadwood_reblooms.trait>>
       <<lanSwitch "Trait:" "性情：">>
-      <<switch _chick.development.trait>>
+      <<switch _chick.deadwood_reblooms.trait>>
         <<case 'clumsy'>><<lanSwitch 'Clumsy' '笨拙'>>
         <<case 'sympathy'>><<lanSwitch 'Caring' '体贴'>>
         <<case 'clever'>><<lanSwitch 'Clever' '机灵'>>
@@ -413,7 +414,7 @@
   <</if>>
 <</widget>>
 <<widget "deadwood-reblooms-birdtower-child-growth">>
-  <<if $childRecords[_args[0]].development.size_hint>>
+  <<if $childRecords[_args[0]].deadwood_reblooms.size_hint>>
     <<language>>
       <<option 'EN'>>
         <span class="teal">Thanks to the rich meals lately, <<childname _args[0]>> seems to have grown a little bigger.</span>
@@ -421,7 +422,7 @@
         <span class="teal">近来吃得好，<<childname _args[0]>>的个头好像大了一圈。</span>
     <</language>>
     <br>
-    <<run delete $childRecords[_args[0]].development.size_hint>>
+    <<run delete $childRecords[_args[0]].deadwood_reblooms.size_hint>>
   <</if>>
 <</widget>>
 <<widget "deadwood-reblooms-birdtower-nest-upgrade">>
@@ -459,7 +460,7 @@
   <</switch>>
 <</widget>>
 <<widget "deadwood-reblooms-birdtower-hunt-trespasser">>
-  <<if !$BirdTower.seen.nestling_danger and $bird.trespasser and $bird.hunts.duo is true and $bird.materials.lurkers gt 3 and $dateCount.GreatHawkHunts gte 20 and $bird.hunts.timer gte 45 and (_distanceNorthSouth gte 4 or _distanceEastWest gte 4) and maplebirch.get('BirdTower').at('tower').some(child => ['Nestling','Hatchling'].includes(child.development.stage))>>
+  <<if !$BirdTower.seen.nestling_danger and $bird.trespasser and $bird.hunts.duo is true and $bird.materials.lurkers gt 3 and $dateCount.GreatHawkHunts gte 20 and $bird.hunts.timer gte 45 and (_distanceNorthSouth gte 4 or _distanceEastWest gte 4) and maplebirch.get('BirdTower').at('tower').some(child => ['Nestling','Hatchling'].includes(child.deadwood_reblooms?.stage))>>
     <<addinlineevent "babyhawk_hunt_trespasser" 2>>
       <<set $BirdTower.seen.nestling_danger to true>>
       <<beastNEWinit 1 hawk>><<npc "Great Hawk" 2>><<person2>>

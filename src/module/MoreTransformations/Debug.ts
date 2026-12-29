@@ -23,7 +23,7 @@ export default class TransformationDebug {
     sample.harbour.raid.stage = 'choice';
     Object.assign(sample.harbour.captivity, { active: true, watched: true, supplies: 2 });
     Object.assign(sample.treasure, { found: true, bound: true, inscription: true, coins: 2, museum_coins: 1, zephyr_coins: 1, crew_coins: 2 });
-    Debug.journal('<<deadwood-reblooms-exploration-journal>>', { MoreTransformations: sample });
+    Debug.journal('MoreTransformations', { MoreTransformations: sample });
   }
 
   public prepare(scene: string): string {
@@ -228,17 +228,5 @@ export default class TransformationDebug {
       default:
         return 'Mirror';
     }
-  }
-
-  public register(): void {
-    const launch = (scene: string) => `<<deadwood-reblooms-debug-transformation '${scene}'>>`;
-    Debug.register('MoreTransformations', {
-      title: ['More Transformations', '更多转化'],
-      journal: "<<run maplebirch.get('MoreTransformations').debug.journal()>>",
-      traits: launch('traits'),
-      tests: Object.entries(preview.tests)
-        .filter(([id]) => id !== 'mason' || maplebirch.get('Countryside'))
-        .map(([id, [en, cn]]) => [en, cn, launch(id)])
-    });
   }
 }

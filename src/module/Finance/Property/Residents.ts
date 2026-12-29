@@ -86,7 +86,7 @@ export default class Residents {
     const visit = this.estate.outings.location(name, property.id, original);
     if (visit) return visit;
     if (name === 'Robin' && (original === 'sleep' || (original === 'orphanage' && Time.hour >= 19))) return 'deadwood_reblooms_home';
-    if (name === 'Kylar' && original === 'manor_bedroom') return 'deadwood_reblooms_home';
+    if (name === 'Kylar' && Invitations.kylarHome(original)) return 'deadwood_reblooms_home';
     return name === 'Sydney' && original === 'home' && this.sydneyNight ? 'deadwood_reblooms_home' : original;
   }
 

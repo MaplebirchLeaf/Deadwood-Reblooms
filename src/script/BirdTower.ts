@@ -1,17 +1,18 @@
+import traits from './DeadwoodReblooms/Traits';
 import type { HawkChild } from '../module/BirdTower/Growth';
 
 export default function BirdTower(core: typeof maplebirch): void {
   const tower = core.get('BirdTower')!;
   const { macro } = core.tool;
-
-  core.tool.addTo('Journal', 'deadwood-reblooms-birdtower-journal');
+  const trait = traits(core, 'birdtower', 'Special Traits');
+  core.tool.patch.traits.add(trait('falconer', 'green', () => tower.falconer));
 
   macro.wrap(
     'updateChildActivity',
     function (next) {
       const child = V.childRecords![this.args[0]];
       if (child?.species !== 'hawk' || !childIsBorn(child) || !['tower', 'otherNest'].includes(child.development.location ?? '')) return next();
-      tower.growth.activity(child);
+      tower.growth.activity(child as HawkChild);
     },
     ':storyinit'
   );
@@ -44,8 +45,8 @@ export default function BirdTower(core: typeof maplebirch): void {
     'hawkChildActivity',
     function (next) {
       const id = this.args[0];
-      const { development } = V.childRecords![id] as HawkChild;
-      if (development.size_hint) new core.SugarCube.Wikifier(this.output, `<<deadwood-reblooms-birdtower-child-growth ${id}>>`);
+      const { development, deadwood_reblooms } = V.childRecords![id] as HawkChild;
+      if (deadwood_reblooms?.size_hint) new core.SugarCube.Wikifier(this.output, `<<deadwood-reblooms-birdtower-child-growth ${id}>>`);
       if (!activities.has(development.activity ?? '')) return next();
       new core.SugarCube.Wikifier(this.output, `<span class="no-numberify"><<deadwood-reblooms-birdtower-child-activity ${id}>></span>`);
     },

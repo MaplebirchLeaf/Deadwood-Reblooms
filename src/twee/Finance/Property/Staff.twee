@@ -1,8 +1,15 @@
 :: Deadwood Reblooms Property Staff Widgets [widget]
 
+<<widget 'deadwood-reblooms-property-staff-note'>>
+  <<set $_work to $NPCList[0].deadwood_reblooms_work ??= {}>>
+  <<set $_work.last to _args[0], $_work.day to Time.days>>
+  <<if _args[0] is 'privacy'>><<set $_work.private to true>><</if>>
+  <<saveNPC 0 $NPCList[0].per>>
+<</widget>>
+
 <<widget 'deadwood-reblooms-property-staff-chat'>>
   <<set _chat_staff to maplebirch.get('Finance').realEstate.staff>>
-  <<set _chat_role to $Finance.real_estate.staff_role>>
+  <<set _chat_role to $Finance.real_estate.staff_role, $_work to $NPCList[0]?.deadwood_reblooms_work>>
   <<if !_chat_staff.book or !_chat_staff.state?.contracts[_chat_role]?.employed or $NPCList[0]?.per isnot _chat_staff.key(_chat_role)>><<exit>><</if>>
   <<if _staff_note>>
     <<language>>
@@ -15,28 +22,24 @@
         <<elseif _staff_note is 'stock'>>“我用您留在厨房的东西。缺了什么，先把清单给您。”<<He>>确认了做好的餐点放在哪里。
         <<else>>“钥匙交给谁？”<<print $NPCList[0].name>>问清接班的人几点到。<</if>>
     <</language>><br><br>
-  <<elseif $NPCList[0].deadwood_reblooms_work?.last>>
+  <<elseif $_work?.last>>
     <<language>>
       <<option 'EN'>>
-        <<if $NPCList[0].deadwood_reblooms_work.last is 'privacy'>>"The rooms you marked are still on the private list."
-        <<elseif $NPCList[0].deadwood_reblooms_work.last is 'stock'>>"I've kept the kitchen list the way we discussed."
+        <<if $_work.last is 'privacy'>>"The rooms you marked are still on the private list."
+        <<elseif $_work.last is 'stock'>>"I've kept the kitchen list the way we discussed."
         <<else>>"Your instructions are in the duty book for the next shift."<</if>> <<He>> waits to hear whether you want anything changed.
       <<option 'CN'>>
-        <<if $NPCList[0].deadwood_reblooms_work.last is 'privacy'>>“您标出的房间，还在私人清单里。”
-        <<elseif $NPCList[0].deadwood_reblooms_work.last is 'stock'>>“厨房的清单，还是照上次说的留着。”
+        <<if $_work.last is 'privacy'>>“您标出的房间，还在私人清单里。”
+        <<elseif $_work.last is 'stock'>>“厨房的清单，还是照上次说的留着。”
         <<else>>“您交代的安排已经写进值班簿，下一班也能看见。”<</if>><<He>>等着听你有没有要改的地方。
     <</language>><br><br>
   <</if>>
-  <<if $NPCList[0].deadwood_reblooms_work?.day isnot Math.floor(Time.days)>>
+  <<if $_work?.day isnot Time.days>>
     <<for _chat_topic range ['routine', 'privacy', ...(_chat_role === 'cook' ? ['stock'] : [])]>>
       <<capture _chat_topic>>
         <<socialiseicon>><<lanLink `_chat_topic === 'privacy' ? ['Explain the private rooms (0:05)', '交代私人房间的安排 (0:05)'] : _chat_topic === 'stock' ? ['Discuss the kitchen stock (0:05)', '商量厨房储存的餐点 (0:05)'] : ['Go over the shift handover (0:05)', '查看交班安排 (0:05)']`>>
-          <<if maplebirch.get('Finance').realEstate.staff.book and maplebirch.get('Finance').realEstate.staff.state?.contracts[_role]?.employed and $NPCList[0]?.per is maplebirch.get('Finance').realEstate.staff.key(_role) and $NPCList[0].deadwood_reblooms_work?.day isnot Math.floor(Time.days)>>
-            <<set $NPCList[0].deadwood_reblooms_work to $NPCList[0].deadwood_reblooms_work ?? { chats: 0, last: null, day: -1 }>>
-            <<set $NPCList[0].deadwood_reblooms_work.last to _chat_topic, $NPCList[0].deadwood_reblooms_work.day to Math.floor(Time.days)>>
-            <<if _chat_topic is 'privacy'>><<set $NPCList[0].deadwood_reblooms_work.private to true>><</if>>
-            <<if _chat_topic is 'stock'>><<set $NPCList[0].deadwood_reblooms_work.stock to true>><</if>>
-            <<set $NPCList[0].deadwood_reblooms_work.chats += 1>><<saveNPC 0 `_staff.key(_role)`>>
+          <<if maplebirch.get('Finance').realEstate.staff.book and maplebirch.get('Finance').realEstate.staff.state?.contracts[_role]?.employed and $NPCList[0]?.per is maplebirch.get('Finance').realEstate.staff.key(_role) and $NPCList[0].deadwood_reblooms_work?.day isnot Time.days>>
+            <<deadwood-reblooms-property-staff-note _chat_topic>>
             <<set _staff_note to _chat_topic>><<pass 5>>
             <<run Dynamic.render('deadwood-reblooms-property-staff-contract')>>
           <</if>>

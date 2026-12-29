@@ -135,22 +135,19 @@ export default class RobinShop {
     if (!this.canHireStaff || !npc || !this.spend(350)) return false;
     V.Romance.robin.shop_roster.push(key);
     npc.shop_experience ??= npc.shop_orphan ? 0 : 4;
-    npc.shop_paid_weeks = 0;
-    npc.shop_paid_week = V.Romance.robin.week;
     if (npc.shop_orphan) this.robin.core.SugarCube.Wikifier.wikifyEval('<<hope 1>>');
     return true;
   }
 
-  /** 店员工资已由周收入扣除，这里只记实际领薪与熟练度，不重复扣钱。 */
+  /** 店铺按 week 结算一次。孤儿初次领薪后，工资单从未发（空）变为未读，再由柜台标记已读。 */
   private payroll(): void {
     for (const key of V.Romance.robin.shop_roster) {
       const npc = V.per_npc?.[key];
-      if (!npc || npc.shop_paid_week === V.Romance.robin.week) continue;
-      npc.shop_paid_week = V.Romance.robin.week;
-      npc.shop_paid_weeks = (npc.shop_paid_weeks ?? 0) + 1;
-      if (npc.shop_orphan) {
-        npc.shop_experience = Math.min(4, (npc.shop_experience ?? 0) + 1);
-        if (npc.shop_paid_weeks === 1) this.robin.core.SugarCube.Wikifier.wikifyEval('<<hope 1>>');
+      if (!npc?.shop_orphan) continue;
+      npc.shop_experience = Math.min(4, npc.shop_experience + 1);
+      if (npc.shop_wage_seen === undefined) {
+        npc.shop_wage_seen = false;
+        this.robin.core.SugarCube.Wikifier.wikifyEval('<<hope 1>>');
       }
     }
   }

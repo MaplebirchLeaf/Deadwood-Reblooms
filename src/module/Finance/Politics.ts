@@ -1,4 +1,3 @@
-import { earn } from './Achievements';
 import { pressure as terms } from '@/module/Finance/Rules';
 import Finance from '../Finance';
 import Industry from './Industry/Industry';
@@ -102,7 +101,7 @@ export default class Politics {
     if (!this.canCover) return false;
     if (politics.quinn_leverage === 'held') {
       politics.quinn_leverage = 'used';
-      earn(this.finance.core, 'Deadwood Reblooms Carbon Copy');
+      this.finance.core.get('DeadwoodReblooms')!.earn('Deadwood Reblooms Carbon Copy');
       this.changeLove('Quinn', -12);
     } else politics.quinn_favours--;
     return true;

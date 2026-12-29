@@ -12,7 +12,16 @@ export default function convertCountryside(): void {
   delete line.supply_day;
   delete winery.shop_settled_week;
   delete orchard.contract_result;
+  delete orchard.worker.quit_day;
   delete orchard.version;
+
+  const carrier = V.per_npc?.deadwood_orchard_carrier;
+  if (carrier) delete carrier.laboratory_report;
+  const report = V.per_npc?.deadwood_orchard_worker?.orchard_report;
+  if (report && carrier?.orchard_delivery?.day === report.day) {
+    delete report.delivered;
+    delete report.income;
+  }
 
   Object.assign(V, { Countryside: { orchard, knowledge: winery.installed ? ['wine'] : [] } });
   delete V.Orchard;

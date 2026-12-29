@@ -55,7 +55,6 @@ export default class MoreTransformations implements Module {
     });
     for (const form of [this.horse, this.whale, this.raven, this.undead]) form.apply(core);
     Achievements(core);
-    this.debug.register();
   }
 
   public loadInit(): void {

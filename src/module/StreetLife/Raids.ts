@@ -61,11 +61,16 @@ export default class Raids {
     return result;
   }
 
+  public get cooling(): boolean {
+    const last = this.street.core.npc.memory('Landry').recall('deadwood-reblooms:botched');
+    return !!last && Time.date.timeStamp - last.at < TimeConstants.secondsPerDay;
+  }
+
   public get next(): Id | undefined {
     const { street } = this;
     if (V.StreetLife.stage !== 'done' || street.busy || !street.landry || !street.crew.ready) return;
     const landry = street.core.npc.memory('Landry');
-    if (!landry.has('deadwood-reblooms:bell')) return;
+    if (!landry.has('deadwood-reblooms:bell') || this.cooling) return;
     return order.find(id => !landry.has(`deadwood-reblooms:${id}`));
   }
 
@@ -108,11 +113,14 @@ export default class Raids {
   public begin(id: Id): void {
     if (V.passage !== table || this.next !== id || !this.open(id) || !this.street.available) return;
     V.StreetLife.raid = { id, step: 'plan' };
+    if (id === 'tools') V.StreetLife.raid.route = this.trail.owner;
   }
 
-  public cancel(): void {
+  public cancel(failed = false): void {
     const raid = V.StreetLife.raid;
-    if (raid && raid.step !== 'ready' && !V.combat) V.StreetLife.raid = null;
+    if (!raid || raid.step === 'ready' || V.combat) return;
+    if (failed || raid.step !== 'plan') this.street.core.npc.memory('Landry').record('deadwood-reblooms:botched', raid.id);
+    V.StreetLife.raid = null;
   }
 
   public secure(result: string, gross?: number): void {

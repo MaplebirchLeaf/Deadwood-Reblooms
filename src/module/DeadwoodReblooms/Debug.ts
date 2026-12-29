@@ -2,8 +2,9 @@ import type { MaplebirchCore } from '@scml-dol-maplebirch/types';
 
 type DebugGroup = {
   title: [english: string, chinese: string];
-  traits?: string;
-  journal?: string;
+  panel?: string;
+  journal: string;
+  routes: Record<string, [passage: string, time: number]>;
   tests: [english: string, chinese: string, widget: string][];
 };
 
@@ -13,6 +14,11 @@ export default class Debug {
   public static readonly groups = new Map<string, DebugGroup>();
   private static active: string;
   private static scene?: { module: string; passages: RegExp; restore?: () => void; preview: number };
+
+  public static partners(primary = 'None', secondary = 'None', tertiary = 'None'): void {
+    Object.assign(V.loveInterest, { primary, secondary, tertiary });
+    if (V.MoreLoveInterestsAndNPCAvatars) V.MoreLoveInterestsAndNPCAvatars.extra = [];
+  }
 
   public static start(module: string, passages: RegExp, restore?: () => void): void {
     this.scene = { module, passages, restore, preview: Date.now() };
@@ -47,6 +53,7 @@ export default class Debug {
     Weather.WeatherGeneration.generate(date);
     Weather.FogGeneration.generateFogKeypoints(V.weatherObj.keypointsArr);
     Weather.set('clear', true, 180);
+    Weather.Temperature.updateTemperature(date);
   }
 
   public static skyscraper(): void {
@@ -63,16 +70,8 @@ export default class Debug {
     return !!V.debug && this.scene?.module === module;
   }
 
-  public static register(name: string, group: DebugGroup): void {
-    if (!maplebirch.get(name)) return;
-    const tests = [...group.tests];
-    if (group.traits) tests.unshift(['Grant all traits', '一键获取全部特质', group.traits]);
-    if (group.journal) tests.unshift(['Preview all journal entries', '全日志预览', group.journal]);
-    if (tests.length) this.groups.set(name, { title: group.title, tests });
-  }
-
   // 只在同步绘制日志时借用示例数据。关窗、切换页面和保存都不依赖清理回调。
-  public static journal(markup: string, sample: Record<string, unknown>, prepare?: () => void): void {
+  public static journal(module: string, sample: Record<string, unknown>, prepare?: () => void): void {
     if (!V.debug) return;
     const panel = this.preview('deadwood-reblooms-debug-journal', '52rem');
     if (!panel) return;
@@ -81,7 +80,7 @@ export default class Debug {
     try {
       Object.assign(V, sample);
       prepare?.();
-      panel.wiki(markup);
+      panel.wiki(this.groups.get(module)!.journal);
     } finally {
       for (const key of keys) if (!Object.hasOwn(before, key)) delete V[key];
       Object.assign(V, before);
@@ -104,7 +103,7 @@ export default class Debug {
     return panel;
   }
 
-  public static init(maplebirch: MaplebirchCore): void {
+  public static init(maplebirch: MaplebirchCore, modules: string[]): void {
     // 测试范围只跟随当前场景，不写进存档。
     maplebirch.on(':passagestart', passage => {
       if (this.scene && (!V.debug || !this.scene.passages.test(passage.title))) this.stop();
@@ -120,6 +119,17 @@ export default class Debug {
       const cache = setup.debugMenu.cacheDebugDiv;
       const html = cache.debugOverlay;
       if (V.debug && Debug.groups.size && html && (!Debug.active || !html.includes(`id="${tab}Button"`) || !html.includes(`id="${tab}"`))) delete cache.debugOverlay;
+    });
+    maplebirch.tool.macro.after('debugGenerateDivs', function () {
+      if (this.args[0] !== 'Favourites') return;
+      for (const [index, item] of (V.debug_favourite ?? []).entries()) {
+        const action = item.widgets[0];
+        if (typeof action !== 'string' || !action.startsWith('<<if $debug and maplebirch.get("')) continue;
+        const module = action.split('"')[1];
+        if (modules.includes(module) && !setup.debugMenu.eventList[`${tab}-${module}`]?.some(test => test.widgets[0] === action)) {
+          this.output.querySelector(`#Favourites-${index}`)?.setAttribute('hidden', '');
+        }
+      }
     });
     maplebirch.tool.wrap('debugContents', function (next) {
       if (!V.debug) return next();
@@ -145,12 +155,13 @@ export default class Debug {
           return { link, widgets: [action] };
         });
       }
+      // 原版在 debugContents 内排队缓存面板。先让收藏按钮入队，翻页后仍可操作。
+      const panel = $('<div>').wiki('<<deadwood-reblooms-debug-panel>>').find(`#${tab}`);
       next();
       const menu = $(this.output);
       menu.find('#debugEventsButton').parent().after($('<li>').wiki('<<deadwood-reblooms-debug-tab>>'));
       menu.find('.overlayMenu ul').addClass('flex-wrap').children('li').addClass('d-flex');
-      menu.wiki('<<deadwood-reblooms-debug-panel>>');
-      const panel = menu.find(`#${tab}`);
+      menu.append(panel);
       panel.find('section a').text(index => labels[index]);
       Debug.filter(panel[0]);
     });
@@ -190,7 +201,9 @@ export default class Debug {
     window.patchDebugMenu = () => {
       patch();
       // 原版从 HTML 缓存恢复菜单后，按当前场景重新绑定步进器。
-      $('#deadwood-reblooms-debug-exploration').empty().wiki('<<deadwood-reblooms-debug-exploration>>');
+      for (const { panel } of Debug.groups.values()) {
+        if (panel) $(`#${tab}-${panel}`).empty().wiki(`<<${tab}-${panel}>>`);
+      }
       if (scroll && V.debugMenu[1] === tab) $('#debugOverlay').scrollTop(scroll);
       const info = document.getElementById('MainDebugInfo');
       if (info && V.danger == null) info.innerHTML = info.innerHTML.replace(/<br>[^<]*(?:undefined|null)(?=<br>)/, '');

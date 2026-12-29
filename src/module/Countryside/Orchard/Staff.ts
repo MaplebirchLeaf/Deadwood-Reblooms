@@ -181,7 +181,12 @@ export default class Staff {
     } else state.report = 'empty';
   }
 
-  private deliver(day: number): void {
+  // 日志只读当前收货工厂的货量和余额，不推进生产。
+  public get unpaid(): boolean {
+    return !!this.shipment(Time.days)?.unpaid;
+  }
+
+  private shipment(day: number, settle = false) {
     const state = this.state;
     if (state.destination === null || !this.orchard.carrier || V.alexFarm.assault.happenedWhilePcAway || V.alexFarm.assault.fight || V.alexFarm.assault.daysUntilNext === 0 || Weather.bloodMoon)
       return;
@@ -190,19 +195,22 @@ export default class Staff {
     const factory = V.Finance.industry.factories[state.destination];
     if (!factory?.owned || !factory.laboratory.installed || factory.ready_day > day) return;
     // 收货前结清此前厂房日期，不能把今天到的原液倒填进过去的自动生产。
-    finance.company.advance(day);
-    finance.industry.advance(day);
-    const amount = Math.clamp(Math.min(V.alexFarm.lab.phialsStored ?? 0, finance.industry.laboratory.terms.maximum_batch - factory.laboratory.raw.phial), 0, 3);
-    if (amount <= 0) return;
-    if (factory.cash < factory.reserve + terms.haul_fee) {
-      this.orchard.carrier.laboratory_report = 'unpaid';
-      return;
+    if (settle) {
+      finance.company.advance(day);
+      finance.industry.advance(day);
     }
+    const amount = Math.clamp(Math.min(V.alexFarm.lab.phialsStored ?? 0, finance.industry.laboratory.terms.maximum_batch - factory.laboratory.raw.phial), 0, 3);
+    if (amount > 0) return { factory, amount, unpaid: factory.cash < factory.reserve + terms.haul_fee };
+  }
+
+  private deliver(day: number): void {
+    const shipment = this.shipment(day, true);
+    if (!shipment || shipment.unpaid) return;
+    const { factory, amount } = shipment;
     V.alexFarm.lab.phialsStored -= amount;
     factory.laboratory.raw.phial += amount;
     factory.cash -= terms.haul_fee;
     factory.spent += terms.haul_fee;
-    state.delivered += amount;
-    this.orchard.carrier.laboratory_report = 'delivered';
+    this.state.delivered += amount;
   }
 }

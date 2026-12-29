@@ -6,9 +6,7 @@ export interface HistoryProjectState {
   deadline: number;
   assistant: boolean;
   companion: boolean;
-  kylar: 'none' | 'help' | 'sabotage';
-  kylar_street: boolean;
-  kylar_prepared: boolean;
+  kylar_visit: 'met' | 'checked' | null;
   archive: number;
   museum: number;
   lake_route: 'solo' | 'robin' | 'detour' | null;
@@ -30,8 +28,8 @@ export default class Exhibition {
     const project = V.LifeSimulation.history_project;
     if (project.status === 'none' && project.available_day && Time.days >= project.available_day) return 'offer';
     if (project.status !== 'ongoing') return;
-    if (project.draft) return 'present';
     if (Time.days >= project.deadline) return 'late';
+    if (project.draft) return 'present';
     if (!project.archive) return 'library';
     return project.museum ? 'draft' : 'museum';
   }
@@ -42,19 +40,21 @@ export default class Exhibition {
     project.status = 'ongoing';
     project.deadline = Time.days + 25;
     project.assistant = assistant;
-    project.kylar = assistant ? 'sabotage' : 'help';
   }
 
   public get reversed(): boolean {
     const project = V.LifeSimulation.history_project;
-    return project.kylar_street && project.kylar === 'sabotage' && !project.kylar_prepared;
+    return project.assistant && project.kylar_visit === 'met';
   }
 
   public finish(answer: 'evidence' | 'speech' | 'stumble' | 'credit' | 'late', action: 'guard' | 'sabotage' | 'caught' | 'crowd' = 'guard'): boolean {
     const project = V.LifeSimulation.history_project;
     if (project.status !== 'ongoing') return false;
     project.status = 'done';
-    if (answer === 'late') return true;
+    if (answer === 'late') {
+      project.draft = null;
+      return true;
+    }
 
     const legend = project.draft === 'legend';
     const display = project.archive + project.museum + (legend ? 18 : 25);

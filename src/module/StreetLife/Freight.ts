@@ -30,7 +30,7 @@ export default class Freight {
   public constructor(private readonly street: StreetLife) {}
 
   public get escorting(): boolean {
-    return !!V.StreetLife.freight || !!V.Countryside?.orchard.farm_contract?.freight?.share;
+    return !!V.StreetLife.freight || !!V.Countryside?.orchard?.farm_contract?.freight?.share;
   }
 
   private get contacts() {

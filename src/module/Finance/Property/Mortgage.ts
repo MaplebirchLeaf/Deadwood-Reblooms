@@ -1,4 +1,4 @@
-import { earn } from '../Achievements';
+import Rent from '../../DeadwoodReblooms/Rent';
 import { mortgage as mortgageConfig } from '@/module/Finance/Rules';
 import Finance, { type FinanceResult } from '../../Finance';
 
@@ -202,12 +202,12 @@ class Mortgage {
 
   private finish(loan: MortgageState): void {
     this.current = null;
-    if (loan.purpose === 'purchase') earn(this.finance.core, 'Deadwood Reblooms Paid in Full');
+    if (loan.purpose === 'purchase') this.finance.core.get('DeadwoodReblooms')!.earn('Deadwood Reblooms Paid in Full');
   }
 
   public baileyAtDoor(property_id: string): boolean {
     const loan = this.current;
-    return loan?.property_id === property_id && loan.stage === 'notice' && loan.bailey_pending;
+    return !Rent.evicted && loan?.property_id === property_id && loan.stage === 'notice' && loan.bailey_pending;
   }
 
   public fightBailey(won: boolean): void {

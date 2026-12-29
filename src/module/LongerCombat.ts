@@ -1,5 +1,6 @@
 import type { Module } from '@scml-dol-maplebirch/types';
 import yaml from '@/assets/State/LongerCombat.yaml';
+import convertEncounter from '@/migrations/LongerCombat';
 import Dialogue from './LongerCombat/Dialogue';
 import Fluids from './LongerCombat/Fluids';
 
@@ -37,8 +38,8 @@ export default class LongerCombat implements Module {
   }
 
   private reset(): void {
-    V.options.maplebirch.LongerCombat.rounds = 0;
-    V.options.maplebirch.LongerCombat.end = null;
+    delete V.DeadwoodReblooms.encounter_rounds;
+    delete T.encounterEnd;
     this.dialogue.lastLines.clear();
     this.continuation = undefined;
   }
@@ -46,7 +47,7 @@ export default class LongerCombat implements Module {
   private get shouldEnd(): boolean {
     const options = V.options.maplebirch.LongerCombat;
     if (options.unlimited) return false;
-    return (options.end ??= options.rounds + 1 >= options.max || this.core.get('DeadwoodReblooms')!.random.percent() > options.again);
+    return (T.encounterEnd ??= (V.DeadwoodReblooms.encounter_rounds ?? 0) + 1 >= options.max || this.core.get('DeadwoodReblooms')!.random.percent() > options.again);
   }
 
   private beastClimax(write: (text: string) => void, short: boolean): void {
@@ -74,8 +75,8 @@ export default class LongerCombat implements Module {
       if (encounter.beast) this.beastClimax(write, encounter.short);
       else this.dialogue.render(write, encounter.short);
 
-      V.options.maplebirch.LongerCombat.rounds++;
-      V.options.maplebirch.LongerCombat.end = null;
+      V.DeadwoodReblooms.encounter_rounds = (V.DeadwoodReblooms.encounter_rounds ?? 0) + 1;
+      delete T.encounterEnd;
       V.enemyarousal = Math.floor(V.enemyarousalmax * (0.15 + this.core.get('DeadwoodReblooms')!.random.unit() * 0.1));
       if (encounter.beast) V[`enemyarousal${V.active_enemy + 1}`] = V.enemyarousal;
       T.combatend = false;
@@ -89,7 +90,8 @@ export default class LongerCombat implements Module {
   public preInit(): void {
     const { tool, dynamic } = this.core;
     this.core.var.options.define('LongerCombat', this.core.yaml.load(yaml));
-    this.core.on(':variable', () => {
+    this.core.on(':variable', source => {
+      if (source === 'backComp') convertEncounter();
       this.dialogue.lastLines.clear();
       this.continuation = undefined;
     });

@@ -1,14 +1,10 @@
+import traits from '../DeadwoodReblooms/Traits';
+
 export default function Traits(core: typeof maplebirch): void {
   const forms = core.get('MoreTransformations')!;
-  const trait = (key: string, colour: string, has: () => boolean, title = 'Transformation Traits') => ({
-    title,
-    colour,
-    has,
-    name: () => core.t('deadwood-reblooms:' + key + ':name'),
-    text: () => core.t('deadwood-reblooms:' + key + ':text')
-  });
-  const ability = (key: string, colour: string) => trait('Traits:' + key, colour, () => isTransformationPartEnabled('traits', key));
-  const animal = (key: string, colour: string) => trait('Traits:' + key, colour, () => V.maplebirch.transformation[key].level >= 6);
+  const trait = traits(core, 'moretransformations', 'Transformation Traits');
+  const ability = (key: string, colour: string) => trait(key, colour, () => isTransformationPartEnabled('traits', key));
+  const animal = (key: string, colour: string) => trait(key, colour, () => V.maplebirch.transformation[key].level >= 6);
   core.tool.patch.traits.add(
     ability('hooves', 'def'),
     ability('sweatblood', 'tealhair'),
@@ -18,10 +14,10 @@ export default function Traits(core: typeof maplebirch): void {
     animal('whale', 'lblue'),
     ability('ravenFeathers', 'black'),
     animal('raven', 'black'),
-    trait('Traits:ominousVoice', 'black', () => forms.raven.omen),
-    trait('Traits:foxfire', 'teal', () => forms.foxfire),
-    ...['undying', 'desire', 'restless', 'undead'].map(key => trait('Traits:' + key, 'silver', () => forms.undead.active)),
-    trait('coincave:trait:delver', 'teal', () => V.MoreTransformations.treasure.returns > 0 && !V.MoreTransformations.treasure.bound, 'General Traits'),
-    trait('Traits:springglow', 'green', () => V.MoreTransformations.shrine.harvests >= 3, 'General Traits')
+    trait('ominousVoice', 'black', () => forms.raven.omen),
+    trait('foxfire', 'teal', () => forms.foxfire),
+    ...['undying', 'desire', 'restless', 'undead'].map(key => trait(key, 'silver', () => forms.undead.active)),
+    trait('delver', 'teal', () => V.MoreTransformations.treasure.returns > 0 && !V.MoreTransformations.treasure.bound, 'General Traits'),
+    trait('springglow', 'green', () => V.MoreTransformations.shrine.harvests >= 3, 'General Traits')
   );
 }

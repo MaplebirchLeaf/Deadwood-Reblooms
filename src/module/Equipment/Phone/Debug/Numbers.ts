@@ -1,5 +1,4 @@
 interface Exchange {
-  title: [string, string];
   passage: string;
   hour: number;
   minute?: number;
@@ -8,7 +7,6 @@ interface Exchange {
 
 const numbers: Record<string, Exchange> = {
   Eden: {
-    title: ['Eden · At the cabin', '伊甸 · 林中小屋'],
     passage: 'Cabin Eden Actions',
     hour: 19,
     prepare() {
@@ -20,7 +18,6 @@ const numbers: Record<string, Exchange> = {
     }
   },
   Gwylan: {
-    title: ['Gwylan · Forest shop', '格威岚 · 森林商店'],
     passage: 'Gwylan Talk Shop',
     hour: 12,
     prepare() {
@@ -31,7 +28,6 @@ const numbers: Record<string, Exchange> = {
     }
   },
   Jordan: {
-    title: ['Jordan · At the temple', '约旦 · 神殿'],
     passage: 'Temple Jordan',
     hour: 10,
     prepare() {
@@ -40,7 +36,6 @@ const numbers: Record<string, Exchange> = {
     }
   },
   River: {
-    title: ['River · Soup kitchen', '瑞沃 · 施粥所'],
     passage: 'Soup Kitchen',
     hour: 18,
     prepare() {
@@ -50,7 +45,6 @@ const numbers: Record<string, Exchange> = {
     }
   },
   Sirris: {
-    title: ['Sirris · Shop shift', '西里斯 · 店里帮工'],
     passage: 'Adult Shop Approach Sirris',
     hour: 17,
     prepare() {
@@ -58,7 +52,6 @@ const numbers: Record<string, Exchange> = {
     }
   },
   Sam: {
-    title: ['Sam · In the park', '萨姆 · 公园'],
     passage: 'Sam Park',
     hour: 6,
     minute: 15,
@@ -68,7 +61,6 @@ const numbers: Record<string, Exchange> = {
     }
   },
   Darryl: {
-    title: ['Darryl · Behind the bar', '达里尔 · 酒吧工作'],
     passage: 'Strip Club Management',
     hour: 20,
     prepare() {
@@ -77,7 +69,6 @@ const numbers: Record<string, Exchange> = {
     }
   },
   Briar: {
-    title: ['Briar · In the office', '布莱尔 · 办公室'],
     passage: "Briar's Office",
     hour: 20,
     prepare() {

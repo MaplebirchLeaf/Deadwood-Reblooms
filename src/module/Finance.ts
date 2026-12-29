@@ -3,7 +3,7 @@ import type { Module } from '@scml-dol-maplebirch/types';
 import Debug from './DeadwoodReblooms/Debug';
 import FinanceDebug from './Finance/Debug';
 import Achievements from './Finance/Achievements';
-import convertFinance from '@/migrations/Finance';
+import convertFinance, { moveCasino } from '@/migrations/Finance';
 import defaults from './Finance/Defaults';
 import Casino, { type CasinoState } from './Finance/Casino';
 import RealEstate, { type RealEstateState } from './Finance/Property/RealEstate';
@@ -235,6 +235,7 @@ export default class Finance implements Module {
 
   public preInit(): void {
     this.core.on(':variable', source => {
+      if (source === 'backComp') moveCasino();
       this.core.utils.fill(V, { Finance: defaults });
       if (source === 'backComp') convertFinance(V.Finance);
       this.market.load();

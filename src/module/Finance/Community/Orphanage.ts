@@ -1,5 +1,4 @@
 import Rent from '../../DeadwoodReblooms/Rent';
-import { earn } from '../Achievements';
 import { orphanage as terms } from '@/module/Finance/Rules';
 import type Finance from '../../Finance';
 
@@ -104,7 +103,7 @@ export default class Orphanage {
       this.finance.core.SugarCube.Wikifier.wikifyEval('<<thuganger -5>>');
       if (V.bailey.rent.confiscation) this.finance.core.SugarCube.Wikifier.wikifyEval('<<run baileyConfiscationRestore()>>');
     }
-    if (state.pc_bought_out && state.robin_bought_out) earn(this.finance.core, 'Deadwood Reblooms Rent Free');
+    if (state.pc_bought_out && state.robin_bought_out) this.finance.core.get('DeadwoodReblooms')!.earn('Deadwood Reblooms Rent Free');
     return true;
   }
 }

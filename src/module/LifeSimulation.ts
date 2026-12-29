@@ -1,8 +1,8 @@
+import convertLifeSimulation from '@/migrations/LifeSimulation';
 import preview from './LifeSimulation/Debug';
 import Debug from './DeadwoodReblooms/Debug';
 import type { Module } from '@scml-dol-maplebirch/types';
 import yaml from '@/assets/State/LifeSimulation.yaml';
-import feats from '@/assets/LifeSimulation/achievements.json';
 import BaileyRent from './LifeSimulation/BaileyRent';
 import School, { type SchoolState } from './LifeSimulation/School';
 import Gym, { type GymState } from './LifeSimulation/Gym';
@@ -51,8 +51,10 @@ class LifeSimulation implements Module {
   public preInit(): void {
     const { state, options } = this.defaults;
     this.core.var.options.define('LifeSimulation', options);
-    this.core.on(':variable', () => this.core.utils.fill(V, { LifeSimulation: state }));
-    for (const { id, ...config } of feats) this.core.tool.patch.feats.add(id, config);
+    this.core.on(':variable', source => {
+      if (source === 'backComp') convertLifeSimulation();
+      this.core.utils.fill(V, { LifeSimulation: state });
+    });
     this.rent.preInit(this.core);
     this.pool_party.preInit();
     this.bodyGrowth.preInit();

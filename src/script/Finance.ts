@@ -15,8 +15,6 @@ export default function Finance(maplebirch: typeof window.maplebirch): void {
   Casino(maplebirch);
   Traits(maplebirch);
   Portraits(maplebirch);
-  maplebirch.tool.addTo('Journal', 'deadwood-reblooms-finance-notes');
-  maplebirch.get('Finance')!.debug.register();
   maplebirch.tool.patch.location.configure('deadwood_reblooms_factory', { folder: 'workshop', ...workshop }, { overwrite: true });
   CompanyAvery(maplebirch);
   CompanyAscension(maplebirch);

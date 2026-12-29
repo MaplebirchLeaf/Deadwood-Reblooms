@@ -1,4 +1,3 @@
-import { earn } from '../Achievements';
 import Finance, { type BankState, type FinanceResult, type SharePledge } from '../../Finance';
 import type { FactoryState } from '../Industry/Industry';
 import terms from './Terms';
@@ -165,7 +164,7 @@ export default class Loan {
 
   private clear(bank: BankState): void {
     if (!bank.loan_debt && !bank.loan_missed_payments && bank.factory_funding && bank.factory_funding.amount >= terms.account_tiers.preferred.loan * 100) {
-      earn(this.finance.core, 'Deadwood Reblooms Good Credit');
+      this.finance.core.get('DeadwoodReblooms')!.earn('Deadwood Reblooms Good Credit');
     }
     bank.factory_funding = null;
     bank.loan_pledge = null;

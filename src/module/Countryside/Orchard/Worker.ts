@@ -6,14 +6,12 @@ interface WorkerReport {
   day: number;
   watered: number;
   fertilised: number;
-  no_fertiliser: boolean;
+  no_fertiliser?: true;
   kept: Partial<Record<OrchardFruit | Berry, number>>;
   irrigation: boolean;
   rain: boolean;
-  off_season: boolean;
-  left_fruit: boolean;
-  delivered?: number;
-  income?: number;
+  off_season?: true;
+  left_fruit?: true;
   renewal_failed?: boolean;
   interrupted?: boolean;
 }
@@ -76,7 +74,6 @@ export default class Worker {
     if (hire) {
       if (this.orchard.core.passage.title !== 'Deadwood Reblooms Orchard Hire' || !this.orchard.available('farm') || !this.orchard.canWork || !this.candidate || !this.affordable) return false;
       worker.hired = true;
-      worker.quit_day = -1;
       worker.quit_name = '';
     } else if (!this.renewable) return false;
     this.orchard.core.SugarCube.Wikifier.wikifyEval(`<<money -${this.wage} 'orchard'>>`);
@@ -107,8 +104,7 @@ export default class Worker {
     if (morning >= worker.paid_until + 7 * 86400) {
       worker.hired = false;
       worker.haul = worker.auto_renew = false;
-      worker.quit_day = day;
-      worker.quit_name = npc.name ?? '';
+      worker.quit_name = npc.name!;
       this.orchard.core.SugarCube.Wikifier.wikifyEval("<<clearNPC 'deadwood_orchard_worker'>>");
       return;
     }
@@ -116,12 +112,9 @@ export default class Worker {
       day,
       watered: 0,
       fertilised: 0,
-      no_fertiliser: false,
       kept: {},
       irrigation: false,
-      rain: false,
-      off_season: false,
-      left_fruit: false
+      rain: false
     };
     if (morning >= worker.paid_until) {
       if (!worker.auto_renew || finance?.payFromBankPennies(this.wage, false, gameDay) !== 'ok') {
@@ -181,12 +174,8 @@ export default class Worker {
     const carrier = worker.haul && this.orchard.carrier;
     if (carrier && finance && V.Finance.bank.debit_card) {
       const delivery = this.orchard.market.haul(gameDay, finance, this.orchard.winery.plan(day, finance));
-      if (delivery) {
-        report.delivered = delivery.amount;
-        report.income = delivery.income;
-        carrier.orchard_deliveries = (carrier.orchard_deliveries ?? 0) + 1;
-      }
-      carrier.orchard_delivery = { day, amount: report.delivered ?? 0, income: report.income ?? 0 };
+      if (delivery) carrier.orchard_deliveries = (carrier.orchard_deliveries ?? 0) + 1;
+      carrier.orchard_delivery = { day, amount: delivery?.amount ?? 0, income: delivery?.income ?? 0 };
     }
     npc.orchard_report = report;
     npc.orchard_shifts = (npc.orchard_shifts ?? 0) + 1;

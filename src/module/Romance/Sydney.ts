@@ -36,7 +36,7 @@ class Sydney {
   }
 
   public get chat(): boolean {
-    return !V.daily.sydney.deadwood_reblooms_chat && this.classmate;
+    return this.classmate && !this.today.science_chat;
   }
 
   private get lunch(): boolean {
@@ -67,16 +67,10 @@ class Sydney {
   }
 
   public get canVisitHalloween(): boolean {
-    return (
-      this.halloweenNight &&
-      this.available &&
-      this.halloween === 'kylar' &&
-      !V.combat &&
-      !V.possessed &&
-      !V.replayScene &&
-      !V.statFreeze &&
-      this.core.npc.Schedule.get('Sydney').current.activity !== 'anguish'
-    );
+    if (!this.halloweenNight || !this.available || V.combat || V.possessed || V.replayScene || V.statFreeze || V.Romance.robin.temple.punish?.joint) return false;
+    if (['sydney', 'rest', 'morning'].includes(this.halloween)) return false;
+    const shift = this.core.npc.Schedule.get('Sydney').current;
+    return shift.location === 'temple' && shift.activity === 'pray';
   }
 
   /** 原版小时劳动共用此条件。共同清扫期间已由该行动结算本人贡献。 */
@@ -121,7 +115,7 @@ class Sydney {
     if (free) {
       if (stay && (stay !== 'chores' || ['temple', 'home'].includes(location))) {
         location = 'temple';
-        if (stay === 'chores' || stay === 'waiting') activity ??= stay === 'chores' && (Time.hour >= 23 || Time.hour < 6) ? 'sleep' : 'pray';
+        if (stay === 'chores') activity ??= Time.hour >= 23 || Time.hour < 6 ? 'sleep' : 'pray';
         else activity = (stay === 'halloween' && this.halloween === 'rest') || stay === 'christmas' ? 'sleep' : 'pray';
       } else if (this.estateVisitActive && ['temple', 'home'].includes(location)) location = 'home';
       else location = this.core.get('Finance')?.realEstate.residents.location('Sydney', location) ?? location;

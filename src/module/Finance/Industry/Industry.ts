@@ -1,4 +1,3 @@
-import { earn } from '../Achievements';
 import { factory } from '../Defaults';
 import { industry as terms, laboratory as laboratoryTerms } from '../Rules';
 import Securities from '../Market/Securities';
@@ -466,7 +465,7 @@ export default class Industry {
     } else {
       state.spent += cost;
       const paid = bill.settle();
-      if (assist && paid > 0) earn(this.finance.core, 'Deadwood Reblooms Covered');
+      if (assist && paid > 0) this.finance.core.get('DeadwoodReblooms')!.earn('Deadwood Reblooms Covered');
       if (issue?.type === 'injury') state.morale = Math.clamp(state.morale + 5, 0, 100);
       state.issue = null;
     }
@@ -586,7 +585,7 @@ export default class Industry {
         state.earned += order.total;
         const paid = (state.paid ??= {});
         paid[order.customer] = (paid[order.customer] ?? 0) + 1;
-        if (Object.hasOwn(this.finance.donations.rules.projects, order.customer)) earn(this.finance.core, 'Deadwood Reblooms Give and Take');
+        if (Object.hasOwn(this.finance.donations.rules.projects, order.customer)) this.finance.core.get('DeadwoodReblooms')!.earn('Deadwood Reblooms Give and Take');
       }
       this.report(state, { day: current, event: order.outcome, amount: order.total, customer: order.customer, ...(insurance_paid > 0 ? { insurance_paid } : {}) });
       this.finance.company.operations.orders.record(state, order, order.outcome === 'default' ? 'unpaid' : 'paid');

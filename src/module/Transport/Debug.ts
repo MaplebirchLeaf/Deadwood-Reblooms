@@ -29,83 +29,11 @@ export default class TransportDebug {
     }
   }
 
-  public register(): void {
-    Debug.register('Transport', {
-      title: ['Transport', '交通'],
-      traits: "<<deadwood-reblooms-debug-transport 'traits'>>",
-      journal: "<<run maplebirch.get('Transport').debug.journal()>>",
-      tests: [
-        ['Buy a bicycle', '购物中心买车', 'bicycle'],
-        ['Buy a motor vehicle', '丰收街车行', 'motors'],
-        ['Driving school', '麋鹿街驾校', 'school'],
-        ...(this.transport.core.get('Equipment') ? [['Phone · Book a taxi', '手机 · 叫车', 'cab']] : []),
-        ['Taxi desk · Register', '出租车 · 司机登记', 'taxi'],
-        ['Taxi shift · Fleet car', '出租车 · 车行配车', 'taxi-fleet'],
-        ['Taxi shift · Midnight', '出租车 · 私家车夜班', 'taxi-night'],
-        ['Driving without a licence · Police check', '无证驾驶 · 警方临检', 'patrol'],
-        ['Driving without a licence · Wanted', '无证驾驶 · 遭到通缉', 'patrol-wanted'],
-        ['Two identical cars', '同款车分开停放', 'cars'],
-        ['Give Robin a lift to school', '开车送罗宾上学', 'ride-school'],
-        ['Pick Robin up on Oxford Street', '牛津街接罗宾放学', 'ride-home'],
-        ['Give Sydney a lift to the temple', '放学送悉尼去神殿', 'ride-temple'],
-        ['Take Robin for a drive', '和罗宾兜风', 'ride-drive'],
-        ['Traffic lights', '兜风 · 路口堵车', 'ride-traffic'],
-        ['Caught in the rain', '兜风 · 雨天会车', 'ride-rain'],
-        ...(this.transport.core.get('Finance')
-          ? [
-              ['Robin and Sydney · Spilt oranges', '罗宾与悉尼 · 路边的橘子', 'ride-pair'],
-              ['Kylar and Sydney · The rear-view mirror', '凯拉尔与悉尼 · 后视镜', 'ride-rivals'],
-              ['Avery · Night drive', '艾弗里 · 夜间兜风', 'ride-night']
-            ]
-          : []),
-        ['Ride across midnight', '骑车跨午夜', 'midnight'],
-        ['Recover a stranded car', '找回抛锚的车', 'recover'],
-        ['Forest trail', '森林骑行', 'forest'],
-        ['Moor track', '骑车进荒原', 'moor'],
-        ['Spilt crates', '山路上的货箱', 'road'],
-        ['Ferry and cabin launch', '栈桥购艇与渡船', 'pier'],
-        ['Night crossing', '小艇夜航', 'launch'],
-        ['Buy a boat', '船行购船', 'boats'],
-        ['Fishing boat and yacht', '海钓船与帆艇', 'fleet-sea'],
-        ['Private liner', '私人邮轮', 'liner'],
-        ['Fish across midnight', '邮轮海钓跨午夜', 'angling'],
-        ['Dining room', '邮轮餐厅', 'dining'],
-        ['Galley', '船上厨房', 'galley'],
-        ['Swimming pool', '邮轮泳池', 'pool'],
-        ['Outer bay · Full cruise', '外湾 · 全航程', 'ship-bay'],
-        ['Outer bay · Dolphins', '外湾 · 海豚', 'ship-dolphins'],
-        ['Sea chart · Return to camp', '海图 · 重返海岛营地', 'ship-chart'],
-        ['Lighthouse · By day', '灯塔 · 白天', 'ship-light'],
-        ['Lighthouse · After prison', '灯塔 · 曾入狱的夜航', 'ship-prison'],
-        ['Storm · Turn back', '暴风雨 · 强制返航', 'ship-storm'],
-        ...(this.transport.core.get('MoreTransformations') ? [['Black ship · Midnight', '黑船 · 午夜目击', 'ship-ghost']] : []),
-        ['Invite guests aboard', '邮轮邀约', 'ship-guests'],
-        ['Robin and Sydney · Meet Zephyr', '罗宾与悉尼 · 遇见泽菲尔', 'ship-duo'],
-        ['Robin and Sydney · Storm', '罗宾与悉尼 · 途中返航', 'ship-duo-storm'],
-        ...(this.transport.core.get('MoreTransformations') ? [['Robin and Sydney · Blood moon', '罗宾与悉尼 · 血月遇船', 'ship-duo-ghost']] : []),
-        ['Zephyr · First sighting', '泽菲尔 · 海上初遇', 'ship-first'],
-        ['Zephyr · Met at the pub', '泽菲尔 · 在走私者酒馆见过', 'ship-pub'],
-        ['Zephyr · Crewmate', '泽菲尔 · 当过船员', 'ship-crew'],
-        ['Zephyr · Midnight', '泽菲尔 · 午夜交会', 'ship-night'],
-        ['Passing freighter', '外湾 · 货轮', 'ship-merchant'],
-        ['Smugglers', '外湾 · 走私艇', 'ship-smuggler'],
-        ...(this.transport.core.get('Countryside')
-          ? [
-              ['Service and sell identical pickups', '同款皮卡 · 载货、维修与转卖', 'fleet'],
-              ['Deliver fruit to the docks', '农场装车送货', 'freight'],
-              ['Damaged fruit', '码头签收 · 部分货损', 'damaged'],
-              ['A ruined load', '码头签收 · 全损', 'ruined']
-            ]
-          : [])
-      ].map(([en, cn, scene]) => [en, cn, `<<deadwood-reblooms-debug-transport '${scene}'>>`])
-    });
-  }
-
   public journal(): void {
     const sample = clone(this.transport.defaults);
     sample.next_id = this.transport.state.next_id;
     sample.boats = { launch: 'Beach', cutter: 'Mer Pier', yacht: 'Mer Pier', liner: {} };
-    Debug.journal('<<deadwood-reblooms-transport-journal>>', { Transport: sample }, () => {
+    Debug.journal('Transport', { Transport: sample }, () => {
       const { garage } = this.transport;
       garage.add('mountain_bicycle', 'forest:5').condition = 87;
       Object.assign(garage.add('pickup', 'harvest'), { condition: 94, fuel: 27.5 });
@@ -353,9 +281,7 @@ export default class TransportDebug {
     const estate = V.Finance.real_estate;
     V.awareness = 400;
     V.awarelevel = 3;
-    V.loveInterest.primary = names[0];
-    V.loveInterest.secondary = names[1] ?? 'None';
-    if (V.loveInterestList) V.loveInterestList = [...names];
+    Debug.partners(...names);
     estate.owned.danube = true;
     estate.residents = { danube: names };
     for (const name of names) {
@@ -387,8 +313,7 @@ export default class TransportDebug {
       }
       V.awareness = 400;
       V.awarelevel = 3;
-      Object.assign(V.loveInterest, { primary: 'Robin', secondary: 'Sydney', tertiary: 'Kylar' });
-      if (V.loveInterestList) V.loveInterestList = names;
+      Debug.partners(...names);
       const romance = core.get('Romance');
       if (romance) V.Romance.robin = clone(romance.defaults.state.robin);
       if (core.get('Finance')) V.Finance.real_estate.outings.plan = null;

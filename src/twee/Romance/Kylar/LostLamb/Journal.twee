@@ -30,7 +30,7 @@
   <<if $statFreeze or $replayScene>><<exit>><</if>>
   <<set _lamb_journal to maplebirch.get('Romance').kylar.lostLamb, _lamb_progress to $Romance.kylar.lost_lamb>>
   <<set _lamb_bishop_known to $kylar.altar.storyStage gte 3 and Boolean($per_npc?.bishop)>>
-  <<set _lamb_talk_pending to !_lamb_progress.talk and !maplebirch.get('Finance')?.realEstate.residents.address('Kylar')>>
+  <<set _lamb_talk_pending to !_lamb_progress.talk>>
   <<set _lamb_remaining to _lamb_talk_pending or C.npc.Sydney.init is 1 and !_lamb_progress.sydney_talk
     or C.npc.Gwylan.init is 1 and !_lamb_progress.gwylan_talk or _lamb_bishop_known and !_lamb_progress.bishop_talk>>
   <<if (_lamb_progress.scene or _lamb_progress.endings.length)
@@ -39,7 +39,11 @@
       <<deadwood-reblooms-note 'The dream was interrupted. Rest in Kylar\'s room to continue.' '那个梦还没有结束。到凯拉尔的房间休息，可以从中断的地方继续。'>>
     <<elseif _lamb_journal.reward>>
       <<if _lamb_talk_pending>>
-        <<deadwood-reblooms-note 'The dream has ended. If it is still on your mind, visit the manor in the evening and speak to Kylar in private.' '那个梦已经结束。若还惦记，傍晚可以回庄园，私下找凯拉尔谈谈。'>>
+        <<if maplebirch.get('Finance')?.realEstate.residents.address('Kylar')>>
+          <<deadwood-reblooms-note 'I could ask Kylar about the dream one evening at home.' '晚上和凯拉尔在家独处时，可以聊聊那个梦。'>>
+        <<else>>
+          <<deadwood-reblooms-note 'I could visit the manor one evening and ask Kylar about the dream.' '傍晚去庄园时，可以和凯拉尔聊聊那个梦。'>>
+        <</if>>
       <</if>>
       <<if C.npc.Sydney.init is 1 and !_lamb_progress.sydney_talk>>
         <<deadwood-reblooms-note 'You remember Sydney\'s knock in the dream. You could ask about it when Sydney is free at the library, shop or temple pews.' '你还记得梦里悉尼敲门的暗号。悉尼在图书馆、商店或神殿长椅有空时，可以问一问。'>>

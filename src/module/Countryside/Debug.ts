@@ -19,21 +19,6 @@ export default class CountrysideDebug {
 
   public constructor(private readonly countryside: Countryside) {}
 
-  public register(): void {
-    Debug.register('Countryside', {
-      title: ['Countryside', '田园纪事'],
-      journal: "<<run maplebirch.get('Countryside').debug.journal()>>",
-      traits: "<<deadwood-reblooms-debug-countryside 'traits'>>",
-      tests: Object.entries(preview.tests)
-        .filter(([id]) => {
-          if (['orchard-week', 'orchard-reply', 'orchard-supply', 'orchard-grill'].includes(id)) return !!this.countryside.core.get('Romance');
-          if (['orchard-morning', 'orchard-vintage', 'orchard-payroll', 'orchard-trapper', 'orchard-funds', 'orchard-deficit'].includes(id)) return !!this.countryside.core.get('Finance');
-          return true;
-        })
-        .map(([id, [en, cn]]) => [en, cn, `<<deadwood-reblooms-debug-countryside '${id}'>>`])
-    });
-  }
-
   public journal(): void {
     const sample = clone(this.countryside.defaults);
     const { orchard } = sample;
@@ -49,7 +34,7 @@ export default class CountrysideDebug {
     orchard.farm_contract = { type: 'apple', amount: 50, price: 30, bond: 150, deadline: Time.days + 3, status: 'pending' };
     sample.cafe_order = { type: 'honey', amount: 40, price: 100, day: Time.days, deadline: Time.days + 4, status: 'pending' };
     sample.apiary = { flowers: true, hives: [{ settled_at: Time.date.timeStamp - 604800, ripe_at: Time.date.timeStamp - 3600 }] };
-    Debug.journal('<<deadwood-reblooms-countryside-journal>>', { Countryside: sample });
+    Debug.journal('Countryside', { Countryside: sample });
   }
 
   public prepare(scene: string, scope = { module: 'Countryside', passages: scenes }): string {

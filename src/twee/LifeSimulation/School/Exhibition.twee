@@ -27,6 +27,9 @@
 
 <<widget 'deadwood-reblooms-history-research'>>
   <<if $location is 'home' and maplebirch.get('LifeSimulation').school.exhibition.stage is 'draft'>>
+    <<if !$LifeSimulation.history_project.ruin>>
+      <<lanSwitch 'You have one lead left in the catalogue. Once the labels are written, it’ll be too late to look for the statuette.' '目录里还有一条线索。展签一写完，就赶不及去湖底找小像了。'>><br>
+    <</if>>
     <<icon 'history-project/curation.png'>><<lanLink ['Prepare the exhibition (1:00)', '准备展览 (1:00)'] 'Deadwood Reblooms History Project Draft'>><<set $LifeSimulation.history_project.companion to maplebirch.get('LifeSimulation').school.exhibition.canJoin(60, 'home')>><<pass 60>><</lanLink>><br>
   <<elseif passage() is 'School Library' and maplebirch.get('LifeSimulation').school.exhibition.stage is 'library'>>
     <<icon 'history-project/compare-sources.png'>><<lanLink ['Research the painting (1:00)', '调查画作 (1:00)'] 'Deadwood Reblooms History Project Archive'>><<set $LifeSimulation.history_project.companion to maplebirch.get('LifeSimulation').school.exhibition.canJoin(60, 'school')>><<pass 60>><</lanLink>><br>
@@ -45,7 +48,7 @@
         <<set $LifeSimulation.history_project.companion to maplebirch.get('LifeSimulation').school.exhibition.canJoin(120, 'away')>><<pass 2 hours>>
       <</lanLink>><br>
     <<elseif _cur_stage is 'late'>>
-      <<assignmenticon>><<lanLink ['Hand in the unfinished project', '交回未完成的课题'] 'Deadwood Reblooms History Project Result'>><<run maplebirch.get('LifeSimulation').school.exhibition.finish('late')>><</lanLink>><br>
+      <<assignmenticon>><<lanLink ['Speak to Winter about the deadline', '向温特说明逾期的事'] 'Deadwood Reblooms History Project Result'>><<run maplebirch.get('LifeSimulation').school.exhibition.finish('late')>><</lanLink>><br>
     <</if>>
   <</if>>
 <</widget>>
@@ -76,7 +79,7 @@
 
 <!-- Kylar 街头事件：在调查期间按条件触发跟踪支线。 -->
 <<widget 'deadwood-reblooms-history-kylar-street-event'>>
-  <<if $bus is 'high' and $exposed lte 0 and maplebirch.get('LifeSimulation').school.exhibition.stage is 'draft' and $LifeSimulation.history_project.kylar isnot 'none' and !$LifeSimulation.history_project.kylar_street and $LifeSimulation.history_project.ruin is 0 and C.npc.Kylar.init is 1 and C.npc.Kylar.state is 'active' and !$kylar.searchingForPc>>
+  <<if $bus is 'high' and $exposed lte 0 and maplebirch.get('LifeSimulation').school.exhibition.stage is 'draft' and !$LifeSimulation.history_project.kylar_visit and $LifeSimulation.history_project.ruin is 0 and C.npc.Kylar.init is 1 and C.npc.Kylar.state is 'active' and !$kylar.searchingForPc>>
     <<addinlineevent 'historyKylar' 1>>
       <<npc Kylar>><<person1>><<deadwood-reblooms-history-kylar>>
     <</addinlineevent>>
@@ -84,7 +87,7 @@
 <</widget>>
 
 <<widget 'deadwood-reblooms-history-kylar'>>
-  <<set _help to $LifeSimulation.history_project.kylar is 'help'>>
+  <<set _help to !$LifeSimulation.history_project.assistant>>
   <<lanSwitch 'A green hood ducks out of sight behind a shop sign. You wait. A moment later Kylar peeps round the other side.' '商店招牌后，一顶绿兜帽缩了回去。你停下来等了一会儿。凯拉尔从另一头探出脑袋。'>><br>
   <<if _help>>
     <<lanSwitch '“I m-made you a copy.” Kylar unrolls a rubbing of an old plaque. “It’s round the back of the temple. Most people walk right past it.”' '“我、我给你拓了一份。”凯拉尔展开一张旧铭牌的拓片。“就在神殿后面。好多人从那儿过，连看都不看一眼。”'>><br>
@@ -94,11 +97,11 @@
     <<lanSwitch 'There’s fresh pencil on the map. Kylar has a grey smudge down the side of one hand.' '地图上的铅笔印还很新。凯拉尔的小指蹭了一道灰。'>>
   <</if>><br><br>
   <<lanLink `_help ? ['Look at the rubbing', '看看拓片'] : ['Look through the folder', '翻开文件夹']` 'Deadwood Reblooms History Project Kylar Notes'>>
-    <<set $LifeSimulation.history_project.kylar_street to true, $LifeSimulation.history_project.kylar_prepared to true>>
-    <<if $LifeSimulation.history_project.kylar is 'help'>><<npcincr Kylar love 2>><<else>><<npcincr Kylar rage 2>><</if>>
+    <<set $LifeSimulation.history_project.kylar_visit to 'checked'>>
+    <<if !$LifeSimulation.history_project.assistant>><<npcincr Kylar love 2>><<else>><<npcincr Kylar rage 2>><</if>>
   <</lanLink>><<if _help>><<gglove 'Kylar'>><<else>><<ggksuspicion>><</if>><br>
   <<lanLink ['Thank Kylar', '向凯拉尔道谢'] 'Deadwood Reblooms History Project Kylar Notes'>>
-    <<set $LifeSimulation.history_project.kylar_street to true>><<npcincr Kylar love 1>>
+    <<set $LifeSimulation.history_project.kylar_visit to 'met'>><<npcincr Kylar love 1>>
   <</lanLink>><<glove 'Kylar'>>
 <</widget>>
 
@@ -187,13 +190,13 @@
 
 :: Deadwood Reblooms History Project Kylar Notes
 <<set $outside to 1, $location to 'town'>><<effects>><<npc Kylar>><<person1>>
-<<if $LifeSimulation.history_project.kylar is 'help'>>
-  <<if $LifeSimulation.history_project.kylar_prepared>>
+<<if !$LifeSimulation.history_project.assistant>>
+  <<if $LifeSimulation.history_project.kylar_visit is 'checked'>>
     <<lanSwitch '“See the little hook on the end?” Kylar traces a letter with a blackened fingertip. There’s a second line below the inscription. Your name, in pencil. “Can I put mine beside it?”' '“看见末尾这个钩了吗？”凯拉尔用蹭黑了的指尖描给你看。铭文底下还有一行铅笔字，是你的名字。“我能把我的也写在旁边吗？”'>>
   <<else>>
     <<lanSwitch '“You’ll keep it? Even after the exhibition?” You fold it carefully and put it in your pocket. “Good.” Kylar falls into step beside you.' '“你会留着吗？展览结束了也留着？”你仔细叠好拓片，收进口袋。“那就好。”凯拉尔跟了上来。'>>
   <</if>>
-<<elseif $LifeSimulation.history_project.kylar_prepared>>
+<<elseif $LifeSimulation.history_project.kylar_visit is 'checked'>>
   <<lanSwitch 'The second page is tucked into the back. You turn the arrow on the map round and write Robin’s name back in.' '第二页被塞到了封底。你把地图上的箭头改回原来的方向，又添上罗宾的名字。'>><br>
   <<lanSwitch '“But I did that bit.” Kylar rubs the pencil off one hand. <span class="red">“What did Robin do?”</span>' '“可这部分是我画的。”凯拉尔使劲擦着手上的铅笔印。<span class="red">“罗宾做了什么？”</span>'>>
 <<else>>

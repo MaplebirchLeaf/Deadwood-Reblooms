@@ -39,7 +39,7 @@ export default class Flock {
     const ids: number[] = [];
     for (const child of this.at('tower')) {
       const dev = child.development;
-      if (dev.stage !== 'Immature' || this.growth.next(child) || dev.activity === 'hunting') continue;
+      if (child.deadwood_reblooms?.stage !== 'Immature' || this.growth.next(child) || dev.activity === 'hunting') continue;
       ids.push(child.childId);
       if (V.bird.upgrades.otherNest > 0) {
         dev.location = 'otherNest';
@@ -54,8 +54,8 @@ export default class Flock {
     dev.activity = 'rest';
     dev.activityDay = Time.days;
     dev.activityHour = Time.hour;
-    delete dev.timer;
-    delete dev.hunt_loot;
+    delete child.deadwood_reblooms.timer;
+    delete child.deadwood_reblooms.hunt_loot;
   }
 
   public beginScene(ids: number[], limit = 3): void {
@@ -77,7 +77,7 @@ export default class Flock {
   }
 
   public needsFood(child: HawkChild): boolean {
-    return (child.development.fed_daily ?? 0) < BIRD_TOWER_MEALS;
+    return (child.deadwood_reblooms?.fed_daily ?? 0) < BIRD_TOWER_MEALS;
   }
 
   public get hungry(): HawkChild[] {
@@ -93,9 +93,10 @@ export default class Flock {
   public eat(child: HawkChild, portion = 1, eating = Time.date): void {
     this.growth.init(child);
     const dev = child.development;
-    const fed = Math.min(BIRD_TOWER_MEALS, dev.fed_daily! + portion);
+    const growth = child.deadwood_reblooms;
+    const fed = Math.min(BIRD_TOWER_MEALS, growth.fed_daily! + portion);
     // 分食累加可能产生浮点误差，整餐份额保持整数。
-    dev.fed_daily = Math.abs(fed - Math.round(fed)) < 1e-9 ? Math.round(fed) : fed;
+    growth.fed_daily = Math.abs(fed - Math.round(fed)) < 1e-9 ? Math.round(fed) : fed;
     dev.activity = 'lurkerEat';
     dev.activityDay = Math.floor((eating.timeStamp - Time.startDate.timeStamp) / TimeConstants.secondsPerDay);
     dev.activityHour = eating.hour;

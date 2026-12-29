@@ -50,6 +50,30 @@
   <</switch>>
 <</widget>>
 
+<<widget 'deadwood-reblooms-lost-lamb-home'>>
+  <<set _lambEntry to maplebirch.get('Romance').kylar.lostLamb>>
+  <<if _lambEntry.talkReady>>
+    <<socialiseicon 'ask'>><<linkreplace `lanSwitch('Tell Kylar about the dream (0:10)', '告诉凯拉尔你梦见了什么 (0:10)')`>>
+      <<deadwood-reblooms-lost-lamb-talk-action 'night'>>
+      <<if $Romance.kylar.lost_lamb.talk is 'night'>>
+        <<lanSwitch '“You heard me?” Kylar looks down at the key. “I thought if I kept still they’d go away.”' '“你听见我了？”凯拉尔低头看着钥匙。“我以为躲着不动，他们就会走。”'>>
+        <<if $Romance.kylar.lost_lamb.talk_vow is 'sealed'>>
+          <<lanSwitch ' “You didn’t tell them where I was, did you?”' '“你没告诉他们我躲在哪儿吧？”'>><<llove 'Kylar'>><<gksuspicion>><<gstress>>
+        <<else>>
+          <<lanSwitch ' “Could we leave the light on tonight?”' '“今晚能不能别关灯？”'>><<glove 'Kylar'>><<lstress>>
+        <</if>><<run updateMoment()>>
+      <</if>>
+    <</linkreplace>><br>
+  <<elseif _lambEntry.recallTalkReady>>
+    <<socialiseicon 'ask'>><<linkreplace `lanSwitch('Ask about Kylar’s parents', '问起凯拉尔的父母')`>>
+      <<if _lambEntry.recallTalkReady>>
+        <<run maplebirch.npc.memory('Kylar').add('deadwood-reblooms:parents')>>
+        <<lanSwitch '“They sent me to bed early that night. Then all the glass started breaking.” Kylar turns the key over. “I hid under the covers. When I got up, they were already like that.”' '“那晚他们很早就催我上床。接着，窗玻璃就碎了。”凯拉尔翻弄着钥匙。“我躲进了被窝。早上起来，他们就已经是那样了。”'>><<run updateMoment()>>
+      <</if>>
+    <</linkreplace>><br>
+  <</if>>
+<</widget>>
+
 <<widget 'deadwood-reblooms-lost-lamb-entry'>>
   <<set _lambEntry to maplebirch.get('Romance').kylar.lostLamb>>
   <<if $Romance.kylar.lost_lamb.endings.includes('main')>>

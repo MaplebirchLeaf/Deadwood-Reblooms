@@ -1,44 +1,6 @@
 import Debug from '../DeadwoodReblooms/Debug';
 
 export default class ResolveDebug {
-  public static register(): void {
-    Debug.register('Resolve', {
-      title: ['Resolve', '意志坚定'],
-      tests: [
-        ['Journal · Food and drink', '日志 · 吃喝与库存', 'journal'],
-        ['Orphanage · Breakfast', '孤儿院 · 早餐', 'breakfast'],
-        ['Canteen · Lunch', '食堂 · 午餐', 'school'],
-        ['Robin · Lemonade', '罗宾 · 柠檬水摊', 'lemonade'],
-        ['Characteristics · Warmed up after a meal', '属性 · 饭后热身', 'stats_warm'],
-        ['Characteristics · Prolonged hunger', '属性 · 长期挨饿', 'stats_hunger'],
-        ['Characteristics · Overtraining', '属性 · 运动过量', 'stats_sore'],
-        ['Swimming lesson · Practice', '游泳课 · 下水练习', 'swim'],
-        ['Sea · Swim past midnight', '海滩 · 跨夜游泳', 'sea'],
-        ['Farm · Feed and till', '农场 · 喂鸡与耕地', 'farm'],
-        ['Farm · Water the fields', '农田 · 浇水', 'fields'],
-        ['Combat · Midnight pursuit', '战斗 · 午夜追逐', 'chase'],
-        ['Well fed · Park run', '吃饱喝足 · 公园跑步', 'nourished'],
-        ['Malnutrition · Breakfast', '营养不良 · 早餐', 'hungry'],
-        ['Indigestion · Rest', '消化不良 · 休息', 'stomach'],
-        ['Overeating · Before midnight', '吃撑 · 跨午夜', 'overeating'],
-        ['Obesity · Park run', '肥胖 · 公园跑步', 'run'],
-        ['Reading nook · Take a nap', '阁楼阅读角 · 小睡', 'nap'],
-        ['Saturday night · Rest and recovery', '周六夜里 · 病中休息', 'rest'],
-        ['Island · Walnuts and sleep', '海岛 · 核桃与过夜', 'island'],
-        ['Bird tower · Lookout and sleep', '巨鹰塔 · 瞭望与过夜', 'tower'],
-        ['Livestock · Morning feed', '牲畜区 · 早晨放牧', 'livestock'],
-        ['Asylum · Breakfast', '精神病院 · 早餐', 'asylum'],
-        ['Cold · Rest overnight', '感冒 · 过夜', 'cold'],
-        ['Fever · Water and sleep', '发烧 · 补水与睡眠', 'fever'],
-        ['Hospital · Cold', '医院 · 感冒', 'clinic_cold'],
-        ['Hospital · Fever and headache overnight', '医院 · 发烧、头痛与跨日', 'clinic_fever'],
-        ['Hospital · Malnutrition', '医院 · 营养不良', 'clinic_food'],
-        ['Hospital · Indigestion', '医院 · 消化不良', 'clinic_stomach'],
-        ['Hospital · Sore muscles', '医院 · 肌肉酸痛', 'clinic_sore']
-      ].map(([en, cn, id]) => [en, cn, `<<deadwood-reblooms-debug-resolve '${id}'>>`])
-    });
-  }
-
   public static prepare(scene: string): string {
     Debug.stop();
     const exercise: Record<string, RegExp> = {

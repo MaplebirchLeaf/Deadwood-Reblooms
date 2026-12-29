@@ -40,11 +40,11 @@ export default function (maplebirch: typeof window.maplebirch) {
   for (const id of breakthroughs.attributes) {
     const { reward } = breakthroughs.progress[id];
     maplebirch.tool.patch.featBoosts.add('deadwood-reblooms-' + id, {
-      name: () => maplebirch.t('deadwood-reblooms:Breakthroughs:traits:' + id + ':name'),
+      name: () => maplebirch.t('deadwood-reblooms:breakthroughs:trait:' + id + ':name'),
       required: [reward],
       cost: 60,
       missing: () => lanSwitch('Unlock this boost by obtaining the "{feat}" feat.', '获得【{feat}】成就后解锁这项加成。').replace('{feat}', setup.feats[reward].title),
-      text: () => maplebirch.t('deadwood-reblooms:Breakthroughs:traits:' + id + ':text'),
+      text: () => maplebirch.t('deadwood-reblooms:breakthroughs:trait:' + id + ':text'),
       upgrade: () => lanSwitch('Start the game with this trait and its attribute limit already broken.', '开局时获得这项特质，并突破对应属性的上限。'),
       effect: `<<set $Breakthroughs.lock.${id} to true, $Breakthroughs.traits.${id} to true>>`
     });

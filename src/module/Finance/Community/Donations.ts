@@ -1,4 +1,3 @@
-import { earn } from '../Achievements';
 import { donations as rules } from '../Rules';
 import Debug from '../../DeadwoodReblooms/Debug';
 import type Finance from '../../Finance';
@@ -136,9 +135,9 @@ export default class Donations {
     donations.total[fund] += amount;
     if (before < goal && donations.total[fund] >= goal) {
       this.delivery(fund).ordered_at = Time.date.timeStamp;
-      if (anonymous && !donations.named[fund]) earn(this.finance.core, 'Deadwood Reblooms Anonymous');
+      if (anonymous && !donations.named[fund]) this.finance.core.get('DeadwoodReblooms')!.earn('Deadwood Reblooms Anonymous');
       if ((fund === 'hospital' || fund === 'orphanage') && donations.total.hospital >= projects.hospital.goal && donations.total.orphanage >= projects.orphanage.goal)
-        earn(this.finance.core, 'Deadwood Reblooms Deep Pockets');
+        this.finance.core.get('DeadwoodReblooms')!.earn('Deadwood Reblooms Deep Pockets');
     }
     if (!anonymous) {
       const tiers = (paid: number) => Math.floor(Math.min(paid, goal) / reputation.step);

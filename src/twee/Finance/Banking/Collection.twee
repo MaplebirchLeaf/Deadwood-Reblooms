@@ -31,7 +31,11 @@
   <<if !$Finance.collection.advance>><<lanSwitch 'There is no outstanding debt.' '你没有待清偿的欠款。'>><br><br><</if>>
   <<getouticon>><<lanLink ['Return', '返回'] 'Deadwood Reblooms Financial Centre'>><</lanLink>><<exit>>
 <</if>>
-<<lanSwitch 'Someone has circled the due date in red. In the margin, in the same ink, is a name you recognise. Bailey.' '催缴单上有个红圈，圈的是还款日。旁边用同一支笔写着一个眼熟的名字。贝利。'>><br><br>
+<<if maplebirch.get('DeadwoodReblooms').rent.evicted>>
+  <<lanSwitch 'The due date is circled in red. Until you settle up, the bank won’t extend you any more credit.' '还款日用红笔圈了起来。欠款还清前，银行不再借钱给你。'>>
+<<else>>
+  <<lanSwitch 'Someone has circled the due date in red. In the margin, in the same ink, is a name you recognise. Bailey.' '催缴单上有个红圈，圈的是还款日。旁边用同一支笔写着一个眼熟的名字。贝利。'>>
+<</if>><br><br>
 <<lanSwitch 'Amount due: ' '应还金额：'>><<deadwood-reblooms-finance-money $Finance.collection.amount>><br>
 <<lanSwitch 'Payment deadline: ' '缴清期限：'>><<deadwood-reblooms-finance-date $Finance.collection.due_day>><br>
 <<if Time.days gte $Finance.collection.due_day>>
@@ -79,7 +83,7 @@
 <<getouticon>><<lanLink ['Return', '返回'] 'Deadwood Reblooms Financial Debt'>><</lanLink>>
 
 :: Deadwood Reblooms Financial Debt Encounter
-<<if $Finance.collection.amount lte 0>>
+<<if $Finance.collection.amount lte 0 or maplebirch.get('DeadwoodReblooms').rent.evicted>>
   <<goto 'High Street'>><<exit>>
 <</if>>
 <<run maplebirch.get('Finance').collection.evade()>>

@@ -1,12 +1,11 @@
 :: Deadwood Reblooms Breakthrough Widgets [widget]
 
 <<widget 'deadwood-reblooms-transformation-traits'>>
-  <<set $_traits to _traitLists[0].traits.deleteWith(trait => trait.transformation)>>
-  <<set $_sex to $player.penisExist and $player.vaginaExist ? 'h' : $player.sex>>
-  <<set $_mark to ({ m: ' (♂)', f: ' (♀)', h: ' (⚥)' })[$_sex] ?? ''>>
+  <<set $_traits to _traitLists[0].traits.deleteWith(trait => 'deadwood_reblooms_form' in trait)>>
   <<for $_trait range $_traits>>
-    <<if $_trait.form and $_trait.has>>
-      <<set $_trait.name to $_trait.name().replace(/\s*\((?:male|female|♂|♀)\)$/, '') + $_mark>>
+    <<if $_trait.deadwood_reblooms_form and $_trait.has>>
+      <<if $_trait.deadwood_reblooms_form is 'demon'>><<set $_trait.text to maplebirch.t('deadwood-reblooms:breakthroughs:trait:demon:text')>><</if>>
+      <<set $_trait.name to $_trait.name().replace(/\s*\((?:male|female|♂|♀)\)$/, '') + '<<deadwood-reblooms-trait-sex>>'>>
     <</if>>
   <</for>>
   <<run _traitLists.splice(1, 0, { title: _args[0], traits: $_traits })>>
@@ -14,8 +13,8 @@
 
 <<widget 'deadwood-reblooms-breakthrough-trait'>>
   <<set $_trait to _args[0], $Breakthroughs.traits[$_trait] to true>>
-  <<set $_name to maplebirch.t('deadwood-reblooms:Breakthroughs:traits:' + $_trait + ':name')>>
-  <span @class="$_trait is 'incorrigible' ? 'silver' : maplebirch.get('Breakthroughs').progress[$_trait].colour"><<= maplebirch.t('deadwood-reblooms:Breakthroughs:traits:unlocked').replace('{name}', $_name)>></span><br>
+  <<set $_name to maplebirch.t('deadwood-reblooms:breakthroughs:trait:' + $_trait + ':name')>>
+  <span @class="$_trait is 'incorrigible' ? 'silver' : maplebirch.get('Breakthroughs').progress[$_trait].colour"><<= maplebirch.t('deadwood-reblooms:breakthroughs:trait:unlocked').replace('{name}', $_name)>></span><br>
 <</widget>>
 
 <!-- 属性突破结算：解锁上限并显示提示。 -->
