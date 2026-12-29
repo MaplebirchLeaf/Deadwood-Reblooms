@@ -53,7 +53,7 @@ export default class TempleDebug {
     duties.duty_day = Math.floor(Time.days);
     duties.rewards.push('echo', 'roots', 'crate');
     duties.case = { id: 'ritual', stage: 'field', clues: ['den-lead'], prepared: true, result: '' };
-    duties.archive.topics.push('deliveries');
+    duties.archive.topics.pushUnique('deliveries');
     duties.bishop = 'accepted';
     duties.manor = 'accepted';
     sample.necklace.known = true;
@@ -195,8 +195,8 @@ export default class TempleDebug {
         return 'Soup Kitchen';
       case 'archive':
         duties.bishop = 'accepted';
-        duties.archive.topics.push('deliveries');
-        duties.rewards.push('crate');
+        duties.archive.topics.pushUnique('deliveries');
+        duties.rewards.pushUnique('crate');
         return 'Temple Scriptorium';
       case 'patrol':
         duties.patrol = { from: 'Temple Cloister', day: this.temple.duties.watchDay ?? Math.floor(Time.days), danger: true, partner: '', stage: 'ready' };
