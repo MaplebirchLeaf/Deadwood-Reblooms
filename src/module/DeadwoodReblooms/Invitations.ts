@@ -57,9 +57,32 @@ export default class Invitations {
     return (V.Finance.real_estate.outings.plan?.name !== 'Robin' || !outings.travelling) && life.free('Robin', minutes);
   }
 
+  public static get kylarBusy(): boolean {
+    const last = V.badEndStats.last();
+    return V.kylar.searchingForPc || V.kylar.stalking.inProgress || (last?.source === 'Kylar Abduction' && !last.trackedEnd);
+  }
+
+  /** 原版接受和拒绝散步都会开启 stockholm，分别按离庄记录判定。 */
+  private static readonly endings: Record<string, string> = {
+    kylarAbductionLeave: 'escape',
+    kylarAbductionRescued: 'rescue',
+    kylarAbductionReleased: 'release',
+    kylarStockholm: 'park',
+    kylarStockholmRefused: 'refuse'
+  };
+
+  public static get kylarAbduction() {
+    const stay = V.badEndStats.findLast((entry: { source: string; trackedEnd?: number }) => entry.source === 'Kylar Abduction' && entry.trackedEnd);
+    if (!stay) return;
+    const ending = this.endings[stay.reasonEnd];
+    const parting = maplebirch.npc.memory('Kylar').recall('deadwood-reblooms:parting');
+    const reply = parting && parting.id === stay.trackedStart ? parting.data : ending;
+    return { at: stay.trackedEnd, ending, reply };
+  }
+
   /** 原版傍晚留空，先让出跟踪、排练和演出的时间。 */
   public static kylarHome(location: string): boolean {
-    if (V.kylar.stalking.inProgress) return false;
+    if (this.kylarBusy) return false;
     if (location === 'manor_bedroom') return true;
     if (location !== 'unknown' || Time.hour < 18) return false;
     const role = V.englishPlayRoles?.Kylar;

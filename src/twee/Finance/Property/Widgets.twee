@@ -94,7 +94,7 @@
   <<set $_invite_name to _args[0]>>
   <<set $_invite_from to _args[1] or $passage>>
   <<set _invite_estate to maplebirch.get('Finance').realEstate>>
-  <<if C.npc[$_invite_name]?.init isnot 1 or !['active', 'rescued'].includes(C.npc[$_invite_name].state)>><<exit>><</if>>
+  <<if !_invite_estate.residents.available($_invite_name)>><<exit>><</if>>
   <<if ['Orphanage Bedroom', 'Robin Room', 'Whitney Home Enter', 'Kylar Library', 'Kylar Courtyard', 'Kylar Park', 'Temple Sydney', 'Library Rental Counter'].includes($passage)>>
     <<deadwood-reblooms-banquet-followup $_invite_name>>
   <</if>>
@@ -136,7 +136,6 @@
   <<set $_invite_passage to $passage>>
   <<set $_in_lesson to ['Maths Lesson', 'English Lesson', 'Science Lesson', 'History Lesson'].includes($_invite_return)>>
   <<set _invite_estate to maplebirch.get('Finance').realEstate, _invite_residents to _invite_estate.residents>>
-  <<set $_invite_profile to _invite_residents.config.town[$_invite_name]>>
   <<set $_invite_message to $Finance.real_estate.household_message, $Finance.real_estate.household_message to null>>
   <<if $_invite_message && $_invite_message.name is $_invite_name>>
     <<switch $_invite_message.result>>
@@ -147,7 +146,10 @@
           <<else>>
             <<lanSwitch '“The old house by the sluice? I know the way. Don’t wait up.” Wren closes a hand over the key. A moment later the hand is empty.' '“水闸边上那栋？路我认得。晚上别等我。”伦恩合手扣住钥匙，再摊开手掌时，钥匙已经不见了。'>>
           <</if>>
-        <<else>><span class='green'><<= lanSwitch($_invite_profile.welcome.EN, $_invite_profile.welcome.CN)>></span><</if>><br><br>
+        <<else>>
+          <<set $_welcome to _invite_residents.welcome($_invite_name)>>
+          <<lanSwitch $_welcome>>
+        <</if>><br><br>
         <<set $_joined_home to _invite_residents.address($_invite_name)>>
         <<if $_joined_home>>
           <<set $_other_residents to _invite_residents.town($_joined_home.id).filter(profile => profile.id !== $_invite_name)>>
@@ -174,9 +176,9 @@
               <<case 'Kylar'>>
                 <<capture $_other_residents>><<language>>
                   <<option 'EN'>>
-                    <<if $_other_residents.some(profile => profile.id === 'Sydney')>>Kylar slips the key into a pocket. "I know which room is mine. You showed me." <<nnpc_He 'Kylar'>> smiles at you, then checks that the key is still there.<<else>>Kylar's smile falters at the other name. "I thought this was for us." You go over the rooms again. Kylar listens, still holding the key.<</if>>
+                    <<if $_other_residents.some(profile => profile.id === 'Sydney')>>Kylar slips the key into a pocket. "I r-remember which room. Sydney knows too, right?" <<nnpc_He 'Kylar'>> smiles at you, then checks that the key is still there.<<else>>Kylar's smile falters at the other name. "I thought this was for us." You go over the rooms again. Kylar listens, still holding the key.<</if>>
                   <<option 'CN'>>
-                    <<if $_other_residents.some(profile => profile.id === 'Sydney')>>凯拉尔把钥匙收进口袋。“我知道住哪间。你给我看过了。”<<nnpc_He 'Kylar'>>朝你笑了，又确认了一下钥匙还在。<<else>>听到另一个名字，凯拉尔的笑容僵了一下。“我以为这是给我们的。”你又说了一遍房间的安排。凯拉尔听着，仍把钥匙攥在手里。<</if>>
+                    <<if $_other_residents.some(profile => profile.id === 'Sydney')>>凯拉尔把钥匙收进口袋。“我、我记得我住哪间。悉尼也知道，对吧？”<<nnpc_He 'Kylar'>>朝你笑了，又确认了一下钥匙还在。<<else>>听到另一个名字，凯拉尔的笑容僵了一下。“我以为这是给我们的。”你又说了一遍房间的安排。凯拉尔听着，仍把钥匙攥在手里。<</if>>
                 <</language>><</capture>><br>
               <<case 'Sydney'>>
                 <<language>>
@@ -323,7 +325,12 @@
               艾弗里毫不犹豫地把钥匙放了回去。“我不会和那种人住在同一处。另找地方吧。”
           <</language>><br><br>
         <</if>>
-      <<case 'left'>><<lanSwitch 'You agree to live apart again.' '你们说好重新分开居住。'>><br><br>
+      <<case 'left'>>
+        <<if $_invite_name is 'Kylar'>>
+          <<lanSwitch '“B-but I can still come round?” Kylar presses the key into your palm. “If you ask me to. I meant if you ask me to.”' '“可、可我还能去看你吧？”凯拉尔把钥匙塞进你手里。“你叫我去的话。我是说，你叫我去的话。”'>>
+        <<else>>
+          <<lanSwitch 'You agree to live apart again.' '你们说好重新分开居住。'>>
+        <</if>><br><br>
     <</switch>>
   <</if>>
   <<if !_invite_residents.partner($_invite_name)>>
@@ -344,7 +351,7 @@
     <</if>>
     <<set $_current_home to _invite_residents.address($_invite_name, true)>>
     <<if $_current_home>>
-      <<lanSwitch 'Living together at ' '同住于'>><<= lanSwitch($_current_home.name.EN, $_current_home.name.CN)>><br>
+      <<lanSwitch 'Living together at ' '同住于'>><span class='green'><<= lanSwitch($_current_home.name.EN, $_current_home.name.CN)>></span><br>
       <<if !$_in_lesson>><<deadwood-reblooms-home-sharing $_invite_name $_current_home.id $_invite_passage $_invite_return>><</if>>
       <<capture $_invite_name $_current_home _invite_residents>>
         <<socialiseicon>><<lanLink ['Discuss living separately', '商量分开居住'] $_invite_passage>>
@@ -370,9 +377,9 @@
         <<case 'Kylar'>>
           <<language>>
             <<option 'EN'>>
-              You ask Kylar whether they would like somewhere to come home to with you.
+              "Would you like to move in with me?" you ask. Kylar stares at you. "C-could you say that again?"
             <<option 'CN'>>
-              你问凯拉尔，愿不愿意和你一起有个回去的地方。
+              “要不要搬来跟我住？”你问。凯拉尔直愣愣地望着你。“你、你能再说一遍吗？”
           <</language>><br><br>
         <<case 'Sydney'>>
           <<language>>

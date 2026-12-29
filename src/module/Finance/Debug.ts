@@ -215,6 +215,27 @@ export default class FinanceDebug {
   public start(test: string): string | undefined {
     Debug.stop();
     if (test.startsWith('sluice-')) return this.sluice(test);
+    if (test === 'kylar-home') {
+      Debug.isolate('Finance', home);
+      Time.setTime(21, 0);
+      const { core, realEstate } = this.finance;
+      core.SugarCube.Wikifier.wikifyEval('<<initnpc Kylar>><<endevent>>');
+      Debug.partners('Kylar');
+      Object.assign(C.npc.Kylar, { state: 'active', love: 70, rage: 15 });
+      V.kylar.romance = true;
+      V.kylar.searchingForPc = V.kylar.stalking.inProgress = false;
+      V.badEndStats = V.badEndStats.filter((entry: { source: string }) => entry.source !== 'Kylar Abduction');
+      core.npc.memory('Kylar').record('deadwood-reblooms:followed', 'Scold', 'preview' + Time.date.timeStamp);
+      V.stress = 0;
+      const estate = (V.Finance.real_estate = structuredClone(defaults.real_estate));
+      estate.owned.high = true;
+      estate.residents.high = ['Kylar'];
+      estate.outings.offer_day = Math.floor(Time.days);
+      estate.life.daily_day = Time.days;
+      estate.life.daily = { property: 'high', kind: 'resident', variant: 0, partner: 'Kylar', role: null, choice: null };
+      realEstate.visit('high');
+      return 'Deadwood Reblooms Property Daily';
+    }
     if (test === 'avery-dinner') return this.dinner();
     if (test === 'casino' || test === 'lounge') {
       Debug.isolate('Casino', /^Deadwood Reblooms (?:Casino .*|Finance (?:Casino|Holdem|Three Card|Blackjack(?: Rules)?))$/);

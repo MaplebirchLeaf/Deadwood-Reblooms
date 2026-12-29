@@ -56,10 +56,11 @@ export default class Residents {
     return this.members(id).flatMap(name => this.config.town[name] ?? []);
   }
 
-  public available(name: string): boolean {
+  public available(name: string, planned = false): boolean {
     const npc = C.npc[name];
     if (npc?.init !== 1 || !['active', 'rescued'].includes(npc.state)) return false;
     if (name === 'Wren') return npc.state === 'active';
+    if (name === 'Kylar') return planned || !Invitations.kylarBusy;
     if (name === 'Robin') return !Rent.admitted && V.robin.punishment.current === 'none' && V.robin.hurt.daysLeft === 0;
     return name !== 'Sydney' || (npc.state === 'active' && V.daily.sydney?.punish !== 1);
   }
@@ -156,7 +157,7 @@ export default class Residents {
   }
 
   public canDiscuss(name: string, id: string): boolean {
-    if (!['Kylar', 'Sydney'].includes(name) || !V.kylar.stockholm || C.npc.Kylar.rage >= 60) return false;
+    if (!['Kylar', 'Sydney'].includes(name) || !this.available(name) || !V.kylar.stockholm || C.npc.Kylar.rage >= 60) return false;
     if (V.combat || V.possessed || V.eventforced || V.statFreeze || V.replayScene || V.frozenValues || V.nextPassage || V.nextPassageCheck) return false;
     const property = this.estate.config(id);
     if (!property || !this.allows(id, name) || property.resident_capacity < 2 || !property.rooms.guest || !this.estate.furniture.doubleBed(id)) return false;
@@ -176,7 +177,7 @@ export default class Residents {
   public offer(name: string, id: string): { result: Invitation; refused_by: string | null } | undefined {
     const home = this.estate.config(id);
     if (!home || !V.Finance?.real_estate || !this.allows(id, name) || !this.partner(name)) return;
-    if (name === 'Wren' && !this.available(name)) return;
+    if ((name === 'Wren' || name === 'Kylar') && !this.available(name)) return;
     const guest = this.config.rural[name];
     const names = this.members(id);
     if (guest && !this.estate.rural.canAsk(guest)) return;
@@ -239,6 +240,13 @@ export default class Residents {
     );
     if (destination) residents[destination.id] = displaced;
     return destination;
+  }
+
+  public welcome(name: string): LocalizedText {
+    const { welcome } = this.config.town[name];
+    if (name !== 'Kylar') return welcome;
+    const past = Invitations.kylarAbduction?.reply ?? this.core.npc.memory(name).recall('deadwood-reblooms:confession')?.data;
+    return typeof past === 'string' ? (welcome.after?.[past] ?? welcome) : welcome;
   }
 
   public activity({ id, activity }: HouseholdProfile): LocalizedText {

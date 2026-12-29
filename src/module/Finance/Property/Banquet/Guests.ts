@@ -77,7 +77,7 @@ export default class Guests {
     if (name === 'Avery') return !V.avery_injury && !['away', 'party', 'party_prepare', 'date'].includes(V.avery_mansion?.schedule) && !['fallen', 'kicked'].includes(V.avery_fate);
     if (name === V.avery_mansion?.guest && ['party_prepare', 'party'].includes(V.avery_mansion.schedule)) return false;
     if (name === 'Remy') return this.finance.core.get('Romance')?.courtship.remy.privateVisit !== false;
-    if (name === 'Kylar') return !V.kylar.stalking.inProgress;
+    if (name === 'Kylar') return !Invitations.kylarBusy;
     if (name === 'Robin' || name === 'Sydney') return this.estate.residents.available(name);
     if (name === 'Leighton') return V.pillory?.tenant?.special?.name !== 'Leighton';
     return true;

@@ -39,7 +39,7 @@ export default class Passengers {
         return !Invitations.sydneyShift;
       }
       case 'Kylar':
-        return !V.kylar.stalking.inProgress && ['park', 'arcade', 'unknown', 'deadwood_reblooms_home'].includes(maplebirch.npc.Schedule.get('Kylar').location);
+        return !Invitations.kylarBusy && ['park', 'arcade', 'unknown', 'deadwood_reblooms_home'].includes(maplebirch.npc.Schedule.get('Kylar').location);
       case 'Whitney':
         if (V.pillory.tenant.special.name === 'Whitney' || V.daily.fishing?.fishingPier?.whitney?.phase === 'bet') return false;
         return end <= 23 * 60 && !isInPark('whitney') && !whitneyHasFriendsOver();

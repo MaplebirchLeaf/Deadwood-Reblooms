@@ -132,7 +132,7 @@ export const kylar: Invitation = {
     if (kylar.valid(key)) return key;
   },
   valid(key) {
-    return key === 'game-' + Time.days && Time.hour < 22 && C.npc.Kylar.love >= 40 && window.isPossibleLoveInterest('Kylar') && !V.kylar.stalking.inProgress && !!maplebirch.get('Romance')?.kylar.game;
+    return key === 'game-' + Time.days && Time.hour < 22 && C.npc.Kylar.love >= 40 && window.isPossibleLoveInterest('Kylar') && !!maplebirch.get('Romance')?.kylar.game;
   },
   call(key) {
     if (Time.hour < 19 || !kylar.valid(key) || nearby('Kylar', 'kylar_manor')) return;

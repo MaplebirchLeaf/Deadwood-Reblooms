@@ -20,6 +20,36 @@ export default function Kylar(maplebirch: typeof window.maplebirch): void {
     match: /^Kylar Stalking Reversal (?:Decline|Beckon Leave|Hide Confront Scold|(?:Beckon|Hide Confront) (?:Praise|Tease(?: Stop)?))$/
   });
 
+  // 告白与巷口的答复没有原版记忆。花园里说过的话随当次绑架走，离庄方式仍读 badEndStats。
+  const replies: Record<string, string> = {
+    'Kylar Orphanage Cuddle Berate': 'Berate',
+    'Kylar Orphanage Cuddle Ignore': 'Ignore',
+    'Kylar Orphanage Cuddle Kiss': 'Kiss',
+    'Street Kylar Refuse': 'Refuse',
+    'Street Kylar Refuse 2': 'Knife',
+    'Street Kylar Forgive': 'Forgive',
+    'Street Kylar Punish': 'Punish',
+    'Kylar Abduction Free Reassure': 'Reassure',
+    'Kylar Abduction Free Rescue Reassure': 'Reassure',
+    'Kylar Abduction Free Mock': 'Mock',
+    'Kylar Abduction Free Rescue Mock': 'Mock'
+  };
+  maplebirch.dynamic.State.add('append', ':deadwood-reblooms-kylar-replies', {
+    extra: { passage: Object.keys(replies) },
+    cond: () => !V.replayScene && !V.statFreeze && !V.frozenValues && !V.nextPassage && !V.nextPassageCheck,
+    action: () => {
+      const passage = maplebirch.SugarCube.State.passage;
+      const memory = maplebirch.npc.memory('Kylar');
+      if (passage.startsWith('Kylar Abduction')) {
+        const stay = V.badEndStats.last();
+        if (stay?.source === 'Kylar Abduction' && !stay.trackedEnd) memory.record('deadwood-reblooms:parting', replies[passage], stay.trackedStart);
+      } else {
+        const key = passage.startsWith('Street') ? 'deadwood-reblooms:alley' : 'deadwood-reblooms:confession';
+        memory.record(key, replies[passage], passage + Time.date.timeStamp);
+      }
+    }
+  });
+
   maplebirch.tool.inject({
     widgetPassage: {
       'Widgets Wardrobe': [

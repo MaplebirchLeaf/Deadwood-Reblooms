@@ -29,6 +29,42 @@ class Kylar {
     return C.npc.Kylar.state === 'active' && !this.core.get('Finance')?.realEstate.residents.address('Kylar');
   }
 
+  public get past() {
+    return Invitations.kylarAbduction?.ending ?? '';
+  }
+
+  public get busy(): boolean {
+    return Invitations.kylarBusy;
+  }
+
+  /** 只提最近一次当面交涉。原版语文课也会开启恋人栏，不能当成玩家回过告白。 */
+  public school(): string {
+    if (V.replayScene || V.statFreeze || V.frozenValues) return '';
+    const memory = this.core.npc.memory('Kylar');
+    const talk = memory.recall('deadwood-reblooms:schoolWalk');
+    if (talk?.at === Time.date.timeStamp) return talk.data as string;
+    const street = memory.recall('deadwood-reblooms:followed');
+    const alley = memory.recall('deadwood-reblooms:alley');
+    const confession = memory.recall('deadwood-reblooms:confession');
+    const stay = Invitations.kylarAbduction;
+    const latest = Math.max(street?.at ?? 0, alley?.at ?? 0, confession?.at ?? 0, stay?.at ?? 0);
+    if (latest && latest > (talk?.at ?? 0)) {
+      let reply: unknown;
+      if (confession?.at === latest) {
+        reply = confession.data;
+        if (reply === 'Kiss') {
+          if (stay && ['escape', 'rescue', 'release'].includes(stay.ending)) reply = 'Return';
+          else if (street?.data === 'Scold' || alley) reply = 'Together';
+          else if (confession.count > 1) reply = 'Again';
+        }
+      } else if (stay?.at === latest) {
+        reply = stay.reply;
+      } else reply = alley?.at === latest ? alley.data : street?.data;
+      if (typeof reply === 'string' && reply && memory.record('deadwood-reblooms:schoolWalk', reply, latest)) return reply;
+    }
+    return V.kylar.owlCamera === 'offered' && memory.record('deadwood-reblooms:schoolWalk', 'Box', 'box') ? 'Box' : '';
+  }
+
   public get atManor(): boolean {
     return this.available && Invitations.kylarHome(this.core.npc.Schedule.get('Kylar').location);
   }
@@ -50,7 +86,7 @@ class Kylar {
   }
 
   public get canGarden(): boolean {
-    return this.available && maplebirch.npc.memory('Kylar').has('deadwood-reblooms:stay') && window.isLoveInterest('Kylar') && !Time.schoolTime && Time.hour >= 8 && Time.hour < 9;
+    return this.available && !this.busy && maplebirch.npc.memory('Kylar').has('deadwood-reblooms:stay') && window.isLoveInterest('Kylar') && !Time.schoolTime && Time.hour >= 8 && Time.hour < 9;
   }
 
   public openWardrobe(): void {

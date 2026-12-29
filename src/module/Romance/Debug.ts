@@ -35,6 +35,10 @@ function clock(scene: string, time: number) {
       'kylarSchool',
       'kylarWords',
       'kylarScold',
+      'kylarReturn',
+      'kylarRescue',
+      'kylarConfession',
+      'kylarTogether',
       'kylarBox',
       'whitneySchool',
       'whitneyAftercare',
@@ -372,16 +376,25 @@ function robin(scene: string, target: string) {
 
 function manor(scene: string, target: string) {
   Object.assign(C.npc.Kylar, { love: 80, lust: 60, rage: 10 });
-  V.kylar.romance = true;
+  V.kylar.searchingForPc = V.kylar.stalking.inProgress = false;
+  V.badEndStats = V.badEndStats.filter((entry: { source: string }) => entry.source !== 'Kylar Abduction');
+  V.kylar.romance = !['kylarEscape', 'kylarReturn', 'kylarRescue', 'kylarConfession'].includes(scene);
+  if (!V.kylar.romance) partners();
   V.location = 'kylar_manor';
   V.kylar.altar.storyStage = 3;
   Memories.Kylar.add('pcSleptAtManor');
   const memory = maplebirch.npc.memory('Kylar');
-  memory.delete('deadwood-reblooms:schoolWalk');
-  memory.delete('deadwood-reblooms:followed');
-  if (scene === 'kylarInvite' || scene === 'kylarStalk' || scene === 'kylarConfront') memory.delete('deadwood-reblooms:stay');
+  for (const key of ['schoolWalk', 'followed', 'alley', 'parting', 'confession']) memory.delete('deadwood-reblooms:' + key);
+  if (target === 'Kylar School' || scene === 'kylarEscape') {
+    Memories.Kylar.delete('pcSleptAtManor');
+    memory.delete('deadwood-reblooms:stay');
+    V.kylar.stockholm = false;
+  } else if (scene === 'kylarInvite' || scene === 'kylarStalk' || scene === 'kylarConfront') memory.delete('deadwood-reblooms:stay');
   else memory.add('deadwood-reblooms:stay');
-  if (scene === 'kylarStalk' || scene === 'kylarConfront') {
+  if (scene === 'kylarEscape') {
+    V.location = 'kylar_manor';
+    maplebirch.SugarCube.Wikifier.wikifyEval('<<badEndTracking "Kylar Abduction" { reason: "kylarAbduction" }>>');
+  } else if (scene === 'kylarStalk' || scene === 'kylarConfront') {
     V.location = 'town';
     V.bus = 'domus';
     V.outside = 1;
@@ -430,6 +443,17 @@ function manor(scene: string, target: string) {
     V.schoolstate = 'lunch';
     V.daily.school.lunchEaten = 1;
     V.bus = maplebirch.npc.Schedule.get('Kylar').location === 'library' ? 'schoollibrary' : 'school';
+    V.location = 'school';
+    if (['kylarReturn', 'kylarRescue', 'kylarTogether'].includes(scene)) {
+      V.badEndStats.push({
+        source: 'Kylar Abduction',
+        reasonStart: 'kylarAbduction',
+        trackedStart: Time.date.timeStamp - 10 * TimeConstants.secondsPerDay,
+        trackedEnd: Time.date.timeStamp - 9 * TimeConstants.secondsPerDay,
+        reasonEnd: scene === 'kylarRescue' ? 'kylarAbductionRescued' : 'kylarAbductionLeave'
+      });
+    }
+    if (scene === 'kylarConfession' || scene === 'kylarTogether') memory.record('deadwood-reblooms:confession', scene === 'kylarTogether' ? 'Kiss' : 'Ignore');
     if (scene === 'kylarBox') V.kylar.owlCamera = 'offered';
     else delete V.kylar.owlCamera;
     if (scene === 'kylarScold') memory.record('deadwood-reblooms:followed', 'Scold', 'preview' + Time.date.timeStamp);
@@ -620,6 +644,8 @@ export default function preview(scene: string): string | undefined {
     'attendant',
     'sydney_templeWork'
   ];
+  if (kylar) keys.push('badEndStats');
+  if (scene === 'kylarEscape') keys.push('feats', 'clothes', 'eventskip', 'currentLoveInterest');
   if (scene === 'rentNote') keys.push('currentLoveInterest', 'arousal', 'trackedArousal', 'trauma', 'traumagain', 'sexStats', 'handholding', 'stressgain');
   if (scene === 'kylarStalk' || scene === 'kylarConfront')
     keys.push('molestationstart', 'stalk', 'stalk_end', 'feetuse', 'position', 'combatgoal', 'combat', 'enemyanger', 'feats', 'trauma', 'traumagain', 'stressgain');

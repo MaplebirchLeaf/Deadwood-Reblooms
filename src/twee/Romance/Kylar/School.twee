@@ -2,7 +2,7 @@
 <!-- 只追加到原版闲聊菜单。课间位置、排练和离校时间沿用原版日程，不另建日程。 -->
 <<widget 'deadwood-reblooms-kylar-school-ready'>><<silently>>
   <<set _kylar_school_ready to !!maplebirch.get('Romance')?.kylar and C.npc.Kylar.init is 1
-    and C.npc.Kylar.state is 'active' and Time.schoolDay and $location is 'school'
+    and C.npc.Kylar.state is 'active' and !maplebirch.get('Romance').kylar.busy and Time.schoolDay and $location is 'school'
     and ((Time.hour is 12 and Time.minute lt (_args[0] ? 60 : 50)) or (Time.hour gte 15 and Time.hour * 60 + Time.minute lt 17 * 60 - (_args[0] ? 0 : 10)))
     and maplebirch.npc.Schedule.get('Kylar').location is ($bus is 'schoollibrary' ? 'library' : 'rear_courtyard') and $exposed lte 0
     and !$daily.kylar.deadwood_reblooms_study and !$nextPassage and !$nextPassageCheck and !$combat
@@ -39,21 +39,9 @@
 <<if $nextPassage or $nextPassageCheck or $combat>><<exit>><</if>>
 <<set _area to $bus is 'schoollibrary' ? 'library' : 'rear_courtyard'>>
 <<set $outside to _area is 'rear_courtyard' ? 1 : 0>>
-<<if $daily.kylar.deadwood_reblooms_study and maplebirch.npc.Schedule.get('Kylar').location is _area and C.npc.Kylar.init is 1 and C.npc.Kylar.state is 'active'>>
+<<if $daily.kylar.deadwood_reblooms_study and maplebirch.npc.Schedule.get('Kylar').location is _area and C.npc.Kylar.init is 1 and C.npc.Kylar.state is 'active' and !maplebirch.get('Romance').kylar.busy>>
   <<npc Kylar>><<person1>>
-  <<set _memory to maplebirch.npc.memory('Kylar')>>
-  <<set _street to _memory.recall('deadwood-reblooms:followed')>>
-  <<set _reply to ''>>
-  <<if !$replayScene and !$statFreeze and !$frozenValues>>
-    <<set _talk to _memory.recall('deadwood-reblooms:schoolWalk')>>
-    <<if _talk?.at is Time.date.timeStamp>>
-      <<set _reply to _talk.data>>
-    <<elseif _street and _memory.recent('deadwood-reblooms:followed', 7 * 86400) and _memory.record('deadwood-reblooms:schoolWalk', _street.data, _street.id)>>
-      <<set _reply to _street.data>>
-    <<elseif $kylar.owlCamera is 'offered' and _memory.record('deadwood-reblooms:schoolWalk', 'Box', 'box')>>
-      <<set _reply to 'Box'>>
-    <</if>>
-  <</if>>
+  <<set _reply to maplebirch.get('Romance').kylar.school()>>
   <<language>>
     <<option 'EN'>>
       <<if $daily.kylar.deadwood_reblooms_study is 'notes'>>
@@ -102,10 +90,42 @@
     <<option 'EN'>>
       <<if _reply>><br><br>
         <<switch _reply>>
+          <<case 'Refuse'>>
+            “I know you didn’t want to go down that alley.” Kylar rubs an ink stain on <<his>> finger. “If I’d asked you somewhere nice, w-would you have said yes?”
+          <<case 'Knife'>>
+            Kylar catches you looking at <<his>> pocket. “I p-put it away. You saw me put it away.”
+          <<case 'Forgive'>>
+            “You put your arms round me,” Kylar whispers. “Even after the knife.”<br>“I wanted you to put it away.”<br>“I did. <span class="purple">Then you held me.</span>”
+          <<case 'Punish'>>
+            Kylar rubs a scuff on the toe of <<his>> shoe against the floor. “You didn’t even look back. I stayed there for ages in case you did.”
+          <<case 'Berate'>>
+            “I d-did mean it,” Kylar blurts out. “In your room. I didn’t mean to say it out loud, but I meant it.”
+          <<case 'Ignore'>>
+            “Did you hear me? In your room, I mean.” <<He>> waits a moment, then bends over the book again. “I can say it louder.”
+          <<case 'Kiss'>>
+            “Say it again.” Kylar leans close. “Like you did in your room. J-just once. I want to hear it when we’re here too.”
+          <<case 'Again'>>
+            “I’d worked out what to say if you didn’t love me back.” <<He>> turns the page. <span class="teal">“I’m glad I didn’t get to say it.”</span>
+          <<case 'Together'>>
+            “Can I walk with you after school?” Kylar asks. “I know what you said in your room. I just... I want them to see.” <<He>> glances at the other pupils. “All of them.”
+          <<case 'Return'>>
+            “I keep thinking about when you told me you loved me,” Kylar says. “I wish you’d said it at the house.”<br>“You’d tied me to a chair.”<br>Kylar goes very quiet. <span class="purple">“Would you have meant it then?”</span>
+          <<case 'Reassure'>>
+            “You said you’d see me at school.” Kylar touches the tip of <<his>> nose. “I thought you were just saying that to stop me crying.”
+          <<case 'Mock'>>
+            “I remember what you said in the garden.” Kylar draws <<his>> hands back into <<his>> sleeves. <<if kylarStatus('Rage')>>“D-did somebody tell you to say that? Who?”<<else>>“I didn’t think you’d sit with me again.”<</if>>
+          <<case 'escape'>>
+            “I’ve dug it up,” Kylar mutters. “That loose stone by the gate.”<br>“How’s your leg?”<br>“Fine. <span class="purple">I’d have caught up with you if I hadn’t tripped.</span>”
+          <<case 'rescue'>>
+            “Bailey can’t keep us apart at school.” Kylar edges closer. “I could’ve got away. I didn’t want you to see me hurt <<nnpc_him 'Bailey'>>.”
+          <<case 'release'>>
+            “I watched you go,” Kylar says. “I was going to call you back.”<br>“I saw you shut the door.”<br>“I had to. I was going to call you back.”
+          <<case 'refuse'>>
+            “We could just walk to the gate,” Kylar says. “The school gate, I mean. Y-you didn’t want to go anywhere with me last time.”
+          <<case 'park'>>
+            “D’you think anyone from school heard me? When I climbed up on that statue?” Kylar grins. “I hope they did.”
           <<case 'Box'>>
-            Kylar draws a little bow in the margin. "Was it the wrapping?"<br>
-            "I said I didn’t want the box."<br>
-            "I know." <<He>> colours in one loop, then the other. "I thought it might be easier if I wasn’t there when you opened it."
+            “You didn’t even look inside,” Kylar says. “How did you know you wouldn’t like it?”
           <<case 'Scold'>>
             "I ran all the way to the corner," Kylar whispers. "Y-you saw me go."<br>
             "I told you to stop following me," you remind <<him>>.<br>
@@ -127,10 +147,42 @@
     <<option 'CN'>>
       <<if _reply>><br><br>
         <<switch _reply>>
+          <<case 'Refuse'>>
+            “我知道你不想去那条巷子。”凯拉尔搓着指头上的墨渍。“那我、我要是挑个好点的地方，你会答应吗？”
+          <<case 'Knife'>>
+            凯拉尔顺着你的视线低头看了看口袋。“我、我把刀收起来了。你看见我收起来了。”
+          <<case 'Forgive'>>
+            “那天我都掏刀了，你还抱了我。”凯拉尔小声说。<br>“我只想让你把刀收起来。”<br>“我收了呀。<span class="purple">收了以后你才抱的我。</span>”
+          <<case 'Punish'>>
+            凯拉尔拿鞋尖蹭着地。“你一直没回头。我在那儿等了好久。我怕你回头找我的时候，我已经走了。”
+          <<case 'Berate'>>
+            “我、我是认真的。”凯拉尔突然开口。“在你房里说的那句。我没想说出声，可我真是那么想的。”
+          <<case 'Ignore'>>
+            “在你房里那会儿，你听见了吗？”凯拉尔等了一会儿，又趴回书上。“我可以说大声点。”
+          <<case 'Kiss'>>
+            “再说一遍。”凯拉尔凑了过来。“就、就你在房里跟我说的那句。在学校我也想听。”
+          <<case 'Again'>>
+            “你要是还不喜欢我，我连该怎么回你都想好了。”凯拉尔翻过一页，<span class="teal">“还好没用上。”</span>
+          <<case 'Together'>>
+            “放学能一起走吗？你在房里跟我说的那些话，我、我都记得。我就是想让他们看看。”凯拉尔瞥了一眼旁边的同学。“让他们都看看。”
+          <<case 'Return'>>
+            “你说你爱我。那天在我家，你要是也这么说就好了。”<br>“那时候你把我绑在椅子上。”<br>凯拉尔半天没出声。<span class="purple">“那……那时候说的话，也会是真心的吗？”</span>
+          <<case 'Reassure'>>
+            “你说过学校见的。”凯拉尔摸了摸鼻尖。“我还以为你是哄我别哭，才那么说的。”
+          <<case 'Mock'>>
+            “在花园里，你说过什么我还记得。”凯拉尔把手缩进袖子里。<<if kylarStatus('Rage')>>“是、是谁教你这么说的？谁？”<<else>>“我以为你再也不肯挨着我坐了。”<</if>>
+          <<case 'escape'>>
+            “我把它挖出来了。”凯拉尔嘟囔着。“门口那块松了的石头。”<br>“你的腿怎么样了？”<br>“好了。<span class="purple">要不是绊了那一下，我能追上你的。</span>”
+          <<case 'rescue'>>
+            “贝利总管不到学校里来吧。”凯拉尔往你身边挪了挪。“那天我能挣开的。我、我怕你看到我打<<nnpc_him 'Bailey'>>。”
+          <<case 'release'>>
+            “我看着你走的。差一点就叫住你了。”<br>“我看见你把门关上了。”<br>“再不关上，我就真要叫你回来了。”
+          <<case 'refuse'>>
+            “一起走到大门口就行。”凯拉尔说。“我、我是说校门口。上次在我家，你哪儿都不肯跟我去。”
+          <<case 'park'>>
+            “你说那天我爬到雕像上喊的时候，有没有同学听见啊？”凯拉尔咧嘴一笑。“最好听见了。”
           <<case 'Box'>>
-            凯拉尔在页边画了个蝴蝶结。“是、是包装不好看吗？”<br>
-            “我说过我不要那个盒子。”<br>
-            “我知道。”<<He>>把蝴蝶结左右两边都涂黑了。“要是我不在旁边看着，你会不会就肯拆了？”
+            “你连盒子都没打开。”凯拉尔说。“怎么就知道自己不喜欢？”
           <<case 'Scold'>>
             “那天我一口气跑到了街角。”凯拉尔压低了声音。“你、你也看见我跑了呀。”<br>
             “我说的是别跟着我。”你提醒<<him>>。<br>
@@ -163,7 +215,7 @@
 <<if $nextPassage or $nextPassageCheck or $combat>><<exit>><</if>>
 <<set _area to $bus is 'schoollibrary' ? 'library' : 'rear_courtyard'>>
 <<set $outside to _area is 'rear_courtyard' ? 1 : 0>>
-<<if !$daily.kylar.deadwood_reblooms_study or maplebirch.npc.Schedule.get('Kylar').location isnot _area or C.npc.Kylar.init isnot 1 or C.npc.Kylar.state isnot 'active' or !isLoveInterest('Kylar') or !hasSexStat('exhibitionism', 2)>>
+<<if !$daily.kylar.deadwood_reblooms_study or maplebirch.npc.Schedule.get('Kylar').location isnot _area or C.npc.Kylar.init isnot 1 or C.npc.Kylar.state isnot 'active' or maplebirch.get('Romance').kylar.busy or !isLoveInterest('Kylar') or !hasSexStat('exhibitionism', 2)>>
   <<lanSwitch 'Kylar has put <<nnpc_his Kylar>> books away. It is time to go.' '凯拉尔已经收起课本。该走了。'>><br><br><<kylarOptionsLeave>>
 <<else>>
   <<npc Kylar>><<person1>>

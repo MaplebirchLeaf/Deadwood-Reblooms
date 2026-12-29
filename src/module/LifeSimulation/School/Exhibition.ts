@@ -59,7 +59,7 @@ export default class Exhibition {
 
   public get kylar(): boolean {
     if (maplebirch.get('LifeSimulation')!.testing) return true;
-    if (C.npc.Kylar.init !== 1 || C.npc.Kylar.state !== 'active' || V.kylar.searchingForPc || V.kylar.stalking.inProgress || Time.schoolTime) return false;
+    if (C.npc.Kylar.init !== 1 || C.npc.Kylar.state !== 'active' || Invitations.kylarBusy || Time.schoolTime) return false;
     return ['unknown', 'park', 'arcade'].includes(maplebirch.npc.Schedule.get('Kylar').location);
   }
 

@@ -1,3 +1,4 @@
+import Invitations from '@/module/DeadwoodReblooms/Invitations';
 import { partner } from '@/module/Equipment/Phone/Outings';
 import type { Contact } from '@/module/Equipment/Phone/Contacts';
 import type Phone from '@/module/Equipment/Phone';
@@ -180,12 +181,12 @@ export default function Personal(core: typeof maplebirch, phone: Phone): void {
       name: '凯拉尔',
       questions: ['manor', 'save', 'chat', 'flirt'],
       known: { flirt: () => partner('Kylar') && C.npc.Kylar.love >= 40, manor: () => Memories.Kylar.has('pcSleptAtManor'), save: () => !!romance && V.Romance.kylar.game_day >= 0 },
-      present: () => V.bus === 'kylarmanor' && available('Kylar') && window.isLoveInterest('Kylar'),
+      present: () => V.bus === 'kylarmanor' && !Invitations.kylarBusy && available('Kylar') && window.isLoveInterest('Kylar'),
       reply: topic => {
         if (!available('Kylar') || !free()) return;
         const { location: place, activity } = core.npc.Schedule.get('Kylar').current;
         if (activity === 'rehearsal' || activity === 'dual_rehearsal') return;
-        if (V.kylar.stalking.inProgress) return 'hush';
+        if (Invitations.kylarBusy) return V.kylar.stalking.inProgress && !V.kylar.searchingForPc ? 'hush' : undefined;
         if (!topic) return 'greeting';
         if (topic === 'flirt') return C.npc.Kylar.rage >= 50 ? 'alone' : 'dream';
         if (topic === 'manor') return (romance?.kylar.atManor ?? place === 'manor_bedroom') ? 'home' : 'away';

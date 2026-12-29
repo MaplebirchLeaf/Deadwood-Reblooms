@@ -1,3 +1,4 @@
+import Invitations from '@/module/DeadwoodReblooms/Invitations';
 const companions = ['Robin', 'Whitney', 'Kylar', 'Sydney'] as const;
 type PoolPartyCompanion = (typeof companions)[number];
 
@@ -32,7 +33,7 @@ export default class PoolParty {
         return robin ? robin.available && !robin.schedule.temple() : V.robin.punishment.current === 'none' && V.robin.hurt.daysLeft === 0;
       }
       case 'Kylar':
-        return npc.state === 'active' && !V.kylar.searchingForPc && !V.kylar.stalking.inProgress;
+        return npc.state === 'active' && !Invitations.kylarBusy;
       case 'Sydney': {
         const sydney = this.core.get('Romance')?.sydney;
         return V.daily.sydney.punish !== 1 && !sydney?.templeStay && !sydney?.estateVisitActive;

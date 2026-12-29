@@ -16,7 +16,7 @@ interface Activity {
 export interface HouseholdProfile {
   id: string;
   homes?: string[];
-  welcome: LocalizedText;
+  welcome: LocalizedText & { after?: Record<string, LocalizedText> };
   evening: LocalizedText;
   activity: Activity;
 }
