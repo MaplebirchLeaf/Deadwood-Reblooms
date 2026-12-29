@@ -37,6 +37,9 @@ function clock(scene: string, time: number) {
       'kylarBox',
       'whitneySchool',
       'whitneyAftercare',
+      'whitneyTurf',
+      'whitneyBikes',
+      'whitneySide',
       'lambSydney'
     ].includes(scene);
     const weekday = scene.startsWith('whitney') && !school ? 2 : school ? 3 : ['mass', 'vigil', 'strial'].includes(scene) ? 1 : scene === 'after' ? 2 : 7;
@@ -421,7 +424,7 @@ function manor(scene: string, target: string) {
 }
 
 function whitney(scene: string) {
-  Object.assign(C.npc.Whitney, { love: 90, dom: 35, lust: 60 });
+  Object.assign(C.npc.Whitney, { love: scene === 'whitneySide' ? 25 : 24, dom: 15, lust: 60 });
   V.whitneyromance = 1;
   V.location = 'flats';
   delete V.whitneyReunionScene;
@@ -438,8 +441,15 @@ function whitney(scene: string) {
     V.skulduggery = 1000;
   } else {
     maplebirch.npc.memory('Whitney').add('deadwood-reblooms:rescued');
-    if (scene !== 'whitneyAftercare') V.Romance.whitney.aftercare_day = Time.days - 1;
-    V.schoolstate = 'lunch';
+    const stage = ['whitneyAftercare', 'whitneyTurf', 'whitneyBikes', 'whitneySide'].indexOf(scene);
+    if (stage >= 0) {
+      Object.assign(V.Romance.whitney, {
+        arc_stage: stage,
+        arc_day: stage ? Time.days - 1 : -1,
+        turf_choice: stage >= 2 ? 'fight' : ''
+      });
+    }
+    V.schoolstate = stage >= 2 ? 'afternoon' : 'lunch';
     delete V.daily.whitney.deadwood_reblooms_ball;
   }
 }
@@ -455,7 +465,7 @@ export default function preview(scene: string): string | undefined {
     robin.temple.secret.stage = 'travelling';
     sydney.dorm = 'invited';
     Object.assign(sydney.estate, { access: 'invited', visit_day: Time.days + 1, visit_change: { from: Time.days, to: Time.days + 1, status: 'accepted' } });
-    whitney.aftercare_day = whitney.pier_day = Time.days;
+    whitney.arc_day = whitney.pier_day = Time.days;
     Object.assign(kylar.lost_lamb, { endings: ['stay', 'verdict', 'main'], date: new DateTime(Time.startDate.year, 9, 3).timeStamp, note: 'stay-rain-hub', doubt: 15, notice: 5 });
     // 直接提供一条已存在的记忆，预览期间不触发 :npcMemory。
     const at = Time.date.timeStamp;

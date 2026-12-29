@@ -1,5 +1,7 @@
 export interface WhitneyState {
-  aftercare_day: number;
+  arc_stage: number;
+  turf_choice: '' | 'speak' | 'fight' | 'watch';
+  arc_day: number;
   pier_day: number;
   music_day: number;
   park_day: number;
@@ -34,10 +36,12 @@ class Whitney {
     return this.ready && V.whitneyromance === 1 && V.location === 'flats' && (Time.dayState === 'dawn' || Time.dayState === 'day') && !whitneyHasFriendsOver();
   }
 
-  public reunite(): void {
-    if (V.Romance.whitney.aftercare_day < 0) return;
-    const memory = maplebirch.npc.memory('Whitney');
-    if (memory.has('deadwood-reblooms:rescued')) memory.add('deadwood-reblooms:reunited');
+  public get sheds(): boolean {
+    if (!this.ready || !Time.schoolDay || V.schoolstate !== 'afternoon' || V.location !== 'school' || !V.outside || V.exposed > 0 || V.whitneyReunionScene !== undefined) return false;
+    const { arc_stage, arc_day } = V.Romance.whitney;
+    if (Time.hour >= 17 || (Time.hour === 16 && Time.minute >= 55) || isInPark('whitney')) return false;
+    if (arc_stage === 2) return Time.hour >= 16 || Weather.precipitation === 'rain';
+    return arc_stage === 3 && arc_day < Time.days && C.npc.Whitney.love >= 25;
   }
 }
 export default Whitney;

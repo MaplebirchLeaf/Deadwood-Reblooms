@@ -19,6 +19,7 @@ export default function convertRomance(romance: typeof V.Romance): void {
   }
   if (V.WhitneyExpansion) {
     restore(whitney, V.WhitneyExpansion);
+    whitney.arc_day = V.WhitneyExpansion.aftercare_day;
     if (V.WhitneyExpansion.rescued) maplebirch.npc.memory('Whitney').add('deadwood-reblooms:rescued');
     delete V.WhitneyExpansion;
   }
