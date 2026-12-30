@@ -1,6 +1,7 @@
 import type MoreTransformations from '../MoreTransformations';
 import message from '@/assets/MoreTransformations/raven.yaml';
 import Animal from './Animal';
+import Wings from './Wings';
 import Appearance from './Raven/Appearance';
 
 export interface RavenState {
@@ -19,7 +20,6 @@ export default class Raven extends Animal {
     super('raven', message, () => V.worn.neck.name !== 'raven feather necklace', {
       parts: [
         { name: 'eyes', tfRequired: 2, label: () => lanSwitch('Eyes', '眼睛') },
-        { name: 'plumage', tfRequired: 4, label: () => lanSwitch('Plumage', '覆羽') },
         { name: 'tail', tfRequired: 4, label: () => lanSwitch('Tail', '尾羽') },
         { name: 'wings', tfRequired: 6, label: () => lanSwitch('Wings', '羽翼') }
       ],
@@ -29,15 +29,10 @@ export default class Raven extends Animal {
         { name: 'ravenFeathers', tfRequired: 4 }
       ],
 
-      chimeras: Appearance.wings.map(({ type, id, label: [en, cn] }) => ({ name: id, part: 'wings', sources: ['raven', type], label: () => lanSwitch(en, cn) })),
-
-      pre: Appearance.pre,
-      post: Appearance.restore,
-
+      chimeras: Wings.choices('raven'),
       layers: () =>
         Appearance.layers('main', {
           bird_eyes: 'eyes',
-          bird_plumage: 'plumage',
           bird_tail: 'tail',
           bird_wings_right: 'wings',
           bird_wings_left: 'wings',
@@ -48,11 +43,9 @@ export default class Raven extends Animal {
         raven: { EN: 'Raven', CN: '渡鸦' }
       },
       combat: {
-        pre: Appearance.pre,
         layers: () =>
           Appearance.layers('combatMainPc', {
             birdEyes: 'eyes',
-            birdPlumage: 'plumage',
             birdTailBack: 'tail',
             birdTailFront: 'tail',
             birdWingsBack: 'wings',
@@ -115,8 +108,12 @@ export default class Raven extends Animal {
     return this.enabled && !!V.bird.materials && this.visible('wings');
   }
 
+  public get feathers(): boolean {
+    return isTransformationPartEnabled('traits', 'ravenFeathers');
+  }
+
   public get preen(): boolean {
-    return this.enabled && this.flock.met && !V.plucked && this.flock.preened !== this.forms.day && this.visible('plumage') && !window.pcAreArmsBound('both');
+    return this.enabled && this.flock.met && !V.plucked && this.flock.preened !== this.forms.day && this.feathers && !window.pcAreArmsBound('both');
   }
 
   public groom(): void {
@@ -182,7 +179,7 @@ export default class Raven extends Animal {
 
   /** 只供已核对的击打结算使用，不修改通用 pain 或 violence 宏。 */
   public get armour(): number {
-    return V.combat === 1 && isTransformationPartEnabled('traits', 'ravenFeathers') ? 0.85 : 1;
+    return V.combat === 1 && this.feathers ? 0.85 : 1;
   }
 
   public get speech(): number {

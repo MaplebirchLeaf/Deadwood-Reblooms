@@ -54,11 +54,31 @@ export default function Clothes(core: typeof maplebirch): void {
   const outfits = new Set(['pirate-tricorn', 'pirate-boots', 'captain', 'priest', 'ritual-coat', 'ritual-gown'].map(id => 'deadwood-reblooms-' + id));
   const ears = ['horseEars', 'foxEars', 'wolfEars', 'catEars', 'cowEars', 'whaleFins'];
 
+  const cape = 'deadwood-reblooms-winter-cape';
+  core.char.use(
+    'pre',
+    ({ clothes: { head } }) => {
+      if (head.name === 'hoodie' && head.item.variable === 'lolita winter cape') head.name = cape;
+    },
+    'combatMainPc'
+  );
+  core.char.use(
+    {
+      winterCape: {
+        animationfn: options => options.animKey,
+        showfn: ({ showClothing, clothes: { upper } }) => showClothing && upper.show && upper.item.variable === 'lolita winter cape' && upper.state === 'waist',
+        srcfn: options => `${options.src}clothing/upper/${cape}/waist.png`,
+        zfn: options => (options.armFrontPosition === 'default' ? 77.1 : 74),
+        filters: ['worn_upper_acc']
+      }
+    },
+    'combatMainPc'
+  );
   core.char.use(
     'post',
     ({ clothes, src }, model) => {
       const layers = model!.layers;
-      const hood = clothes.head.name === 'deadwood-reblooms-priest';
+      const hood = clothes.head.name === 'deadwood-reblooms-priest' || clothes.head.name === cape;
       for (const [slot, names] of Object.entries(wear)) {
         const source = hood && slot === 'head' && clothes.upper.name === clothes.head.name ? 'upper' : slot;
         const grade = outfits.has(clothes[slot].name) && integrityKeyword(V.worn[source], source);

@@ -2,11 +2,6 @@ import message from '@/assets/MoreTransformations/whale.yaml';
 import Animal from './Animal';
 
 export default class Whale extends Animal {
-  private static readonly fins: LayerConfig = {
-    showfn: options => options.show_tf && !options.hide_all && isTransformationPartEnabled('whale', 'fins'),
-    masksrcfn: Animal.headMask
-  };
-
   constructor() {
     super('whale', message, () => V.worn.head.name !== 'pearl shell hair clip', {
       parts: [
@@ -21,14 +16,10 @@ export default class Whale extends Animal {
 
       layers: {
         whale_fins: {
-          ...Whale.fins,
           src: 'img/transformations/whale/fins/default.png',
+          showfn: options => options.show_tf && !options.hide_all && isTransformationPartEnabled('whale', 'fins'),
+          masksrcfn: Animal.headMask,
           zfn: options => (options.hideHeadAcc ? maplebirch.char.ZIndices.over_head : maplebirch.char.ZIndices.front_hair + 1)
-        },
-        whale_fins_portrait: {
-          ...Whale.fins,
-          src: 'img/transformations/whale/fins/default-portrait.png',
-          zfn: options => (options.hideHeadAcc ? maplebirch.char.ZIndices.over_head : maplebirch.char.ZIndices.ears + 0.1)
         },
         whale_tail: {
           animation: 'idle',

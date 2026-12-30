@@ -33,7 +33,7 @@ export default class TransformationDebug {
     const { shrine, raven, treasure, harbour } = V.MoreTransformations;
     const tf = maplebirch.char.transformation;
     maplebirch.npc.Transformation.clear('Zephyr', 'undead');
-    for (const id of [...animals, 'undead']) tf.setTransform(id, 0);
+    for (const id of [...animals, 'undead', 'vampire']) tf.setTransform(id, 0);
     V.settings.transformAnimalEnabled = true;
     Object.assign(V, { leftarm: 0, rightarm: 0, stress: 0, tiredness: 0, underwater: 0, oxygen: V.oxygenmax, foresthunt: 0, eventskip: 1 });
     if (scene === 'moon') {
@@ -54,17 +54,31 @@ export default class TransformationDebug {
       Object.assign(treasure, { found: true, bound: true, coins: 1 });
       tf.setTransform('undead', 1);
     }
-    switch (scene) {
-      case 'chimera':
+    if (scene === 'vampire' || scene === 'vampireAngel' || scene === 'chimera') {
+      const parts = V.transformationParts;
+      const angel = scene === 'vampireAngel';
+      Object.assign(V, { specialTransform: 1, demon: angel ? 0 : 6, angel: angel ? 6 : 0, fallenangel: 0, possessed: 0, mirrorMenu: 'transformation' });
+      parts.fallenAngel.halo = parts.fallenAngel.wings = 'disabled';
+      parts.angel.halo = parts.angel.wings = angel ? 'default' : 'disabled';
+      parts.demon.horns = parts.demon.wings = angel ? 'disabled' : 'default';
+      if (scene !== 'chimera') {
+        tf.setTransform('vampire', 1);
+        V.makeup.eyelenses.left = V.makeup.eyelenses.right = 0;
+        Object.assign(parts.vampire, { left_eye: 'hidden', right_eye: 'default', fangs: 'default', wings: 'default' });
+        if (isTransformationPartEnabled('bird', 'wings')) parts.bird.wings = 'hidden';
+        V.chimera[angel ? 'angelvampire' : 'demonvampire'].wings = true;
+      } else {
         tf.setTransform('horse', 6);
         tf.setTransform('raven', 6);
-        Object.assign(V, { physicalTransform: 1, specialTransform: 1, harpy: 6, demon: 6, mirrorMenu: 'transformation' });
-        Object.assign(V.transformationParts.demon, { wings: 'default', tail: 'default' });
-        V.transformationParts.bird.wings = 'hidden';
-        V.transformationParts.raven.tail = 'hidden';
+        Object.assign(V, { physicalTransform: 1, harpy: 6 });
+        parts.demon.tail = 'default';
+        parts.bird.wings = parts.raven.tail = 'hidden';
         for (const name of ['cat', 'cow', 'wolf', 'fox']) V.chimera['demon' + name].tail = false;
         V.chimera.demonraven.wings = V.chimera.demonhorse.tail = true;
-        return 'Mirror';
+      }
+      return 'Mirror';
+    }
+    switch (scene) {
       case 'traits':
         for (const id of animals) tf.setTransform(id, 6);
         Object.assign(V, { fox: 6, angel: 6, fallenangel: 4 });
@@ -144,8 +158,8 @@ export default class TransformationDebug {
         if (scene === 'appearance') {
           tf.setTransform('raven', 4);
           V.plucked = 0;
-          V.transformationParts.raven.plumage = 'default';
-          V.transformationParts.bird.plumage = 'disabled';
+          V.transformationParts.raven.tail = 'default';
+          V.transformationParts.bird.tail = 'disabled';
           Object.assign(shrine, { scene: 'talk', topic: 'feathers', talk: this.forms.day });
           return 'Deadwood Reblooms Raven Shrine Talk';
         }

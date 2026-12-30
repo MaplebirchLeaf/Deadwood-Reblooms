@@ -7,6 +7,8 @@ import Horse from './MoreTransformations/Horse';
 import Whale from './MoreTransformations/Whale';
 import Raven, { type RavenState } from './MoreTransformations/Raven';
 import Undead, { type HarbourState } from './MoreTransformations/Undead';
+import Vampire from './MoreTransformations/Vampire';
+import Wings from './MoreTransformations/Wings';
 import Debug from './MoreTransformations/Debug';
 import type { TreasureState } from './MoreTransformations/Undead/Coins';
 
@@ -54,6 +56,9 @@ export default class MoreTransformations implements Module {
       }
     });
     for (const form of [this.horse, this.whale, this.raven, this.undead]) form.apply(core);
+    Vampire.apply(core);
+    core.char.use('pre', Wings.pre, ['main', 'combatMainPc']);
+    core.char.use('post', Wings.restore, 'main');
     Achievements(core);
   }
 

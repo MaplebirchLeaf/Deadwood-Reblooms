@@ -1,6 +1,5 @@
 import type MoreTransformations from '../MoreTransformations';
 import talk from '@/assets/MoreTransformations/shrine-talk.yaml';
-import Appearance from './Raven/Appearance';
 
 type Text = Record<'EN' | 'CN', string>;
 type Topic = Record<'ask' | 'tell' | 'listen', { label: Text; text: Text }> & { intro: Text };
@@ -71,7 +70,7 @@ export default class Shrine {
   /** 月羽只谈看得见的变化。镜中藏起的部件也不触发外貌对白。 */
   public get form(): string {
     const visible = isTransformationPartEnabled;
-    if (Appearance.visible('wings') || Appearance.visible('plumage')) return 'raven';
+    if (this.forms.raven.visible('wings') || this.forms.raven.visible('tail')) return 'raven';
     if (visible('bird', 'wings') || visible('bird', 'plumage')) return 'bird';
     if (visible('whale', 'fins')) return 'fins';
     if (visible('fallenAngel', 'wings')) return 'fallen';

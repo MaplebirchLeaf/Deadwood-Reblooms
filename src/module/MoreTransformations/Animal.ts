@@ -9,7 +9,7 @@ export default abstract class Animal {
     private readonly options: Options
   ) {}
 
-  protected static mask(options: CanvasModelOptionsData): string | undefined {
+  public static mask(options: CanvasModelOptionsData): string | undefined {
     if (options.worn.over_upper.setup.name === 'kaiju costume') return 'img/clothes/over-upper/kaiju/mask.png';
   }
 
