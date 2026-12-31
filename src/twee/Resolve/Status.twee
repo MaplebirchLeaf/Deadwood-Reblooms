@@ -7,14 +7,18 @@
 
 <<widget 'deadwood-reblooms-resolve-status'>>
   <<set $_resolve to maplebirch.get('Resolve'), $_mobile to _args[0] is 'mobile'>>
-  <<if !$_resolve.active>><<exit>><</if>>
+  <<set $_undead to $_resolve.health.undead>>
+  <<if $_resolve.frozen or maplebirch.get('MoreTransformations')?.vampire.active or ($_resolve.restricted and !$_undead)>><<exit>><</if>>
   <<for $_key range ['satiety', 'hydration']>>
     <<set $_level to $Resolve[$_key]>>
     <<if $_mobile and $options.sidebarStats is 'limited' and $_level gte 500>><<continue>><</if>>
-    <<mobileStatsColorSetIverted $_level 1000>>
+    <<if $_undead>><<set _mobileColor to 'silver'>><<else>><<mobileStatsColorSetIverted $_level 1000>><</if>>
     <<set $_food to $_key is 'satiety', $_label to $_food ? lanSwitch('Satiety: ', '饱腹：') : lanSwitch('Hydration: ', '饮水：')>>
     <<set $_id to 'deadwood-reblooms-' + $_key, $_title to $_label + $_level.toFixed(2)>>
-    <<if $_food and $_resolve.health.nourished>>
+    <<if $_undead>>
+      <<set $_curse to $_food ? lanSwitch('Food won’t satisfy your hunger.', '吃什么都不顶饿。') : lanSwitch('You can’t quench your thirst.', '喝什么都不解渴。')>>
+      <<set $_title to $_curse + '\n' + $_title>>
+    <<elseif $_food and $_resolve.health.nourished>>
       <<set $_title to lanSwitch('You tire more slowly and sleep more soundly.', '你吃饱喝足了。活动时不易疲劳，睡觉时恢复得更快。') + '\n' + $_title>>
     <</if>>
     <<if $_mobile>>
@@ -30,6 +34,7 @@
           <<= $_label>>
           <<if $options.showCaptionText>>
             <span @class="_mobileColor"><<switch _mobileColor>>
+              <<case 'silver'>><<= $_curse>>
               <<case 'green'>><<= $_food ? lanSwitch('You are full.', '你吃饱了。') : lanSwitch('Your thirst is quenched.', '你完全不渴。')>>
               <<case 'teal'>><<= $_food ? lanSwitch('You are satiated.', '你还很饱。') : lanSwitch('You aren’t thirsty.', '你并不口渴。')>>
               <<case 'lblue'>><<= $_food ? lanSwitch('You are peckish.', '你有点饿了。') : lanSwitch('You could use a drink.', '你有点想喝水。')>>
@@ -55,7 +60,7 @@
         <<set $_fever to $_condition is 'fever', $_colour to $_fever ? 'red' : 'lblue'>>
         <<set $_short to $_fever ? lanSwitch('Fv', '烧') : lanSwitch('Co', '感')>>
         <<set $_text to $_fever ? lanSwitch('You have a fever.', '你发烧了。') : lanSwitch('You have a cold.', '你感冒了。')>>
-        <<set $_hint to $_fever ? lanSwitch('You tire faster and need more water. Rest somewhere warm.', '你更容易疲劳，饮水消耗也更快。找个暖和的地方休息吧。') : lanSwitch('You tire a little faster. Sleeping somewhere warm helps.', '你比平时容易累些。在暖和的地方睡一觉会好些。')>>
+        <<set $_hint to $_fever and $_resolve.health.diet ? lanSwitch('You tire faster and need more water. Rest somewhere warm.', '你更容易疲劳，饮水消耗也更快。找个暖和的地方休息吧。') : lanSwitch('You tire a little faster. Sleeping somewhere warm helps.', '你比平时容易累些。在暖和的地方睡一觉会好些。')>>
       <<case 'headache'>>
         <<set $_colour to 'purple', $_short to lanSwitch('Hd', '痛')>>
         <<set $_text to lanSwitch('Your head is pounding.', '你头痛得厉害。')>>

@@ -1,76 +1,169 @@
-import Animal from './Animal';
-import Wings from './Wings';
+import type MoreTransformations from '../MoreTransformations';
+import yaml from '@/assets/MoreTransformations/vampire.yaml';
+import Appearance from './Vampire/Appearance';
+import Blood from './Vampire/Blood';
+import Bottles from './Vampire/Bottles';
+import Donors from './Vampire/Donors';
+import Witness from './Vampire/Witness';
+import Moor, { type Outcome } from './Vampire/Moor';
+
+export interface VampireState {
+  infection: { until: number; roll: number; bread: number; wine: number } | null;
+  blood: number;
+  cellar: boolean;
+  hunt: number;
+  thrall: boolean;
+  bottles: { stock: number; farm: number; hospital: number };
+  holy_water: boolean;
+  trail: number;
+  watch: 'invited' | 'partner' | null;
+  cutting: { outcome: Outcome; until: number } | null;
+}
+
+interface Rules {
+  incubation: number;
+  communion: number[];
+  drain: number[];
+  hunt: Record<'field' | 'scent' | 'territory', number>;
+  update: number[];
+  message: Parameters<typeof Appearance.apply>[2];
+}
 
 export default class Vampire {
-  public static apply(core: typeof maplebirch): void {
-    core.char.transformation.add('vampire', 'curse', {
-      icon: 'vampire.png',
-      translations: { vampire: { EN: 'Vampire', CN: '血族' } },
-      level: 1,
-      build: 1,
-      update: [1],
-      decay: false,
-      suppress: false,
-      parts: [
-        { name: 'left_eye', tfRequired: 1, label: () => lanSwitch('Left eye', '左眼') },
-        { name: 'right_eye', tfRequired: 1, label: () => lanSwitch('Right eye', '右眼') },
-        { name: 'fangs', tfRequired: 1, label: () => lanSwitch('Fangs', '尖牙') },
-        { name: 'wings', tfRequired: 1, label: () => lanSwitch('Wings', '羽翼') }
-      ],
-      chimeras: Wings.choices('vampire'),
-      pre: Vampire.eyes,
-      layers: {
-        vampire_wings: {
-          showfn: options => !!options.vampire_wings,
-          animation: 'idle',
-          srcfn: options => `img/transformations/vampire/wings-${Vampire.pose(options)}/${options.vampire_wings}.png`,
-          masksrcfn: Animal.mask,
-          zfn: options => (Vampire.pose(options) !== 'idle' ? core.char.ZIndices.tailPenisCover : V.wingslayer === 'back' ? core.char.ZIndices.head_back : core.char.ZIndices.backhair)
-        },
-        vampire_fangs: {
-          srcfn: options => `img/transformations/vampire/fangs/${options.mouth}.png`,
-          showfn: options => options.show_face && (options.mouth === 'smile' || options.mouth === 'cry') && Vampire.fangs(options),
-          zfn: () => core.char.ZIndices.mouth + 0.1
+  public readonly moor: Moor;
+  public readonly bottles: Bottles;
+  public readonly witness = new Witness(this);
+  public readonly donors = new Donors(this);
+  public config!: Rules;
+  public since = 0;
+
+  public constructor(private readonly forms: MoreTransformations) {
+    this.moor = new Moor(forms);
+    this.bottles = new Bottles(forms);
+  }
+
+  public get level(): number {
+    return V.maplebirch?.transformation?.vampire?.level ?? 0;
+  }
+
+  public get active(): boolean {
+    return this.level > 0;
+  }
+
+  public get uncovered(): boolean {
+    const face = V.worn.face.type;
+    return !face.includes('face_covering') && !face.includes('gag');
+  }
+
+  public get fangs(): boolean {
+    return this.level >= 2 && V.transformationParts.traits.fangs !== 'disabled' && this.uncovered;
+  }
+
+  public get infected(): boolean {
+    return !this.active && !!V.MoreTransformations?.vampire.infection;
+  }
+
+  public get remaining(): number {
+    return Math.max(0, Math.ceil(((V.MoreTransformations.vampire.infection?.until ?? 0) - Time.date.timeStamp) / 60));
+  }
+
+  public get blood(): number {
+    return V.MoreTransformations.vampire.blood;
+  }
+
+  public set blood(amount: number) {
+    V.MoreTransformations.vampire.blood = Math.clamp(amount, 0, 1000);
+  }
+
+  public get burning(): boolean {
+    return this.level >= 2 && Blood.sun(Time.date) > 0;
+  }
+
+  public bite(): void {
+    if (this.active || this.infected) return;
+    V.MoreTransformations.vampire.infection = { until: Time.date.timeStamp + this.config.incubation * 3600, roll: random(1, 100), bread: 0, wine: 0 };
+  }
+
+  public communion(bread: number, wine: number): void {
+    const { infection } = V.MoreTransformations.vampire;
+    if (!infection || V.statFreeze || V.frozenValues || V.replayScene) return;
+    infection.bread += bread;
+    infection.wine += wine;
+    const chances = this.config.communion;
+    const pairs = Math.floor(Math.min(infection.bread, infection.wine, chances.length - 1));
+    if (infection.roll <= chances[pairs]) this.cure();
+  }
+
+  public cure(): void {
+    V.MoreTransformations.vampire.infection = null;
+  }
+
+  private change(level: number): void {
+    const old = this.level;
+    maplebirch.char.transformation.setTransform('vampire', level);
+    V.timeMessages.pushUnique('vampire' + (old < level ? 'Up' + level : 'Down' + old));
+  }
+
+  public recede(): void {
+    if (!this.active) return;
+    this.change(this.level - 1);
+    V.MoreTransformations.vampire.thrall = false;
+    if (!this.active) this.blood = 0;
+  }
+
+  public get ready(): boolean {
+    return (this.level === 3 || this.level === 4) && V.maplebirch.transformation.vampire.build >= this.config.update[this.level] - 1;
+  }
+
+  public get ritual(): boolean {
+    return this.ready && this.blood >= 750 && Weather.dayState === 'night';
+  }
+
+  public rise(): void {
+    if (!this.ritual) return;
+    this.blood -= 250;
+    this.change(this.level + 1);
+  }
+
+  public victory(): void {
+    if (this.level !== 5) return;
+    this.change(6);
+    this.blood = 1000;
+  }
+
+  public feed(amount: number): void {
+    if (!this.active || V.statFreeze || V.replayScene || V.frozenValues) return;
+    const gain = Math.min(1000 - this.blood, amount * (Time.isBloodMoon() ? 1.25 : 1));
+    this.blood += gain;
+    if (this.level >= 5) return;
+    const form = V.maplebirch.transformation.vampire;
+    const limit = this.config.update[Math.max(3, this.level)] - 1;
+    form.build = Math.min(limit, form.build + Math.floor(gain));
+    maplebirch.char.transformation.updateTransform('vampire');
+  }
+
+  public apply(core: typeof maplebirch): void {
+    this.config = core.yaml.load(yaml) as Rules;
+    Appearance.apply(core, this.config.update, this.config.message);
+    core.dynamic.Time.add('onThread', 'deadwood-reblooms-vampire', {
+      cond: ({ passed }) => !!passed && !V.statFreeze && !V.replayScene && !V.frozenValues && (this.active || this.infected),
+      action: ({ prevDate, currentDate }) => {
+        const start = prevDate!.timeStamp;
+        const end = currentDate!.timeStamp;
+        const { infection } = V.MoreTransformations.vampire;
+        // 仅本次推进时间需要分界点，供随后结算的饮食事件读取。
+        this.since = start;
+        if (infection && !this.active) {
+          const fever = Math.min(end, infection.until) - Math.max(start, infection.until - 86400);
+          if (fever > 0) window.statChange.stress(fever / 7200);
+          if (end < infection.until) return;
+          this.since = Math.max(start, infection.until);
+          this.cure();
+          this.change(1);
+          this.blood = 500;
         }
-      },
-      combat: {
-        pre: Vampire.eyes,
-        layers: {
-          vampireWings: {
-            showfn: options => options.showPlayer && !!options.vampire_wings,
-            srcfn: options => `${options.src}body/transformations/vampire/wings/${options.position === 'missionary' ? 'back' : 'front'}-${options.vampire_wings}.png`,
-            animationfn: options => options.animKey,
-            zfn: options => (options.position === 'missionary' ? 40 : 80)
-          },
-          vampireFangs: {
-            showfn: options => options.showPlayer && options.showFace && options.mouth.open && !options.mouth.inOral && Vampire.fangs(options),
-            srcfn: options => `${options.src}body/transformations/vampire/fangs/front-open.png`,
-            animationfn: options => options.animKey,
-            z: 71.1
-          }
-        }
+        Blood.pass(this, this.since, end, this.config.drain[this.level - 1], this.forms.undead.active);
       }
     });
-  }
-
-  private static fangs(options: CanvasModelOptionsData): boolean {
-    return !options.hide_all && options.show_tf !== false && !V.possessed && isTransformationPartEnabled('vampire', 'fangs');
-  }
-
-  private static eyes(options: CanvasModelOptionsData): void {
-    if (options.hide_all || options.show_tf === false || V.possessed || !options.filters) return;
-    for (const side of ['left', 'right'] as const) {
-      if (!isTransformationPartEnabled('vampire', side + '_eye') || V.makeup.eyelenses[side]) continue;
-      const slot = side + (options.transformations ? 'Eye' : '_eye');
-      options.filters[slot] = { ...setup.colours.sprite_prefilters.eyes, blendMode: 'hard-light', blend: '#bc2041' };
-    }
-  }
-
-  private static pose(options: CanvasModelOptionsData): string {
-    if (options.demon_wings_state !== 'idle') return options.demon_wings_state;
-    if (options.bird_wing_right === 'cover' || (options.arm_left === 'cover' && !V.dontHide && T.exposedUpper >= 1)) {
-      return V.transformationParts.traits.flaunting === 'default' ? 'flaunt' : 'cover';
-    }
-    return 'idle';
   }
 }

@@ -1,0 +1,36 @@
+:: Deadwood Reblooms Vampire Walk
+<<deadwood-reblooms-vampire-scene 1>><<if !_vampire>><<exit>><</if>>
+<<set _guest to $NPCList[0].fullDescription>>
+<<if $nextPassage or $nextPassageCheck>>
+  <span id="next"><<lanLink ['Next', '继续'] $passage>><</lanLink>></span><<nexttext>>
+<<elseif _vampire.moor.pursued>>
+  <<lanSwitch 'You hear a bowstring twang. You pull <<him>> down into the heather. A bolt buries itself in the path where you stood.' '你听见弩弦一响，赶紧拉着<<him>>趴进石楠丛里。一支弩箭钉在你刚才站的地方。'>><br><br>
+  <<lanLink ['Fight the hunter', '迎战猎人'] 'Deadwood Reblooms Vampire Pursuit'>>
+    <<deadwood-reblooms-vampire-opponent 'deadwood_reblooms_hunter' 125 _guest>>
+  <</lanLink>><br>
+  <<lanLink ['Crawl away together (0:10)', '一起爬出草丛 (0:10)'] 'Moor'>><<endevent>><<bird_pass 10>><<set $eventskip to 1>><</lanLink>>
+<<else>>
+  <<lanSwitch 'The path narrows to a strip of dry turf. You take <<his>> hand to help <<him>> over a puddle. Halfway up the hill you’re still holding hands.' '小路越走越窄，只剩下一溜干草皮。你牵着<<his>>的手跨过水洼。都走到半山腰了，你们还牵着手。'>> <<holdHands _guest 'romantic'>><br>
+  <<set _hare to _vampire.moor.hunt and _vampire.fangs>>
+  <<if _hare>>
+    <<lanSwitch 'A hare kicks in a snare by the path. <span class="red">You can smell the blood.</span>' '路边的兔套里有只野兔在挣扎。<span class="red">你闻到了血腥味。</span>'>><br>
+  <</if>>
+  <<if _vampire.moor.elder>>
+    <<lanSwitch 'Someone in the peat cutting below calls out for help.' '坡下的泥炭坑里传来一声呼救。'>><br>
+  <</if>><br>
+  <<if _hare>>
+    <<icon 'more-transformations/vampire-fangs.png'>><<lanLink ['Feed on the hare (0:10)', '吸食野兔的血 (0:10)'] 'Deadwood Reblooms Vampire Hunt'>>
+      <<run _vampire.moor.send('hunt')>><<run _vampire.witness.see(_guest, 'hunt')>><<bird_pass 10>>
+    <</lanLink>> | <span class="green"><<if _vampire.moor.territory>>+ <</if>><<lanSwitch '+ Blood' '+ 血液'>></span><br>
+  <</if>>
+  <<if _vampire.moor.elder>>
+    <<lanLink ['Go down to the cutting', '下到泥炭坑'] 'Deadwood Reblooms Vampire Quarry'>><</lanLink>><br>
+  <</if>>
+  <<lanLink ['Walk on', '继续走'] 'Moor'>><<endevent>><<set $eventskip to 1>><</lanLink>>
+<</if>>
+
+:: Deadwood Reblooms Vampire Companion Widgets [widget]
+
+<<widget 'deadwood-reblooms-vampire-support'>>
+  <<if _args[0].event is 'effects'>><<set _args[0].guard to 0.1>><</if>>
+<</widget>>

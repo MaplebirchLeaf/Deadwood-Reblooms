@@ -1,0 +1,91 @@
+:: Deadwood Reblooms Vampire Patrol Widgets [widget]
+
+<<widget 'deadwood-reblooms-vampire-tracks'>>
+  <<set $_vampire to maplebirch.get('MoreTransformations').vampire>>
+  <<set $_trail to $_vampire.moor.pursued ? 0 : Weather.dayState is 'night' ? random(1, 3) : 1>>
+  <<if $_trail is 0>>
+    <<lanSwitch 'You stop. <span class="red">Someone behind you takes one more step.</span>' '你停了下来。<span class="red">身后的人又走了一步才停下。</span>'>><br><br>
+    <<lanLink ['Turn round', '回头看看'] 'Deadwood Reblooms Vampire Patrol'>><</lanLink>>
+  <<elseif $_trail is 1>>
+    <<lanSwitch 'A single line of boot prints crosses the peat.' '泥炭地上有一行靴印。'>><br><br>
+    <<lanLink ['Follow the boot prints', '沿着靴印追踪'] 'Deadwood Reblooms Vampire Patrol'>><</lanLink>>
+  <<elseif $_trail is 2>>
+    <<lanSwitch 'Someone cries out below you. You hear a bowstring snap taut.' '坡下有人惨叫了一声，紧接着是弓弦的响声。'>><br><br>
+    <<lanLink ['Investigate the scuffle', '去看看谁在打斗'] 'Deadwood Reblooms Vampire Clash'>><</lanLink>>
+  <<elseif $_vampire.level gte 5>>
+    <<lanSwitch 'The wind shifts. You smell fresh blood on the other side of the rocks.' '风向变了。你闻到岩石后面有股新鲜的血腥味。'>><br><br>
+    <<lanLink ['Follow the scent of blood', '循着血腥味追踪'] `$_vampire.moor.elder ? 'Deadwood Reblooms Vampire Quarry' : 'Deadwood Reblooms Vampire Approach'`>><</lanLink>> | <span class="purple"><<lanSwitch 'Scent of Blood' '嗅血'>></span>
+  <<else>>
+    <<lanSwitch 'A coat tail flutters out from behind a boulder.' '一截衣摆从岩石后面飘了出来。'>><br><br>
+    <<lanLink ['Look behind the rocks', '去岩石后看看'] 'Deadwood Reblooms Vampire Approach'>><</lanLink>>
+  <</if>><br>
+<</widget>>
+
+:: Deadwood Reblooms Vampire Patrol
+<<deadwood-reblooms-vampire-scene 1>><<if !_vampire>><<exit>><</if>>
+<<set _pursued to _vampire.moor.pursued, _recognised to _vampire.active and $MoreTransformations.vampire.watch is 'partner'>>
+<<if _pursued or (_vampire.active and !_vampire.moor.safe and !_recognised)>>
+  <<set _fight to _pursued ? 'Deadwood Reblooms Vampire Pursuit' : 'Deadwood Reblooms Vampire Skirmish'>>
+  <<if _pursued>>
+    <<lanSwitch 'A bolt whistles past your ear. You duck behind a rock. <span class="red">The hunter is already fitting another bolt.</span>' '一支弩箭擦着你的耳朵飞过。你闪到岩石后面。<span class="red">猎人已经在往弩上搭第二支箭了。</span>'>><br>
+    <<lanSwitch '“Go on,” he calls. “Have another peek.”' '“来啊，”他喊道。“再探个头试试。”'>>
+  <<else>>
+    <<lanSwitch 'The boot prints double back. You hear a click above you. A hunter is aiming his crossbow straight at your chest.' '靴印绕了个弯，又折了回来。头顶传来咔哒一声。一个猎人正端着弩，瞄准你的胸口。'>><br>
+    <<lanSwitch '“Smelt it, did you?” He holds up a hand. <span class="red">Blood seeps through the bandage.</span> “Thought I’d have to cut myself again.”' '“闻见了吧？”他举起一只手。<span class="red">血从绷带底下渗了出来。</span>“我还以为得再割一刀呢。”'>>
+  <</if>><br><br>
+  <<lanLink ['Fight', '迎战'] _fight>><<deadwood-reblooms-vampire-opponent 'deadwood_reblooms_hunter' `_pursued ? 190 : 145`>><</lanLink>><br>
+  <<set $skulduggerydifficulty to 450>>
+  <<sneakicon>><<lanLink ['Hide in the heather (0:05)', '躲进石楠丛 (0:05)']>>
+    <<skulduggerycheck 'silent'>><<skulduggeryuse>><<bird_pass 5>>
+    <<if $skulduggerysuccess or $nextPassage or $nextPassageCheck>>
+      <<set $eventskip to 1>><<goto 'Moor'>>
+    <<else>>
+      <<deadwood-reblooms-vampire-opponent 'deadwood_reblooms_hunter' `_pursued ? 190 : 145`>><<goto _fight>>
+    <</if>>
+  <</lanLink>><<skulduggerydifficulty>>
+  <<if _pursued and _vampire.moor.ready>>
+    <br><<lanLink ['Send your thrall to lead him away (0:05)', '让血仆引开猎人 (0:05)'] 'Moor'>>
+      <<run _vampire.moor.send('decoy')>><<set $eventskip to 1>><<bird_pass 5>>
+    <</lanLink>>
+  <</if>>
+<<else>>
+  <<if _vampire.moor.safe>>
+    <<lanSwitch 'A hunter has you in his sights. “It’s you.” <span class="teal">He lowers the crossbow.</span> “That peat cutter told me what you did. Mind the snares on your way down.”' '一个猎人正端着弩瞄准你。“是你啊。”<span class="teal">他放下了弩。</span>“挖泥炭的说是你救了他。下坡时当心脚底下的套子。”'>>
+  <<elseif _recognised>>
+    <<lanSwitch 'A crossbow rises out of the heather. You whistle twice. <span class="teal">The hunter takes his finger off the trigger.</span>' '一把弩从石楠丛里探了出来。你吹了两声短哨，<span class="teal">猎人的手指离开了扳机。</span>'>><br>
+    <<lanSwitch '“I thought it was you. Come back in daylight, with garlic.” You take a step towards him. “I said daylight.”' '“我就猜是你。天亮了带蒜来找我。”你朝他走了一步。“我说了，等天亮。”'>>
+  <<else>>
+    <<lanSwitch 'A hunter waves you away from a clump of heather. He prises a wire loop out of the leaves with the toe of his boot. “Mind your ankles.”' '一个猎人朝你摆摆手，示意你离那丛石楠远点。他用靴尖从叶子底下挑出一个钢丝套。“当心脚。”'>>
+  <</if>>
+  <<if _vampire.infected>>
+    <br><<lanSwitch 'He spots the blood on your neck. “How long ago?”' '他看见你脖子上的血。“咬了多久了？”'>><br><br>
+    <<deadwood-reblooms-vampire-escort>>
+  <<else>>
+    <<if !$MoreTransformations.vampire.cellar and !_vampire.active>>
+      <br><<lanSwitch '“See the chimney over there? If you get bitten, go straight to that farmhouse. Don’t wait till morning.”' '“瞧见那根烟囱了吗？要是被咬了，赶紧往那家农舍跑。可别等到天亮。”'>><<set $MoreTransformations.vampire.cellar to true>>
+    <</if>><br><br>
+  <</if>>
+  <<lanLink ['Attack the hunter', '攻击猎人'] 'Deadwood Reblooms Vampire Skirmish'>>
+    <<run _vampire.moor.trace()>><<crimeUp 200 'assault'>><<deadwood-reblooms-vampire-opponent 'deadwood_reblooms_hunter' 145>>
+  <</lanLink>><<gcrime 'assault'>><br><br>
+  <<getouticon>><<lanLink `_recognised ? ['Back away', '慢慢退开'] : ['Walk on', '继续赶路']` 'Moor'>><<set $eventskip to 1>><</lanLink>>
+<</if>>
+
+:: Deadwood Reblooms Vampire Clash
+<<deadwood-reblooms-vampire-scene 1>><<if !_vampire>><<exit>><</if>>
+<<lanSwitch 'A crossbow bolt glances off a stone by your foot. Down in the hollow a man has a hunter pinned to the ground. The hunter jams the stock between his teeth. <span class="red">One of his fangs has gone right through the wood.</span>' '一支弩箭擦着你脚边的石头飞了过去。洼地里，一个男人把猎人按倒在地。猎人将弩托塞进他嘴里。<span class="red">一颗獠牙已经刺穿了木头。</span>'>><br>
+<<if _vampire.active>>
+  <<if _vampire.moor.safe>>
+    <<lanSwitch '“You!” The hunter catches your eye. “Give us a hand, will you? Grab his legs!”' '“是你！”猎人一眼就认出了你。“快搭把手！拽他的腿！”'>>
+  <<else>>
+    <<lanSwitch 'The vampire spits out a splinter. “One of us! Watch his left hand!” The hunter has drawn a knife. <span class="red">He throws it at you.</span>' '血族吐掉嘴里的木屑。“自己人！小心他的左手！”猎人已经抽出一把刀，<span class="red">朝你掷了过来。</span>'>>
+  <</if>><br><br>
+  <<lanLink ['Help the vampire', '帮血族'] 'Deadwood Reblooms Vampire Crossfire'>>
+    <<if _vampire.moor.safe>><<crimeUp 200 'assault'>><</if>>
+    <<run _vampire.moor.trace()>><<deadwood-reblooms-vampire-opponent 'deadwood_reblooms_hunter' 110>>
+  <</lanLink>><<if _vampire.moor.safe>><<gcrime 'assault'>><</if>><br>
+<<else>>
+  <<lanSwitch '“Kick the bloody thing off me!” the hunter shouts.' '“快帮我把这鬼东西踹开！”猎人喊道。'>><br><br>
+<</if>>
+<<lanLink ['Pull the vampire off him', '拉开血族'] 'Deadwood Reblooms Vampire Crossfire'>><<deadwood-reblooms-vampire-opponent 'deadwood_reblooms_vampire' 135>><</lanLink>><br>
+<<lanLink ['Keep your distance', '绕过去'] 'Moor'>><<set $eventskip to 1>><</lanLink>>

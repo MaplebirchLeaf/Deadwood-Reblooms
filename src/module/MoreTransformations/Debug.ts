@@ -1,3 +1,4 @@
+import vampirePreview from './Vampire/Debug';
 import preview from '@/assets/MoreTransformations/debug.json';
 import Debug from '../DeadwoodReblooms/Debug';
 import type MoreTransformations from '../MoreTransformations';
@@ -28,7 +29,15 @@ export default class TransformationDebug {
 
   public prepare(scene: string): string {
     Debug.stop();
-    Debug.isolate('MoreTransformations', trials[scene] ?? scenes, preview.variables, preview.npcs);
+    const blood = scene.startsWith('vampire') && scene !== 'vampire' && scene !== 'vampireAngel';
+    Debug.isolate(
+      'MoreTransformations',
+      blood
+        ? /^(?:Deadwood Reblooms Vampire |Robin Options$|Temple Sydney$|Manor Kylar$|Moor$|Bedroom$|Kitchen$|Mirror$|Temple Mass|Hospital Foyer$|Farm Work$|Temple Pray$|Temple Jordan$|Temple$)/
+        : (trials[scene] ?? scenes),
+      blood ? undefined : preview.variables,
+      blood ? [...preview.npcs, 'Robin', 'Sydney', 'Kylar'] : preview.npcs
+    );
     V.MoreTransformations = clone(this.forms.defaults);
     const { shrine, raven, treasure, harbour } = V.MoreTransformations;
     const tf = maplebirch.char.transformation;
@@ -36,6 +45,7 @@ export default class TransformationDebug {
     for (const id of [...animals, 'undead', 'vampire']) tf.setTransform(id, 0);
     V.settings.transformAnimalEnabled = true;
     Object.assign(V, { leftarm: 0, rightarm: 0, stress: 0, tiredness: 0, underwater: 0, oxygen: V.oxygenmax, foresthunt: 0, eventskip: 1 });
+    if (blood) return vampirePreview(this.forms.vampire, scene);
     if (scene === 'moon') {
       const day = Time.days;
       Debug.date(new DateTime(Time.year, Time.month, Time.date.lastDayOfMonth, 23, 59, 56));
@@ -62,7 +72,8 @@ export default class TransformationDebug {
       parts.angel.halo = parts.angel.wings = angel ? 'default' : 'disabled';
       parts.demon.horns = parts.demon.wings = angel ? 'disabled' : 'default';
       if (scene !== 'chimera') {
-        tf.setTransform('vampire', 1);
+        tf.setTransform('vampire', 4);
+        this.forms.vampire.blood = 850;
         V.makeup.eyelenses.left = V.makeup.eyelenses.right = 0;
         Object.assign(parts.vampire, { left_eye: 'hidden', right_eye: 'default', fangs: 'default', wings: 'default' });
         if (isTransformationPartEnabled('bird', 'wings')) parts.bird.wings = 'hidden';
@@ -80,6 +91,8 @@ export default class TransformationDebug {
     }
     switch (scene) {
       case 'traits':
+        tf.setTransform('vampire', 6);
+        this.forms.vampire.blood = 850;
         for (const id of animals) tf.setTransform(id, 6);
         Object.assign(V, { fox: 6, angel: 6, fallenangel: 4 });
         shrine.harvests = 3;

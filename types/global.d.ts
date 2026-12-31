@@ -170,6 +170,7 @@ declare global {
       setPrice(pounds: number): number;
     };
     statChange: {
+      control(amount: number, combat?: boolean): void;
       pain(amount: number, modifier?: number): void;
       money(amount: number, source?: string, options?: { recordOnly?: boolean }): void;
       stress(amount: number, multiplierOverride?: number): void;

@@ -1,0 +1,183 @@
+:: Deadwood Reblooms Vampire Duel Widgets [widget]
+<<widget 'deadwood-reblooms-vampire-opponent'>>
+  <<endevent>><<generateNPC 1 'a' 'm' 'm' 18>>
+  <<set $_foe to $NPCList[0], $_foe.per to _args[0], $_foe.healthmax to _args[1], $_foe.health to _args[1]>>
+  <<if $_foe.per is 'deadwood_reblooms_hunter' or $_foe.per is 'deadwood_reblooms_vampire'>>
+    <<set $_foe.role to $_foe.per is 'deadwood_reblooms_hunter' ? lanSwitch('hunter', '猎人') : lanSwitch('vampire', '血族'), $_foe.fullDescription to $_foe.role>>
+  <<elseif $_foe.per is 'deadwood_reblooms_elder'>>
+    <<set $_foe.role to lanSwitch('elder vampire', '高级血族'), $_foe.fullDescription to $_foe.role>>
+  <<elseif $_foe.per is 'deadwood_reblooms_count'>>
+    <<set $_foe.name_known to 1, $_foe.name to lanSwitch('Dracula', '德古拉'), $_foe.fullDescription to $_foe.name>>
+  <<else>>
+    <<set $_foe.role to lanSwitch('thrall', '血仆'), $_foe.fullDescription to $_foe.role>>
+  <</if>>
+  <<if $location isnot 'moor' or !$outside>><<npcClothesType $_foe 'formal'>><</if>>
+  <<set $finish to 0, $consensual to 0>>
+  <<person1>><<neutral 1>><<maninit>><<npcidlegenitals>>
+  <<if _args[2]>><<companions-add `C.npc[_args[2]]` 'deadwood-reblooms-vampire-support'>><</if>>
+  <<set $_foe.mouth to 'idle', $enemyanger to $enemyangermax, $enemytrust to -100>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-vampire-regenerate'>>
+  <<if $turnCount lt 3 or $turnCount % 2 is 0 or $enemyhealth lte 0 or $enemyhealth gte $enemyhealthmax>><<exit>><</if>>
+  <<if _scorched>>
+    <<lanSwitch '<span class="gold">The wound smokes and stays open.</span>' '<span class="gold">伤口冒着烟，没有愈合。</span>'>>
+  <<else>>
+    <<set $enemyhealth to Math.min($enemyhealthmax, $enemyhealth + _args[0])>>
+    <<lanSwitch '<span class="purple">One of his wounds closes before your eyes.</span>' '<span class="purple">你眼看着他身上的一道伤口合拢了。</span>'>>
+  <</if>><br><br>
+<</widget>>
+
+<<widget 'deadwood-reblooms-vampire-round'>>
+  <<set $turnCount++>>
+  <<effectsman>>
+  <<if $enemyhealth gt 0 and !$finish and !maplebirch.combat.climax and !$nextPassage and !$nextPassageCheck>>
+    <<if $turnCount is 1>>
+      <<switch _foe.per>>
+        <<case 'deadwood_reblooms_thrall'>>
+          <<lanSwitch '“Shut the door.” The man obeys, turns the key and grabs you by the shoulders.' '“关门。”男人照办了。他转动钥匙，随即一把抓住你的肩膀。'>>
+        <<case 'deadwood_reblooms_count'>>
+          <<lanSwitch '“I shall have to get a new doorman.” Dracula takes off his jacket.' '“看来得换个看门的了。”德古拉脱下外套。'>>
+        <<case 'deadwood_reblooms_impaler'>>
+          <<lanSwitch 'You duck. <span class="red">An iron spike</span> sinks into the door where your head was. Dracula wrenches it free.' '你一低头，<span class="red">一根铁桩</span>擦着你的头顶钉进门板。德古拉一把将它拔了出来。'>>
+      <</switch>><br><br>
+    <<elseif _foe.per is 'deadwood_reblooms_count' and $turnCount % 4 is 0>>
+      <<set $_drain to Math.min(60, _vampire.blood, ($enemyhealthmax - $enemyhealth) * 4)>>
+      <<if $_drain gt 0 and (pcAreArmsBound('both') or currentSkillValue('willpower') lt 500)>>
+        <<set _vampire.blood -= $_drain, $enemyhealth += $_drain / 4>>
+        <<lanSwitch 'His teeth sink into your neck. <span class="red">The cut on his lip heals.</span>' '他咬住你的脖子。<span class="red">他嘴唇上的伤口愈合了。</span>'>>
+      <<else>>
+        <<lanSwitch 'He bares his teeth. You jerk your head away in time.' '他露出獠牙。你赶紧偏过头，躲了过去。'>>
+      <</if>><br><br>
+    <<elseif _foe.per is 'deadwood_reblooms_impaler' and $turnCount % 3 is 0>>
+      <<lanSwitch '“Kneel.” Your knees buckle.' '“跪下。”你双膝一软。'>>
+      <<if currentSkillValue('willpower') gte 600 and $control gt 0 and !pcAreArmsBound('both')>>
+        <<lanSwitch ' You catch yourself against the wall.' '你扶着墙，勉强站稳。'>>
+      <<else>>
+        <<lanSwitch ' His boot catches you under the chin.' '他的靴尖踢中了你的下巴。'>><<pain 4>><<gpain>><<stress 5>><<gstress>>
+      <</if>><br><br>
+    <<elseif $turnCount % 2 is 0>>
+      <<switch _foe.per>>
+        <<case 'deadwood_reblooms_thrall'>>
+          <<lanSwitch 'The doorman drives his elbow into your ribs.' '守门人一肘撞在你肋下。'>><<pain 1>>
+        <<case 'deadwood_reblooms_count'>>
+          <<lanSwitch 'Dracula seizes you by the throat and slams you against the table.' '德古拉扼住你的脖子，把你往桌沿上撞去。'>><<pain 2>>
+        <<case 'deadwood_reblooms_impaler'>>
+          <<lanSwitch 'You dodge the point. The haft catches you across the shoulder.' '你躲过了桩尖，肩膀却挨了重重一下。'>><<pain 3>>
+      <</switch>><<gpain>><<stress 6>><<gstress>><br><br>
+    <</if>>
+    <<if _foe.per isnot 'deadwood_reblooms_thrall'>>
+      <<deadwood-reblooms-vampire-regenerate `_foe.per === 'deadwood_reblooms_count' ? 8 : 12`>>
+    <</if>>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-vampire-escape'>>
+  <<badEndTrackingEnd 'Dracula'>>
+  <<set $eventskip to 1>>
+  <<pass _args[0]>>
+<</widget>>
+
+:: Deadwood Reblooms Vampire Challenge
+<<deadwood-reblooms-vampire-scene 0>><<if !_vampire>><<exit>><</if>>
+<<if $nextPassage or $nextPassageCheck>>
+  <span id='next'><<lanLink ['Next', '继续'] $passage>><</lanLink>></span><<nexttext>>
+<<elseif $badEndStats.last()?.source is 'Dracula' and !$badEndStats.last().trackedEnd>>
+  <<goto 'Deadwood Reblooms Vampire Thrall'>>
+<<elseif _vampire.level is 5 and Time.isBloodMoon() and !$combat and !$replayScene and !$statFreeze and !$frozenValues and !$possessed>>
+  <<language>>
+    <<option 'EN'>>
+      A man in a dinner jacket holds the cellar door open for you. At the far end of the table, Dracula folds his napkin and lays it beside his plate.<br>
+      “You know what happens if you lose?” He nods at the man by the door. <span class="red">“You'll take his place.”</span>
+    <<option 'CN'>>
+      一个身穿晚礼服的男人替你扶着地窖的门。长桌那头，德古拉叠好餐巾，放在盘子旁。<br>
+      “知道输了会怎么样吗？”他朝门边的男人抬了抬下巴。<span class="red">“往后就由你替我看门。”</span>
+  <</language>><br><br>
+  <<lanLink ['Challenge Dracula', '挑战德古拉'] 'Deadwood Reblooms Vampire Duel'>>
+    <<deadwood-reblooms-vampire-opponent 'deadwood_reblooms_thrall' 175>>
+  <</lanLink>><br>
+  <<lanLink ['Back out', '退回门外'] 'Deadwood Reblooms Vampire Cellar'>><</lanLink>>
+<<else>>
+  <<getouticon>><<lanLink ['Leave', '离开'] 'Moor'>><<set $eventskip to 1>><</lanLink>>
+<</if>>
+
+:: Deadwood Reblooms Vampire Duel [DefaultCombat]
+<<deadwood-reblooms-vampire-scene 0>><<if !_vampire>><<exit>><</if>>
+<<set _foe to $NPCList[0]>>
+<<if $nextPassage or $nextPassageCheck>>
+  <span id='next'><<lanLink ['Next', '继续'] $passage>><</lanLink>></span><<nexttext>><<exit>>
+<</if>>
+<<if !$combat or !['deadwood_reblooms_thrall', 'deadwood_reblooms_count', 'deadwood_reblooms_impaler'].includes(_foe?.per)>>
+  <<getouticon>><<lanLink ['Leave', '离开'] 'Deadwood Reblooms Vampire Cellar'>><</lanLink>><<exit>>
+<</if>>
+<<deadwood-reblooms-vampire-round>>
+<<if $nextPassage or $nextPassageCheck>>
+  <span id='next'><<lanLink ['Next', '继续'] $passage>><</lanLink>></span><<nexttext>>
+<<elseif _vampire.level isnot 5 or $replayScene or $statFreeze or $frozenValues>>
+  <<getouticon>><<lanLink ['Leave', '离开'] 'Moor'>><<clotheson>><<endcombat>><</lanLink>>
+<<elseif $finish is 1 or maplebirch.combat.climax or ($alarm is 1 and $rescue gte 1) or $possessed or $stress gte $stressmax or maplebirch.get('MoreTransformations').undead.overwhelmed>>
+  <span id='next'><<lanLink ['Next', '继续'] 'Deadwood Reblooms Vampire Thrall'>>
+    <<clotheson>><<endcombat>><<badEndTracking 'Dracula'>><<trauma 8>><<control -20>>
+  <</lanLink>></span><<nexttext>>
+<<elseif $enemyhealth lte 0>>
+  <<switch _foe.per>>
+    <<case 'deadwood_reblooms_thrall'>>
+      <<lanSwitch 'The doorman crumples. Dracula pushes his chair back.' '门口的男人瘫倒在地。德古拉推开了椅子。'>><br><br>
+      <<lanLink ['Go for the count', '扑向伯爵'] $passage>>
+        <<clotheson>><<endcombat>><<deadwood-reblooms-vampire-opponent 'deadwood_reblooms_count' 300>>
+      <</lanLink>>
+    <<case 'deadwood_reblooms_count'>>
+      <<lanSwitch 'Dracula kicks over the lamp. You lose sight of him, but <span class="purple">you can smell his blood.</span> Metal scrapes against stone.' '德古拉踢翻了油灯。你看不见他，<span class="purple">却闻得到他身上的血腥味。</span>黑暗里传来金属刮擦石头的声音。'>><br><br>
+      <<lanLink ['Follow the scent', '循着血腥味追上去'] $passage>>
+        <<set $NPCList[0].per to 'deadwood_reblooms_impaler', $turnCount to 0, $enemyhealthmax to 325, $enemyhealth to 325, $NPCList[0].healthmax to 325, $NPCList[0].health to 325>>
+      <</lanLink>>
+    <<case 'deadwood_reblooms_impaler'>>
+      <<lanSwitch 'Dracula falls to his knees. He reaches for the tablecloth and drags the whole setting down with him.' '德古拉跪倒在地，伸手抓住桌布。杯盘跟着他一块儿摔了下来。'>><br><br>
+      <<lanLink ['Drink Dracula’s blood', '饮下德古拉的血'] 'Deadwood Reblooms Vampire Cellar'>>
+        <<if $combat and $NPCList[0].per is 'deadwood_reblooms_impaler' and $enemyhealth lte 0>>
+          <<clotheson>><<endcombat>><<run _vampire.victory()>>
+        <</if>>
+      <</lanLink>>
+  <</switch>>
+<<else>>
+  <<stateman>><br><br><<actionsman>>
+  <span id='next'><<lanLink ['Next', '继续'] $passage>><</lanLink>></span><<nexttext>>
+<</if>>
+
+:: Deadwood Reblooms Vampire Thrall
+<<set $location to 'moor', $outside to 0>><<effects>>
+<<set _captivity to $badEndStats.last()>>
+<<if $nextPassage or $nextPassageCheck>>
+  <span id='next'><<lanLink ['Next', '继续'] $passage>><</lanLink>></span><<nexttext>><<exit>>
+<</if>>
+<<if _captivity?.source isnot 'Dracula' or _captivity.trackedEnd>>
+  <<getouticon>><<lanLink ['Leave', '离开'] 'Moor'>><</lanLink>><<exit>>
+<</if>>
+<<set _hours to (Time.date.timeStamp - _captivity.trackedStart) / TimeConstants.secondsPerHour>>
+<<if _hours lt 9>>
+  <<language>>
+    <<option 'EN'>>
+      You come to with a key in your hand. Dracula is holding out his coat.<br>
+      “Hang this up for me.”<br>
+      You reach for it. Even as you try to let go, <span class="purple">your fingers close round the collar.</span> You hang it by the door and stand beside it.
+    <<option 'CN'>>
+      醒来时，你手里攥着一把钥匙。德古拉把大衣递给你。<br>
+      “替我挂起来。”<br>
+      你伸手接过大衣。你想松手，<span class="purple">手指却牢牢抓住了衣领。</span>你把大衣挂在门边，站到了一旁。
+  <</language>><br><br>
+  <<lanLink ['Stand guard (9:00)', '守门 (9:00)'] $passage>><<pass 540>><</lanLink>>
+<<elseif _hours lt 15>>
+  <<lanSwitch 'You turn the key. Your hand turns it back. Beyond the wall, a cart rattles over the stones.' '你拧动钥匙，手却又把它拧了回去。墙外传来车轮碾过石子的声音。'>><br><br>
+  <<if currentSkillValue('willpower') gte 600>>
+    <<lanLink ['Force yourself to open the door (0:10)', '强行推开门 (0:10)'] 'Moor'>><<deadwood-reblooms-vampire-escape 10>><</lanLink>><br>
+  <</if>>
+  <<if currentSkillValue('skulduggery') gte 400 and !pcAreArmsBound('both')>>
+    <<lanLink ['Slip out through the coal chute (0:15)', '撬开运煤口逃出去 (0:15)'] 'Moor'>><<deadwood-reblooms-vampire-escape 15>><</lanLink>><br>
+  <</if>>
+  <<lanLink ['Keep watch (6:00)', '继续守门 (6:00)'] $passage>><<pass 360>><</lanLink>>
+<<else>>
+  <<lanSwitch 'The delivery hatch swings open. “Empties out,” someone calls. You lift a crate to the hatch. <span class="purple">Your feet move.</span> The iron spikes along the sill point inwards.' '卸货口开了。外头有人喊：“把空箱子搬出来！”你抱起一只箱子，<span class="purple">双腿竟然能动了。</span>洞口钉着一排朝里的铁刺。'>><br><br>
+  <<lanLink ['Force your way through the spikes (0:05)', '从铁刺间挤出去 (0:05)'] 'Moor'>>
+    <<set maplebirch.get('MoreTransformations').vampire.blood -= 250>><<pain 12>><<deadwood-reblooms-vampire-escape 5>>
+  <</lanLink>><<gpain>> | <span class="red"><<lanSwitch '− Blood' '− 血液'>></span>
+<</if>>

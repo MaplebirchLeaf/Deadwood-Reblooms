@@ -1,0 +1,64 @@
+:: Deadwood Reblooms Vampire Hunter Widgets [widget]
+
+<<widget 'deadwood-reblooms-vampire-blessing'>>
+  <<if !$MoreTransformations.vampire.holy_water or $possessed or $replayScene or $statFreeze or $frozenValues>><<exit>><</if>>
+  <<if Time.dayState is 'night' or (Time.weekDay is 1 and Time.hour gte 11 and Time.hour lt 13) or !maplebirch.get('DeadwoodReblooms').link('Temple Chastity')>><<exit>><</if>>
+  <<deadwood-reblooms-dynamicblock 'deadwood-reblooms-blessing' 'carry'>><<deadwood-reblooms-vampire-offerings>><</deadwood-reblooms-dynamicblock>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-vampire-offerings'>>
+  <<set $_moor to maplebirch.get('MoreTransformations').vampire.moor>>
+  <<if !$MoreTransformations.vampire.holy_water or !$_moor.human or $_moor.pursued>><<exit>><</if>>
+  <<set $_weapons to $_moor.offerings>>
+  <<if !$_weapons.length>><<exit>><</if>>
+  <<set $_pair to $_weapons.length is 2 and $_weapons[0].name is $_weapons[1].name>>
+  <<for $_weapon range $_weapons>>
+    <<set $_name to clothingData('handheld', $_weapon, lanSwitch('name', 'cn_name_cap'))>>
+    <<set $_hand to !$_pair ? '' : $_weapon is $worn.handheld ? lanSwitch(' (main hand)', '（主手）') : lanSwitch(' (off hand)', '（副手）')>>
+    <<capture $_weapon $_name>>
+      <<icon 'more-transformations/holy-water.png'>><<link `lanSwitch('Ask Jordan to bless your ' + $_name + $_hand + ' (0:05)', '请约旦用圣水洗礼' + $_name + $_hand + ' (0:05)')`>>
+        <<set $_weapon.deadwood_reblooms_blessed to true, $MoreTransformations.vampire.holy_water to false>>
+        <<pass 5>>
+        <<replace '#deadwood-reblooms-blessing'>>
+          <<lanSwitch '“And what do you mean to do with it, my child?” Jordan asks.' '“孩子，你打算拿它做什么？”约旦问。'>><br>
+          <<lanSwitch '“People have been going missing on the moor.”' '“荒原上有人失踪了。”'>><br>
+          <<= lanSwitch('Jordan uncorks your vial and pours the holy water over your <span class="gold">' + $_name + '</span>. “See that you bring them home.”', '约旦拔开瓶塞，把圣水浇在你的<span class="gold">' + $_name + '</span>上。“把他们平安带回来吧。”')>>
+          <br>
+        <</replace>>
+        <<run updateMoment()>>
+      <</link>><br>
+    <</capture>>
+  <</for>><br>
+<</widget>>
+
+<<widget 'deadwood-reblooms-vampire-water'>>
+  <<set $_symbol to maplebirch.get('MoreTransformations').vampire.moor.ward>>
+  <<if $_symbol or $grace gte 3>>
+    <<icon 'more-transformations/holy-water.png'>><<capture $_symbol>><<linkreplace `lanSwitch('Ask for a vial of holy water (0:05)', '讨一小瓶圣水 (0:05)')`>>
+      <<if !$_symbol>><<grace -3>><</if>>
+      <<set $MoreTransformations.vampire.holy_water to true>><<pass 5>>
+      <<lanSwitch '“Keep it upright. The cork’s a bit loose.” The attendant pushes it in with a thumb and hands you the vial.' '“竖着拿啊，塞子有点松。”侍从用拇指把软木塞往里按了按，递给你一小瓶圣水。'>>
+      <<run updateMoment()>>
+    <</linkreplace>><</capture>><<if !$_symbol>><<lgrace>><</if>><br>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-vampire-splash'>>
+  <<set $MoreTransformations.vampire.holy_water to false, $enemyhealth -= 45, _scorched to true>>
+  <<lanSwitch 'You fling holy water in his face. <span class="green">He reels back, clutching his eyes.</span>' '你把圣水泼在他脸上。<span class="green">他捂着眼睛，踉跄着退了几步。</span>'>><br>
+<</widget>>
+
+<<widget 'deadwood-reblooms-vampire-thrust'>>
+  <<if _args[0]>>
+    <<lanSwitch 'You thrust the spear at his chest.' '你挺矛刺向他的胸口。'>>
+  <<else>>
+    <<lanSwitch 'You jab the end of your cane into his ribs.' '你用藤杖末端猛戳他的肋骨。'>>
+  <</if>>
+  <<defiance 2 0>><<deadwood-reblooms-vampire-strike>><<attackstat>><br>
+<</widget>>
+
+<<widget 'deadwood-reblooms-vampire-strike'>>
+  <<if _thedamage gt 0>>
+    <<set $enemyhealth -= _thedamage * 0.2, _scorched to true>>
+  <</if>>
+<</widget>>

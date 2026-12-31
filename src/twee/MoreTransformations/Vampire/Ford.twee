@@ -1,0 +1,29 @@
+:: Deadwood Reblooms Vampire Ford
+<<deadwood-reblooms-vampire-scene 1>><<if !_vampire>><<exit>><</if>>
+<<set _moor to _vampire.moor>>
+<<if $nextPassage or $nextPassageCheck>>
+  <span id="next"><<lanLink ['Next', '继续'] $passage>><</lanLink>></span><<nexttext>>
+<<elseif !_moor.patrol or !$MoreTransformations.vampire.watch>>
+  <<lanSwitch 'By the time you reach the ford, there’s nobody left to cross.' '你赶到渡口时，河边已经没人了。'>><br><br>
+  <<deadwood-reblooms-vampire-leave>>
+<<else>>
+  <<if $MoreTransformations.vampire.watch is 'invited'>>
+    <<lanSwitch 'The water barely covers your ankles. A woman on the far bank calls out. “Is it safe? Only I can’t see the stones.”' '河水刚没过脚踝。对岸有个女人喊道：“能过了吗？我看不清底下的石头。”'>><br><br>
+    <<lanSwitch 'You hold the lantern out over the water. <span class="purple">A man is lying between the stepping stones.</span> His eyes are open. He puts a finger to his lips.' '你把提灯伸到水面上方。<span class="purple">两块踏脚石之间躺着个男人。</span>他睁着眼睛，竖起一根手指抵在唇上。'>>
+  <<else>>
+    <<lanSwitch 'Someone’s shifted the stepping stones. A cart stands axle deep in the stream. As you help the driver down, <span class="red">a hand closes round his ankle.</span>' '有人挪过河里的踏脚石。一辆货车陷在河里，水漫到了车轴。你扶车夫下来时，<span class="red">一只手抓住了他的脚踝。</span>'>>
+  <</if>><br><br>
+  <<runicon>><<lanLink ['Rush him', '冲上去'] 'Deadwood Reblooms Vampire Crossing'>>
+    <<unset $skulduggerysuccess>><<deadwood-reblooms-vampire-opponent 'deadwood_reblooms_vampire' 195>>
+  <</lanLink>><br>
+  <<set $skulduggerydifficulty to 500>>
+  <<sneakicon>><<lanLink ['Douse the lantern and ambush him', '熄灯偷袭'] 'Deadwood Reblooms Vampire Crossing'>>
+    <<skulduggerycheck 'silent'>><<skulduggeryuse>>
+    <<deadwood-reblooms-vampire-opponent 'deadwood_reblooms_vampire' 195>>
+    <<if $skulduggerysuccess>><<set $enemyhealth -= 35>><<else>><<set $skulduggerysuccess to 0>><<pain 4>><</if>>
+  <</lanLink>><<skulduggerydifficulty>><br><br>
+  <<getouticon>><<lanLink ['Run for help', '回去叫人'] 'Moor'>><<run _moor.resolve('lost')>><<set $eventskip to 1>><</lanLink>>
+<</if>>
+
+:: Deadwood Reblooms Vampire Crossing [DefaultCombat]
+<<include 'Deadwood Reblooms Vampire Skirmish'>>

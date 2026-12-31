@@ -60,15 +60,17 @@ export default class Food {
     const serving = this.portable(key);
     if (!serving) return;
     const { drink } = serving;
+    const reserved = (this.core.get('Countryside')?.inventory.available(key) ?? V.foodstuff[key].amount) < 1;
+    const blocked = serving.drunk && playerIsPregnant() && playerAwareTheyArePregnant();
+    // 连同这次进食的实际效果一起重放，读档时不根据当前的诅咒状态重新判定。
+    if (!this.resolve.health.diet) return { drink, effects: { key, satiety: 0, hydration: 0 }, reserved, blocked };
     const primary = drink ? 'hydration' : 'satiety';
     const gap = 1000 - V.Resolve[primary];
     const recovery = serving[primary] > 0 && !Food.discomfort(serving) ? Math.min(1, gap / serving[primary]) : 0;
     const effects = { ...serving, key };
     // 吃得下多少就恢复多少。酒劲和辣味照常生效。
-    if (effects.stress && effects.stress < 0) effects.stress *= this.core.get('MoreTransformations')?.undead.active ? 0 : recovery;
+    if (effects.stress && effects.stress < 0) effects.stress *= recovery;
     if (effects.tiredness && effects.tiredness < 0) effects.tiredness *= recovery;
-    const reserved = (this.core.get('Countryside')?.inventory.available(key) ?? V.foodstuff[key].amount) < 1;
-    const blocked = serving.drunk && playerIsPregnant() && playerAwareTheyArePregnant();
     return { drink, effects, reserved, blocked };
   }
 
@@ -131,5 +133,6 @@ export default class Food {
       if (serving[stat]) extra += `<<${stat} ${serving[stat]}>>`;
     }
     if (extra) maplebirch.SugarCube.Wikifier.wikifyEval(extra);
+    if (serving.key === 'bread' || serving.key === 'red_wine') maplebirch.get('MoreTransformations')?.vampire.communion(serving.key === 'bread' ? 1 : 0, serving.key === 'red_wine' ? 1 : 0);
   }
 }

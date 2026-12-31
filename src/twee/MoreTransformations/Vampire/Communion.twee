@@ -1,0 +1,29 @@
+:: Deadwood Reblooms Vampire Communion [widget]
+
+<<widget 'deadwood-reblooms-vampire-mass'>>
+  /* 初次同席由 sydneyMass 发圣餐，后续才由四个弥撒段落处理。堕天使连面包也碰不到。 */
+  <<set $_first to !$sydneySeen?.includes('mass') and !(maplebirch.get('Temple') and $sydney?.rank is 'priest')>>
+  <<if $_first ? !($angel gte 6) and $fallenangel gte 2 : $passage is 'Temple Mass Fallen Angel'>><<exit>><</if>>
+  <<set $_substitute to !$_first and (playerBellyVisible() or knowsAboutPregnancy('pc', 'Jordan') or ($passage isnot 'Temple Mass Demon' and playerIsPregnant() and playerAwareTheyArePregnant()))>>
+  <<run maplebirch.get('MoreTransformations').vampire.communion(0.25, $_substitute ? 0 : 0.25)>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-vampire-meal'>>
+  <<if $worn.face.type.includes('gag') or pcAreArmsBound('both') or $possessed or $combat>><<exit>><</if>>
+  <<set $_stock to maplebirch.get('Countryside')?.inventory>>
+  <<for $_dish range ['bread', 'red_wine']>>
+    <<set $_wine to $_dish is 'red_wine'>>
+    <<if ($_stock?.available($_dish) ?? $foodstuff[$_dish]?.amount ?? 0) lt 1 or ($_wine and playerIsPregnant() and playerAwareTheyArePregnant())>><<continue>><</if>>
+    <<set $_served to true>>
+    <<capture $_dish $_wine $_stock>>
+      <<foodstufficon $_dish>><<lanLink `$_wine ? ['Drink red wine (0:05)', '喝红酒 (0:05)'] : ['Eat bread (0:05)', '吃面包 (0:05)']` $passage>>
+        <<if ($_stock?.available($_dish) ?? $foodstuff[$_dish]?.amount) gte 1>>
+          <<tending_give $_dish -1>><<nourish $_dish>>
+          <<if $_wine>><<drunk 60>><</if>>
+          <<pass 5>>
+        <</if>>
+      <</lanLink>><<if $_wine>><<gdrunk>><</if>><br>
+    <</capture>>
+  <</for>>
+  <<if $_served>><br><</if>>
+<</widget>>

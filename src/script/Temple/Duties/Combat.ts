@@ -6,7 +6,7 @@ export default function Combat(core: typeof maplebirch): void {
       id: 'virgo-spear-' + hand,
       actionType: `${hand}action`,
       combatType: ['Tentacle', 'Default'],
-      cond: () => virgo.hand === hand,
+      cond: () => virgo.hand === hand && !core.get('MoreTransformations')?.vampire.moor.hunting,
       display: () => lanSwitch('Thrust the spear', '挥矛刺击'),
       value: () => 'VirgoSpear' + hand,
       color: 'def',

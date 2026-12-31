@@ -20,6 +20,7 @@ const { guns, melee, ammo } = maplebirch.yaml.load(yaml) as { guns: Record<strin
 
 export default class Weapons {
   public readonly guns = guns;
+  public readonly melee = melee;
   public readonly ammo = ammo;
 
   public constructor(private readonly street: StreetLife) {}
@@ -65,8 +66,10 @@ export default class Weapons {
     const gun = guns[weapon.variable];
     const undead = npc.fullDescription === 'Ivory Wraith' || ['deadwood_reblooms_ship_undead', 'deadwood_reblooms_harbour_ghost', 'deadwood_reblooms_coin_guard'].includes(npc.per ?? '');
     if (!gun) {
-      const power = melee[weapon.variable];
-      if (power || weapon.variable === 'street_stunner') return { weapon, index, npc, power, crime: undead ? 0 : power ? 100 : 50 };
+      const power = this.melee[weapon.variable];
+      const moor = this.street.core.get('MoreTransformations')?.vampire.moor;
+      const hunt = moor?.hunting;
+      if (power || weapon.variable === 'street_stunner') return { weapon, index, npc, power, blessed: !!power && hunt && moor.blessed(hand), crime: undead || hunt ? 0 : power ? 100 : 50 };
       return;
     }
     const rounds = V.StreetLife.ammo[gun.ammo];
@@ -76,7 +79,8 @@ export default class Weapons {
     const den = npc.role === 'cultist' && T.denHuman && T.denCase?.id === 'ritual';
     const breach = npc.role === 'cultist' && /^Deadwood Reblooms Temple Virgo (Tower|Kiln) (Ward|Core)$/.test(V.passage);
     // 领祷者与祭坛后的面具人抗枪击。普通看守只免去这场战斗的开枪罪行。
-    const warded = breach || (den && (index === 0 || T.denAltar));
+    const dracula = npc.per === 'deadwood_reblooms_count' || npc.per === 'deadwood_reblooms_impaler';
+    const warded = dracula || breach || (den && (index === 0 || T.denAltar));
     return { weapon, index, npc, gun, rounds, shots, aim: warded ? aim / 4 : aim, crime: undead || den || breach ? 0 : gun.crime };
   }
 

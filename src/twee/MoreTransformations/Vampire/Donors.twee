@@ -1,0 +1,103 @@
+:: Deadwood Reblooms Vampire Donor Widgets [widget]
+
+<<widget 'deadwood-reblooms-vampire-ask'>>
+  <<set $_vampire to maplebirch.get('MoreTransformations').vampire>>
+  <<set $_donors to $_vampire.donors>>
+  <<set $_name to _args[0] ?? $_donors.person($passage)>>
+  <<set $_ask to $_name and $_donors.action($_name)>>
+  <<if !$_ask>><<exit>><</if>>
+  <<set $_witness to $_vampire.witness>>
+  <<if $_ask is 'talk'>>
+    <<set $_scene to $_witness.pending($_name)>>
+    <<set $_topic to {hunt: ['Talk about the hare', '谈起那只野兔'], escort: ['Ask about the peat cutter', '问起挖泥炭的工人'], bite: ['Talk about the fight', '谈起那场打斗']}[$_scene]>>
+    <<capture $_name $_scene $_witness>>
+      <<socialiseicon 'ask'>><<linkreplace `lanSwitch($_topic[0], $_topic[1])`>>
+        <<if $_witness.talk($_name, $_scene)>>
+          <<if $_name is 'Sydney'>><<run statusCheck('Sydney')>><</if>>
+          <<= $_witness.lines.line([$_name], $_scene, $_name is 'Sydney' and _sydneyStatus.includes('corrupt') ? 'corrupt' : 'default')>>
+          <<run updateMoment('maplebirch')>>
+        <</if>>
+      <</linkreplace>><br>
+    <</capture>>
+    <<exit>>
+  <</if>>
+  <<if $_ask isnot 'walk'>>
+    <<capture $_name $_donors>>
+      <<socialiseicon 'ask'>><<lanLink `$_ask === 'bite' ? ['Ask about the bite', '问起咬伤的事'] : ['Ask for a little blood', '问能不能喝点血']` 'Deadwood Reblooms Vampire Request'>>
+        <<run $_donors.ask($_name)>>
+        <<if $NPCList[0]?.fullDescription isnot $_name>><<npc $_name>><<person1>><</if>>
+      <</lanLink>><br>
+    <</capture>>
+  <</if>>
+  <<if $_ask is 'walk' or ($_ask is 'ask' and $_witness.walk($_name))>>
+    <<capture $_name>>
+      <<mooricon>><<lanLink ['Go for a walk together on the moor (1:00)', '一起去荒原散步 (1:00)'] 'Deadwood Reblooms Vampire Walk'>>
+        <<endevent>><<set $moor to 30, $moormove to 'normal', $outside to 1, $location to 'moor'>>
+        <<pass 60>><<npc $_name>><<person1>>
+      <</lanLink>><br>
+    <</capture>>
+  <</if>>
+<</widget>>
+
+:: Deadwood Reblooms Vampire Request
+<<effects>>
+<<if $nextPassage or $nextPassageCheck>>
+  <span id="next"><<lanLink ['Next', '继续'] $passage>><</lanLink>></span><<nexttext>><<exit>>
+<</if>>
+<<if $location is 'deadwood_reblooms_home' and !maplebirch.get('Finance')>>
+  <<highicon>><<lanLink ['Return to High Street', '返回商业街'] 'High Street'>><<endevent>><</lanLink>><<exit>>
+<</if>>
+<<set _vampire to maplebirch.get('MoreTransformations')?.vampire, _donor to $NPCList[0].fullDescription>>
+<<set _visits to maplebirch.npc.memory(_donor).history('deadwood-reblooms:blood')>>
+<<if _vampire and _visits.length>>
+  <<set _donors to _vampire.donors, _lines to _donors.lines[_donor]>>
+  <<set _reply to _visits.at(-1).data>>
+  <<if _donor is 'Sydney' and _reply is 'offer'>>
+    <<run statusCheck('Sydney')>>
+    <<if _sydneyStatus.includes('corrupt')>><<set _reply to 'corrupt'>><</if>>
+  <</if>>
+  <<if _reply is 'offer'>>
+    <<set _offerLine to 'offer_' + maplebirch.npc.memory(_donor).recall('deadwood-reblooms:witness-talk')?.id>>
+  <</if>>
+  <<if _reply is 'fed'>>
+    <<if _lines.repeat and _visits.at(-2)?.data is 'again'>><<set _reply to 'repeat'>><</if>>
+    <<lanSwitch 'You take a few mouthfuls and let go. <span class="teal">The ache in your throat eases.</span>' '你喝了几口就松了嘴。<span class="teal">喉咙没那么难受了。</span>'>><br>
+  <<elseif _reply is 'defence'>>
+    <<lanSwitch 'You ask about the bite. “I was trying to get away,” you add.' '你问起那处咬伤。“当时我只想脱身。”你补了一句。'>><br>
+  <</if>>
+  <<if _reply is 'decline'>>
+    <<lanSwitch 'You shake your head. Whitney shrugs.' '你摇摇头。惠特尼耸了耸肩。'>>
+  <<else>>
+    <<set _line to _lines[_offerLine] ?? _lines[_reply]>>
+    <<= lanSwitch(_line[0], _line[1])>>
+  <</if>><br><br>
+  <<set _offer to ['offer','again','corrupt'].includes(_reply) and _vampire.blood lt 750>>
+  <<if _offer>>
+    <<lanLink ['Drink a little (0:05)', '喝一点 (0:05)'] $passage>>
+      <<if _donors.drink(_donor)>><<pass 5>><</if>>
+    <</lanLink>><br>
+    <<if _donors.thirsty>>
+      <<lanLink ['Take too much (0:05)', '贪饮 (0:05)'] $passage>>
+        <<if _donors.drink(_donor, true)>><<crimeUp 200 'assault'>><<pass 5>><</if>>
+      <</lanLink>><<lllove _donor>><<gcrime 'assault'>><br>
+    <</if>>
+  <</if>>
+<</if>>
+<<if $location is 'deadwood_reblooms_home'>>
+  <<getouticon>><<lanLink `_offer ? ['Change your mind', '算了'] : ['Return to the sitting room', '返回起居室']` 'Deadwood Reblooms Property Home'>><</lanLink>>
+<<elseif _donor is 'Whitney'>>
+  <<if _offer>>
+    <<lanLink ['Change your mind', '算了'] $passage>><<run maplebirch.npc.memory(_donor).record('deadwood-reblooms:blood', 'decline')>><</lanLink>>
+  <<else>>
+    <<whitneyOptions>>
+  <</if>>
+<<elseif _donor is 'Mason'>>
+  <<mason_actions>>
+<<elseif _donor is 'Alex'>>
+  <<getouticon>><<lanLink `_offer ? ['Change your mind', '算了'] : ['Leave', '离开']` 'Farm Work'>><<endevent>><<unset $alex.restDrinkAnswer>><</lanLink>>
+<<else>>
+  <<set _back to { Robin: 'Robin Options', Sydney: 'Temple Sydney', Kylar: 'Manor Kylar', Eden: 'Cabin Eden Actions', Wren: 'Smuggler Pub Wren', Charlie: 'Dance Studio', Remy: 'Riding School' }[_donor]>>
+  <<lanLink `_offer ? ['Change your mind', '算了'] : ['Next', '继续']` _back>>
+    <<if ['Remy','Charlie'].includes(_donor)>><<endevent>><</if>>
+  <</lanLink>>
+<</if>>

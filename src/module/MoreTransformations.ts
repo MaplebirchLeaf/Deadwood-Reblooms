@@ -7,13 +7,14 @@ import Horse from './MoreTransformations/Horse';
 import Whale from './MoreTransformations/Whale';
 import Raven, { type RavenState } from './MoreTransformations/Raven';
 import Undead, { type HarbourState } from './MoreTransformations/Undead';
-import Vampire from './MoreTransformations/Vampire';
+import Vampire, { type VampireState } from './MoreTransformations/Vampire';
 import Wings from './MoreTransformations/Wings';
 import Debug from './MoreTransformations/Debug';
 import type { TreasureState } from './MoreTransformations/Undead/Coins';
 
 export interface MoreTransformationsState {
   whale: Record<'rest' | 'swim' | 'dive' | 'seconds', number>;
+  vampire: VampireState;
   harbour: HarbourState;
   treasure: TreasureState;
   raven: RavenState;
@@ -25,6 +26,7 @@ export default class MoreTransformations implements Module {
   public readonly whale = new Whale();
   public readonly raven = new Raven(this);
   public readonly undead = new Undead();
+  public readonly vampire = new Vampire(this);
   public readonly shrine = new Shrine(this);
   public readonly debug = new Debug(this);
   public readonly defaults: MoreTransformationsState;
@@ -55,8 +57,7 @@ export default class MoreTransformations implements Module {
         Object.assign(shrine.daily, defaults.shrine.daily);
       }
     });
-    for (const form of [this.horse, this.whale, this.raven, this.undead]) form.apply(core);
-    Vampire.apply(core);
+    for (const form of [this.horse, this.whale, this.raven, this.undead, this.vampire]) form.apply(core);
     core.char.use('pre', Wings.pre, ['main', 'combatMainPc']);
     core.char.use('post', Wings.restore, 'main');
     Achievements(core);

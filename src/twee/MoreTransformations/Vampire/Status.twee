@@ -1,0 +1,61 @@
+:: Deadwood Reblooms Vampire Status [widget]
+
+<<widget 'deadwood-reblooms-vampire-blood'>>
+  <<set $_vampire to maplebirch.get('MoreTransformations').vampire>>
+  <<if !$_vampire.active or $statFreeze or $replayScene or $frozenValues>><<exit>><</if>>
+  <<set $_level to $_vampire.blood, $_mobile to _args[0] is 'mobile'>>
+  <<if $_mobile and $options.sidebarStats is 'limited' and $_level gte 500>><<exit>><</if>>
+  <<mobileStatsColorSetIverted $_level 1000>>
+  <<set $_label to lanSwitch('Blood: ', '血液：'), $_title to $_label + $_level.toFixed(2)>>
+  <<if $_mobile>>
+    <<if $options.maplebirch.mobile_status_bars>><template data-deadwood-reblooms-stat="deadwood-reblooms-blood"></template><</if>>
+    <div @class="'stat ' + _mobileColor">
+      <mouse class="tooltip-centertop"><<lanSwitch 'Bl' '血'>><span><<= $_title>></span></mouse>
+    </div>
+  <<else>>
+    <div id="deadwood-reblooms-bloodcaption" @title="$_title">
+      <div @class="$options.showCaptionText ? '' : 'rightMeterText'">
+        <<= $_label>>
+        <<if $options.showCaptionText>>
+          <span @class="_mobileColor"><<if $_level gte 750>>
+            <<lanSwitch 'Your thirst is sated.' '你喝足了血。'>>
+          <<elseif $_level gte 500>>
+            <<lanSwitch 'You aren’t thirsty.' '你并不口渴。'>>
+          <<elseif $_level gte 250>>
+            <<lanSwitch 'You’re getting thirsty.' '你有些口渴。'>>
+          <<elseif $_level gte 100>>
+            <<lanSwitch 'You crave blood.' '你渴望鲜血。'>>
+          <<elseif $_level gt 0>>
+            <<lanSwitch 'You’re desperate for blood.' '你渴得厉害。'>>
+          <<else>>
+            <<lanSwitch 'All you can think about is blood!' '你满脑子都是鲜血！'>>
+          <</if>></span>
+        <</if>>
+      </div>
+      <<statbarinverted $_level 1000 `!$options.showCaptionText`>>
+    </div>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-vampire-condition'>>
+  <<if $statFreeze or $replayScene or $frozenValues>><<exit>><</if>>
+  <<set $_vampire to maplebirch.get('MoreTransformations').vampire>>
+  <<if $_vampire.infected>>
+    <<set $_colour to 'purple', $_short to lanSwitch('Bi', '咬')>>
+    <<set $_text to $_vampire.remaining gt 1440 ? lanSwitch('The bite is infected.', '咬伤的地方感染了。') : lanSwitch('Your neck burns. You can hear every heartbeat.', '脖子烫得厉害。你能听见身边每个人的心跳。')>>
+    <<set $_hint to $settings.blindStatsEnabled ? $_text : lanSwitch('Time until you turn: ', '距转化还有 ') + getTimeString($_vampire.remaining)>>
+  <<elseif $_vampire.active and $_vampire.burning>>
+    <<set $_colour to 'red', $_short to lanSwitch('Su', '晒')>>
+    <<set $_text to lanSwitch('The sun burns your skin.', '阳光灼伤了你的皮肤。')>>
+    <<set $_hint to lanSwitch('Get out of the sun.', '你得找个背阴的地方。')>>
+  <<else>>
+    <<exit>>
+  <</if>>
+  <<if _args[0] is 'mobile'>>
+    <div @class="'stat ' + $_colour">
+      <mouse class="tooltip-centertop"><<= $_short>><span><<= $_text>><<if $_hint isnot $_text>><br><<= $_hint>><</if>></span></mouse>
+    </div>
+  <<else>>
+    <span @class="$_colour" @title="$_hint"><<= $_text>></span><br>
+  <</if>>
+<</widget>>

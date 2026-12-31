@@ -27,7 +27,7 @@ if (maplebirch.get('Finance')) Finance(maplebirch);
 if (maplebirch.get('LifeSimulation')) LifeSimulation(maplebirch);
 Romance(maplebirch);
 if (maplebirch.get('Temple')) Temple(maplebirch);
-if (maplebirch.get('MoreTransformations')) MoreTransformations(maplebirch);
+MoreTransformations(maplebirch);
 if (maplebirch.get('Countryside')) Countryside(maplebirch);
 if (maplebirch.get('Equipment')) Equipment(maplebirch);
 if (maplebirch.get('BirdTower')) BirdTower(maplebirch);

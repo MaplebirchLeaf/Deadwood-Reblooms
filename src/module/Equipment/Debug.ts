@@ -36,6 +36,18 @@ export default class EquipmentDebug {
       item.integrity -= wear;
       return item;
     };
+    if (scene === 'relics') {
+      const blessed = () => Object.assign(make('cane', 'teal', 7), { deadwood_reblooms_blessed: true });
+      const bag = make('backpack', 'blue');
+      bag[contents] = [make('cane', 'teal'), blessed()];
+      hands.hold('handheld', bag);
+      hands.hold('handheld_left', clone(setup.clothes.handheld_left[0]));
+      hands.refresh();
+      V.Equipment.pockets = [blessed(), make('cane', 'teal')];
+      V.wardrobe.handheld_left = [];
+      V.wardrobe.handheld = [make('spear of Virgo'), blessed(), make('cane', 'teal')];
+      return 'Wardrobe';
+    }
     if (scene === 'packs' || scene === 'forage') {
       const blue = make('hiking backpack', 'blue', 35);
       blue[contents] = [make('paper fan', 'pink', 3)];

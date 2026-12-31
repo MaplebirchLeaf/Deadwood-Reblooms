@@ -1,6 +1,15 @@
 import Food from './Food';
 
 export default class Health {
+  public static get undead(): boolean {
+    return maplebirch.get('MoreTransformations')?.undead.active ?? false;
+  }
+
+  public static get diet(): boolean {
+    const forms = maplebirch.get('MoreTransformations');
+    return !forms?.undead.active && !forms?.vampire.active;
+  }
+
   public static get symptom() {
     return V.Resolve.chill >= 6 ? 'fever' : V.Resolve.chill >= 3 ? 'cold' : '';
   }
@@ -18,21 +27,24 @@ export default class Health {
     const { deficit, stomach, dehydration, strain } = V.Resolve;
     const states = [];
     if (this.symptom) states.push(this.symptom);
-    if (dehydration >= 120) states.push('headache');
-    if (deficit >= 600) states.push(deficit >= 1500 ? 'malnutrition' : 'weak');
-    if (stomach > 7200) states.push('indigestion');
+    if (this.diet) {
+      if (dehydration >= 120) states.push('headache');
+      if (deficit >= 600) states.push(deficit >= 1500 ? 'malnutrition' : 'weak');
+      if (stomach > 7200) states.push('indigestion');
+    }
     if (strain >= 10800) states.push('sore');
     return states;
   }
 
   public static get conditions() {
     const states = this.ailments;
-    if (this.weight) states.push(this.weight === 2 ? 'obese' : 'heavy');
+    if (this.diet && this.weight) states.push(this.weight === 2 ? 'obese' : 'heavy');
     return states;
   }
 
   public static get effects() {
     const states = this.conditions;
+    if (!this.diet) return states;
     const { satiety, hydration, stomach, deficit, dehydration, warm_until } = V.Resolve;
     if (this.nourished) states.unshift('nourished');
     if (!satiety && deficit < 600) states.push('hungry');
@@ -75,6 +87,10 @@ export default class Health {
     const cold = state === 'cold' || (state === 'chilly' && wetness >= 0.5);
     const warm = state !== 'cold' && state !== 'chilly';
     const sleep = activity === 0;
+    const forms = maplebirch.get('MoreTransformations');
+    const undead = forms?.undead.active;
+    // 睡眠等长动作可跨过感染期。转化前照常结算，转化后仅死灵继续消耗饱腹和饮水。
+    const until = undead ? from : forms?.vampire.active ? forms.vampire.since : to;
     const exercise = restricted ? 0 : activity >= 0.7 ? 1.5 : activity >= 0.5 ? 1 : activity > 0.2 ? 0.5 : 0;
     const strain = exercise > 1 ? 2 : exercise || (sleep ? -2 : -0.5);
     // 体感已计入气温、水温、衣物和淋湿程度。炎热只额外耗水，原版自行处理高温疲劳。
@@ -89,26 +105,31 @@ export default class Health {
       const symptom = this.symptom;
       const relief = symptom ? (sleep ? 0.5 : 0.25) : sleep ? 2 : 1;
       const rate = cold && !restricted ? 1 : warm && r.chill ? -relief : 0;
-      const end = Math.min(to, (Math.floor(from / 3600) + 1) * 3600, r.stomach ? from + r.stomach : to, this.boundary(from, rate));
+      const diet = from < until;
+      const end = Math.min(to, diet ? until : to, (Math.floor(from / 3600) + 1) * 3600, r.stomach ? from + r.stomach : to, this.boundary(from, rate));
       const spent = (rate: number) => (Math.floor((end * rate) / 36) - Math.floor((from * rate) / 36)) / 100;
-      // 原版接管饥饿时，只让已有症状随时间缓解。离场不追扣，也不把原版进食再算一遍。
-      if (!restricted) {
-        const fever = symptom === 'fever';
+      const hours = (end - from) / 3600;
+      const fever = symptom === 'fever';
+      if (!restricted && !sleep) {
+        fatigue += spent((fever ? 10 : symptom ? 3 : 0) + (diet ? this.weight * exercise * 15 : 0));
+        if (exercise) fatigue += 15 * Math.clamp(hours - (10800 - r.strain) / strain / 3600, 0, hours);
+      }
+      // 金币洞窟和海岛也消耗饱腹与饮水。耗尽后不积累饥饿或脱水，解咒时不补扣。
+      if (undead) {
+        Food.adjust(-spent(food), -spent(water));
+      } else if (diet && !restricted) {
         const thirst = water + (fever ? 10 : 0);
         const used = spent(food);
         const lost = spent(thirst);
         const missing = Math.max(0, used - r.satiety);
         const dry = Math.max(0, lost - r.hydration);
-        const hours = (end - from) / 3600;
         if (this.nourished) {
           const duration = Math.min(hours, (r.satiety - 800) / food, (r.hydration - 800) / thirst);
           recovery += duration * (sleep ? 10 : 6 + 6 * Math.min(exercise, 1));
         }
         if (!sleep) {
           fatigue += (10 * missing) / food + (15 * dry) / thirst;
-          fatigue += spent((fever ? 10 : symptom ? 3 : 0) + this.weight * exercise * 15);
           fatigue += 10 * (r.dehydration >= 120 ? hours : Math.max(0, r.dehydration + dry - 120) / thirst);
-          if (exercise) fatigue += 15 * Math.clamp(hours - (10800 - r.strain) / strain / 3600, 0, hours);
           fatigue += 10 * Math.clamp((r.stomach - 7200) / 3600, 0, hours);
           for (const threshold of [600, 1500]) {
             const duration = r.deficit >= threshold ? hours : Math.max(0, r.deficit + missing - threshold) / food;
@@ -125,7 +146,7 @@ export default class Health {
       from = end;
       if (end % TimeConstants.secondsPerDay === 0) {
         // 清醒 16 小时、睡眠 8 小时消耗 936。三餐即使有一顿烤肉，合计 1315 也在日常范围内。
-        const change = Math.clamp((r.excess - 400) / 2, restricted ? 0 : -75, 125);
+        const change = diet ? Math.clamp((r.excess - 400) / 2, restricted ? 0 : -75, 125) : 0;
         r.weight = Math.clamp(Math.round((r.weight + change) * 100) / 100, 0, 2000);
         r.excess = 0;
       }

@@ -74,7 +74,7 @@ export default class Resolve implements Module {
   }
 
   public eat(key: string, portions = 1, straw = false): void {
-    if (!this.active || (!straw && V.worn.face.type.includes('gag'))) return;
+    if (!this.active || !Health.diet || (!straw && V.worn.face.type.includes('gag'))) return;
     const serving = this.food.profile(key.replaceAll(' ', '_'));
     if (serving) Food.meal(serving, portions);
   }

@@ -8,6 +8,10 @@ export default function Resolve(core: typeof maplebirch): void {
   const resolve = core.get('Resolve')!;
   tool.defineS('deadwood-reblooms-nutrition', (source: string | Portion, view?: 'journal') => {
     if (!resolve.active || V.settings.blindStatsEnabled) return;
+    if (!resolve.health.diet) {
+      if (view !== 'journal') return;
+      return resolve.health.undead ? lanSwitch('You can’t taste a thing.', '你尝不出味道。') : lanSwitch('Only blood will slake your thirst.', '只有血能解渴。');
+    }
     const meal = typeof source === 'string' ? resolve.food.profile(source)! : source;
     const hint = document.createDocumentFragment();
     for (const stat of ['satiety', 'hydration'] as const) {
@@ -19,7 +23,7 @@ export default function Resolve(core: typeof maplebirch): void {
     }
     const discomfort = Food.discomfort(meal);
     if (V.gamemode === 'soft' && discomfort) new core.SugarCube.Wikifier(hint, '<<gstress>>');
-    else if ((discomfort || meal.pain) && !core.get('MoreTransformations')?.undead.active) new core.SugarCube.Wikifier(hint, '<<gpain>>');
+    else if (discomfort || meal.pain) new core.SugarCube.Wikifier(hint, '<<gpain>>');
     if (view === 'journal') {
       const extras = (meal.drunk ? '<<gdrunk>>' : '') + (meal.stress ? '<<lstress>>' : '') + (meal.tiredness ? '<<ltiredness>>' : '');
       if (extras) new core.SugarCube.Wikifier(hint, extras);

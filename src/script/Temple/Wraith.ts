@@ -84,14 +84,6 @@ export default function Wraith(core: typeof maplebirch): void {
       // 原版按衣物目录判断能否出售，真品与森林商店售卖的复制品共用目录。
       'Wardrobe Sale Crate': [{ src: '.shop.length is 0>>', to: '.shop.length is 0 or _items[_i].ivorySource is "relic">>', expected: 1 }],
       'Wardrobe Sale Crate Result': [{ src: '.shop.length is 0>>', to: '.shop.length is 0 or $wardrobe[_equip[_eIndex]][_iIndex].ivorySource is "relic">>', expected: 1 }],
-      'Wardrobe Repair Crate Result': [
-        {
-          // 原版维修已保留白名单里的实例字段，补入来源即可区分遗物与商店饰品。
-          src: '...T.itemStatsIdentifierKeys,',
-          applyafter: '\n\t"ivorySource",',
-          expected: 1
-        }
-      ],
       'Town Hall Computer 2': [
         { src: '<<effects>>', applyafter: '<<deadwood-reblooms-ivory-necklace-learn "quinn">>', expected: 1 },
         {

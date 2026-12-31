@@ -39,6 +39,7 @@ export default function Combat(core: typeof maplebirch): void {
         if (!attack) return '';
         const { rounds, shots, aim, crime } = attack;
         const warning = crime ? ' <<combatcrime "assault">>' : '';
+        if (attack.blessed) return lanSwitch('Blessed', '已洗礼');
         if (!shots) return (attack.weapon.variable === 'street_stunner' ? lanSwitch('Can free your other arm', '另一条手臂被抓时可用来挣脱') : lanSwitch('Melee attack', '近身攻击')) + warning;
         const shared = hand === 'right' && V.leftaction === 'streetWeaponleft' && weapons.attack('left')?.gun?.ammo === attack.gun.ammo;
         let hint = lanSwitch(`${rounds} left · Fires ${shared ? 'up to ' : ''}${shots} round${shots === 1 ? '' : 's'}`, `剩余 ${rounds} 发 · ${shared ? '最多' : ''}消耗 ${shots} 发`);

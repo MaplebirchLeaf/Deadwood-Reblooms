@@ -1,3 +1,4 @@
+import { contents } from '@/module/Equipment/Carry';
 import Grip from './Grip';
 
 /** 服装由框架统一注册，穿戴效果与商店是否营业无关。 */
@@ -13,6 +14,18 @@ export default function Clothes(core: typeof maplebirch): void {
   if (base >= 0 && addon > base) packs.splice(base, 0, ...packs.splice(addon, 1));
 
   Grip(core);
+  // 原版送修时按白名单重建物品。各模块停用期间也要保留原件的属性。
+  core.tool.inject({
+    locationPassage: {
+      'Wardrobe Repair Crate Result': [
+        {
+          src: '...T.itemStatsIdentifierKeys,',
+          applyafter: `\n\t"ivorySource", "${contents}", "deadwood_reblooms_blessed",`,
+          expected: 1
+        }
+      ]
+    }
+  });
   core.tool.onInit(() => {
     setup.shopDetails.weapon ??= {
       get name() {
