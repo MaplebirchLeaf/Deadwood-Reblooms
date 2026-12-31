@@ -1,6 +1,4 @@
 import type { Id } from './Raids';
-import { pubCardPassages } from './PubCards';
-import { DEFAULT_HOLDEM_STATE } from '../Finance/Casino/Holdem';
 import { contents } from '../Equipment/Carry';
 import Debug from '../DeadwoodReblooms/Debug';
 import type StreetLife from '../StreetLife';
@@ -23,7 +21,7 @@ export default class StreetDebug {
     Debug.stop();
     Debug.isolate(
       'StreetLife',
-      /^(Deadwood Reblooms Street .*|Deadwood Reblooms (Smuggler Pub (?:Holdem|Blackjack)|Financial Centre|Finance (?:Casino|Holdem|Three Card|Blackjack(?: Rules)?)|Casino .*|Transport .*)|School Library|Tailor Shop|Park|Museum|Shopping Centre|Arcade|Town Hall( Wait)?|Hospital Foyer|Police (Station|Turn|Cell|(?:Community|Pillory|Prison) .*)|(?:Pillory|Prison)(?: .*)?|Pub( .*)?|Smuggler Pub( .*)?|Docks( .*)?|Farm Road [1-6]|Farmland|Industrial Alleyways|Ocean Breeze|(Mer|Harvest|Elk|Cliff|Barb|Nightingale|Connudatus|Oxford|Starfish|High) Street)$/
+      /^(Deadwood Reblooms Street .*|Deadwood Reblooms (Financial Centre|Finance (?:Casino|Holdem|Three Card|Blackjack(?: Rules)?)|Casino .*|Transport .*)|School Library|Tailor Shop|Park|Museum|Shopping Centre|Arcade|Town Hall( Wait)?|Hospital Foyer|Police (Station|Turn|Cell|(?:Community|Pillory|Prison) .*)|(?:Pillory|Prison)(?: .*)?|Pub( .*)?|Smuggler Pub( .*)?|Docks( .*)?|Farm Road [1-6]|Farmland|Industrial Alleyways|Ocean Breeze|(Mer|Harvest|Elk|Cliff|Barb|Nightingale|Connudatus|Oxford|Starfish|High) Street)$/
     );
     const { core, defaults, crew } = this.street;
     const wren = ['wren', 'letter', 'tip', 'clapper'].includes(id);
@@ -46,7 +44,6 @@ export default class StreetDebug {
     V.stress = V.drugged = V.drunk = 0;
     V.smuggler_pub_known = 1;
     V.outside = 0;
-    if (id === 'bluff') return this.bluff();
     if (core.get('Countryside')) V.Countryside.orchard.farm_contract = null;
     for (const member of crew.members) {
       const memory = core.npc.memory('per:' + member.key);
@@ -140,32 +137,6 @@ export default class StreetDebug {
     for (const key of ['statement', 'finding', 'handover', 'follow-up', 'bounty-paid']) grant.delete('deadwood-reblooms:' + key);
     if (bell) return this.heist(id, raid, variant);
     return this.grant(armed ? 'armed' : id);
-  }
-
-  private bluff(): string {
-    V.location = 'underground';
-    V.leftarm = V.rightarm = 0;
-    V.eventskip = 1;
-    Memories.Wren.add('metPcAtSmugglerPub');
-    Memories.Zephyr.add('metPcAtSmugglerPub');
-    const table = clone(DEFAULT_HOLDEM_STATE);
-    const deck = window.deck();
-    // 河牌圈只剩两人。玩家 J 高，熟客 K 高，跟注会输，加注能逼退熟客。
-    const cards = [
-      [14, 32],
-      [2, 50],
-      [3, 21]
-    ];
-    table.seats = ['player', 'regular', 'guest_2'].map((name, index) => {
-      const total = [50, 80, 10][index];
-      return { name, stack: 500 - total, cards: cards[index].map(i => deck[i]), folded: index === 2, street_bet: index === 1 ? 30 : 0, total, acted_at: index === 1 ? 30 : null };
-    });
-    Object.assign(table, { phase: 'river', joined: true, buy_in: 500, table_size: 3, button: 0, board: [0, 16, 31, 46, 9].map(i => deck[i]), current_bet: 30, last_raise: 30, pending: [0] });
-    table.log.push({ seat: 1, action: 'raise', amount: 30 });
-    V.StreetLife.pub_cards.session = { game: 'holdem', table };
-    V.money -= table.buy_in;
-    this.street.core.get('DeadwoodReblooms')!.random.reset(1000);
-    return pubCardPassages.holdem;
   }
 
   private equip(id: string): void {

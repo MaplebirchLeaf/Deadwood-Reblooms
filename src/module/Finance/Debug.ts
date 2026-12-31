@@ -27,6 +27,26 @@ export default class FinanceDebug {
   public constructor(private readonly finance: Finance) {}
 
   // 只在原版日志内容渲染期间使用示例数据，不触发时间、成就或付款。
+  private bluff(): string {
+    const table = V.Finance.casino.holdem;
+    const deck = window.deck();
+    // 河牌圈只剩两人。玩家 J 高，熟客 K 高，跟注会输，加注能逼退熟客。
+    const cards = [
+      [14, 32],
+      [2, 50],
+      [3, 21]
+    ];
+    table.seats = ['player', 'regular', 'guest_2'].map((name, index) => {
+      const total = [50, 80, 10][index];
+      return { name, stack: 500 - total, cards: cards[index].map(i => deck[i]), folded: index === 2, street_bet: index === 1 ? 30 : 0, total, acted_at: index === 1 ? 30 : null };
+    });
+    Object.assign(table, { phase: 'river', joined: true, buy_in: 500, table_size: 3, button: 0, board: [0, 16, 31, 46, 9].map(i => deck[i]), current_bet: 30, last_raise: 30, pending: [0] });
+    table.log.push({ seat: 1, action: 'raise', amount: 30 });
+    V.Finance.casino.chips -= table.buy_in;
+    this.finance.core.get('DeadwoodReblooms')!.random.reset(1000);
+    return 'Deadwood Reblooms Finance Holdem';
+  }
+
   public journal(): void {
     const day = Math.floor(Time.days);
     const sample = structuredClone(defaults);
@@ -357,7 +377,7 @@ export default class FinanceDebug {
       this.finance.core.SugarCube.Wikifier.wikifyEval('<<endevent>><<unbindtemp>>');
       return 'Deadwood Reblooms Property Bed';
     }
-    if (test === 'casino' || test === 'lounge') {
+    if (test === 'casino' || test === 'lounge' || test === 'bluff') {
       Debug.isolate('Casino', /^Deadwood Reblooms (?:Casino .*|Finance (?:Casino|Holdem|Three Card|Blackjack(?: Rules)?))$/);
       const lounge = test === 'lounge';
       if (lounge) Time.setTime(23, 55);
@@ -377,6 +397,7 @@ export default class FinanceDebug {
       this.finance.bank.open();
       this.finance.bank.debit();
       V.Finance.bank.balance = 100000;
+      if (test === 'bluff') return this.bluff();
       return lounge ? 'Deadwood Reblooms Casino Lounge' : 'Deadwood Reblooms Finance Casino';
     }
     if (test === 'glide' || test === 'flight') {

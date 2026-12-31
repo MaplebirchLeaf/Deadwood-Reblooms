@@ -20,7 +20,7 @@
 <</widget>>
 
 <<widget 'deadwood-reblooms-poker-log'>>
-  <<set $_poker_log_game to _args[0] is 'pub' ? maplebirch.get('StreetLife').cards.holdem : _args[0] is 'private' ? maplebirch.get('Finance').company.avery.cards : _args[0] is 'watch' ? maplebirch.get('Finance').casino.watch : _args[0] is 'holdem' ? maplebirch.get('Finance').casino.holdem : maplebirch.get('Finance').casino.threeCard>>
+  <<set $_poker_log_game to _args[0] is 'private' ? maplebirch.get('Finance').company.avery.cards : _args[0] is 'watch' ? maplebirch.get('Finance').casino.watch : _args[0] is 'holdem' ? maplebirch.get('Finance').casino.holdem : maplebirch.get('Finance').casino.threeCard>>
   <div class='deadwood-reblooms-poker-log' role='log'>
     <<for $_poker_entry range $_poker_log_game.state.log.slice(-6)>>
       <p><<deadwood-reblooms-poker-name `$_poker_log_game.state.seats[$_poker_entry.seat].name`>>
@@ -46,8 +46,7 @@
 <<widget 'deadwood-reblooms-poker-holdem-view'>>
   <<set $_holdem_hand_names to [['High card', '高牌'], ['One pair', '一对'], ['Two pair', '两对'], ['Three of a kind', '三条'], ['Straight', '顺子'], ['Flush', '同花'], ['Full house', '葫芦'], ['Four of a kind', '四条'], ['Straight flush', '同花顺']]>>
   <<set $_holdem_private to _args[0] is 'private'>>
-  <<set $_holdem_pub to _args[0] is 'pub'>>
-  <<set $_holdem to $_holdem_pub ? maplebirch.get('StreetLife').cards.holdem : $_holdem_private ? maplebirch.get('Finance').company.avery.cards : _args[0] is 'watch' ? maplebirch.get('Finance').casino.watch : maplebirch.get('Finance').casino.holdem>>
+  <<set $_holdem to $_holdem_private ? maplebirch.get('Finance').company.avery.cards : _args[0] is 'watch' ? maplebirch.get('Finance').casino.watch : maplebirch.get('Finance').casino.holdem>>
   <<set $_holdem_state to $_holdem.state>>
   <<set $_holdem_watching to $_holdem.watching>>
   <p><<lanSwitch 'Seats: ' '本桌人数：'>><<= $_holdem.tableSize>></p>
@@ -56,16 +55,12 @@
       <<if $_holdem_private>>
         <p><<lanSwitch 'You can play one hand. Cash in your remaining chips when you leave.' '只打一局。离桌时，剩下的筹码会兑回给你。'>></p>
       <<else>>
-        <<if $_holdem_pub>>
-          <p><<lanSwitch 'Choose a table size and how much cash to bring. You can take any uncommitted cash with you when you leave.' '选好人数，再决定带多少钱上桌。离桌时可以收回还没下注的钱。'>></p>
-        <<else>>
-          <p><<language>>
-          <<option 'EN'>>
-            Choose how many of your casino chips to bring to the table. Chips left when you leave return to your casino balance.
-          <<option 'CN'>>
-            选择带上牌桌的筹码数额。离桌时，剩余筹码会退回给你。
-          <</language>></p>
-        <</if>>
+        <p><<language>>
+        <<option 'EN'>>
+          Choose how many of your casino chips to bring to the table. Chips left when you leave return to your casino balance.
+        <<option 'CN'>>
+          选择带上牌桌的筹码数额。离桌时，剩余筹码会退回给你。
+        <</language>></p>
         <div class='deadwood-reblooms-poker-controls'>
           <<for $_holdem_size range $_holdem.options.seats>>
             <button type='button' data-action='seats' @data-amount="$_holdem_size" @aria-pressed="String($_holdem_size === $_holdem.tableSize)"><<= $_holdem_size>><<lanSwitch ' seats' ' 人桌'>></button>
@@ -97,7 +92,7 @@
           <</if>>
           </strong>
           <p class='deadwood-reblooms-poker-seat-detail'>
-            <<if $_holdem_pub>><<lanSwitch 'Cash' '现金'>><<else>><<lanSwitch 'Chips' '筹码'>><</if>> <<printmoney $_holdem_seat.stack>> · <<lanSwitch 'This round' '本轮投入'>> <<printmoney $_holdem_seat.street_bet>>
+            <<lanSwitch 'Chips' '筹码'>> <<printmoney $_holdem_seat.stack>> · <<lanSwitch 'This round' '本轮投入'>> <<printmoney $_holdem_seat.street_bet>>
             <<if $_holdem_seat.folded>><<lanSwitch ' · Folded' ' · 已弃牌'>>
             <<elseif $_holdem_seat.stack is 0 and $_holdem.active>><<lanSwitch ' · All-in' ' · 已全下'>><</if>>
           </p>
@@ -110,7 +105,7 @@
     <</if>>
   </div>
   <<if $_holdem_state.joined>>
-    <<deadwood-reblooms-poker-log `$_holdem_pub ? 'pub' : $_holdem_private ? 'private' : $_holdem_watching ? 'watch' : 'holdem'`>>
+    <<deadwood-reblooms-poker-log `$_holdem_private ? 'private' : $_holdem_watching ? 'watch' : 'holdem'`>>
   <</if>>
   <div class='deadwood-reblooms-poker-controls'>
     <<if $_holdem_watching>>
@@ -119,7 +114,7 @@
       <</if>>
     <<elseif !$_holdem_state.joined>>
       <<for $_holdem_buy_in range $_holdem.buyIns>>
-        <button type='button' data-action='join' @data-amount="$_holdem_buy_in" @data-disabled="!$_holdem.available || $_holdem.funds < $_holdem_buy_in"><<lanSwitch 'Bring to the table: ' '带上牌桌：'>><<printmoney $_holdem_buy_in>><<if !$_holdem_private and !$_holdem_pub>><<lanSwitch ' chips' ' 筹码'>><</if>></button>
+        <button type='button' data-action='join' @data-amount="$_holdem_buy_in" @data-disabled="!$_holdem.available || $_holdem.funds < $_holdem_buy_in"><<lanSwitch 'Bring to the table: ' '带上牌桌：'>><<printmoney $_holdem_buy_in>><<if !$_holdem_private>><<lanSwitch ' chips' ' 筹码'>><</if>></button>
       <</for>>
     <<else>>
       <<if $_holdem.active>>
@@ -135,15 +130,14 @@
         <button type='button' data-action='allin' @data-disabled="!$_holdem.canAct || ($_holdem.maximumRaise > $_holdem_state.current_bet && !$_holdem.canRaise)"><<lanSwitch 'All-in ' '全下 '>><<printmoney $_holdem.player.stack>> (0:01)</button>
       <<elseif !$_holdem_private or $_holdem.canDeal>><button type='button' data-action='deal' @data-disabled="!$_holdem.canDeal"><<lanSwitch 'Deal a hand (0:02)' '发牌 (0:02)'>></button><</if>>
       <<if !$_holdem_private>><button type='button' data-action='cashout'>
-        <<if $_holdem_pub>><<lanSwitch `$_holdem.active ? 'Fold and collect remaining cash' : 'Collect remaining cash'` `$_holdem.active ? '弃牌并收回余款' : '收回余款'`>>
-        <<else>><<lanSwitch `$_holdem.active ? 'Fold and return chips' : 'Return chips'` `$_holdem.active ? '弃牌并收回剩余筹码' : '收回筹码'`>><</if>>
+        <<lanSwitch `$_holdem.active ? 'Fold and return chips' : 'Return chips'` `$_holdem.active ? '弃牌并收回剩余筹码' : '收回筹码'`>>
       </button><</if>>
     <</if>>
   </div>
   <<if $_holdem_state.phase is 'done'>>
     <<for $_holdem_pot_index, $_holdem_pot range $_holdem_state.pots>>
       <p @class="$_holdem_watching or $_holdem_pot.winners.includes(0) ? 'gold' : 'blue'">
-        <<lanSwitch `$_holdem_pot.returned ? ($_holdem_pub ? 'Uncalled cash returned' : 'Uncalled chips returned') : $_holdem_pot_index === 0 ? 'Main pot' : 'Side pot'` `$_holdem_pot.returned ? ($_holdem_pub ? '退回无人跟注的金额' : '未被跟注的筹码退回') : $_holdem_pot_index === 0 ? '主池' : '边池'`>> <<printmoney `$_holdem_pot.amount - $_holdem_pot.fee`>> →
+        <<lanSwitch `$_holdem_pot.returned ? 'Uncalled chips returned' : $_holdem_pot_index === 0 ? 'Main pot' : 'Side pot'` `$_holdem_pot.returned ? '未被跟注的筹码退回' : $_holdem_pot_index === 0 ? '主池' : '边池'`>> <<printmoney `$_holdem_pot.amount - $_holdem_pot.fee`>> →
         <<for $_holdem_winner_index, $_holdem_winner range $_holdem_pot.winners>>
         <<if $_holdem_winner_index gt 0>>
           /
@@ -151,7 +145,7 @@
         <<deadwood-reblooms-poker-name `$_holdem_state.seats[$_holdem_winner].name`>><</for>>
       </p>
     <</for>>
-    <<if !$_holdem_private and !$_holdem_pub>><p class='deadwood-reblooms-poker-fee'><<lanSwitch 'Table fee' '本局抽水'>> <<printmoney $_holdem_state.fee>></p><</if>>
+    <<if !$_holdem_private>><p class='deadwood-reblooms-poker-fee'><<lanSwitch 'Table fee' '本局抽水'>> <<printmoney $_holdem_state.fee>></p><</if>>
   <</if>>
 <</widget>>
 

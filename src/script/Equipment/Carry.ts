@@ -7,7 +7,7 @@ export default function Carry(core: typeof maplebirch): void {
   core.once(':storyready', () => {
     for (const item of setup.clothes.handheld) {
       if (item.name === 'hiking backpack') item.shop.pushUnique('clothing', 'baitShop');
-      if (item.name === 'tactical backpack' && core.get('StreetLife')) item.shop.pushUnique('deadwoodStreet');
+      if (item.name === 'tactical backpack' && core.get('StreetLife')) item.shop.pushUnique('deadwood-reblooms-street');
     }
   });
   tool.macro.before('updateclotheslist', hands.refresh, ':storyinit');

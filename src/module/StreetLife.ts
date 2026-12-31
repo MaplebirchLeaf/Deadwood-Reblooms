@@ -16,7 +16,6 @@ import Weapons from './StreetLife/Weapons';
 import Hunters from './StreetLife/Hunters';
 import Races, { type RaceRecord } from './StreetLife/Races';
 import Debug from './StreetLife/Debug';
-import PubCards, { type PubCardsState } from './StreetLife/PubCards';
 
 export interface StreetLifeState {
   shooting: number;
@@ -32,7 +31,6 @@ export interface StreetLifeState {
   heist: Heist | null;
   raid: Raid | null;
   retirement: { since: number; crimes: number } | null;
-  pub_cards: PubCardsState;
 }
 
 export default class StreetLife implements Module {
@@ -50,12 +48,10 @@ export default class StreetLife implements Module {
   public readonly inquiry = new Inquiry(this);
   public readonly raids = new Raids(this);
   public readonly reactions = new Reactions(reactions);
-  public readonly cards: PubCards;
   public readonly debug = new Debug(this);
 
   public constructor(public readonly core: typeof maplebirch) {
     this.defaults = core.yaml.load(yaml) as StreetLifeState;
-    this.cards = new PubCards(this);
   }
 
   public preInit(): void {
