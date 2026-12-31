@@ -1,7 +1,7 @@
 export default function Donations(maplebirch: typeof window.maplebirch): void {
   maplebirch.tool.addTo(
     'CustomLinkZone',
-    { widget: [-1, 'deadwood-reblooms-temple-donation-links'], passage: 'Temple Jordan' },
+    { widget: [-1, 'deadwood-reblooms-finance-jordan'], passage: 'Temple Jordan' },
     { widget: [-1, 'deadwood-reblooms-finance-donations-link'], passage: 'Town Hall Wait' },
     { widget: [-1, 'deadwood-reblooms-hospital-donation-link'], passage: 'Hospital Foyer' }
   );

@@ -3,6 +3,7 @@ import type Finance from '../Finance';
 import Debug from '../DeadwoodReblooms/Debug';
 import courtship from '../Romance/Courtship/Debug';
 import defaults from './Defaults';
+import { pressure } from './Rules';
 import type { Product } from './Industry/Industry';
 
 const scenes = /^Deadwood Reblooms (?:Adrian|Financial Centre|Finance |Casino|Company|Factory|Property|Forest Lake|Insurance|Business Loan|Mortgage)/;
@@ -550,7 +551,7 @@ export default class FinanceDebug {
     const { Wikifier } = this.finance.core.SugarCube;
     Debug.isolate(
       'Skyscraper',
-      /^(?:Skyscraper |Elk Street$|Lake Shore$|Temple Cloister$|Deadwood Reblooms (?:Temple (?:Virgo |Night Porter|Office$)|Company (?:Reign |Office$|Ascension Proposal)|(?:Remy|Harper) Laboratory$))/
+      /^(?:Skyscraper |Office Lobby$|Elk Street$|Lake Shore$|Temple (?:Cloister|Jordan)$|Street Van |Livestock |Police (?:Cell$|Pillory |Prison |Community )|Prison Intro|Pillory$|Deadwood Reblooms (?:Temple (?:Virgo |Night Porter|Office$)|Company (?:Reign |Office$|Ascension Proposal)|(?:Remy|Harper) Laboratory$))/
     );
     const harper = this.finance.core.npc.memory('Harper');
     harper.delete('deadwood-reblooms:pulseDiscussed');
@@ -580,7 +581,7 @@ export default class FinanceDebug {
       this.finance.company.ascension.draft();
       return 'Deadwood Reblooms Temple Office';
     }
-    if (test === 'ritual-invite' || test === 'ritual-reign') {
+    if (['ritual-invite', 'ritual-reign', 'ritual-photo', 'ritual-van', 'ritual-closed', 'ritual-seal'].includes(test)) {
       const { year, month, day: date, lastDayOfMonth } = Time.date;
       const opening = new DateTime(year, month, date);
       if (test === 'ritual-invite') Debug.date(opening.addDays((9 - opening.weekDay) % 7).addHours(10));
@@ -598,7 +599,7 @@ export default class FinanceDebug {
         money: this.finance.company.terms.ascension.actor_fee,
         skulduggery: 800
       });
-      Wikifier.wikifyEval('<<initnpc "Quinn">><<endevent>><<clotheson>><<dry_full>>');
+      Wikifier.wikifyEval('<<initnpc "Quinn">><<initnpc "Remy">><<initnpc "Avery">><<endevent>><<clotheson>><<dry_full>>');
       C.npc.Quinn.state = 'active';
       V.Finance.politics.quinn_favours = 1;
       state.ascension.stage = 'recognized';
@@ -609,11 +610,30 @@ export default class FinanceDebug {
         V.Temple.duties.rewards = ['echo', 'roots', 'crate', 'ritual'];
         V.Temple.duties.enrolled = true;
         temple.virgo.spear.return();
+        if (test === 'ritual-closed' || test === 'ritual-seal') {
+          V.Temple.virgo = 'sealed';
+          this.finance.core.npc.memory('Avery').delete('deadwood-reblooms:lastReception');
+          this.finance.core.npc.memory('Jordan').delete('deadwood-reblooms:lastReception');
+          if (test === 'ritual-closed') return 'Deadwood Reblooms Company Reign Last Reception';
+          Time.setTime(10, 0);
+          V.daily.jordan.leftAfterRitualReport = false;
+          Wikifier.wikifyEval('<<initnpc "Jordan">><<endevent>>');
+          return 'Temple Jordan';
+        }
         Wikifier.wikifyEval('<<generalUndress "wardrobe" "handheld">>');
         temple.virgo.spear.take();
       }
       if (test === 'ritual-invite') return 'Deadwood Reblooms Company Reign Invitation';
+      if (test === 'ritual-van') {
+        state.ascension.reign.guest = 'volunteer';
+        return 'Deadwood Reblooms Company Reign Table';
+      }
       state.ascension.reign.guest = 'debtor';
+      if (test === 'ritual-photo') {
+        V.money = pressure.scandal.maximum_fee;
+        Object.assign(state.ascension.reign, { response: 'ignore', alert: 1 });
+        return 'Deadwood Reblooms Company Reign Table';
+      }
       return 'Deadwood Reblooms Company Reign Doors';
     }
     if (['ritual-freight', 'ritual-bailey', 'ritual-harper', 'ritual-still'].includes(test)) {

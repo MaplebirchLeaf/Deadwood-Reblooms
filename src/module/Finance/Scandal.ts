@@ -87,7 +87,7 @@ export default class Scandal {
     return evidence.find(([key, exposed]) => exposed && (source !== 'old_guard' || ['freight', 'casino', 'wanted'].includes(key)) && !V.Finance.scandal.resolved_tags.includes(`public:${key}`))?.[0];
   }
 
-  private fee(evidence: Evidence): number {
+  private fee(evidence?: Evidence): number {
     const { realEstate, industry, company } = this.finance;
     const state = V.Finance;
     const shares = Object.entries(state.brokerage.holdings).reduce((value, [symbol, count]) => value + count * (state.market.prices[symbol] ?? 0), 0);
@@ -123,6 +123,31 @@ export default class Scandal {
     return Math.ceil(((V.Finance.scandal.active_threat?.fee ?? 0) * this.terms.street_percent) / 100);
   }
 
+  public get receptionFee(): number {
+    return this.fee();
+  }
+
+  // 记者在门口要价，不占用正在处理的勒索信。
+  public reception(response: 'pay' | 'public'): boolean {
+    const { reign } = V.Finance.company.ascension;
+    if (!reign.photograph) return false;
+    if (response === 'pay') {
+      if (!this.pay(this.receptionFee)) return false;
+    } else {
+      this.publish('reception', this.president);
+    }
+    V.Finance.scandal.cooldown_day = Finance.day + this.terms.cooldown_days;
+    reign.photograph = '';
+    reign.alert = 0;
+    return true;
+  }
+
+  private pay(fee: number): boolean {
+    if (!this.finance.payCashOrDebit(fee, 'privateNotice')) return false;
+    V.Finance.scandal.paid_count++;
+    return true;
+  }
+
   public get landry(): boolean {
     return this.finance.eventAvailable && !!V.Finance.scandal.active_threat && V.passage === landry && C.npc.Landry.love >= this.terms.landry_favour;
   }
@@ -147,8 +172,7 @@ export default class Scandal {
 
     const returns = street ? V.passage : this.returnPassage;
     if (response === 'pay') {
-      if (!this.finance.payCashOrDebit(threat.fee, 'privateNotice')) return false;
-      state.paid_count++;
+      if (!this.pay(threat.fee)) return false;
     } else if (street) {
       if (!this.finance.payCashOrDebit(this.streetFee, 'privateNotice')) return false;
       this.finance.core.SugarCube.Wikifier.wikifyEval(`<<npcincr Landry love ${-this.terms.landry_favour}>>`);
@@ -164,17 +188,18 @@ export default class Scandal {
     state.active_threat = null;
     state.cooldown_day = Finance.day + this.terms.cooldown_days;
     state.resolved_tags.push(threat.source);
-    const market = publicNotice && this.publish(threat);
+    const market = publicNotice && this.publish(threat.source, threat.school, threat.evidence);
     state.last = { response, day: Finance.day, return_to: returns, market, school: publicNotice && threat.school };
     return true;
   }
 
-  private publish(threat: Threat): boolean {
+  private publish(source: Source | 'reception', school: boolean, evidence?: Evidence): boolean {
     const { company, recognition } = this.finance;
     const state = V.Finance;
-    V.Finance.scandal.resolved_tags.push(`public:${threat.evidence}`);
-    recognition.award('good', `public-notice-${threat.source}`, -this.terms.fame_loss, 0);
-    if (threat.school && C.npc.Leighton?.init === 1 && C.npc.Leighton.state === 'active') {
+    // 记者曝光不算玩家抢先公开，不解锁「抢个头条」。
+    if (evidence) state.scandal.resolved_tags.push(`public:${evidence}`);
+    recognition.award('good', `public-notice-${source}`, -this.terms.fame_loss, 0);
+    if (school && C.npc.Leighton?.init === 1 && C.npc.Leighton.state === 'active') {
       this.finance.core.SugarCube.Wikifier.wikifyEval(`<<npcincr Leighton love ${-this.terms.school_trust_loss}>>`);
     }
     const symbol = company.board.security?.symbol ?? (company.shareholders.director || company.shareholders.controller ? 'AVY' : undefined);

@@ -1,9 +1,16 @@
 :: Deadwood Reblooms Temple Donation Widgets [widget]
 
-<<widget 'deadwood-reblooms-temple-donation-links'>>
+<<widget 'deadwood-reblooms-finance-jordan'>>
   <<set _relief to maplebirch.get('Finance').donations>>
-  <<set $_menu to document.querySelector('#passage-content a[data-passage="Temple Chastity"]')>>
-  <<if !_relief.ready('temple') or !_relief.aid.available('temple') or !$_menu>><<exit>><</if>>
+  <<if !maplebirch.get('DeadwoodReblooms').link('Temple Chastity')>><<exit>><</if>>
+  <<if maplebirch.get('Finance').company.ascension.reign.sealed and !maplebirch.npc.memory('Jordan').has('deadwood-reblooms:lastReception')>>
+    <<templeicon 'pray'>><<linkreplace `lanSwitch('Ask Jordan about the seal', '向约旦问起圣印')`>>
+      <<run maplebirch.npc.memory('Jordan').add('deadwood-reblooms:lastReception')>>
+      <<lanSwitch '“I can still feel the scar under the seal,” you tell Jordan.<br>“Does it hurt?”<br>You shake your head.<br>“Then let it heal, child.” Jordan takes your hand away from your chest. “You’ll rub it raw.”' '“隔着圣印，我还能摸到那道疤。”你说。<br>“还疼吗？”<br>你摇摇头。<br>“那就让它慢慢长好吧，孩子。”约旦把你的手从心口挪开。“再揉，皮都要破了。”'>>
+      <<run updateMoment()>>
+    <</linkreplace>><br>
+  <</if>>
+  <<if !_relief.ready('temple') or !_relief.aid.available('temple')>><<exit>><</if>>
   <<if !$soup_kitchen_known>>
     <<socialiseicon 'ask'>><<linkreplace `lanSwitch('Ask about the soup kitchen', '打听施粥所的位置')`>>
   <<set $soup_kitchen_known to 1>><<lanSwitch '"The grey building on Wolf Street. River serves supper from six. They shut at nine."' '“狼街那栋灰楼。傍晚六点开饭，瑞沃在那儿。九点一过就关门了。”'>>

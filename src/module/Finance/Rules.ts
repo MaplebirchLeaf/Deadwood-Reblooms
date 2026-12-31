@@ -33,7 +33,7 @@ export const donations = maplebirch.yaml.load(donationsSource) as {
 export const orphanage = maplebirch.yaml.load(orphanageSource) as { minimum_buyout: number; rent_weeks: number };
 
 export const company = maplebirch.yaml.load(companySource) as {
-  ascension: { stress_per_hour: number; fatigue_per_hour: number; arousal_bonus: number; actor_fee: number };
+  ascension: { stress_per_hour: number; fatigue_per_hour: number; arousal_bonus: number; actor_fee: number; alert_limit: number };
   staff: { accountant: { weekly_wage: number }; sales: { weekly_wage: number } };
   listing: { symbol: string } & Record<
     | 'fee'

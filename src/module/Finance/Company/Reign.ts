@@ -1,7 +1,10 @@
 import type Company from './Company';
 
+type Guest = '' | 'volunteer' | 'debtor';
+
 export interface ReignState {
-  guest: '' | 'volunteer' | 'debtor';
+  guest: Guest;
+  photograph: Guest;
   alert: number;
   response: '' | 'hire' | 'mayor' | 'priest' | 'ignore';
   count: number;
@@ -12,7 +15,16 @@ export default class Reign {
   public constructor(private readonly company: Company) {}
 
   public get open(): boolean {
-    return V.avery_fate === 'ascended' && V.Temple?.virgo !== 'sealed' && V.Finance.company.ascension.stage === 'recognized' && this.company.finance.eventAvailable;
+    const { stage, reign } = V.Finance.company.ascension;
+    return V.avery_fate === 'ascended' && V.Temple?.virgo !== 'sealed' && stage === 'recognized' && !reign.photograph && this.company.finance.eventAvailable;
+  }
+
+  public get sealed(): boolean {
+    return V.avery_fate === 'ascended' && V.Finance.company.ascension.stage === 'recognized' && !!this.company.finance.core.get('Temple')?.virgo.sealed;
+  }
+
+  public get cancelled(): boolean {
+    return this.sealed && !this.company.finance.core.npc.memory('Avery').has('deadwood-reblooms:lastReception');
   }
 
   private get night(): number {
@@ -29,11 +41,16 @@ export default class Reign {
     return guest === 'debtor' || alert > 0;
   }
 
+  public get risk(): number {
+    const { guest, alert } = V.Finance.company.ascension.reign;
+    return alert + (guest === 'debtor' ? 2 : 1);
+  }
+
   public get hire(): boolean {
     return window.currentSkillValue('skulduggery') >= 600 && this.company.finance.spendingMoney >= this.company.terms.ascension.actor_fee;
   }
 
-  public invite(guest: ReignState['guest']): boolean {
+  public invite(guest: Guest): boolean {
     const { reign } = V.Finance.company.ascension;
     if (!this.open || !this.company.open || !this.company.available || !V.Finance.company.office || !!reign.guest === !!guest) return false;
     reign.guest = guest;
@@ -56,10 +73,11 @@ export default class Reign {
 
   public close(sacrifice: boolean): boolean {
     const { reign } = V.Finance.company.ascension;
-    if (!this.tonight || (this.watched && !reign.response)) return false;
+    if (!this.tonight || (sacrifice && this.watched && !reign.response)) return false;
     if (sacrifice) {
       reign.count++;
-      reign.alert += reign.guest === 'debtor' ? 2 : 1;
+      reign.alert = this.risk;
+      if (reign.alert >= this.company.terms.ascension.alert_limit) reign.photograph = reign.guest;
     }
     reign.guest = '';
     reign.response = '';
