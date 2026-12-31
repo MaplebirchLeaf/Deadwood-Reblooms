@@ -38,22 +38,27 @@ class Temple implements Module {
     this.defaults = core.yaml.load(yaml) as typeof this.defaults;
   }
 
-  // 每天清晨换一次波动，跨过午夜的同一场血月共用一次掷点。
-  public get unrest(): number {
+  // 清晨换日。三天共用相邻两次掷点，同一处整晚不重抽。
+  public unrest(site?: 'elk' | 'jetty' | 'van' | 'crate' | 'kiln'): number | undefined {
+    const { state, hunt, offspring, necklace } = V.ivoryWraith;
+    if (V.quietus || hunt.sentAway || hunt.progress || V.possessed) return;
     const mod = this.core.get('DeadwoodReblooms')!;
     if (this.debug.unrest !== undefined && ['Temple', 'Finance', 'Skyscraper', 'StreetLife'].some(name => mod.debug.testing(name))) return this.debug.unrest;
-    const { state, hunt, offspring } = V.ivoryWraith;
-    if (!state || hunt.sentAway || hunt.progress || V.possessed) return 0;
-    const day = Math.floor((Time.date.timeStamp - 6 * 3600) / TimeConstants.secondsPerDay);
-    const roll = mod.rand(`ivory:${day}`).int(0, 9);
-    const reign = this.core.get('Finance') && V.Finance.company.ascension.reign;
-    let pressure = roll + (Time.isBloodMoon() ? 6 : 0);
+    if (!state) return;
+    const day = Math.floor((Time.date.timeStamp - 6 * TimeConstants.secondsPerHour) / TimeConstants.secondsPerDay);
+    let pressure = Time.isBloodMoon() ? 6 : 0;
+    for (let i = 0; i < 3; i++) pressure += mod.rand(`ivory:${day - i}`).int(0, 3);
     if (V.world_corruption_hard >= 10 || V.world_corruption_soft >= 60) pressure++;
     if (V.avery_fate === 'ascended') pressure++;
-    if (reign && (reign.guest || reign.alert)) pressure++;
-    if (state === 'haunt' || state === 'despair') pressure += V.Temple.necklace.retaken ? 2 : 1;
+    if (state === 'haunt' || state === 'despair') pressure++;
+    if (necklace.takenBy === 'pc') pressure += V.Temple.necklace.retaken ? 3 : 1;
+    else if (V.Temple.necklace.returned_once) pressure--;
     if (offspring.status === 'sold' || offspring.status === 'dead') pressure += 2;
-    return pressure >= 12 ? 2 : pressure >= 8 ? 1 : 0;
+    const reign = this.core.get('Finance') && V.Finance.company.ascension.reign;
+    if (reign && reign.night >= 0 && day >= reign.night && day - reign.night <= 2) pressure += 2;
+    const level = pressure >= 12 ? 2 : pressure >= 7 ? 1 : 0;
+    if (site && mod.rand(`ivory:${day}:${site}`).int(1, 12) > [1, 4, 10][level]) return;
+    return level;
   }
 
   public preInit(): void {

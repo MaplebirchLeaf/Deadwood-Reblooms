@@ -52,7 +52,7 @@
   <<lanSwitch 'A loose board rocks on the jetty. Water laps at the step below.' '一块松动的木板在栈桥上轻晃。湖水一下一下拍着底下的台阶。'>>
 <</if>><br><br>
 <<set _lake_night to Math.floor((Time.date.timeStamp - 6 * TimeConstants.secondsPerHour) / TimeConstants.secondsPerDay)>>
-<<if !$ivoryWraith.hunt.progress and !$foresthunt and !$possessed and Time.dayState is 'night' and $Finance.real_estate.lake_watch_night isnot _lake_night>>
+<<if !$quietus and !$ivoryWraith.hunt.progress and !$foresthunt and !$possessed and Time.dayState is 'night' and $Finance.real_estate.lake_watch_night isnot _lake_night>>
   <<icon 'property/lakeside-jetty.png'>><<lanLink ['Listen at the end of the jetty (0:05)', '去栈桥尽头听一会儿 (0:05)']>>
     <<if $passage is 'Deadwood Reblooms Forest Lake Manor' and Time.dayState is 'night' and $Finance.real_estate.lake_watch_night isnot _lake_night and !$nextPassage and !$nextPassageCheck>>
       <<set $Finance.real_estate.lake_watch_night to _lake_night>><<pass 5>>
@@ -60,14 +60,13 @@
         <<if $ivoryWraith.hunt.progress or $foresthunt or $possessed>><<goto 'Lake Shore'>><<exit>><</if>>
         <<set _wraithEvent to false>>
         <<if $ivoryWraith.state and !$possessed and !$ivoryWraith.hunt.sentAway>><<rngWraith 1 'night'>><</if>>
-        <<set _mist to !_wraithEvent and maplebirch.get('Temple')?.unrest>>
-        <<if _mist>><<set _wraithEvent to random(1, 4) lte _mist>><</if>>
-        <<if _wraithEvent>>
+        <<set _mist to maplebirch.get('Temple')?.unrest('jetty')>>
+        <<if _wraithEvent or _mist>>
           <<trauma `$ivoryWraith.state is 'active' ? 3 : 6`>>
           <<goto 'Deadwood Reblooms Forest Lake Manor Reflection'>>
         <<else>>
-          <<set $phase to maplebirch.get('DeadwoodReblooms').random.int(1, 3)>>
-          <<switch $phase>><<case 1>><<money 300>><<case 2>><<awareness 1>><<default>><<stress -3>><</switch>>
+          <<set $phase to _mist is 0 ? 4 : maplebirch.get('DeadwoodReblooms').random.int(1, 3)>>
+          <<switch $phase>><<case 1>><<money 300>><<case 3>><<stress -3>><</switch>>
           <<goto 'Deadwood Reblooms Forest Lake Manor Jetty'>>
         <</if>>
       <</if>>
@@ -78,10 +77,25 @@
 
 :: Deadwood Reblooms Forest Lake Manor Jetty
 <<location 'deadwood_reblooms_forest_lake_manor'>><<effects>>
-<<if $phase is 1>>
+<<if $phase is 4>>
+  <<lanSwitch 'Mist drifts over your reflection. Your lips move.' '薄雾遮住水里的人影。你的嘴唇动了动。'>>
+  <span class="wraith">
+    <<switch $avery_fate>>
+      <<case 'saved'>><<lanSwitch '“Such a little mercy.”' '“些许慈悲。”'>>
+      <<case 'fallen' 'kicked'>><<lanSwitch '“A fair fall. How far to the bottom?”' '“坠得好。距湖底还有几丈？”'>>
+      <<case 'ascended'>><<lanSwitch '“Left behind, little fox?”' '“小狐狸，独留汝一人么？”'>>
+      <<default>><<lanSwitch '“Which of us is looking up?”' '“谁在仰望谁？”'>>
+    <</switch>>
+  </span>
+<<elseif $phase is 1>>
   <<lanSwitch 'A few coins are wedged between the boards. You work them loose with your fingers. Three pounds.' '木板缝里卡着几枚硬币。你蹲下把它们一枚枚抠出来，一共三镑。'>>
 <<elseif $phase is 2>>
-  <<lanSwitch 'You hear someone call your name from across the lake. You wait for them to call again. Nothing.' '你听见对岸有人叫你的名字。你等了一会儿，再没听到第二声。'>><<gawareness>>
+  <<lanSwitch 'Someone calls your name from across the lake. You lean over the rail and listen.' '对岸有人叫你的名字。你趴在栏杆上，侧耳听着。'>>
+  <<if $hallucinations gte 1>>
+    <span class='purple'><<lanSwitch ' This time it comes from right under your feet.' '又有人叫了你一声。就在你脚底下。'>></span>
+  <<else>>
+    <<lanSwitch ' Nothing.' '再没听到第二声。'>>
+  <</if>>
 <<elseif Weather.isFrozen('lake')>>
   <<lanSwitch 'A crack runs across the ice. For a moment you think a branch has snapped. The reeds are quite still.' '冰面咔地响了一声，听着像树枝折了。你望向岸边，苇梢一动也没动。'>><<lstress>>
 <<else>>

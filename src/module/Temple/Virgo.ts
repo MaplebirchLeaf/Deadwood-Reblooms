@@ -93,6 +93,6 @@ export default class Virgo {
   }
 
   public get interference(): boolean {
-    return V.turnCount === 3 && V.passage.endsWith(' Core') && V.Temple.necklace.returned_once && !V.ivoryWraith.hunt.sentAway && !V.ivoryWraith.hunt.progress;
+    return V.turnCount === 3 && V.passage.endsWith(' Core') && V.Temple.necklace.returned_once && !V.quietus && !V.possessed && !V.ivoryWraith.hunt.sentAway && !V.ivoryWraith.hunt.progress;
   }
 }

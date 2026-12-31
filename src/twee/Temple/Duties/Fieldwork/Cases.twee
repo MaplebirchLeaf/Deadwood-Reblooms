@@ -178,6 +178,13 @@
       <<if $Temple.duties.case.clues.includes('marks')>>请帖已经收进了你的口袋。<<else>>箱底有块木板翘了起来。<</if>>
     <</switch>>
 <</language>>
+<<if $Temple.duties.case.id is 'crate' and !$Temple.duties.case.clues.includes('rescued')>>
+  <<set _mist to maplebirch.get('Temple').unrest('crate')>>
+  <<if _mist>>
+    <<lanSwitch 'Mist rises off the water. A swell lifts the worker within reach.' '水上起了雾。一个浪头把工人送到了你手边。'>>
+    <<if _mist is 2>><span class="wraith"><<lanSwitch '“Look beneath the crate.”' '“且看箱底。”'>></span><</if>>
+  <</if>>
+<</if>>
 <<deadwood-reblooms-temple-field-company>>
 <br><br>
 <<deadwood-reblooms-temple-field-companion-actions>>
@@ -231,12 +238,13 @@
   <</if>>
   <<if $Temple.duties.case.id is 'crate' and !$Temple.duties.case.clues.includes('rescued')>>
     <<icon 'temple/field-kit.png'>>
-    <<set _rescueMinutes to currentSkillValue('physique') gte 5000 or $Temple.duties.case.prepared ? 10 : 25>>
+    <<set _rescueMinutes to _mist or currentSkillValue('physique') gte 5000 or $Temple.duties.case.prepared ? 10 : 25>>
     <<deadwood-reblooms-temple-duty-action `['Pull the worker out (0:' + _rescueMinutes + ')', '拉工人上来 (0:' + _rescueMinutes + ')']` `_rescueMinutes`>>
       <<run $Temple.duties.case.clues.pushUnique('rescued')>>
       <<tiredness `$Temple.duties.case.prepared ? 1 : 3`>>
+      <<if _mist is 2>><<stress 6>><</if>>
       <<set $Temple.duties.note to 'rescued'>>
-    <</deadwood-reblooms-temple-duty-action>><<gtiredness>><br>
+    <</deadwood-reblooms-temple-duty-action>><<gtiredness>><<if _mist is 2>><<gstress>><</if>><br>
   <</if>>
   <<set _fieldReady to $Temple.duties.case.clues.includesAll('route', 'marks') and ($Temple.duties.case.id isnot 'crate' or $Temple.duties.case.clues.includes('rescued'))>>
   <<if !$settings.tentaclesEnabled>>
