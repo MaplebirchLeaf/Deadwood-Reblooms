@@ -22,6 +22,7 @@ export interface RealEstateState {
   // 每次从当前存档的 V 读取。房产表放在配置中，这里只保留产权与房屋的可变状态。
   lake_watch_night: number;
   owned: Partial<Record<PropertyId, boolean>>;
+  overnight_stays: PropertyId[];
   visiting: PropertyId | null;
   floor: number;
   mortgage: MortgageState | null;
@@ -210,6 +211,15 @@ class RealEstate {
 
   public owns(id: PropertyId): boolean {
     return V.Finance.real_estate.owned[id] === true;
+  }
+
+  public recordNight(id: PropertyId, bedtime: number): void {
+    if (V.replayScene || V.statFreeze || V.frozenValues || V.alternateCharacter || V.sleepHoursTotal < 4 || (bedtime >= 6 && bedtime + V.sleepHoursTotal < 24)) return;
+    const property = this.current;
+    if (!property || property.id !== id || property.tenure || this.managementFor(id).rented) return;
+    const stays = V.Finance.real_estate.overnight_stays;
+    if (!stays.includes(id)) stays.push(id);
+    if (stays.length >= 3) this.core.get('DeadwoodReblooms')!.earn('Deadwood Reblooms Home Is Where You Hang Your Hat');
   }
 
   public get household(): Record<'home' | 'bedroom' | 'guest' | 'common' | 'kitchen', ResidentProfile[]> {

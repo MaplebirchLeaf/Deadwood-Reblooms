@@ -155,8 +155,6 @@ export default class FinanceDebug {
     if (V.worn.face.type.includes('gag')) V.worn.face = clone(setup.clothes.face[0]);
     core.SugarCube.Wikifier.wikifyEval('<<upperwear "school shirt">><<lowerwear "school trousers">><<exposure>>');
     Debug.partners('Wren', 'Remy');
-    V.awareness = Math.max(V.awareness, 300);
-    V.awarelevel = Math.max(V.awarelevel, 2);
     const wren = core.npc.memory('Wren');
     wren.delete('deadwood-reblooms:sluice');
     core.npc.memory('Remy').delete('deadwood-reblooms:sluice');
@@ -223,7 +221,7 @@ export default class FinanceDebug {
       const day = new DateTime(Time.year, 6, 12, 23, 33);
       Debug.date(day.addDays((4 - day.weekDay + 7) % 7));
       core.SugarCube.Wikifier.wikifyEval('<<initnpc Kylar>><<initnpc Sydney>><<endevent>>');
-      Object.assign(V, { awareness: 1000, awarelevel: 3, sydneyromance: 1, stress: 0, englishPlay: 'none' });
+      Object.assign(V, { sydneyromance: 1, stress: 0, englishPlay: 'none' });
       Debug.partners('Kylar', 'Sydney');
       V.kylar.romance = V.kylar.stockholm = true;
       V.daily.kylar.libraryJealousy = false;
@@ -267,6 +265,20 @@ export default class FinanceDebug {
       return 'Deadwood Reblooms Property Daily';
     }
     if (test === 'avery-dinner') return this.dinner();
+    if (test === 'third-home') {
+      Debug.isolate('Finance', home);
+      Time.setTime(22, 0);
+      const estate = (V.Finance.real_estate = structuredClone(defaults.real_estate));
+      estate.overnight_stays = ['domus', 'barb'];
+      for (const id of [...estate.overnight_stays, 'high']) {
+        estate.owned[id] = true;
+        this.finance.realEstate.managementFor(id);
+      }
+      this.finance.realEstate.visit('high');
+      Object.assign(V, { tiredness: 1500, stress: 0, pain: 0, sleeptrouble: 0, nightmares: 0 });
+      this.finance.core.SugarCube.Wikifier.wikifyEval('<<endevent>><<unbindtemp>>');
+      return 'Deadwood Reblooms Property Bed';
+    }
     if (test === 'casino' || test === 'lounge') {
       Debug.isolate('Casino', /^Deadwood Reblooms (?:Casino .*|Finance (?:Casino|Holdem|Three Card|Blackjack(?: Rules)?))$/);
       const lounge = test === 'lounge';
