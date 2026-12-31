@@ -3,7 +3,7 @@
 <<widget 'deadwood-reblooms-kiln-inspection'>>
   <<if _cell.origin is 'night_raven'>>
     <<lanSwitch '“Our guest knows the rules.” The guard holds out a hand. “Empty your pockets.”' '“这位贵客懂规矩。”看守伸出手。“把兜翻过来。”'>>
-  <<elseif $exposed gte 2>>
+  <<elseif $exposed gt 0>>
     <<lanSwitch 'A guard looks you up and down. “Now where would you be hiding it?”' '看守上下打量着你。“这身打扮，东西能藏到哪儿去？”'>>
   <<else>>
     <<lanSwitch 'The guard ahead finds a blade sewn into a hem. “Check the whole row.” You’re next.' '看守从前面那人的衣摆里拆出一截刀片。“这一排都得搜。”下一个就轮到你了。'>>
@@ -21,26 +21,33 @@
       <<run _cult.change(-35, -5, 12)>><<purity -5>><<set _cell.seal to true>>
     <</deadwood-reblooms-cult-action>><br>
   <</if>>
-  <<deadwood-reblooms-kiln-fight false>>
+  <<deadwood-reblooms-kiln-fight>>
   <br>
   <<deadwood-reblooms-cult-action `['Turn out your pockets', '把口袋翻出来']` 0 'Pockets'>>
     <<set _cell.wire to false>><<run _cult.change(-35, 0, 8)>>
-    <<if $exposed gte 2 and $exhibitionism lt 50>><<stress 8>><</if>>
+    <<if $exposed gt 0 and $exhibitionism lt 50>><<stress 8>><</if>>
   <</deadwood-reblooms-cult-action>>
 <</widget>>
 
 <<widget 'deadwood-reblooms-kiln-fight'>>
-  <<if _args[0]>>
-    <<deadwood-reblooms-cult-action `['Fight them off', '挣脱触手']` 0 'Struggle'>>
-      <<set _cell.night to ''>><<endevent>>
-      <<set $enemytype to 'tentacles', $enemyhealth to 0, $turnCount to 0>><<molested>><<controlloss>><<tentaclestart 3 16>>
-    <</deadwood-reblooms-cult-action>>
+  <<set _kilnFight to _args[0]>>
+  <<deadwood-reblooms-cult-action `_kilnFight is 'fissure' and $settings.tentaclesEnabled ? ['Fight them off', '挣脱触手'] : ['Fight back', '反抗看守']` 0 'Struggle'>>
+    <<deadwood-reblooms-kiln-engage _kilnFight>>
+  <</deadwood-reblooms-cult-action>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-kiln-engage'>>
+  <<if _args[0] is 'roll'>>
+    <<run _cult.answer()>>
+  <<elseif _args[0] is 'fissure'>>
+    <<set _cell.night to ''>><<run _cult.smoke(8)>>
+  <</if>>
+  <<endevent>>
+  <<if _args[0] is 'fissure' and $settings.tentaclesEnabled>>
+    <<set $enemytype to 'tentacles', $enemyhealth to 0, $turnCount to 0>><<molested>><<controlloss>><<tentaclestart 3 16>>
   <<else>>
-    <<deadwood-reblooms-cult-action `['Fight back', '反抗看守']` 0 'Struggle'>>
-      <<if _cell.night is 'Fissure' and $passage isnot 'Deadwood Reblooms Temple Kiln Sentence'>><<set _cell.night to ''>><</if>>
-      <<endevent>><<generateCultist 1>><<neutral 1>><<maninit>><<npcidlegenitals>>
-      <<set $enemytrust to -100, $enemyanger to 75>>
-    <</deadwood-reblooms-cult-action>>
+    <<generateCultist 1>><<neutral 1>><<maninit>><<npcidlegenitals>>
+    <<set $enemytrust to -100, $enemyanger to 75>>
   <</if>>
 <</widget>>
 
@@ -65,17 +72,22 @@
 
 :: Deadwood Reblooms Temple Kiln Pockets
 <<lanSwitch 'The guard shakes out your pockets over a bucket and sends you back to the line.' '看守把你兜里的东西抖进桶里，推你回了队伍。'>>
-<<if $exposed gte 2 and $exhibitionism lt 50>><<gstress>><</if>>
+<<if $exposed gt 0 and $exhibitionism lt 50>><<gstress>><</if>>
 <br><br><<deadwood-reblooms-cult-back>>
 
 :: Deadwood Reblooms Temple Kiln Fissure
+<<if _dead>>
+  <<lanSwitch 'A guard hooks your chain to the foot of the bed.' '看守把你的铁链挂在了床脚。'>>
+<<else>>
+  <<lanSwitch 'Chanting rises through the floor. Sweet smoke pours in between the boards.' '诵祷声从地下传来，甜腻的烟气直往板缝外冒。'>>
+<</if>>
 <<if $settings.tentaclesEnabled>>
   <<lanSwitch 'A coil slips through the crack beneath your bed. Another winds round your ankle. The boards begin to give.' '床下的缝里钻出一条触手。另一条缠住你的脚踝，身下的木板开始往下陷。'>>
 <<else>>
   <<lanSwitch 'The planks lift under your bed. A guard in a fox mask reaches up and grabs your ankle.' '床底下的木板翘了起来。一个戴狐面具的看守伸手抓住了你的脚踝。'>>
 <</if>>
 <br><br>
-<<deadwood-reblooms-kiln-fight $settings.tentaclesEnabled>><br>
+<<deadwood-reblooms-kiln-fight 'fissure'>><<if !_dead>><<garousal>><<lpurity>><</if>><br>
 <<if !_mute>>
   <<deadwood-reblooms-cult-action `['Call out your number', '大声报出编号']` 0 'Counted'>>
     <<set _cell.night to ''>><<run _cult.change(-15,-8,15)>><<purity -5>>
@@ -97,8 +109,8 @@
 <<deadwood-reblooms-cult-place>>
 <<if !$combat or _cell.outcome>><<deadwood-reblooms-cult-back>><<exit>><</if>>
 <<deadwood-reblooms-temple-den-priority>>
-<<set _guard to $enemytype is 'man', _spent to $orgasmdown gt 0, _prior to $orgasmcount>>
-<<if !_denForced>>
+<<set _guard to $enemytype is 'man', _spent to $orgasmdown gt 0 or maplebirch.combat.climax, _prior to $orgasmcount>>
+<<if !_denForced and !_spent>>
   <<set $turnCount++>>
   <<if _guard>>
     <<effects>><<effectsman>>
@@ -118,15 +130,23 @@
   <</lanLink>><<exit>>
 <</if>>
 <!-- 意志检定可能清除硬直。窑内需记住检定前的结果，窒息也在本场结算。 -->
-<<set _spent to _spent or $orgasmdown gt 0 or $orgasmcount gt _prior>>
+<<set _spent to _spent or $orgasmdown gt 0 or $orgasmcount gt _prior or maplebirch.combat.climax>>
 <<if !_spent>><<deadwood-reblooms-temple-cult-check>><</if>>
 <<if _spent or _cultFallen or (_guard and $suffocating gte 2) or (!_clear and _combatend)>>
   <<lanSwitch 'The bell rings. You find yourself kneeling with the others, reciting your number.' '钟响了。你回过神来，发现自己和大家一起跪着，一遍遍报着编号。'>>
   <br><br>
   <<lanLink ['Let them fasten the chain', '任由看守扣上铁链'] 'Deadwood Reblooms Temple Kiln Cell'>>
     <<deadwood-reblooms-kiln-end-combat>><<deadwood-reblooms-temple-cult-recover>>
-    <<run _cult.change(10,-20,15)>><<set _cell.restraint to 'chain'>><<purity -10>><<trauma 20>>
-  <</lanLink>><<gtrauma>><<lpurity>>
+    <<run _cult.smoke(10)>><<run _cult.change(10,-20,15)>>
+    <<set _cell.restraint to 'chain'>><<purity -10>><<trauma 20>>
+  <</lanLink>><<gtrauma>><<lpurity>><<if !_dead>><<garousal>><</if>>
+<<elseif _clear and ['blind','gag','chain'].includes(_cell.restraint)>>
+  <<lanSwitch 'The guard backs away. “Enough. Let this one rest.”' '看守往后退了两步。“够了，松开，给口气喘。”'>>
+  <br><br>
+  <<lanLink ['Catch your breath', '喘口气'] 'Deadwood Reblooms Temple Kiln Cell'>>
+    <<deadwood-reblooms-kiln-end-combat>>
+    <<set _cell.restraint to ''>><<run _cult.change(-10,5)>><<stress -4>>
+  <</lanLink>><<lstress>>
 <<elseif _clear>>
   <<lanSwitch 'You get a moment alone in your cell. <span class="green">The bolt gives a little.</span> A key turns in the outer door.' '隔间里只剩你一个人。你试着推了推门闩。<span class="green">门闩又松了一点。</span>外门随即传来落锁声。'>>
   <br><br>
@@ -144,12 +164,17 @@
 :: Deadwood Reblooms Temple Kiln Incense Widgets [widget]
 
 <<widget 'deadwood-reblooms-kiln-incense'>>
+  <<if $worn.neck.name is 'familiar collar' and $worn.neck.cursed is 1>>
+    <<lanSwitch 'The collar snaps against your throat. For a moment you hear a different voice calling you.' '项圈在颈间噼啪一响。恍惚间，你听见另一个声音在叫你。'>>
+  <</if>>
   <<if maplebirch.get('Temple').virgo.sealed>>
     <<lanSwitch 'The seal burns against your chest. You can pick out the voice leading the chant.' '心口的圣印发烫。你听清了领唱那人的声音。'>>
   <<elseif maplebirch.get('Breakthroughs')?.trinity.active>>
     <<lanSwitch 'Three voices answer at once. The keeper loses the tune.' '你一开口，三个声音同时响了起来。领祷人唱跑了调。'>>
   <<elseif maplebirch.get('Temple').duties.exorcism.trained>>
     <<lanSwitch 'You count your breaths as you were taught at the temple. The chanting falls out of step.' '你照着在神殿学的法子数着呼吸，慢慢跟祷声错开了拍子。'>>
+  <<elseif _craving and _cell.lucidity lte 35>>
+    <<lanSwitch 'You catch yourself asking for more. <span class="lewd">The keeper holds the spoon out of reach.</span>' '等你听清自己在求什么，<span class="lewd">领祷人已经把香匙举高了。</span>'>>
   <<elseif _cult.warded>>
     <<lanSwitch 'You recite your address under your breath until the room stops spinning.' '你在心里一遍遍默念住址，直到眼前的屋子不再打转。'>>
   <<elseif $angel gte 6>>

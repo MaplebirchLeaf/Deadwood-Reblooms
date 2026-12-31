@@ -301,7 +301,8 @@ export default class TempleDebug {
     }
     const origin = scene === 'raven' ? 'night_raven' : scene === 'breach' || scene === 'ritual' ? scene : 'kiln';
     if (['return', 'farm-return', 'rescue'].includes(scene)) Time.setTime(10, 0);
-    if (scene === 'robin-blame' || scene.endsWith('-question')) Time.setTime(17, 55);
+    const roll = scene === 'front' || scene.endsWith('-substitute');
+    if (roll || scene === 'robin-blame' || scene.endsWith('-question')) Time.setTime(17, 55);
     if (scene === 'smoke') Time.setTime(5, 55);
     if (scene === 'search') Time.setTime(11, 55);
     this.temple.captivity.start(origin, companion, scene !== 'laundry' && scene !== 'long');
@@ -362,6 +363,33 @@ export default class TempleDebug {
       case 'robin-fear':
       case 'sydney-prayer':
         return prefix + 'Neighbour';
+      case 'worn':
+        Object.assign(cell, { strikes: 4, suspicion: 60, mask: 2 });
+        break;
+      case 'dream':
+        V.willpower = 250;
+        V.arousal = Math.floor(V.arousalmax * 0.6);
+        Object.assign(cell, { incense: 45, lucidity: 25 });
+        break;
+      case 'front':
+      case 'robin-substitute':
+      case 'sydney-substitute':
+        Time.setTime(18, 0);
+        Object.assign(cell, { strikes: 2, incense: 40, lucidity: 30, obey: 55, fear: 45, clarity: 45 });
+        V.willpower = 250;
+        break;
+      case 'blind':
+      case 'chain':
+      case 'gag':
+        cell.strikes = ['blind', 'chain', 'gag'].indexOf(scene) + 2;
+        this.temple.captivity.punish();
+        return prefix + 'Sentence';
+      case 'fight-fissure':
+      case 'fight-guard':
+        V.settings.tentaclesEnabled = scene === 'fight-fissure';
+        Object.assign(cell, { strikes: 3, incense: 35, lucidity: 50, restraint: 'chain' });
+        wikify("<<deadwood-reblooms-cult-place>><<deadwood-reblooms-kiln-engage 'fissure'>>");
+        return prefix + 'Struggle';
       case 'smoke':
         Time.setTime(6, 0);
         V.arousal = Math.floor(V.arousalmax * 0.72);
@@ -441,6 +469,7 @@ export default class TempleDebug {
       default:
         return prefix + 'Intake';
     }
+    this.temple.captivity.wear();
     return prefix + 'Cell';
   }
 

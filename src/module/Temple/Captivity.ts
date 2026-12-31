@@ -88,6 +88,7 @@ export default class Captivity {
       if (item?.index && !item.cursed) maplebirch.SugarCube.Wikifier.wikifyEval(`<<generalUndress "wardrobe" "${slot}">>`);
     }
     maplebirch.SugarCube.Wikifier.wikifyEval(`<<deadwood-reblooms-kiln-robe>><<badEndTracking 'Auriga Cult' { reason: 'cult_${origin}' }>>`);
+    this.wear();
   }
 
   public get warded(): boolean {
@@ -117,8 +118,9 @@ export default class Captivity {
     cell.spoke = false;
     if (hour !== 22) return;
     const pool: Visit[] = ['Truck', 'Seal', 'Harper'];
-    if (V.Temple.necklace.returned_once && !V.ivoryWraith.hunt.sentAway && !V.ivoryWraith.hunt.progress && !V.possessed) {
-      for (let i = 0; i <= this.temple.unrest; i++) pool.push('Wraith');
+    if (V.Temple.necklace.returned_once) {
+      const unrest = this.temple.unrest();
+      if (unrest !== undefined) for (let i = 0; i < [1, 2, 5][unrest]; i++) pool.push('Wraith');
     }
     if (cell.origin === 'night_raven') pool.push('Raven');
     if (cell.lucidity <= 50) pool.push('Echo');
@@ -142,6 +144,26 @@ export default class Captivity {
     cell.suspicion = Math.clamp(cell.suspicion + suspicion, 0, 100);
     cell.lucidity = Math.clamp(cell.lucidity + lucidity, 0, 100);
     cell.obey = Math.clamp(cell.obey + obey, 0, 100);
+    this.wear();
+  }
+
+  public wear(): void {
+    const { strikes, suspicion, mask, obey } = V.Temple.captivity;
+    const limit = strikes >= 4 || mask >= 3 || obey >= 80 ? 20 : strikes >= 2 || mask >= 2 || obey >= 55 ? 50 : strikes || suspicion >= 60 || obey >= 30 ? 80 : 100;
+    for (const slot of ['upper', 'lower'] as const) {
+      const item = V.worn[slot];
+      if (!item.deadwood_reblooms_kiln || item.cursed) continue;
+      item.integrity = Math.min(item.integrity, limit);
+      if (slot === 'upper' && item.integrity <= 50) {
+        item.state_top = 'midriff';
+        item.exposed = 1;
+      } else if (slot === 'lower' && item.integrity <= 20) {
+        item.skirt_down = 0;
+        item.exposed = 2;
+        item.vagina_exposed = item.anus_exposed = 1;
+      }
+    }
+    maplebirch.SugarCube.Wikifier.wikifyEval('<<exposure>>');
   }
 
   public smoke(dose: number): void {
@@ -151,10 +173,11 @@ export default class Captivity {
       cell.restraint = 'chain';
       return;
     }
+    const craving = cell.incense >= 30 && !this.warded;
     const strength = Math.ceil((cell.origin === 'night_raven' ? dose * 2 : dose) / (this.warded ? 2 : 1));
     cell.incense += strength;
     this.change(-8, -strength, strength);
-    maplebirch.SugarCube.Wikifier.wikifyEval(`<<arousal ${strength * 80}>><<drugs ${strength}>><<purity -2>>`);
+    maplebirch.SugarCube.Wikifier.wikifyEval(`<<arousal ${strength * (craving ? 120 : 80)}>><<drugs ${strength}>><<purity -2>>`);
     if (cell.companion) cell.clarity = Math.max(0, cell.clarity - dose);
   }
 
@@ -178,6 +201,7 @@ export default class Captivity {
     if (cell.restraint === 'mask') cell.mask = Math.min(3, cell.mask + 1);
     if (cell.restraint === 'scar') V.auriga_scar++;
     if (cell.companion) cell.fear = Math.min(100, cell.fear + 12);
+    this.wear();
   }
 
   public reclaim(): void {

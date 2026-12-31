@@ -35,7 +35,7 @@
   <<case 'fast'>>
     <<lanSwitch 'The guard snuffs out your lamp. “No food for this one.”' '看守吹灭了灯。“这个没饭吃。”'>><<gtiredness>>
   <<case 'blind'>>
-    <<lanSwitch 'The guard ties a strip of cloth over your eyes. You stumble into the wall on the way back.' '看守用布条蒙住你的眼睛。回去时你一头撞上了墙。'>><<gstress>>
+    <<lanSwitch 'The guard ties a strip of cloth over your eyes. You stumble into the wall.' '看守用布条蒙住你的眼睛。你一头撞在墙上。'>><<gstress>>
   <<case 'chain'>>
     <<lanSwitch 'They run a chain through a ring in the floor. You have to kneel to let them fasten it.' '他们把铁链穿过地上的铁环。你得跪下来，他们才能扣上锁。'>><<gpain>>
   <<case 'gag'>>
@@ -58,18 +58,35 @@
     <<lanSwitch '“How far can you reach?” The keeper sets the keys just beyond your fingertips.' '“够得着吗？”领祷人把钥匙搁在离你指尖一寸远的地方。'>>
   <</if>>
   <br><br>
-  <<deadwood-reblooms-kiln-fight false>><br>
+  <<deadwood-reblooms-kiln-fight>><br>
   <<deadwood-reblooms-cult-action `['Do as you’re told', '照吩咐做']` 0 'Questioned'>>
     <<set _cell.restraint to ''>><<run _cult.change(-10,-10,15)>><<trauma 5>>
   <</deadwood-reblooms-cult-action>><br>
-  <<deadwood-reblooms-cult-action `['Refuse', '拒绝配合']` 0>>
-    <<run _cult.change(20,5,-5)>>
-  <</deadwood-reblooms-cult-action>>
+  <<set _difficulty to _cell.restraint is 'blind' ? 800 : _cell.restraint is 'gag' ? 700 : 600>>
+  <<deadwood-reblooms-cult-action `['Wait for the guard to lose patience', '等看守先沉不住气']` 0 'Standoff'>>
+    <<willpowerdifficulty 0 _difficulty 'silent'>>
+    <<if $willpowerSuccess>>
+      <<set _cell.restraint to ''>><<run _cult.change(10,5,-5)>>
+    <<else>>
+      <<run _cult.smoke(12)>><<set _cell.restraint to 'chain'>><<run _cult.change(15,-8,10)>>
+    <</if>>
+  <</deadwood-reblooms-cult-action>><<willpowerdifficulty 0 _difficulty>>
 <<elseif $Temple.captivity.restraint is 'solitary'>>
   <<lanLink ['Listen in the dark', '在黑暗中侧耳听'] 'Deadwood Reblooms Temple Kiln Cell'>><</lanLink>>
 <<else>>
   <<deadwood-reblooms-cult-back>>
 <</if>>
+
+:: Deadwood Reblooms Temple Kiln Standoff
+<<if $willpowerSuccess>>
+  <<lanSwitch 'A bell rings in the passage. “Your turn to take the cart.” The guard lets you go with a shove.' '过道里铃一响，有人喊：“该你推车了！”看守一把将你推开。'>>
+<<else>>
+  <<if !maplebirch.get('MoreTransformations')?.undead.active>>
+    <<lanSwitch 'The guard blows smoke into your face. You nod before you hear the question.' '看守把烟吹到你脸上。还没听清问话，你就点了头。'>><<garousal>><<lpurity>>
+  <</if>>
+  <<lanSwitch '“Keep this one close.” They shorten your chain.' '“这个得看紧点。”看守把铁链收短了。'>>
+<</if>>
+<br><br><<deadwood-reblooms-cult-back>>
 
 :: Deadwood Reblooms Temple Kiln Questioned
 <<lanSwitch '“That’ll do.” The guard lets you go. You’re halfway back to your bunk before you realise you’re still waiting for permission to sit.' '“行了。”看守松开了你。你站在铺位边等了好一会儿，才发觉自己还在等人准你坐下。'>><<gtrauma>>

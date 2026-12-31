@@ -44,6 +44,13 @@
 <<else>>
   <<lanSwitch 'The walls stop just short of the roof. You can hear every cough in the row.' '木隔板没钉到顶。这一排谁咳嗽，你都听得见。'>>
 <</if>>
+<<if $worn.lower.deadwood_reblooms_kiln and $worn.lower.integrity lte 20>>
+  <<lanSwitch 'The hem caught in the chain. The split runs all the way up to your hip.' '袍角被链子绞住，豁口一路撕到了胯边。'>>
+<<elseif $worn.upper.deadwood_reblooms_kiln and $worn.upper.integrity lte 50>>
+  <<lanSwitch 'The ties have torn off. The collar slips open whenever you let go.' '领口的系带断了，一松手衣襟就敞开了。'>>
+<<elseif $worn.upper.deadwood_reblooms_kiln and $worn.upper.integrity lte 80>>
+  <<lanSwitch 'The stitching is coming loose round your number.' '袖口缝号码的线散了。'>>
+<</if>>
 <<if _cell.restraint is 'chain'>> <span class="red"><<lanSwitch 'The chain barely reaches the door.' '铁链刚够你挪到门边。'>></span><</if>>
 <<if _cell.restraint is 'gag'>> <span class="red"><<lanSwitch 'There’s a rag in your mouth.' '你嘴里还塞着布。'>></span><</if>>
 <<if _cell.suspicion gte 70>> <span class="red"><<lanSwitch 'A guard keeps looking in.' '看守不时往里瞧。'>></span><</if>>
@@ -89,11 +96,14 @@
 <</deadwood-reblooms-cult-action>><br>
 <<if !_dead>>
   <<birdicon 'fabric'>><<deadwood-reblooms-cult-action `['Breathe through a damp rag (0:30)', '隔着湿布呼吸 (0:30)']` 30 'Breath'>>
-    <<run _cult.change(5, _cult.warded ? 25 : 10)>>
+    <<run _cult.change(5, _cult.warded ? 25 : 10)>><<set _cell.incense to Math.max(0, _cell.incense - 10)>>
   <</deadwood-reblooms-cult-action>><br>
 <</if>>
 <<bedicon 'zzz'>><<deadwood-reblooms-cult-action `['Sleep until the bell', '睡到钟响']` _cult.remaining 'Dream'>>
   <<set _slept to Math.floor($_cost / 30)>>
+  <<if _craving and _slept>>
+    <<arousal `Math.max(1200, $arousalmax * 0.75 - $arousal)`>><<run _cult.change(0, -6, _cell.lucidity lte 35 ? 8 : 3)>>
+  <</if>>
   <<run _cult.change(-Math.min(15, _slept * 2), Math.min(5, _slept))>><<tiredness `-_slept * 6`>><<stress `-_slept`>><<pain `-Math.floor(_slept / 2)`>>
 <</deadwood-reblooms-cult-action>><br>
 <<loitericon>><<deadwood-reblooms-cult-action `['Wait for the bell', '等下一声钟']` _cult.remaining>>
