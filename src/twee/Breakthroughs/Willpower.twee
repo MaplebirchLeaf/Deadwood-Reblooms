@@ -53,11 +53,18 @@
 
 :: Deadwood Reblooms Willpower Unlock Fight
 <<effects>>
-<<if $molestationstart is 1>>
+<<if $struggle_start is 1>>
+  <<set $combat to 1>><<controlloss>><<violence 1>><<molested>>
+  <<set _part to $player.penisExist ? 'penis' : 'vagina'>>
+  <<set $struggle[_part].creature to 'pale slime', $struggle.enemy[0].location to _part>>
+  <<set V[_part + 'use'] to 'struggle', V[_part + 'state'] to 'struggle'>>
+  <<unset $struggle_start>>
+<<elseif $molestationstart is 1>>
   <<set $molestationstart to 0>><<controlloss>><<violence 1>><<neutral 1>><<molested>><<set $enemytype to $ivoryWraith.fight.combatType>>
 <</if>>
 <<underwater>><<effectsWraith>>
-<<if _combatend>>
+<<set _rune_type to $ivoryWraith.fight.combatType>>
+<<if (_rune_type is 'man' and _combatend) or (_rune_type is 'tentacles' and $tentacles.active lte $tentacles.max / 2) or (_rune_type is 'slime' and $struggle.done gte $struggle.number)>>
   <span id="next"><<lanLink ["Next","继续"] 'Deadwood Reblooms Willpower Unlock End'>><</lanLink>></span><<nexttext>>
 <<else>>
   <span id="next"><<lanLink ["Next","继续"] 'Deadwood Reblooms Willpower Unlock Fight'>><</lanLink>></span><<nexttext>>
@@ -66,8 +73,14 @@
 
 :: Deadwood Reblooms Willpower Unlock End
 <<underwater>><<effects>>
-<<set _rune_fight to $ivoryWraith.fight.combatType is 'man'>>
-<<set _rune_won to _rune_fight ? $enemyhealth lte 0 : $Breakthroughs.lock.willpower>>
+<<set _rune_type to $ivoryWraith.fight.combatType>>
+<<set _rune_climax to maplebirch.combat.climax or (_rune_type is 'slime' and Object.values($struggle.enemy).some(s => s.satisfied))>>
+<<set _rune_won to $stress lt $stressmax and !$orgasmcurrent and !$possessed and !$suffocated and !$finish and !$nextPassage and !$nextPassageCheck and !_rune_climax and (
+  (_rune_type is 'man' and $enemyhealth lte 0)
+  or (_rune_type is 'tentacles' and $tentacles.max gt 0 and $tentacles.active lte $tentacles.max / 2
+    and Object.values($tentacles).filter(t => t.tentaclehealth <= 0).length gte $tentacles.max / 2)
+  or (_rune_type is 'slime' and $struggle.done gte $struggle.number)
+)>>
 <<if _rune_won>>
   <<language>>
     <<option 'EN'>>
@@ -88,11 +101,11 @@
       你的手从符文上滑落。史莱姆赞许地在耳中鼓动，苍白身影的笑声灌满湖水。一股激流将你抛回楼梯。
   <</language>>
 <</if>>
-<<if _rune_fight>>
+<<if _rune_type>>
   <<if _rune_won>>
     <<set $ivoryWraith.timesPcWonFight++>>
     <<if !$Breakthroughs.lock.willpower>><<deadwood-reblooms-breakthrough-unlock 'willpower'>><</if>>
-  <<elseif $enemyarousal gte $enemyarousalmax>>
+  <<elseif _rune_climax>>
     <<ejacW>>
   <</if>>
   <<set $ivoryWraith.prison.minutesUntilReturn to _rune_won ? 120 : 60, $ivoryWraith.prison.presence to 'recovering'>>
