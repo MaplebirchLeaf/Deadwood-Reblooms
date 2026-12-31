@@ -222,7 +222,7 @@ export default class TransformationDebug {
         Object.assign(V, { location: 'pirate_ship', pirate_rank: 1, pirate_status: 1 });
         C.npc.Zephyr.init = 1;
         if (scene === 'fog' || scene === 'overboard' || scene === 'elin') {
-          harbour.ship = true;
+          harbour.ship = 'harbour';
           if (scene === 'fog') Memories.Zephyr.delete('watchedPossessedPcJumpOverboard');
           else if (scene === 'overboard') Memories.Zephyr.add('watchedPossessedPcJumpOverboard');
           else {
@@ -233,7 +233,7 @@ export default class TransformationDebug {
           return 'Pirate Zephyr';
         }
         if (scene === 'cargo') {
-          harbour.ship = true;
+          harbour.ship = 'harbour';
           Object.assign(harbour.zephyr, { stage: 3, fee: 12000 });
           return 'Pirate Zephyr';
         }
@@ -257,7 +257,7 @@ export default class TransformationDebug {
         return 'Deadwood Reblooms Ghost Ship Capture';
       case 'hold':
         Time.setTime(23, 55);
-        harbour.ship = true;
+        harbour.ship = 'harbour';
         Object.assign(V, { swimmingskill: 350, athletics: 350, skulduggery: 500 });
         Object.assign(harbour.captivity, { active: true, origin: 'ship', started: Time.date.timeStamp, watched: true, supplies: 3 });
         return 'Deadwood Reblooms Ghost Ship Hold';

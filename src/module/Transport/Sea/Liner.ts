@@ -146,7 +146,7 @@ export default class Liner {
     }
     if (reply === 'beam') this.turn('recall');
     if (reply === 'bell') {
-      V.MoreTransformations.harbour.ship = true;
+      V.MoreTransformations.harbour.ship ||= 'liner';
       this.turn('ghost');
     }
     delete cruise.ship;

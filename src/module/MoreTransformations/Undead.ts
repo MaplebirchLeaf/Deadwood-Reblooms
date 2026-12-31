@@ -2,7 +2,7 @@ import Coins from './Undead/Coins';
 
 export interface HarbourState {
   mist: boolean;
-  ship: boolean;
+  ship: false | 'liner' | 'raid' | 'harbour' | 'cave';
   voice: boolean;
   spoke: boolean;
   exchanged: boolean;
