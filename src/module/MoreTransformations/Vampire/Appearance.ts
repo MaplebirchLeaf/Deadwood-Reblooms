@@ -3,6 +3,8 @@ import Wings from '../Wings';
 
 export default class Appearance {
   public static apply(core: typeof maplebirch, update: number[], message: Parameters<typeof core.char.transformation.add>[2]['message']): void {
+    const eyes = 1;
+    const fangs = 2;
     core.char.transformation.add('vampire', 'curse', {
       icon: 'vampire.png',
       translations: { vampire: { EN: 'Vampire', CN: '血族' } },
@@ -10,13 +12,16 @@ export default class Appearance {
       build: update[update.length - 1],
       update,
       message,
-      traits: [{ name: 'fangs', tfRequired: 2 }],
+      traits: [
+        { name: 'sharpEyes', tfRequired: eyes },
+        { name: 'fangs', tfRequired: fangs }
+      ],
       decay: false,
       suppress: false,
       parts: [
-        { name: 'left_eye', tfRequired: 1, label: () => lanSwitch('Left eye', '左眼') },
-        { name: 'right_eye', tfRequired: 1, label: () => lanSwitch('Right eye', '右眼') },
-        { name: 'fangs', tfRequired: 2, label: () => lanSwitch('Fangs', '尖牙') },
+        { name: 'left_eye', tfRequired: eyes, label: () => lanSwitch('Left eye', '左眼') },
+        { name: 'right_eye', tfRequired: eyes, label: () => lanSwitch('Right eye', '右眼') },
+        { name: 'fangs', tfRequired: fangs, label: () => lanSwitch('Fangs', '獠牙') },
         { name: 'wings', tfRequired: 4, label: () => lanSwitch('Wings', '羽翼') }
       ],
       chimeras: Wings.choices('vampire'),
