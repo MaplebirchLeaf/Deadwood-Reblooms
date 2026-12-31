@@ -1,0 +1,29 @@
+:: Deadwood Reblooms Celestial Anomalies Debug Widgets [widget]
+
+<<widget 'deadwood-reblooms-debug-sky'>>
+  <<if !$debug>><<exit>><</if>>
+  <<set _sky_calendar to maplebirch.get('CelestialAnomalies').calendar>>
+  <<set _sky_event to _args[0] is 'rainbow' ? $options.maplebirch.CelestialAnomalies.Rainbow : _sky_calendar.find(event => event.kind === _args[0])>>
+  <<if !_sky_event>>
+    <<replace '#deadwood-reblooms-debug-notice'>><<lanSwitch 'Enable this event in Mod Settings first.' '请先在模组设置中启用该天象。'>><</replace>><<exit>>
+  <</if>>
+  <<deadwood-reblooms-debug-end-scene>>
+  <<if _args[0] is 'rainbow'>>
+    <<set _sky_date to Time.date.midnight.addHours(16).addMinutes(30)>>
+    <<if _sky_date.timeStamp lt Time.date.timeStamp>><<run _sky_date.addDays(1)>><</if>>
+    <<if _sky_calendar.some(event => event.kind === 'eclipse' && event.start <= _sky_date.timeStamp && event.end >= _sky_date.timeStamp)>><<run _sky_date.addDays(1)>><</if>>
+  <<elseif _args[0] is 'aurora'>>
+    <<set _sky_date to new DateTime(Math.max(Time.date.timeStamp, _sky_event.start + 2 * 3600))>>
+  <<else>>
+    <<set _sky_date to new DateTime(Math.max(Time.date.timeStamp, Math.floor((_sky_event.start + _sky_event.end) / 2)))>>
+  <</if>>
+  <<run Time.timeTravel(_sky_date)>>
+  <<if _args[0] is 'rainbow'>><<set $CelestialAnomalies.rain to Time.date.timeStamp>><</if>>
+  <<if _args[0] is 'rainbow' or _args[0] is 'aurora'>>
+    <<if Weather.fog gte 0.6>><<run Weather.FogGeneration.setFog(0.1)>><</if>>
+    <<run Weather.set('clear', true, 60)>>
+  <<else>>
+    <<run Weather.set('clear', true, 3600)>>
+  <</if>>
+  <<goto 'Lake Shore'>>
+<</widget>>
