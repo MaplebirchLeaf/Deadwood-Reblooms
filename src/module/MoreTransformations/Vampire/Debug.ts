@@ -21,6 +21,13 @@ export default function preview(vampire: Vampire, scene: string): string {
   V.worn.face = clone(setup.clothes.face[0]);
   V.mouthuse = 0;
   V.eventforced = 0;
+  if (scene === 'vampireCrimsonFeast') {
+    tf.setTransform('vampire', 4);
+    Object.assign(V, { specialTransform: 1, demon: 6, demonbuild: 30, angel: 0, fallenangel: 0 });
+    V.transformationParts.demon.wings = V.transformationParts.vampire.wings = 'hidden';
+    vampire.blood = 500;
+    return 'Deadwood Reblooms Vampire Crimson Feast';
+  }
   if (scene === 'vampireBank' || scene === 'vampireStock') {
     tf.setTransform('vampire', 2);
     vampire.blood = 250;

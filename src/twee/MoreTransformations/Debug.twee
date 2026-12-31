@@ -27,5 +27,46 @@
   <</if>>
 <</widget>>
 
+<<widget 'deadwood-reblooms-debug-crimson-feast'>>
+  <<if !maplebirch.get('DeadwoodReblooms')?.debug.testing('MoreTransformations') or !$combat>><<exit>><</if>>
+  <<set $_blood to $MoreTransformations.vampire.blood>>
+  <<set $_target to _args[0], $active_enemy to 0, $enemytype to $_target is 'beast' ? 'beast' : 'man'>>
+  <<set $_npc to $NPCList[0], $_original to clone($_npc)>>
+  <<set $_npc.penis to _args[1], $_npc.per to $_target is 'vampire' ? 'deadwood_reblooms_vampire' : ''>>
+  <<if $_target is 'condom'>><<set $_npc.condom to {state:'normal', type:'plain', colour:setup.colours.condom[0].csstext}>><<equipNPCCondom 0>>
+  <<elseif $_target is 'strapon'>><<set $_npc.strapon to {state: 'worn'}>>
+  <<elseif $_target is 'beast'>><<set $_npc.type to 'wolf'>><</if>>
+  <<silently>><<if $enemytype is 'beast'>><<beastejaculation>><<else>><<ejaculation>><</if>><</silently>>
+  <<set $NPCList[0] to $_original, $enemytype to 'man'>>
+  <<replace '#deadwood-reblooms-crimson-feast-blood'>>
+    <<lanSwitch 'Blood' '血液'>> <<= $_blood>> → <<= $MoreTransformations.vampire.blood>>
+  <</replace>>
+<</widget>>
+
 :: Deadwood Reblooms Whale Net Preview
 <<if $debug and maplebirch.get('MoreTransformations')>><<sea4>><<else>><<goto 'Sea'>><</if>>
+
+:: Deadwood Reblooms Vampire Crimson Feast
+<<if !maplebirch.get('DeadwoodReblooms')?.debug.testing('MoreTransformations')>><<goto 'Bedroom'>><<exit>><</if>>
+<<silently>>
+  <<generateNPC 1 'a' 'm' 'm'>><<person1>><<consensual>><<set $consensual to 1>><<maninit>>
+  <<set $NPCList[0].condom to false>>
+<</silently>>
+<span class='lewd'><<lanSwitch 'Crimson Feast' '绯宴'>></span><br>
+<<lanSwitch 'Vampire 4, Demon 6. Both sets of wings are hidden.' '血族 4 级，恶魔 6 级。两对翅膀均已隐藏。'>><br>
+<span id='deadwood-reblooms-crimson-feast-blood' role='status' class='red'><<lanSwitch 'Blood' '血液'>> <<= $MoreTransformations.vampire.blood>></span><br><br>
+<<for $_case range [
+  ['human', 'mouth', 'Human · Oral', '人类 · 口腔'],
+  ['human', 'vagina', 'Human · Vaginal', '人类 · 阴道'],
+  ['human', 'anus', 'Human · Anal', '人类 · 肛门'],
+  ['beast', 'mouth', 'Beast', '野兽'],
+  ['vampire', 'mouth', 'Vampire', '血族'],
+  ['condom', 'vagina', 'Intact condom', '完整的避孕套'],
+  ['strapon', 'anus', 'Strap-on', '假阳具']
+]>>
+  <<capture $_case>><<lanLink `$_case.slice(2)`>><<deadwood-reblooms-debug-crimson-feast $_case[0] $_case[1]>><</lanLink>><</capture>><br>
+<</for>><br>
+<<lanLink ['Exit test', '退出测试'] 'Bedroom'>>
+  <<silently>><<endcombat>><</silently>>
+  <<run maplebirch.get('DeadwoodReblooms').debug.stop()>>
+<</lanLink>>

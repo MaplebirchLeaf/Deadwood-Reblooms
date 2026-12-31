@@ -10,6 +10,7 @@ export default function Traits(core: typeof maplebirch): void {
     trait('regeneration', 'red', () => forms.vampire.level >= 3),
     trait('scent', 'purple', () => forms.vampire.level >= 5),
     trait('dominion', 'red', () => forms.vampire.level >= 6),
+    trait('crimsonFeast', 'lewd', () => forms.crimsonFeast),
     ability('hooves', 'def'),
     ability('sweatblood', 'tealhair'),
     animal('horse', 'softbrown'),

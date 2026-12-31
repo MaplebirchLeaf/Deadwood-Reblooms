@@ -43,6 +43,10 @@ export default class MoreTransformations implements Module {
     return V.angel >= 6 && V.fox >= 6;
   }
 
+  public get crimsonFeast(): boolean {
+    return this.vampire.level >= 4 && V.demon >= 6;
+  }
+
   public preInit(): void {
     const { core, defaults } = this;
     core.on(':variable', source => {

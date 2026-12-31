@@ -1,7 +1,9 @@
 export default function Combat(core: typeof maplebirch): void {
-  const { vampire } = core.get('MoreTransformations')!;
+  const forms = core.get('MoreTransformations')!;
+  const { vampire } = forms;
   const action = 'deadwoodDrinkBlood';
-  const bloodless = ['vampire', 'elder', 'thrall', 'count', 'impaler', 'ship_undead', 'harbour_ghost', 'coin_guard'].map(id => 'deadwood_reblooms_' + id);
+  const bloodless = ['ship_undead', 'harbour_ghost', 'coin_guard'].map(id => 'deadwood_reblooms_' + id);
+  const vampireVariants = ['vampire', 'moor_vampire', 'thrall', 'count', 'impaler'].map(id => 'deadwood_reblooms_' + id);
 
   function target() {
     if (!vampire.fangs || vampire.blood >= 1000 || V.statFreeze || V.frozenValues || V.replayScene) return;
@@ -32,6 +34,31 @@ export default function Combat(core: typeof maplebirch): void {
   });
 
   const { macro } = core.tool;
+  macro.wrap(
+    'internalejac',
+    function (next) {
+      const absorbed = V.demonabsorb;
+      const result = next();
+      if (V.combat !== 1 || !forms.crimsonFeast || !(V.demonabsorb > absorbed) || V.statFreeze || V.frozenValues || V.replayScene || vampire.blood >= 1000) return result;
+      if (!this.contextHas(({ name }) => name === 'oralejacstat' || name === 'vaginalejacstat' || name === 'analejacstat')) return result;
+
+      // 原版用这两个槽位结算各自的对手，多人遭遇中不能用玩家当前选中的目标。
+      let slot: number | undefined;
+      if (V.enemytype === 'man' && this.contextHas(({ name }) => name === 'ejaculation') && T.condomResult !== 'contained') slot = T.npcSlot;
+      else if (V.enemytype === 'beast' && this.contextHas(({ name }) => name === 'beastejaculation')) slot = T.beastSlot;
+      if (typeof slot !== 'number') return result;
+      const npc = V.NPCList[slot];
+      if (!npc || npc.penis === 'none' || npc.strapon?.state === 'worn' || npc.penisdesc?.includes('strap-on') || npc.type === 'plant' || npc.skinType === 'ghost') return result;
+      if (npc.type === 'vampire' || npc.fullDescription === 'Ivory Wraith' || bloodless.includes(npc.per ?? '') || vampireVariants.includes(npc.per ?? '')) return result;
+      const name = V.npc[V.npcrow.indexOf(slot)] ?? npc.fullDescription;
+      if (name && (V.ivoryWraith?.mimic?.npc === name || (setup.NPCNameList.includes(name) && core.npc.Transformation.level(name, 'vampire') > 0))) return result;
+
+      vampire.blood += 20;
+      return result;
+    },
+    ':storyinit'
+  );
+
   macro.before(
     'setnewtarget',
     () => {
