@@ -76,7 +76,7 @@ class Blackjack {
     if (!estate?.current || V.location !== 'deadwood_reblooms_home' || V.combat === 1 || V.stress >= V.stressmax || V.nextPassage || V.nextPassageCheck) return { names: [], pair: '' };
     const { home, pair } = estate.household;
     const names = home.map(profile => profile.id).filter(name => window.isLoveInterest(name) && (name !== 'Robin' || C.npc.Robin.trauma < 50));
-    return { names, pair: names.length === 2 && !estate.residents.refusal(names, estate.current.id) ? pair : '' };
+    return { names, pair: pair && names.length === 2 && estate.willing(estate.current.id, names) ? pair : '' };
   }
 
   private canPlayAtHome(companion: string | null, partner: string | null): boolean {

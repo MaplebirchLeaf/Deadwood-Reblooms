@@ -243,6 +243,12 @@ class RealEstate {
     return V.Finance.real_estate.life.days[`apart:${id}:${pair}`] === Time.days;
   }
 
+  public willing(id: PropertyId, names: string[]): boolean {
+    if (this.residents.refusal(names, id)) return false;
+    const { settled, distant, leftOut } = this.residents.history(id, [...names].sort().join(':'));
+    return settled || (!distant && !leftOut);
+  }
+
   public canGather(id: PropertyId, pair: string, minutes = 0): boolean {
     if (!pair || !this.life.available || this.current?.id !== id) return false;
     const group = this.household;
@@ -250,7 +256,7 @@ class RealEstate {
   }
 
   public separate(id: PropertyId, pair: string): void {
-    if (!this.canGather(id, pair)) return;
+    if (!this.residents.decide(id, pair, 'apart')) return;
     const estate = V.Finance.real_estate;
     estate.life.days[`apart:${id}:${pair}`] = Time.days;
     estate.meeting_resident = null;
@@ -296,7 +302,7 @@ class RealEstate {
     const pair = [...names].sort();
     if (pair.length !== 2 || pair[0] === pair[1]) return false;
     const id = this.current?.id;
-    if (!id || pair.join(':') !== 'Robin:Sydney' || this.residents.refusal(pair, id) || C.npc.Robin.trauma >= 20 || this.apart(id, 'Robin:Sydney')) return false;
+    if (!id || pair.join(':') !== 'Robin:Sydney' || !this.willing(id, pair) || C.npc.Robin.trauma >= 20 || this.apart(id, 'Robin:Sydney')) return false;
     return pair.every(name => this.canIntimate(name, id, place));
   }
 

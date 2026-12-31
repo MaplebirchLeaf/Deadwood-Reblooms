@@ -142,9 +142,8 @@
 <<widget 'deadwood-reblooms-home-talk'>>
   <<set $_jealousy to _estate.residents.jealousy(_args[1])>>
   <<set $_witness to _args[1].split(':').find(name => name !== _args[0])>>
-  <<set $_night to _estate.current.id + ':' + Time.days>>
-  <<if $_witness and ($_jealousy or maplebirch.npc.memory($_witness).recall('deadwood-reblooms:dispute')?.id is $_night)>>
-    <<set $_id to $_night + ':' + _args[1]>>
+  <<if $_witness>>
+    <<set $_id to _estate.current.id + ':' + Time.days + ':' + _args[1]>>
     <<if maplebirch.npc.memory($_witness).record('deadwood-reblooms:aside', _args[0], $_id) and $_jealousy?.react>>
       <<npcincr Kylar rage `_args[0] is 'Kylar' ? -1 : 1`>>
     <</if>>
@@ -190,4 +189,88 @@
     <<case 'Wren'>>
       <<lanSwitch '“Go on, then. What’s the big secret?” Wren grins when you say you just wanted some company. “That’ll do.”' '“说吧，什么事这么秘密？”你说只想找个人聊聊天。伦恩笑了。“那你可找对人了。”'>>
   <</switch>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-household-talk'>>
+  <<set $_pair to _args[0], $_ties to _args[1], $_waiting to $_ties.leftOut>>
+  <<if $_pair.includes('Sydney')>><<run statusCheck('Sydney')>><</if>>
+  <<if $_ties.settled and $passagePrev isnot 'Deadwood Reblooms Property Household'>>
+    <<lanSwitch 'The two of them are still talking when you come back.' '你回来时，两人还在聊。'>>
+  <<elseif $_ties.settled>>
+    <<if $speech_attitude is 'meek'>>
+      <<lanSwitch '“Could we… could we let each other finish?” you ask.' '“能不能……先让人把话说完？”你问。'>>
+    <<elseif $speech_attitude is 'bratty'>>
+      <<lanSwitch '“Oi. One at a time.”' '“抢什么？一个一个说。”'>>
+    <<else>>
+      <<lanSwitch 'You pull up a chair and ask them to take turns.' '你搬了把椅子坐下，请两人轮流说。'>>
+    <</if>><br><br>
+    <<switch $_pair>>
+      <<case 'Kylar:Sydney'>>
+        <<lanSwitch '“You always know what to say,” Kylar tells Sydney. “By the time I’ve thought of something, you’ve already…”<br>Sydney opens <<nnpc_his "Sydney">> mouth, then closes it.<br>“Thanks,” Kylar says. “I, um… I’ve forgotten what it was.”' '“你每次都接得上话。等我想好说什么，你都已经……”凯拉尔看着悉尼。<br>悉尼张了张嘴，又闭上了。<br>“谢谢。”凯拉尔说，“我、我忘了刚才要说什么了。”'>>
+      <<case 'Kylar:Robin'>>
+        <<lanSwitch '“I hate it when you two talk about growing up together,” Kylar blurts out.<br>“Oh.” Robin thinks for a moment. “Did I ever tell you about the time we got lost?”<br>“Robin.”<br>“Sorry. Right. I see what you mean.”' '“我讨厌听你们聊小时候的事。”凯拉尔脱口而出。<br>“啊。”罗宾想了想。“那次我们迷路的事，我跟你讲过吗？”<br>“罗宾。”<br>“对不起。我明白了。”'>>
+      <<case 'Robin:Sydney'>>
+        <<lanSwitch '“Sometimes I’d like you to stay,” Robin tells Sydney. “I just don’t want to talk about it.”<br>“Would a game of cards be all right?”<br>Robin nods. “I’ll deal.”' '“有时候我也想让你留下来。”罗宾对悉尼说，“可我不想讲那些事。”<br>“那咱们打牌，好吗？”<br>罗宾点点头。“我来发牌。”'>>
+      <<case 'Robin:Whitney'>>
+        <<lanSwitch '“You can start by knocking,” Robin says.<br>“It’s my fucking house too.”<br>“And that’s my door.”<br>Whitney raps twice on the table. “Happy?”' '“进我屋前先敲门。”罗宾说。<br>“操，我也住这儿。”<br>“可那是我的房间。”<br>惠特尼在桌上敲了两下。“行了吧？”'>>
+      <<case 'Kylar:Whitney'>>
+        <<lanSwitch '“Stop touching…” Kylar looks at you. “Stop doing it just to watch me.”<br>“Then quit fucking staring.” Whitney takes the chair opposite. Kylar stays by your side.' '“别碰……”凯拉尔看了你一眼。“别每次碰完就盯着我笑。”<br>“那你他妈也别一直盯着我。”惠特尼坐到对面。凯拉尔还挨着你。'>>
+      <<case 'Sydney:Whitney'>>
+        <<if _sydneyStatus.includes('corrupt')>>
+          <<lanSwitch '“Keep the pages,” Sydney says. “I’ll read them out at lunch.”<br>“The hell you will.” Whitney gets up. “They’re in my bag.”' '“那几页你留着吧。”悉尼说。“明天午饭时我给大家念念。”<br>“你敢。”惠特尼站起来。“在我包里。”'>>
+        <<else>>
+          <<lanSwitch '“I can mend it if you bring it back,” Sydney says.<br>“And you’ll shut up about it?”<br>“Until the next one.”' '“你把书还回来，我就能修好。”悉尼说。<br>“修好了就能闭嘴了？”<br>“只要你别再撕下一本。”'>>
+        <</if>>
+      <<default>>
+        <<if $_pair.includes('Adrian')>>
+          <<lanSwitch '“I’m up at six,” Adrian says. “Can we at least eat together before I go to bed?” The others agree to an earlier supper.' '“我早上六点就得起床。”阿德里安说。“能不能趁我还没睡，咱们一起吃顿饭？”你们商量好把晚饭提前。'>>
+        <<elseif $_pair.includes('Avery')>>
+          <<lanSwitch '“If you want an evening alone, ask for it,” Avery says. The three of you agree which evening each of you will have to yourselves.' '“想单独待一晚，直说就行。”艾弗里开了口。你们把各自想留出来的晚上说清楚了。'>>
+        <<elseif $_pair.includes('Wren')>>
+          <<lanSwitch '“I’d offer to toss for it,” Wren says. Two pairs of eyes turn to <<nnpc_him "Wren">>. “All right. We’ll take turns.”' '“要不抛个硬币？”伦恩见你们都盯着自己，改了口。“好吧，轮流来。”'>>
+        <<else>>
+          <<lanSwitch 'This time you stay until both have had their say. Nobody asks the other to leave.' '这回你等两人都把话说完了才起身。谁也没催对方走。'>>
+        <</if>>
+    <</switch>>
+  <<elseif $_ties.distant>>
+    <<switch $_pair>>
+      <<case 'Robin:Sydney'>>
+        <<lanSwitch '“You can come in,” Robin calls.<br>Sydney stops outside the spare room. “I thought you liked having the room to yourself.”<br>“I thought you did.”' '“进来呀。”罗宾喊了一声。<br>悉尼停在客房门口。“我以为你喜欢一个人睡。”<br>“我还以为是你喜欢呢。”'>>
+      <<case 'Kylar:Sydney' 'Kylar:Robin'>>
+        <<lanSwitch '“I know. Other room.” Kylar gets up before anyone can speak.<br>“Can’t we at least finish talking first?”' '“我知道。去另一间。”还没人开口，凯拉尔就站起身。<br>“今天能不能先把话说完再走？”'>>
+      <<default>>
+        <<if $_pair.includes('Whitney')>>
+          <<lanSwitch '“Same as last night?” Whitney asks. The other door is already shut. “Guess so.”' '“还跟昨晚一样？”惠特尼问。另一间屋的门已经关上了。“得，白问。”'>>
+        <<else>>
+          <<lanSwitch 'Each waits for the other to go to bed before coming to find you. Tonight they meet in the doorway.' '这几晚，两人都等对方睡下了才来找你。今晚却在门口撞了个正着。'>>
+        <</if>>
+    <</switch>>
+  <<else>>
+    <<switch $_waiting>>
+      <<case 'Kylar'>>
+        <<lanSwitch '“Twenty minutes,” Kylar mutters. “And then another twenty. I’ve been waiting for days.”' '“二十分钟，又是二十分钟。”凯拉尔攥着你的袖口。“我都等了好几天了。”'>>
+      <<case 'Robin'>>
+        <<if C.npc.Robin.trauma gte 20 or C.npc.Robin.dom lt 80>>
+          <<lanSwitch '“I can come back later,” Robin offers. <<nnpc_He "Robin">> hesitates. “Will you still be up?”' '“那我晚点再来吧。”罗宾走了两步，又回过头。“到时候你还醒着吗？”'>>
+        <<else>>
+          <<lanSwitch '“Hang on. I waited last time. Can I go first tonight?” Robin asks.' '“等一下。上回我就等过了，今晚让我先说，行吗？”罗宾问。'>>
+        <</if>>
+      <<case 'Sydney'>>
+        <<if _sydneyStatus.includes('corrupt')>>
+          <<lanSwitch '“Do I have to put my name on a waiting list?” Sydney asks. “I run one of those. I know how to get to the top.”' '“我也得排队预约吗？”悉尼问。“借书的预约单归我管。怎么插队我可清楚了。”'>>
+        <<else>>
+          <<lanSwitch '“I don’t mind waiting,” Sydney says. “It would help if someone told me when you were done.”' '“等一会儿没关系。”悉尼说。“可你们聊完了，能不能也跟我说一声？”'>>
+        <</if>>
+      <<case 'Whitney'>>
+        <<lanSwitch '“Oh, fuck off. I’m not sitting out here all night again.” Whitney blocks the door.' '“滚。我他妈可不想又在外面坐一晚上。”惠特尼堵在门口。'>>
+      <<case 'Avery'>>
+        <<lanSwitch '“I cancelled dinner for this. Twice.” Avery checks the time. “You have my attention now.”' '“为了见你，我推了两次晚餐。”艾弗里看了眼时间。“现在可以说了吧？”'>>
+      <<case 'Wren'>>
+        <<lanSwitch '“Who wants to bet I get the door shut in my face again?” Wren asks. No one takes the bet.' '“赌不赌今晚我还得吃闭门羹？”伦恩问。没人跟注。'>>
+      <<case 'Adrian'>>
+        <<lanSwitch '“I can’t stay up waiting again,” Adrian says. “I nearly fell asleep with a client this morning.”' '“今晚我不能再熬了。”阿德里安说。“早上跟客户谈着谈着，我差点睡着。”'>>
+      <<case 'Mason'>>
+        <<lanSwitch '“I thought it’d be rude to interrupt,” Mason says. “But I keep missing my turn.”' '“我怕打断你们不太好。”梅森说。“可我老是等不到。”'>>
+    <</switch>>
+  <</if>>
 <</widget>>

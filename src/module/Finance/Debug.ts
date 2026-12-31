@@ -12,6 +12,8 @@ const home = /^Deadwood Reblooms (?:Property |Finance Blackjack(?: Rules)?$)/;
 
 const households: Record<string, [string, string]> = {
   'kylar-first': ['Kylar', 'Sydney'],
+  'kylar-waiting': ['Kylar', 'Sydney'],
+  'robin-rooms': ['Robin', 'Sydney'],
   'sydney-first': ['Sydney', 'Kylar'],
   'kylar-robin': ['Kylar', 'Robin'],
   'robin-away': ['Robin', 'Kylar'],
@@ -248,7 +250,7 @@ export default class FinanceDebug {
     const { core, realEstate } = this.finance;
     const names = households[test];
     Debug.isolate('Household', /^(?:Deadwood Reblooms (?:Property .*|Finance Blackjack(?: Rules)?)|Maths Lesson|Canteen|School Library)$/, undefined, names);
-    const day = Time.date.getNextWeekdayDate(4).midnight;
+    const day = Time.date.getNextWeekdayDate(test === 'robin-rooms' ? 6 : 4).midnight;
     while (!Time.isSchoolDay(day)) day.addDays(7);
     Debug.date(test === 'robin-away' ? day.addHours(20).addMinutes(50) : day.addMinutes(35));
     core.SugarCube.Wikifier.wikifyEval(names.map(name => `<<initnpc '${name}'>>`).join('') + '<<endevent>>');
@@ -259,7 +261,7 @@ export default class FinanceDebug {
     for (const name of names) {
       Object.assign(C.npc[name], { state: 'active', love: 75, lust: 0, rage: 0 });
       const memory = core.npc.memory(name);
-      for (const key of ['aside', 'dispute', 'maths', 'lunch']) memory.delete(`deadwood-reblooms:${key}`);
+      for (const key of ['aside', 'rooms', 'dispute', 'maths', 'lunch']) memory.delete(`deadwood-reblooms:${key}`);
       if (name === 'Robin' || name === 'Sydney') memory.delete('deadwood-reblooms:kiln');
     }
     if (names.includes('Robin')) {
@@ -305,6 +307,17 @@ export default class FinanceDebug {
     if (names.includes('Kylar') && names.includes('Sydney')) realEstate.managementFor('danube').sharing = [...names];
     estate.outings.offer_day = estate.life.daily_day = Math.floor(Time.days);
     realEstate.visit('danube');
+    if (test === 'kylar-waiting' || test === 'robin-rooms') {
+      const tonight = new DateTime(Time.date);
+      const nights = test === 'kylar-waiting' ? 2 : 3;
+      const pair = names.join(':');
+      for (let i = nights; i > 0; i--) {
+        Time.setDate(new DateTime(tonight).addDays(-i));
+        if (test === 'kylar-waiting') core.npc.memory('Kylar').record('deadwood-reblooms:aside', 'Sydney', `danube:${Time.days}:${pair}`);
+        else realEstate.separate('danube', pair);
+      }
+      Time.setDate(tonight);
+    }
     return 'Deadwood Reblooms Property Household';
   }
 

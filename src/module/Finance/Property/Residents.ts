@@ -247,7 +247,55 @@ export default class Residents {
     const kylarSaw = saw('Kylar');
     const otherSaw = saw(other);
     const tense = !kylarStatus('Calm') || (other === 'Sydney' && !!V.daily.kylar.libraryJealousy);
-    return { id, other, kylarSaw, otherSaw, tense, react: tense && !kylarSaw && !otherSaw };
+    const rooms = this.core.npc.memory('Kylar').recall('deadwood-reblooms:rooms');
+    return { id, other, kylarSaw, otherSaw, tense, react: tense && !kylarSaw && !otherSaw && rooms?.id !== id };
+  }
+
+  /** 只看最近一周。一次私聊由留在门外的人记住，另一人也聊过就不算偏心。 */
+  public history(home: string, pair: string, day = Time.days) {
+    const names = pair.split(':');
+    const memories = names.map(name => this.core.npc.memory(name));
+    const choices = new Map(memories[0].history('deadwood-reblooms:rooms').map(entry => [entry.id, entry.data]));
+    const nights = memories.map(memory => new Set(memory.history('deadwood-reblooms:aside').map(entry => entry.id)));
+    const settled = choices.get(`${home}:${day}:${pair}`) === 'truce';
+    // 家里还可以轮流聊，到了学校才把昨晚的选择算进去。
+    const last = day === Time.days ? day - 1 : day;
+    let leftOut = '';
+    let apart = 0;
+    let solo = 0;
+    for (let i = last; i > last - 7; i--) {
+      const id = `${home}:${i}:${pair}`;
+      const choice = choices.get(id);
+      if (choice === 'truce') break;
+      if (choice === 'apart') {
+        if (solo) break;
+        apart++;
+        if (apart === 3) break;
+        continue;
+      }
+      const first = nights[0].has(id);
+      const second = nights[1].has(id);
+      if (!first && !second) continue;
+      if (apart || (first && second)) break;
+      const waiting = first ? names[0] : names[1];
+      if (leftOut && leftOut !== waiting) break;
+      leftOut = waiting;
+      solo++;
+      if (solo === 2) break;
+    }
+    return { settled, distant: apart === 3, leftOut: solo === 2 ? leftOut : '' };
+  }
+
+  public decide(home: string, pair: string, choice: 'apart' | 'truce'): boolean {
+    if (!this.estate.canGather(home, pair)) return false;
+    const names = pair.split(':');
+    if (choice === 'truce' && names.some(name => (name === 'Robin' || name === 'Sydney') && this.core.get('Temple')?.captivity.reunion(name))) return false;
+    const id = `${home}:${Time.days}:${pair}`;
+    const [first, second] = names.map(name => this.core.npc.memory(name));
+    if (!first.record('deadwood-reblooms:rooms', choice, id)) return false;
+    second.record('deadwood-reblooms:rooms', choice, id);
+    if (choice === 'apart') this.rememberDispute(home, pair);
+    return true;
   }
 
   public rememberDispute(home: string, pair: string): void {
@@ -300,7 +348,7 @@ export default class Residents {
         const aside = memory.recall('deadwood-reblooms:aside');
         return aside?.id === event ? [aside.data] : [];
       });
-      return { pair, maths, message, apart, talked };
+      return { pair, maths, message, apart, talked, ...this.history(home, pair, day) };
     }
   }
 

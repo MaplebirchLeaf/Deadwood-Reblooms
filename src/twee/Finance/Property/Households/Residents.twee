@@ -11,10 +11,12 @@
   <<set _pair_ids to _pair.split(':'), _conflict to _estate.residents.refusal(_pair_ids, _property.id)>>
   <<set _jealousy to _estate.residents.jealousy(_pair)>>
   <<set _uneasy to _pair_ids.includes('Robin') and C.npc.Robin.trauma gte 20>>
-  <<if _conflict or _uneasy or _jealousy?.tense or _pair is 'Sydney:Whitney'>>
-    <<run _estate.residents.rememberDispute(_property.id, _pair)>>
-  <</if>>
-  <<if _pair is 'Kylar:Sydney'>>
+  <<set _ties to _estate.residents.history(_property.id, _pair)>>
+  <<set _dispute to _ties.leftOut or _ties.distant or _conflict or _uneasy or _jealousy?.tense or _pair is 'Sydney:Whitney'>>
+  <<if _dispute>><<run _estate.residents.rememberDispute(_property.id, _pair)>><</if>>
+  <<if _ties.settled or _ties.leftOut or _ties.distant>>
+    <<deadwood-reblooms-household-talk _pair _ties>><br><br>
+  <<elseif _pair is 'Kylar:Sydney'>>
     <<deadwood-reblooms-housemates _housemates[0].id _jealousy _conflict>><br><br>
   <<elseif _conflict>>
     <<switch _pair>>
@@ -100,18 +102,14 @@
         <<else>>
           <<lanSwitch '“I could use a hand at the stand,” Robin says. “You could both come.” Kylar looks at you. “Both?”' '“摊上正缺人手呢。”罗宾说，“要不你俩一起来？”凯拉尔看着你。“我也能去？”'>>
         <</if>><br><br>
-      <<case 'Kylar:Mason'>>
-        <<lanSwitch '“I could show you how to float,” Mason offers.<br>“With the whole class watching?”<br>“No. We can start at the shallow end before anyone else arrives.”' '“要不我教你怎么浮起来？”梅森问。<br>“当、当着全班的面？”<br>“咱们早点去浅水区，趁其他人还没来。”'>><br><br>
       <<case 'Sydney:Whitney'>>
         <<run statusCheck('Sydney')>>
-        <<lanSwitch '“You still charging me for that fucking book?” Whitney asks.' '“那本破书还他妈要我赔？”惠特尼问。'>><br>
+        <<lanSwitch '“You still charging me for that bloody book?” Whitney asks.' '“那本破书还要我赔？”惠特尼问。'>><br>
         <<if _sydneyStatus.includes('corrupt')>>
           <<lanSwitch '“Just the pages you tore out. Or you can tell Sirris what you needed them for.”' '“就赔你撕掉的那几页。要不你跟西里斯说说，撕下来干什么用了？”'>>
         <<else>>
           <<lanSwitch '“Bring it back tomorrow. I can mend the spine.”' '“明天带回来吧。书脊裂了我能粘。”'>>
         <</if>><br><br>
-      <<case 'Mason:Sydney'>>
-        <<lanSwitch '“You can borrow a book on swimming,” Sydney says.<br>“Just leave it in the changing room,” Mason adds. “Please.”' '“游泳的书，图书馆就能借。”悉尼说。<br>“看完了记得放在更衣室。”梅森补了一句，“千万别带下水。”'>><br><br>
       <<case 'Sydney:Wren'>>
         <<lanSwitch '“You’re a card short,” Sydney says.<br>Wren checks the pack. “How about a job?”' '“你这副牌少了一张。”悉尼说。<br>伦恩数了一遍。“有兴趣挣点外快吗？”'>><br><br>
       <<case 'Mason:Wren'>>
@@ -122,8 +120,6 @@
         <<lanSwitch '“How much for a game?” Wren asks.<br>Avery looks at the cards. “With a fresh pack? Name your price.”' '“玩多大的？”伦恩问。<br>艾弗里看了看那副牌。“换副新牌，随你开价。”'>><br><br>
       <<case 'Avery:Sydney'>>
         <<lanSwitch '“I get up at five,” Sydney says.<br>“Must we all get up with you?” Avery asks.' '“我早上五点就得起床。”悉尼说。<br>“全家都得陪你一起起？”艾弗里问。'>><br><br>
-      <<case 'Avery:Mason'>>
-        <<lanSwitch '“Do you give private lessons?” Avery asks.<br>“At the pool, yes.” Mason pauses. “Why? Did you have somewhere else in mind?”' '“你接私教吗？”艾弗里问。<br>“在游泳馆的话，可以。”梅森顿了顿。“怎么，你想去哪儿学？”'>><br><br>
       <<case 'Robin:Sydney'>>
         <<lanSwitch 'Robin asks if people really write in library books. “All the time,” Sydney says. “I know who’s going out with who before they do.”' '罗宾问真有人在图书馆的书上写字吗。“多得很。”悉尼说，“谁跟谁要好上了，我比他们自己知道得还早。”'>><br><br>
       <<case 'Mason:Robin'>>
@@ -353,7 +349,23 @@
       <</lanLink>><<if _suspicion gt 0>><<gksuspicion>><<elseif _suspicion lt 0>><<lksuspicion>><</if>><br>
     <</capture>>
   <</for>>
-  <<if _conflict or _uneasy or _jealousy?.tense>>
+  <<if _can_talk and _dispute and !_ties.settled and !_pair_ids.some(name => ['Robin','Sydney'].includes(name) && maplebirch.get('Temple')?.captivity.reunion(name))>>
+    <<capture _pair _property>>
+      <<socialiseicon>><<lanLink ['Hear them both out (0:20)', '坐下来听两人把话说完 (0:20)']>>
+        <<set _destination to 'Deadwood Reblooms Property Home'>>
+        <<if _estate.canGather(_property.id, _pair, 20)>>
+          <<set _calm to _estate.residents.jealousy(_pair)?.react>>
+          <<pass 20>>
+          <<if _estate.residents.decide(_property.id, _pair, 'truce')>>
+            <<if _calm and C.npc.Kylar.rage gt 0>><<npcincr Kylar rage -1>><</if>>
+            <<set _destination to 'Deadwood Reblooms Property Household'>>
+          <</if>>
+        <</if>>
+        <<deadwood-reblooms-passage-after-action 'Deadwood Reblooms Property Household' _destination>>
+      <</lanLink>><<if _jealousy?.react and C.npc.Kylar.rage gt 0>><<lksuspicion>><</if>><br>
+    <</capture>>
+  <</if>>
+  <<if !_ties.settled>>
     <<socialiseicon>><<lanLink ['Give them some space tonight', '今晚让两人分开休息'] 'Deadwood Reblooms Property Home'>>
       <<run _estate.separate(_property.id, _pair)>>
     <</lanLink>><br>
