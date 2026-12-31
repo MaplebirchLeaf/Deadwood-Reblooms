@@ -39,14 +39,14 @@
         <<option 'EN'>>
           You duck beneath the lemonade cart while Robin is serving. The canvas hides you from the queue, and Robin's bare legs are right there beneath <<his>> apron.
           <<if maplebirch.get('Romance').robin.canTease>>
-            <<He>> looks down, startled, and hisses, "There are people here—" Then <<he>> sees where your face has stopped, and <<his>> hands tighten on the cart until the wood creaks. "…Don't stop on my account. Just. Be quiet." <<He>> waits for your answer, thighs trembling slightly.
+            Robin looks down in surprise. “Wait, there’s a queue!” <<He>> peeks over the counter. “Can you keep quiet?”
           <<else>>
             Robin looks down, startled, and clutches the apron tight against <<his>> knees. "W-wait, what are you doing?" <<he>> whispers in a frantic blush. "There are people in line right outside! Please... not here."
           <</if>>
         <<option 'CN'>>
           罗宾忙着招呼客人，你悄悄钻到柠檬水车下。帆布挡住排队的人，而罗宾光裸的双腿就在你眼前，在围裙下摆微晃。
           <<if maplebirch.get('Romance').robin.canTease>>
-            罗宾低头看见你，吃了一惊，压着嗓子说了句“这里有人……”，随即发现你的脸停在哪里，攥着车把的手指猛地收紧，木架被捏得发响。“……别、别管我。就是……别出声。”<<He>>等你回答，双腿已经有些紧绷发颤。
+            罗宾吓了一跳。“等等，还有人在排队呢！”<<He>>探头看了看外面。“咱们小声点，好吗？”
           <<else>>
             罗宾低头看见你，吓得脸颊通红，急忙按住膝前的围裙。“等、等等，你在干什么呀？”<<he>>压低声音慌张地说，“外面还有客人在排队呢！求你了……别在这儿。”
           <</if>>
@@ -87,12 +87,13 @@
     <<case 'fishing'>>
       <<language>>
         <<option 'EN'>>
-          The rod goes back in its sleeve. Robin takes the long way along the tideline instead of the path, where the rocks stand between you and the stall. <<He>> stops when you stop. "We still have time before I'm needed," <<he>> says, watching your face rather than the water.
+          You walk along the tideline until the stall disappears behind the rocks. Robin stops beside you. "I've still got a few minutes. Want to sit here?"
         <<option 'CN'>>
-          鱼竿收回套子里。罗宾没走小路，而是沿着潮线绕远，走到礁石把你们和摊位隔开的那一侧。你停下，<<he>>也停下。“离我该回去还有一会儿，”<<he>>说，看的是你的脸，不是海面。
+          你们沿着潮线往前走，直到礁石挡住了身后的摊位。罗宾在你身边停下来。“我还能待一会儿。在这儿坐坐吗？”
       <</language>>
   <</switch>>
   <br><br>
+  <<set _level to ['swim', 'fishing'].includes(_site) ? 2 : 1>>
   <<if !['meteor', 'swim', 'fishing'].includes(_site) and !maplebirch.get('Romance').robin.canTease>>
     <span class='teal'><<lanSwitch 'Robin would rather return to work.' '罗宾想先回去工作。'>></span>
   <<elseif _site is 'lemonade' or _site is 'chocolate'>>
@@ -103,10 +104,10 @@
     <<else>>
       <<insufficientStat 'promiscuity' 'to take things further'>><br>
     <</if>>
-  <<elseif hasSexStat('promiscuity', 1)>>
+  <<elseif hasSexStat('promiscuity', _level)>>
     <<lanLink ['Kiss Robin', '吻罗宾'] 'Deadwood Reblooms Robin Private Sex'>>
       <<set $sexstart to 1>>
-    <</lanLink>><<promiscuityLabel 1>><<kissvirginitywarning>><<NPCVirginityWarning 'Robin' 'kiss'>><br>
+    <</lanLink>><<promiscuityLabel _level>><<kissvirginitywarning>><<NPCVirginityWarning 'Robin' 'kiss'>><br>
   <<else>>
     <<insufficientStat 'promiscuity' 'to kiss Robin'>><br>
   <</if>>
@@ -164,13 +165,13 @@
       <<case 'swim'>>
         <<water>><<lanSwitch 'You stop together in the shallows, beside the rocks. Robin takes your hand and waits for you to come closer.' '你们在礁石旁的浅水里停下。罗宾牵住你的手，等你靠近。'>>
       <<case 'fishing'>>
-        <<lanSwitch 'Out of sight of the stall, Robin stops pretending the walk is the point. <<He>> tucks the rod under one arm and gets <<his>> other hand on your waist, backing you into the rock until the stone is warm through your clothes and <<he>> is pressed the length of you.' '离开摊位的视线之后，罗宾不再装出只是散步的样子。<<he>>把鱼竿夹在腋下，另一只手按住你的腰，把你抵到礁石上，直到石头隔着衣服也焐热了，而<<he>>整个人贴着你。'>>
+        <<lanSwitch 'Robin puts the rod down beside the rocks and makes room for you.' '罗宾把鱼竿靠在礁石旁，往边上挪了挪，给你腾了个位置。'>>
     <</switch>><br><br>
 
     <<if _site is 'lemonade' or _site is 'chocolate'>>
       <<promiscuityMessage 4>>
     <<else>>
-      <<promiscuityMessage 1>>
+      <<promiscuityMessage `['swim', 'fishing'].includes(_site) ? 2 : 1`>>
     <</if>>
     <br><br>
   <</if>>

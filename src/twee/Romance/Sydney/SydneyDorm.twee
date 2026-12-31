@@ -1,4 +1,16 @@
 :: Deadwood Reblooms Sydney Dorm Widgets [widget]
+<<widget 'deadwood-reblooms-sydney-dorm-intimacy'>>
+  <<if $sydneyromance is 1 and !_sydneyStatus.includes('pure') and hasSexStat('promiscuity', 1)>>
+    <<set $_scene to _args[0]>>
+    <<capture $_scene>>
+      <<if $_scene is 'night'>><<loveicon>><</if>><<lanLink ['Suggest intimacy with Sydney', '提议与悉尼亲密'] 'Deadwood Reblooms Sydney Dorm Intimacy'>>
+        <<if $_scene is 'night'>><<set $sleephour to 0>><</if>>
+        <<set $Romance.sydney.dorm_scene to $_scene, $sexstart to 1>>
+      <</lanLink>><<promiscuityLabel 1>><<if ['night', 'tease'].includes($_scene)>><<kissvirginitywarning>><<NPCVirginityWarning 'Sydney' 'kiss'>><</if>><br>
+    <</capture>>
+  <</if>>
+<</widget>>
+
 <<widget 'deadwood-reblooms-sydney-dorm-links'>>
   <<if _sydney_available is undefined>><<sydneySchedule>><</if>>
   <<if _sirris_morning>>
@@ -657,31 +669,29 @@
 <<npc Sydney>><<person1>><<run statusCheck('Sydney')>>
 <<language>>
   <<option 'EN'>>
-    Sydney puts the hangers away. As <<he>> steps behind the changing screen, <<he>> stops and turns back to you. "Would you stay?" <<he>> asks. "We have a little time before the others return."
+    Sydney puts the hangers away. You sit together behind the screen for a few minutes.
     <br><br>
     <<if _sydneyStatus.includes('pure')>>
-      <<He>> waits with one hand on the screen. "Only if you want to," <<he>> adds, voice unsteady.
+      "I said an extra prayer for you today," <<he>> admits. "Is it selfish to ask for a little more time together?"
     <<elseif _sydneyStatus.includes('corrupt')>>
-      Sydney gestures toward the unfinished stack of books. "I wanted to show you what I found."
+      "I told them we still had another basket of robes to fold." Sydney grins. "We finished ten minutes ago."
     <<else>>
       "I wanted a little time to talk after all that work," <<he>> admits.
     <</if>>
   <<option 'CN'>>
-    悉尼放好衣架，走到换衣用的屏风后，却又停下来回头看你。“再留一会儿，好吗？”<<he>>问，“其他人回来前，我们还有一点时间。”
+    悉尼放好衣架。你们坐在屏风后聊了几分钟。
     <br><br>
     <<if _sydneyStatus.includes('pure')>>
-      <<He>>一手扶着屏风，声音不太稳。“当然，你愿意才行。”<<he>>补充道。
+      “我今天祈祷的时候还提到你了。”<<he>>说，“想跟你多待一会儿，这算贪心吗？”
     <<elseif _sydneyStatus.includes('corrupt')>>
-      悉尼指了指尚未收好的几本书。“我还想给你看看我找到的东西。”
+      “我跟他们说还有一筐修道袍要叠。”悉尼笑了。“其实十分钟前就叠完了。”
     <<else>>
       “忙完以后，我还想和你说会儿话。”<<he>>坦白说。
     <</if>>
 <</language>>
 <br><br>
-<<if hasSexStat('promiscuity', 1)>>
-  <<lanLink ['Suggest intimacy with Sydney', '提议与悉尼亲密'] 'Deadwood Reblooms Sydney Dorm Intimacy'>><<set $Romance.sydney.dorm_scene to 'screen'>><<set $sexstart to 1>><</lanLink>><<promiscuityLabel 1>><br>
-<</if>>
-<<lanLink ["Stop here","到此为止"] 'Deadwood Reblooms Sydney Dorm'>><</lanLink>>
+<<deadwood-reblooms-sydney-dorm-intimacy 'screen'>>
+<<lanLink ["Go back","回去"] 'Deadwood Reblooms Sydney Dorm'>><</lanLink>>
 
 :: Deadwood Reblooms Sydney Dorm Christmas
 <<set $outside to 0>><<set $location to 'temple'>><<temple_effects>><<effects>>
@@ -765,13 +775,7 @@
   <<if _sydney_available is undefined>>
     <<sydneySchedule>>
   <</if>>
-  <<if _festival_night>>
-    <<set $Romance.sydney.dorm_scene to 'halloween'>>
-  <<elseif _christmas_rest>>
-    <<set $Romance.sydney.dorm_scene to 'christmas'>>
-  <<else>>
-    <<set $Romance.sydney.dorm_scene to 'bed'>>
-  <</if>>
+  <<promiscuityMessage 1>><<takeKissVirginityNamed 'Sydney' true>>
   <<language>>
     <<option 'EN'>>
       <<if $speech_attitude is 'meek'>>
@@ -783,11 +787,11 @@
       <</if>>
       <br><br>
       <<if _sydneyStatus.includes('pure')>>
-        "We should be quiet," <<he>> whispers, blushing. <<He>> moves closer anyway and waits for you to decide whether to go on.
+        "Just a kiss," <<he>> whispers. "Goodnight."
       <<elseif _sydneyStatus.includes('corrupt')>>
-        Sydney returns your kiss, then waits to see whether you want to remain close.
+        "Shall I make room? Mind the springs."
       <<else>>
-        "Everyone's nearly asleep," <<he>> says. <<He>> smiles, leaving the choice to you.
+        "I hope nobody heard that," <<he>> whispers.
       <</if>>
     <<option 'CN'>>
       <<if $speech_attitude is 'meek'>>
@@ -799,15 +803,15 @@
       <</if>>
       <br><br>
       <<if _sydneyStatus.includes('pure')>>
-        “我们得安静些。”<<he>>红着脸轻声说，却又靠近了你，等你决定是否继续。
+        “亲一下就好。”<<he>>小声说，“晚安。”
       <<elseif _sydneyStatus.includes('corrupt')>>
-        悉尼回吻了你，随后等着看你是否还想继续靠近。
+        “我往里挪点？小心，床会响。”
       <<else>>
-        “大家快睡着了。”<<he>>笑了笑，把接下来的选择留给你。
+        “刚才没人听见吧？”<<he>>小声问。
       <</if>>
   <</language>>
   <br><br>
-  <<lanLink ['Suggest intimacy with Sydney', '提议与悉尼亲密'] 'Deadwood Reblooms Sydney Dorm Intimacy'>><<set $sexstart to 1>><</lanLink>><<promiscuityLabel 1>><br>
+  <<deadwood-reblooms-sydney-dorm-intimacy `_festival_night ? 'halloween' : _christmas_rest ? 'christmas' : 'bed'`>>
   <<lanLink ["Stop here","到此为止"] 'Deadwood Reblooms Sydney Dorm Bed'>><</lanLink>>
 <<elseif $phase is 'dorm-tease' and !_sydney_today.tease>>
   <<unset $phase>>
@@ -850,9 +854,7 @@
   <</language>>
   <<promiscuityMessage 3>><<arousal 200>><<garousal>><<npcincr Sydney lust 3>><<ggslust>>
   <br><br>
-  <<if !_sydneyStatus.includes('pure')>>
-    <<lanLink ['Suggest intimacy with Sydney', '提议与悉尼亲密'] 'Deadwood Reblooms Sydney Dorm Intimacy'>><<set $Romance.sydney.dorm_scene to 'tease'>><<set $sexstart to 1>><</lanLink>><<kissvirginitywarning>><<NPCVirginityWarning 'Sydney' 'kiss'>><br>
-  <</if>>
+  <<deadwood-reblooms-sydney-dorm-intimacy 'tease'>>
   <<lanLink ["Stop here","到此为止"] 'Deadwood Reblooms Sydney Dorm Bed'>><</lanLink>>
 <<else>>
   <<language>>
@@ -907,12 +909,12 @@
 <<if $sexstart is 1>>
   <<set $sexstart to 0>>
   <<set $daily.sydney.sex = ($daily.sydney.sex || 0) + 1>><<set $sydney.sexTotal += 1>>
+  <<if ['screen', 'night'].includes($Romance.sydney.dorm_scene)>><<promiscuityMessage 1>><</if>>
+  <<if ['night', 'tease'].includes($Romance.sydney.dorm_scene)>><<takeKissVirginityNamed 'Sydney' true>><</if>>
   <<consensual>><<set $consensual to 1>><<neutral 1>><<maninit>>
   <<set $enemytrust += 500>><<set $enemyarousalmax to 600>>
   <<if _sydneyStatus.includes('corrupt')>>
     <<set $enemyarousalmax += 100>>
-  <<elseif _sydneyStatus.includes('pure')>>
-    <<set $enemyarousalmax -= 100>>
   <</if>>
   <<if _sydneyChastity and C.npc.Sydney.chastity.anus.includes('shield')>>
     <<set $enemyarousalmax -= 100>>
@@ -920,33 +922,19 @@
   <<language>>
     <<option 'EN'>>
       <<if $Romance.sydney.dorm_scene is 'screen'>>
-        Sydney draws the screen across the space beside <<his>> bunk. There is barely a body's width between the screen and the wall, and when you move closer <<his>> knee lands between your thighs before either of you means it to. Voices pass in the corridor and fade toward the evening service; <<he>> keeps <<his>> hand clamped over your mouth until they are gone, watching your face the whole time.
+        Voices pass in the corridor on the way to evening service. Sydney waits for the last of them to fade before drawing the screen.
         <br><br>
-        <<if _sydneyStatus.includes('pure')>>
-          "<span class='teal'>We can stop whenever you like</span>," <<he>> says quietly. <<He>> waits for your answer before kissing you.
-        <<elseif _sydneyStatus.includes('corrupt')>>
+        <<if _sydneyStatus.includes('corrupt')>>
           Sydney glances toward the corridor. "<span class='teal'>Let's keep our voices down.</span>"
         <<else>>
           "I don't usually ask anyone to stay," <<he>> admits. <<He>> gives your hand a nervous squeeze.
-        <</if>>
-      <<elseif $Romance.sydney.dorm_scene is 'invitation'>>
-        Sydney draws the blanket over your shoulders, then waits while you settle beside <<him>>. <<He>> kisses you, stopping when a floorboard creaks beyond the screen.
-        <br><br>
-        <<if _sydneyStatus.includes('pure')>>
-          "<span class='teal'>Is this all right?</span>" <<he>> asks. When you draw <<him>> back, <<he>> smiles and kisses you again.
-        <<elseif _sydneyStatus.includes('corrupt')>>
-          "I asked you to stay," <<he>> whispers, tracing your hand beneath the blanket. "<span class='lewd'>You can tell me what you want.</span>"
-        <<else>>
-          Sydney lets out a nervous laugh. "I thought I would lose my nerve before you answered."
         <</if>>
       <<elseif $Romance.sydney.dorm_scene is 'tease'>>
         Sydney catches your wrist beneath the blanket and guides your hand back to <<his>> waist. <span class="lewd"><<He>> lets your fingers slip beneath <<his>> loose robe.</span> <<He>> waits for your nod before kissing you, careful to keep the bunk quiet.
       <<elseif $Romance.sydney.dorm_scene is 'halloween'>>
         The last Halloween lantern has gone dark, leaving only the cold glow from the high windows. Beneath the blanket, Sydney's fingers trace down your waist and pull you flush against <<his>> warmth, careful not to wake the neighbouring bunks.
         <br><br>
-        <<if _sydneyStatus.includes('pure')>>
-          "Everyone else is asleep," <<he>> whispers against your collarbone, <<his>> breath hot and unsteady as <<he>> lets your hand slide beneath <<his>> robe. "<span class='teal'>Just stay close... and keep quiet.</span>"
-        <<elseif _sydneyStatus.includes('corrupt')>>
+        <<if _sydneyStatus.includes('corrupt')>>
           "You made it all the way back to my bed," <<he>> murmurs into your ear, guiding your palm over <<his>> chest beneath the loose fabric. "<span class='lewd'>Now let's finish what tonight started.</span>"
         <<else>>
           Sydney's lips brush your jaw in the dark, <<his>> hand tightening over yours beneath the covers. "I didn't want tonight to end at the hall."
@@ -954,9 +942,7 @@
       <<elseif $Romance.sydney.dorm_scene is 'christmas'>>
         The ribbon from Sydney's gift lies across the pillow. Outside the quarters, the temple has finally grown quiet against the winter cold.
         <br><br>
-        <<if _sydneyStatus.includes('pure')>>
-          Sydney quickly reaches to move the ribbon aside so it won't crease, only for you to catch <<his>> wrist and pull <<him>> under the blanket with you. "W-wait, let me put the card away first..." <<he>> whispers, cheeks burning as <<he>> gives up and leans into your touch.
-        <<elseif _sydneyStatus.includes('corrupt')>>
+        <<if _sydneyStatus.includes('corrupt')>>
           Sydney picks up the red ribbon and winds one end lazily around your wrist beneath the blanket. "<span class='lewd'>I told you the real gift could wait until we were alone,</span>" <<he>> murmurs into your ear, guiding your free hand under <<his>> robe.
         <<else>>
           Sydney sets the ribbon safely by the pillow and pulls the blanket up over your shoulders. "I'm glad you came up here tonight," <<he>> whispers, pressing close to share the warmth.
@@ -976,35 +962,19 @@
       <</if>>
     <<option 'CN'>>
       <<if $Romance.sydney.dorm_scene is 'screen'>>
-        悉尼把屏风拉到床边，隔出一小块地方。屏风和床沿之间只剩一个身位，
-        你靠近时，<<his>>膝盖先一步顶进你两腿之间，两个人都没来得及拦。走廊上传来几句说话声，
-        又渐渐远向晚祷的方向。<<he>>一直用手掌捂着你的嘴，直到脚步声消失，眼睛没有离开过你的脸。
+        走廊里传来一阵说话声。等去晚祷的人都走远了，悉尼才拉上屏风。
         <br><br>
-        <<if _sydneyStatus.includes('pure')>>
-          “<span class='teal'>你想停下来的时候，我们就停。</span>”<<he>>轻声说，等你回答后才吻你。
-        <<elseif _sydneyStatus.includes('corrupt')>>
+        <<if _sydneyStatus.includes('corrupt')>>
           悉尼朝走廊看了一眼。“<span class='teal'>我们小声点。</span>”
         <<else>>
           “我平时不会请人留下。”<<he>>承认道，有些紧张地握了握你的手。
-        <</if>>
-      <<elseif $Romance.sydney.dorm_scene is 'invitation'>>
-        悉尼将毯子拉过你的肩膀，等你在<<him>>身旁躺好才吻过来。屏风外的地板忽然一响，<<he>>便停了下来。
-        <br><br>
-        <<if _sydneyStatus.includes('pure')>>
-          “<span class='teal'>这样可以吗？</span>”<<he>>问。你把<<him>>拉回来，<<he>>笑了，又吻住你。
-        <<elseif _sydneyStatus.includes('corrupt')>>
-          “是我请你留下的。”<<he>>贴着你的耳边说，手指沿着毯子下你的手滑过。“<span class='lewd'>想要什么，你可以告诉我。</span>”
-        <<else>>
-          悉尼紧张地笑了一声。“你还没回答时，我差点就不敢再问了。”
         <</if>>
       <<elseif $Romance.sydney.dorm_scene is 'tease'>>
         悉尼在毯子下握住你的手腕，又把你的手带回<<his>>腰间，<span class="lewd">任你的指尖滑进松开的修道袍。</span>等你点头，<<he>>才吻住你，小心地不让床铺再响。
       <<elseif $Romance.sydney.dorm_scene is 'halloween'>>
         万圣节最后一盏灯笼已经熄灭，只余高窗外一点清冷的夜光。被褥之下，悉尼的指尖顺着你的腰线往下滑，将你整个人贴进<<his>>怀里，又小心翼翼地避开隔壁床铺的动静。
         <br><br>
-        <<if _sydneyStatus.includes('pure')>>
-          “大家都在睡……”<<he>>贴着你的锁骨喘息，温热的呼吸有些乱，却还是任由你的手探进修道袍下，“<span class='teal'>你靠过来些……别出声。</span>”
-        <<elseif _sydneyStatus.includes('corrupt')>>
+        <<if _sydneyStatus.includes('corrupt')>>
           “你都跟我回床上了。”<<he>>贴在你耳畔低笑，捉着你的手掌隔着松散的布料覆上<<his>>胸口，“<span class='lewd'>今晚没做完的事，现在继续吧。</span>”
         <<else>>
           黑暗中悉尼的唇擦过你的下颌，被子下的手指与你扣紧。“我不想今晚就这么结束。”
@@ -1012,9 +982,7 @@
       <<elseif $Romance.sydney.dorm_scene is 'christmas'>>
         悉尼礼物上的红缎带正落在枕边。宿舍外的神殿终于在冬夜里彻底静了下来。
         <br><br>
-        <<if _sydneyStatus.includes('pure')>>
-          悉尼慌忙伸手想把缎带和卡片收好免得压皱，却被你捉住手腕直接拉进被窝。“<span class='teal'>等、等一下，让我先把卡片放好……</span>”<<he>>红着脸小声求饶，很快又顺从地贴进了你的怀抱。
-        <<elseif _sydneyStatus.includes('corrupt')>>
+        <<if _sydneyStatus.includes('corrupt')>>
           悉尼捏起那截红缎带，在毯子下漫不经心地绕上你的手腕。“<span class='lewd'>我说过，真正的礼物得等没人时再给你。</span>”<<he>>贴着你的耳廓低语，拉过你另一只手探进自己宽松的修道袍里。
         <<else>>
           悉尼先把缎带妥帖地放到枕侧，再把毯子拉过你们肩头。“今晚能带你上楼真是太好了。”<<he>>轻声说着，往你怀里贴紧了些。
@@ -1035,9 +1003,7 @@
   <</language>>
   <<if $worn.genitals.type.includes('chastity')>>
     <br><br>
-    <<if _sydneyStatus.includes('pure')>>
-      <span class='teal'><<lanSwitch "Sydney's hand brushes against the cool frame of your chastity belt beneath the blanket. <<He>> pulls back half an inch, face flushing. \"Oh. Should we... I don't want to hurt you against it,\" <<he>> whispers, though <<his>> fingers linger near your hip." '悉尼的手在毯子下碰到了你贞操带冰凉的边缘。<<He>>往后缩了半寸，脸颊泛红。“啊，那个……会不会硌疼你？”<<he>>小声问，手指却还停在你腰胯边没有挪开。'>></span>
-    <<elseif _sydneyStatus.includes('corrupt')>>
+    <<if _sydneyStatus.includes('corrupt')>>
       <span class='lewd'><<lanSwitch "Sydney's fingers find the edge of your chastity belt under the blanket and trace right along the lock. <<He>> lets out a quiet, amused breath against your neck. \"Locked up tight, aren't you?\" <<he>> murmurs. \"Good thing we have plenty of other ways to pass the night.\"" '悉尼在毯子下摸到你贞操带的边缘，顺着锁扣描了一遍。<<He>>贴着你的颈侧笑了一声。“锁得这么严实啊，”<<he>>贴着你耳边说，“好在今晚我们还有别的消遣。”'>></span>
     <<else>>
       <span class='teal'><<lanSwitch "Sydney's hand meets the hard edge of your chastity belt beneath the blanket. <<He>> pauses, glancing down in the dim light, then gently shifts <<his>> palm back to your waist. \"We can take it slow,\" <<he>> whispers." '悉尼的手在毯子下碰到贞操带坚硬的边缘。<<He>>顿了一下，借着微光看清后，又把掌心移回你腰间。“我们可以慢一点。”<<he>>轻声说。'>></span>
@@ -1085,8 +1051,6 @@
     <<option 'EN'>>
       <<if $Romance.sydney.dorm_scene is 'screen'>>
         Sydney waits for the corridor to fall quiet before folding the screen back. <<He>> straightens the robe you were sorting, but leaves <<his>> hand in yours.
-      <<elseif $Romance.sydney.dorm_scene is 'invitation'>>
-        Sydney draws the blanket back into place and listens to the neighbouring bunks. When the room is quiet again, <<he>> turns to you and smiles, still keeping your hand in <<his>>.
       <<elseif $Romance.sydney.dorm_scene is 'tease'>>
         Sydney draws your hand out from beneath the blanket and presses a quiet kiss to your knuckles before letting go.
       <<elseif $Romance.sydney.dorm_scene is 'halloween'>>
@@ -1118,8 +1082,6 @@
     <<option 'CN'>>
       <<if $Romance.sydney.dorm_scene is 'screen'>>
         悉尼等走廊重新安静下来，才把屏风折回原位。<<He>>理好你们刚才收拾的修道袍，却仍握着你的手。
-      <<elseif $Romance.sydney.dorm_scene is 'invitation'>>
-        悉尼把毯子重新盖好，侧耳听着旁边的床铺。房间再次安静下来，<<he>>才转头对你笑，手还握在你的手里。
       <<elseif $Romance.sydney.dorm_scene is 'tease'>>
         悉尼把你的手从毯子下牵出来，吻过你的指节，这才松开。
       <<elseif $Romance.sydney.dorm_scene is 'halloween'>>
@@ -1299,13 +1261,9 @@
       <</if>>
   <</language>>
   <br><br>
-  <<loveicon>>
-  <<lanLink ['Suggest intimacy with Sydney', '提议与悉尼亲密'] 'Deadwood Reblooms Sydney Dorm Intimacy'>>
-    <<set $sleephour to 0>>
-    <<set $Romance.sydney.dorm_scene to 'night'>><<set $sexstart to 1>>
-  <</lanLink>><<promiscuityLabel 1>><<kissvirginitywarning>><<NPCVirginityWarning 'Sydney' 'kiss'>><br>
+  <<deadwood-reblooms-sydney-dorm-intimacy 'night'>>
   <<bedicon 'zzz'>>
-  <<lanLink ["Go back to sleep", "继续睡觉"] 'Deadwood Reblooms Sydney Dorm Sleep'>><</lanLink>><br>
+  <<lanLink ["Go back to sleep", "继续睡觉"] 'Deadwood Reblooms Sydney Dorm Sleep'>><</lanLink>><br><br>
   <<getouticon>>
   <<lanLink ['Leave the bed', '离开床铺'] 'Deadwood Reblooms Sydney Dorm'>>
     <<set $sleephour to 0>>

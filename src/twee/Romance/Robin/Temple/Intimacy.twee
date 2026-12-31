@@ -111,13 +111,17 @@
     <</language>>
   <</if>>
   <br><br>
-  <<loveicon 'kiss'>><<lanLink ['Make love with Robin', '与罗宾做爱'] 'Deadwood Reblooms Robin Temple Bed Sex'>><<set $sexstart to 1>><</lanLink>><<promiscuityLabel 1>><<kissvirginitywarning>><<NPCVirginityWarning 'Robin' 'kiss'>><br>
+  <<if hasSexStat('promiscuity', 1)>>
+    <<loveicon 'kiss'>><<lanLink ['Make love with Robin', '与罗宾做爱'] 'Deadwood Reblooms Robin Temple Bed Sex'>><<set $sexstart to 1>><</lanLink>><<promiscuityLabel 1>><<kissvirginitywarning>><<NPCVirginityWarning 'Robin' 'kiss'>><br>
+  <<else>>
+    <<insufficientStat 'promiscuity' 'to take things further'>><br>
+  <</if>>
   <<loveicon 'hug'>><<lanLink ['Just hold Robin for a while', '只抱着罗宾待一会儿'] 'Deadwood Reblooms Robin Temple Bed Afternoon Hold'>>
     <<deadwood-reblooms-robin-temple-work-check>>
     <<if _robinWork and $robin.romance and $Romance.robin.temple.temple_promised is 'Robin'>>
       <<npcincr Robin love 1>>
     <</if>>
-  <</lanLink>><<glove 'Robin'>><br>
+  <</lanLink>><<glove 'Robin'>><br><br>
 <<else>>
   <<language>>
     <<option 'EN'>>
@@ -169,7 +173,7 @@
 :: Deadwood Reblooms Robin Temple Bed Sex
 <<set $outside to 0>><<set $location to 'temple'>>
 <!-- 标记保存在 V 中，战斗期间读档也能保留神殿床铺这个返回位置。 -->
-<<if $sexstart is 1 and $Romance.robin.temple.temple_promised is 'Robin'
+<<if $sexstart is 1 and hasSexStat('promiscuity', 1) and $Romance.robin.temple.temple_promised is 'Robin'
   and $robin.romance and !$Romance.robin.temple.punish
   and $robin.punishment.current is 'none' and maplebirch.npc.Schedule.get('Robin').location is 'temple'
   and C.npc.Robin.trauma lt 80
@@ -204,17 +208,8 @@
     <</language>>
   <</if>>
   <br><br>
-  <<language>>
-    <<option 'EN'>>
-      <<He>> reaches under the blanket for you first — unpractised, deliberate, watching your face the whole time to see whether <<he>> is getting it right. When you push <<him>> down onto the mattress <<he>> goes willingly and keeps <<his>> knees apart even after <<he>> has turned <<his>> face into the pillow.
-      <br><br>
-      <span class="lewd">The screen is thin and the row is not empty. Two bunks over, someone turns over in their sleep. Robin clamps a hand over <<his>> own mouth the first time you move, then drops it to grab your forearms instead, hips rising clumsily to meet yours. The blanket slides to one side and neither of you reaches for it. Whenever the frame creaks <<he>> stiffens and holds tighter, and when a sound finally slips out it is your name, muffled against your shoulder.</span>
-    <<option 'CN'>>
-      <<He>>先伸手到毯子下面来找你，动作生疏，却很认真，一直盯着你的脸看自己有没有做对。你把<<him>>按到床垫上时<<he>>顺着你的力道躺下，脸转向枕头之后，两边膝盖也还是给你留着。
-      <br><br>
-      <span class="lewd">屏风很薄，这一排也睡着人。隔两张床的地方有人翻了个身。你刚一动，罗宾就赶紧捂住嘴，可没撑多久，最后两只手都抓紧了你的小臂，笨拙地抬胯迎上来。毯子滑到一边，谁也没腾出手去拉。床架每吱呀响一声，<<he>>就猛地绷紧，抓你抓得更牢。好不容易漏出点声音，也全闷在了你肩头，叫的是你的名字。</span>
-  <</language>>
-  <br><br>
+  <<lanSwitch 'A floorboard creaks in the passage. Robin listens until the footsteps fade. “Good. We still have a little while.”' '走廊的地板响了一声。罗宾侧耳听着，等脚步声走远才松了口气。“还好，咱们还有点时间。”'>><br><br>
+  <<promiscuityMessage 1>><br><br>
 <</if>>
 <<if $Romance.robin.temple.intimacy_active>>
   <<set $enemyanger to 0>>
@@ -244,51 +239,21 @@
     <<ejaculation>><<npcincr Robin lust -20>>
   <</if>>
   <<if $consensual isnot 1>>
-    <<language>>
-      <<option 'EN'>>
-        Robin draws back. You give <<him>> room, and neither of you tries to continue.
-      <<option 'CN'>>
-        罗宾退开了。你给<<him>>让出地方，谁也没有继续。
-    <</language>>
+    <<lanSwitch 'Robin draws back. You give <<him>> some room.' '罗宾退开了。你往旁边挪了挪，给<<him>>腾出地方。'>>
+  <<elseif $enemyhealth lte 0>>
+    <<lanSwitch '“Ow! Wait.” You stop at once. Robin sits up. “Can we rest a bit?”' '“疼！等一下。”你马上停了下来。罗宾坐起身。“咱们歇一会儿好不好？”'>>
   <<else>>
     <<takeKissVirginity 'Robin' 'loveInterest'>>
     <<if maplebirch.combat.climax>>
-      <<language>>
-        <<option 'EN'>>
-          Robin shudders against you, holding on until it passes. <span @class="'pink ' + basicJitterCss()">"That was... a lot,"</span> <<he>> says between breaths, then laughs, embarrassed. "I think I needed that."
-        <<option 'CN'>>
-          罗宾贴着你发抖，一直抱到你停下才松开手。<span @class="'pink ' + basicJitterCss()">“这也……太过了，”</span><<he>>喘着气说，随后不好意思地笑了一声，“我大概是需要这个。”
-      <</language>>
-    <<elseif $enemyhealth lte 0>>
-      <<language>>
-        <<option 'EN'>>
-          Robin collapses against you, completely spent. "You... you really went all out," <<he>> says with a weak laugh.
-        <<option 'CN'>>
-          罗宾彻底脱力地靠在你身上。“你……你真的很用力啊，”<<he>>虚弱地笑了笑。
-      <</language>>
+      <<lanSwitch 'Robin rests <<his>> head on your shoulder. “I love you.”' '罗宾把头靠在你肩上。“我爱你。”'>>
     <<elseif $finish is 1>>
-      <<language>>
-        <<option 'EN'>>
-          Robin pulls you close after you both finish. "That was perfect," <<he>> whispers. "I love you."
-        <<option 'CN'>>
-          结束后罗宾把你拉近。“太棒了，”<<he>>低声说，“我爱你。”
-      <</language>>
+      <<lanSwitch '“All right.” Robin lets go. “Will you stay with me a little longer?” You sit together for a while.' '“好。”罗宾松开了手。“再陪我坐会儿，好吗？”你们又坐了一会儿。'>>
     <<else>>
-      <<language>>
-        <<option 'EN'>>
-          Robin is still breathing hard. "We should stop... the others will be back soon." <<He>> looks reluctant to let go.
-        <<option 'CN'>>
-          罗宾还在大口喘气。“该停了……他们快回来了。”<<He>>看起来不太情愿松手。
-      <</language>>
+      <<lanSwitch 'Robin glances towards the door. “The others will be back soon.”' '罗宾看了看门口。“他们快回来了。”'>>
     <</if>>
-    <br><br>
-    <<language>>
-      <<option 'EN'>>
-        Robin folds the screen back. "The others will be back soon," <<he>> says, straightening the blanket before going back to folding sheets.
-      <<option 'CN'>>
-        罗宾收起屏风。“他们快回来了。”<<he>>说，抚平毯子，又去叠床单了。
-    <</language>>
   <</if>>
+  <br><br>
+  <<lanSwitch 'You help Robin straighten the blankets and fold the screen away.' '你帮罗宾铺好毯子，收起屏风。'>>
   <br><br>
   <<clotheson>><<endcombat>>
   <<set $Romance.robin.temple.intimacy_active to false>>
