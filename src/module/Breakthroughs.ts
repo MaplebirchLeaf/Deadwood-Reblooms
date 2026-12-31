@@ -3,6 +3,7 @@ import yaml from '@/assets/State/Breakthroughs.yaml';
 import progress from '@/assets/Breakthroughs/progress.json';
 import Achievements from './Breakthroughs/Achievements';
 import Debug from './DeadwoodReblooms/Debug';
+import BreakthroughDebug from './Breakthroughs/Debug';
 import Beauty from './Breakthroughs/Beauty';
 import Mirrors from './Breakthroughs/Mirrors';
 import Trinity from './Breakthroughs/Trinity';
@@ -17,6 +18,7 @@ export type Trait = Attribute | 'incorrigible';
 export default class Breakthroughs implements Module {
   public readonly progress = progress;
   public readonly attributes = Object.keys(this.progress) as Attribute[];
+  public readonly debug = new BreakthroughDebug(this);
   public readonly beauty = new Beauty(this);
   public readonly mirrors = new Mirrors(this);
   public readonly trinity = new Trinity(this);
@@ -61,22 +63,6 @@ export default class Breakthroughs implements Module {
     };
     this.core.dynamic.State.add('gate', 'deadwood-reblooms-breakthroughs-preserve', preserve);
     this.core.dynamic.Time.add('onDay', 'deadwood-reblooms-breakthroughs-preserve', { ...preserve, exact: true });
-  }
-
-  public preview(scene: 'mirror' | 'combat' | 'all'): void {
-    Debug.stop();
-    if (scene === 'all') return;
-    const mirror = scene === 'mirror';
-    const keys = ['Breakthroughs', 'arousal', 'stress', 'control', 'trauma', 'pain', 'hallucinogen', ...this.attributes];
-    if (mirror) keys.push('tentnorth', 'tenteast', 'tentportalnorth', 'tentportaleast', 'tentacleEntrance');
-    else keys.push('masochism', 'sadism', 'masochism_level', 'sadism_level', 'specialTransform', 'angel', 'fallenangel', 'demon', 'angelbuild', 'fallenbuild', 'demonbuild', 'transformationParts');
-    const before = clone(Object.fromEntries(keys.filter(key => Object.hasOwn(V, key)).map(key => [key, V[key]])));
-    const passages = mirror ? /^(?:Deadwood Reblooms Deviancy Mirror |Tentacle |Passout Tentacle World )/ : /^(?:Deadwood Reblooms Breakthrough Combat|The Pod(?: Finish)?)$/;
-    Debug.start('Breakthroughs', passages, () => {
-      if (!mirror && V.combat) this.core.SugarCube.Wikifier.wikifyEval('<<endcombat>>');
-      for (const key of keys) if (!Object.hasOwn(before, key)) delete V[key];
-      Object.assign(V, before);
-    });
   }
 
   public get canProgress(): boolean {
