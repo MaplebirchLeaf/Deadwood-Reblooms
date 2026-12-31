@@ -19,10 +19,8 @@ export default function Vampire(core: typeof maplebirch): void {
 
   // 原版只有正常赶路才显示移动速度。巨鹰追猎、昏迷和其他随机遭遇保留原来的优先级。
   tool.macro.before('travelSpeedOptions', function () {
-    if (V.passage !== 'Moor' || V.moor_hunt || V.combat || V.nextPassage || V.nextPassageCheck) return;
-    if (V.moor === 30 || (V.moor >= 25 && V.moor <= 50 && V.moormove?.endsWith('_search'))) {
-      new core.SugarCube.Wikifier(this.output, '<<deadwood-reblooms-vampire-path>>');
-    }
+    if (V.passage !== 'Moor' || V.moor !== 30 || V.moor_hunt || V.combat || V.nextPassage || V.nextPassageCheck) return;
+    new core.SugarCube.Wikifier(this.output, '<<deadwood-reblooms-vampire-path>>');
   });
   // 中段的闲暇事件。原版先判定搜寻、遗物和危险，原有的「继续」可以直接走开。
   tool.macro.after('eventAmbient', function () {
