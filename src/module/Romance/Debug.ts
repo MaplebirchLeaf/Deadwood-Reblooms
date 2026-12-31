@@ -547,7 +547,7 @@ export default function preview(scene: string): string | undefined {
   if (/^(wren|remy|mason|charlie)/.test(scene)) {
     Debug.isolate(
       'Romance',
-      /^(?:Swimming Lesson(?: Socialise)?|Mason (?:Pond(?: Chat| Flirt)?|Beside Pond|In Pond|Walk(?: Refuse)?)|Lake (?:Depths Ice|Shallows Ice|Waterfall)|Danc(?:e Studio(?: .*)?|ing (?:Lesson.*|Job Intro.*))|Smuggler Pub(?: Wren.*)?|Riding School(?: .*)?|Moor Abduction Remy|Street Van (?:Protest|Fight(?: Finish)?|Submit|Escape)|Livestock (?:Field|Barn|Intro.*|Return.*|Cell.*|Dig Escape|Escape Town)|Deadwood Reblooms (?:Company (?:Remy|Wren|Mason|Charlie).*|Mason Pool|Remy Office|Property Invitation|Rural Invitation))$/
+      /^(?:Swimming Lesson(?: Socialise)?|Mason (?:Pond(?: Chat| Flirt)?|Beside Pond|In Pond|Walk(?: Refuse)?)|Lake (?:Depths Ice|Shallows Ice|Waterfall)|Danc(?:e Studio(?: .*)?|ing (?:Lesson.*|Job Intro.*))|Smuggler Pub(?: Wren.*)?|Riding School(?: .*)?|Moor Abduction Remy|Street Van (?:Protest|Fight(?: Finish)?|Submit|Escape)|Livestock (?:Field|Barn|Intro.*|Return.*|Cell.*|Dig Escape|Escape Town)|Deadwood Reblooms (?:Company (?:Remy|Wren|Mason|Charlie).*|Mason Pool|Swimming .+|Remy Office|Property Invitation|Rural Invitation))$/
     );
     return courtship(scene);
   }
