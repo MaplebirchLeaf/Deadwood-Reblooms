@@ -17,6 +17,7 @@ export default class Witness extends Invitations {
   public walk(name: string): boolean {
     if (name === 'Remy' || !V.MoreTransformations.vampire.cellar || V.moor_hunt || Time.hour < 18 || pcAreArmsBound('both') || this.vampire.level < 5) return false;
     const { moor } = this.vampire;
+    if (V.location === 'deadwood_reblooms_home' && !Invitations.routine(name, 70)) return false;
     if (!maplebirch.get('NPCTransformations')?.kin.stage(name)) return ((this.vampire.fangs && moor.hunt) || moor.quarry || moor.pursued) && this.free(name, 120);
     if (!moor.pair(name, true)) return false;
     // 晚祷后在长椅上见到本人，出门和狩猎都得赶在回家前结束。
@@ -60,6 +61,6 @@ export default class Witness extends Invitations {
   }
 
   public talk(name: string, scene: Scene): boolean {
-    return this.pending(name) === scene && maplebirch.npc.memory(name).record(told, undefined, scene);
+    return Invitations.routine(name) && this.pending(name) === scene && maplebirch.npc.memory(name).record(told, undefined, scene);
   }
 }

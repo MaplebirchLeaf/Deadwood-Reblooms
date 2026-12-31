@@ -144,7 +144,7 @@ export default class PropertyLife {
     return true;
   }
 
-  private present(partner: string | null, property: string, minutes: number): boolean {
+  public present(partner: string | null, property: string, minutes: number): boolean {
     if (!partner) return false;
     const residents = this.estate.residents.home(property);
     return residents.some(resident => resident.id === partner) && this.atBath(residents, property)?.partner !== partner && this.free(partner, minutes);

@@ -28,11 +28,7 @@ export default class Daily {
   }
 
   public meet(name: string): string {
-    if (!this.kin.lines.names.includes(name) || V.combat || V.eventforced || V.nextPassage || V.nextPassageCheck || V.possessed || V.statFreeze || V.frozenValues || V.replayScene) return '';
-    if (V.location === 'home' && name === 'Robin' && maplebirch.npc.Schedule.get(name).location !== 'orphanage') return '';
-    if (V.passage === 'Manor Kylar' && !Invitations.kylarHome(maplebirch.npc.Schedule.get(name).location)) return '';
-    if (V.passage === 'Temple Sydney' && (V.phase !== 1 || V.sydney_templeWork !== 'pray' || T.sydney_location !== 'temple')) return '';
-    if (V.ivoryWraith.mimic.npc === name || !Invitations.available(name)) return '';
+    if (!this.kin.lines.names.includes(name) || !Invitations.routine(name)) return '';
     const pursuit = this.kin.pursuit.meet(name);
     if (pursuit) return pursuit;
     const memory = maplebirch.npc.memory(name);
@@ -65,12 +61,15 @@ export default class Daily {
     if (name === 'Robin' && C.npc.Robin.dom >= 60) variants.push('bold');
     if (name === 'Kylar' && scene === 'well' && V.passage !== 'Manor Kylar') variants.push('away');
     if (name === 'Kylar' && scene === 'seeking' && Invitations.kylarAbduction?.reply === 'escape') variants.push('escape');
+    if (V.location === 'deadwood_reblooms_home') variants.push('home');
     return this.kin.lines.line([name], scene, ...variants);
   }
 
   public work(name: string, quarters = false): string {
     if (
       !maplebirch.get('MoreTransformations') ||
+      !Invitations.available(name) ||
+      V.possessed ||
       V.ivoryWraith.mimic.npc === name ||
       V.statFreeze ||
       V.replayScene ||

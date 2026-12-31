@@ -36,9 +36,12 @@
 <</if>>
 <<set _who to $NPCList[0]?.fullDescription, _kin to maplebirch.get('NPCTransformations')?.kin, _blood to maplebirch.get('MoreTransformations')?.vampire>>
 <<set _home to $location is 'deadwood_reblooms_home'>>
-<<set _back to _home ? (maplebirch.get('Finance') ? 'Deadwood Reblooms Property Home' : 'High Street') : { Robin:'Robin Options', Sydney:'Temple Sydney', Kylar:'Manor Kylar' }[_who]>>
-<<if _blood and _kin and _kin.lines.names.includes(_who) and C.npc[_who].state is 'active' and $ivoryWraith.mimic.npc isnot _who>>
+<<if !_home and _who is 'Sydney'>><<sydneySchedule>><</if>>
+<<set _here to _kin?.canStay(_who, 0)>>
+<<set _back to _home ? (maplebirch.get('Finance') ? 'Deadwood Reblooms Property Home' : 'High Street') : !_here ? { Robin:'Orphanage', Sydney:'Temple', Kylar:'Manor Kylar Room' }[_who] : { Robin:'Robin Options', Sydney:'Temple Sydney', Kylar:'Manor Kylar' }[_who]>>
+<<if _blood and _kin and _kin.lines.names.includes(_who) and (_here or $phase isnot 1)>>
   <<person1>>
+  <<set _short to $phase is 1 and _kin.canStay(_who, 5)>>
   <<set _stage to _kin.stage(_who)>>
   <<if $phase isnot 1>>
     <<set _reply to $phase>>
@@ -51,7 +54,7 @@
   <<if _reply>>
     <<= _kin.daily.line(_who, _reply)>><br><br>
   <</if>>
-  <<if $phase is 1 and ['agree','promise'].includes(_reply)>>
+  <<if _short and ['agree','promise'].includes(_reply)>>
     <<if !_blood.fangs or _blood.blood lt _kin.cost>>
       <span class="red"><<lanSwitch 'You can’t offer blood right now.' '你现在没法供血。'>></span><br><br>
     <<else>>
@@ -60,7 +63,7 @@
         <<if _kin.act(_who,'share')>><<pass 5>><</if>>
       <</lanLink>> | <span class="red"><<lanSwitch '− Blood' '− 血液'>></span><br>
     <</if>>
-  <<elseif $phase is 1 and _stage>>
+  <<elseif _short and _stage>>
     <<if ['eyes','hungry','starved','faded'].includes(_stage)>>
       <<if _stage isnot 'faded' and _blood.active and _blood.blood gte _kin.sip and _kin.exchange(_who)>>
         <<lanLink ['Offer your wrist (0:05)', '伸出手腕 (0:05)'] $passage>>
@@ -80,18 +83,18 @@
         <<if _kin.act(_who,'drink')>><<pass 5>><</if>>
       <</lanLink>> | <span class="green"><<lanSwitch '+ Blood' '+ 血液'>></span><br>
     <<elseif _stage is 'waiting'>>
-      <<lanLink ['Sit together (0:05)', '陪一会儿 (0:05)'] $passage>><<pass 5>><</lanLink>><br>
+      <<lanLink ['Sit together (0:05)', '陪一会儿 (0:05)'] $passage>><<if _kin.canStay(_who, 5)>><<pass 5>><</if>><</lanLink>><br>
     <</if>>
     <<if _stage is 'rest'>>
       <span class="blue"><<lanSwitch 'Allow a day between doses.' '两剂药之间要隔一天。'>></span><br>
-    <<elseif _kin.garlic gt 0>>
+    <<elseif _kin.garlic gt 0 and _kin.canStay(_who, 15)>>
       <<foodstufficon 'garlic_bulb'>><<lanLink ['Offer the garlic remedy (0:15)', '递上蒜剂 (0:15)'] $passage>>
         <<if _kin.act(_who,'remedy')>><<pass 15>><</if>>
       <</lanLink>><br>
-    <<elseif _stage is 'faded' or _kin.treatment.includes(_stage)>>
+    <<elseif !_kin.garlic and (_stage is 'faded' or _kin.treatment.includes(_stage))>>
       <<foodstufficon 'garlic_bulb'>><span class="blue"><<lanSwitch 'You need a bulb of garlic.' '还缺一头大蒜。'>></span><br>
     <</if>>
   <</if>>
 <</if>>
 <<if $phase is 1 and (_stage or _offer)>><br><</if>>
-<<lanLink `V.phase === 1 && (['hungry','starved','faded'].includes(_stage) || _kin?.treatment.includes(_stage)) ? ['Not now','晚点再说'] : _offer ? ['Change your mind','算了'] : ['Next','继续']` `_back || 'Bedroom'`>><<set $phase to 1>><<if _home>><<endevent>><</if>><</lanLink>>
+<<lanLink `V.phase === 1 && (['hungry','starved','faded'].includes(_stage) || _kin?.treatment.includes(_stage)) ? ['Not now','晚点再说'] : _offer ? ['Change your mind','算了'] : ['Next','继续']` `_back || 'Bedroom'`>><<set $phase to 1>><<if _home or !_here>><<endevent>><</if>><</lanLink>>

@@ -1,3 +1,4 @@
+import Invitations from '@/module/DeadwoodReblooms/Invitations';
 import Locations from './Locations';
 
 export default function RealEstate(maplebirch: typeof window.maplebirch): void {
@@ -11,6 +12,7 @@ export default function RealEstate(maplebirch: typeof window.maplebirch): void {
     if (wren?.free && wren.remaining >= 30) new maplebirch.SugarCube.Wikifier(this.output, "<<deadwood-reblooms-property-invitation-link 'Wren' 'Smuggler Pub Wren'>>");
   });
   maplebirch.tool.macro.before('sydneyOptionsTalk', function () {
+    if (!Invitations.sydneyTalk) return;
     new maplebirch.SugarCube.Wikifier(this.output, '<<deadwood-reblooms-property-invitation-menu>>');
   });
   const realEstate = maplebirch.get('Finance')!.realEstate;

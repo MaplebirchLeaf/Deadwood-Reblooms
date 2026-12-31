@@ -14,7 +14,9 @@ export default function Captivity(core: typeof maplebirch): void {
   ] as const) {
     core.tool.macro.wrap(macro, function (next) {
       if (!V.Temple?.captivity.outcome || V.nextPassage || V.nextPassageCheck || this.args[0] === 'deadwood-reblooms-resume') return next();
-      if (places.some(place => place === V.passage) && captivity.reunion(name)) {
+      const menu = places.some(place => place === V.passage);
+      if (menu && !Invitations.present(name)) return next();
+      if (menu && captivity.reunion(name)) {
         $(this.output).wiki(`<div id="deadwood-reblooms-kiln-meeting"><<deadwood-reblooms-kiln-meeting "${name}" "${macro}">></div>`);
         return;
       }

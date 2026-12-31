@@ -1,3 +1,4 @@
+import Invitations from '../DeadwoodReblooms/Invitations';
 import Reactions from '../DeadwoodReblooms/Reactions';
 import dialogue from '@/assets/NPCTransformations/sydney.yaml';
 
@@ -125,7 +126,7 @@ export default class Sydney {
 
   public notice(): string {
     const form = this.form;
-    if (!form || V.combat || V.possessed || V.nextPassage || V.nextPassageCheck || V.NPCList[0]?.fullDescription !== 'Sydney') return '';
+    if (!form || V.NPCList[0]?.fullDescription !== 'Sydney' || !Invitations.routine('Sydney')) return '';
     const { type, level } = form;
     const stage = Object.entries(forms[type].parts)
       .reverse()

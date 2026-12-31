@@ -9,6 +9,10 @@ export default class Pursuit {
   private readonly lines = new Reactions(dialogue);
 
   public apply(core: typeof maplebirch): void {
+    // 原版在罗宾开口时就清掉重逢标记，这一页仍留给原版。
+    core.tool.macro.before('robinroom', () => {
+      if (V.robin.reunion.whichToPlay) T.robinReunion = true;
+    });
     core.tool.addTo('BeforeLinkZone', { passage: ["Robin's Lemonade", 'Robin Chocolate'], widget: "deadwood-reblooms-kin-reunion 'Robin'" });
     for (const [macro, name, sites] of [
       ['robinoptions', 'Robin', ["Robin's Room Entrance", 'Robin Options']],

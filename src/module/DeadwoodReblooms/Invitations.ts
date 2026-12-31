@@ -23,6 +23,51 @@ export default class Invitations {
     }
   }
 
+  /** 日常交谈只占用本人空闲的时间，不能拿上一页保留的 NPC 当作在场证明。 */
+  public static present(name: string, minutes = 0): boolean {
+    if (V.combat || V.eventforced || V.nextPassage || V.nextPassageCheck || V.possessed || V.statFreeze || V.frozenValues || V.replayScene) return false;
+    if (V.ivoryWraith.mimic.npc === name || !this.available(name)) return false;
+    if (name === 'Robin' && (T.robinReunion || V.robin.christmas.invitedPcToUnwrap)) return false;
+    if (name === 'Sydney' && (T.sydneyRomanceConfront || (V.location === 'temple' && V.sydneyChastityRemoveIntro))) return false;
+    if (V.location === 'deadwood_reblooms_home') {
+      const estate = maplebirch.get('Finance')?.realEstate;
+      return !!estate?.current && estate.currentCompanion?.id === name && estate.life.present(name, estate.current.id, minutes);
+    }
+    switch (name) {
+      case 'Robin': {
+        const place = maplebirch.npc.Schedule.get(name).location;
+        if (V.passage === "Robin's Lemonade") return place === 'beach';
+        if (V.passage === 'Robin Chocolate') return place === 'park';
+        return V.location === 'home' && place === 'orphanage' && (!minutes || this.robinFree(minutes, 'home'));
+      }
+      case 'Sydney': {
+        const sydney = maplebirch.get('Romance')?.sydney;
+        if (sydney?.estateVisitActive || sydney?.templeStay) return false;
+        const { location, activity } = maplebirch.npc.Schedule.get(name).current;
+        if (V.passage === 'Library Rental Counter') return location === 'library';
+        if (location !== 'temple' || activity !== 'pray' || (V.passage === 'Temple Sydney' && V.phase !== 1)) return false;
+        // 早祷、午祷和晚祷后分别去花园、宿舍和住处，周日晚上继续留在神殿。
+        return Time.minute + minutes <= 60 || (Time.hour !== 6 && Time.hour !== 16 && (Time.hour !== 22 || Time.weekDay === 1) && Time.hour !== 23);
+      }
+      case 'Kylar': {
+        const place = maplebirch.npc.Schedule.get(name).location;
+        if (V.passage === 'Kylar Park') return place === 'park';
+        return this.kylarHome(place) && (Time.hour !== 6 || Time.minute + minutes <= 60);
+      }
+      default:
+        return true;
+    }
+  }
+
+  public static routine(name: string, minutes = 0): boolean {
+    if (T.kilnMeeting || !this.present(name, minutes)) return false;
+    return (name !== 'Robin' && name !== 'Sydney') || !maplebirch.get('Temple')?.captivity.reunion(name);
+  }
+
+  public static get sydneyTalk(): boolean {
+    return !['Temple Sydney', 'Library Rental Counter'].includes(V.passage) || this.routine('Sydney');
+  }
+
   public static conflict(names: readonly string[]): string | null {
     if (names.length < 2) return null;
     if (names.includes('Whitney')) {

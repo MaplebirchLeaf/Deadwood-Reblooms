@@ -23,6 +23,7 @@ export default function Personal(core: typeof maplebirch, phone: Phone): void {
     core.tool.macro.before(macro, function () {
       // kylarOptions 在仍能聊天时传 leave，告辞时传 manor 或不传参数。
       if (name === 'Kylar' && (this.args[0] !== 'leave' || ['stop', 'shake'].includes(V.kylar.visit.lastAction))) return;
+      if (name === 'Sydney' && !Invitations.sydneyTalk) return;
       if (phone.owned) new core.SugarCube.Wikifier(this.output, `<<deadwood-reblooms-phone-exchange '${name}'>>`);
     });
   }

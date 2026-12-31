@@ -114,23 +114,12 @@ export default class Kin {
     return maplebirch.get('Countryside')?.inventory.available('garlic_bulb') ?? V.foodstuff.garlic_bulb.amount;
   }
 
+  public canStay(name: string, minutes: number): boolean {
+    return V.passage === 'Deadwood Reblooms Blood Companion' && V.NPCList[0]?.fullDescription === name && Invitations.routine(name, minutes);
+  }
+
   public act(name: string, choice: string): boolean {
-    if (
-      V.passage !== 'Deadwood Reblooms Blood Companion' ||
-      V.NPCList[0]?.fullDescription !== name ||
-      !Invitations.available(name) ||
-      V.ivoryWraith.mimic.npc === name ||
-      V.statFreeze ||
-      V.replayScene ||
-      V.frozenValues ||
-      V.nextPassage ||
-      V.nextPassageCheck ||
-      V.combat ||
-      V.possessed ||
-      V.eventforced ||
-      V.phase !== 1
-    )
-      return false;
+    if (V.phase !== 1 || !this.canStay(name, choice === 'remedy' ? 15 : 5)) return false;
     const stage = this.stage(name);
     const memory = maplebirch.npc.memory(name);
     const tf = maplebirch.npc.Transformation;

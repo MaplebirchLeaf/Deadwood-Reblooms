@@ -50,14 +50,14 @@ export default class Donors {
     return sites[passage];
   }
 
-  private present(name: string): boolean {
+  private menu(name: string): boolean {
     const mod = maplebirch.get('DeadwoodReblooms')!;
     if (V.passage === home) return V.NPCList[0]?.fullDescription === name && mod.link('Deadwood Reblooms Property Home');
     switch (name) {
       case 'Robin':
         return V.location === 'home';
       case 'Sydney':
-        return V.phase === 1 && T.sydney_location === 'temple' && V.sydney_templeWork === 'pray' && mod.link('Temple');
+        return mod.link('Temple');
       case 'Kylar':
         return mod.link('Kylar Chat');
       case 'Whitney':
@@ -74,21 +74,9 @@ export default class Donors {
   }
 
   public action(name: string): string | undefined {
-    if (
-      V.passage === 'Deadwood Reblooms Vampire Request' ||
-      !this.lines[name] ||
-      V.combat ||
-      V.eventforced ||
-      V.nextPassage ||
-      V.nextPassageCheck ||
-      V.statFreeze ||
-      V.replayScene ||
-      V.frozenValues ||
-      V.possessed
-    )
-      return;
+    if (T.kinReunion || (V.passage === home && V.passagePrev === 'Deadwood Reblooms Property Household')) return;
+    if (V.passage === 'Deadwood Reblooms Vampire Request' || !this.lines[name] || !Invitations.routine(name) || !this.menu(name)) return;
     const npc = C.npc[name];
-    if (!Invitations.available(name) || V.ivoryWraith.mimic.npc === name || !this.present(name)) return;
     const memory = maplebirch.npc.memory(name);
     const last = memory.recall(blood);
     if (last?.data === 'bitten' || last?.data === 'defensive') return 'bite';
@@ -98,10 +86,10 @@ export default class Donors {
     // 治愈后的休养期沿用供血间隔，家中见面仍可提起近况。
     if (kin?.lines.names.includes(name)) {
       const lastDose = memory.recall('deadwood-reblooms:kin');
-      if (lastDose && (lastDose.data === 'cured' || lastDose.data === 'averted') && Time.date.timeStamp - lastDose.at < 3 * day) return V.passage === home ? 'well' : undefined;
+      if (lastDose && (lastDose.data === 'cured' || lastDose.data === 'averted') && Time.date.timeStamp - lastDose.at < 3 * day) return;
     }
     if (npc.love < 35) return;
-    if (this.vampire.fangs && this.vampire.blood < 750 && !(last && (Time.date.timeStamp - last.at < day || this.drained(name)))) return 'ask';
+    if (this.vampire.fangs && this.vampire.blood < 750 && !(last && (Time.date.timeStamp - last.at < day || this.drained(name))) && Invitations.present(name, 5)) return 'ask';
     if (this.vampire.witness.walk(name)) return 'walk';
     if (kin?.familiar(name)) return 'kin';
   }
@@ -153,6 +141,7 @@ export default class Donors {
     const memory = maplebirch.npc.memory(name);
     const last = memory.recall(blood);
     if (
+      !Invitations.routine(name, 5) ||
       maplebirch.get('NPCTransformations')?.kin.stage(name) ||
       !this.vampire.fangs ||
       this.vampire.blood >= 750 ||

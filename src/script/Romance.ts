@@ -1,3 +1,4 @@
+import Invitations from '@/module/DeadwoodReblooms/Invitations';
 import Kylar from './Romance/Kylar';
 import Whitney from './Romance/Whitney';
 import LostLamb from './Romance/Kylar/LostLamb';
@@ -85,6 +86,7 @@ export default function Romance(maplebirch: typeof window.maplebirch): void {
   Whitney(maplebirch);
   LostLamb(maplebirch);
   tool.macro.before('sydneyOptionsTalk', function () {
+    if (!Invitations.sydneyTalk) return;
     new maplebirch.SugarCube.Wikifier(
       this.output,
       "<<if $passage is 'Library Rental Counter'>><<deadwood-reblooms-sydney-science-transfer-link>><</if>><<deadwood-reblooms-secret-promise-talk 'Sydney'>><<deadwood-reblooms-sydney-visit-followup>><<deadwood-reblooms-lost-lamb-sydney-link>>"

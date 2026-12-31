@@ -1,12 +1,13 @@
 import type NPCTransformations from '../NPCTransformations';
 import Debug from '../DeadwoodReblooms/Debug';
+import defaults from '../Finance/Defaults';
 import visit from '../MoreTransformations/Vampire/Debug';
 
 export default class TransformationDebug {
   public constructor(private readonly forms: NPCTransformations) {}
 
   public prepare(scene: string): string {
-    const daily = /^(sun|hunt|linen|pursuit|reunion|starved|cure|second|faded|mist|regret|well)(Robin|Sydney|Kylar)$/.exec(scene);
+    const daily = /^(home|sun|hunt|linen|pursuit|reunion|starved|cure|second|faded|mist|regret|well)(Robin|Sydney|Kylar)$/.exec(scene);
     const reunion = daily?.[1] === 'reunion';
     const last = reunion && Debug.testing('NPCTransformations') ? maplebirch.npc.memory(daily[2]).recall('deadwood-reblooms:kin-pursuit')?.data : undefined;
     Debug.stop();
@@ -14,21 +15,42 @@ export default class TransformationDebug {
     const names = kin.lines.names;
     Debug.isolate(
       'NPCTransformations',
-      /^(?:Moor|Temple (?:Sydney(?: Pray)?|Garden(?: (?:Join|Encourage) Sydney)?|Quarters)|Library Rental Counter|Robin Options|Robin's Lemonade(?: Help)?|Kylar (?:Park|Walk In The Park(?: 2)?)|Manor Kylar|Deadwood Reblooms (?:Blood Companion|Vampire (?:Walk|Hunt|Quarry|Pursuit|Skirmish)|Sydney (?:Garden Work|Quarters Work|Dorm(?: Transformation)?)))$/,
+      /^(?:Moor|Temple (?:Sydney(?: Pray)?|Garden(?: (?:Join|Encourage) Sydney)?|Quarters)|Library Rental Counter|Robin Options|Robin's Room Entrance|Robin's Lemonade(?: Help)?|Kylar (?:Park|Walk In The Park(?: 2)?)|Manor Kylar|Deadwood Reblooms (?:Property (?:Home|Evening Together|Household)|Blood Companion|Vampire (?:Walk|Hunt|Quarry|Pursuit|Skirmish)|Sydney (?:Garden Work|Quarters Work|Dorm(?: Transformation)?)))$/,
       undefined,
       names
     );
     const tf = maplebirch.npc.Transformation;
     const name = daily?.[2] ?? (['refusal', 'waking'].includes(scene) ? 'Robin' : names.includes(scene) ? scene : 'Sydney');
     const memory = maplebirch.npc.memory(name);
-    for (const key of ['divine', 'steadfast', 'kin', 'kin-sun', 'kin-request', 'kin-pursuit', 'blood', 'witness', 'witness-talk']) memory.delete('deadwood-reblooms:' + key);
+    for (const key of ['divine', 'steadfast', 'kin', 'kin-sun', 'kin-request', 'kin-pursuit', 'blood', 'witness', 'witness-talk', 'kiln', 'kiln-reunion']) memory.delete('deadwood-reblooms:' + key);
     for (const form of ['angel', 'fallen', 'demon']) tf.clear('Sydney', form);
+    if (maplebirch.get('Finance')) {
+      const estate = V.Finance.real_estate;
+      for (const residents of Object.values(estate.residents)) residents.delete(name);
+      delete estate.outings.visits[name];
+    }
+    if (name === 'Robin') {
+      V.robin.christmas.invitedPcToUnwrap = false;
+      V.robin.reunion.whichToPlay = undefined;
+      const romance = maplebirch.get('Romance');
+      if (romance) V.Romance.robin = clone(romance.defaults.state.robin);
+    } else if (name === 'Kylar') {
+      V.kylar.stalking.inProgress = false;
+      V.kylar.searchingForPc = false;
+      const last = V.badEndStats.last();
+      if (last?.source === 'Kylar Abduction' && !last.trackedEnd) V.badEndStats.pop();
+    } else {
+      delete V.sydneyChastityRemoveIntro;
+      if (maplebirch.get('Romance')) {
+        V.Romance.robin.temple.punish = null;
+        V.Romance.sydney.estate.visit_day = -1;
+      }
+    }
     tf.clear(name, 'vampire');
     V.settings.transformDivineEnabled = true;
     V.ivoryWraith.mimic.npc = '';
     V.daily.sydney.punish = 0;
     Object.assign(V, {
-      phase: 1,
       combat: 0,
       possessed: 0,
       eventforced: 0,
@@ -53,6 +75,7 @@ export default class TransformationDebug {
       V.sydney.rank = 'monk';
       V.sydneySeen.pushUnique('initiate');
     }
+    V.phase = 1;
     const npc = C.npc[name];
     Object.assign(npc, { init: 1, state: 'active', love: name === 'Kylar' ? 80 : 100, trauma: 0, rage: 0, lust: 0 });
     if (name === 'Sydney') {
@@ -80,9 +103,11 @@ export default class TransformationDebug {
         }
         const sun = daily[1] === 'sun';
         const linen = daily[1] === 'linen';
-        const hour = sun ? (name === 'Sydney' ? 8 : 12) : linen ? 17 : name === 'Sydney' ? 21 : 19;
+        const home = scenario === 'home';
+        const hour = home ? 23 : sun ? (name === 'Sydney' ? 8 : 12) : linen ? 17 : name === 'Sydney' ? 21 : 19;
         const date = new DateTime(Time.year, sun || linen ? 7 : 12, 12, hour);
-        if (sun || linen) date.addDays(7 - date.weekDay);
+        if (home) date.addDays(4 - date.weekDay).addMinutes(50);
+        else if (sun || linen) date.addDays(7 - date.weekDay);
         else if (date.weekDay === 7) date.addDays(2);
         const days = { starved: 4, mist: 4, faded: 7, cure: 1, second: 1, well: 1, sun: 1 }[scenario] ?? 2;
         Debug.date(new DateTime(date).addDays(-days));
@@ -98,6 +123,16 @@ export default class TransformationDebug {
         Object.assign(V.MoreTransformations.vampire, { hunt: -1, trail: 0, cutting: null });
         vampire.blood = sun ? 850 : 400;
         if (name === 'Robin' && !sun) V.robin.loveMilestone = 5;
+        if (home) {
+          if (name === 'Robin') delete V.robin.locationOverride;
+          const estate = (V.Finance.real_estate = structuredClone(defaults.real_estate));
+          estate.owned.danube = true;
+          estate.residents.danube = [name];
+          estate.outings.offer_day = estate.life.daily_day = Math.floor(Time.days);
+          maplebirch.get('Finance')!.realEstate.visit('danube');
+          estate.meeting_resident = name;
+          return 'Deadwood Reblooms Property Evening Together';
+        }
         if (daily[1] === 'pursuit') {
           vampire.moor.trace();
           Object.assign(V, { physique: 8500, pain: 0, trauma: 0, tiredness: 0, arousal: 0, moor_hunt: 0 });
