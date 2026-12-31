@@ -1,7 +1,7 @@
 :: Deadwood Reblooms Vampire Bottle Widgets [widget]
 
 <<widget 'deadwood-reblooms-vampire-bank'>>
-  <<if maplebirch.get('MoreTransformations').vampire.bottles.open and maplebirch.get('DeadwoodReblooms').link('Pharmacy')>>
+  <<if maplebirch.get('MoreTransformations').vampire.bottles.open>>
     <<icon 'more-transformations/blood-bank.png'>><<lanLink ['Blood bank', '献血站'] 'Deadwood Reblooms Vampire Bank'>><</lanLink>><br><br>
   <</if>>
 <</widget>>
@@ -9,30 +9,35 @@
 <<widget 'deadwood-reblooms-vampire-sty'>>
   <<set $_bottles to maplebirch.get('MoreTransformations').vampire.bottles>>
   <<if $_bottles.available('farm')>>
-    <<animalicon 'pig'>><<lanLink ['Bottle some pig’s blood (0:10)', '取一瓶猪血 (0:10)']>>
+    <<animalicon 'pig'>><<lanLink ['Bottle some pig’s blood (0:10)', '取一瓶猪血 (0:10)'] 'Farm Work'>>
       <<if maplebirch.get('MoreTransformations').vampire.bottles.collect('farm')>>
-        <<tending_give 'apple' -1>><<pass 10>><<goto 'Deadwood Reblooms Vampire Sty'>>
-      <<else>>
-        <<goto 'Farm Work'>>
+        <<tending_give 'apple' -1>><<pass 10>>
       <</if>>
     <</lanLink>> | <<foodstufficon 'apple'>> <span class="red">−1</span><br>
   <</if>>
 <</widget>>
 
-<<widget 'deadwood-reblooms-vampire-bottle'>>
-  <<set $_bottles to maplebirch.get('MoreTransformations').vampire.bottles>>
-  <<if $MoreTransformations.vampire.bottles.stock>>
-    <<icon 'more-transformations/blood-bottle.png'>><<lanSwitch 'Bottled blood' '瓶装血液'>> × <<= $MoreTransformations.vampire.bottles.stock>>
-    <<if $_bottles.drinkable>>
-      | <<lanLink ['Drink one', '喝一瓶'] 'class:gold'>>
-        <<run maplebirch.get('MoreTransformations').vampire.bottles.drink()>>
-        <<replace '#deadwood-reblooms-blood-stock'>><<deadwood-reblooms-vampire-bottle>><</replace>>
-        <<run updateMoment('MoreTransformations'); maplebirch.SugarCube.UIBar.update()>>
-      <</lanLink>>
-    <</if>>
-  <<else>>
-    <<lanSwitch 'You’ve finished the last bottle.' '最后一瓶也喝完了。'>>
+<<widget 'deadwood-reblooms-vampire-supplies'>>
+  <<set $_v to maplebirch.get('MoreTransformations').vampire>>
+  <<set $_stock to Object.keys($_v.config.supplies).filter(key => $foodstuff[key].amount gt 0)>>
+  <<if !$_stock.length>>
+    <<lanSwitch 'The hospital blood bank opens on weekdays, 9:00–17:00.' '医院献血站在工作日 9:00 至 17:00 开放。'>>
+    <<if $alexFarm.stage gte 7>><br><<lanSwitch 'Take an apple to the sty once the pigs have been fed and brought in.' '等猪群吃饱回窝，带个苹果去取血。'>><</if>>
   <</if>>
+  <<for $_item range $_stock>>
+    <div>
+      <<foodstufficon $_item>><<= setup.foodstuff[$_item].name.toLocaleUpperFirst()>> × <<= $foodstuff[$_item].amount>>
+      <<if $_v.bottles.drinkable>>
+        <<capture $_item>>
+          | <<lanLink `$_item === 'bottled_blood' ? ['Drink one', '喝一瓶'] : ['Eat one', '吃一颗']` 'class:gold'>>
+            <<run maplebirch.get('MoreTransformations').vampire.bottles.consume($_item)>>
+            <<run updateMoment('MoreTransformations', 'foodstuff'); maplebirch.SugarCube.UIBar.update()>>
+            <<replace '#deadwood-reblooms-blood-stock'>><<deadwood-reblooms-vampire-supplies>><</replace>>
+          <</lanLink>>
+        <</capture>>
+      <</if>>
+    </div>
+  <</for>>
 <</widget>>
 
 :: Deadwood Reblooms Vampire Bank
@@ -49,12 +54,12 @@
   <</if>><br><br>
 <<elseif !_bottles?.open>>
   <<lanSwitch 'The hatch is shut.' '窗口关了。'>><br><br>
-<<elseif _stock.stock gte 3>>
+<<elseif $foodstuff.bottled_blood.amount gte 3>>
   <<lanSwitch 'The three bottles clink together in your bag. There’s no room for another.' '三只瓶子在包里碰得叮当响。再拿一瓶就装不下了。'>><br><br>
 <<else>>
   <<lanSwitch '“Staff ID?” You shake your head. The attendant follows your gaze to a tray marked <span class="gold">“For disposal.”</span>' '“工作证呢？”你摇摇头。值班员顺着你的目光看向一盘贴着<span class="gold">“待销毁”</span>标签的血袋。'>><br>
   <<lanSwitch 'As soon as the nurse is out of earshot, the attendant leans through the hatch. “I could set a little aside. Cash only.”' '护士一走远，值班员就从窗口探出头来。“我能偷偷给你留一瓶。只收现金。”'>><br><br>
-  <<icon 'more-transformations/blood-bottle.png'>>
+  <<foodstufficon 'bottled_blood'>>
   <<if _bottles.available('hospital')>>
     <<lanLink ['Slip the attendant some cash (0:05)', '塞点现金给值班员 (0:05)'] $passage>>
       <<if _bottles.collect('hospital')>><<money `-_bottles.cost` 'bribe' `{cashOnly:true}`>><<pass 5>><</if>>
@@ -64,8 +69,3 @@
   <</if>> - <<printmoney _bottles.price>><br><br>
 <</if>>
 <<getouticon>><<lanLink ['Back to the foyer', '返回大厅'] 'Hospital Foyer'>><</lanLink>>
-
-:: Deadwood Reblooms Vampire Sty
-<<set $location to 'alex_farm', $bus to 'farm', $outside to 1>><<effects>>
-<<lanSwitch 'The sow noses the apple out of your hand. By the time she’s finished crunching it, you’ve filled a small bottle. She snuffles at your other hand.' '母猪拱走了你手里的苹果。等它咔嚓咔嚓嚼完，你也接满了一小瓶血。它又来嗅你的另一只手。'>><br><br>
-<<getouticon>><<lanLink ['Return to the farmyard', '返回农场院子'] 'Farm Work'>><</lanLink>>

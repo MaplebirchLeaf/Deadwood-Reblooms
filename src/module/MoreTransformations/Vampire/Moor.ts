@@ -49,7 +49,7 @@ export default class Moor {
 
   public get hunting(): boolean {
     const foe = V.NPCList[0];
-    return V.enemytype === 'man' && V.enemyno === 1 && this.human && (foe.per === 'deadwood_reblooms_vampire' || foe.per === 'deadwood_reblooms_elder');
+    return V.enemytype === 'man' && V.enemyno === 1 && this.human && (foe.per === 'deadwood_reblooms_vampire' || foe.per === 'deadwood_reblooms_moor_vampire');
   }
 
   public mark(item: { type: string[]; deadwood_reblooms_blessed?: boolean }): string {
@@ -82,7 +82,7 @@ export default class Moor {
     return this.state.cellar && this.human && !this.forms.vampire.infected && !this.pursued && !this.outcome && Weather.dayState === 'night';
   }
 
-  public get elder(): boolean {
+  public get quarry(): boolean {
     return this.forms.vampire.level >= 5 && Weather.dayState === 'night' && !this.outcome;
   }
 
@@ -111,19 +111,46 @@ export default class Moor {
     return this.forms.vampire.level === 6 && this.state.thrall && this.state.hunt !== this.forms.day;
   }
 
+  public pair(name: string, leaving = false): boolean {
+    const kin = maplebirch.get('NPCTransformations')?.kin;
+    if (!kin || !this.forms.vampire.fangs || this.state.hunt === this.forms.day) return false;
+    // 走到荒原需要一小时，按抵达时的日落判定。
+    const arrival = Time.hour + Time.minute / 60 + (leaving ? 1 : 0);
+    if (arrival < Weather.activeRenderer.orbitals.sun.settings.setTime) return false;
+    const stage = kin.stage(name);
+    return (stage === 'hungry' || stage === 'starved' || (stage === 'fangs' && this.forms.vampire.blood < 1000)) && kin.exchange(name);
+  }
+
   public get hunt(): boolean {
     const { vampire } = this.forms;
     return vampire.active && vampire.uncovered && vampire.blood < 1000 && this.state.hunt !== this.forms.day;
   }
 
-  public send(task: 'hunt' | 'decoy' | 'escort'): void {
-    if (task === 'hunt' ? !this.hunt : !this.ready) return;
+  public send(task: 'hunt' | 'decoy' | 'escort', guest?: string): boolean {
+    if (guest) {
+      if (
+        task !== 'hunt' ||
+        V.passage !== 'Deadwood Reblooms Vampire Walk' ||
+        V.NPCList[0]?.fullDescription !== guest ||
+        !this.pair(guest) ||
+        this.pursued ||
+        V.nextPassage ||
+        V.nextPassageCheck ||
+        V.statFreeze ||
+        V.replayScene ||
+        V.frozenValues
+      )
+        return false;
+      maplebirch.npc.memory(guest).record('deadwood-reblooms:kin', 'hunted');
+    } else if (task === 'hunt' ? !this.hunt : !this.ready) return false;
     this.state.hunt = this.forms.day;
     if (task === 'hunt') {
       const { vampire } = this.forms;
       const { hunt } = vampire.config;
-      vampire.feed(this.territory ? hunt.territory : vampire.level >= 5 ? hunt.scent : hunt.field);
+      const blood = this.territory ? hunt.territory : vampire.level >= 5 ? hunt.scent : hunt.field;
+      vampire.feed(blood - (guest ? maplebirch.get('NPCTransformations')!.kin.sip : 0));
     } else if (task === 'escort') this.resolve('escort');
     else this.lose();
+    return true;
   }
 }

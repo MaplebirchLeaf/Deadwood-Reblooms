@@ -325,7 +325,10 @@
   <<set _tf to checkTFparts()>>
   <<set _touch_part to ''>>
   <<set _touch_label to ''>>
-  <<if $fox gte 6 and _tf.foxTail>>
+  <<set _wing_touch to maplebirch.get('NPCTransformations')?.sydney.wings>>
+  <<if _wing_touch>>
+    <<set _touch_part to _wing_touch, _touch_label to ['Fold your wings around each other (0:10)', '用翅膀拢住彼此 (0:10)']>>
+  <<elseif $fox gte 6 and _tf.foxTail>>
     <<set _touch_part to 'fox'>><<set _touch_label to ['Let Sydney rest on your tail (0:10)', '让悉尼枕着你的尾巴 (0:10)']>>
   <<elseif $wolfgirl gte 6 and _tf.wolfEars>>
     <<set _touch_part to 'wolf'>><<set _touch_label to ['Let Sydney stroke your ears (0:10)', '让悉尼摸摸你的耳朵 (0:10)']>>
@@ -341,15 +344,17 @@
     <<set _touch_part to 'whale'>><<set _touch_label to ['Let Sydney stroke your ear fins (0:10)', '让悉尼抚摸你的耳鳍 (0:10)']>>
   <</if>>
   <<if _touch_part>>
-    <<capture _touch_part _sydneyStatus>>
-      <<if _touch_part is 'horse' or _touch_part is 'whale'>>
+    <<capture _touch_part _sydneyStatus _wing_touch>>
+      <<if _wing_touch>>
+        <<tficon `maplebirch.get('NPCTransformations').sydney.form.type === 'fallen' ? 'fallenangel' : maplebirch.get('NPCTransformations').sydney.form.type`>>
+      <<elseif _touch_part is 'horse' or _touch_part is 'whale'>>
         <<iconUi `_touch_part + '.png'`>>
       <<else>>
         <<tficon _touch_part>>
       <</if>>
       <<lanLink _touch_label>>
         <<sydneySchedule>>
-        <<if _dorm_access and _sydney_resting and C.npc.Sydney.love gte 10 and !($daily.sydney.tf gte 3) and !_sydney_today.touch>>
+        <<if _dorm_access and _sydney_resting and C.npc.Sydney.love gte 10 and !($daily.sydney.tf gte 3) and !_sydney_today.touch and (!_wing_touch or maplebirch.get('NPCTransformations')?.sydney.wings is _wing_touch)>>
           <<set _sydney_today.touch to _touch_part>>
           <<set $daily.sydney.tf to ($daily.sydney.tf || 0) + 1>>
           <<pass 10>><<npcincr Sydney love 2>>
@@ -390,6 +395,11 @@
 <<language>>
   <<option 'EN'>>
     <<switch _sydney_today.touch>>
+      <<case 'feathers' 'mixed' 'membranes'>>
+        “Could you lift yours a little?” Sydney slips a wing under yours.
+        <<if _sydney_today.touch is 'feathers'>>A loose feather tickles <<his>> nose. You both try to stifle a laugh.
+        <<elseif _sydney_today.touch is 'membranes'>>Where the thin skin overlaps, you can feel <<his>> pulse.
+        <<else>>“That tickles.” <<He>> shifts until the tips of the feathers lie flat against the smooth skin.<</if>>
       <<case 'fox'>>
         You settle beside Sydney's bunk and lay your tail across the blanket. <<He>> hesitates, then rests <<his>> head against it. <<His>> fingers comb gently through the fur while the other residents murmur in their sleep.
         <br><br>
@@ -429,6 +439,11 @@
     <</if>>
   <<option 'CN'>>
     <<switch _sydney_today.touch>>
+      <<case 'feathers' 'mixed' 'membranes'>>
+        “你能稍微抬高一点吗？”悉尼把一边翅膀伸到你的翼下。
+        <<if _sydney_today.touch is 'feathers'>>一根松脱的羽毛蹭到了<<his>>鼻尖。你们俩都憋着笑。
+        <<elseif _sydney_today.touch is 'membranes'>>隔着两层薄薄的翼膜，你能感觉到<<his>>的脉搏。
+        <<else>>“好痒。”<<He>>挪了挪身子，让羽尖顺着翼膜贴平。<</if>>
       <<case 'fox'>>
         你挨着悉尼的床铺坐下，把尾巴铺在毯子上。<<He>>迟疑了一下，才枕上去。旁边铺位还有人在梦里咕哝，<<his>>手指顺着尾巴上的绒毛梳过。
         <br><br>
@@ -486,6 +501,15 @@
 <<if $phase is 'dorm-talk' and _sydney_resting and !_sydney_today.talk>>
   <<unset $phase>>
   <<set _sydney_today.talk to true>>
+  <<if Weather.aurora>>
+    <<if _sydneyStatus.includes('pure')>>
+      <<lanSwitch 'Green light falls across the page. Sydney marks the place with a finger. “When I was little I used to think that was heaven opening.”' '绿光照在书页上。悉尼用手指按住刚读到的那行字。“我小时候一直以为，那是天国的门开了。”'>>
+    <<elseif _sydneyStatus.includes('corrupt')>>
+      <<lanSwitch '“Budge up. I can’t see from here.” Sydney squeezes in beside you to watch the green light over the roof.' '“挪一挪嘛。我这儿看不见。”悉尼挤到你身边，望着屋顶上方的绿光。'>>
+    <<else>>
+      <<lanSwitch 'Sydney tips the book towards the window. The white margins have turned green.' '悉尼把书朝窗口斜了斜。书页的白边都映绿了。'>>
+    <</if>><br>
+  <</if>>
   <<language>>
     <<option 'EN'>>
       Halfway down the page, you ask Sydney how the day went. <<He>> looks over at the robes laid out for tomorrow.

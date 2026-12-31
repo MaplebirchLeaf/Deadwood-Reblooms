@@ -17,6 +17,7 @@ import BirdTower from './BirdTower';
 import Transport from './Transport';
 import StreetLife from './StreetLife';
 import MoreTransformations from './MoreTransformations';
+import NPCTransformations from './NPCTransformations';
 
 maplebirch.define('DeadwoodReblooms', new DeadwoodReblooms(maplebirch), ['var', 'char']);
 maplebirch.define('UnLockCheatAndCombatStatusDisplay', new UnLockCheatAndCombatStatusDisplay(maplebirch), ['DeadwoodReblooms', 'tool']);
@@ -31,6 +32,7 @@ maplebirch.define('LifeSimulation', new LifeSimulation(maplebirch), ['DeadwoodRe
 maplebirch.define('Romance', new Romance(maplebirch), ['DeadwoodReblooms', 'var', 'npc', 'tool', 'dynamic']);
 maplebirch.define('Temple', new Temple(maplebirch), ['DeadwoodReblooms', 'var', 'npc', 'combat']);
 maplebirch.define('MoreTransformations', new MoreTransformations(maplebirch), ['DeadwoodReblooms', 'var', 'char', 'npc', 'combat', 'tool', 'dynamic']);
+maplebirch.define('NPCTransformations', new NPCTransformations(maplebirch), ['DeadwoodReblooms', 'npc', 'tool', 'dynamic']);
 maplebirch.define('Countryside', new Countryside(maplebirch), ['DeadwoodReblooms', 'var', 'npc', 'tool', 'dynamic']);
 maplebirch.define('Equipment', new Equipment(maplebirch), ['DeadwoodReblooms', 'var', 'char', 'npc', 'tool', 'dynamic']);
 maplebirch.define('BirdTower', new BirdTower(maplebirch), ['DeadwoodReblooms', 'var', 'npc', 'tool', 'dynamic']);

@@ -7,14 +7,18 @@
 :: Deadwood Reblooms Vampire Skirmish [DefaultCombat]
 <<deadwood-reblooms-vampire-scene 1>><<if !_vampire>><<exit>><</if>>
 <<set _foe to $NPCList[0]>>
-<<if !$combat or !['deadwood_reblooms_hunter', 'deadwood_reblooms_vampire', 'deadwood_reblooms_elder'].includes(_foe?.per)>>
+<<if !$combat or !['deadwood_reblooms_hunter', 'deadwood_reblooms_vampire', 'deadwood_reblooms_moor_vampire'].includes(_foe?.per)>>
   <<lanLink ['Continue', '继续'] 'Moor'>><<set $eventskip to 1>><</lanLink>><<exit>>
 <</if>>
-<<set _hunter to _foe.per is 'deadwood_reblooms_hunter', _elder to _foe.per is 'deadwood_reblooms_elder', _clash to $passage is 'Deadwood Reblooms Vampire Crossfire'>>
+<<set _hunter to _foe.per is 'deadwood_reblooms_hunter', _quarry to _foe.per is 'deadwood_reblooms_moor_vampire', _clash to $passage is 'Deadwood Reblooms Vampire Crossfire'>>
 <<set _ford to $passage is 'Deadwood Reblooms Vampire Crossing', _partner to $MoreTransformations.vampire.watch is 'partner' and _vampire.moor.human>>
+<<if _hunter and $passage is 'Deadwood Reblooms Vampire Pursuit'>>
+  <<set _pursuit to maplebirch.get('NPCTransformations')?.kin.pursuit>>
+<</if>>
 <<if !$nextPassage and !$nextPassageCheck>>
   <<set $turnCount++>><<effectsman>>
-  <<if $enemyhealth gt 0 and !$finish and !maplebirch.combat.climax and !$nextPassage and !$nextPassageCheck>>
+  <<set _ally to _pursuit?.companion>>
+  <<if $enemyhealth gt 0 and !$finish and !maplebirch.combat.climax and !$nextPassage and !$nextPassageCheck and !$possessed and $stress lt $stressmax and !($alarm is 1 and $rescue gte 1)>>
     <<if $turnCount is 1>>
       <<if _ford>>
         <<if $skulduggerysuccess is 0>>
@@ -24,20 +28,31 @@
         <<else>>
           <<lanSwitch 'He comes up out of the water with a mouthful of weeds. He spits them at you and lunges.' '血族钻出水面，朝你啐了一口水草，扑了上来。'>>
         <</if>><<unset $skulduggerysuccess>>
-      <<elseif _elder>>
-        <<lanSwitch 'He lets go of the man and catches your wrist. “There’s plenty left in you.”' '他松开工人，一把抓住你的手腕。“你身上还有不少嘛。”'>>
+      <<elseif _quarry>>
+        <<lanSwitch 'He lets go of the man. His nails dig into your wrist as he draws it to his mouth.' '他松开工人，指甲掐进你的手腕，拽着你的胳膊往嘴边送。'>>
       <<elseif _hunter>>
         <<lanSwitch 'You get inside his reach. The hunter swings the crossbow round to use it as a club.' '你贴近猎人。他倒转弩身，抡起弩托朝你砸来。'>>
       <<else>>
         <<lanSwitch 'You get a good grip on his coat. He slips out of it and lunges at your throat.' '你一把抓住他的外套。他顺势脱了出来，扑向你的脖子。'>>
       <</if>><br><br>
-    <<elseif _partner and !_elder and !_hunter and !_clash and $turnCount is 3 and !$mouthuse>>
+    <<elseif _ally and $turnCount is 2>>
+      <<= _pursuit.line(_ally, 'block')>><br><br>
+    <<elseif _ally and $turnCount is 3>>
+      <<lanSwitch 'The hunter backs off and fits a bolt. ' '猎人后退两步，搭上弩箭。'>><span class="red"><<lanSwitch 'He’s aiming at ' '他瞄准了'>><<= maplebirch.auto(_ally)>><<lanSwitch '.' '。'>></span><br><br>
+    <<elseif _ally and $turnCount is 4>>
+      <<if _kinCover>>
+        <<lanSwitch 'You catch ' '你一把拉住'>><<= maplebirch.auto(_ally)>><<lanSwitch ' by the arm and go down together. The bolt skims over your heads.' '的胳膊，两人一同扑倒在地。弩箭擦着你们的头顶飞了过去。'>><br><br>
+      <<else>>
+        <<= _pursuit.line(_ally, 'part')>><br><br>
+        <<run _pursuit.remember('apart')>><<companions-leave `C.npc[_ally]`>>
+      <</if>>
+    <<elseif _partner and !_quarry and !_hunter and !_clash and $turnCount is 3 and !$mouthuse>>
       <<lanSwitch 'You whistle twice. A whistle answers from up the slope. <span class="green">A silver-tipped bolt buries itself in the vampire’s shoulder.</span>' '你吹了两声短哨。坡上也响起了哨声，<span class="green">一支镀银弩箭扎进血族的肩膀。</span>'>>
       <<set $enemyhealth -= 20, _scorched to true>><br><br>
-    <<elseif _elder and !_vampire.active and $turnCount % 6 is 3>>
+    <<elseif _quarry and !_vampire.active and $turnCount % 6 is 3>>
       <<lanSwitch 'The bowstring twangs. A <span class="gold">silver-tipped bolt</span> tears through his coat. He screams as the silver burns his skin.' '弩弦一响，<span class="gold">镀银弩箭</span>穿透了他的外套。银碰到皮肉，他惨叫起来。'>>
       <<set $enemyhealth -= 20, _scorched to true>><br><br>
-    <<elseif _elder and _vampire.active and $turnCount % 3 is 0>>
+    <<elseif _quarry and _vampire.active and $turnCount % 3 is 0>>
       <<set _drain to Math.min(48, _vampire.blood, ($enemyhealthmax - $enemyhealth) * 4), _caught to pcAreArmsBound('both') or currentSkillValue('willpower') lt 450>>
       <<if _caught and _drain gt 0>>
         <<set _vampire.blood -= _drain, $enemyhealth += _drain / 4>>
@@ -45,14 +60,12 @@
       <<else>>
         <<lanSwitch 'He tries to catch your eye. You look down at his boots instead and stamp on his toes.' '他想让你看着他的眼睛。你低头盯着他的靴子，一脚踩了上去。'>>
       <</if>><br><br>
-    <<elseif _clash and $turnCount % 3 is 0>>
-      <<if _hunter>>
-        <<lanSwitch 'The vampire twists the hunter’s arm behind his back. Something cracks.' '血族将猎人的胳膊拧到背后。你听见咔嚓一声。'>>
-      <<else>>
-        <<lanSwitch 'The hunter kicks the vampire behind the knee. His leg gives way.' '猎人一脚踹在血族的膝弯上。他一个趔趄。'>>
-      <</if>><<set $enemyhealth -= 12>><br><br>
+    <<elseif _clash and _hunter and $turnCount is 3>>
+      <<lanSwitch 'The vampire scrambles free of the hunter and vanishes into the heather.' '血族挣开猎人，一头钻进石楠丛，没了踪影。'>><br><br>
+    <<elseif _clash and !_hunter and $turnCount % 3 is 0>>
+      <<lanSwitch 'The hunter kicks the vampire behind the knee. His leg gives way.' '猎人一脚踹在血族的膝弯上。他一个趔趄。'>><<set $enemyhealth -= 12>><br><br>
     <<elseif $turnCount % 2 is 0>>
-      <<set _protected to !_hunter and (!_elder or $turnCount % 4 is 2) and _vampire.moor.human and $worn.upper.integrity gt 0 and $worn.upper.type.includes('holy')>>
+      <<set _protected to !_hunter and (!_quarry or $turnCount % 4 is 2) and _vampire.moor.human and $worn.upper.integrity gt 0 and $worn.upper.type.includes('holy')>>
       <<if _protected>>
         <<lanSwitch 'He grabs your sleeve. <span class="teal">He lets go with a hiss.</span>' '血族抓住你的袖子，<span class="teal">嘶了一声，急忙松了手。</span>'>>
       <<elseif _hunter and _vampire.active and $turnCount % 4 is 0>>
@@ -63,10 +76,10 @@
       <<else>>
         <<lanSwitch 'He rakes his nails across your cheek.' '他的指甲划过你的脸颊。'>>
       <</if>>
-      <<if !_protected and !maplebirch.get('MoreTransformations').undead.active>><<pain `_hunter || _elder || _ford ? 3 : 2`>><<gpain>><</if>><<stress 4>><<gstress>><br><br>
+      <<if !_protected and !maplebirch.get('MoreTransformations').undead.active>><<pain `_hunter || _quarry || _ford ? 3 : 2`>><<gpain>><</if>><<stress 4>><<gstress>><br><br>
     <</if>>
-    <<if !_hunter and !(_elder and _vampire.active and $turnCount % 3 is 0)>>
-      <<deadwood-reblooms-vampire-regenerate `_elder ? 6 : 4`>>
+    <<if !_hunter and !(_quarry and _vampire.active and $turnCount % 3 is 0)>>
+      <<deadwood-reblooms-vampire-regenerate `_quarry ? 6 : 4`>>
     <</if>>
   <</if>>
 <</if>>
@@ -76,6 +89,7 @@
   <span id="next"><<lanLink ['Next', '继续'] $passage>><</lanLink>></span><<nexttext>>
 <<elseif _escaped or _lost or $enemyhealth lte 0>>
   <<set _won to !_escaped and !_lost>>
+  <<set _mercy to _won and _vampire.active and !_ford and !_clash and !_quarry>>
   <<if _lost>>
     <<set _ward to _vampire.moor.ward>>
     <<if _hunter and _vampire.active>>
@@ -99,7 +113,7 @@
     <<if !$MoreTransformations.vampire.holy_water>>
       <br><<lanSwitch 'The hunter hands you a fresh vial of <span class="gold">holy water</span>.' '猎人递给你一小瓶<span class="gold">圣水</span>。'>>
     <</if>>
-  <<elseif _elder>>
+  <<elseif _quarry>>
     <<deadwood-reblooms-vampire-mercy>><<exit>>
   <<elseif _clash and !_hunter>>
     <<lanSwitch 'The vampire bolts. The hunter retrieves his crossbow.' '血族逃走了。猎人捡起了弩。'>><br>
@@ -113,26 +127,38 @@
       <<lanSwitch '“Thanks.” He runs a thumb over the hole in the stock. “Bloody hell. That was my dad’s.”' '“谢了。”他用拇指摸了摸弩托上的窟窿。“妈的。这可是我爸留下来的。”'>>
     <</if>>
   <<elseif _clash>>
-    <<lanSwitch 'The hunter limps away. The vampire runs his tongue over the gap where a fang used to be.' '猎人一瘸一拐地逃走了。血族用舌头舔了舔缺了颗獠牙的地方。'>>
-    <<if _vampire.moor.hunt>>
-      <br><<lanSwitch 'A hare struggles in a snare at the edge of the hollow. “All yours. I can’t get my teeth into it now.”' '洼地边，一只野兔正蹬着腿，想挣开绳套。“归你了。我这下咬不动了。”'>><br><br>
-      <<lanLink ['Feed on the hare', '吸食兔血'] 'Moor'>>
-        <<clotheson>><<endcombat>><<run _vampire.moor.send('hunt')>><<set $eventskip to 1>>
-      <</lanLink>> | <span class="green"><<if _vampire.moor.territory>>+ <</if>><<lanSwitch '+ Blood' '+ 血液'>></span>
-    <</if>>
+    <<lanSwitch 'The hunter limps away. A trail of trampled heather shows where the vampire fled.' '猎人一瘸一拐地逃走了。血族早已不见踪影，只留下一路踩倒的石楠。'>>
+  <<elseif _mercy>>
+    <<if _hunter>>
+      <<lanSwitch 'The hunter drops his crossbow. He presses one hand to his side and tries to crawl away.' '猎人丢下弩，一手捂着腰，挣扎着往后爬。'>>
+    <<else>>
+      <<lanSwitch 'He falls to his knees. Blood trickles between his bared teeth.' '他跪倒在地，仍冲你龇着牙。血顺着牙缝往下淌。'>>
+    <</if>><br><br>
+    <<set _heart to _hunter ? 'hunter_heart' : 'vampire_heart'>>
+    <<foodstufficon _heart>><<lanLink ['Kill him and take his heart', '杀死他，取走心脏'] 'Moor'>>
+      <<if $combat and $enemyhealth lte 0>>
+        <<tending_give _heart 1>>
+        <<if _hunter>><<run _pursuit?.remember('killed')>><<run _vampire.moor.lose()>><<crimeUp 1000 'assault'>><</if>>
+        <<clotheson>><<endcombat>><<set $eventskip to 1>>
+      <</if>>
+    <</lanLink>><<if _hunter>><<gcrime 'assault'>><</if>>
   <<elseif _hunter>>
     <<lanSwitch 'The hunter drops his crossbow and ducks behind a boulder. You hear him scrambling down the far side.' '猎人扔下弩，躲到巨石后头。你听见他从另一边滑下山坡。'>>
   <<else>>
     <<lanSwitch 'He falls to his knees. You step back. He bolts for the shelter of the rocks, leaving his coat behind.' '他双膝一软，跪倒在地。你刚退开一步，他就钻进了乱石堆，连外套都没拿。'>>
-  <</if>><br><br>
+  <</if>>
+  <<if _ally and (_lost or _escaped)>>
+    <br><<lanSwitch 'You look back up the slope. ' '你回头望向坡顶。'>><span class="red"><<lanSwitch 'You can’t see ' '你找不到'>><<= maplebirch.auto(_ally)>><<lanSwitch ' anywhere.' '了。'>></span>
+  <</if>><br><<if !_mercy>><br><</if>>
   <<if _clash and !_hunter and _won and !_vampire.infected and _vampire.moor.human and !$MoreTransformations.vampire.watch>>
     <<lanSwitch '“Can you spare a night? I need someone to watch the ford. Come up to the farmhouse if you’re interested.”' '“你哪晚有空？我缺个人守渡口。要是愿意，来农舍找我。”'>><br><br>
   <</if>>
   <<if _clash and !_hunter and _won and _vampire.infected>><<deadwood-reblooms-vampire-escort>><</if>>
-  <<lanLink ['Continue', '继续'] 'Moor'>>
+  <<lanLink `_mercy ? ['Let him go', '放他走'] : ['Continue', '继续']` 'Moor'>>
+    <<if _ally and $combat and !_escaped>><<run _pursuit.remember(_won ? 'spared' : _vampire.active ? 'wounded' : 'lost')>><</if>>
     <<if _ford>>
       <<run _vampire.moor.resolve(_won ? 'ford' : 'lost')>>
-    <<elseif _elder>>
+    <<elseif _quarry>>
       <<run _vampire.moor.resolve('lost')>>
     <<elseif _won and (($passage is 'Deadwood Reblooms Vampire Pursuit' and _hunter) or (_clash and !_hunter))>>
       <<run _vampire.moor.lose()>>

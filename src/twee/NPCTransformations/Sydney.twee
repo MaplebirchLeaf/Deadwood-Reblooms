@@ -1,0 +1,28 @@
+:: Deadwood Reblooms Sydney Divine Widgets [widget]
+
+<<widget 'deadwood-reblooms-sydney-divine'>>
+  <<if $passage is 'Temple Sydney Pray' and _salvation>>
+    <<deadwood-reblooms-steadfast>>
+  <<elseif !$eventforced and !_sydneyRomanceConfront and !$sydneyChastityRemoveIntro>>
+    <<if maplebirch.get('MoreTransformations') and ($passage is 'Temple Sydney' or ($passage is 'Library Rental Counter' and _sydney_location is 'library'))>>
+      <<deadwood-reblooms-kin-reunion 'Sydney'>>
+    <</if>>
+    <<set $_forms to maplebirch.get('NPCTransformations')>>
+    <<if $passage is 'Temple Sydney' and maplebirch.get('MoreTransformations')>>
+      <<set $_kinStage to $_forms.kin.stage('Sydney')>>
+      <<set $_treatment to $_forms.kin.treatment.includes($_kinStage) or ['rest','starved','faded'].includes($_kinStage)>>
+    <</if>>
+    <<set $_line to !_kinReunion and !$_treatment and $_forms.sydney.notice()>>
+    <<if $_line>><<= $_line>><br><br><</if>>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-steadfast'>>
+  <<set $_form to maplebirch.get('NPCTransformations')?.sydney.form>>
+  <<if $_form?.type is 'fallen' and $control lt $controlmax and !$combat and !$possessed and !$nextPassage and !$nextPassageCheck and !$eventforced and maplebirch.npc.memory('Sydney').record('deadwood-reblooms:steadfast', undefined, Time.date.midnight.timeStamp)>>
+    <<control `$_form.level * 10`>>
+    <<if $passage is 'Temple Sydney Pray'>>
+      <<lanSwitch 'Sydney loses <<his>> place. You pick up the next line, and this time <<he>> joins in.' '悉尼念着念着停了下来。你接着往下念，这回<<he>>跟上了。'>><<gcontrol>><br><br>
+    <</if>>
+  <</if>>
+<</widget>>

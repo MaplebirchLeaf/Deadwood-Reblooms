@@ -15,15 +15,27 @@ export default class Witness extends Invitations {
   }
 
   public walk(name: string): boolean {
-    return (
-      V.MoreTransformations.vampire.cellar &&
-      !V.moor_hunt &&
-      Time.hour >= 18 &&
-      !pcAreArmsBound('both') &&
-      this.vampire.level >= 5 &&
-      ((this.vampire.fangs && this.vampire.moor.hunt) || this.vampire.moor.elder || this.vampire.moor.pursued) &&
-      this.free(name, 120)
-    );
+    if (name === 'Remy' || !V.MoreTransformations.vampire.cellar || V.moor_hunt || Time.hour < 18 || pcAreArmsBound('both') || this.vampire.level < 5) return false;
+    const { moor } = this.vampire;
+    if (!maplebirch.get('NPCTransformations')?.kin.stage(name)) return ((this.vampire.fangs && moor.hunt) || moor.quarry || moor.pursued) && this.free(name, 120);
+    if (!moor.pair(name, true)) return false;
+    // 晚祷后在长椅上见到本人，出门和狩猎都得赶在回家前结束。
+    if (name === 'Sydney' && V.passage === 'Temple Sydney') {
+      const sydney = maplebirch.get('Romance')?.sydney;
+      return (
+        Time.hour === 21 &&
+        Time.minute <= 50 &&
+        T.sydney_location === 'temple' &&
+        V.sydney_templeWork === 'pray' &&
+        !sydney?.templeStay &&
+        !sydney?.estateVisitActive &&
+        !maplebirch.get('Finance')?.realEstate.outings.overlaps(name, 70)
+      );
+    }
+    if (name === 'Kylar' && V.passage === 'Manor Kylar' && maplebirch.npc.Schedule.get(name).location === 'manor_bedroom') {
+      return Time.hour * 60 + Time.minute + 70 <= 1440 && !maplebirch.get('Finance')?.realEstate.outings.overlaps(name, 70);
+    }
+    return this.free(name, 70);
   }
 
   public see(name: string, scene: Scene): void {

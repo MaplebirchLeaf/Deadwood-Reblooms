@@ -21,7 +21,11 @@
     <</capture>>
     <<exit>>
   <</if>>
-  <<if $_ask isnot 'walk'>>
+  <<if $_ask isnot 'bite' and maplebirch.get('NPCTransformations')>>
+    <<if $_ask is 'kin' or $_ask is 'well'>><<deadwood-reblooms-kin-reunion $_name>><</if>>
+    <<deadwood-reblooms-kin-link $_name>>
+  <</if>>
+  <<if $_ask is 'ask' or $_ask is 'bite'>>
     <<capture $_name $_donors>>
       <<socialiseicon 'ask'>><<lanLink `$_ask === 'bite' ? ['Ask about the bite', '问起咬伤的事'] : ['Ask for a little blood', '问能不能喝点血']` 'Deadwood Reblooms Vampire Request'>>
         <<run $_donors.ask($_name)>>
@@ -29,9 +33,9 @@
       <</lanLink>><br>
     <</capture>>
   <</if>>
-  <<if $_ask is 'walk' or ($_ask is 'ask' and $_witness.walk($_name))>>
+  <<if !_kinReunion and ($_ask is 'walk' or (['ask','kin'].includes($_ask) and $_witness.walk($_name)))>>
     <<capture $_name>>
-      <<mooricon>><<lanLink ['Go for a walk together on the moor (1:00)', '一起去荒原散步 (1:00)'] 'Deadwood Reblooms Vampire Walk'>>
+      <<mooricon>><<lanLink `$_ask === 'kin' ? ['Go hunting together on the moor (1:00)', '一起去荒原狩猎 (1:00)'] : ['Go for a walk together on the moor (1:00)', '一起去荒原散步 (1:00)']` 'Deadwood Reblooms Vampire Walk'>>
         <<endevent>><<set $moor to 30, $moormove to 'normal', $outside to 1, $location to 'moor'>>
         <<pass 60>><<npc $_name>><<person1>>
       <</lanLink>><br>
@@ -57,7 +61,15 @@
     <<if _sydneyStatus.includes('corrupt')>><<set _reply to 'corrupt'>><</if>>
   <</if>>
   <<if _reply is 'offer'>>
-    <<set _offerLine to 'offer_' + maplebirch.npc.memory(_donor).recall('deadwood-reblooms:witness-talk')?.id>>
+    <<set _seen to maplebirch.npc.memory(_donor).recall('deadwood-reblooms:witness-talk')?.id>>
+    <<set _offerLine to _seen and _lines['offer_' + _seen]>>
+  <</if>>
+  <<if _reply is 'offer' and !_seen>>
+    <<if $speech_attitude is 'meek'>>
+      <<lanSwitch '“Would you mind if I had a little? Just a sip.”' '“能让我喝一点吗？一小口就好。”'>><br>
+    <<elseif $speech_attitude is 'bratty'>>
+      <<lanSwitch '“I’m thirsty.” You tap your fang. “Got anything for that?”' '“我渴了。”你点点自己的尖牙。“有喝的吗？”'>><br>
+    <</if>>
   <</if>>
   <<if _reply is 'fed'>>
     <<if _lines.repeat and _visits.at(-2)?.data is 'again'>><<set _reply to 'repeat'>><</if>>
@@ -68,7 +80,7 @@
   <<if _reply is 'decline'>>
     <<lanSwitch 'You shake your head. Whitney shrugs.' '你摇摇头。惠特尼耸了耸肩。'>>
   <<else>>
-    <<set _line to _lines[_offerLine] ?? _lines[_reply]>>
+    <<set _line to _offerLine or _lines[_reply]>>
     <<= lanSwitch(_line[0], _line[1])>>
   <</if>><br><br>
   <<set _offer to ['offer','again','corrupt'].includes(_reply) and _vampire.blood lt 750>>

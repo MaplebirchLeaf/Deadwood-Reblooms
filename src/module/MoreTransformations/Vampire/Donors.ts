@@ -89,15 +89,24 @@ export default class Donors {
       return;
     const npc = C.npc[name];
     if (!Invitations.available(name) || V.ivoryWraith.mimic.npc === name || !this.present(name)) return;
-    const last = maplebirch.npc.memory(name).recall(blood);
+    const memory = maplebirch.npc.memory(name);
+    const last = memory.recall(blood);
     if (last?.data === 'bitten' || last?.data === 'defensive') return 'bite';
     if (this.vampire.witness.pending(name)) return 'talk';
-    if (npc.love < (name === 'Whitney' ? 15 : 35)) return;
+    const kin = maplebirch.get('NPCTransformations')?.kin;
+    if (kin?.stage(name)) return 'kin';
+    // 治愈后的休养期沿用供血间隔，家中见面仍可提起近况。
+    if (kin?.lines.names.includes(name)) {
+      const lastDose = memory.recall('deadwood-reblooms:kin');
+      if (lastDose && (lastDose.data === 'cured' || lastDose.data === 'averted') && Time.date.timeStamp - lastDose.at < 3 * day) return V.passage === home ? 'well' : undefined;
+    }
+    if (npc.love < 35) return;
     if (this.vampire.fangs && this.vampire.blood < 750 && !(last && (Time.date.timeStamp - last.at < day || this.drained(name)))) return 'ask';
     if (this.vampire.witness.walk(name)) return 'walk';
+    if (kin?.familiar(name)) return 'kin';
   }
 
-  private willing(name: string): boolean {
+  public willing(name: string): boolean {
     const npc = C.npc[name];
     const lover = isLoveInterest(name);
     const court = maplebirch.get('Romance')?.courtship;
@@ -107,7 +116,7 @@ export default class Donors {
       case 'Sydney':
         return npc.love >= (lover && V.sydneyromance === 1 ? 70 : 100);
       case 'Whitney':
-        return lover && npc.love >= 25;
+        return lover && npc.love >= 45;
       case 'Kylar':
         return npc.love >= (V.kylar.romance ? 50 : 75);
       case 'Wren':
@@ -143,7 +152,14 @@ export default class Donors {
   public drink(name: string, excess = false): boolean {
     const memory = maplebirch.npc.memory(name);
     const last = memory.recall(blood);
-    if (!this.vampire.fangs || this.vampire.blood >= 750 || (last?.data !== 'offer' && last?.data !== 'again') || last.at !== Time.date.timeStamp) return false;
+    if (
+      maplebirch.get('NPCTransformations')?.kin.stage(name) ||
+      !this.vampire.fangs ||
+      this.vampire.blood >= 750 ||
+      (last?.data !== 'offer' && last?.data !== 'again') ||
+      last.at !== Time.date.timeStamp
+    )
+      return false;
     if (excess) {
       if (!this.thirsty || !this.bitten(name)) return false;
     } else if (!memory.record(blood, 'fed', Time.date.midnight.timeStamp)) return false;

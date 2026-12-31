@@ -28,11 +28,10 @@ export default class Bottles {
     return this.free && this.forms.vampire.blood < 1000 && !V.dancing && this.forms.vampire.uncovered;
   }
 
-  public drink(): void {
-    if (!this.drinkable || !this.inventory.stock) return;
-    this.inventory.stock--;
-    // 只有亲自猎食才积累转化进度。
-    this.forms.vampire.blood += 300;
+  public consume(key: string): void {
+    const vampire = this.forms.vampire;
+    const amount = vampire.config.supplies[key];
+    if (this.drinkable && amount > 0 && maplebirch.tool.patch.foodstuff.consume(key)) vampire.blood += amount;
   }
 
   public get open(): boolean {
@@ -50,16 +49,16 @@ export default class Bottles {
     return this.free && stage >= 7 && workday.pigsOut === 2 && workday.pigsFed >= 6 && !workday.pigsPanicking && !workday.pig.monster;
   }
 
-  public available(source: 'hospital' | 'farm'): boolean {
-    if (this.inventory.stock >= 3 || this.inventory[source] === this.forms.day) return false;
+  public available(source: 'hospital' | 'farm' | 'cellar'): boolean {
+    if (V.foodstuff.bottled_blood.amount >= 3 || this.inventory[source === 'farm' ? 'farm' : 'hospital'] === this.forms.day) return false;
     if (source === 'farm') return this.sty && (maplebirch.get('Countryside')?.inventory.available('apple') ?? V.foodstuff.apple.amount) > 0;
-    return this.open && V.money >= this.price;
+    return (source === 'cellar' ? this.free && V.passage === 'Deadwood Reblooms Vampire Cellar' : this.open) && V.money >= this.price;
   }
 
-  public collect(source: 'hospital' | 'farm'): boolean {
+  public collect(source: 'hospital' | 'farm' | 'cellar'): boolean {
     if (!this.available(source)) return false;
-    this.inventory[source] = this.forms.day;
-    this.inventory.stock++;
+    this.inventory[source === 'farm' ? 'farm' : 'hospital'] = this.forms.day;
+    V.foodstuff.bottled_blood.amount++;
     return true;
   }
 }

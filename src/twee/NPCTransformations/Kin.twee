@@ -1,0 +1,97 @@
+:: Deadwood Reblooms Blood Companion Widgets [widget]
+
+<<widget 'deadwood-reblooms-kin-reunion'>>
+  <<if !_kinReunion and $NPCList[0]?.fullDescription is _args[0]>>
+    <<set _kinReunion to maplebirch.get('NPCTransformations').kin.daily.meet(_args[0])>>
+    <<if _kinReunion>><<= _kinReunion>><br><br><</if>>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-kin-link'>>
+  <<set $_kin to maplebirch.get('NPCTransformations').kin, $_who to _args[0]>>
+  <<set $_stage to $_kin.stage($_who)>>
+  <<if $_stage or $_kin.familiar($_who)>>
+    <<set $_request to !_kinReunion and $_stage and $_kin.daily.ask($_who, $_stage)>>
+    <<if $_request>><<= $_request>><br><br><</if>>
+    <<capture $_who>>
+      <<socialiseicon 'ask'>><<lanLink `$_request ? ['Answer', '回应'] : $_kin.treatment.includes($_stage) ? ['Ask about the remedy','问起蒜剂'] : $_stage ? ['Ask how things are going', '问问身体怎么样了'] : ['Talk about becoming a vampire', '谈谈成为血族的事']` 'Deadwood Reblooms Blood Companion'>>
+        <<if $NPCList[0]?.fullDescription isnot $_who>><<npc $_who>><<person1>><</if>>
+        <<set $phase to 1>>
+      <</lanLink>><br>
+    <</capture>>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-kin-daylight'>>
+  <<if $passage is "Robin's Lemonade Help" and (Time.hour gte 17 or $robin.hurt.daysLeft or $NPCList[0]?.fullDescription isnot 'Robin' or (!maplebirch.get('Romance') and !maplebirch.get('DeadwoodReblooms').link("Robin's Lemonade Help")))>><<exit>><</if>>
+  <<set $_who to $passage is 'Kylar Walk In The Park 2' ? 'Kylar' : $passage is "Robin's Lemonade Help" ? 'Robin' : 'Sydney'>>
+  <<set $_line to maplebirch.get('NPCTransformations').kin.daily.work($_who)>>
+  <<if $_line>><<= $_line>><br><br><</if>>
+<</widget>>
+
+:: Deadwood Reblooms Blood Companion
+<<effects>>
+<<if $nextPassage or $nextPassageCheck>>
+  <span id="next"><<lanLink ['Next', '继续'] $passage>><</lanLink>></span><<nexttext>><<exit>>
+<</if>>
+<<set _who to $NPCList[0]?.fullDescription, _kin to maplebirch.get('NPCTransformations')?.kin, _blood to maplebirch.get('MoreTransformations')?.vampire>>
+<<set _home to $location is 'deadwood_reblooms_home'>>
+<<set _back to _home ? (maplebirch.get('Finance') ? 'Deadwood Reblooms Property Home' : 'High Street') : { Robin:'Robin Options', Sydney:'Temple Sydney', Kylar:'Manor Kylar' }[_who]>>
+<<if _blood and _kin and _kin.lines.names.includes(_who) and C.npc[_who].state is 'active' and $ivoryWraith.mimic.npc isnot _who>>
+  <<person1>>
+  <<set _stage to _kin.stage(_who)>>
+  <<if $phase isnot 1>>
+    <<set _reply to $phase>>
+  <<elseif _stage>>
+    <<set _reply to _stage>>
+  <<elseif _kin.familiar(_who)>>
+    <<lanSwitch 'You explain what it would mean to drink your blood. The thirst, the sunlight. “Do you still want to try?”' '你告诉<<him>>，喝了你的血以后会有多渴，阳光会有多烫。“你还想试试吗？”'>><br><br>
+    <<set _reply to _kin.answer(_who)>>
+  <</if>>
+  <<if _reply>>
+    <<= _kin.daily.line(_who, _reply)>><br><br>
+  <</if>>
+  <<if $phase is 1 and ['agree','promise'].includes(_reply)>>
+    <<if !_blood.fangs or _blood.blood lt _kin.cost>>
+      <span class="red"><<lanSwitch 'You can’t offer blood right now.' '你现在没法供血。'>></span><br><br>
+    <<else>>
+      <<set _offer to true>>
+      <<lanLink ['Offer your blood (0:05)', '给一点自己的血 (0:05)'] $passage>>
+        <<if _kin.act(_who,'share')>><<pass 5>><</if>>
+      <</lanLink>> | <span class="red"><<lanSwitch '− Blood' '− 血液'>></span><br>
+    <</if>>
+  <<elseif $phase is 1 and _stage>>
+    <<if ['eyes','hungry','starved','faded'].includes(_stage)>>
+      <<if _stage isnot 'faded' and _blood.active and _blood.blood gte _kin.sip and _kin.exchange(_who)>>
+        <<lanLink ['Offer your wrist (0:05)', '伸出手腕 (0:05)'] $passage>>
+          <<if _kin.act(_who,'give')>>
+            <<if $phase is 'hurt' and !maplebirch.get('MoreTransformations').undead.active>><<pain 3>><</if>>
+            <<pass 5>>
+          <</if>>
+        <</lanLink>> | <span class="red"><<lanSwitch '− Blood' '− 血液'>></span><<if _stage is 'starved' and !maplebirch.get('MoreTransformations').undead.active>><<gpain>><</if>><br>
+      <</if>>
+      <<if $foodstuff.bottled_blood.amount gt 0>>
+        <<foodstufficon 'bottled_blood'>><<lanLink ['Offer a bottle of blood (0:05)', '递一瓶血 (0:05)'] $passage>>
+          <<if _kin.act(_who,'bottle')>><<pass 5>><</if>>
+        <</lanLink>><br>
+      <</if>>
+    <<elseif _stage is 'fangs' and _blood.fangs and _blood.blood lt 750 and !_blood.donors.drained(_who) and _kin.exchange(_who)>>
+      <<lanLink ['Ask for a sip (0:05)', '问能不能喝一口 (0:05)'] $passage>>
+        <<if _kin.act(_who,'drink')>><<pass 5>><</if>>
+      <</lanLink>> | <span class="green"><<lanSwitch '+ Blood' '+ 血液'>></span><br>
+    <<elseif _stage is 'waiting'>>
+      <<lanLink ['Sit together (0:05)', '陪一会儿 (0:05)'] $passage>><<pass 5>><</lanLink>><br>
+    <</if>>
+    <<if _stage is 'rest'>>
+      <span class="blue"><<lanSwitch 'Allow a day between doses.' '两剂药之间要隔一天。'>></span><br>
+    <<elseif _kin.garlic gt 0>>
+      <<foodstufficon 'garlic_bulb'>><<lanLink ['Offer the garlic remedy (0:15)', '递上蒜剂 (0:15)'] $passage>>
+        <<if _kin.act(_who,'remedy')>><<pass 15>><</if>>
+      <</lanLink>><br>
+    <<elseif _stage is 'faded' or _kin.treatment.includes(_stage)>>
+      <<foodstufficon 'garlic_bulb'>><span class="blue"><<lanSwitch 'You need a bulb of garlic.' '还缺一头大蒜。'>></span><br>
+    <</if>>
+  <</if>>
+<</if>>
+<<if $phase is 1 and (_stage or _offer)>><br><</if>>
+<<lanLink `V.phase === 1 && (['hungry','starved','faded'].includes(_stage) || _kin?.treatment.includes(_stage)) ? ['Not now','晚点再说'] : _offer ? ['Change your mind','算了'] : ['Next','继续']` `_back || 'Bedroom'`>><<set $phase to 1>><<if _home>><<endevent>><</if>><</lanLink>>

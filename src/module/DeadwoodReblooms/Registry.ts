@@ -7,6 +7,7 @@ import LifeSimulation from '@/assets/LifeSimulation/registry.yaml';
 import Romance from '@/assets/Romance/registry.yaml';
 import Temple from '@/assets/Temple/registry.yaml';
 import MoreTransformations from '@/assets/MoreTransformations/registry.yaml';
+import NPCTransformations from '@/assets/NPCTransformations/registry.yaml';
 import Countryside from '@/assets/Countryside/registry.yaml';
 import Equipment from '@/assets/Equipment/registry.yaml';
 import BirdTower from '@/assets/BirdTower/registry.yaml';
@@ -23,6 +24,7 @@ const modules = {
   Romance,
   Temple,
   MoreTransformations,
+  NPCTransformations,
   Countryside,
   Equipment,
   BirdTower,

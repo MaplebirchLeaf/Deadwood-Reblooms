@@ -14,9 +14,12 @@
 
 <<widget 'deadwood-reblooms-vampire-path'>>
   <<set $_moor to maplebirch.get('MoreTransformations').vampire.moor>>
+  <<if Weather.solarEclipse and !Weather.isOvercast and maplebirch.get('MoreTransformations').vampire.level gte 2>>
+    <span class="teal"><<lanSwitch 'The sun has gone dark. You can take your hand away from your face.' '日蚀遮住了阳光。你放下挡在脸前的手。'>></span><br><br>
+  <</if>>
   <<if $_moor.pursued>>
     <<lanLink ['Face the hunter', '去见猎人'] 'Deadwood Reblooms Vampire Patrol'>><</lanLink>> | <span class="red"><<lanSwitch 'He’s watching the farmhouse.' '他正守着农舍。'>></span><br>
-    <<if $_moor.elder>>
+    <<if $_moor.quarry>>
       <<lanLink ['Follow the scent into the cutting', '循着血腥味下到泥炭坑'] 'Deadwood Reblooms Vampire Quarry'>><</lanLink>> | <span class="purple"><<lanSwitch 'Scent of Blood' '嗅血'>></span><br>
     <</if>><br>
   <<else>>
@@ -78,23 +81,21 @@
       <<deadwood-reblooms-note 'I can ask for holy water at the temple by day.' '白天可以去神殿讨一瓶圣水。'>>
     <</if>>
   <</if>>
-  <<if $_v?.active and $MoreTransformations.vampire.bottles.stock>>
-    <li id="deadwood-reblooms-blood-stock"><<deadwood-reblooms-vampire-bottle>></li>
+  <<if $_v?.active>>
+    <li id="deadwood-reblooms-blood-stock"><<deadwood-reblooms-vampire-supplies>></li>
   <</if>>
   <<if $_v?.moor.pursued>>
     <<deadwood-reblooms-note 'A hunter is watching the farmhouse. I can lie low for a few days or face him on the moor.' '猎人守在农舍附近。我可以躲上几天，也可以去荒原上跟他交手。'>>
   <<elseif $_v?.active and $_v.moor.safe>>
     <<deadwood-reblooms-note 'The peat cutter put in a word for me. The hunter’s agreed to leave me alone for a couple of days.' '挖泥炭的工人替我说了情。猎人答应这两天放我一马。'>>
   <</if>>
-  <<if $_v?.active and !$MoreTransformations.vampire.bottles.stock>>
-    <<deadwood-reblooms-note 'The hospital blood bank opens on weekdays, 9:00–17:00.' '医院献血站在工作日 9:00 至 17:00 开放。'>>
-    <<if $alexFarm.stage gte 7>><<deadwood-reblooms-note 'Take an apple to the sty once the pigs have been fed and brought in.' '等猪群吃饱回窝，带个苹果去取血。'>><</if>>
-  <</if>>
   <<if $_v?.infected>>
     <<deadwood-reblooms-note 'The bite hasn’t closed. A hunter shelters in the derelict farmhouse on the moor by day.' '咬伤的地方迟迟不见好。白天有个猎人在荒原的废弃农舍里歇脚。'>>
   <<elseif $_v?.active and $MoreTransformations.vampire.cellar>>
     <<if $_v.level is 5>>
       <<deadwood-reblooms-note 'The count visits the old icehouse across the field from the farmhouse every blood moon.' '每逢血月，伯爵会去农舍对面那片田尽头的旧冰窖。'>>
+    <<elseif $_v.level is 4>>
+      <<deadwood-reblooms-note `'The trough in the icehouse takes ' + $_v.config.hearts + ' vampire hearts. Other vampires hunt near the farmhouse at night.'` `'旧冰窖的石槽里要放' + $_v.config.hearts + '颗血族之心。夜里，别的血族也会来农舍附近觅食。'`>>
     <<elseif $_v.ready>>
       <<deadwood-reblooms-note 'Drink your fill before returning to the old icehouse across the field at night.' '喝足了血，等天黑再去田那头的旧冰窖。'>>
     <<elseif $_v.level lt 5>>
@@ -132,19 +133,20 @@
 
 :: Deadwood Reblooms Vampire Farmhouse
 <<deadwood-reblooms-vampire-scene 0>><<if !_vampire>><<exit>><</if>>
-<<if _vampire.infected and (Weather.dayState isnot 'night' or ['Deadwood Reblooms Vampire Bite', 'Deadwood Reblooms Vampire Patrol', 'Deadwood Reblooms Vampire Crossfire'].includes($passagePrev))>>
+<<if $phase is 'draught'>>
+  <<set $phase to 0>>
+  <<lanSwitch 'You cough up a mouthful of black blood. The hunter hands you a rag. <span class="green">The bite has closed.</span>' '你咳出一口黑血。猎人递给你一块布。<span class="green">伤口已经合上了。</span>'>><br><br>
+<<elseif _vampire.infected and (Weather.dayState isnot 'night' or ['Deadwood Reblooms Vampire Bite', 'Deadwood Reblooms Vampire Patrol', 'Deadwood Reblooms Vampire Crossfire'].includes($passagePrev))>>
   <<lanSwitch 'The hunter tilts your chin towards the lamp. “Still bleeding? Good. I can do something about that.” He uncorks a small bottle. “Drink up.”' '猎人抬起你的下巴，借着灯光看了看。“还在流血？那就来得及。”他拔掉小瓶的塞子。“喝了吧。”'>>
   <br><br>
   <<lanSwitch '“Some swear by bread and red wine. Body and blood, you know. My brother tried it. I had to stake him myself.”' '“也有人信面包配红酒那一套。神的肉，神的血。我弟弟就试过。”他瞥了眼墙边的木桩。“最后还是我亲自动的手。”'>><br><br>
-  <<linkreplace `lanSwitch('Drink the draught (0:05)', '喝下药水 (0:05)')`>>
-    <<run _vampire.cure()>><<pass 5>>
-    <<lanSwitch 'You cough up a mouthful of black blood. The hunter hands you a rag. <span class="green">The bite has closed.</span>' '你咳出一口黑血。猎人递给你一块布。<span class="green">伤口已经合上了。</span>'>>
-    <<run updateMoment()>>
-  <</linkreplace>><br><br>
+  <<lanLink ['Drink the draught (0:05)', '喝下药水 (0:05)'] $passage>>
+    <<if _vampire.infected>><<run _vampire.cure()>><<set $phase to 'draught'>><<pass 5>><</if>>
+  <</lanLink>><br><br>
 <<elseif _vampire.active>>
   <<if _vampire.moor.safe and ['Deadwood Reblooms Vampire Quarry','Deadwood Reblooms Vampire Skirmish'].includes($passagePrev)>>
     <<if $passagePrev is 'Deadwood Reblooms Vampire Quarry'>>
-      <<lanSwitch 'You keep the vampire talking. By the time he notices the torn shirt under his boot, your thrall has the man halfway to the farmhouse.' '你缠着那血族问起了伯爵的旧事。等他发觉脚底下只剩块破布，血仆已经带着工人走出老远了。'>>
+      <<lanSwitch 'You kick a clod of peat into the vampire’s face. He bounds after you. By the time you double back, your thrall has dragged the man clear.' '你一脚把泥炭踢到血族脸上。他扑过来，追着你跑出好远。等你绕回来，血仆已经把人拖出了泥坑。'>>
     <<else>>
       <<lanSwitch 'You toss the broken handle aside. The man leans on you all the way up the hill. At the gate a hunter raises his crossbow.' '你丢下断木，搀着工人上了坡。到了院门口，一个猎人端起了弩。'>>
     <</if>><br><br>
@@ -172,11 +174,11 @@
   <<else>>
     <<lanSwitch '“Your pick.” The hunter offers you a mug of tea. “I’ll take the other end. Whistle if you need me.”' '“今晚你挑地方。”猎人给你递了杯茶。“另一头归我。要我搭把手就吹声口哨。”'>>
   <</if>><br><br>
-  <<icon 'more-transformations/hunter.png'>><<lanLink ['Guard the ford (0:10)', '去守渡口 (0:10)'] 'Deadwood Reblooms Vampire Ford'>><<bird_pass 10>><</lanLink>><br>
+  <<walkicon>><<lanLink ['Guard the ford (0:10)', '去守渡口 (0:10)'] 'Deadwood Reblooms Vampire Ford'>><<bird_pass 10>><</lanLink>><br>
   <<mooricon>><<lanLink ['Search the peat cutting', '搜寻泥炭坑'] 'Deadwood Reblooms Vampire Quarry'>><</lanLink>><br><br>
 <<elseif _vampire.moor.patrol>>
   <<lanSwitch 'The hunter taps on the window with a <span class="gold">silver-tipped bolt</span>. “Know the old peat cutting? A fellow went down there this morning. His dog’s just come back without him.”' '猎人用一支<span class="gold">镀银弩箭</span>敲了敲窗户。“知道老泥炭坑在哪儿吗？今早有人下去了。刚才他家的狗自己跑回来了。”'>><br><br>
-  <<icon 'more-transformations/hunter.png'>><<lanLink ['Join the search', '跟猎人去泥炭坑'] 'Deadwood Reblooms Vampire Quarry'>><</lanLink>><br>
+  <<mooricon>><<lanLink ['Join the search', '跟猎人去泥炭坑'] 'Deadwood Reblooms Vampire Quarry'>><</lanLink>><br>
   <<lanLink ['Search the yard alone', '独自去院子里找'] 'Deadwood Reblooms Vampire Approach'>><</lanLink>><br><br>
 <<elseif Weather.dayState is 'night'>>
   <<lanSwitch 'A lamp burns on the table. The hunter has gone out for the night.' '桌上点着一盏灯。猎人出门了。'>>
@@ -193,7 +195,7 @@
 :: Deadwood Reblooms Vampire Approach
 <<deadwood-reblooms-vampire-scene 1>><<if !_vampire>><<exit>><</if>>
 <<if _vampire.active>>
-  <<lanSwitch 'A man is washing blood off his hands in a puddle. He looks you over, then goes back to scrubbing his cuffs. “Try the next hill. I’ve already been over this one.”' '一个男人正蹲在水洼边洗手上的血。他打量了你一眼，又低头搓起了袖口。“去那边的山头吧。这儿我找过了。”'>><br><br>
+  <<lanSwitch 'A vampire crouches over a dead ewe. He bares his teeth at you and drags the carcass further into the reeds.' '一个血族蹲在一头死羊旁。他朝你龇了龇牙，叼住羊脖子往芦苇深处拖。'>><br><br>
   <<if _vampire.level is 6 and !$MoreTransformations.vampire.thrall>>
     <<lanLink ['Enslave (0:05)', '奴役 (0:05)'] 'Deadwood Reblooms Vampire Cellar'>><<set $MoreTransformations.vampire.thrall to true, $MoreTransformations.vampire.cellar to true>><<bird_pass 5>><</lanLink>><br>
   <</if>>

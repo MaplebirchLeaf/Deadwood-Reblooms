@@ -13,7 +13,7 @@ export interface VampireState {
   cellar: boolean;
   hunt: number;
   thrall: boolean;
-  bottles: { stock: number; farm: number; hospital: number };
+  bottles: { farm: number; hospital: number };
   holy_water: boolean;
   trail: number;
   watch: 'invited' | 'partner' | null;
@@ -22,6 +22,8 @@ export interface VampireState {
 
 interface Rules {
   incubation: number;
+  hearts: number;
+  supplies: Record<string, number>;
   communion: number[];
   drain: number[];
   hunt: Record<'field' | 'scent' | 'territory', number>;
@@ -76,7 +78,7 @@ export default class Vampire {
   }
 
   public get burning(): boolean {
-    return this.level >= 2 && Blood.sun(Time.date) > 0;
+    return this.level >= 2 && Blood.sun() > 0;
   }
 
   public bite(): void {
@@ -116,13 +118,14 @@ export default class Vampire {
   }
 
   public get ritual(): boolean {
-    return this.ready && this.blood >= 750 && Weather.dayState === 'night';
+    return this.ready && this.blood >= 750 && Weather.dayState === 'night' && (this.level === 3 || V.foodstuff.vampire_heart.amount >= this.config.hearts);
   }
 
-  public rise(): void {
-    if (!this.ritual) return;
+  public rise(): boolean {
+    if (!this.ritual || (this.level === 4 && !maplebirch.tool.patch.foodstuff.consume('vampire_heart', this.config.hearts))) return false;
     this.blood -= 250;
     this.change(this.level + 1);
+    return true;
   }
 
   public victory(): void {

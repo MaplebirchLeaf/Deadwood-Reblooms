@@ -8,28 +8,30 @@
 <<elseif _vampire.active>>
   <<if _vampire.level is 6>>
     <<if _cellar.thrall>>
-      <<lanSwitch 'Your thrall lays a single place at the head of the table. The count’s chair is yours now.' '血仆只在主位摆了一套餐具。伯爵的椅子如今归你了。'>>
+      <<lanSwitch 'Your thrall flinches as you enter. At a word from you he lets go of the door and stands aside.' '血仆一见你就想往外钻。你叫他站住。他松开门把手，退到一旁。'>>
     <<elseif $passagePrev is 'Deadwood Reblooms Vampire Duel'>>
-      <<lanSwitch 'A vampire kneels among the broken glasses. “My lord.” He hesitates. “Shall I lay a place for one?”' '一个血族跪在满地的碎玻璃里。“领主大人。”他迟疑了一下。“往后就摆一套餐具了？”'>>
+      <<lanSwitch 'Glass crunches behind you. A vampire has crept up to the table to lick the blood off the floor. He freezes when you turn.' '身后传来一声脆响。有个血族正趴在桌底下舔地上的血。你一回头，他就不动了。'>>
     <<else>>
-      <<lanSwitch 'A vampire stands beside the empty chair. “Do I answer to you now?”' '一个血族站在空椅子旁。“往后我听您的？”'>>
+      <<lanSwitch 'Something stirs under the table. A pair of red eyes follows you all the way to the count’s chair.' '桌布底下动了一下。一双红眼睛盯着你，直到你走到伯爵的椅子旁。'>>
     <</if>>
   <<elseif _vampire.level is 5>>
     <<if Time.isBloodMoon()>>
       <<lanSwitch 'You smell fresh blood. Through a gap in the boards you see a man pouring a second glass. <span class="red">The count is expecting company.</span>' '一股新鲜的血腥味钻进鼻子。你透过木板的缝隙往里看。一个男人正在斟第二杯。<span class="red">伯爵在等客人。</span>'>>
     <<else>>
-      <<lanSwitch 'Two places have been laid. “The count dines here every blood moon,” says the man at the door. “Are you his guest?”' '桌上摆了两套餐具。“每逢血月，伯爵都在这里用餐。”门口的男人问道，“您是他请来的客人吗？”'>>
+      <<lanSwitch 'Dust has settled in both glasses. A <span class="red">blood moon</span> is carved into the back of the chair at the head of the table.' '两只酒杯里都落了灰。主位的椅背上刻着一轮<span class="red">血月</span>。'>>
     <</if>>
-  <<elseif _vampire.ready and _vampire.level is 4>>
-    <<lanSwitch 'The trough is dry. You trace a narrow groove in the stone to a hole in the wall. Something on the other side sniffs at your fingers.' '石槽干了。你顺着槽底的一道细沟摸到墙上的小洞。墙那头有什么东西凑上来，嗅了嗅你的手指。'>>
+  <<elseif _vampire.level is 4>>
+    <<lanSwitch 'There are three hollows in the stone trough. Each is just the right size for a <span class="gold">vampire heart</span>.' '石槽底下凿了三个凹坑，每个刚好能放下一颗<span class="gold">血族之心</span>。'>>
+  <<elseif _vampire.level is 4 and !_vampire.ready>>
+    <<lanSwitch 'You have enough hearts. You still need to feed on fresh blood.' '血族之心够了。你还得吸食鲜血才能进阶。'>><br>
   <<elseif _vampire.ready>>
     <<lanSwitch 'A stone trough stands beneath a slit in the wall. Old blood cakes the rim. As you run a finger along it, the veins in your wrist swell.' '墙缝下有个石槽，边沿结着厚厚的血痂。你用手指一摸，腕上的青筋便鼓了起来。'>>
   <<else>>
     <<lanSwitch 'Hooks hang from the beams. A skinned rabbit swings gently in the draught from the fields.' '横梁上挂着几只铁钩。田野里的风从气窗吹进来，一只剥了皮的兔子在钩子上轻轻晃动。'>>
   <</if>>
-  <<set _pigBlood to _vampire.bottles.drinkable and $money gte 1500>>
+  <<set _bottles to _vampire.bottles, _pigBlood to _bottles.available('cellar')>>
   <<if _pigBlood>>
-    <br><<lanSwitch 'A crate by the door bears the butcher’s stamp. “Pig’s blood. Leave payment in the tin.”' '门边的木箱上印着肉铺的戳。“猪血，钱放铁罐里。”'>>
+    <br><<lanSwitch 'A crate by the door bears the butcher’s stamp. A note is nailed to the lid. “Pig’s blood. Money in the tin.”' '门边的木箱上印着肉铺的戳。箱盖上钉着张纸条。“猪血，钱放铁罐里。”'>>
   <</if>>
   <br><br>
   <<if _vampire.level is 6 and !_cellar.thrall>>
@@ -37,13 +39,19 @@
   <<elseif _vampire.level is 5 and Time.isBloodMoon()>>
     <<lanLink ['Join the count', '入席'] 'Deadwood Reblooms Vampire Challenge'>><</lanLink>><br>
   <<elseif _vampire.ritual>>
-    <<lanLink `_vampire.level is 3 ? ['Let your blood flow into the trough (0:15)', '往石槽里放血 (0:15)'] : ['Let your blood run down the groove (0:15)', '让血顺着细沟流过去 (0:15)']` $passage>>
-      <<run _vampire.rise()>><<pass 15>>
+    <<if _vampire.level is 4>><<foodstufficon 'vampire_heart'>><</if>><<lanLink `_vampire.level is 3 ? ['Let your blood flow into the trough (0:15)', '往石槽里放血 (0:15)'] : ['Offer ' + _vampire.config.hearts + ' hearts and your blood (0:15)', '献上' + _vampire.config.hearts + '颗心和自己的血 (0:15)']` $passage>>
+      <<if _vampire.rise()>><<pass 15>><</if>>
     <</lanLink>> | <span class="red"><<lanSwitch '− Blood' '− 血液'>></span><br>
+  <<elseif _vampire.level is 4 and $foodstuff.vampire_heart.amount lt _vampire.config.hearts>>
+    <<foodstufficon 'vampire_heart'>><<lanSwitch 'Vampire hearts' '血族之心'>> <span class="gold"><<= $foodstuff.vampire_heart.amount>> / <<= _vampire.config.hearts>></span><br>
+  <<elseif _vampire.level is 4 and !_vampire.ready>>
+    <<lanSwitch 'You have enough hearts. You still need to feed on fresh blood.' '血族之心够了。你还得吸食鲜血才能进阶。'>><br>
   <<elseif _vampire.ready>>
     <span class="purple"><<lanSwitch 'You’ll need a bellyful of blood and the cover of night.' '你得喝足鲜血，等到天黑。'>></span><br>
   <</if>>
-  <<if _vampire.moor.elder>>
+  <<if _vampire.level is 4 and Weather.dayState is 'night'>>
+    <<mooricon>><<lanLink ['Look for other vampires (0:10)', '寻找其他血族 (0:10)'] 'Deadwood Reblooms Vampire Approach'>><<set $outside to 1>><<bird_pass 10>><</lanLink>><br>
+  <<elseif _vampire.moor.quarry>>
     <<lanLink ['Investigate the peat cutting', '去泥炭坑看看'] 'Deadwood Reblooms Vampire Quarry'>><</lanLink>> | <span class="purple"><<lanSwitch 'Scent of Blood' '嗅血'>></span><br>
   <</if>>
   <<if _vampire.moor.hunt>>
@@ -59,9 +67,9 @@
     <</if>> | <span class="green"><<if _vampire.moor.territory>>+ <</if>><<lanSwitch '+ Blood' '+ 血液'>></span><br>
   <</if>>
   <<if _pigBlood>>
-    <<icon 'more-transformations/blood-bottle.png'>><<lanLink ['Buy a bottle of pig’s blood (0:05)', '买瓶猪血喝 (0:05)'] $passage>>
-      <<money -1500>><<set _vampire.blood += 300>><<pass 5>>
-    <</lanLink>> - <span class="gold">£15</span> | <span class="green"><<lanSwitch '++ Blood' '++ 血液'>></span><br>
+    <<foodstufficon 'bottled_blood'>><<lanLink ['Buy a bottle of pig’s blood (0:05)', '买一瓶猪血 (0:05)'] $passage>>
+      <<if _bottles.collect('cellar')>><<money `-_bottles.cost` 'bribe' `{cashOnly:true}`>><<pass 5>><</if>>
+    <</lanLink>> - <<printmoney _bottles.price>><br>
   <</if>>
   <br>
   <<getouticon>><<lanLink ['Leave the icehouse', '走出冰窖'] 'Deadwood Reblooms Vampire Farmhouse'>><</lanLink>>
@@ -72,7 +80,12 @@
 :: Deadwood Reblooms Vampire Hunt
 <<deadwood-reblooms-vampire-scene 1>><<if !_vampire>><<exit>><</if>>
 <<if $passagePrev is 'Deadwood Reblooms Vampire Walk'>>
-  <<lanSwitch 'You crouch by the snare and bite into the hare’s neck. When you look up, <<he>>’s watching you. You wipe your mouth on your sleeve.' '你蹲在兔套边，咬住野兔的脖子。抬起头时，你发现<<he>>正看着你。你用袖子擦了擦嘴。'>><br><br>
+  <<if $phase is 'shared-hunt'>>
+    <<unset $phase>>
+    <<= maplebirch.get('NPCTransformations')?.kin.daily.line($NPCList[0].fullDescription, 'hunted') ?? lanSwitch('You share the hare.', '你们分食了野兔。')>>
+  <<else>>
+    <<lanSwitch 'You crouch by the snare and bite into the hare’s neck. When you look up, <<he>>’s watching you. You wipe your mouth on your sleeve.' '你蹲在兔套边，咬住野兔的脖子。抬起头时，你发现<<he>>正看着你。你用袖子擦了擦嘴。'>>
+  <</if>><br><br>
   <<lanLink ['Walk on', '继续走'] 'Moor'>><<endevent>><<set $eventskip to 1>><</lanLink>><<exit>>
 <</if>>
 <<set $outside to 0>>

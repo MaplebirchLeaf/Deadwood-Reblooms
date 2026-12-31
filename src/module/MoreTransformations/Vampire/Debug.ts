@@ -143,14 +143,28 @@ export default function preview(vampire: Vampire, scene: string): string {
     Object.assign(V, { physique: 11000, arousal: 0, skulduggery: 350, willpower: 700 });
     return 'Deadwood Reblooms Vampire ' + encounters[scene];
   }
-  const levels: Record<string, number> = { vampireSun: 2, vampireUndead: 3, vampireRitual: 3, vampireScent: 4, vampireLord: 6, vampireGuard: 6, vampirePursuit: 6 };
+  const levels: Record<string, number> = { vampireSun: 2, vampireUndead: 3, vampireRitual: 3, vampireScent: 4, vampireHearts: 4, vampireLord: 6, vampireGuard: 6, vampirePursuit: 6 };
   tf.setTransform('vampire', levels[scene] ?? 5);
-  if (scene === 'vampireRitual' || scene === 'vampireScent') vampire.feed(1000);
+  if (scene === 'vampireRitual' || scene === 'vampireScent') {
+    vampire.blood = 0;
+    vampire.feed(1000);
+    if (scene === 'vampireScent') {
+      V.foodstuff.vampire_heart.amount = vampire.config.hearts;
+      V.foodstuff.hunter_heart.amount = V.foodstuff.bottled_blood.amount = 1;
+    }
+  }
   vampire.blood = 850;
   if (scene === 'vampirePursuit' || scene === 'vampireGuard') {
     V.MoreTransformations.vampire.thrall = true;
     vampire.moor.trace();
     return scene === 'vampirePursuit' ? 'Moor' : 'Deadwood Reblooms Vampire Quarry';
+  }
+  if (scene === 'vampireHearts') {
+    V.foodstuff.vampire_heart.amount = vampire.config.hearts - 1;
+    V.physique = 11000;
+    vampire.blood = 850;
+    vampire.feed(150);
+    return 'Deadwood Reblooms Vampire Approach';
   }
   if (scene === 'vampireQuarry') return 'Deadwood Reblooms Vampire Quarry';
   if (scene === 'vampireSun') return 'Moor';
