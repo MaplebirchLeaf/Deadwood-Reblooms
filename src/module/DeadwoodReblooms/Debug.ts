@@ -5,6 +5,7 @@ type DebugGroup = {
   panel?: string;
   journal: string;
   routes: Record<string, [passage: string, time: number]>;
+  folds: { title: [string, string]; start: number; end: number }[];
   tests: [english: string, chinese: string, widget: string][];
 };
 
@@ -29,7 +30,7 @@ export default class Debug {
     this.scene = { module, passages, restore, preview: Date.now() };
   }
 
-  public static isolate(module: string, passages: RegExp, keys?: string[], names: string[] = []): void {
+  public static isolate(module: string, passages: RegExp, keys?: string[], names: string[] = [], cleanup?: () => void): void {
     // 跨日、跨周会改动原版各处进度，保留当前页和调试菜单，退出时还原其余变量。
     const scope = () => keys ?? Object.keys(V).filter(key => !key.startsWith('debug') && !['passage', 'passagePrev', 'options', 'saveDetails'].includes(key));
     const date = new DateTime(Time.date);
@@ -44,6 +45,7 @@ export default class Debug {
     // 从开局菜单直接测试会跳过卧室的 deskText，警局搜身需要这两项。
     if (!keys) V.studyBooks ??= { rented: 'none', stolen: 'none' };
     this.start(module, passages, () => {
+      cleanup?.();
       for (const key of scope()) if (!Object.hasOwn(before, key)) delete V[key];
       Object.assign(V, before);
       for (const [name, npc] of people) Object.assign(C.npc[name], npc);
@@ -170,6 +172,14 @@ export default class Debug {
       menu.find('.overlayMenu ul').addClass('flex-wrap').children('li').addClass('d-flex');
       menu.append(panel);
       panel.find('section a').text(index => labels[index]);
+      for (const [name, group] of Debug.groups) {
+        for (const { title, start, end } of group.folds) {
+          const list = $('<details>').append($('<summary class="gold">').text(lanSwitch(title)));
+          const row = (index: number) => panel.find(`#${tab}-${name}-${index}`);
+          row(start).before(list);
+          for (let i = start; i < end; i++) list.append(row(i));
+        }
+      }
       Debug.filter(panel[0]);
     });
   }
@@ -191,6 +201,10 @@ export default class Debug {
         row.hidden = !item.link[0].toLowerCase().includes(query);
         row.querySelector('.heart')?.classList.toggle('liked', favourites.has(item.widgets[0]));
         visible ||= !row.hidden;
+      }
+      for (const fold of group.querySelectorAll('details')) {
+        fold.hidden = !fold.querySelector('div:not([hidden])');
+        if (query && !fold.hidden) fold.open = true;
       }
       group.hidden = query ? !visible : group.dataset.module !== Debug.active;
       found ||= !group.hidden;

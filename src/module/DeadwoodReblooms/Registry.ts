@@ -50,7 +50,7 @@ interface Menu {
   preview?: string;
   traits?: [widget: string, scene: string];
   panel?: string;
-  debug?: Record<string, Record<string, Scene>>;
+  debug?: Record<string, Record<string, Scene | { title: Label; scenes: Record<string, Scene> }>>;
   actions?: Test[];
 }
 
@@ -74,6 +74,7 @@ export default function Registry(core: typeof maplebirch): void {
     }
 
     if (!enabled) continue;
+    const folds: { title: Label; start: number; end: number }[] = [];
     const tests: Test[] = [];
     const routes: Record<string, [string, number]> = {};
     if (menu.journal) {
@@ -83,15 +84,23 @@ export default function Registry(core: typeof maplebirch): void {
     if (menu.traits) tests.push(['Grant all traits', '一键获取全部特质', launch(...menu.traits)]);
     for (const [widget, scenes] of Object.entries(menu.debug ?? {})) {
       const disabled = new Set<string>();
-      for (const [id, [en, cn, ...args]] of Object.entries(scenes)) {
+      const add = (id: string, [en, cn, ...args]: Scene) => {
         const route: [string, number] | undefined = typeof args[1] === 'number' ? [args[0], args[1]] : undefined;
         const required = (route ? args.slice(2) : args) as string[];
         if (required.some(module => !core.get(module))) {
           disabled.add(id);
-          continue;
+          return;
         }
         if (route) routes[id] = route;
         tests.push([en, cn, launch(widget, id)]);
+      };
+      for (const [id, entry] of Object.entries(scenes)) {
+        if (Array.isArray(entry)) add(id, entry);
+        else {
+          const start = tests.length;
+          for (const [key, scene] of Object.entries(entry.scenes)) add(key, scene);
+          if (tests.length > start) folds.push({ title: entry.title, start, end: tests.length });
+        }
       }
       // 原版收藏保留的是可执行宏。切换模块后，旧收藏也须遵守同一份依赖。
       if (disabled.size)
@@ -101,7 +110,7 @@ export default function Registry(core: typeof maplebirch): void {
     }
     tests.push(...(menu.actions ?? []));
     const journal = (menu.sample ?? menu.journal ?? []).map(widget => `<<deadwood-reblooms-${widget}>>`).join('');
-    if (tests.length) Debug.groups.set(name, { title: menu.title, panel: menu.panel, journal, tests, routes });
+    if (tests.length) Debug.groups.set(name, { title: menu.title, panel: menu.panel, journal, tests, routes, folds });
   }
   Debug.init(core, Object.keys(modules));
 }
