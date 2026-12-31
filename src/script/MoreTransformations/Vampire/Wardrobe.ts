@@ -9,7 +9,7 @@ export default function Wardrobe(core: typeof maplebirch): void {
       const mark = moor.mark(item);
       if (!mark) return;
       const label = document.createElement('span');
-      label.className = 'wardrobeStat gold';
+      label.className = item.deadwood_reblooms_blessed ? 'wardrobeStat silver' : 'wardrobeStat gold';
       label.textContent = mark;
       this.output.append(label);
     },

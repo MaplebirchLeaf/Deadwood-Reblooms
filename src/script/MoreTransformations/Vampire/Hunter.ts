@@ -27,7 +27,7 @@ export default function Hunter(core: typeof maplebirch): void {
   for (const hand of ['right', 'left'] as const) {
     if (hand === 'left' && !core.get('Equipment')) continue;
     const slot = hand === 'right' ? 'handheld' : 'handheld_left';
-    const spear = () => V.worn[slot].type.includes('virgo_spear');
+    const spear = () => V.worn[slot].name === 'spear of Virgo';
     const strike = () => (spear() || V.worn[slot].name === 'cane') && V[`${hand}arm`] === 0 && ready() && moor.blessed(hand);
     core.combat.actions.reg({
       id: `vampire-strike-${hand}`,

@@ -52,18 +52,14 @@ export default class Moor {
     return V.enemytype === 'man' && V.enemyno === 1 && this.human && (foe.per === 'deadwood_reblooms_vampire' || foe.per === 'deadwood_reblooms_elder');
   }
 
-  private relic(item: { type: string[] }): boolean {
-    return item.type.includes('virgo_spear') || item.type.includes('holy');
-  }
-
   public mark(item: { type: string[]; deadwood_reblooms_blessed?: boolean }): string {
-    if (this.relic(item)) return lanSwitch('Relic', '圣物');
+    if (item.type.includes('holy')) return setup.shopDetails.holy.name;
     return item.deadwood_reblooms_blessed ? lanSwitch('Blessed', '已洗礼') : '';
   }
 
   public blessed(hand: 'left' | 'right'): boolean {
     const item = V.worn[hand === 'right' ? 'handheld' : 'handheld_left'];
-    return item.integrity > 0 && (this.relic(item) || !!item.deadwood_reblooms_blessed);
+    return item.integrity > 0 && (item.type.includes('holy') || !!item.deadwood_reblooms_blessed);
   }
 
   public get offerings() {

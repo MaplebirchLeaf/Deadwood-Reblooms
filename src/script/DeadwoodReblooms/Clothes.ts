@@ -26,6 +26,22 @@ export default function Clothes(core: typeof maplebirch): void {
       ]
     }
   });
+  // 原版详情先写连词，暴露度为零时 reveal 不会输出形容词。
+  core.tool.macro.wrap(
+    'reveal',
+    function (next) {
+      const join = this.output.lastChild?.textContent?.trim();
+      if ((join !== '且' && join !== 'and') || !this.contextHas(ctx => ctx.name === 'wardrobeEquipped' || ctx.name === 'shopDetailsv2')) return next();
+      if (join === '且') {
+        this.output.normalize();
+        const article = this.output.lastElementChild?.previousSibling;
+        if (article?.nodeType === Node.TEXT_NODE) article.textContent = article.textContent!.replace(/(?:A|一件)\s*$/, '');
+      }
+      if (this.args[0]) return next();
+      this.output.lastChild!.textContent = join === 'and' ? ' ' : '';
+    },
+    ':storyinit'
+  );
   core.tool.onInit(() => {
     setup.shopDetails.weapon ??= {
       get name() {
@@ -35,7 +51,7 @@ export default function Clothes(core: typeof maplebirch): void {
         return lanSwitch('Can be used in a fight while held.', '手持时可用于战斗。');
       },
       get details() {
-        return lanSwitch('Handguns and submachine guns share ammunition.', '手枪和冲锋枪共用手枪弹。');
+        return lanSwitch('Police will ask you to put it away.', '警察会要求你收起武器。');
       }
     };
   });

@@ -92,7 +92,8 @@ export default class Carry {
       !item.outfitPrimary &&
       !item.outfitSecondary &&
       !(fishing && item.type.indexOf('fishing_rod') !== -1) &&
-      !item.type.some(type => ['bookbag', 'event', 'asylum', 'prison', 'virgo_spear'].includes(type))
+      item.name !== 'spear of Virgo' &&
+      !item.type.some(type => ['bookbag', 'event', 'asylum', 'prison'].includes(type))
     );
   }
 

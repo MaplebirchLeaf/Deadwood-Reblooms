@@ -11,11 +11,14 @@ export default function Carry(core: typeof maplebirch): void {
     }
   });
   tool.macro.before('updateclotheslist', hands.refresh, ':storyinit');
-  tool.macro.after(
+  tool.macro.wrap(
     'shoptraits',
-    function () {
+    function (next) {
       const bag = this.args[0];
-      if (bag.type.indexOf('bookbag') === -1) return;
+      // 主手的 includes 会查询副手能力，详情只展示当前这件物品的标签。
+      if (bag === V.worn.handheld) this.args[0] = { ...bag, type: [...bag.type] };
+      const result = next();
+      if (!this.args[0].type.includes('bookbag')) return result;
       const capacity = carry.size(bag);
       const line = document.createElement('div');
       line.className = 'teal';
@@ -25,6 +28,7 @@ export default function Carry(core: typeof maplebirch): void {
       if (bag.name === 'tactical backpack' && core.get('StreetLife'))
         line.textContent += lanSwitch(' · In a fight, use a free hand to draw a weapon from the first slot.', ' · 战斗时可用空手取出第一格的武器。');
       this.output.append(line);
+      return result;
     },
     ':storyinit'
   );
