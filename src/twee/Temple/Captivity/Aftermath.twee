@@ -4,7 +4,7 @@
   <<set $_missing to $Temple.captivity, $_who to _args[0]>>
   <<if !$_missing.outcome or $_missing.outcome is 'cultInterrupted' or $_missing.seen.includes($_who)
     or $combat or $replayScene or $frozenValues or $statFreeze>><<exit>><</if>>
-  <<if ['Avery','Remy','Harper'].includes($_who) and $_missing.origin isnot 'night_raven' and $_missing.outcome isnot 'cultFreight'>><<exit>><</if>>
+  <<if ['Avery','Remy','Harper'].includes($_who) and $_missing.origin isnot 'night_raven' and !['cultFreight','cultFarm'].includes($_missing.outcome)>><<exit>><</if>>
   <<if $_who is 'notice' and $_missing.stage lt 2 and $_missing.days lt 2>><<exit>><</if>>
   <<if $_who is 'Jordan'>>
     <<if $_missing.seal>><<investigateicon>><<elseif $_missing.records>><<icon 'temple/holding-ledger.png'>><<else>><<socialiseicon>><</if>>
@@ -18,7 +18,7 @@
         <<if _file.clues.includes('den-lead')>><<run _file.clues.pushUnique('den-found')>><</if>>
       <</if>>
       <<endevent>>
-    <</lanLink>><br>
+    <</lanLink>><<if $_missing.outcome is 'cultDeception'>><<llove 'Jordan'>><</if>><br>
     <<exit>>
   <</if>>
   <<run $_missing.seen.pushUnique($_who)>>
@@ -38,12 +38,23 @@
       <<else>>
         <<lanSwitch '“Does it hurt where the mask was?” Sydney asks. “May I say a prayer for you?”' '“戴面具的地方还疼吗？”悉尼问，“我能替你祷告吗？”'>>
       <</if>>
-    <<case 'Avery'>>
+    <<case 'Avery' 'Remy' 'Harper'>>
+      <<if $_missing.outcome is 'cultFarm'>>
+        <<switch $_who>>
+          <<case 'Avery'>>
+            <<lanSwitch 'You tell Avery where the lorry took you. “Remy’s?” Avery puts down the glass. “Did you see the registration?”' '你告诉艾弗里，那辆货车把你拉去了哪里。“雷米那儿？”艾弗里放下杯子。“你看清车牌了吗？”'>>
+          <<case 'Remy'>>
+            <<lanSwitch '“I remember that load.” Remy looks you over. “Short by one, apparently.”' '“那车货我记得。”雷米上下打量着你。“看来少了一头。”'>>
+          <<case 'Harper'>>
+            <<lanSwitch 'You tell Harper about the tag on your wrist. “Do you remember the number?” <<nnpc_He "Harper">> has a pen ready.' '你提起腕上的号牌。“还记得号码吗？”哈珀已经拔掉了笔帽。'>>
+        <</switch>>
+      <<elseif $_who is 'Avery'>>
       <<lanSwitch '“I heard you found your own way home.” Avery lowers <<nnpc_his "Avery">> voice. “I do hope you didn’t have to give anyone directions.”' '“听说你自己找到了回家的路。”艾弗里压低声音，“没给别人也指条路吧？”'>>
-    <<case 'Remy'>>
+      <<elseif $_who is 'Remy'>>
       <<lanSwitch '“Next time,” Remy tells you, “I’ll see to the loading myself.”' '“下回装车，”雷米看着你，“我亲自来。”'>>
-    <<case 'Harper'>>
+      <<else>>
       <<lanSwitch '“Do you still hear the bell?” Harper asks, before you’ve said a word about the kiln.' '你还没提起窑里的事，哈珀就问，“现在还能听见钟声吗？”'>>
+      <</if>>
   <</switch>>
   <br><br>
 <</widget>>
@@ -69,7 +80,7 @@
   <<lanSwitch 'The smell of incense turns your stomach. Jordan takes the censer outside. “How often did they burn it?”' '香味一飘过来，你胃里就一阵翻腾。约旦把香炉端到了外面。“他们一天点几回？”'>><br><br>
 <</if>>
 <<if _cell.outcome is 'cultDeception'>>
-  <<lanSwitch '“You heard the porter calling for help and left them there?” Jordan sends two monks to the gate. “Find out who took the cart. Make sure they got home.”' '“搬运工都喊救命了，你就这么把人丢下了？”约旦赶紧叫来两名修士。“去门房问问，谁推车去取的货。看看人回家了没有。”'>><<llove 'Jordan'>><br><br>
+  <<lanSwitch '“You heard the porter calling for help and left them there?” Jordan sends two monks to the gate. “Find out who took the cart. Make sure they got home.”' '“搬运工都喊救命了，你就这么把人丢下了？”约旦赶紧叫来两名修士。“去门房问问，谁推车去取的货。看看人回家了没有。”'>><br><br>
 <</if>>
 <<if _cell.records>>
   <<lanSwitch 'Jordan recognises one of the names and calls a monk over. “We sent someone to that house yesterday. Go back with the old monk. Ask the neighbours this time.”' '约旦认出其中一个名字，叫来一位修士。“这家昨天才去过。跟老修士再跑一趟，这回问问街坊。”'>><br><br>
@@ -79,9 +90,12 @@
 <<elseif !_cell.records and _cell.outcome isnot 'cultDeception'>>
   <<lanSwitch 'Jordan repeats the directions to an old monk. “Take the long way round. I want to know where the carts go.”' '约旦把路线复述给老修士听。“绕远路走。查清楚那些车都开去哪里。”'>><br><br>
 <</if>>
-<<if _cell.spear or maplebirch.get('Temple').virgo.spear.hand>>
-  <<if maplebirch.get('Temple').virgo.spear.missing>>
+<<set _spear to maplebirch.get('Temple').virgo.spear>>
+<<if _cell.spear or _spear.owned>>
+  <<if _spear.missing>>
     <<lanSwitch '“You left the spear there?” Jordan looks towards the cloister. “Come with me. We’ll see what’s in the vault.”' '“矛还留在那儿？”约旦看向回廊。“跟我来，去库房看看。”'>>
+  <<elseif !_spear.hand>>
+    <<lanSwitch '“Where’s the spear?” You tell Jordan you’ve put it away. “Good. Keep it there.”' '“矛呢？”你告诉约旦，矛已经收好了。“好，先放着吧。”'>>
   <<else>>
     <<lanSwitch '“And the spear?” You show Jordan. “Good. Keep it close.”' '“矛呢？”你给约旦看了看。“好。往后带在身边。”'>>
   <</if>><br><br>

@@ -19,25 +19,13 @@
 <<lanSwitch '“We need a voice that carries. Call down there. See who answers.”' '“得挑个嗓门响的。冲底下喊一声，听听谁应你。”'>>
 <br><br>
 <<if !_mute and _cell.lucidity gte 40>>
-  <<lanLink ['Say the prayer backwards', '把祷文倒过来念'] 'Deadwood Reblooms Temple Kiln Mistake'>>
+  <<lanLink ['Say the prayer backwards', '把祷文倒过来念'] 'Deadwood Reblooms Temple Kiln Ritual Result'>><<set $phase to 'Mistake'>>
     <<set _cell.stage to 1>><<run _cult.change(25,12,-10)>>
   <</lanLink>><br>
 <</if>>
-<<lanLink `_mute ? ['Shake your head', '摇头'] : ['Call out', '朝缝里喊一声']` 'Deadwood Reblooms Temple Kiln Reply'>>
+<<lanLink `_mute ? ['Shake your head', '摇头'] : ['Call out', '朝缝里喊一声']` 'Deadwood Reblooms Temple Kiln Ritual Result'>><<set $phase to 'Reply'>>
   <<set _cell.stage to 1, _cell.mask to 2>><<run _cult.change(-15,-15,15)>><<trauma 8>>
 <</lanLink>>
-
-:: Deadwood Reblooms Temple Kiln Mistake
-<<lanSwitch 'You start with “Amen.” By the time the keeper realises what you’re doing, the crack has repeated the whole thing backwards.' '你从“阿门”念起。等领祷人听出哪里不对，地缝里已经把整段祷文又倒着念了一遍。'>>
-<br><br>
-<<lanSwitch '“Try the next one.” The candle moves on.' '“换下一个试。”烛光移开了。'>>
-<br><br><<deadwood-reblooms-cult-back>>
-
-:: Deadwood Reblooms Temple Kiln Reply
-<<lanSwitch '“Let me in.” The words come up through the crack in your voice. You’re sure you never said them.' '“让我进去。”地缝里传来你的声音。你记得很清楚，你没说过这句话。'>>
-<br><br>
-<<lanSwitch '“A perfect match.” The keeper slips a white fox mask over your head. You open your mouth. The fox opens its mouth too.' '“正合适。”领祷人给你换上白瓷狐面。你试着张嘴，狐狸也张开了嘴。'>><<gtrauma>>
-<br><br><<deadwood-reblooms-cult-back>>
 
 :: Deadwood Reblooms Temple Kiln Register Strike
 <<lanSwitch 'The keeper asks you to find your name. A line of ink runs through it before you can point. The guard calls out a number.' '领祷人让你找自己的名字。你还没来得及指，笔尖就从上面划了过去。看守报了个数。'>>
@@ -46,21 +34,13 @@
   <<lanSwitch 'The guard cuts the number off your cuff and pins it over the wet ink.' '看守把你袖口的号码剪下来，别在没干的墨迹上。'>><br><br>
 <</if>>
 <<if _cell.records or _cell.lucidity gte 50>>
-  <<lanLink ['Memorise the names on either side', '记住前后两个人的名字'] 'Deadwood Reblooms Temple Kiln Missing'>>
+  <<lanLink ['Memorise the names on either side', '记住前后两个人的名字'] 'Deadwood Reblooms Temple Kiln Ritual Result'>><<set $phase to 'Missing'>>
     <<set _cell.records to true, _cell.stage to 2>><<run _cult.change(20,5)>>
   <</lanLink>><br>
 <</if>>
-<<lanLink ['Answer to the number', '听见编号就点头'] 'Deadwood Reblooms Temple Kiln Number'>>
+<<lanLink ['Answer to the number', '听见编号就点头'] 'Deadwood Reblooms Temple Kiln Ritual Result'>><<set $phase to 'Number'>>
   <<set _cell.stage to 2>><<run _cult.change(-20,-15,20)>>
 <</lanLink>>
-
-:: Deadwood Reblooms Temple Kiln Missing
-<<lanSwitch 'You know the second name. You’ve seen the photograph outside the orphanage. There’s a reward for information.' '第二个名字你认得。孤儿院外面贴过那人的照片，下面还写着酬金。'>>
-<br><br><<deadwood-reblooms-cult-back>>
-
-:: Deadwood Reblooms Temple Kiln Number
-<<lanSwitch 'The guard calls again. This time you turn before the last digit.' '看守又念了一遍。最后一位数还没报出来，你就回头了。'>>
-<br><br><<deadwood-reblooms-cult-back>>
 
 :: Deadwood Reblooms Temple Kiln Altar
 <<lanSwitch 'At nine the bell starts ringing. It’s still ringing as the guards take down the partitions. Red moonlight falls across the whole row.' '九点整，钟响了。看守把隔板一块块拆下来，钟还在响。血红的月光照进整排隔间。'>>
@@ -136,3 +116,21 @@
 <br><br>
 <<lanSwitch '<span class="red">The wound has deepened.</span>' '<span class="red">伤口更深了。</span>'>><<gtrauma>><<gawareness>>
 <br><br><<lanLink ['Let them carry you out', '让他们抬你出去'] 'Deadwood Reblooms Temple Kiln Outside'>><</lanLink>>
+
+:: Deadwood Reblooms Temple Kiln Ritual Result
+<<deadwood-reblooms-cult-place>>
+<<switch $phase>>
+  <<case 'Mistake'>>
+    <<lanSwitch 'You start with “Amen.” By the time the keeper realises what you’re doing, the crack has repeated the whole thing backwards.' '你从“阿门”念起。等领祷人听出哪里不对，地缝里已经把整段祷文又倒着念了一遍。'>>
+    <br><br>
+    <<lanSwitch '“Try the next one.” The candle moves on.' '“换下一个试。”烛光移开了。'>>
+  <<case 'Reply'>>
+    <<lanSwitch '“Let me in.” The words come up through the crack in your voice. You’re sure you never said them.' '“让我进去。”地缝里传来你的声音。你记得很清楚，你没说过这句话。'>>
+    <br><br>
+    <<lanSwitch '“A perfect match.” The keeper slips a white fox mask over your head. You open your mouth. The fox opens its mouth too.' '“正合适。”领祷人给你换上白瓷狐面。你试着张嘴，狐狸也张开了嘴。'>><<gtrauma>>
+  <<case 'Missing'>>
+    <<lanSwitch 'You know the second name. You’ve seen the photograph outside the orphanage. There’s a reward for information.' '第二个名字你认得。孤儿院外面贴过那人的照片，下面还写着酬金。'>>
+  <<case 'Number'>>
+    <<lanSwitch 'The guard calls again. This time you turn before the last digit.' '看守又念了一遍。最后一位数还没报出来，你就回头了。'>>
+<</switch>><<set $phase to 0>><br><br>
+<<include 'Deadwood Reblooms Temple Kiln Cell'>>

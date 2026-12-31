@@ -9,7 +9,7 @@ export default class IvoryWraith {
       firstEncounter = maplebirch.passage.title === 'Lake Ruin Prison Intro 2' && !Memories.IvoryWraith.has('firstEncounter');
     });
     wardrobe.modify('Ivory Wraith', clothes => {
-      if (V.ivoryWraith.necklace.takenBy) return;
+      if (V.museumAntiques?.antiques.antiqueivorynecklace !== 'notFound') return;
       if (firstEncounter) wardrobe.strip(clothes, ['upper', 'lower', 'hands']);
       wardrobe.put(clothes, 'deadwood-reblooms:ivory-necklace');
     });

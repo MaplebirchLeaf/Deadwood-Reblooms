@@ -51,8 +51,9 @@ class Temple implements Module {
     if (V.world_corruption_hard >= 10 || V.world_corruption_soft >= 60) pressure++;
     if (V.avery_fate === 'ascended') pressure++;
     if (state === 'haunt' || state === 'despair') pressure++;
-    if (necklace.takenBy === 'pc') pressure += V.Temple.necklace.retaken ? 3 : 1;
-    else if (V.Temple.necklace.returned_once) pressure--;
+    if (V.museumAntiques?.antiques.antiqueivorynecklace === 'notFound') {
+      if (V.Temple.necklace.returned_once) pressure--;
+    } else if (necklace.takenBy === 'pc') pressure += V.Temple.necklace.retaken ? 3 : 1;
     if (offspring.status === 'sold' || offspring.status === 'dead') pressure += 2;
     const reign = this.core.get('Finance') && V.Finance.company.ascension.reign;
     if (reign && reign.night >= 0 && day >= reign.night && day - reign.night <= 2) pressure += 2;

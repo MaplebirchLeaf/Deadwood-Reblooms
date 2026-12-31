@@ -3,10 +3,10 @@
   <<lanSwitch 'A voice calls your number down the flue. You recognise the guard who locked you in. “Can you still breathe down there?”' '有人冲烟道里喊你的编号。是关你进来的那个看守。“底下还有气吗？”'>>
   <br><br>
   <<lanLink ['Kick the bricks', '踢两脚砖墙'] 'Deadwood Reblooms Temple Kiln Cell'>>
-    <<set _cell.night to '', _cell.restraint to ''>><<run _cult.change(20)>><<pain 5>>
+    <<run _cult.solitary(true)>><<pain 5>>
   <</lanLink>><<gpain>><br>
   <<lanLink ['Keep still', '一动不动'] 'Deadwood Reblooms Temple Kiln Cell'>>
-    <<set _cell.night to ''>><<run _cult.change(-10, -5)>>
+    <<run _cult.solitary(false)>>
   <</lanLink>>
 <<else>>
   <<include `'Deadwood Reblooms Temple Kiln ' + _cell.night`>>
@@ -26,30 +26,15 @@
 <</if>>
 <br><br>
 <<if !_chained and _cell.restraint isnot 'blind'>>
-  <<lanLink ['Take the middle square', '先占中间那格'] 'Deadwood Reblooms Temple Kiln Draw'>>
+  <<lanLink ['Take the middle square', '先占中间那格'] 'Deadwood Reblooms Temple Kiln Nights Result'>><<set $phase to 'Draw'>>
     <<set _cell.night to '', _cell.fear to Math.max(0, _cell.fear - 30)>>
     <<run _cult.change(0, 10)>><<stress -8>><<npcincr Robin trauma -2>>
   <</lanLink>><br>
 <</if>>
-<<lanLink ['Push the brick pieces back with your foot', '用脚把碎砖推回去'] 'Deadwood Reblooms Temple Kiln Corner'>>
+<<lanLink ['Push the brick pieces back with your foot', '用脚把碎砖推回去'] 'Deadwood Reblooms Temple Kiln Nights Result'>><<set $phase to 'Corner'>>
   <<set _cell.night to '', _cell.wall to true, _cell.dig to Math.min(100, _cell.dig + 25)>>
   <<run _cult.change(15)>>
 <</lanLink>>
-
-:: Deadwood Reblooms Temple Kiln Draw
-<<lanSwitch 'The first three games end in a draw. In the fourth, Robin sneaks in an extra move.' '一连三局都是平手。第四局，罗宾趁你没留神，连下了两步。'>>
-<br><br>
-<<if $robin.romance>>
-  <<lanSwitch 'You catch <<nnpc_his "Robin">> hand. “What? You always do that when you want to hold my hand.” Robin keeps hold of yours a while longer.' '你一把抓住罗宾的手。“干吗？你想牵我的手时也老用这招啊。”这下罗宾也不撒手了。'>>
-  <<holdHands "Robin" "romantic">>
-<<else>>
-  <<lanSwitch 'You push it back. Robin starts giggling. A guard rattles the door and the two of you turn it into a coughing fit.' '你把石子推了回去。罗宾噗嗤笑出了声。看守晃了晃门，你们俩赶紧装咳嗽。'>>
-<</if>><<lstress>><<lrtrauma>>
-<br><br><<deadwood-reblooms-cult-back>>
-
-:: Deadwood Reblooms Temple Kiln Corner
-<<lanSwitch '“I got them right here. Feel the draught?” Robin wiggles the brick from the other side. <span class="green">A lump of mortar falls away at your feet.</span>' '“我从这儿抠下来的。感觉到有风了没？”罗宾在那头晃了晃砖块。<span class="green">一大团灰浆落在你脚边。</span>'>>
-<br><br><<deadwood-reblooms-cult-back>>
 
 :: Deadwood Reblooms Temple Kiln Incense
 <<run statusCheck('Sydney')>>
@@ -66,55 +51,38 @@
 <<if !_chained and _cult.canHelp>>
   <<lanSwitch 'The grate spans both cells. “If we both push when they open it tomorrow, I think we can jam it.”' '风门上的铁栅一直通到隔壁。“明早他们一开风门，咱俩一起推，应该能卡住。”'>>
   <br><br>
-  <<lanLink ['Practise together', '一起试试'] 'Deadwood Reblooms Temple Kiln Rehearse'>>
+  <<lanLink ['Practise together', '一起试试'] 'Deadwood Reblooms Temple Kiln Nights Result'>><<set $phase to 'Rehearse'>>
     <<set _cell.night to '', _cell.vent to true>><<run _cult.change(10)>>
   <</lanLink>><br>
 <</if>>
-<<lanLink ['Stay low with Sydney', '陪悉尼趴低些'] 'Deadwood Reblooms Temple Kiln Floor'>>
+<<lanLink ['Stay low with Sydney', '陪悉尼趴低些'] 'Deadwood Reblooms Temple Kiln Nights Result'>><<set $phase to 'Floor'>>
   <<set _cell.night to '', _cell.clarity to Math.min(100, _cell.clarity + 25)>><<run _cult.change(0, 15)>>
 <</lanLink>>
-
-:: Deadwood Reblooms Temple Kiln Rehearse
-<<lanSwitch 'One end lifts, then the other. It takes a few tries to get both ends up at once. “There. <span class="blue">On the second stamp, tomorrow morning.</span>”' '铁栅一头翘起来，另一头又落下去。试了几回，两头总算一起抬了起来。“对了。<span class="blue">明早听我跺第二下脚，一起使劲。</span>”'>>
-<br><br><<deadwood-reblooms-cult-back>>
-
-:: Deadwood Reblooms Temple Kiln Floor
-<<lanSwitch 'The air is clearer down here. Sydney counts out each breath until you can both manage a full one.' '贴着地面呼吸舒服多了。悉尼数着拍子，你们总算能把气喘匀了。'>>
-<br><br><<deadwood-reblooms-cult-back>>
 
 :: Deadwood Reblooms Temple Kiln Pump
 <<lanSwitch 'For the first time in days the pump stops. In the sudden quiet you hear the guard yawn. Then comes the scrape of a shovel on the other side of the wall.' '一连响了好几天的水泵停了。四下一静，你听见看守打了个哈欠。墙外传来铁锹刮过砖面的声音。'>>
 <br><br>
 <<if !_chained>>
-  <<lanLink ['Tap on the lowest brick', '敲敲最底下的砖'] 'Deadwood Reblooms Temple Kiln Shovel'>>
+  <<lanLink ['Tap on the lowest brick', '敲敲最底下的砖'] 'Deadwood Reblooms Temple Kiln Nights Result'>><<set $phase to 'Shovel'>>
     <<set _cell.night to '', _cell.wall to true, _cell.dig to Math.min(100, _cell.dig + 35)>>
     <<run _cult.change(35)>>
   <</lanLink>><br>
 <</if>>
-<<lanLink ['Listen to the workmen', '听听工人在说什么'] 'Deadwood Reblooms Temple Kiln Shift'>>
+<<lanLink ['Listen to the workmen', '听听工人在说什么'] 'Deadwood Reblooms Temple Kiln Nights Result'>><<set $phase to 'Shift'>>
   <<set _cell.night to '', _cell.watch to Math.min(3, _cell.watch + 2)>><<run _cult.change(-10)>>
 <</lanLink>>
-
-:: Deadwood Reblooms Temple Kiln Shovel
-<<lanSwitch 'The shovel stops. A voice says, “Stand clear.” The point comes straight through the joint. <span class="green">The bottom brick rocks under your foot.</span> A lamp shines under the door.' '铁锹停了。“往后点儿。”锹尖从砖缝里直戳进来。<span class="green">脚下那块砖松了。</span>门缝里透进了灯光。'>>
-<br><br><<deadwood-reblooms-cult-back>>
-
-:: Deadwood Reblooms Temple Kiln Shift
-<<lanSwitch '“Two knocks for the sacks with blue stitching. Can’t the driver count?” The other worker laughs. “Ask him when we change shifts.”' '“敲两下，搬蓝线袋。那司机自己不会数吗？”另一个工人笑了。“待会儿换班你问他去。”'>>
-<<if $Temple.captivity.watch gte 3>><br><br><<lanSwitch '“You’ll find him out front having a smoke, same as always.”' '“上车头找他去。老样子，准在那儿抽烟呢。”'>><</if>>
-<br><br><<deadwood-reblooms-cult-back>>
 
 :: Deadwood Reblooms Temple Kiln Laundry
 <<lanSwitch 'Once a week they take the bedding into town. “Any more for the laundry?” The driver calls out the name of a shop a short walk from the temple.' '每星期都有人来收铺盖，拉到镇上洗。“还有要洗的吗？”车夫吆喝了一声，报了个店名。那家店离神殿很近。'>>
 <br><br>
 <<if !_chained and _cell.restraint isnot 'blind'>>
-  <<lanLink ['Write a plea for help on the sheet', '在床单上写字求救'] 'Deadwood Reblooms Temple Kiln Plea'>>
+  <<lanLink ['Write a plea for help on the sheet', '在床单上写字求救'] 'Deadwood Reblooms Temple Kiln Nights Result'>><<set $phase to 'Plea'>>
     <<set _cell.night to '', _cell.rescue_at to Time.date.midnight.addDays(1).addHours(10).timeStamp, _cell.wall to true>>
     <<run _cult.change(25)>>
   <</lanLink>><br>
 <</if>>
 <<if !_chained>>
-  <<lanLink ['Keep the metal clip from the laundry tag', '藏起洗衣签上的铁夹'] 'Deadwood Reblooms Temple Kiln Pin'>>
+  <<lanLink ['Keep the metal clip from the laundry tag', '藏起洗衣签上的铁夹'] 'Deadwood Reblooms Temple Kiln Nights Result'>><<set $phase to 'Pin'>>
     <<set _cell.night to '', _cell.wire to true, _cell.lock to Math.min(100, _cell.lock + 10)>><<run _cult.change(10)>>
   <</lanLink>><br>
 <</if>>
@@ -122,46 +90,62 @@
   <<set _cell.night to ''>><<run _cult.change(-10)>>
 <</lanLink>>
 
-:: Deadwood Reblooms Temple Kiln Plea
-<<lanSwitch 'You write the name of the kiln in soot on the inside of the hem. The driver reads it, glances up at the shaft and mouths, <span class="blue">“Mark yours. Tomorrow morning.”</span> The cart rattles off towards town.' '你翻开床单的折边，拿炭灰写下窑的名字。车夫看完，抬头望了眼通风井，冲你做了个口型。<span class="blue">“明早来。留个记号。”</span>车轮声往镇子的方向去了。'>>
-<br><br><<deadwood-reblooms-cult-back>>
-
-:: Deadwood Reblooms Temple Kiln Pin
-<<lanSwitch 'You flatten the clip against the floor and work the thin strip of metal into the gap. The bolt slides a fraction of an inch.' '你把铁夹抵在地上压成一片，往缝里一拨，门闩滑开了一点。'>>
-<br><br><<deadwood-reblooms-cult-back>>
-
 :: Deadwood Reblooms Temple Kiln Double
 <<lanSwitch 'The guard unlocks a door. “All this time and no one’s come for you. Come on, then.”' '看守开了锁。“这么多天了，连个来找你的都没有。走吧。”'>>
 <br><br>
 <<lanSwitch 'You hear your own footsteps go up the stairs. <span class="purple">You’re still sitting on the floor.</span>' '你听见自己的脚步声上了楼。<span class="purple">你还坐在地上。</span>'>>
 <br><br>
 <<if _cult.canHelp and !_chained>>
-  <<lanLink `_cell.companion is 'Robin' ? ['Reach for Robin', '去拉罗宾的手'] : ['Tap out the hymn', '敲出圣歌的节拍']` 'Deadwood Reblooms Temple Kiln Answer'>>
+  <<lanLink `_cell.companion is 'Robin' ? ['Reach for Robin', '去拉罗宾的手'] : ['Tap out the hymn', '敲出圣歌的节拍']` 'Deadwood Reblooms Temple Kiln Nights Result'>><<set $phase to 'Answer'>>
     <<set _cell.night to '', _cell.clarity to Math.min(100, _cell.clarity + 15)>><<run _cult.change(0, 25, -10)>>
   <</lanLink>><br>
 <</if>>
 <<if !_mute>>
-  <<lanLink ['Call the guard back', '叫住看守'] 'Deadwood Reblooms Temple Kiln Count'>>
+  <<lanLink ['Call the guard back', '叫住看守'] 'Deadwood Reblooms Temple Kiln Nights Result'>><<set $phase to 'Count'>>
     <<set _cell.night to '', _cell.lock to Math.min(100, _cell.lock + 30)>><<run _cult.change(30, 10)>>
   <</lanLink>><br>
 <</if>>
-<<lanLink ['Let the other one go', '让另一个你走'] 'Deadwood Reblooms Temple Kiln Empty'>>
+<<lanLink ['Let the other one go', '让另一个你走'] 'Deadwood Reblooms Temple Kiln Nights Result'>><<set $phase to 'Empty'>>
   <<set _cell.night to ''>><<run _cult.change(-25, -20, 15)>>
 <</lanLink>>
 
-:: Deadwood Reblooms Temple Kiln Answer
-<<if $Temple.captivity.companion is 'Robin'>>
-  <<lanSwitch 'Robin catches your fingers. “You’re freezing. Here.” <<nnpc_He "Robin">> rubs your hands between <<nnpc_his "Robin">> own. The footsteps stop.' '罗宾抓住了你的手指。“手怎么这么凉？我帮你捂捂。”罗宾捧住你的手搓了起来。楼梯上的脚步声停了。'>>
-  <<holdHands "Robin" `$robin.romance ? "romantic" : "consensual"`>>
-<<else>>
-  <<lanSwitch 'Sydney sings the missing verse. Halfway up the stairs, your voice tries to follow. It gets the words wrong.' '悉尼唱起被删掉的那一节。楼梯上，你的声音跟着唱了起来。才唱两句就唱错了词。'>>
-<</if>>
-<br><br><<deadwood-reblooms-cult-back>>
-
-:: Deadwood Reblooms Temple Kiln Count
-<<lanSwitch 'The guard runs back down and slams the bolt home twice. <span class="green">One of the screws comes loose.</span> “Who did I let out?”' '看守跑下楼，把门闩狠狠摔了两下。<span class="green">一颗螺丝松了。</span>“刚才我放走的是谁？”'>>
-<br><br><<deadwood-reblooms-cult-back>>
-
-:: Deadwood Reblooms Temple Kiln Empty
-<<lanSwitch 'The front door shuts. You try to picture the way home. <span class="purple">You can’t remember which street to turn down.</span>' '大门关上了。你试着回想回家的路。<span class="purple">你忘了在哪条街拐弯。</span>'>>
-<br><br><<deadwood-reblooms-cult-back>>
+:: Deadwood Reblooms Temple Kiln Nights Result
+<<deadwood-reblooms-cult-place>>
+<<switch $phase>>
+  <<case 'Draw'>>
+    <<lanSwitch 'The first three games end in a draw. In the fourth, Robin sneaks in an extra move.' '一连三局都是平手。第四局，罗宾趁你没留神，连下了两步。'>>
+    <br><br>
+    <<if $robin.romance>>
+      <<lanSwitch 'You catch <<nnpc_his "Robin">> hand. “What? You always do that when you want to hold my hand.” Robin keeps hold of yours a while longer.' '你一把抓住罗宾的手。“干吗？你想牵我的手时也老用这招啊。”这下罗宾也不撒手了。'>>
+      <<holdHands "Robin" "romantic">>
+    <<else>>
+      <<lanSwitch 'You push it back. Robin starts giggling. A guard rattles the door and the two of you turn it into a coughing fit.' '你把石子推了回去。罗宾噗嗤笑出了声。看守晃了晃门，你们俩赶紧装咳嗽。'>>
+    <</if>><<lstress>><<lrtrauma>>
+  <<case 'Corner'>>
+    <<lanSwitch '“I got them right here. Feel the draught?” Robin wiggles the brick from the other side. <span class="green">A lump of mortar falls away at your feet.</span>' '“我从这儿抠下来的。感觉到有风了没？”罗宾在那头晃了晃砖块。<span class="green">一大团灰浆落在你脚边。</span>'>>
+  <<case 'Rehearse'>>
+    <<lanSwitch 'One end lifts, then the other. It takes a few tries to get both ends up at once. “There. <span class="blue">On the second stamp, tomorrow morning.</span>”' '铁栅一头翘起来，另一头又落下去。试了几回，两头总算一起抬了起来。“对了。<span class="blue">明早听我跺第二下脚，一起使劲。</span>”'>>
+  <<case 'Floor'>>
+    <<lanSwitch 'The air is clearer down here. Sydney counts out each breath until you can both manage a full one.' '贴着地面呼吸舒服多了。悉尼数着拍子，你们总算能把气喘匀了。'>>
+  <<case 'Shovel'>>
+    <<lanSwitch 'The shovel stops. A voice says, “Stand clear.” The point comes straight through the joint. <span class="green">The bottom brick rocks under your foot.</span> A lamp shines under the door.' '铁锹停了。“往后点儿。”锹尖从砖缝里直戳进来。<span class="green">脚下那块砖松了。</span>门缝里透进了灯光。'>>
+  <<case 'Shift'>>
+    <<lanSwitch '“Two knocks for the sacks with blue stitching. Can’t the driver count?” The other worker laughs. “Ask him when we change shifts.”' '“敲两下，搬蓝线袋。那司机自己不会数吗？”另一个工人笑了。“待会儿换班你问他去。”'>>
+    <<if $Temple.captivity.watch gte 3>><br><br><<lanSwitch '“You’ll find him out front having a smoke, same as always.”' '“上车头找他去。老样子，准在那儿抽烟呢。”'>><</if>>
+  <<case 'Plea'>>
+    <<lanSwitch 'You write the name of the kiln in soot on the inside of the hem. The driver reads it, glances up at the shaft and mouths, <span class="blue">“Mark yours. Tomorrow morning.”</span> The cart rattles off towards town.' '你翻开床单的折边，拿炭灰写下窑的名字。车夫看完，抬头望了眼通风井，冲你做了个口型。<span class="blue">“明早来。留个记号。”</span>车轮声往镇子的方向去了。'>>
+  <<case 'Pin'>>
+    <<lanSwitch 'You flatten the clip against the floor and work the thin strip of metal into the gap. The bolt slides a fraction of an inch.' '你把铁夹抵在地上压成一片，往缝里一拨，门闩滑开了一点。'>>
+  <<case 'Answer'>>
+    <<if $Temple.captivity.companion is 'Robin'>>
+      <<lanSwitch 'Robin catches your fingers. “You’re freezing. Here.” <<nnpc_He "Robin">> rubs your hands between <<nnpc_his "Robin">> own. The footsteps stop.' '罗宾抓住了你的手指。“手怎么这么凉？我帮你捂捂。”罗宾捧住你的手搓了起来。楼梯上的脚步声停了。'>>
+      <<holdHands "Robin" `$robin.romance ? "romantic" : "consensual"`>>
+    <<else>>
+      <<lanSwitch 'Sydney sings the missing verse. Halfway up the stairs, your voice tries to follow. It gets the words wrong.' '悉尼唱起被删掉的那一节。楼梯上，你的声音跟着唱了起来。才唱两句就唱错了词。'>>
+    <</if>>
+  <<case 'Count'>>
+    <<lanSwitch 'The guard runs back down and slams the bolt home twice. <span class="green">One of the screws comes loose.</span> “Who did I let out?”' '看守跑下楼，把门闩狠狠摔了两下。<span class="green">一颗螺丝松了。</span>“刚才我放走的是谁？”'>>
+  <<case 'Empty'>>
+    <<lanSwitch 'The front door shuts. You try to picture the way home. <span class="purple">You can’t remember which street to turn down.</span>' '大门关上了。你试着回想回家的路。<span class="purple">你忘了在哪条街拐弯。</span>'>>
+<</switch>><<set $phase to 0>><br><br>
+<<include 'Deadwood Reblooms Temple Kiln Cell'>>

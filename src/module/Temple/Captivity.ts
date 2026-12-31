@@ -113,6 +113,7 @@ export default class Captivity {
   // 只在应钟的选择结算时前进。读档、重绘不会重抽事件或跳过一班。
   public answer(): void {
     const cell = V.Temple.captivity;
+    if (cell.restraint === 'solitary') return;
     const hour = new DateTime(cell.bell).hour;
     cell.bell = nextBell(cell.bell);
     if (cell.restraint !== 'fast' || hour === 6) cell.restraint = '';
@@ -138,6 +139,15 @@ export default class Captivity {
     }
     cell.night = options[random(0, options.length - 1)];
     cell.visits.push(cell.night);
+  }
+
+  public solitary(raiseAlarm: boolean): void {
+    const cell = V.Temple.captivity;
+    if (cell.restraint !== 'solitary') return;
+    cell.night = '';
+    if (Time.date.timeStamp >= cell.bell) cell.bell = nextBell(cell.bell);
+    if (raiseAlarm) cell.restraint = '';
+    this.change(raiseAlarm ? 20 : -10, raiseAlarm ? 0 : -5);
   }
 
   public change(suspicion: number, lucidity = 0, obey = 0): void {
@@ -174,8 +184,9 @@ export default class Captivity {
       cell.restraint = 'chain';
       return;
     }
-    const craving = cell.incense >= 30 && !this.warded;
-    const strength = Math.ceil((cell.origin === 'night_raven' ? dose * 2 : dose) / (this.warded ? 2 : 1));
+    const warded = this.warded;
+    const craving = cell.incense >= 30 && !warded;
+    const strength = Math.ceil((cell.origin === 'night_raven' ? dose * 2 : dose) / (warded ? 2 : 1));
     cell.incense += strength;
     this.change(-8, -strength, strength);
     maplebirch.SugarCube.Wikifier.wikifyEval(`<<arousal ${strength * (craving ? 120 : 80)}>><<drugs ${strength}>><<purity -2>>`);
@@ -221,7 +232,7 @@ export default class Captivity {
     const cell = V.Temple.captivity;
     if (!cell.origin || cell.outcome) return;
     cell.outcome = outcome;
-    maplebirch.SugarCube.Wikifier.wikifyEval('<<deadwood-reblooms-kiln-return-clothes>>');
+    maplebirch.SugarCube.Wikifier.wikifyEval(`<<deadwood-reblooms-kiln-return-clothes ${outcome === 'cultFarm'}>>`);
     if (cell.companion) {
       const { plea, penalty, parting } = cell;
       this.temple.core.npc.memory(cell.companion).record('deadwood-reblooms:kiln', { plea, penalty, parting, outcome }, cell.started);

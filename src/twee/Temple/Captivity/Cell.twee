@@ -16,7 +16,7 @@
   <<include 'Deadwood Reblooms Temple Kiln Altar'>>
 <<elseif _cell.suspicion gte 100>>
   <<include 'Deadwood Reblooms Temple Kiln Search'>>
-<<elseif _cell.night>>
+<<elseif _cell.night or (_cell.restraint is 'solitary' and Time.date.timeStamp gte _cell.bell)>>
   <<include 'Deadwood Reblooms Temple Kiln Night'>>
 <<elseif Time.date.timeStamp gte _cell.bell>>
   <<switch new DateTime(_cell.bell).hour>>
@@ -46,6 +46,11 @@
 <</if>>
 <<if $worn.lower.deadwood_reblooms_kiln and $worn.lower.integrity lte 20>>
   <<lanSwitch 'The hem caught in the chain. The split runs all the way up to your hip.' '袍角被链子绞住，豁口一路撕到了胯边。'>>
+  <<if $worn.genitals.type.includes('chastity')>>
+    <<lanSwitch 'The hem snags on your chastity belt.' '撕开的布条挂在了贞操带上。'>>
+  <<elseif $worn.under_lower.index and !$worn.under_lower.exposed>>
+    <<lanSwitch 'At least you’ve still got your underwear on.' '好在里面还穿着内裤。'>>
+  <</if>>
 <<elseif $worn.upper.deadwood_reblooms_kiln and $worn.upper.integrity lte 50>>
   <<lanSwitch 'The ties have torn off. The collar slips open whenever you let go.' '领口的系带断了，一松手衣襟就敞开了。'>>
 <<elseif $worn.upper.deadwood_reblooms_kiln and $worn.upper.integrity lte 80>>
@@ -91,11 +96,11 @@
     <<investigateicon>><<lanLink ['Examine the wall', '查看窑壁'] 'Deadwood Reblooms Temple Kiln Wall'>><</lanLink>><br>
   <</if>>
 <</if>>
-<<templeicon 'pray'>><<deadwood-reblooms-cult-action `['Pray (0:30)', '祷告 (0:30)']` 30 'Prayer'>>
+<<templeicon 'pray'>><<deadwood-reblooms-cult-action `['Pray (0:30)', '祷告 (0:30)']` 30 'Inside Result' 'Prayer'>>
   <<run _cult.change(-5, maplebirch.get('Temple').virgo.sealed or maplebirch.get('Breakthroughs')?.trinity.active ? 30 : $temple_rank or _dead ? 18 : 10, -5)>><<stress -4>>
 <</deadwood-reblooms-cult-action>><br>
 <<if !_dead>>
-  <<birdicon 'fabric'>><<deadwood-reblooms-cult-action `['Breathe through a damp rag (0:30)', '隔着湿布呼吸 (0:30)']` 30 'Breath'>>
+  <<birdicon 'fabric'>><<deadwood-reblooms-cult-action `['Breathe through a damp rag (0:30)', '隔着湿布呼吸 (0:30)']` 30 'Inside Result' 'Breath'>>
     <<run _cult.change(5, _cult.warded ? 25 : 10)>><<set _cell.incense to Math.max(0, _cell.incense - 10)>>
   <</deadwood-reblooms-cult-action>><br>
 <</if>>

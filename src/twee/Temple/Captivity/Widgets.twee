@@ -16,14 +16,15 @@
 <</widget>>
 
 <<widget 'deadwood-reblooms-cult-action' 'container'>>
-  <<set $_work to _contents, $_cost to _args[1], $_page to _args[2] or 'Cell', $_from to $passage>>
-  <<capture $_work $_cost $_page $_from>>
+  <<set $_work to _contents, $_cost to _args[1], $_page to _args[2] or 'Cell', $_note to _args[3], $_from to $passage>>
+  <<capture $_work $_cost $_page $_note $_from>>
     <<lanLink _args[0]>>
       <<if $passage isnot $_from or $Temple.captivity.outcome or $replayScene or $statFreeze or $frozenValues>><<exit>><</if>>
       <<if $_cost>><<pass $_cost>><</if>>
       <<if !$nextPassage and !$nextPassageCheck and !$eventforced and !isPregnancyEnding() and $passage is $_from>>
         <<deadwood-reblooms-cult-place>>
         <<print $_work>>
+        <<if $_note>><<set $phase to $_note>><</if>>
       <</if>>
       <<deadwood-reblooms-passage-after-action $_from `typeof $nextPassageCheck is 'string' ? $nextPassageCheck : 'Deadwood Reblooms Temple Kiln ' + ($eventforced or isPregnancyEnding() ? 'Cell' : $_page)`>>
     <</lanLink>>
@@ -88,5 +89,5 @@
       <<set $worn[$_slot] to clone(setup.clothes[$_slot][0])>>
     <</if>>
   <</for>>
-  <<storeon 'deadwood-reblooms-kiln'>><<exposure>><<calculateallure>>
+  <<storeon 'deadwood-reblooms-kiln' `_args[0] ? 'wardrobe' : 0`>><<exposure>><<calculateallure>>
 <</widget>>

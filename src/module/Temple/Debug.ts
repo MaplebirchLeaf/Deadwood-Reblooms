@@ -302,6 +302,14 @@ export default class TempleDebug {
     const origin = scene === 'raven' ? 'night_raven' : scene === 'breach' || scene === 'ritual' ? scene : 'kiln';
     if (['return', 'farm-return', 'rescue'].includes(scene)) Time.setTime(10, 0);
     const roll = scene === 'front' || scene.endsWith('-substitute');
+    if (roll || scene === 'smoke' || scene === 'dream') {
+      V.willpower = 250;
+      if (maplebirch.get('Breakthroughs')) {
+        V.Breakthroughs.traits.willpower = false;
+        V.Breakthroughs.trinity.unlocked = false;
+      }
+      if (maplebirch.get('MoreTransformations')?.undead.active) maplebirch.char.transformation.setTransform('undead', 0);
+    }
     if (roll || scene === 'robin-blame' || scene.endsWith('-question')) Time.setTime(17, 55);
     if (scene === 'smoke') Time.setTime(5, 55);
     if (scene === 'search') Time.setTime(11, 55);
@@ -367,7 +375,6 @@ export default class TempleDebug {
         Object.assign(cell, { strikes: 4, suspicion: 60, mask: 2 });
         break;
       case 'dream':
-        V.willpower = 250;
         V.arousal = Math.floor(V.arousalmax * 0.6);
         Object.assign(cell, { incense: 45, lucidity: 25 });
         break;
@@ -376,7 +383,6 @@ export default class TempleDebug {
       case 'sydney-substitute':
         Time.setTime(18, 0);
         Object.assign(cell, { strikes: 2, incense: 40, lucidity: 30, obey: 55, fear: 45, clarity: 45 });
-        V.willpower = 250;
         break;
       case 'blind':
       case 'chain':
@@ -393,7 +399,6 @@ export default class TempleDebug {
       case 'smoke':
         Time.setTime(6, 0);
         V.arousal = Math.floor(V.arousalmax * 0.72);
-        V.willpower = 250;
         Object.assign(cell, { incense: 30, lucidity: 35 });
         break;
       case 'search':
@@ -452,8 +457,18 @@ export default class TempleDebug {
         Object.assign(cell, { watch: 3, night: 'Truck' });
         break;
       case 'wraith':
+      case 'wraith-seal':
         V.Temple.necklace.returned_once = true;
-        V.Temple.virgo = 'sealed';
+        V.ivoryWraith.state = 'haunt';
+        V.ivoryWraith.hunt.sentAway = false;
+        V.ivoryWraith.hunt.progress = 0;
+        if (scene === 'wraith-seal') V.Temple.virgo = 'sealed';
+        else {
+          V.Temple.virgo = '';
+          V.Temple.necklace.retaken = 1;
+          V.ivoryWraith.necklace.takenBy = 'pc';
+          V.museumAntiques!.antiques.antiqueivorynecklace = 'found';
+        }
         cell.night = 'Wraith';
         break;
       case 'rescue':
@@ -474,7 +489,9 @@ export default class TempleDebug {
   }
 
   private kiln(scene: string): string {
-    Debug.isolate('Temple', templePassages);
+    Debug.isolate('Temple', templePassages, undefined, [], () => {
+      this.unrest = undefined;
+    });
     if (V.combat) wikify('<<clotheson>><<endcombat>>');
     V.Temple = clone(this.temple.defaults.state);
     setTime(14, 1);

@@ -11,19 +11,19 @@
   <br><br>
   <<if !_chained and _cell.restraint isnot 'blind'>>
     <<set $skulduggerydifficulty to 550>>
-    <<deadwood-reblooms-cult-action `['Slip behind the last crate', '躲到最后一只箱子后面']` 0 'Inspection'>>
+    <<deadwood-reblooms-cult-action `['Slip behind the last crate', '躲到最后一只箱子后面']` 0 'Encounters Result' 'Inspection'>>
       <<set $skulduggerydifficulty to 550>><<skulduggerycheck 'silent'>><<skulduggeryuse>>
       <<if $skulduggerysuccess is 1>><<run _cult.change(-20)>><<else>><<set _cell.suspicion to 100>><</if>>
     <</deadwood-reblooms-cult-action>><<skulduggerydifficulty>><br>
   <</if>>
   <<if !_chained and _cell.restraint isnot 'blind' and (_cell.obey gte 40 or $promiscuity gte 50 or $seductionskill gte 500)>>
-    <<deadwood-reblooms-cult-action `['Offer to help with the search', '主动帮忙搜查']` 0 'Assistant'>>
+    <<deadwood-reblooms-cult-action `['Offer to help with the search', '主动帮忙搜查']` 0 'Encounters Result' 'Assistant'>>
       <<run _cult.change(-35, -5, 12)>><<purity -5>><<set _cell.seal to true>>
     <</deadwood-reblooms-cult-action>><br>
   <</if>>
   <<deadwood-reblooms-kiln-fight>>
   <br>
-  <<deadwood-reblooms-cult-action `['Turn out your pockets', '把口袋翻出来']` 0 'Pockets'>>
+  <<deadwood-reblooms-cult-action `['Turn out your pockets', '把口袋翻出来']` 0 'Encounters Result' 'Pockets'>>
     <<set _cell.wire to false>><<run _cult.change(-35, 0, 8)>>
     <<if $exposed gt 0 and $exhibitionism lt 50>><<stress 8>><</if>>
   <</deadwood-reblooms-cult-action>>
@@ -56,25 +56,6 @@
   <<capture $eventforced>><<clotheson>><<endcombat>><</capture>>
 <</widget>>
 
-:: Deadwood Reblooms Temple Kiln Inspection
-<<if $skulduggerysuccess is 1>>
-  <<lanSwitch 'You step out behind the last prisoner. The guard counts the empty crates instead.' '你绕到队尾。看守正忙着数地上的空箱子。'>>
-<<else>>
-  <<lanSwitch '“Short by one.” A boot shoves the crate aside.' '“少了一个。”一只靴子把箱子踢到了一边。'>>
-<</if>>
-<br><br><<deadwood-reblooms-cult-back>>
-
-:: Deadwood Reblooms Temple Kiln Assistant
-<<lanSwitch 'The guard has you pack the things taken from the other prisoners. A hand reaches for a photograph. You shut the lid on it.' '看守让你把搜来的东西装箱。有人伸手来拿回一张照片，你当着那人的面盖上了箱盖。'>><<lpurity>>
-<br><br>
-<<lanSwitch 'The guard stamps the clay, swears and scrapes it off. The second impression has <span class="blue">the same split along the rim.</span> As you lift the crate, you palm the discarded seal and hide it away.' '看守盖了个印，骂了一句，把封泥刮下来重盖。<span class="blue">印记边上还是有道小裂口。</span>你趁搬箱子的时候，把刮下来的那块封泥藏了起来。'>>
-<br><br><<deadwood-reblooms-cult-back>>
-
-:: Deadwood Reblooms Temple Kiln Pockets
-<<lanSwitch 'The guard shakes out your pockets over a bucket and sends you back to the line.' '看守把你兜里的东西抖进桶里，推你回了队伍。'>>
-<<if $exposed gt 0 and $exhibitionism lt 50>><<gstress>><</if>>
-<br><br><<deadwood-reblooms-cult-back>>
-
 :: Deadwood Reblooms Temple Kiln Fissure
 <<if _dead>>
   <<lanSwitch 'A guard hooks your chain to the foot of the bed.' '看守把你的铁链挂在了床脚。'>>
@@ -89,21 +70,13 @@
 <br><br>
 <<deadwood-reblooms-kiln-fight 'fissure'>><<if !_dead>><<garousal>><<lpurity>><</if>><br>
 <<if !_mute>>
-  <<deadwood-reblooms-cult-action `['Call out your number', '大声报出编号']` 0 'Counted'>>
+  <<deadwood-reblooms-cult-action `['Call out your number', '大声报出编号']` 0 'Encounters Result' 'Counted'>>
     <<set _cell.night to ''>><<run _cult.change(-15,-8,15)>><<purity -5>>
   <</deadwood-reblooms-cult-action>><br>
 <</if>>
-<<deadwood-reblooms-cult-action `['Wedge a plank in the gap', '拿床板卡住地缝']` 0 'Splinter'>>
+<<deadwood-reblooms-cult-action `['Wedge a plank in the gap', '拿床板卡住地缝']` 0 'Encounters Result' 'Splinter'>>
   <<set _cell.night to ''>><<run _cult.change(25)>><<pain 12>><<tiredness 20>>
 <</deadwood-reblooms-cult-action>>
-
-:: Deadwood Reblooms Temple Kiln Counted
-<<lanSwitch '“We’ve counted that one.” The grip on your ankle loosens. Something under the floor repeats your number.' '“这个数过了。”脚踝上一松。地板底下又响了一遍你的编号。'>><<lpurity>>
-<br><br><<deadwood-reblooms-cult-back>>
-
-:: Deadwood Reblooms Temple Kiln Splinter
-<<lanSwitch 'The plank snaps. You scramble clear, leaving a bloody handprint on the wood.' '床板断了。你连滚带爬地躲开，木板上留下一个带血的手印。'>><<gpain>><<gtiredness>>
-<br><br><<deadwood-reblooms-cult-back>>
 
 :: Deadwood Reblooms Temple Kiln Struggle
 <<deadwood-reblooms-cult-place>>
@@ -193,38 +166,55 @@
   <<lanSwitch 'The keeper puts a second spoonful on the coals. “Now, whose voice is that?”' '领祷人又往炭火里添了一勺香。“现在听听，这是谁的声音？”'>>
   <br><br>
   <<set _resist to 650 + Math.min(300,_cell.incense * 5) + ($arousal gte $arousalmax * 0.7 ? 150 : 0) - Math.floor($purity / 5)>>
-  <<deadwood-reblooms-cult-action `['Repeat your name', '反复念自己的名字']` 0 'Name'>>
+  <<deadwood-reblooms-cult-action `['Repeat your name', '反复念自己的名字']` 0 'Encounters Result' 'Name'>>
     <<willpowerdifficulty 0 _resist 'silent'>>
     <<if $willpowerSuccess or _cult.warded>><<run _cult.change(10,15,-5)>><<else>><<run _cult.smoke(8)>><</if>>
   <</deadwood-reblooms-cult-action>><<if !_cult.warded>><<willpowerdifficulty 0 _resist>><</if>><br>
   <<if !_chained and !_cell.wire>>
     <<set $skulduggerydifficulty to 600>>
-    <<deadwood-reblooms-cult-action `['Reach for the grate', '伸手去摸炉篦']` 0 'Grate'>>
+    <<deadwood-reblooms-cult-action `['Reach for the grate', '伸手去摸炉篦']` 0 'Encounters Result' 'Grate'>>
       <<set $skulduggerydifficulty to 600>><<skulduggerycheck 'silent'>><<skulduggeryuse>>
       <<if $skulduggerysuccess is 1>><<set _cell.wire to true>><<run _cult.change(15)>><<else>><<set _cell.suspicion to 100>><</if>>
     <</deadwood-reblooms-cult-action>><<skulduggerydifficulty>><br>
   <</if>>
-  <<deadwood-reblooms-cult-action `['Mouth the words', '跟着比口型']` 0 'Chant'>>
+  <<deadwood-reblooms-cult-action `['Mouth the words', '跟着比口型']` 0 'Encounters Result' 'Chant'>>
     <<run _cult.change(-20,-8,15)>><<purity -5>>
   <</deadwood-reblooms-cult-action>>
 <</widget>>
 
-:: Deadwood Reblooms Temple Kiln Name
-<<if $willpowerSuccess or maplebirch.get('Temple').captivity.warded>>
-  <<lanSwitch 'You get your name out. The hand on your chin lets go.' '你总算喊出了自己的名字。捏着下巴的手松开了。'>>
-<<else>>
-  <<lanSwitch 'You get as far as the first syllable. <span class="purple">What comes out next is your number.</span>' '你只喊出了第一个音。<span class="purple">再开口时，念的却是自己的编号。</span>'>><<garousal>><<lpurity>>
-<</if>>
-<br><br><<deadwood-reblooms-cult-back>>
-
-:: Deadwood Reblooms Temple Kiln Grate
-<<if $Temple.captivity.wire>>
-  <<lanSwitch 'You work a loose strip of metal free. The keeper is still listening for an answer.' '你掰下了一片松动的铁皮。领祷人还在等你答话。'>>
-<<else>>
-  <<lanSwitch 'A boot comes down beside your fingers. “Open your hand.”' '一只靴子踩在你手边。“手摊开。”'>>
-<</if>>
-<br><br><<deadwood-reblooms-cult-back>>
-
-:: Deadwood Reblooms Temple Kiln Chant
-<<lanSwitch 'The keeper moves on. You close your mouth. <span class="purple">You can still hear yourself singing.</span>' '领祷人走向下一个人。你闭上了嘴，<span class="purple">却还能听见自己的歌声。</span>'>><<lpurity>>
-<br><br><<deadwood-reblooms-cult-back>>
+:: Deadwood Reblooms Temple Kiln Encounters Result
+<<deadwood-reblooms-cult-place>>
+<<switch $phase>>
+  <<case 'Inspection'>>
+    <<if $skulduggerysuccess is 1>>
+      <<lanSwitch 'You step out behind the last prisoner. The guard counts the empty crates instead.' '你绕到队尾。看守正忙着数地上的空箱子。'>>
+    <<else>>
+      <<lanSwitch '“Short by one.” A boot shoves the crate aside.' '“少了一个。”一只靴子把箱子踢到了一边。'>>
+    <</if>>
+  <<case 'Assistant'>>
+    <<lanSwitch 'The guard has you pack the things taken from the other prisoners. A hand reaches for a photograph. You shut the lid on it.' '看守让你把搜来的东西装箱。有人伸手来拿回一张照片，你当着那人的面盖上了箱盖。'>><<lpurity>>
+    <br><br>
+    <<lanSwitch 'The guard stamps the clay, swears and scrapes it off. The second impression has <span class="blue">the same split along the rim.</span> As you lift the crate, you palm the discarded seal and hide it away.' '看守盖了个印，骂了一句，把封泥刮下来重盖。<span class="blue">印记边上还是有道小裂口。</span>你趁搬箱子的时候，把刮下来的那块封泥藏了起来。'>>
+  <<case 'Pockets'>>
+    <<lanSwitch 'The guard shakes out your pockets over a bucket and sends you back to the line.' '看守把你兜里的东西抖进桶里，推你回了队伍。'>>
+    <<if $exposed gt 0 and $exhibitionism lt 50>><<gstress>><</if>>
+  <<case 'Counted'>>
+    <<lanSwitch '“We’ve counted that one.” The grip on your ankle loosens. Something under the floor repeats your number.' '“这个数过了。”脚踝上一松。地板底下又响了一遍你的编号。'>><<lpurity>>
+  <<case 'Splinter'>>
+    <<lanSwitch 'The plank snaps. You scramble clear, leaving a bloody handprint on the wood.' '床板断了。你连滚带爬地躲开，木板上留下一个带血的手印。'>><<gpain>><<gtiredness>>
+  <<case 'Name'>>
+    <<if $willpowerSuccess or maplebirch.get('Temple').captivity.warded>>
+      <<lanSwitch 'You get your name out. The hand on your chin lets go.' '你总算喊出了自己的名字。捏着下巴的手松开了。'>>
+    <<else>>
+      <<lanSwitch 'You get as far as the first syllable. <span class="purple">What comes out next is your number.</span>' '你只喊出了第一个音。<span class="purple">再开口时，念的却是自己的编号。</span>'>><<garousal>><<lpurity>>
+    <</if>>
+  <<case 'Grate'>>
+    <<if $Temple.captivity.wire>>
+      <<lanSwitch 'You work a loose strip of metal free. The keeper is still listening for an answer.' '你掰下了一片松动的铁皮。领祷人还在等你答话。'>>
+    <<else>>
+      <<lanSwitch 'A boot comes down beside your fingers. “Open your hand.”' '一只靴子踩在你手边。“手摊开。”'>>
+    <</if>>
+  <<case 'Chant'>>
+    <<lanSwitch 'The keeper moves on. You close your mouth. <span class="purple">You can still hear yourself singing.</span>' '领祷人走向下一个人。你闭上了嘴，<span class="purple">却还能听见自己的歌声。</span>'>><<lpurity>>
+<</switch>><<set $phase to 0>><br><br>
+<<include 'Deadwood Reblooms Temple Kiln Cell'>>

@@ -31,35 +31,31 @@
   <</if>>
   <br><br>
   <<if _cult.canHelp>>
-    <<lanLink ['Run together', '拉着同伴一起跑'] 'Deadwood Reblooms Temple Kiln Together'>>
+    <<lanLink ['Run together', '拉着同伴一起跑'] 'Deadwood Reblooms Temple Kiln Last Mile'>>
       <<set _cell.parting to 'together'>><<tiredness 12>>
     <</lanLink>><<gtiredness>><br>
   <</if>>
-  <<lanLink ['Give your companion a head start', '引开看守，让同伴先走'] 'Deadwood Reblooms Temple Kiln Decoy'>>
+  <<lanLink ['Give your companion a head start', '引开看守，让同伴先走'] 'Deadwood Reblooms Temple Kiln Last Mile'>>
     <<set _cell.parting to 'first'>><<pain 10>><<tiredness 25>><<trauma 10>>
   <</lanLink>><<gpain>><<gtiredness>><br>
-  <<lanLink ['Leave alone', '独自逃走'] 'Deadwood Reblooms Temple Kiln Alone'>>
+  <<lanLink ['Leave alone', '独自逃走'] 'Deadwood Reblooms Temple Kiln Last Mile'>>
     <<set _cell.parting to 'left'>><<trauma 35>>
   <</lanLink>><<gtrauma>>
 <</if>>
 
-:: Deadwood Reblooms Temple Kiln Together
-<<if $Temple.captivity.companion is 'Robin'>>
-  <<lanSwitch 'You pull Robin up. Further on, when you stumble, Robin catches you before you hit the ground.' '你把罗宾扶起来。又跑了一段，换你脚下一软。还没摔下去，罗宾已经架住了你。'>>
-<<else>>
-  <<lanSwitch 'Sydney leans on you. “The bell,” <<nnpc_he "Sydney">> pants. “That one’s ours. Go that way.”' '悉尼靠在你肩上，喘着气说，“听见钟声了吗？那是咱们神殿的。往那边走。”'>>
-<</if>>
-<br><br><<include 'Deadwood Reblooms Temple Kiln Last Mile'>>
-
-:: Deadwood Reblooms Temple Kiln Decoy
-<<lanSwitch 'You double back and kick a stone down the slope. The guards give chase. A stick catches you across the shoulders before you lose them.' '你折回去，踢了块石头下坡。看守追了过来。你背上挨了一棍，好在总算甩掉了他们。'>><<gpain>>
-<br><br><<include 'Deadwood Reblooms Temple Kiln Last Mile'>>
-
-:: Deadwood Reblooms Temple Kiln Alone
-<<lanSwitch 'You hear the whistle again. From the first house you reach, you call for help and give directions. It takes two attempts to make yourself understood.' '哨子又响了。你跑到第一户人家，借电话叫人去救。你说了两遍，对方才听清该往哪儿走。'>><<gtrauma>>
-<br><br><<include 'Deadwood Reblooms Temple Kiln Last Mile'>>
-
 :: Deadwood Reblooms Temple Kiln Last Mile
+<<switch $Temple.captivity.parting>>
+  <<case 'together'>>
+    <<if $Temple.captivity.companion is 'Robin'>>
+      <<lanSwitch 'You pull Robin up. Further on, when you stumble, Robin catches you before you hit the ground.' '你把罗宾扶起来。又跑了一段，换你脚下一软。还没摔下去，罗宾已经架住了你。'>>
+    <<else>>
+      <<lanSwitch 'Sydney leans on you. “The bell,” <<nnpc_he "Sydney">> pants. “That one’s ours. Go that way.”' '悉尼靠在你肩上，喘着气说，“听见钟声了吗？那是咱们神殿的。往那边走。”'>>
+    <</if>>
+  <<case 'first'>>
+    <<lanSwitch 'You double back and kick a stone down the slope. The guards give chase. A stick catches you across the shoulders before you lose them.' '你折回去，踢了块石头下坡。看守追了过来。你背上挨了一棍，好在总算甩掉了他们。'>><<gpain>>
+  <<case 'left'>>
+    <<lanSwitch 'You hear the whistle again. From the first house you reach, you call for help and give directions. It takes two attempts to make yourself understood.' '哨子又响了。你跑到第一户人家，借电话叫人去救。你说了两遍，对方才听清该往哪儿走。'>><<gtrauma>>
+<</switch>><br><br>
 <<lanLink `$Temple.captivity.parting is 'left' or $Temple.captivity.route is 'cultRescue' ? ['Catch your breath', '喘口气'] : ['Look for help', '找人求助']` 'Deadwood Reblooms Temple Kiln Outside'>>
   <<run maplebirch.get('Temple').captivity.finish($Temple.captivity.route)>>
 <</lanLink>>

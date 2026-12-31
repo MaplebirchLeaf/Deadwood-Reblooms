@@ -17,17 +17,13 @@
 <</if>>
 <br><br>
 <<if !_chained and _cell.restraint isnot 'blind' and !_cell.seal>>
-  <<lanLink ['Pocket the old seal', '藏起旧封泥'] 'Deadwood Reblooms Temple Kiln Forgery'>>
+  <<lanLink ['Pocket the old seal', '藏起旧封泥'] 'Deadwood Reblooms Temple Kiln Events Result'>><<set $phase to 'Forgery'>>
     <<set _cell.night to '', _cell.seal to true>><<run _cult.change(15,10)>>
   <</lanLink>><br>
 <</if>>
 <<lanLink ['Stay out of sight', '避开那人的视线'] 'Deadwood Reblooms Temple Kiln Cell'>>
   <<set _cell.night to ''>><<run _cult.change(-15)>>
 <</lanLink>>
-
-:: Deadwood Reblooms Temple Kiln Forgery
-<<lanSwitch 'You reach under the door. The old seal bears <span class="blue">a tiny split along the rim</span>, just like the three fresh ones. You break off the stamped piece and hide it.' '你从门底下捞回那块封泥。印记边上有<span class="blue">一道小裂口</span>，刚盖的三枚也都裂在同一处。你掰下带印记的那一小块，藏了起来。'>>
-<br><br><<deadwood-reblooms-cult-back>>
 
 :: Deadwood Reblooms Temple Kiln Harper
 <<if _dead>>
@@ -43,18 +39,10 @@
     <<set _cell.night to ''>>
   <</lanLink>><br>
 <</if>>
-<<lanLink ['Follow the finger', '盯住手指'] 'Deadwood Reblooms Temple Kiln Pulse'>>
+<<lanLink ['Follow the finger', '盯住手指'] 'Deadwood Reblooms Temple Kiln Events Result'>><<set $phase to 'Pulse'>>
   <<set _cell.night to ''>>
   <<if _dead>><<set _cell.restraint to 'chain'>><<else>><<run _cult.change(-10,15)>><</if>>
 <</lanLink>>
-
-:: Deadwood Reblooms Temple Kiln Pulse
-<<if maplebirch.get('MoreTransformations')?.undead.active>>
-  <<lanSwitch '“No pulse. Tracks movement.” Harper asks for a shorter chain and measures how far you can reach.' '“没有脉搏。眼睛会跟着动。”哈珀让人把链子收短，又量了量你的手能伸多远。'>>
-<<else>>
-  <<lanSwitch '“That’s better. Halve the dose until morning.” The hand in the wall draws back.' '“好多了。天亮前用量减半。”墙里的手缩了回去。'>>
-<</if>>
-<br><br><<deadwood-reblooms-cult-back>>
 
 :: Deadwood Reblooms Temple Kiln Echo
 <<lanSwitch 'Somebody is crying for help outside your door. You put your ear to the wood. <span class="purple">It’s you.</span>' '有人在门外喊救命。你把耳朵贴在木板上。<span class="purple">是你自己。</span>'>>
@@ -62,21 +50,13 @@
 <<lanSwitch '“Sign your name. Please. It hurts.”' '“签个名吧。求求你。好疼。”'>>
 <br><br>
 <<if !_mute>>
-  <<lanLink ['Ask where you live', '问门外的人住在哪儿'] 'Deadwood Reblooms Temple Kiln Address'>>
+  <<lanLink ['Ask where you live', '问门外的人住在哪儿'] 'Deadwood Reblooms Temple Kiln Events Result'>><<set $phase to 'Address'>>
     <<set _cell.night to ''>><<run _cult.change(10,20)>>
   <</lanLink>><br>
 <</if>>
-<<lanLink ['Trace your name on the door', '在门上写下名字'] 'Deadwood Reblooms Temple Kiln Signature'>>
+<<lanLink ['Trace your name on the door', '在门上写下名字'] 'Deadwood Reblooms Temple Kiln Events Result'>><<set $phase to 'Signature'>>
   <<set _cell.night to ''>><<run _cult.change(-15,-10,20)>><<pain -15>><<awareness 5>>
 <</lanLink>>
-
-:: Deadwood Reblooms Temple Kiln Address
-<<lanSwitch '“Here.” A pause. “Where do you live?” You remember the way home, street by street.' '“这儿。”外面静了一会儿。“那你住哪儿？”你顺着回家的路，一条街一条街地往回想。'>>
-<br><br><<deadwood-reblooms-cult-back>>
-
-:: Deadwood Reblooms Temple Kiln Signature
-<<lanSwitch 'The crying stops. The ache in your hand goes with it. Somebody on the other side finishes the last letter.' '哭声停了，手也不疼了。最后一笔是从门那头写完的。'>><<lpain>>
-<br><br><<deadwood-reblooms-cult-back>>
 
 :: Deadwood Reblooms Temple Kiln Raven
 <<lanSwitch '“I had a place set for you.” Remy lifts the latch just far enough to show you the way out. “You can earn your keep down here instead.”' '“席上原本留了你的位置。”雷米抬起门闩，让你看了一眼外面的路。“往后就在底下干活抵饭钱吧。”'>>
@@ -96,16 +76,16 @@
 <br><br>
 <<set _mist to maplebirch.get('Temple').unrest()>>
 <<if _mist is 2>>
-  <<lanSwitch 'The water rises to your throat. The keeper is already under.' '水已经漫到了你的喉头。领祷人沉了下去。'>>
+  <<lanSwitch 'The water reaches your chest. The keeper is already under.' '水已经漫到你胸口。领祷人沉了下去。'>>
 <<elseif _mist is 1>>
   <<lanSwitch 'You hear knocking from inside the crates.' '一旁的木箱里传来敲击声。'>>
 <</if>>
 <<if maplebirch.get('Temple').virgo.sealed>>
   <<lanSwitch 'The water draws back from the seal over your heart. Fingers close round your ankle instead.' '水碰到心口的圣印，退了下去。那只手却从水底攥住了你的脚踝。'>>
-  <span class="wraith"><<lanSwitch '“Did Virgo put a seal there too?”' '“此处，维戈也封了么？”'>></span>
-<<elseif $Temple.necklace.retaken and $ivoryWraith.necklace.takenBy is 'pc'>>
+  <span class="wraith"><<lanSwitch '“Did Virgo put a seal there too?”' '“此处，维戈亦封之乎？”'>></span>
+<<elseif $Temple.necklace.retaken and $ivoryWraith.necklace.takenBy is 'pc' and $museumAntiques?.antiques.antiqueivorynecklace isnot 'notFound'>>
   <<lanSwitch 'Wet fingers close around your throat.' '几根湿冷的手指扣住了你的喉咙。'>>
-  <span class="wraith"><<lanSwitch '“Once returned. Twice stolen.”' '“一还，二窃。”'>></span>
+  <span class="wraith"><<if $Temple.necklace.retaken is 1>><<lanSwitch '“Once returned. Twice stolen.”' '“一还，二窃。”'>><<else>><<lanSwitch '“Thou hast taken it again.”' '“汝又取之。”'>><</if>></span>
 <<else>>
   <<lanSwitch 'The water turns towards you.' '水流转向了你。'>>
   <span class="wraith"><<lanSwitch '“Mine.”' '“吾之所有。”'>></span>
@@ -122,3 +102,21 @@
 :: Deadwood Reblooms Temple Kiln Flood
 <<lanSwitch 'You get the lock open as the water reaches your chin. It follows you up the stairs, calling you by name.' '你拧开门锁时，水漫到了下巴。你往台阶上跑，水在后面追，一路喊着你的名字。'>><<gtrauma>>
 <br><br><<lanLink ['Keep going', '接着跑'] 'Deadwood Reblooms Temple Kiln Flight'>><</lanLink>>
+
+:: Deadwood Reblooms Temple Kiln Events Result
+<<deadwood-reblooms-cult-place>>
+<<switch $phase>>
+  <<case 'Forgery'>>
+    <<lanSwitch 'You reach under the door. The old seal bears <span class="blue">a tiny split along the rim</span>, just like the three fresh ones. You break off the stamped piece and hide it.' '你从门底下捞回那块封泥。印记边上有<span class="blue">一道小裂口</span>，刚盖的三枚也都裂在同一处。你掰下带印记的那一小块，藏了起来。'>>
+  <<case 'Pulse'>>
+    <<if maplebirch.get('MoreTransformations')?.undead.active>>
+      <<lanSwitch '“No pulse. Tracks movement.” Harper asks for a shorter chain and measures how far you can reach.' '“没有脉搏。眼睛会跟着动。”哈珀让人把链子收短，又量了量你的手能伸多远。'>>
+    <<else>>
+      <<lanSwitch '“That’s better. Halve the dose until morning.” The hand in the wall draws back.' '“好多了。天亮前用量减半。”墙里的手缩了回去。'>>
+    <</if>>
+  <<case 'Address'>>
+    <<lanSwitch '“Here.” A pause. “Where do you live?” You remember the way home, street by street.' '“这儿。”外面静了一会儿。“那你住哪儿？”你顺着回家的路，一条街一条街地往回想。'>>
+  <<case 'Signature'>>
+    <<lanSwitch 'The crying stops. The ache in your hand goes with it. Somebody on the other side finishes the last letter.' '哭声停了，手也不疼了。最后一笔是从门那头写完的。'>><<lpain>>
+<</switch>><<set $phase to 0>><br><br>
+<<include 'Deadwood Reblooms Temple Kiln Cell'>>

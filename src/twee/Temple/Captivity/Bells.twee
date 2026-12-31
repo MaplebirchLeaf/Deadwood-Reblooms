@@ -17,13 +17,13 @@
 <</if>>
 <br><br>
 <<if _together>>
-  <<deadwood-reblooms-cult-action `['Push together', '和悉尼一起顶住风门']` 5 'Draught'>>
+  <<deadwood-reblooms-cult-action `['Push together', '和悉尼一起顶住风门']` 5 'Bells Result' 'Draught'>>
     <<deadwood-reblooms-cult-breakfast>>
     <<run _cult.change(10, 15)>><<set _cell.clarity to Math.min(100, _cell.clarity + 25)>>
   <</deadwood-reblooms-cult-action>><br>
 <</if>>
 <<if _dead>>
-  <<deadwood-reblooms-cult-action `['Fake a coughing fit', '装作呛咳']` 5 'Cough'>>
+  <<deadwood-reblooms-cult-action `['Fake a coughing fit', '装作呛咳']` 5 'Bells Result' 'Cough'>>
     <<deadwood-reblooms-cult-breakfast>><<run _cult.change(-10, 0, 5)>>
   <</deadwood-reblooms-cult-action>><br>
 <<else>>
@@ -52,14 +52,6 @@
   <<if _cell.restraint is 'fast'>><<tiredness 12>><<else>><<tiredness -8>><<stress -4>><</if>>
   <<set _cell.vent to false>><<run _cult.answer()>>
 <</widget>>
-
-:: Deadwood Reblooms Temple Kiln Draught
-<<lanSwitch 'The grille gives under your combined weight. Smoke blows back into the passage. Between coughs the guard calls for someone to put the brazier out.' '你和悉尼一起使劲，铁栅往里一歪，烟全倒灌进了过道。看守咳得上气不接下气，喊人快把香炉灭了。'>>
-<br><br><<deadwood-reblooms-cult-back>>
-
-:: Deadwood Reblooms Temple Kiln Cough
-<<lanSwitch 'You cough into both hands. Satisfied, the guard moves on.' '你捂着嘴咳了一阵。看守总算肯走了。'>>
-<br><br><<deadwood-reblooms-cult-back>>
 
 :: Deadwood Reblooms Temple Kiln Hold
 <<deadwood-reblooms-cult-place>>
@@ -109,33 +101,18 @@
 <</if>>
 <br><br>
 <<if !_chained and !_cell.wire>>
-  <<icon 'temple/ritual-burner.png'>><<deadwood-reblooms-cult-action `['Strip the braziers (1:00)', '拆洗香炉 (1:00)']` 60 'Wire'>>
+  <<icon 'temple/ritual-burner.png'>><<deadwood-reblooms-cult-action `['Strip the braziers (1:00)', '拆洗香炉 (1:00)']` 60 'Bells Result' 'Wire'>>
     <<run _cult.answer()>><<set _cell.wire to true>><<run _cult.change(18)>><<tiredness 8>>
   <</deadwood-reblooms-cult-action>><br>
 <</if>>
 <<if !_chained and _cell.restraint isnot 'blind' and !_cell.records>>
-  <<templeicon 'calligraphy'>><<deadwood-reblooms-cult-action `['Copy out prayers (1:00)', '抄祷文 (1:00)']` 60 'Register'>>
+  <<templeicon 'calligraphy'>><<deadwood-reblooms-cult-action `['Copy out prayers (1:00)', '抄祷文 (1:00)']` 60 'Bells Result' 'Register'>>
     <<run _cult.answer()>><<set _cell.records to true>><<run _cult.change(15, 8)>>
   <</deadwood-reblooms-cult-action>><br>
 <</if>>
 <<icon 'crate.png'>><<deadwood-reblooms-cult-action `['Carry crates (1:00)', '搬木箱 (1:00)']` 60 'Crates'>>
   <<run _cult.answer()>><<set _cell.watch to Math.min(3, _cell.watch + 1)>><<run _cult.change(_cell.suspicion gte 55 ? 0 : -20, -3, 12)>><<physique 2>><<tiredness 20>>
 <</deadwood-reblooms-cult-action>>
-
-:: Deadwood Reblooms Temple Kiln Wire
-<<lanSwitch 'You twist a strip of metal off the grate. It slips under your thumbnail. <span class="green">Thin enough for the bolt.</span>' '你从炉篦上拧下一片铁皮，尖头扎进了指甲缝。<span class="green">够薄，能塞进门闩。</span>'>>
-<br><br><<deadwood-reblooms-cult-back>>
-
-:: Deadwood Reblooms Temple Kiln Register
-<<language>>
-  <<option 'EN'>>
-    The prayer ends halfway down the page. They’ve filled the space underneath with names and street numbers. One address appears six times.<br><br>
-    You repeat the names to yourself as you write. <span class="blue">You’ll have to remember them for Jordan.</span>
-  <<option 'CN'>>
-    祷文只占了半页。下半页全是人名和门牌号。同一个地址出现了六次。<br><br>
-    你抄一行祷文，默背一遍人名。<span class="blue">得把这些名字记下来，回去告诉约旦。</span>
-<</language>>
-<br><br><<deadwood-reblooms-cult-back>>
 
 :: Deadwood Reblooms Temple Kiln Crates
 <<deadwood-reblooms-cult-place>>
@@ -176,7 +153,7 @@
     <<run _cult.answer()>><<set _cell.plea to ['betrayed','recanted'].includes(_cell.plea) ? 'recanted' : 'covered', _cell.penalty to 'pending', _cell.fear to Math.max(0, _cell.fear - 25), _cell.clarity to Math.min(100, _cell.clarity + 15), _cell.suspicion to 100>>
   <</deadwood-reblooms-cult-action>><br>
   <<if _cell.plea isnot 'betrayed'>>
-    <<deadwood-reblooms-cult-action `['Point to the other cell', '指向隔壁']` 10 'Betray'>>
+    <<deadwood-reblooms-cult-action `['Point to the other cell', '指向隔壁']` 10 'Companions Result' 'Betray'>>
       <<run _cult.answer()>><<run _cult.change(-25, -8, 20)>><<npcincr _cell.companion love -3>><<trauma 10>>
       <<set _cell.plea to 'betrayed', _cell.penalty to '', _cell.lookout to false, _cell.fear to Math.min(100, _cell.fear + 35), _cell.clarity to Math.max(0, _cell.clarity - 25)>>
     <</deadwood-reblooms-cult-action>><br>
@@ -196,7 +173,7 @@
 <</if>>
 <<if _front>>
   <<if _question>>
-    <<deadwood-reblooms-cult-action `['Take their place at the altar', '替同伴上去领祷']` 10 'Substitute'>>
+    <<deadwood-reblooms-cult-action `['Take their place at the altar', '替同伴上去领祷']` 10 'Companions Result' 'Substitute'>>
       <<run _cult.answer()>><<run _cult.change(-20,-15,20)>>
       <<if !_cell.plea>><<set _cell.plea to 'covered', _cell.penalty to 'prayer'>><</if>>
       <<set _cell.fear to Math.max(0, _cell.fear - 25), _cell.clarity to Math.min(100, _cell.clarity + 20)>>
@@ -204,13 +181,13 @@
       <<trauma 15>><<purity -5>>
     <</deadwood-reblooms-cult-action>><<if !_dead>><<garousal>><</if>><<gtrauma>><<lpurity>><br>
   <<else>>
-    <<deadwood-reblooms-cult-action `['Follow the keeper’s lead', '假装跟着念']` 10 'Chorus'>>
+    <<deadwood-reblooms-cult-action `['Pretend to chant along', '假装跟着念']` 10 'Bells Result' 'Chorus'>>
       <<run _cult.answer()>><<run _cult.change(-25,-10,20)>><<purity -5>><<trauma 8>>
     <</deadwood-reblooms-cult-action>><<lpurity>><<gtrauma>><br>
     <<deadwood-reblooms-kiln-fight 'roll'>><br>
   <</if>>
 <<elseif !_mute>>
-  <<deadwood-reblooms-cult-action `['Recite the last line', '念出末句']` 10 'Chorus'>>
+  <<deadwood-reblooms-cult-action `['Recite the last line', '念出末句']` 10 'Bells Result' 'Chorus'>>
     <<if !_alone and _cell.plea isnot 'betrayed' and (_cell.suspicion gte 70 or _cell.lucidity lte 35)>>
       <<set _cell.fear to Math.max(0,_cell.fear-10)>>
     <</if>>
@@ -218,7 +195,7 @@
   <</deadwood-reblooms-cult-action>><br>
 <</if>>
 <<if !_mute and _vows>>
-  <<deadwood-reblooms-cult-action `['Say your vows with Sydney', '和悉尼一起念誓词']` 10 'Vows'>>
+  <<deadwood-reblooms-cult-action `['Say your vows with Sydney', '和悉尼一起念誓词']` 10 'Bells Result' 'Vows'>>
     <<run _cult.answer()>><<run _cult.change(25,15,-10)>><<set _cell.fear to Math.max(0,_cell.fear-15)>>
   <</deadwood-reblooms-cult-action>>
 <<else>>
@@ -233,17 +210,6 @@
     <</if>>
   <</deadwood-reblooms-cult-action>><<if _slip>><<willpowerdifficulty 0 900>><</if>>
 <</if>>
-
-:: Deadwood Reblooms Temple Kiln Vows
-<<lanSwitch 'You start together. The keeper calls out your numbers twice. By the time the guard separates you, you’ve both got to the end.' '你和悉尼一起开了口。领祷人连叫了两遍你们的编号。等看守把你们拉开，最后一句也念完了。'>>
-<br><br><<deadwood-reblooms-cult-back>>
-
-:: Deadwood Reblooms Temple Kiln Chorus
-<<lanSwitch '“Let me in.” You let the voices behind you drown out your own. The keeper passes you by.' '“让我进去。”你念了个开头，后面的声音就盖过了你。领祷人从你身边走了过去。'>>
-<<if $Temple.captivity.obey gte 60 and $Temple.captivity.lucidity gt 25>>
-  <<lanSwitch '“Put that one on the gate detail.”' '“让这个去外门搬货。”'>>
-<</if>>
-<br><br><<deadwood-reblooms-cult-back>>
 
 :: Deadwood Reblooms Temple Kiln Hold Tongue
 <<if $willpowerSuccess>>
@@ -280,3 +246,31 @@
 :: Deadwood Reblooms Temple Kiln Search Loss
 <<lanSwitch 'The guard hammers the fittings tight and stamps down the loose mortar. A magnet passes over your bedding.' '看守敲紧门闩，踩实地上的碎灰，又拿磁石往铺盖里来回扫了两遍。'>>
 <br><br><<lanLink ['Lie down', '躺下'] 'Deadwood Reblooms Temple Kiln Hearing'>><</lanLink>>
+
+:: Deadwood Reblooms Temple Kiln Bells Result
+<<deadwood-reblooms-cult-place>>
+<<switch $phase>>
+  <<case 'Draught'>>
+    <<lanSwitch 'The grille gives under your combined weight. Smoke blows back into the passage. Between coughs the guard calls for someone to put the brazier out.' '你和悉尼一起使劲，铁栅往里一歪，烟全倒灌进了过道。看守咳得上气不接下气，喊人快把香炉灭了。'>>
+  <<case 'Cough'>>
+    <<lanSwitch 'You cough into both hands. Satisfied, the guard moves on.' '你捂着嘴咳了一阵。看守总算肯走了。'>>
+  <<case 'Wire'>>
+    <<lanSwitch 'You twist a strip of metal off the grate. It slips under your thumbnail. <span class="green">Thin enough for the bolt.</span>' '你从炉篦上拧下一片铁皮，尖头扎进了指甲缝。<span class="green">够薄，能塞进门闩。</span>'>>
+  <<case 'Register'>>
+    <<language>>
+      <<option 'EN'>>
+        The prayer ends halfway down the page. They’ve filled the space underneath with names and street numbers. One address appears six times.<br><br>
+        You repeat the names to yourself as you write. <span class="blue">You’ll have to remember them for Jordan.</span>
+      <<option 'CN'>>
+        祷文只占了半页。下半页全是人名和门牌号。同一个地址出现了六次。<br><br>
+        你抄一行祷文，默背一遍人名。<span class="blue">得把这些名字记下来，回去告诉约旦。</span>
+    <</language>>
+  <<case 'Vows'>>
+    <<lanSwitch 'You start together. The keeper calls out your numbers twice. By the time the guard separates you, you’ve both got to the end.' '你和悉尼一起开了口。领祷人连叫了两遍你们的编号。等看守把你们拉开，最后一句也念完了。'>>
+  <<case 'Chorus'>>
+    <<lanSwitch '“Let me in.” You let the voices behind you drown out your own. The keeper passes you by.' '“让我进去。”你念了个开头，后面的声音就盖过了你。领祷人从你身边走了过去。'>>
+    <<if $Temple.captivity.obey gte 60 and $Temple.captivity.lucidity gt 25>>
+      <<lanSwitch '“Put that one on the gate detail.”' '“让这个去外门搬货。”'>>
+    <</if>>
+<</switch>><<set $phase to 0>><br><br>
+<<include 'Deadwood Reblooms Temple Kiln Cell'>>

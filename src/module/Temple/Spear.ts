@@ -37,8 +37,12 @@ export default class Spear {
     return removed;
   }
 
+  public get owned(): boolean {
+    return this.find();
+  }
+
   public get missing(): boolean {
-    return (V.spear_vessel === 'held' || (V.spear_vessel === 'temple' && !!V.Temple.virgo)) && !this.find();
+    return (V.spear_vessel === 'held' || (V.spear_vessel === 'temple' && !!V.Temple.virgo)) && !this.owned;
   }
 
   public take(): void {
