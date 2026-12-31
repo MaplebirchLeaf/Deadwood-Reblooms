@@ -58,14 +58,12 @@
   <</lanLink>><br><br>
 <</if>>
 <<if _collection.cannotPay>>
-  <<socialiseicon 'ask'>><<linkreplace `lanSwitch('Ask what happens if you cannot pay', '问还不上怎么办')`>>
-    <<lanSwitch 'The clerk turns over your notice. “If you can’t settle it here, there’s still Bailey. You ought to know what that means before you go.”' '柜员把催缴单翻了个面。“柜台这边结不了，就得跟贝利谈。去之前，你得想清楚。”'>><br><br>
-    <<walkicon>><<lanLink ['Go and tell Bailey you cannot pay', '去找贝利说明无力清偿']>>
-      <<if maplebirch.get('Finance').collection.cannotPay and !$eventforced>>
-        <<goto 'Deadwood Reblooms Financial Debt Encounter'>>
-      <</if>>
-    <</lanLink>>
-  <</linkreplace>><br><br>
+  <<lanSwitch 'The clerk turns your notice over. “You’ll have to take it up with Bailey.”' '柜员翻过催缴单。“那你得去跟贝利谈。”'>><br><br>
+  <<walkicon>><<lanLink ['Speak to Bailey', '去找贝利']>>
+    <<if maplebirch.get('Finance').collection.cannotPay and !$eventforced>>
+      <<goto 'Deadwood Reblooms Financial Debt Encounter'>>
+    <</if>>
+  <</lanLink>><br><br>
 <</if>>
 <<getouticon>><<lanLink ['Return', '返回'] 'Deadwood Reblooms Financial Centre'>><</lanLink>>
 
@@ -132,10 +130,9 @@
 <<lanSwitch 'Debt: ' '欠款：'>><<deadwood-reblooms-finance-money $Finance.collection.amount>><br>
 <<deadwood-reblooms-collection-payment 'Deadwood Reblooms Financial Debt Encounter Paid'>>
 <<set _collection to maplebirch.get('Finance').collection>>
-<<if _collection.cannotPay and !$Finance.collection.extended>>
+<<if _collection.canDefer>>
   <<lanLink ['Sign for one more day (0:15)', '签字延期一天 (0:15)'] 'Deadwood Reblooms Financial Debt Grace'>>
-    <<set $Finance.collection.amount += _collection.extensionFee, $Finance.collection.extended to true>>
-    <<pass 15>><<set $Finance.collection.due_day to Math.floor(Time.days) + 1>>
+    <<if _collection.defer()>><<pass 15>><</if>>
   <</lanLink>> | <span class='red'><<lanSwitch 'Added to the debt: ' '欠款增加：'>><<printmoney _collection.extensionFee>></span><br>
 <</if>>
 <<lanLink ['Resist', '反抗'] 'Deadwood Reblooms Financial Debt Fight'>><<set $fightstart to 1>><</lanLink>><br>

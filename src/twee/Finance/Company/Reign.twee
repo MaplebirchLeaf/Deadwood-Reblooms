@@ -24,9 +24,13 @@
   <</if>><br><br>
   <<lanSwitch '“For ' '“给我 '>><<deadwood-reblooms-finance-money $_fee>><<lanSwitch ' the negatives are yours.”' '，底片归你。”'>><br><br>
   <<if $_finance.spendingMoney gte $_fee>>
-    <<lanLink ['Buy the negatives', '买下底片'] $_exit>>
-      <<if maplebirch.get('Finance').scandal.reception('pay')>><<endevent>><</if>>
-    <</lanLink>><<if $_witness>> | <span class='red'><<lanSwitch 'Arrest' '被捕'>></span><</if>><br>
+    <span id='deadwood-reblooms-negatives'><<lanLink ['Buy the negatives', '买下底片']>>
+      <<if maplebirch.get('Finance').scandal.reception('pay')>>
+        <<endevent>><<goto 'Elk Street'>>
+      <<else>>
+        <<replace '#deadwood-reblooms-negatives'>><span class='red'><<lanSwitch 'You can’t cover the price.' '你的钱不够。'>></span><</replace>>
+      <</if>>
+    <</lanLink>></span><br>
   <</if>>
   <<lanLink ['Refuse to pay', '拒绝付钱'] $_exit>>
     <<if maplebirch.get('Finance').scandal.reception('public')>><<def 1>><<endevent>><</if>>
@@ -194,25 +198,9 @@
     “去楼下追。查清楚谁开的门。”雷米朝你伸出手。“刀给我。你坐货车。”<br><br>
     电梯过了一楼还在往下走。门一开，外面是卸货场。一个<<person>>用麻袋蒙住你的头。等你把麻袋扯下来，<span class="red">货车后门已经锁上了。</span>
 <</language>><<stress 6>><<gstress>><br><br>
-<<if _virgo?.sworn and _virgo.spear.hand>>
-  <<lanSwitch 'The guard who took your spear left it on the floor of the van. A scorched glove still clings to the shaft.' '刚才被夺走的长矛就掉在你脚边。矛杆上还粘着一只烧焦的手套。'>><br><br>
-<</if>>
-<<set _congregation to _virgo?.eligible and $spear_vessel is 'temple' and !$Temple.virgo>>
-<<if _congregation>>
-  <<lanSwitch 'The van stops at the gate. You recognise the hymn the protesters are singing.' '车在大门口停下了。你听出外面抗议的教众唱的是哪首圣歌。'>><br><br>
-<</if>>
 <<set $skulduggerydifficulty to 1100>>
 <<lanLink ['Search carefully for a way out', '仔细寻找出路'] 'Street Van Search'>><</lanLink>><<skulduggerydifficulty>><br>
 <<lanLink ['Bash the door open', '撞开车门'] 'Street Van Bash'>><</lanLink>><<physiquedifficulty 1 22000>><br>
-<<if _virgo?.sworn and _virgo.spear.hand>>
-  <<lanLink ['Pry the doors open with the spear and run to the lake (0:40)', '用矛撬开车门，跑向湖岸 (0:40)'] 'Lake Shore'>>
-    <<endevent>><<pass 40>><<tiredness 24>>
-  <</lanLink>><<gtiredness>><br>
-<<elseif _congregation>>
-  <<lanLink ['Call out to the congregation and return to the cloister (0:15)', '喊教众来开门，一同回神殿回廊 (0:15)'] 'Temple Cloister'>>
-    <<endevent>><<pass 15>>
-  <</lanLink>><br>
-<</if>>
 <<lanLink ['Just wait (1:00)', '等着 (1:00)'] 'Street Van Journey'>><<pass 60>><</lanLink>><br>
 
 :: Deadwood Reblooms Company Reign Inquiry

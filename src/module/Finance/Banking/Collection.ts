@@ -140,6 +140,19 @@ export default class Collection {
     return true;
   }
 
+  public get canDefer(): boolean {
+    return !V.Finance.collection.extended && this.cannotPay;
+  }
+
+  public defer(): boolean {
+    if (!this.canDefer) return false;
+    const debt = V.Finance.collection;
+    debt.amount += this.extensionFee;
+    debt.extended = true;
+    debt.due_day = Finance.day + (Time.hour === 23 && Time.minute >= 45 ? 2 : 1);
+    return true;
+  }
+
   public get encounter(): boolean {
     const debt = V.Finance.collection;
     return (

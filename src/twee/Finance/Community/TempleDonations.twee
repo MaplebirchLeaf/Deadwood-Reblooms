@@ -13,12 +13,17 @@
   <<if !_relief.ready('temple') or !_relief.aid.available('temple')>><<exit>><</if>>
   <<if !$soup_kitchen_known>>
     <<socialiseicon 'ask'>><<linkreplace `lanSwitch('Ask about the soup kitchen', '打听施粥所的位置')`>>
-  <<set $soup_kitchen_known to 1>><<lanSwitch '"The grey building on Wolf Street. River serves supper from six. They shut at nine."' '“狼街那栋灰楼。傍晚六点开饭，瑞沃在那儿。九点一过就关门了。”'>>
+      <<set $soup_kitchen_known to 1>><<lanSwitch '"The grey building on Wolf Street. River serves supper from six. They shut at nine."' '“狼街那栋灰楼。瑞沃傍晚六点开始供餐，九点关门。”'>>
     <</linkreplace>><br>
   <</if>>
   <<if _relief.aid.canRest>>
     <<icon 'temple/quiet-room.png'>><<linkreplace `lanSwitch('Rest in the quiet room (0:30)', '去静室休息 (0:30)')`>>
-      <<if _relief.aid.canRest>>
+      <<if !$soup_kitchen_known>>
+    <<socialiseicon 'ask'>><<linkreplace `lanSwitch('Ask about the soup kitchen', '打听施粥所的位置')`>>
+      <<set $soup_kitchen_known to 1>><<lanSwitch '"The grey building on Wolf Street. River serves supper from six. They shut at nine."' '“狼街那栋灰楼。瑞沃傍晚六点开始供餐，九点关门。”'>>
+    <</linkreplace>><br>
+  <</if>>
+  <<if _relief.aid.canRest>>
         <<set $Finance.donations.aid.temple.rest_day to Math.floor(Time.days)>>
         <<pass 30>><<stress -6>><<tiredness -12>>
         <<lanSwitch 'You wake to the bells. <span class="teal">For half an hour nobody has asked anything of you.</span>' '钟声把你叫醒。<span class="teal">这半个钟头，谁也没来找你要东西。</span>'>><<lstress>><<ltiredness>>
@@ -27,31 +32,29 @@
     <</linkreplace>><br>
   <</if>>
   <<if _relief.aid.canVisit('temple')>>
-    <<templeicon 'pray'>><<linkreplace `lanSwitch('Pray with Jordan', '和约旦一同祈祷')`>>
-      <<lanSwitch '“There’s a little left over. What did they need most?”' '“还剩下一点钱。你看他们最缺什么？”'>><br><br>
-      <span id='deadwood-reblooms-temple-gift'>
-        <<for _priority range ['food', 'blankets']>>
-          <<capture _priority>>
-            <<if _priority is 'food'>><<icon 'property/shared-meal.png'>><<else>><<icon 'finance/bedding-supplies.png'>><</if>>
-            <<lanLink `_priority === 'food' ? ['Food (0:20)', '吃的 (0:20)'] : ['Blankets (0:20)', '毯子 (0:20)']`>>
-              <<if maplebirch.get('Finance').donations.aid.canVisit('temple')>>
-                <<set $Finance.donations.aid.temple.priority to _priority, $Finance.donations.aid.temple.visit_week to maplebirch.get('Finance').donations.week>>
-                <<pass 20>><<stress -12>><<trauma -6>>
-                <<if ['initiate', 'monk', 'priest'].includes($temple_rank)>><<grace 1>><</if>>
-                <<replace '#deadwood-reblooms-temple-gift'>>
-                  <<if _priority is 'food'>>
-                    <<lanSwitch '“I’ll tell River to cook enough for the late shift.”' '“我去告诉瑞沃，晚班那份也煮上。”'>>
-                  <<else>>
-                    <<lanSwitch '“Then we’ll take them to the kitchen. Some won’t come to the temple.”' '“那就送去施粥所吧。有些人不肯进神殿。”'>>
-                  <</if>>
-                  <<lanSwitch ' Jordan kneels to pray with you.' '约旦和你一同跪下祈祷。'>><<llstress>><<ltrauma>>
-                <</replace>><<run updateMoment()>>
-              <</if>>
-            <</lanLink>><br>
-          <</capture>>
-        <</for>>
-      </span>
-    <</linkreplace>><br>
+    <<lanSwitch '“We’ve a little left over,” Jordan says. “What shall we send to the soup kitchen?”' '“还剩下一点钱。”约旦说。“给施粥所送点什么好呢？”'>><br>
+    <span id='deadwood-reblooms-temple-gift'>
+      <<for _priority range ['food', 'blankets']>>
+        <<capture _priority>>
+          <<if _priority is 'food'>><<icon 'property/shared-meal.png'>><<else>><<icon 'finance/bedding-supplies.png'>><</if>>
+          <<lanLink `_priority === 'food' ? ['Send food (0:20)', '送些吃的 (0:20)'] : ['Send blankets (0:20)', '送几条毯子 (0:20)']`>>
+            <<if maplebirch.get('Finance').donations.aid.canVisit('temple')>>
+              <<set $Finance.donations.aid.temple.priority to _priority, $Finance.donations.aid.temple.visit_week to maplebirch.get('Finance').donations.week>>
+              <<pass 20>><<stress -12>><<trauma -6>>
+              <<if ['initiate', 'monk', 'priest'].includes($temple_rank)>><<grace 1>><</if>>
+              <<replace '#deadwood-reblooms-temple-gift'>>
+                <<if _priority is 'food'>>
+                  <<lanSwitch '“I’ll tell River to cook enough for the late shift.”' '“我去告诉瑞沃，晚班那份也煮上。”'>>
+                <<else>>
+                  <<lanSwitch '“Then we’ll take them to the kitchen. Some won’t come to the temple.”' '“那就送去施粥所吧。有些人不肯进神殿。”'>>
+                <</if>>
+                <<lanSwitch ' Jordan kneels to pray with you.' '约旦和你一同跪下祈祷。'>><<llstress>><<ltrauma>>
+              <</replace>><<run updateMoment()>>
+            <</if>>
+          <</lanLink>><br>
+        <</capture>>
+      <</for>>
+    </span>
   <</if>>
 <</widget>>
 
