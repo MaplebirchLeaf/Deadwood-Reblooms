@@ -64,7 +64,7 @@
       <<if maplebirch.get('Finance').collection.cannotPay and !$eventforced>>
         <<goto 'Deadwood Reblooms Financial Debt Encounter'>>
       <</if>>
-    <</lanLink>><br>
+    <</lanLink>>
   <</linkreplace>><br><br>
 <</if>>
 <<getouticon>><<lanLink ['Return', '返回'] 'Deadwood Reblooms Financial Centre'>><</lanLink>>
@@ -93,7 +93,7 @@
 <<set $outside to 1>><<set $location to 'town'>><<effects>><<npc Bailey>><<person1>>
 <<language>>
   <<option 'EN'>>
-    Bailey steps away from a parked van, a folded notice sticking out of <<his>> pocket like a warrant. "
+    Bailey is leaning against a van. <<He>> takes out a notice as you approach. "
     <<if $Finance.collection.source is 'mortgage'>>
       Selling the house didn’t cover it. Where’s the rest?
     <<elseif $Finance.collection.source is 'margin'>>
@@ -131,11 +131,15 @@
 <</language>><br><br>
 <<lanSwitch 'Debt: ' '欠款：'>><<deadwood-reblooms-finance-money $Finance.collection.amount>><br>
 <<deadwood-reblooms-collection-payment 'Deadwood Reblooms Financial Debt Encounter Paid'>>
-<<if hasSexStat('promiscuity', 3)>>
-  <<lanLink ['Buy a day another way', '换个方式宽限一天'] 'Deadwood Reblooms Financial Debt Grace'>><</lanLink>><<promiscuityLabel 3>><<gpain>><<ggarousal>><br>
+<<set _collection to maplebirch.get('Finance').collection>>
+<<if _collection.cannotPay and !$Finance.collection.extended>>
+  <<lanLink ['Sign for one more day (0:15)', '签字延期一天 (0:15)'] 'Deadwood Reblooms Financial Debt Grace'>>
+    <<set $Finance.collection.amount += _collection.extensionFee, $Finance.collection.extended to true>>
+    <<pass 15>><<set $Finance.collection.due_day to Math.floor(Time.days) + 1>>
+  <</lanLink>> | <span class='red'><<lanSwitch 'Added to the debt: ' '欠款增加：'>><<printmoney _collection.extensionFee>></span><br>
 <</if>>
 <<lanLink ['Resist', '反抗'] 'Deadwood Reblooms Financial Debt Fight'>><<set $fightstart to 1>><</lanLink>><br>
-<<if maplebirch.get('Finance').collection.cannotPay>>
+<<if _collection.cannotPay>>
   <<lanLink ['Admit you cannot pay', '承认已无力清偿'] 'Deadwood Reblooms Financial Debt Taken'>><</lanLink>>
 <<else>>
   <<lanLink ['Submit', '顺从'] 'Deadwood Reblooms Financial Debt Taken'>><</lanLink>>
@@ -143,23 +147,9 @@
 
 :: Deadwood Reblooms Financial Debt Grace
 <<effects>><<npc Bailey>><<person1>>
-<<if $Finance.collection.amount gt 0 and hasSexStat('promiscuity', 3)>>
-  <<run maplebirch.get('Finance').collection.evade()>>
-  <<set $Finance.collection.due_day to Math.max($Finance.collection.due_day, Math.floor(Time.days) + 1)>>
-  <<pass 15>>
-  <<language>>
-    <<option 'EN'>>
-      Bailey studies your face for a long, unblinking second, then jerks <<his>> chin toward the narrow gap between the delivery van and the brick wall. "You want time, you pay interest up front." Before you can answer, <<his>> hand clamps onto the back of your neck and steers you into the blind spot. Cold painted metal bites through your clothes as <<he>> pins your shoulders flat against the van panel.<br><br>
-      There is no warmth in <<his>> touch, only the practised efficiency of someone collecting what is owed. <<His>> knuckles dig hard into your collarbone to keep you still while <<his>> other hand shoves your clothes aside, rough fingertips bruising the soft skin of your hips. "Hold still," <<he>> mutters, breath cool and steady against your jaw. "You offered the terms. Don't make me charge extra for the trouble." Every sharp, deliberate thrust drives your spine into the metal, stinging across your shoulders even as heat coils low and unwanted in your belly. You bite down on a gasp, fingers scraping for purchase against the slick van door while <<he>> takes <<his>> time wringing every second of your twenty-four hours out of you.<br><br>
-      When <<he>> finally steps back, <<his>> breathing is barely ruffled. <<He>> smooths <<his>> coat, adjusts <<his>> cuffs, and taps the folded collection notice against your chest before tucking it away. "There is your twenty-four hours of grace. Next time I come looking, bring coin, not excuses."
-    <<option 'CN'>>
-      贝利一眨不眨地盯着你的脸看了足足一秒，随即朝货车与砖墙之间的窄缝偏了偏下巴。“想要时间，就先把利息交了。”话音未落，<<his>>手已经扣住你的后颈，硬生生把你带进视线死角。冰凉的铁皮车厢隔着衣料硌进后背，<<he>>把你的肩膀死死按在车壁上。<br><br>
-      <<His>>动作里没有半点怜惜，像收债一样干脆利落。<<He>>用骨节抵住你的锁骨不让你动，另一只手粗暴地扯开衣服，粗糙的手指在胯骨上掐出红痕。“别动。”<<he>>贴着你的下颌说，声音冷硬，“条件是你自己开的，别让我加收利息。”每一下重重的顶撞都把你的背抵向冰凉的车壁，肩胛骨硌得发疼，小腹却不受控制地热了起来。你咬牙咽下痛哼，手指在光滑的车门上扒着借力，<<he>>不急不躁，硬要把那二十四小时的宽限连本带利讨个干净。<br><br>
-      等<<he>>退开时，呼吸几乎没乱。<<He>>抚平外套，理好袖口，用折好的催缴单在你胸口敲了两下才收进怀里。“这就是你买来的二十四小时。下次我找上门，带钱，别带借口。”
-  <</language>><<promiscuityMessage 3>><<pain 4>><<arousal 400>><<gpain>><<ggarousal>>
-<<else>>
-  <<lanSwitch 'Bailey steps aside without another word.' '贝利没再多说，转身让开了路。'>>
-<</if>><br><br>
+<<lanSwitch 'Bailey waits for you to sign before letting you past. “Tomorrow. One penny short and you’re getting in the van.”' '贝利等你签完字才让开路。“明天交齐。少一分钱，你就得上车。”'>><br><br>
+<<lanSwitch 'Amount due: ' '应还金额：'>><<deadwood-reblooms-finance-money $Finance.collection.amount>><br>
+<<lanSwitch 'Payment deadline: ' '缴清期限：'>><<deadwood-reblooms-finance-date $Finance.collection.due_day>><br><br>
 <<lanLink ['Continue', '继续'] 'High Street'>><<endevent>><</lanLink>>
 
 :: Deadwood Reblooms Financial Debt Encounter Paid
@@ -203,12 +193,12 @@
 <<effects>><<npc Bailey>><<person1>>
 <<language>>
   <<option 'EN'>>
-    Bailey pulls a hood over your head. "The account is closed. You're inventory now." Hands force your arms behind your back. You hear the van door slide open.
+    Bailey pulls a hood over your head. "That covers what you owe me." Hands force your arms behind your back. You hear the van door slide open.
   <<option 'CN'>>
-    贝利把头罩拉过你的脑袋。“账结清了。现在你算抵债的货。”有人把你的胳膊扭到背后，货车的门滑开了。
+    贝利把头罩拉过你的脑袋。“你这笔债算是还清了。”有人把你的胳膊扭到背后，货车的门滑开了。
 <</language>><br><br>
 <<if $Finance.collection.destination is 'farm'>>
-  <<lanSwitch 'A stranger pulls you onto a bench. The door slams shut, and the engine starts on your new bondage.' '陌生人把你拽到长凳上。车门砰地合拢，引擎发动，载着你去还这笔卖身债。'>><br><br>
+  <<lanSwitch 'A stranger pulls you onto a bench. The door slams shut and the van pulls away.' '陌生人把你拽到长凳上。车门砰地关上，货车开动了。'>><br><br>
 <<else>>
   <<lanSwitch 'The van stops after a short drive. Someone hauls you out and pulls off the hood. Beyond the open door, you hear water rushing far below.' '车没开多远就停了。有人把你拽下车，扯掉头罩。面前的门开着，底下传来哗哗的水声。'>><br><br>
 <</if>>

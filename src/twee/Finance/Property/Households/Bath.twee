@@ -93,6 +93,7 @@
 <<else>>
   <<run _estate.enter('bathroom')>><<effects>>
   <<npc _bath.partner>><<person1>>
+  <<if _bath.partner is 'Sydney'>><<run statusCheck('Sydney')>><</if>>
   <<set _bath_name to maplebirch.auto(_bath.partner)>>
   <<capture _bath>>
   <<if ['barge', 'sneak'].includes(_bath.action)>>
@@ -138,14 +139,14 @@
           <<lanSwitch 'Robin grips the towel against <<his>> chest. "Please knock first. You frightened me." <<He>> watches you, still standing close to the bath.' '罗宾把浴巾攥在胸前。“下次先敲门好吗？吓了我一跳。”<<He>>看着你，仍贴着浴缸站着。'>>
         <</if>>
       <<case 'Sydney'>>
-        <<if C.npc.Sydney.corruption lt 10>>
+        <<if !_sydneyStatus.includes('corrupt')>>
           <<if C.npc.Sydney.lust gte 40>>
             <<lanSwitch '"T-the door was closed!" Sydney clutches the towel, face burning bright red. "Please wait outside until I\'m dressed."' '“门、门明明关着！”悉尼慌忙抱紧浴巾，整张脸红得发烫。“请先在外面等我穿好衣服。”'>>
           <<else>>
             <<lanSwitch '"The door was closed," Sydney says, pulling the towel tighter. "You could at least have asked."' '“门关着呢。”悉尼把浴巾拉紧了些。“至少先问一声吧。”'>>
           <</if>>
         <<elseif C.npc.Sydney.lust gte 60 and C.npc.Sydney.love gte 50>>
-          <<lanSwitch '"In a hurry to see me?" Sydney looks you up and down without bothering to rush for a towel. "Wait by the door while I finish, or stay if you\'d like."' '“这么急着见我？”悉尼上下打量了你一眼，也没急着去抓浴巾。“在门边等我洗完，或者留下来也行。”'>>
+          <<lanSwitch '"In a hurry to see me?" Sydney looks you up and down. "Wait by the door while I finish, or stay if you\'d like."' '“这么急着见我？”悉尼上下打量着你。“在门边等我洗完，或者留下来也行。”'>>
         <<else>>
           <<lanSwitch '"Not even a knock?" Sydney looks you over. "Wait by the door while I finish."' '“连门都不敲了？”悉尼打量着你。“在门边等着。我还没洗完。”'>>
         <</if>>
@@ -207,7 +208,6 @@
         <<lanSwitch '"Were you waiting for me?" Robin smiles when <<he>> sees you. "I can move my things if you need the bathroom."' '“你在等我吗？”罗宾见到你，笑了起来。“要用浴室的话，我把东西收一收就好。”'>>
       <</if>>
     <<case 'Sydney'>>
-      <<run statusCheck('Sydney')>>
       <<if _sydneyStatus.includes('corrupt')>>
         <<lanSwitch '“Are you waiting for the bath or for me?”' '“你是等着用浴室，还是在等我？”'>>
       <<elseif _sydneyStatus.includes('pure')>>
@@ -295,7 +295,7 @@
             <<lanSwitch '"Together?" Robin glances back at the bath. "All right. Let me move my things."' '“一起洗？”罗宾回头看了看浴缸。“好啊。等我把东西挪一挪。”'>>
           <</if>>
         <<case 'Sydney'>>
-          <<if C.npc.Sydney.corruption < 10>>
+          <<if _sydneyStatus.includes('pure')>>
             <<lanSwitch '"W-we can share, if we\'re careful." Sydney flushes and makes room for you. "Mind the floor, it\'s slippery."' '“小、小心点的话，一起洗也行。”悉尼红着脸往旁边让了让。“地上滑，注意脚下。”'>>
           <<else>>
             <<lanSwitch '"Come on in." Sydney smiles, leaning back to make space. "There\'s plenty of warm water."' '“进来吧。”悉尼笑着往后靠了靠，给你腾出地方。“热水还多着呢。”'>>
@@ -382,7 +382,8 @@
         <<lanSwitch 'Robin passes you the soap. "No queue," <<he>> says, smiling. "And no one banging on the door." You take turns washing, talking over the sound of the water.' '罗宾把肥皂递给你。“不用排队，也没人催着敲门。”<<He>>笑着说。你们轮流冲洗，隔着水声说了会儿话。'>>
       <</if>>
     <<case 'Sydney'>>
-      <<if C.npc.Sydney.corruption < 10>>
+      <<run statusCheck('Sydney')>>
+      <<if !_sydneyStatus.includes('corrupt')>>
         <<lanSwitch 'Sydney folds a towel and puts it out of reach of the water before joining you. "We should hang these up when we\'re done." <<He>> catches a bottle before your elbow can knock it over, and laughs.' '悉尼把浴巾叠好，放到水溅不到的地方，才挪到你身边。“洗完得把这些挂起来。”你差点用手肘碰倒瓶子，<<he>>赶忙接住，笑出了声。'>>
       <<elseif C.npc.Sydney.lust >= 60>>
         <<lanSwitch 'Sydney slides close in the narrow tub, resting a hand on your knee beneath the water. "<span class="lewd">I\'m glad you came in,</span>" <<he>> murmurs, eyes bright through the steam.' '悉尼在窄窄的浴缸里贴近过来，一只手在水下搭上你的膝盖。“<span class="lewd">真高兴你进来了。</span>”<<he>>隔着水汽低声说着，眼神发亮。'>>

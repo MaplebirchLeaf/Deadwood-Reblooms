@@ -127,21 +127,25 @@
 <<if $combat is 1>>
   <<person1>><<set _pair_climax to maplebirch.combat.climax>>
   <<if _pair_climax>>
-    <<ejaculation>>
+    <<run statusCheck('Sydney')>><<ejaculation>>
     <<for _pair_name range $npc>>
       <<npcincr _pair_name lust -20>><<npcincr _pair_name love 1>><<llust _pair_name>><<glove _pair_name>>
     <</for>>
     <br>
-    <<language>>
-      <<option 'EN'>>
-        <<if _place is 'bath'>>Robin looks down at the puddle by the bath. "I think we used up all the towels." Sydney fishes a dry corner off the rail and hands it over.
-        <<elseif _place is 'pool'>>Robin stays by the pool rail. "A minute before we get out?" Sydney nods and moves over to make room for you.
-        <<else>>"That was... all right," says Robin. Sydney smiles. "You can say it was nice." Robin looks at you. "It was nice."<</if>>
-      <<option 'CN'>>
-        <<if _place is 'bath'>>罗宾低头看看浴缸旁那摊水。“毛巾好像都用完了。”悉尼从架子上拽下一条还有一角干着的毛巾，递给罗宾。
-        <<elseif _place is 'pool'>>罗宾扶着池边的栏杆。“再待一会儿上去？”悉尼点点头，挪开些给你腾了个地方。
-        <<else>>“刚才……还可以。”罗宾说。悉尼笑了。“你可以说挺好的。”罗宾看向你。“嗯，挺好的。”<</if>>
-    <</language>>
+    <<if _place is 'bath'>>
+      <<lanSwitch 'Robin looks down at the puddle by the bath. “I think we used up all the towels.” Sydney finds a dry corner of one and hands it over.' '罗宾低头看看浴缸旁那摊水。“毛巾好像都用完了。”悉尼找了条还有一角干着的，递给罗宾。'>>
+    <<elseif _place is 'pool'>>
+      <<lanSwitch 'Robin holds on to the rail. “Can we stay in a bit longer?” Sydney nods and makes room for you.' '罗宾扶着池边的栏杆。“咱们再待会儿好吗？”悉尼点点头，挪开些给你腾了个地方。'>>
+    <<else>>
+      <<lanSwitch 'Robin pulls the blanket over the three of you.' '罗宾拉过毯子，给你们三个盖好。'>>
+    <</if>>
+    <<if _sydneyStatus.includes('pure')>>
+      <<lanSwitch 'Sydney looks from you to Robin. “Is it all right if I say a prayer for the three of us?” Robin nods.' '悉尼看看你，又看看罗宾。“我想为咱们三个祷告，可以吗？”罗宾点了点头。'>>
+    <<elseif _sydneyStatus.includes('corrupt')>>
+      <<lanSwitch '“You can stop blushing now, Robin,” Sydney says. “You’re redder than I am.” Robin laughs. “Have you seen yourself?”' '悉尼笑道，“罗宾，你脸比我还红呢。”罗宾也笑了。“你照过镜子吗？”'>>
+    <<else>>
+      <<lanSwitch '“Are you both all right?” Sydney asks. Robin nods and looks at you.' '“你们两个还好吗？”悉尼问。罗宾点点头，朝你看了过来。'>>
+    <</if>>
   <<elseif $enemyhealth gt 0>>
     <br>
     <<language>>
@@ -164,7 +168,6 @@
     <</if>>
   <</if>>
   <<if $npc.includes('Sydney')>>
-    <<run statusCheck('Sydney')>>
     <<set $corruptionEvent to 1>>
     <<if _pair_climax>><<npcincr Sydney purity -2>><<lspurity>><</if>>
   <</if>>

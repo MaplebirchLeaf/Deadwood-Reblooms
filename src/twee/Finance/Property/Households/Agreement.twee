@@ -26,7 +26,9 @@
   <<set $_residents to maplebirch.get('Finance').realEstate.residents, $_name to _args[0], $_property to _args[1], $_origin to _args[2]>>
   <<set $_home to $_property.id, $_address to lanSwitch($_property.name.EN, $_property.name.CN)>>
   <<set $_agreed to $Finance.real_estate.management[$_home]?.sharing ?? []>>
-  <<if $_agreed.includes($_name) and !kylarStatus('Rage')>>
+  <<if !$kylar.stockholm or kylarStatus('Rage')>>
+    <<if _args[3]>><span class='blue'><<= $_address>> · <<lanSwitch 'Kylar won’t share with Sydney' '凯拉尔不肯和悉尼同住'>></span><br><</if>>
+  <<elseif $_agreed.includes($_name)>>
     <<if $_agreed.length is 1>>
       <span class='blue'><<= $_address>> · <<if $_name is 'Kylar'>><<lanSwitch 'Ask Sydney first' '还得问问悉尼'>><<else>><<lanSwitch 'Ask Kylar first' '还得问问凯拉尔'>><</if>></span><br>
     <</if>>
@@ -40,7 +42,7 @@
       <</lanLink>><br>
     <</capture>>
   <<elseif _args[3]>>
-    <span class='blue'><<= $_address>> · <<if !$kylar.stockholm or kylarStatus('Rage')>><<lanSwitch 'Kylar won’t share with Sydney' '凯拉尔不肯和悉尼同住'>><<elseif _home_minutes lte 10>><<lanSwitch 'No time to talk now' '来不及细谈了'>><<else>><<lanSwitch 'Discuss the rooms in private' '得找个空当单独谈谈'>><</if>></span><br>
+    <span class='blue'><<= $_address>> · <<if _home_minutes lte 10>><<lanSwitch 'No time to talk now' '来不及细谈了'>><<else>><<lanSwitch 'Discuss the rooms in private' '得找个空当单独谈谈'>><</if>></span><br>
   <</if>>
 <</widget>>
 
