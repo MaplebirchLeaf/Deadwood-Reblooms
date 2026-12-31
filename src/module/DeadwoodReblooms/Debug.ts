@@ -17,6 +17,11 @@ export default class Debug {
 
   public static partners(primary = 'None', secondary = 'None', tertiary = 'None'): void {
     Object.assign(V.loveInterest, { primary, secondary, tertiary });
+    if (secondary !== 'None') {
+      const level = tertiary === 'None' ? 2 : 3;
+      V.awareness = Math.max(V.awareness, (level + 1) * 100);
+      V.awarelevel = Math.max(V.awarelevel, level);
+    }
     if (V.MoreLoveInterestsAndNPCAvatars) V.MoreLoveInterestsAndNPCAvatars.extra = [];
   }
 

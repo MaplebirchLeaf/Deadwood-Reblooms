@@ -279,8 +279,6 @@ export default class TransportDebug {
   private household(names: string[]): string {
     const { core, garage } = this.transport;
     const estate = V.Finance.real_estate;
-    V.awareness = 400;
-    V.awarelevel = 3;
     Debug.partners(...names);
     estate.owned.danube = true;
     estate.residents = { danube: names };
@@ -311,8 +309,6 @@ export default class TransportDebug {
         Object.assign(C.npc[name], { state: 'active', love: 70, rage: 0, trauma: 0 });
         for (const key of ['deadwood-reblooms:waltz', 'deadwood-reblooms:telescope', 'deadwood-reblooms:heard-zephyr']) core.npc.memory(name).delete(key);
       }
-      V.awareness = 400;
-      V.awarelevel = 3;
       Debug.partners(...names);
       const romance = core.get('Romance');
       if (romance) V.Romance.robin = clone(romance.defaults.state.robin);

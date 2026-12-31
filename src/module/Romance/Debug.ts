@@ -149,10 +149,6 @@ function temple(scene: string) {
 
 function partners(...names: string[]) {
   Debug.partners(...names);
-  if (names.length > 1) {
-    V.awareness = Math.max(V.awareness, 300);
-    V.awarelevel = Math.max(V.awarelevel, 2);
-  }
   V.robin.romance = names.includes('Robin');
   V.sydneyromance = names.includes('Sydney') ? 1 : 0;
 }
