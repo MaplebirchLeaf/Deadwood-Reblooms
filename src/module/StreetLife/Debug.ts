@@ -1,4 +1,6 @@
 import type { Id } from './Raids';
+import { pubCardPassages } from './PubCards';
+import { DEFAULT_HOLDEM_STATE } from '../Finance/Casino/Holdem';
 import { contents } from '../Equipment/Carry';
 import Debug from '../DeadwoodReblooms/Debug';
 import type StreetLife from '../StreetLife';
@@ -21,7 +23,7 @@ export default class StreetDebug {
     Debug.stop();
     Debug.isolate(
       'StreetLife',
-      /^(Deadwood Reblooms Street .*|Deadwood Reblooms (Financial Centre|Finance (?:Casino|Holdem|Three Card|Blackjack(?: Rules)?)|Casino .*|Transport .*)|School Library|Tailor Shop|Park|Museum|Shopping Centre|Arcade|Town Hall( Wait)?|Hospital Foyer|Police (Station|Turn|Cell)|Pub( .*)?|Smuggler Pub( .*)?|Docks( .*)?|Farm Road [1-6]|Farmland|Industrial Alleyways|Ocean Breeze|(Mer|Harvest|Elk|Cliff|Barb|Nightingale|Connudatus|Oxford|Starfish|High) Street)$/
+      /^(Deadwood Reblooms Street .*|Deadwood Reblooms (Smuggler Pub (?:Holdem|Blackjack)|Financial Centre|Finance (?:Casino|Holdem|Three Card|Blackjack(?: Rules)?)|Casino .*|Transport .*)|School Library|Tailor Shop|Park|Museum|Shopping Centre|Arcade|Town Hall( Wait)?|Hospital Foyer|Police (Station|Turn|Cell|(?:Community|Pillory|Prison) .*)|(?:Pillory|Prison)(?: .*)?|Pub( .*)?|Smuggler Pub( .*)?|Docks( .*)?|Farm Road [1-6]|Farmland|Industrial Alleyways|Ocean Breeze|(Mer|Harvest|Elk|Cliff|Barb|Nightingale|Connudatus|Oxford|Starfish|High) Street)$/
     );
     const { core, defaults, crew } = this.street;
     const wren = ['wren', 'letter', 'tip', 'clapper'].includes(id);
@@ -35,12 +37,16 @@ export default class StreetDebug {
     V.StreetLife = clone(defaults);
     core.SugarCube.Wikifier.wikifyEval('<<endevent>><<unbindtemp>><<upperwear "school shirt">><<lowerwear "school trousers">><<dry_full>><<exposure>>');
     const equipment = core.get('Equipment');
-    for (const slot of equipment ? ['handheld', 'handheld_left'] : ['handheld']) {
+    for (const slot of equipment && setup.clothes.handheld_left ? ['handheld', 'handheld_left'] : ['handheld']) {
       V.worn[slot] = clone(setup.clothes[slot][0]);
       V.carried[slot] = clone(setup.clothes[slot][0]);
     }
     if (equipment) V.Equipment.pockets = [];
     V.money = id === 'seller' ? 750000 : 20000;
+    V.stress = V.drugged = V.drunk = 0;
+    V.smuggler_pub_known = 1;
+    V.outside = 0;
+    if (id === 'bluff') return this.bluff();
     if (core.get('Countryside')) V.Countryside.orchard.farm_contract = null;
     for (const member of crew.members) {
       const memory = core.npc.memory('per:' + member.key);
@@ -48,13 +54,10 @@ export default class StreetDebug {
       delete V.per_npc[member.key];
     }
     for (const name of ['Grant', 'Landry', 'Wren']) core.npc.memory(name).delete('deadwood-reblooms:receipt');
-    V.stress = V.drugged = V.drunk = 0;
     V.pub_task_stat = 4;
-    V.smuggler_pub_known = 1;
     V.wren.heist = {};
     V.phase = 1;
     V.location = 'pub';
-    V.outside = 0;
     Object.assign(C.npc.Landry, { init: 1, state: 'active', love: 20 });
     Memories.Landry.add('metPcAtPub');
     core.npc.memory('Landry').delete('deadwood-reblooms:round');
@@ -134,9 +137,35 @@ export default class StreetDebug {
       return 'Deadwood Reblooms Street Wanted';
     }
     const grant = core.npc.memory('Grant');
-    for (const key of ['statement', 'finding', 'handover', 'follow-up']) grant.delete('deadwood-reblooms:' + key);
+    for (const key of ['statement', 'finding', 'handover', 'follow-up', 'bounty-paid']) grant.delete('deadwood-reblooms:' + key);
     if (bell) return this.heist(id, raid, variant);
     return this.grant(armed ? 'armed' : id);
+  }
+
+  private bluff(): string {
+    V.location = 'underground';
+    V.leftarm = V.rightarm = 0;
+    V.eventskip = 1;
+    Memories.Wren.add('metPcAtSmugglerPub');
+    Memories.Zephyr.add('metPcAtSmugglerPub');
+    const table = clone(DEFAULT_HOLDEM_STATE);
+    const deck = window.deck();
+    // 河牌圈只剩两人。玩家 J 高，熟客 K 高，跟注会输，加注能逼退熟客。
+    const cards = [
+      [14, 32],
+      [2, 50],
+      [3, 21]
+    ];
+    table.seats = ['player', 'regular', 'guest_2'].map((name, index) => {
+      const total = [50, 80, 10][index];
+      return { name, stack: 500 - total, cards: cards[index].map(i => deck[i]), folded: index === 2, street_bet: index === 1 ? 30 : 0, total, acted_at: index === 1 ? 30 : null };
+    });
+    Object.assign(table, { phase: 'river', joined: true, buy_in: 500, table_size: 3, button: 0, board: [0, 16, 31, 46, 9].map(i => deck[i]), current_bet: 30, last_raise: 30, pending: [0] });
+    table.log.push({ seat: 1, action: 'raise', amount: 30 });
+    V.StreetLife.pub_cards.session = { game: 'holdem', table };
+    V.money -= table.buy_in;
+    this.street.core.get('DeadwoodReblooms')!.random.reset(1000);
+    return pubCardPassages.holdem;
   }
 
   private equip(id: string): void {
@@ -194,7 +223,19 @@ export default class StreetDebug {
       if (variant === 'wren') core.npc.memory('Wren').record('deadwood-reblooms:red-box', 'wren', 'seen');
       V.StreetLife.raid = { id: raid, step: 'plan' };
       if (raid === 'tools') V.StreetLife.raid.route = raids.trail.owner;
+      if (raid === 'box' && variant === 'caught') {
+        raids.tables.debug(raid, variant);
+        V.StreetLife.raid.step = 'caught';
+        return 'Deadwood Reblooms Street Red Box';
+      }
       if (raid === 'box' || raid === 'casino') return raids.tables.debug(raid, variant);
+      if (raid === 'bank' && variant === 'caught') {
+        raids.vault.debug(raid, variant);
+        this.crime('bank', raids.terms.bank.crime);
+        core.SugarCube.Wikifier.wikifyEval("<<deadwood-reblooms-raid-combat 'fight' 'Deadwood Reblooms Street Bank Escape'>>");
+        Object.assign(V, { pain: 120, willpowerpain: 0 });
+        return 'Deadwood Reblooms Street Dock Combat';
+      }
       if (raid === 'bank' && (variant === 'split' || variant === 'hot')) {
         this.street.reputation = 50;
         if (variant === 'hot') this.crime('bank', 5000);
@@ -230,6 +271,18 @@ export default class StreetDebug {
       return 'Police Station';
     }
     grant.add('cooperating');
+    if (id === 'bothSides' || id === 'straight') {
+      const landry = this.street.core.npc.memory('Landry');
+      landry.record('deadwood-reblooms:bell', { stage: 'clean' }, 'paid');
+      if (id === 'bothSides') {
+        grant.record('deadwood-reblooms:handover', { id: 'theft', result: 'willing' });
+        V.StreetLife.bounty = { id: 'theft', stage: 'settlement', due: Time.date.timeStamp, crew: false };
+      } else {
+        landry.record('deadwood-reblooms:bank', 'crew', 'paid');
+        V.StreetLife.retirement = { since: Time.date.timeStamp - 30 * TimeConstants.secondsPerDay + 60, crimes: window.crimeSumCountHistory() };
+      }
+      return 'Police Station';
+    }
     if (id === 'gate' || id === 'wages') {
       V.StreetLife.slip = 'clerk';
       grant.record('deadwood-reblooms:receipt', id === 'gate');

@@ -134,10 +134,12 @@ export default class Raids {
     if (id === 'tools') V.StreetLife.raid.route = this.trail.owner;
   }
 
-  public cancel(failed = false): void {
+  public cancel(outcome?: 'drop' | 'lost'): void {
     const raid = V.StreetLife.raid;
     if (!raid || raid.step === 'ready' || V.combat) return;
-    if (failed || raid.step !== 'plan') this.street.core.npc.memory('Landry').record('deadwood-reblooms:botched', raid.id);
+    if (outcome || raid.step !== 'plan') this.street.core.npc.memory('Landry').record('deadwood-reblooms:botched', raid.id);
+    if (outcome) this.street.reputation -= outcome === 'drop' ? 1 : 2;
+    if (raid.id === 'box' && outcome === 'lost') this.tables.boxTheft();
     V.StreetLife.raid = null;
   }
 
@@ -204,5 +206,7 @@ export default class Raids {
     }
     if (sale.gross) SugarCube.Wikifier.wikifyEval(`<<money ${betray ? sale.envelopes : sale.net} '${id === 'files' ? 'pub' : 'pubStolenGoods'}'>>`);
     if (id === 'tools' && sale.gross) street.core.get('DeadwoodReblooms')!.earn('Deadwood Reblooms Warehouse Side');
+    if (sale.gross && !betray && result !== 'abandoned' && result !== 'short') street.checkBothSides();
+    if (id === 'bank' && sale.gross) V.StreetLife.retirement = { since: Time.date.timeStamp, crimes: window.crimeSumCountHistory() };
   }
 }

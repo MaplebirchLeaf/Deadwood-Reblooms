@@ -66,14 +66,16 @@
 <</widget>>
 
 <<widget 'deadwood-reblooms-dock-end'>>
-  <<if $combat isnot 1 or !['chase', 'fight'].includes(($StreetLife.raid || $StreetLife.heist)?.stage)>><<exit>><</if>>
-  <<if ($StreetLife.raid || $StreetLife.heist).stage is 'fight'>><<clotheson>><</if>>
-  <<endcombat>><<set $combatgoal to 0>>
+  <<if !['chase', 'fight'].includes(($StreetLife.raid || $StreetLife.heist)?.stage)>><<exit>><</if>>
+  <<if $combat is 1>>
+    <<if ($StreetLife.raid || $StreetLife.heist).stage is 'fight'>><<clotheson>><</if>>
+    <<endcombat>>
+  <</if>>
+  <<set $combatgoal to 0>>
   <<if $StreetLife.raid>>
     <<unset $StreetLife.raid.stage $StreetLife.raid.after $StreetLife.raid.ally>>
     <<if ['drop','lost'].includes(_args[0])>>
-      <<run maplebirch.get('StreetLife').raids.cancel(true)>>
-      <<run maplebirch.get('StreetLife').reputation -= _args[0] is 'drop' ? 1 : 2>>
+      <<run maplebirch.get('StreetLife').raids.cancel(_args[0])>>
     <</if>>
   <<else>>
     <<run maplebirch.get('StreetLife').heist.finish(_args[0])>>
@@ -84,7 +86,11 @@
 <<effects>>
 <<if $combat isnot 1 or !['chase', 'fight'].includes(($StreetLife.raid || $StreetLife.heist)?.stage)>>
   <<if $StreetLife.raid?.stage>>
-    <<lanLink ['Next', '继续'] 'Deadwood Reblooms Street Raid Lost'>><<run maplebirch.get('StreetLife').raids.cancel(true)>><</lanLink>>
+    <<if $nextPassage or $nextPassageCheck or $possessed>>
+      <span id='next'><<lanLink ['Next', '继续'] $passage>><</lanLink>></span><<nexttext>>
+    <<else>>
+      <<lanLink ['Next', '继续'] 'Deadwood Reblooms Street Custody'>><<deadwood-reblooms-dock-end 'lost'>><</lanLink>>
+    <</if>>
   <<elseif $StreetLife.heist>>
     <<lanLink ['Next', '继续'] 'Deadwood Reblooms Street Dock Result'>><<run maplebirch.get('StreetLife').heist.finish('lost')>><</lanLink>>
   <<elseif $StreetLife.raid?.id is 'casino' and $StreetLife.raid.step is 'plan'>>
@@ -111,8 +117,9 @@
 <<if $nextPassage or $nextPassageCheck or $possessed>>
   <span id='next'><<lanLink ['Next', '继续'] 'Deadwood Reblooms Street Dock Combat'>><</lanLink>></span><<nexttext>>
 <<elseif _combatend or ($pain gte 100 and $willpowerpain is 0) or ($stalk_end and $stalk_end isnot 'confront')>>
-  <<set _result to ($pain gte 100 and !$willpowerpain) ? 'lost' : ($StreetLife.raid || $StreetLife.heist).stage is 'fight' and $enemyhealth lte 0 ? 'win' : ['escaped', 'hide', 'ambush', 'passed'].includes($stalk_end) ? 'escape' : 'lost'>>
-  <<set _destination to !$StreetLife.raid ? 'Deadwood Reblooms Street Dock Result' : _result is 'lost' ? 'Deadwood Reblooms Street Raid Lost' : $StreetLife.raid.after>>
+  <<set _chasing to ($StreetLife.raid || $StreetLife.heist).stage is 'chase'>>
+  <<set _result to ($pain gte 100 and $willpowerpain is 0) ? 'lost' : _chasing and ['escaped', 'hide', 'ambush', 'passed'].includes($stalk_end) ? 'escape' : !_chasing and $enemyhealth lte 0 ? 'win' : 'lost'>>
+  <<set _destination to !$StreetLife.raid ? 'Deadwood Reblooms Street Dock Result' : _result is 'lost' ? 'Deadwood Reblooms Street Custody' : $StreetLife.raid.after>>
   <span id='next'><<lanLink ['Next', '继续'] _destination>><<deadwood-reblooms-dock-end _result>><</lanLink>></span><<nexttext>>
 <<else>>
   <span id='next'><<lanLink ['Next', '继续'] 'Deadwood Reblooms Street Dock Combat'>><<if $stalk_end is 'confront'>><<deadwood-reblooms-street-melee `$StreetLife.raid || $StreetLife.heist`>><</if>><</lanLink>></span><<nexttext>>

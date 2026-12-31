@@ -37,6 +37,7 @@ type Scene = [...Label, ...string[]] | [...Label, passage: string, time: number,
 type Achievement = Parameters<typeof maplebirch.tool.patch.feats.add>[1] & {
   id: string;
   requires?: string;
+  alternative?: string;
   altDesc?: Label;
   altDescCond?: string;
 };
@@ -56,9 +57,10 @@ interface Menu {
 export default function Registry(core: typeof maplebirch): void {
   const launch = (widget: string, id: string) => `<<deadwood-reblooms-debug-${widget} '${id}'>>`;
   for (const [name, yaml] of Object.entries(modules)) {
-    if (!core.get(name)) continue;
+    const enabled = !!core.get(name);
     const menu = core.yaml.load(yaml) as Menu;
-    for (const { id, requires, altDesc, altDescCond, ...feat } of menu.achievements ?? []) {
+    for (const { id, requires, alternative, altDesc, altDescCond, ...feat } of menu.achievements ?? []) {
+      if (!enabled && !(alternative && core.get(alternative))) continue;
       if (requires && !core.get(requires)) continue;
       core.tool.patch.feats.add(id, feat);
       // 原版按条件切换的描述不在框架的成就字段中。
@@ -71,6 +73,7 @@ export default function Registry(core: typeof maplebirch): void {
         });
     }
 
+    if (!enabled) continue;
     const tests: Test[] = [];
     const routes: Record<string, [string, number]> = {};
     if (menu.journal) {

@@ -127,5 +127,6 @@ export default class DockHeist {
     street.crew.grow();
     street.reputation += sale.rep;
     street.core.SugarCube.Wikifier.wikifyEval(`<<money ${sale.net} 'pubStolenGoods'>>`);
+    street.checkBothSides();
   }
 }

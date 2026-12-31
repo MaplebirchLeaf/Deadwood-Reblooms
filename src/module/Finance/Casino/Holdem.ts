@@ -200,8 +200,15 @@ class Holdem extends PokerTable {
   }
 
   public act(action: HoldemAction, raiseTo = 0): boolean {
-    if (!this.canAct || !this.takeAction(0, action, raiseTo)) return false;
+    if (!this.canAct) return false;
+    const river = this.state.phase === 'river';
+    const previousBet = this.state.current_bet;
+    if (!this.takeAction(0, action, raiseTo)) return false;
+    const raised = this.state.current_bet > previousBet;
     this.advance();
+    if (river && raised && this.state.phase === 'done' && !this.state.showdown && this.handRank(0) === 0) {
+      this.core.get('DeadwoodReblooms')!.earn('Deadwood Reblooms Stone Cold Bluff');
+    }
     return true;
   }
 

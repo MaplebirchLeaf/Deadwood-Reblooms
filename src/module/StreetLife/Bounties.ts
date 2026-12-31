@@ -247,7 +247,11 @@ export default class Bounties {
     if (lead) core.npc.memory('Grant').record(handover, { id: job.id, result: 'lead' });
     if (lead || !this.wounded) C.npc.Grant.love = Math.min(100, C.npc.Grant.love + (lead ? 1 : 3));
     core.SugarCube.Wikifier.wikifyEval(`<<clearNPC '${this.key}'>><<money ${amount}>>`);
-    if (!lead) core.get('DeadwoodReblooms')!.earn('Deadwood Reblooms Daily Bounty');
+    if (!lead) {
+      core.get('DeadwoodReblooms')!.earn('Deadwood Reblooms Daily Bounty');
+      core.npc.memory('Grant').add('deadwood-reblooms:bounty-paid');
+      this.street.checkBothSides();
+    }
   }
 
   public follow(): Text | undefined {

@@ -141,6 +141,7 @@ declare global {
 
   interface Window {
     crimeSumCurrent(): number;
+    crimeSumCountHistory(): number;
     gwylanStatusCheck(): void;
     playerOwnsFishingRod(): boolean;
     canStartFishing(): boolean;

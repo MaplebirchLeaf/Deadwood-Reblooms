@@ -1,12 +1,17 @@
 import Shop from './StreetLife/Shop';
 import Combat from './StreetLife/Combat';
 import Grant from './StreetLife/Grant';
+import PubCards from './StreetLife/PubCards';
 
 export default function StreetLife(core: typeof maplebirch): void {
   const { tool } = core;
   const street = core.get('StreetLife')!;
   Shop(core);
+  PubCards(core);
   tool.macro.after('crimeDown', () => street.inquiry.prune());
+  // 隐蔽修正可能让罪数不变。记录入账时刻，避免赶路或睡眠后才开始计时。
+  for (const widget of ['crimeUp', 'crimeUpFlat']) tool.macro.after(widget, () => street.checkRetirement());
+  core.on(':timeChange', () => street.checkRetirement());
   // 只在原版已投放通缉照的事件池内参与抽取，保留原有的海报和警察事件。
   tool.macro.after(
     'addevent',

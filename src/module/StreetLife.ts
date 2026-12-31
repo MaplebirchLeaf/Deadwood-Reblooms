@@ -16,6 +16,7 @@ import Weapons from './StreetLife/Weapons';
 import Hunters from './StreetLife/Hunters';
 import Races, { type RaceRecord } from './StreetLife/Races';
 import Debug from './StreetLife/Debug';
+import PubCards, { type PubCardsState } from './StreetLife/PubCards';
 
 export interface StreetLifeState {
   shooting: number;
@@ -30,6 +31,8 @@ export interface StreetLifeState {
   slip: Slip | null;
   heist: Heist | null;
   raid: Raid | null;
+  retirement: { since: number; crimes: number } | null;
+  pub_cards: PubCardsState;
 }
 
 export default class StreetLife implements Module {
@@ -47,10 +50,12 @@ export default class StreetLife implements Module {
   public readonly inquiry = new Inquiry(this);
   public readonly raids = new Raids(this);
   public readonly reactions = new Reactions(reactions);
+  public readonly cards: PubCards;
   public readonly debug = new Debug(this);
 
   public constructor(public readonly core: typeof maplebirch) {
     this.defaults = core.yaml.load(yaml) as StreetLifeState;
+    this.cards = new PubCards(this);
   }
 
   public preInit(): void {
@@ -96,6 +101,27 @@ export default class StreetLife implements Module {
 
   public set reputation(value: number) {
     V.StreetLife.reputation = Math.clamp(value, 0, 100) - Math.min(100, V.pub_task_stat * 5);
+  }
+
+  public checkBothSides(): void {
+    // 船钟是后续所有劫案的前置，兰德里在分账时才记下。格兰特的报信费不算赏金。
+    const { npc } = this.core;
+    if (npc.memory('Grant').has('deadwood-reblooms:bounty-paid') && npc.memory('Landry').has('deadwood-reblooms:bell') && this.crew.contacts.length === 2) {
+      this.core.get('DeadwoodReblooms')!.earn('Deadwood Reblooms Playing Both Sides');
+    }
+  }
+
+  public checkRetirement(): void {
+    const period = V.StreetLife?.retirement;
+    if (!period || V.replayScene || V.statFreeze || V.frozenValues) return;
+    const crimes = window.crimeSumCountHistory();
+    const now = Time.date.timeStamp;
+    if (period.crimes !== crimes || now < period.since) {
+      V.StreetLife.retirement = { since: now, crimes };
+    } else if (now - period.since >= 30 * TimeConstants.secondsPerDay) {
+      this.core.get('DeadwoodReblooms')!.earn('Deadwood Reblooms Going Straight');
+      V.StreetLife.retirement = null;
+    }
   }
 
   public get grant(): boolean {

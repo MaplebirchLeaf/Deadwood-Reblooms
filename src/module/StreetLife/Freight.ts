@@ -144,6 +144,7 @@ export default class Freight {
     if (cargo.role === 'watches') core.SugarCube.Wikifier.wikifyEval('<<crimeUp 250 "thievery">>');
     else if (full) core.get('Finance')?.recognition.award('business', 'street-delivery', 1);
     core.SugarCube.Wikifier.wikifyEval(`<<money ${sale.net} 'pub'>>`);
+    if (cargo.role === 'watches') this.street.checkBothSides();
   }
 
   public cancel(due: number): void {

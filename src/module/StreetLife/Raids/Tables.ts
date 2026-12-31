@@ -34,12 +34,20 @@ export default class Tables {
     if (result === 'marlow') {
       C.npc.Marlow.love = Math.min(30, C.npc.Marlow.love + 2);
       this.raids.secure(result, 0);
+      casino.leave();
     } else {
       if (result === 'wren') C.npc.Wren.trust = Math.min(300, C.npc.Wren.trust + 2);
-      V.Finance.casino.banned_night = casino.night;
-      core.SugarCube.Wikifier.wikifyEval('<<crimeUp 1500 "thievery" "deadwood-reblooms:box">>');
+      this.boxTheft();
       this.raids.secure(result);
     }
+  }
+
+  public boxTheft(): void {
+    const { core } = this.raids.street;
+    core.SugarCube.Wikifier.wikifyEval('<<crimeUp 1500 "thievery" "deadwood-reblooms:box">>');
+    const casino = core.get('Finance')?.casino;
+    if (!casino) return;
+    V.Finance.casino.banned_night = casino.night;
     casino.leave();
   }
 
