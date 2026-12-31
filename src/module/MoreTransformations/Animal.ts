@@ -2,10 +2,15 @@ type Options = Parameters<typeof maplebirch.char.transformation.add>[2];
 
 /** 原版同类饰品同时阻止自然衰退和其他物种的抑制。 */
 export default abstract class Animal {
+  public static readonly charms = {
+    horse: { head: 'mane ribbon', neck: 'golden carrot pendant' },
+    whale: { head: 'pearl shell hair clip' },
+    raven: { neck: 'raven feather necklace' }
+  };
+
   protected constructor(
     private readonly id: 'horse' | 'whale' | 'raven',
     private readonly message: string,
-    private readonly unprotected: () => boolean,
     private readonly options: Options
   ) {}
 
@@ -22,7 +27,9 @@ export default abstract class Animal {
   }
 
   public apply(core: typeof maplebirch): void {
-    const { id, options, unprotected } = this;
+    const { id, options } = this;
+    const charms = Object.entries(Animal.charms[id]);
+    const unprotected = () => charms.every(([slot, name]) => V.worn[slot].name !== name || V.worn[slot].integrity <= 0);
     core.char.transformation.add(id, 'physical', {
       icon: `${id}.png`,
       update: [5, 10, 15, 20, 25, 30],

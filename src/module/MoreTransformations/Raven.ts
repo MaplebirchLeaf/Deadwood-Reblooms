@@ -17,7 +17,7 @@ export interface RavenState {
 
 export default class Raven extends Animal {
   constructor(private readonly forms: MoreTransformations) {
-    super('raven', message, () => V.worn.neck.name !== 'raven feather necklace', {
+    super('raven', message, {
       parts: [
         { name: 'eyes', tfRequired: 2, label: () => lanSwitch('Eyes', '眼睛') },
         { name: 'tail', tfRequired: 4, label: () => lanSwitch('Tail', '尾羽') },

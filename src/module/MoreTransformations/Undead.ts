@@ -46,8 +46,23 @@ export default class Undead {
     return (V.maplebirch?.transformation?.undead?.level ?? 0) > 0;
   }
 
+  public get moonlight(): boolean {
+    if (!V.outside || V.underwater || Weather.dayState !== 'night' || Weather.isOvercast || Weather.precipitation !== 'none' || Number(Weather.fog) >= 0.6) return false;
+    const sky = Weather.activeRenderer;
+    const blood = Weather.bloodMoon;
+    if (sky.sidebarSkyDisabled || (!blood && Time.currentMoonPhase === 'new')) return false;
+    return sky.orbitals[blood ? 'bloodMoon' : 'moon'].getFactor(Time.date) > 0;
+  }
+
   public get overwhelmed(): boolean {
     return this.active ? V.stress >= V.stressmax || (pcAreArmsBound('both') && V.leftleg === 'bound' && V.rightleg === 'bound') : V.pain >= 100 && V.willpowerpain === 0;
+  }
+
+  public get fightResult(): 'won' | 'lost' | 'escaped' | undefined {
+    if (V.enemyhealth <= 0) return 'won';
+    if (V.alarm === 1 && V.rescue >= 1) return 'escaped';
+    if (this.overwhelmed || maplebirch.combat.climax) return 'lost';
+    if (V.finish === 1) return 'escaped';
   }
 
   // 逃生只看鬼船是否浮上海面，血月决定港湾起雾，不决定这艘船的昼夜。
@@ -76,7 +91,8 @@ export default class Undead {
   }
 
   private static skin(options: CanvasModelOptionsData): void {
-    if (!maplebirch.get('MoreTransformations')?.undead.active || !options.filters) return;
+    const undead = maplebirch.get('MoreTransformations')?.undead;
+    if (!options.filters || !undead?.active || !undead.moonlight) return;
     // 原版侧栏使用无透明度的怨灵肤色。晒痕槽同为皮肤滤镜，不改头发或衣物配色。
     const skin = setup.colours.getSkinFilter('wraith', 0);
     for (const slot of ['body', 'tan', 'breasts', 'penis', 'swimshorts', 'swimsuitTop', 'swimsuitBottom', 'bikiniTop', 'bikiniBottom']) {
@@ -123,8 +139,8 @@ export default class Undead {
       decay: false,
       suppress: false,
       message: {
-        CN: { up: ['你的心跳停了下来，皮肤逐渐失去血色。'], down: ['你的胸口再次传来心跳，皮肤也恢复了血色。'] },
-        EN: { up: ['Your heart stops beating, and the colour drains from your skin.'], down: ['Your heart beats again, and colour returns to your skin.'] }
+        CN: { up: ['你的心跳停了。'], down: ['你又能感觉到心跳了。'] },
+        EN: { up: ['Your heart stops.'], down: ['You feel your heart beating again.'] }
       },
       pre: Undead.skin,
       translations: { undead: { EN: 'Undead', CN: '死灵' } }

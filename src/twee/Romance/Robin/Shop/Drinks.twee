@@ -1,5 +1,11 @@
 :: Deadwood Reblooms Robin Shop Drinks Widgets [widget]
 
+<<widget 'deadwood-reblooms-robin-shop-relief'>>
+  <<if !maplebirch.get('MoreTransformations')?.undead.active>>
+    <<lstress>><<if !_args[0]>><<ltrauma>><</if>>
+  <</if>>
+<</widget>>
+
 <!-- 重绘会重跑购买段落，按存档回合同步保护扣款、耗时与用餐。 -->
 <<widget 'deadwood-reblooms-robin-shop-serve' 'container'>>
   <<set _shop_price to _args[0]>>
@@ -9,17 +15,17 @@
     <<set $Romance.robin.shop_purchase_turn to State.turns>>
     <<money `-_shop_price` 'shopping'>><<run maplebirch.get('Romance').robin.shop.partnership.receive(_shop_price)>><<pass 15>>
     <<nourish _args[1]>>
-    <<switch _args[1]>>
-      <<case 'coffee' 'hot_cocoa'>>
-        <<if Weather.bodyTemperature lte 39>><<set Weather.bodyTemperature += 1>><</if>>
-      <<case 'lemonade' 'orange_juice' 'milkshake' 'fruit_salad'>>
-        <<if Weather.bodyTemperature gte 36.5>><<set Weather.bodyTemperature to Math.max(Weather.bodyTemperature - 1, 36.5)>><</if>>
-    <</switch>>
     <<print _contents>>
     <<if maplebirch.get('MoreTransformations')?.undead.active>>
       <br><br><<deadwood-reblooms-taste true>><</deadwood-reblooms-taste>>
     <<else>>
-      <<stress -6>><<lstress>><<if _args[1] isnot 'coffee'>><<trauma -1>><<ltrauma>><</if>>
+      <<switch _args[1]>>
+        <<case 'coffee' 'hot_cocoa'>>
+          <<if Weather.bodyTemperature lte 39>><<set Weather.bodyTemperature += 1>><</if>>
+        <<case 'lemonade' 'orange_juice' 'milkshake' 'fruit_salad'>>
+          <<if Weather.bodyTemperature gte 36.5>><<set Weather.bodyTemperature to Math.max(Weather.bodyTemperature - 1, 36.5)>><</if>>
+      <</switch>>
+      <<stress -6>><<if _args[1] isnot 'coffee'>><<trauma -1>><</if>><<deadwood-reblooms-robin-shop-relief `_args[1] is 'coffee'`>>
     <</if>>
     <<deadwood-reblooms-robin-sale-event>>
   <<else>>
@@ -34,12 +40,12 @@
 <br><br>
 <<if _shop.canCustomerPay(400)>>
   <span class='gold'><<lanSwitch 'Fruit drinks' '果味饮品'>></span><br>
-  <<foodicon 'strawberrylemonade'>><<lanLink ['Buy strawberry lemonade (0:15)', '买草莓柠檬水 (0:15)'] 'Deadwood Reblooms Robin Shop Order'>><<set $phase to 'strawberrylemonade'>><</lanLink>> <span class='gold'>£4</span><<lstress>><<ltrauma>><br>
-  <<icon 'tending/orange-juice.png'>><<lanLink ['Buy fresh orange juice (0:15)', '买鲜榨橙汁 (0:15)'] 'Deadwood Reblooms Robin Shop Order'>><<set $phase to 'orange_juice'>><</lanLink>> <span class='gold'>£4</span><<lstress>><<ltrauma>><br>
+  <<foodicon 'strawberrylemonade'>><<lanLink ['Buy strawberry lemonade (0:15)', '买草莓柠檬水 (0:15)'] 'Deadwood Reblooms Robin Shop Order'>><<set $phase to 'strawberrylemonade'>><</lanLink>> <span class='gold'>£4</span><<deadwood-reblooms-robin-shop-relief>><br>
+  <<icon 'tending/orange-juice.png'>><<lanLink ['Buy fresh orange juice (0:15)', '买鲜榨橙汁 (0:15)'] 'Deadwood Reblooms Robin Shop Order'>><<set $phase to 'orange_juice'>><</lanLink>> <span class='gold'>£4</span><<deadwood-reblooms-robin-shop-relief>><br>
   <br><span class='gold'><<lanSwitch 'Coffee and sweets' '咖啡与甜饮'>></span><br>
-  <<foodicon 'coffee'>><<lanLink ["Buy Robin's coffee (0:15)", '买罗宾的咖啡 (0:15)'] 'Deadwood Reblooms Robin Shop Order'>><<set $phase to 'coffee'>><</lanLink>> <span class='gold'>£4</span><<lstress>><br>
+  <<foodicon 'coffee'>><<lanLink ["Buy Robin's coffee (0:15)", '买罗宾的咖啡 (0:15)'] 'Deadwood Reblooms Robin Shop Order'>><<set $phase to 'coffee'>><</lanLink>> <span class='gold'>£4</span><<deadwood-reblooms-robin-shop-relief true>><br>
   <<if _shop.canCustomerPay(500)>>
-    <<foodicon 'milkshake'>><<lanLink ['Buy a fruit milkshake (0:15)', '买水果奶昔 (0:15)'] 'Deadwood Reblooms Robin Shop Order'>><<set $phase to 'milkshake'>><</lanLink>> <span class='gold'>£5</span><<lstress>><<ltrauma>><br>
+    <<foodicon 'milkshake'>><<lanLink ['Buy a fruit milkshake (0:15)', '买水果奶昔 (0:15)'] 'Deadwood Reblooms Robin Shop Order'>><<set $phase to 'milkshake'>><</lanLink>> <span class='gold'>£5</span><<deadwood-reblooms-robin-shop-relief>><br>
   <</if>>
 <<else>>
   <span class='blue'><<lanSwitch 'Drinks start at <<printmoney 400>>.' '饮品<<printmoney 400>>起。'>></span><br>
@@ -76,7 +82,7 @@
     <</deadwood-reblooms-robin-shop-serve>>
   <<case 'cocoabiscuit'>>
     <<deadwood-reblooms-robin-shop-serve 500 'choc_chip_cookie'>>
-      <<lanSwitch 'The biscuits are still warm. You lick the melted chocolate off your fingers.' '饼干还热着。你舔掉指尖上融化的巧克力。'>>
+      <<lanSwitch 'The chocolate melts on your fingers. You lick it off.' '巧克力沾了你一手。你舔了舔手指。'>>
     <</deadwood-reblooms-robin-shop-serve>>
   <<case 'strawberrylemonade'>>
     <<deadwood-reblooms-robin-shop-serve 400 'lemonade'>>
@@ -90,7 +96,7 @@
   <<case 'coffee'>>
     <<deadwood-reblooms-robin-shop-serve 400 'coffee'>>
       <<wearProp 'coffee'>>
-      <<lanSwitch 'You sip your coffee by the window. There’s a little cocoa in it.' '你靠在窗边啜了口咖啡。里面还加了点可可。'>>
+      <<lanSwitch 'You take your coffee to the window. A dusting of cocoa clings to the rim.' '你端着咖啡走到窗边。杯沿上沾着点可可粉。'>>
     <</deadwood-reblooms-robin-shop-serve>>
   <<case 'milkshake'>>
     <<deadwood-reblooms-robin-shop-serve 500 'milkshake'>>

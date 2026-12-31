@@ -76,14 +76,6 @@
       <<set $MoreTransformations.harbour.raid.stage to 'fight_pending'>>
     <</if>>
   <</lanLink>><br>
-  <<if ($awareness gte 200 or $hallucinations gte 1)>>
-    <<icon 'coldmoon-harbour/ghost-ship.png'>><<lanLink ['Go closer to the other ship', '走近另一艘船'] 'Deadwood Reblooms Pirate Raid Fight'>>
-      <<if $MoreTransformations.harbour.raid.stage is 'choice' and ($awareness gte 200 or $hallucinations gte 1) and !$combat and !$possessed and !$nextPassage and !$nextPassageCheck>>
-        <<set $MoreTransformations.harbour.raid.stage to 'fight_pending', $MoreTransformations.harbour.raid.outcome to 'contact'>>
-        <<stress 3>>
-      <</if>>
-    <</lanLink>><<gstress>><br>
-  <</if>>
   <<if !pcAreArmsBound('any')>>
     <<set $skulduggerydifficulty to 400>>
     <<icon 'coldmoon-harbour/cut-boarding-ropes.png'>><<lanLink ['Cut the boarding ropes (0:03)', '斩断登船绳 (0:03)'] 'Deadwood Reblooms Pirate Raid Finish'>>
@@ -131,9 +123,10 @@
 <!-- 仅由战斗的结束链接调用。先保存结果，原版 endcombat 自行清理事件。 -->
 <<widget 'deadwood-reblooms-pirate-raid-end'>>
   <<set _ship_raid to $MoreTransformations?.harbour?.raid>>
-  <<if _ship_raid?.stage is 'fight' and $combat is 1 and $NPCList[0]?.per is 'deadwood_reblooms_ship_undead' and !$possessed and !$nextPassage and !$nextPassageCheck and (Weather.dayState isnot 'night' or $enemyhealth lte 0 or maplebirch.combat.climax or ($alarm is 1 and $rescue gte 1) or $finish is 1 or maplebirch.get('MoreTransformations').undead.overwhelmed)>>
+  <<set _result to maplebirch.get('MoreTransformations').undead.fightResult>>
+  <<if _ship_raid?.stage is 'fight' and $combat is 1 and $NPCList[0]?.per is 'deadwood_reblooms_ship_undead' and !$possessed and !$nextPassage and !$nextPassageCheck and (Weather.dayState isnot 'night' or _result)>>
     <<if !$replayScene and !$statFreeze and !$frozenValues>>
-      <<set _ship_raid.outcome to $enemyhealth lte 0 ? 'fight_won' : Weather.dayState isnot 'night' ? 'dawn' : maplebirch.get('MoreTransformations').undead.overwhelmed and !maplebirch.combat.climax and !($alarm is 1 and $rescue gte 1) and $finish isnot 1 ? 'fight_lost' : 'escaped', _ship_raid.stage to 'resolved', _ship_raid.needs_effects to true>>
+      <<set _ship_raid.outcome to _result is 'won' ? 'fight_won' : Weather.dayState isnot 'night' ? 'dawn' : _result is 'lost' ? 'fight_lost' : 'escaped', _ship_raid.stage to 'resolved', _ship_raid.needs_effects to true>>
       <<if _ship_raid.outcome is 'fight_won'>>
         <<set _ship_raid.victories += 1>><<pirate_status 3>><<npcincr Zephyr love 1>>
       <</if>>
@@ -213,13 +206,8 @@
 <</if>>
 <<set $outside to 1>>
 <<if _ship_raid.stage is 'fight_pending' and !$combat and !$replayScene and !$statFreeze and !$frozenValues and !$possessed>>
-  <<if _ship_raid.outcome is 'contact'>>
-    <<language>>
-      <<option 'EN'>>
-        You lean over the broken rail. A jawless corpse paces the other deck. <span class="purple">Through the waves and shouting, a raspy voice gives a clear order to work the capstan. You hold your breath, trying to make out the next command.</span> Cold fingers suddenly close around your forearm. You brace your feet against the deck as the corpse uses your arm to haul itself over the rail.
-      <<option 'CN'>>
-        你扶着断裂的栏杆，探头望向对面的甲板。一具下颌脱落的尸体正在来回踱步。<span class="purple">浪声与喊叫声里，一道干涩粗哑的声音清清楚楚地命人推起绞盘。你屏住呼吸，想听清下一句号令。</span>冰冷的手指突然扣住你的小臂。你用脚抵住甲板，尸体正借着你的手臂翻过船舷。
-    <</language>><br><br>
+  <<if $hallucinations gte 1>>
+    <<lanSwitch '“Heave!” you hear above the shouting. ' '“使劲拉！”一声号令盖过了甲板上的叫喊。'>><span class='purple'><<lanSwitch 'The corpse giving the order is missing its lower jaw.' '发号施令的那具尸体连下巴都没了。'>></span><br><br>
   <</if>>
   <<endevent>><<generateNPC 1 'a'>>
   <<set $finish to 0, $consensual to 0, $NPCList[0].per to 'deadwood_reblooms_ship_undead', $NPCList[0].skincolour to 'ghost', $NPCList[0].monster to 'monster', $NPCList[0].health to _ship_raid.approach is 'blood' ? 360 : 300, $NPCList[0].healthmax to $NPCList[0].health, $NPCList[0].role to lanSwitch('undead pirate', '亡灵海盗'), $NPCList[0].fullDescription to lanSwitch('undead pirate', '亡灵海盗')>>
@@ -239,7 +227,7 @@
   <</if>>
   <<if $nextPassage or $nextPassageCheck>>
     <span id='next'><<lanLink ['Next', '继续'] 'Deadwood Reblooms Pirate Raid Fight'>><</lanLink>></span><<nexttext>>
-  <<elseif _combatend or Weather.dayState isnot 'night' or $enemyhealth lte 0 or maplebirch.combat.climax or ($alarm is 1 and $rescue gte 1) or $finish is 1 or maplebirch.get('MoreTransformations').undead.overwhelmed>>
+  <<elseif !$possessed and (Weather.dayState isnot 'night' or maplebirch.get('MoreTransformations').undead.fightResult)>>
     <span id='next'><<lanLink ['Next', '继续'] 'Deadwood Reblooms Pirate Raid Finish'>><<deadwood-reblooms-pirate-raid-end>><</lanLink>></span><<nexttext>>
   <<else>>
     <span id='next'><<lanLink ['Next', '继续'] 'Deadwood Reblooms Pirate Raid Fight'>><</lanLink>></span><<nexttext>>

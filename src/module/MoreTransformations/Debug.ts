@@ -6,6 +6,8 @@ import type MoreTransformations from '../MoreTransformations';
 const scenes =
   /^(?:Mirror$|Riding School Lesson(?: Grab| Eat)?$|Rocks (?:Pool|Dive|Up|Diamond)$|Churchyard|Island$|Pirate (?:Deck|End|Zephyr|Zephyr Island Ask|Smuggler Entrance(?: [234])?)$|Smuggler Pub Zephyr$|Deadwood Reblooms (?:Raven|Coin|Ghost Ship|Coldmoon Harbour|Pirate Raid|Tsukihan))/;
 const trials: Record<string, RegExp> = {
+  moonlit: /^Beach$/,
+  restless: /^(?:Bedroom|Bed|Sleep.*)$/,
   loft: /^Orphanage Loft Bay Window(?: Preen)?$/,
   herd: /^Livestock (?:Field|Barn) Horse(?: Brush| Help)?$/,
   bridle: /^Livestock Field Bridle(?: Nuzzle| Kick)?$/,
@@ -30,12 +32,14 @@ export default class TransformationDebug {
   public prepare(scene: string): string {
     Debug.stop();
     const blood = scene.startsWith('vampire') && scene !== 'vampire' && scene !== 'vampireAngel';
+    const night = scene === 'moonlit' || scene === 'restless';
+    const guard = scene === 'guard' || scene === 'guardZephyr';
     Debug.isolate(
       'MoreTransformations',
       blood
         ? /^(?:Deadwood Reblooms Vampire |Robin Options$|Temple Sydney$|Manor Kylar$|Moor$|Bedroom$|Kitchen$|Mirror$|Temple Mass|Hospital Foyer$|Farm Work$|Temple Pray$|Temple Jordan$|Temple$)/
         : (trials[scene] ?? scenes),
-      blood ? undefined : preview.variables,
+      blood || night || guard ? undefined : preview.variables,
       blood ? [...preview.npcs, 'Robin', 'Sydney', 'Kylar'] : preview.npcs
     );
     V.MoreTransformations = clone(this.forms.defaults);
@@ -46,23 +50,37 @@ export default class TransformationDebug {
     V.settings.transformAnimalEnabled = true;
     Object.assign(V, { leftarm: 0, rightarm: 0, stress: 0, tiredness: 0, underwater: 0, oxygen: V.oxygenmax, foresthunt: 0, eventskip: 1 });
     if (blood) return vampirePreview(this.forms.vampire, scene);
-    if (scene === 'moon') {
+    if (scene === 'moonlit') {
+      Debug.date(Time.nextMoonPhase('full').addHours(23));
+      Weather.FogGeneration.setFog(0);
+    } else if (scene === 'moon') {
       const day = Time.days;
       Debug.date(new DateTime(Time.year, Time.month, Time.date.lastDayOfMonth, 23, 59, 56));
       V.saveDetails.exported.days += Time.days - day;
     } else if (scene === 'harvest') {
       Debug.date(new DateTime(Time.year, 9, 12, 16, 10));
     } else {
-      Time.setTime(scene === 'shrine' ? 14 : 11, 0);
+      Time.setTime(scene === 'shrine' ? 14 : scene === 'restless' ? 23 : 11, 0);
       Weather.set('clear', true, 180);
     }
     if (animals.includes(scene)) {
       tf.setTransform(scene, 6);
       return 'Mirror';
     }
-    if (scene === 'traits' || scene === 'curse') {
+    if (night || scene === 'traits' || scene === 'curse') {
       Object.assign(treasure, { found: true, bound: true, coins: 1 });
       tf.setTransform('undead', 1);
+    }
+    if (night) {
+      V.worn.face = clone(setup.clothes.face[0]);
+      V.tiredness = C.tiredness.max / 2;
+      V.nightmares = 0;
+      const resolve = maplebirch.get('Resolve');
+      if (resolve) {
+        Object.assign(V.Resolve, resolve.defaults, { satiety: 60, hydration: 45 });
+        V.foodstuff.apple.amount = V.foodstuff.lemonade.amount = 3;
+      }
+      return scene === 'moonlit' ? 'Beach' : 'Bedroom';
     }
     if (scene === 'vampire' || scene === 'vampireAngel' || scene === 'chimera') {
       const parts = V.transformationParts;
@@ -187,7 +205,6 @@ export default class TransformationDebug {
         return 'Deadwood Reblooms Raven Shrine Garden';
       }
       case 'moon': {
-        V.awareness = Math.max(200, V.awareness);
         V.swimmingskill = Math.max(500, V.swimmingskill);
         Object.assign(harbour.zephyr, { stage: 2, fee: 8000 });
         harbour.voice = true;
@@ -244,12 +261,26 @@ export default class TransformationDebug {
         Object.assign(V, { swimmingskill: 350, athletics: 350, skulduggery: 500 });
         Object.assign(harbour.captivity, { active: true, origin: 'ship', started: Time.date.timeStamp, watched: true, supplies: 3 });
         return 'Deadwood Reblooms Ghost Ship Hold';
+      case 'guard':
+      case 'guardZephyr':
       case 'cave':
       case 'vault':
       case 'curse':
         if (!V.island?.home) maplebirch.SugarCube.Wikifier.wikifyEval("<<island_init>><<set $island.home to 'rocky_hillock'>>");
         treasure.found = true;
         treasure.torch = 75;
+        if (guard) {
+          V.location = 'island';
+          treasure.room = 'writing';
+          if (scene === 'guardZephyr') {
+            Object.assign(C.npc.Zephyr, { init: 1, love: 20 });
+            Object.assign(V, { pirate_rank: 1, pirate_journey: 1 });
+            Object.assign(treasure, { together: true, voyage: 'cave' });
+          }
+          maplebirch.SugarCube.Wikifier.wikifyEval('<<deadwood-reblooms-coin-cave-combat-start>>');
+          Object.assign(V, { pain: 120, willpowerpain: 0 });
+          return 'Deadwood Reblooms Coin Cave Fight';
+        }
         if (scene !== 'cave') Object.assign(treasure, { room: 'vault', guardian: 'cleared', shortcut: true, visited: ['vault'] });
         return 'Deadwood Reblooms Coin Cave';
       default:

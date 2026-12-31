@@ -97,13 +97,15 @@
 :: Deadwood Reblooms Ghost Ship Capture
 <<deadwood-reblooms-ghostship-context>>
 <<if !_ghost_ship?.active>>
+  <<set _from_cave to $MoreTransformations?.treasure.scene is 'captured'>>
   <<if !maplebirch.get('MoreTransformations') or $combat or $replayScene or $statFreeze or $frozenValues or $possessed or $nextPassage or $nextPassageCheck
-      or !(($MoreTransformations.harbour.raid.stage is 'resolved' and $MoreTransformations.harbour.raid.outcome is 'fight_lost') or $MoreTransformations.harbour.scene is 'captured')>>
+      or !(_from_cave or ($MoreTransformations.harbour.raid.stage is 'resolved' and $MoreTransformations.harbour.raid.outcome is 'fight_lost') or $MoreTransformations.harbour.scene is 'captured')>>
     <<deadwood-reblooms-ghostship-return>><<exit>>
   <</if>>
   <!-- 战斗已结束。只记录囚禁，不脱衣、不替换随身物品，也不改金币诅咒。 -->
-  <<set _ghost_ship.active to true, _ghost_ship.origin to $MoreTransformations.harbour.scene is 'captured' ? 'harbour' : 'ship', _ghost_ship.started to Time.date.timeStamp,
+  <<set _ghost_ship.active to true, _ghost_ship.origin to _from_cave ? 'cave' : $MoreTransformations.harbour.scene is 'captured' ? 'harbour' : 'ship', _ghost_ship.started to Time.date.timeStamp,
     _ghost_ship.supplies to 0, _ghost_ship.watched to false, _ghost_ship.scene to ''>>
+  <<if _from_cave>><<set $MoreTransformations.treasure.scene to ''>><</if>>
   <<set $MoreTransformations.harbour.scene to '', $MoreTransformations.harbour.event to '', $MoreTransformations.harbour.raid.stage to '', $MoreTransformations.harbour.raid.outcome to '', $MoreTransformations.harbour.raid.needs_effects to false>>
   <<set $MoreTransformations.harbour.ship to true, $MoreTransformations.harbour.mist to false>>
   <<badEndTracking 'Ghost Ship' `{ reason: 'abducted' }`>>
@@ -112,13 +114,15 @@
 <<location 'deadwood_reblooms_ghost_ship'>><<effects>>
 <<language>>
   <<option 'EN'>>
-    <<if _ghost_ship.origin is 'ship'>>A hand closes around the back of your neck. You lose your footing before the sailors can reach you. For a moment there is only black water between the hulls. Then dead hands haul you over the other ship's rail.<<else>>Your heels scrape over the stones. One of the dead catches your legs while another drags you towards the gangway. The harbour lamps disappear behind a wall of wet timber.<</if>>
+    <<if _ghost_ship.origin is 'cave'>>The guard drags you into a flooded passage. Your head strikes the hull of a ship as you surface. Dead hands haul you over the rail.
+    <<elseif _ghost_ship.origin is 'ship'>>A hand closes around the back of your neck. You lose your footing before the sailors can reach you. For a moment there is only black water between the hulls. Then dead hands haul you over the other ship's rail.<<else>>Your heels scrape over the stones. One of the dead catches your legs while another drags you towards the gangway. The harbour lamps disappear behind a wall of wet timber.<</if>>
     <br><br>
     They push you through a hatch and drop the cover. A bolt scrapes into place above your head. Your shoulder strikes the wet boards as you struggle upright.
     <br><br>
     <<if Weather.dayState is 'night'>>Black water laps beneath the little window. A light flickers through the fog, then disappears.<<else>>Water presses against the little window and climbs over the glass. You draw a breath. There is still air in the hold.<</if>> Beyond the door, someone keeps dragging the same heavy chain across the floor.
   <<option 'CN'>>
-    <<if _ghost_ship.origin is 'ship'>>一只手扣住你的后颈。船员们还没赶到，你便失去了立足的地方。两船之间只有漆黑的海水。随后，几只死人手将你拖过另一侧的船舷。<<else>>你的脚跟擦过石面。一个亡灵抓住你的双腿，另一个将你拖向跳板。港湾的灯光被湿淋淋的船板挡住了。<</if>>
+    <<if _ghost_ship.origin is 'cave'>>守卫把你拖进一条灌满海水的暗道。你刚浮出水面，头顶就撞上了船底。几只冰冷的手把你拽上甲板。
+    <<elseif _ghost_ship.origin is 'ship'>>一只手扣住你的后颈。船员们还没赶到，你便失去了立足的地方。两船之间只有漆黑的海水。随后，几只死人手将你拖过另一侧的船舷。<<else>>你的脚跟擦过石面。一个亡灵抓住你的双腿，另一个将你拖向跳板。港湾的灯光被湿淋淋的船板挡住了。<</if>>
     <br><br>
     它们将你推进舱口，盖上木板。头顶传来门栓滑动的声音。你挣扎着坐起来，肩膀撞上湿漉漉的舱壁。
     <br><br>

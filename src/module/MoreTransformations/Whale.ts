@@ -3,7 +3,7 @@ import Animal from './Animal';
 
 export default class Whale extends Animal {
   constructor() {
-    super('whale', message, () => V.worn.head.name !== 'pearl shell hair clip', {
+    super('whale', message, {
       parts: [
         { name: 'fins', tfRequired: 4, label: () => lanSwitch('Fins', '鲸鳍') },
         { name: 'tail', tfRequired: 6, label: () => lanSwitch('Tail', '尾巴') }

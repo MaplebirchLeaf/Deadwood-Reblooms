@@ -1,6 +1,7 @@
 export default function Coins(core: typeof maplebirch): void {
   core.tool.addTo('BeforeLinkZone', { widget: 'deadwood-reblooms-coin-cave-link', passage: 'Island' });
-  const { coins } = core.get('MoreTransformations')!.undead;
+  const { undead } = core.get('MoreTransformations')!;
+  const { coins } = undead;
   // 原版靠岸已处理衣物和航程，只在约好探洞时更换上岸剧情。
   core.dynamic.State.add('gate', 'deadwood-reblooms-coin-voyage-arrival', {
     extra: { passage: ['Pirate End'] },
@@ -35,7 +36,7 @@ export default function Coins(core: typeof maplebirch): void {
     levels: [1],
     type: 'undead',
     sidebar(nnpc) {
-      nnpc.skin_type = 'wraith';
+      if (undead.moonlight) nnpc.skin_type = 'wraith';
     }
   });
 }

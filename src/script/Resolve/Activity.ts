@@ -26,8 +26,8 @@ export default function Activity(core: typeof maplebirch, resolve: Resolve): voi
     const target = link?.args[0]?.link;
     // 原版睡床会标记 sleep，剧情小睡和牲畜区另行走 pass。
     if (
-      (!link && V.passage === 'School Infirmary Bed') ||
-      this.contextHas(ctx => ctx.name === 'livestock_sleep') ||
+      (!link && ['School Infirmary Bed', 'Mine Sleep', 'Moor Abduction Sleep'].includes(V.passage)) ||
+      this.contextHas(ctx => ctx.name === 'livestock_sleep' || ctx.name === 'sewerssleephour') ||
       (target === 'Orphanage Loft Reading Nook 2' && V.phase === 'nap') ||
       target === 'Watching the Forest Nap 2' ||
       (target === 'Forest Cabin' && V.passage === target) ||

@@ -41,7 +41,7 @@
   <</if>>
   <<if $nextPassage or $nextPassageCheck>>
     <span id='next'><<lanLink ['Next', '继续'] 'Deadwood Reblooms Coldmoon Harbour Fight'>><</lanLink>></span><<nexttext>>
-  <<elseif !_harbour_night or _combatend or maplebirch.get('MoreTransformations').undead.overwhelmed>>
+  <<elseif !$possessed and (!_harbour_night or maplebirch.get('MoreTransformations').undead.fightResult)>>
     <span id='next'><<lanLink ['Next', '继续'] 'Deadwood Reblooms Coldmoon Harbour Fight Finish'>><</lanLink>></span><<nexttext>>
   <<else>>
     <span id='next'><<lanLink ['Next', '继续'] 'Deadwood Reblooms Coldmoon Harbour Fight'>><</lanLink>></span><<nexttext>>
@@ -57,11 +57,11 @@
   <span id='next'><<lanLink ['Next', '继续'] 'Deadwood Reblooms Coldmoon Harbour Fight'>><</lanLink>></span><<nexttext>><<exit>>
 <</if>>
 <<if _harbour.fighting and $combat is 1 and $NPCList[0]?.per is 'deadwood_reblooms_harbour_ghost'>>
-  <<if _harbour_night and $enemyhealth gt 0 and !maplebirch.combat.climax and !($alarm is 1 and $rescue gte 1) and $finish isnot 1 and !maplebirch.get('MoreTransformations').undead.overwhelmed>>
+  <<set _result to maplebirch.get('MoreTransformations').undead.fightResult>>
+  <<if $possessed or (_harbour_night and !_result)>>
     <span id='next'><<lanLink ['Next', '继续'] 'Deadwood Reblooms Coldmoon Harbour Fight'>><</lanLink>></span><<nexttext>><<exit>>
   <</if>>
-  <<set _ghost_captured to _harbour_night and $enemynomax gte 2 and $enemyhealth gt 0 and !maplebirch.combat.climax and !($alarm is 1 and $rescue gte 1) and $finish isnot 1 and maplebirch.get('MoreTransformations').undead.overwhelmed>>
-  <<set _harbour.scene to !_harbour_night ? 'dawn' : $enemyhealth lte 0 ? 'won' : _ghost_captured ? 'captured' : 'released', _harbour.event to '', _harbour.fighting to false>>
+  <<set _harbour.scene to !_harbour_night ? 'dawn' : _result is 'won' ? 'won' : _result is 'lost' ? 'captured' : 'released', _harbour.event to '', _harbour.fighting to false>>
   <<if _harbour_night and maplebirch.combat.climax>><<ejaculation 'short'>><</if>>
   <<clotheson>><<endcombat>>
 <</if>>

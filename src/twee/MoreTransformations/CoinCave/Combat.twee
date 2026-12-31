@@ -17,15 +17,25 @@
   <<deadwood-reblooms-coin-context>>
   <<if !maplebirch.get('MoreTransformations') or !_coin_cave or $possessed or $nextPassage or $nextPassageCheck or $location isnot 'island'
       or _coin_cave.guardian isnot 'fight' or $combat isnot 1 or $NPCList[0]?.per isnot 'deadwood_reblooms_coin_guard'>><<exit>><</if>>
-  <<if $enemyhealth gt 0 and !maplebirch.combat.climax and !($alarm is 1 and $rescue gte 1) and $finish isnot 1 and !($pain gte 100 and $willpowerpain is 0)>><<exit>><</if>>
-  <<if !$replayScene and !$statFreeze and !$frozenValues>>
-    <<if $enemyhealth lte 0>>
+  <<set _result to maplebirch.get('MoreTransformations').undead.fightResult>>
+  <<if !_result>><<exit>><</if>>
+  <<if _coin_ready>>
+    <<if _result is 'won'>>
       <<set _coin_cave.guardian to 'cleared', _coin_cave.room to 'vault', _coin_cave.scene to 'won', _coin_cave.shortcut to true>>
       <<set _coin_cave.visited.pushUnique('vault')>>
     <<else>>
-      <<set _coin_cave.guardian to '', _coin_cave.room to 'mouth', _coin_cave.torch to 0, _coin_cave.scene to 'retreated'>>
+      <<set _coin_cave.guardian to '', _coin_cave.room to 'mouth', _coin_cave.torch to 0>>
+      <<if _result is 'escaped'>>
+        <<set _coin_cave.scene to 'retreated'>>
+      <<elseif _coin_cave.together>>
+        <<set _coin_cave.scene to 'rescued'>>
+        <<pain 8>><<trauma 8>><<npcincr Zephyr love -2>>
+      <<else>>
+        <<set _coin_cave.scene to 'captured'>><<island_end>>
+      <</if>>
     <</if>>
   <</if>>
+  <<if maplebirch.combat.climax>><<ejaculation 'short'>><</if>>
   <<clotheson>><<endcombat>>
 <</widget>>
 
@@ -56,8 +66,9 @@
   <<effectsman>><<alarmstate>><<man>><<stateman>><br><br><<actionsman>>
   <<if $nextPassage or $nextPassageCheck>>
     <span id='next'><<lanLink ['Next', '继续'] 'Deadwood Reblooms Coin Cave Fight'>><</lanLink>></span><<nexttext>>
-  <<elseif !$possessed and (_combatend or $enemyhealth lte 0 or maplebirch.combat.climax or ($alarm is 1 and $rescue gte 1) or $finish is 1 or ($pain gte 100 and $willpowerpain is 0))>>
-    <span id='next'><<lanLink ['Next', '继续'] 'Deadwood Reblooms Coin Cave'>><<deadwood-reblooms-coin-cave-combat-end>><</lanLink>></span><<nexttext>>
+  <<elseif !$possessed and maplebirch.get('MoreTransformations').undead.fightResult>>
+    <<set _capture to _coin_ready and !_coin_cave.together and maplebirch.get('MoreTransformations').undead.fightResult is 'lost'>>
+    <span id='next'><<lanLink ['Next', '继续'] `_capture ? 'Deadwood Reblooms Ghost Ship Capture' : 'Deadwood Reblooms Coin Cave'`>><<deadwood-reblooms-coin-cave-combat-end>><</lanLink>></span><<nexttext>>
   <<else>>
     <span id='next'><<lanLink ['Next', '继续'] 'Deadwood Reblooms Coin Cave Fight'>><</lanLink>></span><<nexttext>>
   <</if>>

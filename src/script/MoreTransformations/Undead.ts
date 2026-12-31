@@ -9,39 +9,35 @@ export default function Undead(core: typeof maplebirch): void {
   core.tool.macro.before('museumtalk', function () {
     if (core.passage.title === 'Museum') new core.SugarCube.Wikifier(this.output, '<<deadwood-reblooms-coin-museum-link>><<deadwood-reblooms-harbour-museum-tag>>');
   });
+  const { undead } = core.get('MoreTransformations')!;
+  // 海岛和高塔的计时另算原版饥饿。保留剧情进食和鸟巢倒计时。
+  core.tool.macro.before('hunger', function () {
+    if (undead.active && this.args[0] > 0 && this.contextHas(ctx => ctx.name === 'island_pass' || ctx.name === 'bird_pass')) this.args[0] = 0;
+  });
+  core.tool.macro.before('tiredness', function () {
+    if (!undead.active || this.args[0] >= 0) return;
+    if (this.contextHas(ctx => ctx.name === 'sewerssleephour') || /(?: Lesson Sleep|^Docks Lunch Sleep|^Watching the Forest Nap)$/.test(V.passage)) this.args[0] *= 0.5;
+  });
+
+  // 每小时只折半本次实际恢复量。睡床额外计入床伴、窗帘或巢穴加成。
+  const sleep = {
+    srcmatchgroup: /<<set \$tiredness -= 200>>[\s\S]*?<<set \$tiredness -= _traumaToSleep>>\s*<<\/if>>/,
+    to: '<<set _restStart to $tiredness>>$&<<if maplebirch.get("MoreTransformations").undead.active>><<set $tiredness to ($tiredness + _restStart) / 2>><</if>>',
+    expected: 1
+  };
   core.tool.inject({
+    locationPassage: { 'Mine Sleep': [sleep], 'Moor Abduction Sleep': [sleep] },
     widgetPassage: {
       Widgets: [
-        // 共用反抗结算在最终多人分流前缩放一次，不依赖其他模组追加的目标参数。
-        {
-          src: '* _defiance * ($physique / 4000))>>',
-          applyafter: '<<if maplebirch.get("MoreTransformations")?.undead.active>><<set _thedamage *= 0.5>><</if>>',
-          expected: 1
-        },
         {
           src: '<<set $arousal += _change>>',
           to: '<<set $arousal += (maplebirch.get("MoreTransformations")?.undead.arousal(_change) ?? _change)>>',
           expected: 1
         }
       ],
+      'Widgets Livestock': [sleep],
       'Widgets Sleep': [
-        // 诅咒与原有噩梦只结算一次，冻结和回放不额外触发诅咒压力。
-        {
-          src: '<<if $nightmares gte 1 and $controlled is 0>>',
-          to: '<<if ($nightmares gte 1 and $controlled is 0) or (maplebirch.get("MoreTransformations")?.undead.active and !$statFreeze and !$replayScene and !$frozenValues)>>',
-          expected: 1
-        },
-        // 原版逐项扣除疲劳，合计本小时恢复后乘 0.5，时间推进与其他睡眠结算不变。
-        {
-          src: '<<set $tiredness -= 200>>',
-          applybefore: '<<set $_undead_sleep_start to $tiredness>>',
-          expected: 1
-        },
-        {
-          src: '<<set $tiredness -= $_bonusFatigueLoss>>',
-          applyafter: '<<if maplebirch.get("MoreTransformations")?.undead.active>><<set $tiredness to ($tiredness + $_undead_sleep_start) * 0.5>><</if>>',
-          expected: 1
-        },
+        { ...sleep, srcmatchgroup: /<<set \$tiredness -= 200>>[\s\S]*?<<set \$tiredness -= \$_bonusFatigueLoss>>/ },
         {
           src: '<<set $arousal += 10>>',
           to: '<<set $arousal += (maplebirch.get("MoreTransformations")?.undead.arousal(10) ?? 10)>>',
