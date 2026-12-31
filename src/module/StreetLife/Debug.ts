@@ -21,7 +21,7 @@ export default class StreetDebug {
     Debug.stop();
     Debug.isolate(
       'StreetLife',
-      /^(Deadwood Reblooms Street .*|Deadwood Reblooms (Financial Centre|Finance (?:Casino|Holdem|Three Card|Blackjack(?: Rules)?)|Casino .*|Transport .*)|School Library|Tailor Shop|Park|Museum|Shopping Centre|Arcade|Town Hall( Wait)?|Hospital Foyer|Police (Station|Cell)|Pub( .*)?|Smuggler Pub( .*)?|Docks( .*)?|Farm Road [1-6]|Farmland|Industrial Alleyways|Ocean Breeze|(Mer|Harvest|Elk|Cliff|Barb|Nightingale|Connudatus|Oxford|Starfish|High) Street)$/
+      /^(Deadwood Reblooms Street .*|Deadwood Reblooms (Financial Centre|Finance (?:Casino|Holdem|Three Card|Blackjack(?: Rules)?)|Casino .*|Transport .*)|School Library|Tailor Shop|Park|Museum|Shopping Centre|Arcade|Town Hall( Wait)?|Hospital Foyer|Police (Station|Turn|Cell)|Pub( .*)?|Smuggler Pub( .*)?|Docks( .*)?|Farm Road [1-6]|Farmland|Industrial Alleyways|Ocean Breeze|(Mer|Harvest|Elk|Cliff|Barb|Nightingale|Connudatus|Oxford|Starfish|High) Street)$/
     );
     const { core, defaults, crew } = this.street;
     const wren = ['wren', 'letter', 'tip', 'clapper'].includes(id);

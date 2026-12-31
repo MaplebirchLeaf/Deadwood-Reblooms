@@ -36,6 +36,8 @@ export default class Debug {
       )
     );
     const people = names.map(name => [name, clone(C.npc[name])] as const);
+    // 从开局菜单直接测试会跳过卧室的 deskText，警局搜身需要这两项。
+    if (!keys) V.studyBooks ??= { rented: 'none', stolen: 'none' };
     this.start(module, passages, () => {
       for (const key of scope()) if (!Object.hasOwn(before, key)) delete V[key];
       Object.assign(V, before);
