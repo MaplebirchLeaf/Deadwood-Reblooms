@@ -1,0 +1,91 @@
+:: Deadwood Reblooms Temple Kiln Widgets [widget]
+
+<<widget 'deadwood-reblooms-cult-capture'>>
+  <<run maplebirch.get('Temple').captivity.start(_args[0], _args[1], _args[2])>>
+  <<goto 'Deadwood Reblooms Temple Kiln Intake'>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-cult-place'>>
+  <<set $location to 'deadwood_reblooms_kiln', $outside to 0>>
+  <<set _cult to maplebirch.get('Temple').captivity, _cell to $Temple.captivity>>
+  <<set _mute to _cell.restraint is 'gag' or $worn.face.type.includes('gag')>>
+  <<set _chained to _cell.restraint is 'chain' or pcAreArmsBound('both')>>
+  <<set _alone to !_cell.companion or _cell.restraint is 'solitary'>>
+  <<set _dead to maplebirch.get('MoreTransformations')?.undead.active>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-cult-action' 'container'>>
+  <<set $_work to _contents, $_cost to _args[1], $_page to _args[2] or 'Cell', $_from to $passage>>
+  <<capture $_work $_cost $_page $_from>>
+    <<lanLink _args[0]>>
+      <<if $passage isnot $_from or $Temple.captivity.outcome or $replayScene or $statFreeze or $frozenValues>><<exit>><</if>>
+      <<if $_cost>><<pass $_cost>><</if>>
+      <<if !$nextPassage and !$nextPassageCheck and !$eventforced and !isPregnancyEnding() and $passage is $_from>>
+        <<deadwood-reblooms-cult-place>>
+        <<print $_work>>
+      <</if>>
+      <<deadwood-reblooms-passage-after-action $_from `typeof $nextPassageCheck is 'string' ? $nextPassageCheck : 'Deadwood Reblooms Temple Kiln ' + ($eventforced or isPregnancyEnding() ? 'Cell' : $_page)`>>
+    <</lanLink>>
+  <</capture>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-kiln-exits'>>
+  <<set _night to Time.hour gte 21 or Time.hour lt 6, _blind to _cell.restraint is 'blind'>>
+  <<set _kilnBolt to !_chained and !_blind and _cell.lock lt 100>>
+  <<set _kilnDelivery to _cell.obey gte 60 and !_mute and !_blind and !_chained and _cell.lucidity gt 25>>
+  <<set _kilnFaint to !_chained and (_cell.lucidity lte 70 or $pain gte 50 or $tiredness gte C.tiredness.max * 0.75)>>
+  <<set _kilnDig to _night and !_chained and !_blind and _cell.dig lt 100>>
+  <<set _kilnMark to !_chained and _cell.rescue_at and !_cell.signal>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-cult-back'>>
+  <<lanLink ['Back to the partition', '回到隔间'] 'Deadwood Reblooms Temple Kiln Cell'>><</lanLink>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-cult-log'>>
+  <<set $_prison to $Temple.captivity>>
+  <<if $_prison.origin and !$_prison.outcome>>
+    <li><<lanSwitch 'The last bell will sound on ' '最后一声钟将在'>><span class="red"><<deadwood-reblooms-date `new DateTime($_prison.moon)`>></span> <<lanSwitch 'at 9 pm.' '晚上九点敲响。'>></li>
+    <<if $_prison.wall>><li><<lanSwitch 'There’s a draught behind the lowest brick. The guards won’t hear me dig at night.' '最下面那块砖后面有风。夜里挖墙，守卫听不见。'>></li><</if>>
+    <<if $_prison.watch gte 2>><li><<lanSwitch 'Two knocks on the lorry. The driver wants the sacks with blue stitching.' '在车厢上敲两下。司机只收缝了蓝线的袋子。'>></li><</if>>
+    <<if $_prison.seal>><li><<lanSwitch 'Every crate has the same split in the seal. I kept a piece of the clay.' '每只箱子上的印都裂在同一处。我藏了一块封泥。'>></li><</if>>
+    <<if $_prison.plea is 'betrayed'>>
+      <li><<lanSwitch 'I blamed my companion. I can still put it right at the evening roll call.' '我把事情推给了同伴。傍晚点名时，我还有机会改口。'>></li>
+    <<elseif $_prison.vent>>
+      <li><<lanSwitch 'At breakfast, push on the grate when Sydney stamps twice.' '早饭时，听见悉尼跺两下脚就去顶住风门。'>></li>
+    <</if>>
+    <<if $_prison.signal>>
+      <<deadwood-reblooms-note 'I marked the air shaft. Listen for the search party.' '通风井留了记号。留心上面的动静。'>>
+    <<elseif $_prison.rescue_at>><li><<lanSwitch 'Someone knows where I went. I need to mark the right shaft.' '有人知道我来了这里。得想办法让他们找到这个井口。'>></li><</if>>
+  <<elseif $_prison.outcome isnot 'cultInterrupted' and !$_prison.seen.includes('Jordan')>>
+    <<if $_prison.records and $_prison.seal>>
+      <<deadwood-reblooms-note 'Show Jordan the clay seal and recite the names from the kiln.' '回神殿交给约旦那块封泥，再把窑里那些人的名字报一遍。'>>
+    <<elseif $_prison.records>>
+      <<deadwood-reblooms-note 'Tell Jordan the names from the kiln.' '把窑里记下的名字告诉约旦。'>>
+    <<elseif $_prison.seal>>
+      <<deadwood-reblooms-note 'Show Jordan the clay seal.' '把封泥交给约旦。'>>
+    <</if>>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-kiln-robe'>>
+  <<for $_slot range ['over_upper','over_lower','upper','lower','over_head','head','face','neck','hands','legs','feet']>>
+    <<if $worn[$_slot].index and !$worn[$_slot].cursed>><<generalUndress 'deadwood-reblooms-kiln' $_slot>><</if>>
+  <</for>>
+  <<if !$worn.upper.index and !$worn.lower.index>>
+    <<upperwear "initiate's robe">>
+    <<if $worn.upper.name is "initiate's robe">>
+      <<set $worn.upper.deadwood_reblooms_kiln to true, $worn.lower.deadwood_reblooms_kiln to true>>
+    <</if>>
+  <</if>>
+  <<exposure>><<calculateallure>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-kiln-return-clothes'>>
+  <<for $_slot range ['upper','lower']>>
+    <<if $worn[$_slot].deadwood_reblooms_kiln and !$worn[$_slot].cursed>>
+      <<set $worn[$_slot] to clone(setup.clothes[$_slot][0])>>
+    <</if>>
+  <</for>>
+  <<storeon 'deadwood-reblooms-kiln'>><<exposure>><<calculateallure>>
+<</widget>>

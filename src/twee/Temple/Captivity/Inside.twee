@@ -1,0 +1,165 @@
+:: Deadwood Reblooms Temple Kiln Door
+<<deadwood-reblooms-cult-place>><<deadwood-reblooms-kiln-exits>>
+<<if _cell.suspicion gte 70>>
+  <<lanSwitch 'Footsteps stop outside. A guard peers through the gap.' '脚步声停在门口。看守正贴着门缝往里瞧。'>>
+<<elseif _night>>
+  <<lanSwitch 'You hear a lorry pull up outside. Someone calls for the guards to help unload it.' '外头停了辆货车。有人喊看守过去卸货。'>>
+<<else>>
+  <<lanSwitch 'You hear the guards counting crates on the other side of the door.' '隔着门，你听见看守在清点箱子。'>>
+<</if>>
+<<if _kilnBolt>>
+  <<if _cell.lock gte 50>>
+    <<lanSwitch ' The bolt shifts under your fingers, but the catch still holds.' '门闩松了些，卡簧还咬着。'>>
+  <<elseif _cell.wire>>
+    <<lanSwitch ' The strip of metal fits through the gap beside the bolt.' '铁片刚好能从门闩旁边的缝里穿过去。'>>
+  <<else>>
+    <<lanSwitch ' You can just reach the bolt through a split in the wood.' '门板裂了条缝。你伸进手指，刚好能碰到门闩。'>>
+  <</if>>
+<</if>><br><br>
+<<if _night>>
+  <<icon 'temple/listen.png'>><<deadwood-reblooms-cult-action `['Listen at the door (0:30)', '贴着门偷听 (0:30)']` 30 'Listen'>>
+    <<set _cell.watch to Math.min(3, _cell.watch + 1)>><<run _cult.change(8)>>
+  <</deadwood-reblooms-cult-action>><br>
+<</if>>
+<<if _kilnBolt>>
+  <<lockicon 'pick'>><<deadwood-reblooms-cult-action `['Work on the bolt (0:30)', '磨门闩 (0:30)']` 30 'Bolt'>>
+    <<run _cult.work('lock')>><<skulduggery 1>>
+  <</deadwood-reblooms-cult-action>><br>
+<</if>>
+<<if _kilnDelivery>>
+  <<icon 'crate.png'>><<lanLink ['Ask to take a delivery', '去外门接货'] 'Deadwood Reblooms Temple Kiln Errand'>><</lanLink>><br>
+<</if>>
+<<if _kilnFaint>>
+  <<icon 'temple/feign-collapse.png'>><<lanLink ['Pretend to collapse', '装作晕倒'] 'Deadwood Reblooms Temple Kiln Stretcher'>><</lanLink>><br>
+<</if>>
+<br><<getouticon>><<deadwood-reblooms-cult-back>>
+
+:: Deadwood Reblooms Temple Kiln Wall
+<<deadwood-reblooms-cult-place>><<deadwood-reblooms-kiln-exits>>
+<<if !_cell.wall>>
+  <<set _cell.wall to true>>
+  <<language>>
+    <<option 'EN'>>
+      The first few scratches are straight. Then the writer started using the same line for the end of one day and the start of the next.<br><br>
+      “Danube Street. Paid in full.” Someone has added, “They came anyway.”<br><br>
+      A cold draught comes through the bottom course of bricks. <span class="blue">At night the pump ought to drown out the scraping.</span>
+    <<option 'CN'>>
+      起初每天一道刻痕，后来那人连第二天的第一笔也省了，接着前一天的往下刻。<br><br>
+      “多瑙河街。钱已还清。”底下还有一行小字，“他们还是来了。”<br><br>
+      最底下一排砖缝漏风。<span class="blue">入夜后水泵一响，就能盖住挖墙的动静。</span>
+  <</language>>
+<<elseif _blind>>
+  <<lanSwitch 'You follow the draught with your hand until you feel grass between your fingers.' '你循着风摸过去，指间碰到了几根草。'>>
+<<elseif _cell.dig gte 100>>
+  <<lanSwitch 'The loose brick hides the drain.' '排水沟就藏在那块松动的砖后面。'>>
+<<elseif _kilnDig>>
+  <<lanSwitch 'The pump starts up again. Grit trickles out from between the bricks.' '水泵又响了。砖缝里簌簌地往下掉灰。'>>
+<<else>>
+  <<lanSwitch 'With the pump off, every scrape carries down the row.' '水泵停着，刮一下砖缝，整排隔间都听得见。'>>
+<</if>>
+<<if _kilnMark and !_blind>><br><br><<lanSwitch 'Above the bricks you can see the lip of an air shaft. Grass hangs over the rim.' '砖墙上方有口通风井，井沿垂着几根草。'>><</if>>
+<br><br>
+<<if _cult.remaining gt 0 and (_kilnDig or _kilnMark)>>
+  <<if _kilnDig>>
+    <<getouticon 'dig'>><<deadwood-reblooms-cult-action `['Dig out the mortar (1:00)', '挖开砖缝 (1:00)']` 60 'Mortar'>>
+      <<run _cult.work('dig')>><<tiredness 12>><<physique 1>>
+    <</deadwood-reblooms-cult-action>><br>
+  <</if>>
+  <<if _kilnMark>>
+    <<venticon>><<deadwood-reblooms-cult-action `['Mark the air shaft (0:30)', '在通风口做记号 (0:30)']` 30 'Marker'>>
+      <<set _cell.signal to true>><<run _cult.change(15)>>
+    <</deadwood-reblooms-cult-action>><br>
+  <</if>>
+  <br>
+<</if>>
+<<getouticon>><<deadwood-reblooms-cult-back>>
+
+:: Deadwood Reblooms Temple Kiln Listen
+<<deadwood-reblooms-cult-place>>
+<<switch _cell.watch>>
+  <<case 1>>
+    <<lanSwitch 'A lorry backs up to the wall. Two knocks. The engine cuts out. “Which ones go to the farm?”' '一辆货车倒到墙边。咚，咚。引擎熄了火。“哪几袋往农场送？”'>>
+  <<case 2>>
+    <<lanSwitch '“Blue stitching. How many times do I have to tell you?” <span class="blue">Two knocks, then the sacks sewn up with blue thread.</span>' '“缝蓝线的！还得跟你说几遍？”<span class="blue">先敲两下车厢，再搬缝了蓝线的袋子。</span>'>>
+  <<default>>
+    <<lanSwitch 'You hear a lighter click. You count the seconds until the cab door shuts. <span class="green">Plenty of time to get underneath.</span>' '打火机咔嚓一响，你开始默数。过了好一阵才听见驾驶室关门的声音。<span class="green">够你钻进车底了。</span>'>>
+<</switch>>
+<br><br>
+<<if _cell.watch gte 2 and !_chained and _cell.suspicion lt 100 and _cult.remaining gt 0>>
+  <<lanLink ['Slip out with the sacks', '混进搬货的人群'] 'Deadwood Reblooms Temple Kiln Freight'>><</lanLink>><br><br>
+<</if>>
+<<deadwood-reblooms-cult-back>>
+
+:: Deadwood Reblooms Temple Kiln Mortar
+<<deadwood-reblooms-cult-place>>
+<<if _cell.dig gte 100>>
+  <<lanSwitch 'The brick comes free. <span class="green">There’s a drain on the other side.</span> You push it back into place before the pump stops.' '砖松了。<span class="green">外面是条排水沟。</span>水泵停转前，你把砖塞回原位。'>>
+<<elseif _cell.dig gte 50>>
+  <<lanSwitch 'You can get two fingers behind the brick now. The water smells of dead leaves.' '两根手指已经能伸到砖后了。渗出来的水有股烂树叶味。'>>
+<<else>>
+  <<lanSwitch 'You rub the grit into the dirt floor. It leaves a pale patch. You cover it with straw.' '你把挖下来的灰搓进泥地里，地上白了一块，只好再盖一把稻草。'>>
+<</if>>
+<br><br>
+<<deadwood-reblooms-cult-back>>
+
+:: Deadwood Reblooms Temple Kiln Bolt
+<<deadwood-reblooms-cult-place>>
+<<if _cell.lock gte 100>>
+  <<lanSwitch 'The catch lifts. <span class="green">You can open the door from inside.</span>' '卡簧弹起来了。<span class="green">现在从里面就能开门。</span>'>>
+<<elseif _cell.lock gte 50>>
+  <<lanSwitch 'The bolt moves a little. You stop at the first squeak.' '门闩挪动了一点。刚听见吱的一声，你就住了手。'>>
+<<else>>
+  <<lanSwitch 'You work a nail out of the frame. A strip of metal from the workroom would fit the gap better.' '你从门框上起出一根钉子。要是能从干活的地方弄块薄铁片，就好往缝里塞了。'>>
+<</if>>
+<br><br>
+<<deadwood-reblooms-cult-back>>
+
+:: Deadwood Reblooms Temple Kiln Marker
+<<deadwood-reblooms-cult-place>>
+<<lanSwitch 'You push a strip of sacking up through the grass. From the path it should look like a hand waving.' '你把一条麻布从草丛里捅出去。从小路上看，应该像有人在招手。'>>
+<br><br>
+<<deadwood-reblooms-cult-back>>
+
+:: Deadwood Reblooms Temple Kiln Prayer
+<<deadwood-reblooms-cult-place>>
+<<if maplebirch.get('Temple').virgo.sealed>>
+  <<lanSwitch 'The seal warms under your palm. The voice falters on the last word. You finish the prayer alone.' '掌下的圣印热了起来。那个声音卡在最后一个字上。你独自念完了祷词。'>>
+<<elseif maplebirch.get('Breakthroughs')?.trinity.active>>
+  <<lanSwitch 'Three voices answer you in unison. The fourth gets the words wrong.' '三个声音齐声应答。第四个念错了词。'>>
+<<elseif _dead>>
+  <<lanSwitch 'You hold your breath until the incense clears. You can wait a very long time.' '你屏住呼吸，等香烟散尽。你等得起。'>>
+<<elseif $angel gte 6>>
+  <<lanSwitch 'A shaft of light catches the dust. For a moment you can see the sky through the roof.' '一束光照亮浮灰。有那么一会儿，你能透过窑顶看见天。'>>
+<<elseif $fallenangel gte 4>>
+  <<lanSwitch 'You know exactly where the prayer goes wrong. You refuse to say the last line.' '你知道这段祷词从哪儿开始错了。最后一句，你没念。'>>
+<<elseif $demon gte 6>>
+  <<lanSwitch 'An answer comes up through the floor. You give it a name of your own choosing. It hates it.' '脚下传来应答。你给它取了个名字。它听着很不高兴。'>>
+<<elseif $temple_rank>>
+  <<lanSwitch 'You remember the congregation coming in a beat late. You leave a little space for them.' '你记得做弥撒时，众人总要慢一拍才跟上来。你停了一拍，等他们。'>>
+<<else>>
+  <<lanSwitch 'You try to remember a prayer. In the end you get as far as “please”.' '你想了半天，只挤出一句“求求你”。'>>
+<</if>><<lstress>>
+<br><br>
+<<deadwood-reblooms-cult-back>>
+
+:: Deadwood Reblooms Temple Kiln Breath
+<<deadwood-reblooms-cult-place>>
+<<if _cult.warded>>
+  <<lanSwitch 'You time each breath to the dripping water. The chanting slips out of step.' '你跟着滴水声呼吸。唱诵声渐渐跟不上了。'>>
+<<else>>
+  <<lanSwitch 'The wet cloth takes the edge off the smoke. Your eyes still sting.' '隔着湿布，烟气没那么呛了。眼睛还是疼。'>>
+<</if>>
+<br><br>
+<<deadwood-reblooms-cult-back>>
+
+:: Deadwood Reblooms Temple Kiln Dream
+<<deadwood-reblooms-cult-place>>
+<<if _cell.lucidity lt 40>>
+  <<lanSwitch 'You dream you’re eating breakfast. Someone bangs on the door. You get up to let yourself in. <span class="purple">Which of you woke up?</span>' '梦里你正在吃早饭。有人砸门。你起身给自己开了门。<span class="purple">醒来的是哪一个？</span>'>>
+<<elseif _cell.stage gte 2>>
+  <<lanSwitch 'You dream of a queue at the soup kitchen. The bowls have numbers painted on the bottom. Yours is empty.' '你梦见自己在施粥所排队。每只碗底都写着号码。轮到你时，碗里空空的。'>>
+<<else>>
+  <<lanSwitch 'In your dream someone is sitting in your place at the table. You wake to the sound of a bell.' '梦里有人坐在你吃饭的位置上。钟声把你惊醒了。'>>
+<</if>>
+<br><br>
+<<lanLink ['Get up', '起身'] 'Deadwood Reblooms Temple Kiln Cell'>><</lanLink>>

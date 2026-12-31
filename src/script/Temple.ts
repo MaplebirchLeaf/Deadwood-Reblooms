@@ -3,12 +3,14 @@ import Spear from './Temple/Spear';
 import Choir from './Temple/Choir';
 import Duties from './Temple/Duties';
 import Wraith from './Temple/Wraith';
+import Captivity from './Temple/Captivity';
 
 export default function Temple(core: typeof maplebirch): void {
   Spear(core);
   Wraith(core);
   Choir(core);
   Duties(core);
+  Captivity(core);
   const { virgo } = core.get('Temple')!;
   const trait = traits(core, 'temple', '???');
   core.tool.patch.traits.add(trait('virgo', 'gold', () => virgo.sealed));

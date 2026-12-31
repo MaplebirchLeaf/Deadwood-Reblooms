@@ -1,0 +1,76 @@
+:: Deadwood Reblooms Temple Kiln Search
+<<deadwood-reblooms-cult-place>>
+<<lanSwitch 'The guard takes a piece of chalk from behind an ear. “Let’s see how many marks you’ve got.”' '看守从耳后取下半截粉笔。“让我数数，上回罚到哪儿了？”'>>
+<<if _cell.strikes gte 7>>
+  <span class="red"><<lanSwitch 'Someone fetches the knife from the altar.' '有人去祭坛上取了把刀。'>></span>
+<</if>>
+<br><br>
+<<if _cell.wire>>
+  <<lanLink ['Hand over the strip of metal', '交出铁片'] 'Deadwood Reblooms Temple Kiln Confiscated'>>
+    <<set _cell.wire to false, _cell.lock to 0, _cell.suspicion to 45>>
+    <<if _cell.penalty is 'pending'>><<set _cell.penalty to 'wire'>><</if>>
+  <</lanLink>><br>
+<</if>>
+<<lanLink ['Hold still', '站着不动'] 'Deadwood Reblooms Temple Kiln Sentence'>>
+  <<run _cult.punish()>>
+  <<switch _cell.restraint>>
+    <<case 'cold'>><<stress 12>><<tiredness 8>>
+    <<case 'fast'>><<tiredness 15>>
+    <<case 'blind'>><<stress 20>>
+    <<case 'chain' 'gag'>><<pain 10>>
+    <<case 'solitary'>><<run _cult.change(0, _dead ? -8 : -35)>><<trauma 20>>
+    <<case 'mask'>><<run _cult.change(0,-15,10)>><<awareness 3>>
+    <<case 'scar'>><<trauma 40>><<pain 20>><<purity -20>>
+  <</switch>>
+<</lanLink>>
+
+:: Deadwood Reblooms Temple Kiln Confiscated
+<<lanSwitch '“Where did you get this?” The guard tries the bolt, swears, and fits a new one.' '“哪儿弄来的？”看守推了推门闩，骂了一句，给你换了根新的。'>>
+<br><br><<deadwood-reblooms-cult-back>>
+
+:: Deadwood Reblooms Temple Kiln Sentence
+<<switch $Temple.captivity.restraint>>
+  <<case 'cold'>>
+    <<lanSwitch 'A bucket of cold water hits you in the chest. You wring what you can out of the bedding.' '一桶冷水兜胸泼来。你把铺盖拧了又拧，还是直滴水。'>><<gstress>>
+  <<case 'fast'>>
+    <<lanSwitch 'The guard snuffs out your lamp. “No food for this one.”' '看守吹灭了灯。“这个没饭吃。”'>><<gtiredness>>
+  <<case 'blind'>>
+    <<lanSwitch 'The guard ties a strip of cloth over your eyes. You stumble into the wall on the way back.' '看守用布条蒙住你的眼睛。回去时你一头撞上了墙。'>><<gstress>>
+  <<case 'chain'>>
+    <<lanSwitch 'They run a chain through a ring in the floor. You have to kneel to let them fasten it.' '他们把铁链穿过地上的铁环。你得跪下来，他们才能扣上锁。'>><<gpain>>
+  <<case 'gag'>>
+    <<lanSwitch '“Open wide.” A wad of sacking fills your mouth.' '“张嘴。”看守把一团麻布塞进了你嘴里。'>><<gpain>>
+  <<case 'solitary'>>
+    <<lanSwitch 'They shut you inside the flue. Somewhere below you a shovel scrapes across the coals.' '他们把你关进了烟道。脚底下传来铁铲翻动炭火的声音。'>><<gtrauma>>
+  <<case 'mask'>>
+    <<lanSwitch 'The keeper paints a red line from the corner of each eye to your chin. The paint runs down the inside of the mask too.' '领祷人从两边眼角各画了一道红线，一直画到下巴。面具里面也有东西往下淌。'>><<gawareness>>
+  <<case 'scar'>>
+    <<lanSwitch 'The blade passes through you without a drop of blood. <span class="red">The wound stays open.</span>' '刀刃穿过你的身体，没留下一滴血。<span class="red">伤口还敞着。</span>'>><<gtrauma>><<gpain>>
+<</switch>>
+<br><br>
+<<if ['blind','gag','chain'].includes($Temple.captivity.restraint)>>
+  <<deadwood-reblooms-cult-place>>
+  <<if _mute>>
+    <<lanSwitch '“One nod for yes. Did you see who broke the lock?”' '“点头算是。看见谁撬的锁了吗？”'>>
+  <<elseif _cell.restraint is 'blind'>>
+    <<lanSwitch '“Tell me which of us has the keys.” Someone shakes them behind you.' '“说说看，钥匙在谁手里？”背后有人晃了晃钥匙。'>>
+  <<else>>
+    <<lanSwitch '“How far can you reach?” The keeper sets the keys just beyond your fingertips.' '“够得着吗？”领祷人把钥匙搁在离你指尖一寸远的地方。'>>
+  <</if>>
+  <br><br>
+  <<deadwood-reblooms-kiln-fight false>><br>
+  <<deadwood-reblooms-cult-action `['Do as you’re told', '照吩咐做']` 0 'Questioned'>>
+    <<set _cell.restraint to ''>><<run _cult.change(-10,-10,15)>><<trauma 5>>
+  <</deadwood-reblooms-cult-action>><br>
+  <<deadwood-reblooms-cult-action `['Refuse', '拒绝配合']` 0>>
+    <<run _cult.change(20,5,-5)>>
+  <</deadwood-reblooms-cult-action>>
+<<elseif $Temple.captivity.restraint is 'solitary'>>
+  <<lanLink ['Listen in the dark', '在黑暗中侧耳听'] 'Deadwood Reblooms Temple Kiln Cell'>><</lanLink>>
+<<else>>
+  <<deadwood-reblooms-cult-back>>
+<</if>>
+
+:: Deadwood Reblooms Temple Kiln Questioned
+<<lanSwitch '“That’ll do.” The guard lets you go. You’re halfway back to your bunk before you realise you’re still waiting for permission to sit.' '“行了。”看守松开了你。你站在铺位边等了好一会儿，才发觉自己还在等人准你坐下。'>><<gtrauma>>
+<br><br><<deadwood-reblooms-cult-back>>

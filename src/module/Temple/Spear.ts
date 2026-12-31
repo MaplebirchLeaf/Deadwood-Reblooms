@@ -44,9 +44,23 @@ export default class Spear {
   public take(): void {
     if (!this.missing) return;
     this.return();
-    const slot = slots.find(s => V.worn[s] && !V.worn[s].index && (s === 'handheld' || setup.clothes.handheld[V.worn.handheld.index]?.holdPosition !== 'idle_both'));
+    const slot = slots.find(s => {
+      if (!V.worn[s] || V.worn[s].index || V.carried[s]?.index) return false;
+      if (s === 'handheld') return !pcAreArmsBound('right');
+      return !pcAreArmsBound('left') && setup.clothes.handheld[V.worn.handheld.index]?.holdPosition !== 'idle_both';
+    });
     if (slot) maplebirch.SugarCube.Wikifier.wikifyEval(`<<generalWear "${slot}" "${name}">>`);
-    else window.selectWardrobe('wardrobe', 'return').handheld.push(clone(setup.clothes.handheld.find((item: HandItem) => item.name === name)));
+    let spear = slot && V.worn[slot];
+    if (spear?.name !== name) {
+      spear = clone(setup.clothes.handheld.find((item: HandItem) => item.name === name));
+      window.selectWardrobe('wardrobe', 'return').handheld.push(spear);
+    }
+    // 祭坛取回和神殿补领取的是同一把矛，入手或入柜后才清掉寄存的耐久。
+    const cell = V.Temple.captivity;
+    if (cell.spear) {
+      spear.integrity = cell.spear;
+      cell.spear = 0;
+    }
   }
 
   public return(): void {

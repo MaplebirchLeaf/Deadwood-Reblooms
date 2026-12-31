@@ -87,7 +87,7 @@
         <<elseif $Temple.duties.case.clues.includes('den-lead')>>
           <<lanSwitch 'Follow the cart tracks from the shore to the old lime kiln.' '从湖岸顺着车辙走，就能找到旧石灰窑。'>>
         <<else>>
-          <<lanSwitch 'In daylight, take the path the worker marked by the lake.' '白天从湖岸按工人画的路线进林子。'>>
+          <<lanSwitch 'Take the path by the lake between 9 am and 5 pm.' '上午九点到下午五点，从湖岸按工人画的路线进林子。'>>
         <</if>>
         <<if $Temple.duties.case.clues.includes('help')>>
           <<lanSwitch ' A monk will meet you on the shore.' '有位修士会在湖岸接应你。'>>
@@ -99,14 +99,14 @@
   <<if !$Temple.duties.case>>
     <<if _duty_case_ready>>
       <<icon 'temple/duties-book.png'>>
-      <<deadwood-reblooms-temple-duty-action `['Accept the assignment (0:05)', '接下委托 (0:05)']` 5>>
+      <<deadwood-reblooms-temple-duty-action `['Accept the assignment (0:05)', '接下委托 (0:05)']` 5 $passage>>
         <<deadwood-reblooms-temple-case-take _briefId>>
       <</deadwood-reblooms-temple-duty-action>><br>
     <<elseif !_duty_senior>>
       <i class='lblue'><<lanSwitch 'Pass the vigil before taking work outside the temple.' '通过守夜试炼后，可以接下神殿外的委托。'>></i><br>
     <</if>>
   <<else>>
-    <<if ['crate', 'ritual'].includes(_briefId) and (!$Temple.duties.case.clues.includes('departed') or _field_outing_expired)>><<deadwood-reblooms-temple-field-roster>><</if>>
+    <<deadwood-reblooms-temple-field-roster>>
     <<if !$Temple.duties.case.prepared>>
       <<icon 'temple/field-kit.png'>>
       <<deadwood-reblooms-temple-duty-action `['Borrow a lamp, rope and gloves (0:10)', '借用灯、绳索与手套 (0:10)']` 10>>
@@ -158,23 +158,23 @@
   <<option 'EN'>>
     <<switch $Temple.duties.case.id>>
     <<case 'echo'>>
-      All is quiet in the storeroom. You’re about to head upstairs when you hear two knocks behind you. The wind has picked up. There are fresh scratches on the shutter, and an iron pipe runs from the window through the floor.
+      <<if $Temple.duties.case.clues.includes('echo-tested')>>The shutter rattles each time the wind catches it.<<else>>All is quiet in the storeroom. You’re about to head upstairs when you hear two knocks behind you. The wind has picked up. There are fresh scratches on the shutter, and an iron pipe runs from the window through the floor.<</if>>
     <<case 'roots'>>
       The porter points down the steps. A black root has grown through the spine of the delivery book. It curls round a page, almost as if it’s turning it.
     <<case 'crate'>>
-      The porter lifts the rail. Beyond the returned crate, the floor has given way to black water.
-      <<if $Temple.duties.case.clues.includes('rescued')>>"The worker's out. The water hasn't gone down, though," the porter says.<<else>>“Here!” A hand comes up between two boards.<</if>>
+      Beyond the returned crate, the floor has given way to black water.
+      <<if $Temple.duties.case.clues.includes('rescued')>>The worker is safe outside. The water is still rising.<<else>>“Here!” A hand comes up between two boards.<</if>>
       <<if $Temple.duties.case.clues.includes('marks')>>The invitation is safe in your pocket.<<else>>A board in the bottom of the crate has come loose.<</if>>
     <</switch>>
   <<option 'CN'>>
     <<switch $Temple.duties.case.id>>
     <<case 'echo'>>
-      储藏室里静悄悄的。你刚要上楼，背后又响了两声。窗外刮起了风。百叶窗上有几道新划痕，窗下的铁管一直通到地板底下。
+      <<if $Temple.duties.case.clues.includes('echo-tested')>>风一吹，百叶窗就哐当作响。<<else>>储藏室里静悄悄的。你刚要上楼，背后又响了两声。窗外刮起了风。百叶窗上有几道新划痕，窗下的铁管一直通到地板底下。<</if>>
     <<case 'roots'>>
       搬运工朝台阶下指了指。一条黑色的根须从交货簿的书脊里钻出来，卷起一张纸，像在翻页。
     <<case 'crate'>>
-      搬运工给你抬起横杆。退回来的货箱后头塌了一截地板，底下全是黑水。
-      <<if $Temple.duties.case.clues.includes('rescued')>>“人已经出来了，不过水还没退。”搬运工说。<<else>>“这儿！”一只手从两块板子中间伸了出来。<</if>>
+      退回来的货箱后头塌了一截地板，底下全是黑水。
+      <<if $Temple.duties.case.clues.includes('rescued')>>工人已经脱险了，木板下的水位还在涨。<<else>>“这儿！”一只手从两块板子中间伸了出来。<</if>>
       <<if $Temple.duties.case.clues.includes('marks')>>请帖已经收进了你的口袋。<<else>>箱底有块木板翘了起来。<</if>>
     <</switch>>
 <</language>>
@@ -313,33 +313,6 @@
   <</language>>
 <</widget>>
 
-:: Deadwood Reblooms Temple Case Note
-<<if ['roots', 'crate'].includes($Temple.duties.case?.id) and $Temple.duties.note isnot 'kit'>>
-  <<set $outside to 1>>
-  <<set $location to 'docks'>>
-  <<effects>>
-  <<deadwood-reblooms-temple-duty-check>>
-<<else>>
-  <<deadwood-reblooms-temple-duty-place>>
-<</if>>
-<<if !$Temple.duties.case or !_dutySafe>>
-  <<deadwood-reblooms-temple-case-return>>
-  <<exit>>
-<</if>>
-<<deadwood-reblooms-temple-case-note>>
-
-<br><br>
-<<if ['roots', 'crate', 'ritual'].includes($Temple.duties.case?.id) and $Temple.duties.note is 'kit'>>
-  <<getouticon>>
-  <<lanLink ['Return to the hall', '返回大厅'] 'Temple'>>
-  <</lanLink>>
-  <br>
-<<else>>
-  <<lanLink ['Continue the investigation', '继续调查'] 'Deadwood Reblooms Temple Field'>>
-  <</lanLink>>
-  <br>
-<</if>>
-
 :: Deadwood Reblooms Temple Combat
 <<if $Temple.duties.case?.stage is 'field'>>
   <<if $Temple.duties.case.id is 'ritual'>><<include 'Deadwood Reblooms Temple Ritual Site'>><<else>><<include 'Deadwood Reblooms Temple Field'>><</if>>
@@ -356,13 +329,24 @@
 
 :: Deadwood Reblooms Temple Tentacle Turn Widgets [widget]
 <<widget 'deadwood-reblooms-temple-tentacle-turn'>>
+  <<set $_ritual to $Temple.duties.case.id is 'ritual'>>
   <<deadwood-reblooms-temple-den-priority>>
   <<if !_denTickBlocked>>
-    <<statetentacles>><<effects>><<effectstentacles>><<tentacles>><<actionstentacles>>
+    <<statetentacles>><<effects>><<effectstentacles>><<tentacles>>
+    <<if !$_ritual>><<actionstentacles>><</if>>
+    <<deadwood-reblooms-temple-den-priority>>
   <</if>>
-  <<deadwood-reblooms-temple-den-priority>><<deadwood-reblooms-temple-tentacle-outcome `$Temple.duties.case?.result is 'withdrawn'`>>
-  <!-- 附身仍交给原版回合处理。自定义收尾不得解除附身或抢占强制事件。 -->
-  <<if !_denForced and _templeTentacleOutcome is 'withdrawn'>><<set $Temple.duties.case.result to 'withdrawn'>><</if>>
+  <<if $_ritual and _denTickBlocked>><<deadwood-reblooms-temple-ritual-interrupt>><<exit>><</if>>
+  <<if $_ritual>><<deadwood-reblooms-temple-cult-check>><</if>>
+  <<deadwood-reblooms-temple-tentacle-outcome `$Temple.duties.case?.result is 'withdrawn'`>>
+  <<if $_ritual>>
+    <<if _cultFallen or _templeTentacleOutcome is 'withdrawn'>>
+      <<deadwood-reblooms-temple-field-defeat 'ritual' false>><<exit>>
+    <</if>>
+    <<if _templeTentacleOutcome is 'active'>><<actionstentacles>><</if>>
+  <<elseif !_denForced and _templeTentacleOutcome is 'withdrawn'>>
+    <<set $Temple.duties.case.result to 'withdrawn'>>
+  <</if>>
   <<if _templeTentacleOutcome is 'active'>><<deadwood-reblooms-temple-field-retreat _args[1]>><</if>>
   <span id='next'>
   <<lanLink ['Next', '继续'] `!_denForced and _templeTentacleOutcome isnot 'active' ? _args[1] : _args[0]`>><</lanLink>>

@@ -1,0 +1,189 @@
+:: Deadwood Reblooms Temple Kiln Blame
+<<if $Temple.captivity.companion is 'Robin'>>
+  <<lanSwitch 'Robin tries to step in front of you. The guard pushes <<nnpc_him "Robin">> back. “Just the one.”' '罗宾想挡在你前面，被看守一把推了回去。“带一个走就够了。”'>>
+<<else>>
+  <<lanSwitch '“Where are you taking them?” Sydney follows you as far as the door. The guard slams it in <<nnpc_his "Sydney">> face.' '“你们要把人带去哪儿？”悉尼一直跟到门口。看守砰地关上了门。'>>
+<</if>>
+<br><br><<lanLink ['Go with the guard', '跟看守走'] 'Deadwood Reblooms Temple Kiln Search'>><</lanLink>>
+
+:: Deadwood Reblooms Temple Kiln Retract
+<<if $Temple.captivity.companion is 'Robin'>>
+  <<lanSwitch 'You step between Robin and the guard and point to yourself. “You could’ve told me you were scared,” Robin says as they lead you away. “I was too.”' '你拦在看守和罗宾中间，指了指自己。看守拉着你往外走。“你害怕可以跟我说啊。”罗宾在身后喊，“我也怕。”'>>
+<<else>>
+  <<lanSwitch 'You point to yourself. The keeper scratches out the other number. “Thank you,” Sydney says. “I couldn’t bear to say it again.”' '你指了指自己。领祷人划掉了另一个编号。“谢谢。”悉尼说，“再让我编一遍，我真说不下去了。”'>>
+<</if>>
+<br><br><<lanLink ['Go with the guard', '跟看守走'] 'Deadwood Reblooms Temple Kiln Search'>><</lanLink>>
+
+:: Deadwood Reblooms Temple Kiln Betray
+<<if $Temple.captivity.companion is 'Robin'>>
+  <<lanSwitch 'Robin looks over <<nnpc_his "Robin">> shoulder to see who you mean. There’s nobody there.' '罗宾顺着你指的方向回头看。身后一个人也没有。'>>
+<<else>>
+  <<run statusCheck('Sydney')>>
+  <<if _sydneyStatus.includes('corrupt')>>
+    <<lanSwitch '“Go on, then.” Sydney turns to you. “Tell them what I did.” The guard twists <<nnpc_his "Sydney">> arm. “All right! I’ll tell you myself.”' '“接着说啊。”悉尼转过头来。“告诉他们我干了什么。”看守把<<nnpc_his "Sydney">>胳膊往后一拧。“行了！我自己说。”'>>
+  <<elseif _sydneyStatus.includes('pure')>>
+    <<lanSwitch '“It was me.” Sydney gives <<nnpc_his "Sydney">> number. When the keeper asks for yours, <<nnpc_he "Sydney">> repeats it. “Just me.”' '“是我。”悉尼报了自己的编号。领祷人问起你的，悉尼又把自己的报了一遍。“就我一个。”'>>
+  <<else>>
+    <<lanSwitch 'Sydney looks from you to the guard. “What did they tell you?” The guard takes <<nnpc_him "Sydney">> away before you can answer.' '悉尼看看你，又看看守。“他们跟你说什么了？”还没等你回答，看守就把悉尼带走了。'>>
+  <</if>>
+<</if>><<gtrauma>>
+<br><br><<deadwood-reblooms-cult-back>>
+
+:: Deadwood Reblooms Temple Kiln Neighbour
+<<deadwood-reblooms-cult-place>>
+<<set _robin to _cell.companion is 'Robin'>>
+<<set _hymn to !_robin and !_chained and _cult.canHelp and !_cell.records and _cell.stage gte 2 and _cult.days gte 7 and $pain lt 60>>
+<<if _alone>>
+  <<lanSwitch 'There’s nothing but brick on either side.' '两边都是砖墙。'>>
+<<elseif _cell.plea is 'betrayed'>>
+  <<if _robin>>
+    <<lanSwitch '“I was going to tell them it was me anyway.” Robin sniffs. “Why did you have to point?”' '“我本来就打算自己认的。”罗宾吸了吸鼻子。“你干吗还要指我？”'>>
+  <<else>>
+    <<lanSwitch '“They made me repeat it until I got your story right.” Sydney draws back from the gap. “If you want to put that right, tell them at roll call.”' '“他们逼我说了一遍又一遍，直到跟你说的一模一样。”悉尼往后挪了挪。“等点名的时候，你自己去跟他们说清楚吧。”'>>
+  <</if>>
+<<else>>
+  <<if _cell.spoke>>
+    <<if _robin>>
+      <<lanSwitch '“I can see their feet from here,” Robin whispers. “How do I warn you?”' '“从这儿能看见他们的脚。”罗宾小声问，“有人来了，我怎么告诉你？”'>>
+    <<else>>
+      <<lanSwitch '“The guard comes round after every verse. Shall I give you a sign?”' '“每唱完一节，看守就过来一趟。要我给你打个暗号吗？”'>>
+    <</if>>
+  <<elseif _robin>>
+    <<include 'Deadwood Reblooms Temple Kiln Robin'>>
+  <<else>>
+    <<include 'Deadwood Reblooms Temple Kiln Sydney'>>
+  <</if>>
+<</if>>
+<br><br>
+<<if !_alone and _cell.plea isnot 'betrayed'>>
+  <<if !_cell.spoke>>
+    <<if $pain gte 60 and _cult.canHelp>>
+      <<icon 'bandages.png'>><<deadwood-reblooms-cult-action `['Let ' + _cell.companion + ' help (0:10)', _robin ? '让罗宾帮你 (0:10)' : '让悉尼帮你 (0:10)']` 10 'Care'>>
+        <<set _cell.spoke to true>><<pain -20>><<stress -4>>
+      <</deadwood-reblooms-cult-action>><br>
+    <</if>>
+    <<if _chained>>
+      <<icon 'temple/sit-together.png'>><<set _comfort to ['Sit back to back (0:10)', '背靠背坐着 (0:10)']>>
+    <<elseif _robin>>
+      <<icon 'temple/hold-hands.png'>><<set _comfort to ['Hold hands (0:10)', '握住罗宾的手 (0:10)']>>
+    <<else>>
+      <<icon 'sing.png'>><<set _comfort to ['Keep time for Sydney (0:10)', '给悉尼打拍子 (0:10)']>>
+    <</if>>
+    <<deadwood-reblooms-cult-action _comfort 10 `_hymn ? 'Hymn' : 'Promise'`>>
+      <<if $_page is 'Hymn'>><<set _cell.records to true>><</if>>
+      <<set _cell.spoke to true, _cell.fear to Math.max(0, _cell.fear - 25), _cell.clarity to Math.min(100, _cell.clarity + 20)>>
+      <<run _cult.change(5, 12)>><<stress -4>><<trauma -4>>
+    <</deadwood-reblooms-cult-action>><br>
+  <</if>>
+  <<if !_cell.lookout and _cult.canHelp>>
+    <<icon 'temple/tap-partition.png'>><<deadwood-reblooms-cult-action `['Arrange a signal (0:10)', '约好暗号 (0:10)']` 10 'Signal'>>
+      <<set _cell.lookout to true>>
+    <</deadwood-reblooms-cult-action>><br>
+  <</if>>
+  <<if !_cell.spoke or (!_cell.lookout and _cult.canHelp)>><br><</if>>
+<</if>>
+<<getouticon>><<deadwood-reblooms-cult-back>>
+
+:: Deadwood Reblooms Temple Kiln Robin
+<<if _cell.clarity lt 35>>
+  <<lanSwitch '“What’s my number? I know it’s on the door, but I can’t…” Robin stops. “I’m Robin.”' '“我几号来着？我知道门上写着，可我……”罗宾停了下来。“我叫罗宾。”'>>
+<<elseif _cell.fear gte 60 or (C.npc.Robin.trauma gte 70 and $pain lt 60)>>
+  <<lanSwitch '“I thought they’d moved you. I kept knocking and you didn’t answer.” Robin presses an ear to the boards. “Can you stay here a bit?”' '“我敲了好久，你一直没应，我还以为他们把你带走了。”罗宾把耳朵贴在隔板上。“能陪我坐会儿吗？”'>>
+<<elseif $pain gte 60>>
+  <<lanSwitch '“You make that noise every time you move.” Robin pulls some straw out of the bedding. “Where does it hurt?”' '“你一动就喊疼。”罗宾从铺盖底下抽出一把稻草。“伤着哪儿了？我帮你垫垫。”'>>
+<<elseif _cell.lock gte 100 or _cell.dig gte 100>>
+  <<lanSwitch '“Can I go behind you? Last time I ran in the dark I went straight into a wall.”' '“我能跟在你后头吗？上回我摸黑跑，一头撞墙上了。”'>>
+<<elseif _cult.days gte 7 and _cell.stage gte 2 and _cult.days % 2 is 1>>
+  <<lanSwitch '“I tried to remember everyone in the orphanage last night. I forgot one.” Robin falls quiet. “Me.”' '“昨晚我把孤儿院里的人挨个儿数了一遍，数来数去总少一个。”罗宾停了一会儿。“我把自己给忘了。”'>>
+<<elseif C.npc.Robin.dom gte 60>>
+  <<lanSwitch '“I can see the stairs from here. You can get on with the door. I’ll keep watch.”' '“我这边看得见楼梯。你放心弄那扇门吧，我给你盯着。”'>>
+<<elseif _cult.days gte 3>>
+  <<lanSwitch '“I miss the noise at home. Even the others arguing over whose turn it is to wash up.”' '“我有点想家了。就连听他们在厨房吵今天该谁洗碗也好。”'>>
+<<else>>
+  <<lanSwitch '“I’ve tried pushing from my side,” Robin whispers. “Does the bottom of the board move at all?”' '“我在这边使劲推了推。”罗宾压着嗓子问，“最底下那块板子动了没？”'>>
+<</if>>
+
+:: Deadwood Reblooms Temple Kiln Sydney
+<<run statusCheck('Sydney')>>
+<<if _cell.clarity lt 35>>
+  <<lanSwitch '“Did I fall asleep again?” Sydney starts the hymn over. At the third verse, a different voice comes out.' '“我又睡着了吗？”悉尼从头唱起圣歌。唱到第三节，嗓音变了。'>>
+<<elseif _cell.fear gte 60>>
+  <<lanSwitch '“I can’t get past the first line. I keep hearing them say it.” Sydney takes a breath. “Will you start me off?”' '“我一开口，耳边全是他们念经的声音。”悉尼深吸了口气。“你能帮我起个头吗？”'>>
+<<elseif $pain gte 60>>
+  <<lanSwitch '“Hold still. I used to dress blisters after the long services. I can reach you through here.”' '“先别动。以前礼拜站久了，有人脚上磨出水泡，都是我帮忙包的。从这儿伸手就够得着你。”'>>
+<<elseif _hymn>>
+  <<lanSwitch '“I’ve been putting their names in the hymn. One name to a note. That way I can tell Jordan who’s still down here.”' '“我把他们的名字编进圣歌里了，一个音唱一个字。等见到约旦，我就能把还关在底下的人全报出来。”'>>
+<<elseif _sydneyStatus.includes('corrupt')>>
+  <<lanSwitch '“I used to skip the third verse to get out of choir practice early.” Sydney listens. “So do they. I wonder what their excuse is.”' '“以前练唱，我老想少唱一节，好早点溜。”悉尼听了一会儿。“他们怎么也把第三节给省了？”'>>
+<<elseif _sydneyStatus.includes('pure')>>
+  <<lanSwitch '“I’ve been saying a prayer for each person in this row. I’m up to the two of us.”' '“我刚才在挨个儿替大家祷告。现在轮到咱俩了。”'>>
+<<else>>
+  <<lanSwitch '“They missed a verse. I know I’ve got it somewhere in here.” Sydney taps <<nnpc_his "Sydney">> forehead. “Give me the beat.”' '“他们漏了一节。我明明记得的。”悉尼敲了敲自己的额头。“帮我打个拍子吧。”'>>
+<</if>>
+
+:: Deadwood Reblooms Temple Kiln Care
+<<if $Temple.captivity.companion is 'Robin'>>
+  <<lanSwitch 'You shift your weight. Robin pushes a pad of straw under you. “Better?” You nod. “Good. You were starting to scare me.”' '你往旁边挪了挪，罗宾把团好的稻草垫到你身下。“好点了吗？”你点了点头。“那就好。刚才可吓坏我了。”'>>
+<<else>>
+  <<lanSwitch 'Sydney folds a strip of cloth over the sore spot. “Too tight?” You shake your head. <<nnpc_He "Sydney">> ties it off.' '悉尼把一截布叠了几层，垫在磨破皮的地方。“勒不勒？”你摇摇头，悉尼这才打了个结。'>>
+<</if>><<lpain>><<lstress>>
+<br><br><<deadwood-reblooms-cult-back>>
+
+:: Deadwood Reblooms Temple Kiln Promise
+<<deadwood-reblooms-cult-place>>
+<<if _chained>>
+  <<lanSwitch 'You lean against the partition. The boards give a little as your companion leans back. You sit like that until your breathing slows.' '你靠在隔板上。隔壁也有人靠了过来，木板往你这边弯了弯。你们就这么坐着，呼吸渐渐平稳下来。'>>
+<<elseif _cell.companion is 'Robin'>>
+  <<if $robin.romance>>
+    <<lanSwitch 'Your fingers barely fit through the gap. Robin kisses the tips. “I’d rather have the rest of you in here with me.”' '你只来得及把指尖伸过去，罗宾就在上面亲了一下。“要是咱俩能挤在一间就好了。”'>>
+  <<else>>
+    <<lanSwitch 'Robin squeezes your fingers twice. You squeeze back. After a while, <<nnpc_his "Robin">> hand stops shaking.' '罗宾捏了两下你的手指，你也捏了两下。过了一阵，掌心里的手指不抖了。'>>
+  <</if>>
+  <<holdHands "Robin" `$robin.romance ? "romantic" : "consensual"`>>
+<<else>>
+  <<lanSwitch 'You tap four beats on the boards. This time Sydney finishes the hymn.' '你在隔板上敲了四下。这回悉尼唱完了整首圣歌。'>>
+  <<if $templePromised is 'Sydney'>>
+    <<lanSwitch ' At the end <<nnpc_he "Sydney">> repeats the words you said to one another at the temple.' '唱到最后，悉尼又念了一遍你们在神殿里许下的誓言。'>>
+  <<elseif isLoveInterest('Sydney')>>
+    <<lanSwitch ' “I wish I could hold you.” A hand slips through the gap. “This’ll have to do.”' '“好想抱抱你。”一只手从缝里伸了过来。“先这么牵着吧。”'>>
+    <<holdHands "Sydney" "romantic">>
+  <<else>>
+    <<lanSwitch ' Someone in the next row says “Amen.”' '隔了一排，有人应了声“阿门”。'>>
+  <</if>>
+<</if>><<lstress>><<ltrauma>>
+<br><br><<deadwood-reblooms-cult-back>>
+
+:: Deadwood Reblooms Temple Kiln Hymn
+<<lanSwitch 'You keep time while Sydney sings the roll. By the third verse <span class="blue">you know the names too.</span>' '你敲着拍子，悉尼唱起一个个名字。唱到第三节，<span class="blue">你也记住了这份名单。</span>'>><<lstress>><<ltrauma>>
+<br><br><<deadwood-reblooms-cult-back>>
+
+:: Deadwood Reblooms Temple Kiln Signal
+<<lanSwitch 'One tap for a clear passage. Two for a guard. <span class="green">You’ll have warning next time you work on the wall or the bolt.</span>' '一下，没人。两下，看守来了。<span class="green">下回挖墙或撬门时，有人替你放风了。</span>'>>
+<br><br><<deadwood-reblooms-cult-back>>
+
+:: Deadwood Reblooms Temple Kiln Threat
+<<lanSwitch '“I can always take the one next door.” The guard tries the other bolt.' '“不肯说？那就带隔壁的去问。”看守去拨旁边的门闩。'>>
+<br><br>
+<<if _cell.companion is 'Robin'>>
+  <<if C.npc.Robin.trauma gte 60 or _cell.fear gte 60>>
+    <<lanSwitch '“Please.” Robin backs up against the boards. “Can you leave the door open this time?”' '罗宾一步步退到墙根。“求你了，这回能不能别关门？”'>>
+  <<elseif C.npc.Robin.dom gte 40>>
+    <<lanSwitch 'Robin steps out before the door is fully open. “You said one. Leave my friend alone.”' '门才开了条缝，罗宾就挤了出来。“你说过只带一个。问我就行。”'>>
+  <<elseif $robin.romance>>
+    <<lanSwitch 'Robin squeezes your hand through the gap. “I’ll be back. Don’t let them take you too.”' '罗宾隔着板缝捏了捏你的手。“等我回来。别让他们把你也带走了。”'>>
+  <<else>>
+    <<lanSwitch '“What did we say happened?” Robin whispers. “I can’t remember.”' '“咱俩商量好怎么说来着？”罗宾小声问，“我记不清了。”'>>
+  <</if>>
+<<else>>
+  <<run statusCheck('Sydney')>>
+  <<if _sydneyStatus.includes('corrupt')>>
+    <<lanSwitch '“Which guard am I supposed to have told?” Sydney asks. The keeper starts to answer, then shuts up.' '“您说我跟哪个看守告的密？”悉尼问。领祷人刚要答话，又把嘴闭上了。'>>
+  <<elseif $templePromised is 'Sydney' and !_mute>>
+    <<set _vows to true>>
+    <<lanSwitch '“Remember what we promised each other?” Sydney reaches for you. “Say that instead. I’ll say it with you.”' '“还记得咱们许过的誓吗？”悉尼伸手来拉你。“咱们念那一段。我陪你。”'>>
+  <<elseif _sydneyStatus.includes('pure')>>
+    <<lanSwitch 'Sydney starts the evening prayer again. When the keeper tries to join in, Sydney raises <<nnpc_his "Sydney">> voice.' '悉尼从头念起晚祷。领祷人刚要跟着念，悉尼就提高了嗓门。'>>
+  <<else>>
+    <<lanSwitch '“Don’t give them a name,” Sydney whispers. “They’ll keep asking for another.”' '“别说人名。”悉尼小声提醒你，“说了一个，他们还得问下一个。”'>>
+  <</if>>
+<</if>>

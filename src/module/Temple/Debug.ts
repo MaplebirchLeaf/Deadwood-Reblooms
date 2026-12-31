@@ -3,7 +3,7 @@ import type Temple from '../Temple';
 import { investigations } from './Duties';
 
 const templePassages =
-  /^(?:Deadwood Reblooms (?:Temple|Priest|Ivory)|Temple(?: |$)|Soup Kitchen|Pub Music|Park$|Deadwood Reblooms (?:Robin Temple Cleaning|Sydney Quarters Work)|Lake Shore$|Docks$|Lake Ruin|Town Hall (?:Projects Diving|Computer|Wait)|Museum|School Library|Robin's Room Entrance)/;
+  /^(?:Deadwood Reblooms (?:Temple|Priest|Ivory)|Temple(?: |$)|Soup Kitchen|Pub Music|Park$|Deadwood Reblooms (?:Robin Temple Cleaning|Sydney Quarters Work)|Hospital Bed$|Lake Shore$|Docks$|Lake Ruin|Town Hall (?:Projects Diving|Computer|Wait)|Museum|School Library|Robin's Room Entrance)/;
 
 const wikify = (markup: string) => maplebirch.SugarCube.Wikifier.wikifyEval(markup);
 
@@ -43,6 +43,8 @@ function initConfessor(): void {
 }
 
 export default class TempleDebug {
+  public unrest?: number;
+
   public constructor(private readonly temple: Temple) {}
 
   public journal(): void {
@@ -68,6 +70,14 @@ export default class TempleDebug {
 
   public prepare(scene: string): string {
     Debug.stop();
+    if (scene.startsWith('mist-')) {
+      this.kiln('ritual-den');
+      this.unrest = ['mist-quiet', 'mist-restless', 'mist-surge'].indexOf(scene);
+      V.skulduggery = 250;
+      V.Temple.duties.case!.clues.push('den-found');
+      return 'Deadwood Reblooms Temple Cult Den Exterior';
+    }
+    if (scene.startsWith('cult-')) return this.captivity(scene.slice(5));
     if (scene.startsWith('virgo')) return this.virgo(scene);
     if (scene.startsWith('ritual-den')) return this.kiln(scene);
     Debug.isolate(
@@ -252,6 +262,188 @@ export default class TempleDebug {
     }
   }
 
+  private captivity(scene: string): string {
+    Debug.isolate(
+      'Temple',
+      /^(?:Deadwood Reblooms Temple Kiln |Temple(?: Jordan| Sydney)?$|Robin Options$|Avery Date Order$|Doctor Harper's Office$|Mansion Party Remy Greet$|Hospital Bed$|Library Rental Counter$|Robin's Room Entrance$|Deadwood Reblooms Property Evening Together$|Moor Abduction Remy Wake$|Livestock Intro|Lake Shore$|Moor$|Forest$|Domus Street$)/
+    );
+    V.Temple = clone(this.temple.defaults.state);
+    if (V.combat) wikify('<<clotheson>><<endcombat>>');
+    const nights = {
+      'robin-game': 'Squares',
+      'sydney-incense': 'Incense',
+      pump: 'Pump',
+      laundry: 'Laundry',
+      double: 'Double'
+    } as const;
+    const night = nights[scene as keyof typeof nights];
+    const days = scene === 'sydney-names' ? 7 : night || scene === 'long' ? 14 : 0;
+    Debug.date(new DateTime(Time.year, Time.month, days ? 1 : Time.date.lastDayOfMonth - 5, 22));
+    baseTemple('priest');
+    wikify("<<initnpc 'Sydney'>><<initnpc 'Robin'>><<endevent>>");
+    Object.assign(V, { pain: 0, arousal: 0, physique: 11000, willpower: 1000, skulduggery: 1000, athletics: 1000, english: 1000, spear_vessel: 'temple' });
+    V.Temple.virgo = 'watch';
+    V.Temple.duties.case = { id: 'ritual', stage: 'report', clues: ['den-lead'], prepared: true, result: 'withdrawn' };
+    if (V.badEndStats.last()?.trackedEnd === undefined) V.badEndStats.pop();
+    if (scene === 'lock' || scene === 'return') {
+      V.leftarm = V.rightarm = 0;
+      wikify('<<generalUndress "wardrobe" "handheld">>');
+    }
+    this.temple.virgo.spear.take();
+    const companion = scene.startsWith('robin') || scene === 'drain' ? 'Robin' : scene.startsWith('sydney') || scene === 'lock' ? 'Sydney' : null;
+    if (companion) {
+      const partner = scene === 'robin-fear' || scene === 'sydney-prayer';
+      Debug.partners(partner ? companion : 'None');
+      V.robin.romance = partner && companion === 'Robin';
+      V.templePromised = scene === 'sydney-prayer' ? 'Sydney' : '';
+      if (companion === 'Robin') Object.assign(C.npc.Robin, { trauma: scene === 'robin-fear' ? 75 : 10, dom: scene === 'robin-pain' ? 70 : 35 });
+      else Object.assign(C.npc.Sydney, { purity: scene === 'sydney-incense' ? 0 : scene === 'sydney-prayer' ? 90 : 30, corruption: scene === 'sydney-incense' ? 40 : 0, lust: 0 });
+    }
+    const origin = scene === 'raven' ? 'night_raven' : scene === 'breach' || scene === 'ritual' ? scene : 'kiln';
+    if (['return', 'farm-return', 'rescue'].includes(scene)) Time.setTime(10, 0);
+    if (scene === 'robin-blame' || scene.endsWith('-question')) Time.setTime(17, 55);
+    if (scene === 'smoke') Time.setTime(5, 55);
+    if (scene === 'search') Time.setTime(11, 55);
+    this.temple.captivity.start(origin, companion, scene !== 'laundry' && scene !== 'long');
+    if (['return', 'farm-return', 'rescue'].includes(scene)) Debug.date(new DateTime(Time.date).addDays(3));
+    const cell = V.Temple.captivity;
+    const reunion = scene.split('-reunion-')[1];
+    if (companion && reunion) {
+      const memory = this.temple.core.npc.memory(companion);
+      memory.delete('deadwood-reblooms:kiln');
+      memory.delete('deadwood-reblooms:kiln-reunion');
+      const together = reunion === 'together';
+      const corrupt = reunion === 'recanted' || reunion === 'betrayed';
+      Debug.partners(together ? companion : 'None');
+      Object.assign(C.npc[companion], { state: 'active', love: 60 });
+      const separated = reunion === 'hospital' || reunion === 'interrupted' || reunion === 'farm';
+      if (!separated)
+        Object.assign(cell, {
+          parting: reunion === 'betrayed' ? 'first' : reunion === 'left' ? 'left' : 'together',
+          plea: together || reunion === 'left' ? '' : reunion,
+          penalty: reunion === 'covered' ? 'cold' : reunion === 'recanted' ? 'blind' : ''
+        });
+      Debug.date(new DateTime(cell.started).addDays(3).midnight.addHours(companion === 'Robin' ? 19 : 17));
+      this.temple.captivity.finish(reunion === 'hospital' ? 'cultHospital' : reunion === 'interrupted' ? 'cultInterrupted' : reunion === 'farm' ? 'cultFarm' : 'cultDig');
+      wikify('<<endevent>>');
+      if (companion === 'Robin') {
+        V.robin.romance = together;
+        V.robin.locationOverride = { location: 'orphanage', during: [18, 19, 20] };
+        if (together) C.npc.Robin.dom = 65;
+        wikify('<<npc Robin>><<person1>>');
+        return 'Robin Options';
+      }
+      Object.assign(C.npc.Sydney, { purity: corrupt ? 0 : 90, corruption: corrupt ? 50 : 0 });
+      V.sydneyromance = together ? 1 : 0;
+      V.templePromised = together ? 'Sydney' : '';
+      if (together) V.sydneySeen.pushUnique('confessionRevealed');
+      V.sydneySeen.pushUnique('initiate');
+      V.sydney_templeWork = 'pray';
+      V.sydneyChastityRemoveIntro = false;
+      V.phase = 0;
+      return 'Temple Sydney';
+    }
+    const prefix = 'Deadwood Reblooms Temple Kiln ';
+    if (days) {
+      Debug.date(new DateTime(cell.started).addDays(days));
+      cell.bell = scene === 'long' ? Time.date.timeStamp : Time.date.midnight.addDays(1).addHours(6).timeStamp;
+      cell.stage = 2;
+      cell.lucidity = 65;
+      if (night) {
+        cell.night = night;
+        cell.visits.push(night);
+      }
+      return prefix + (scene === 'sydney-names' ? 'Neighbour' : 'Cell');
+    }
+    switch (scene) {
+      case 'robin-pain':
+        V.pain = 75;
+        return prefix + 'Neighbour';
+      case 'robin-fear':
+      case 'sydney-prayer':
+        return prefix + 'Neighbour';
+      case 'smoke':
+        Time.setTime(6, 0);
+        V.arousal = Math.floor(V.arousalmax * 0.72);
+        V.willpower = 250;
+        Object.assign(cell, { incense: 30, lucidity: 35 });
+        break;
+      case 'search':
+        Time.setTime(12, 0);
+        Object.assign(cell, { suspicion: 75, wire: true, records: true, obey: 45 });
+        break;
+      case 'fissure':
+      case 'guard':
+        V.settings.tentaclesEnabled = scene === 'fissure';
+        Object.assign(cell, { stage: 2, night: 'Fissure' });
+        break;
+      case 'robin-question':
+      case 'sydney-question':
+        Time.setTime(18, 0);
+        Object.assign(cell, { suspicion: 85, incense: 35, lucidity: 30, strikes: 2, fear: 65 });
+        if (companion === 'Sydney') V.templePromised = 'Sydney';
+        break;
+      case 'eve':
+        Debug.date(new DateTime(cell.moon).midnight.addHours(20));
+        Object.assign(cell, { bell: cell.moon + 3600, stage: 2, mask: 2, incense: 50, lucidity: 35 });
+        break;
+      case 'robin-blame':
+        Time.setTime(18, 0);
+        cell.lookout = true;
+        cell.lock = 100;
+        break;
+      case 'farm-return':
+        Time.setTime(14, 0);
+        Object.assign(cell, { stage: 2, incense: 45, mask: 2 });
+        this.temple.captivity.finish('cultFarm');
+        return 'Temple Jordan';
+      case 'return':
+        Time.setTime(14, 0);
+        Object.assign(cell, { stage: 2, records: true, seal: true, route: 'cultFreight', parting: 'first', companion: 'Robin' });
+        this.temple.captivity.finish('cultFreight');
+        return 'Temple Jordan';
+      case 'trial':
+      case 'name':
+        cell.stage = scene === 'name' ? 1 : 0;
+        cell.night = 'Seal';
+        return prefix + 'Hearing';
+      case 'final':
+        Debug.date(new DateTime(cell.moon));
+        cell.stage = 2;
+        break;
+      case 'punishment':
+        cell.suspicion = 100;
+        break;
+      case 'drain':
+        Object.assign(cell, { wall: true, dig: 100 });
+        break;
+      case 'lock':
+        cell.lock = 100;
+        break;
+      case 'freight':
+        Object.assign(cell, { watch: 3, night: 'Truck' });
+        break;
+      case 'wraith':
+        V.Temple.necklace.returned_once = true;
+        V.Temple.virgo = 'sealed';
+        cell.night = 'Wraith';
+        break;
+      case 'rescue':
+        cell.signal = true;
+        cell.bell = Time.date.midnight.addHours(12).timeStamp;
+        break;
+      case 'errand':
+        cell.obey = 80;
+        cell.seal = true;
+        break;
+      case 'transfer':
+        return prefix + 'Stretcher';
+      default:
+        return prefix + 'Intake';
+    }
+    return prefix + 'Cell';
+  }
+
   private kiln(scene: string): string {
     Debug.isolate('Temple', templePassages);
     if (V.combat) wikify('<<clotheson>><<endcombat>>');
@@ -292,7 +484,9 @@ export default class TempleDebug {
   }
 
   private virgo(scene: string): string {
-    Debug.isolate('Temple', /^(?:Deadwood Reblooms (?:Temple|Priest)|Temple(?: |$)|Lake Shore$|Skyscraper )/);
+    if (scene === 'virgo-tentacles') Debug.isolate('Temple', /^Arcade Tentacle Rape(?: Finish)?$/);
+    else if (scene === 'virgo-cultist') Debug.isolate('Temple', /^Deadwood Reblooms Temple (?:Cult Den|Kiln) /);
+    else Debug.isolate('Temple', /^(?:Deadwood Reblooms (?:Temple|Priest)|Temple(?: |$)|Lake Shore$|Skyscraper )/);
     V.Temple = clone(this.temple.defaults.state);
     setTime(21, 3);
     V.pain = 0;
@@ -307,7 +501,8 @@ export default class TempleDebug {
       V.Temple.duties.rewards = [];
     } else V.Temple.virgo = 'watch';
     if (scene !== 'virgo-guard') {
-      wikify('<<generalUndress "wardrobe" "handheld">>');
+      V.worn.handheld = clone(setup.clothes.handheld[0]);
+      V.carried.handheld = clone(setup.clothes.handheld[0]);
       this.temple.virgo.spear.take();
     }
     if (scene === 'virgo-tower' || scene === 'virgo-island') {
@@ -315,15 +510,28 @@ export default class TempleDebug {
       Debug.skyscraper();
       return 'Skyscraper Party 15';
     }
+    V.Temple.virgo = 'sealed';
+    if (scene === 'virgo-tentacles') {
+      V.settings.tentaclesEnabled = true;
+      Object.assign(V, { location: 'arcade', outside: 0, molestationstart: 1 });
+      return 'Arcade Tentacle Rape';
+    }
+    if (scene === 'virgo-cultist') {
+      Object.assign(V, { location: 'forest', outside: 1 });
+      V.Temple.duties.case = { id: 'ritual', stage: 'field', clues: ['rescued', 'evacuated', 'den-lead', 'den-found'], prepared: true, result: '' };
+      wikify("<<deadwood-reblooms-temple-den-start 'ambush'>>");
+      return 'Deadwood Reblooms Temple Cult Den Fight';
+    }
     V.avery_fate = 'ascended';
     V.auriga_scar = 1;
     if (V.Finance) V.Finance.company.ascension.stage = 'recognized';
     if (scene === 'virgo-kiln') {
+      V.Temple.necklace.returned_once = true;
+      V.ivoryWraith.hunt.sentAway = false;
       V.Temple.virgo = 'keeper';
       V.eventskip = 1;
       return 'Lake Shore';
     }
-    V.Temple.virgo = 'sealed';
     V.Temple.duties.patrol = { from: 'Temple Cloister', day: this.temple.duties.watchDay!, danger: true, partner: '', stage: 'ready' };
     return 'Deadwood Reblooms Priest Guard';
   }

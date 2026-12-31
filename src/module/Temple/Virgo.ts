@@ -2,6 +2,7 @@ import type Temple from '../Temple';
 import Spear from './Spear';
 
 interface Tendril {
+  head: string;
   shaft: string;
   tentaclehealth: number;
   tentaclehealthstart: number;
@@ -28,10 +29,32 @@ export default class Virgo {
     return !!V.avery_fate && !V.foresthunt && this.sworn && !!this.spear.hand && this.temple.duties.available && this.temple.duties.watchDay !== undefined;
   }
 
+  private get armed(): 'left' | 'right' | undefined {
+    if (V.combat !== 1 || V.possessed) return;
+    if (this.sealed) {
+      if (!['man', 'beast', 'plant', 'tentacles'].includes(V.enemytype)) return;
+    } else if (!V.passage.startsWith('Deadwood Reblooms Temple Virgo ') || !this.sworn) return;
+    return this.spear.hand;
+  }
+
   public get hand(): 'left' | 'right' | undefined {
-    if (!V.passage.startsWith('Deadwood Reblooms Temple Virgo ') || !V.combat || !this.sworn) return;
-    const hand = this.spear.hand;
-    if (hand && V[hand + 'arm'] === 0) return hand;
+    const hand = this.armed;
+    if (!hand || V[hand + 'arm'] !== 0) return;
+    if (this.sealed && V.enemytype !== 'tentacles') {
+      const target = V[hand + 'target'];
+      if (V.consensual === 1 || V.punishmentposition === 'gloryhole' || (V.fightTargets && !V.fightTargets.includes(target))) return;
+      const npc = V.NPCList[target];
+      if (npc?.active !== 'active' || npc.stance === 'defeated') return;
+    }
+    return hand;
+  }
+
+  public get coil(): Tendril | undefined {
+    const hand = this.armed;
+    const { exorcism } = this.temple.duties;
+    if (!hand || (!this.sealed && !exorcism.active) || pcAreArmsBound(hand)) return;
+    const arm = hand + 'arm';
+    return this.living.find(t => (t.head === arm || t.shaft === arm) && exorcism.organic(t));
   }
 
   private get living(): Tendril[] {
@@ -48,7 +71,8 @@ export default class Virgo {
     if (V.enemytype === 'man') return (exorcism.active ? 96 : 7) + (strong ? 8 : 0);
     const target = this.living.sort((a, b) => a.tentaclehealth - b.tentaclehealth)[0];
     if (!target) return 0;
-    const damage = Math.min(target.tentaclehealth, exorcism.damage(target, (exorcism.active ? 17 : 3) + (strong ? 3 : 0)));
+    const base = this.sealed ? (strong ? 6 : 5) : (exorcism.active ? 17 : 3) + (strong ? 3 : 0);
+    const damage = Math.min(target.tentaclehealth, exorcism.damage(target, base, this.sealed));
     target.tentaclehealth -= damage;
     return damage;
   }
@@ -69,6 +93,6 @@ export default class Virgo {
   }
 
   public get interference(): boolean {
-    return V.turnCount === 3 && V.passage.endsWith(' Core') && V.Temple.necklace.returned_once;
+    return V.turnCount === 3 && V.passage.endsWith(' Core') && V.Temple.necklace.returned_once && !V.ivoryWraith.hunt.sentAway && !V.ivoryWraith.hunt.progress;
   }
 }

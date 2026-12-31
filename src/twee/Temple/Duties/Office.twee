@@ -23,6 +23,8 @@
     <<set _duty_case_ready to Boolean(_dutyNext and (_dutyNext is 'echo' or _duty_senior))>>
     <<set _duty_bishop to _dutySafe and _duty_senior and $temple_cloister_progress gte 1 and $Temple.duties.enrolled and Boolean($per_npc?.bishop)
       and ($temple_confessor_intro or ['accepted', 'copied', 'reported'].includes($Temple.duties.bishop) or $Temple.duties.manor isnot 'none')>>
+    <<set _spearAccount to _dutyOffice and _duty_bishop and $spear_vessel is 'temple' and !$Temple.duties.spear_disclosure
+      and ['accepted', 'copied', 'reported', 'refused'].includes($Temple.duties.bishop)>>
     <<set _bishop_note to $temple_confessor_intro and $Temple.duties.bishop is 'none'
       and ($Temple.duties.case?.id is 'crate' or $Temple.duties.rewards.includes('crate'))>>
   <</silently>>
@@ -105,6 +107,7 @@
 <<widget 'deadwood-reblooms-temple-duty-link'>>
   <<deadwood-reblooms-temple-duty-check>>
   <<if _dutyOffice and maplebirch.get('DeadwoodReblooms').link('Temple Chastity')>>
+    <<deadwood-reblooms-cult-reunion "Jordan">>
     <<icon 'temple/duties-book.png'>>
     <<lanLink ['Check the temple duties book', '查看神殿职务簿'] 'Deadwood Reblooms Temple Office'>><<endevent>>
     <</lanLink>>
@@ -156,6 +159,21 @@
     <</deadwood-reblooms-temple-duty-action>>
     <br>
   <<else>>
+    <<if _spearAccount>>
+      <<icon 'temple/duties-book.png'>><<lanLink ['Give an account of the spear of Virgo', '写下维戈之矛的去向'] 'Deadwood Reblooms Temple Spear Account'>><</lanLink>><br>
+    <</if>>
+    <<if _duty_senior and maplebirch.get('Finance') and $Finance.company.ascension.jordan_account is 'drafted'>>
+      <<icon 'temple/delivery-records.png'>>
+      <<deadwood-reblooms-temple-duty-action `['Show Jordan the lift pass (0:05)', '把货梯通行证给约旦看 (0:05)']` 5 'Deadwood Reblooms Temple Night Porter'>><</deadwood-reblooms-temple-duty-action>><br>
+    <</if>>
+    <<if _duties.sydneyReady>>
+      <<icon 'temple/ordination.png'>><<deadwood-reblooms-temple-duty-action `['Recommend Sydney for the priesthood (0:10)', '举荐悉尼担任司祭 (0:10)']` 10 'Deadwood Reblooms Temple Office'>>
+        <<if _dutyOffice and _duties.sydneyReady>>
+          <<set $sydney.rank to 'priest', $Temple.duties.sydney_trained to false, $Temple.duties.feedback to 'priest:Sydney'>>
+          <<npcincr Sydney love 5>>
+        <</if>>
+      <</deadwood-reblooms-temple-duty-action>><br>
+    <</if>>
     <<deadwood-reblooms-temple-priest-rota-link>>
     <<if _lamps>>
       <<icon 'temple/candle-lantern.png'>>
@@ -225,7 +243,19 @@
   <<exit>>
 <</if>>
 <<set _lamps to _dutyToday and Time.hour * 60 + Time.minute lte 17 * 60>>
-<<if !$Temple.duties.enrolled>>
+<<if $Temple.duties.feedback is 'spear-account'>>
+  <<unset $Temple.duties.feedback>>
+  <<if $Temple.duties.spear_disclosure is 'jordan'>>
+    <<lanSwitch '“Another copy? Oh, child.” Jordan pulls up a chair for you. “Start at the beginning. Who asked you to make it?” You tell Jordan about the note at the side door.' '“还要另抄一份？哎，孩子。”约旦给你拉了把椅子。“坐下来慢慢说。谁让你抄的？”你把侧门那封信的事告诉了约旦。'>><<ggrace>>
+  <<else>>
+    <<lanSwitch 'You write that three came up the stairs and one took the spear. “Quite right,” says Jordan. “I had to cough before any of them would touch it.” You keep the matter of the copy to yourself.' '你写下当时有三个人上来，其中一人接过了长矛。“没错，”约旦说，“我还咳嗽了一声，才有人敢伸手呢。”你没提抄本的事。'>>
+  <</if>>
+  <br><br>
+<<elseif $temple_rank is 'priest' and $Temple.duties.feedback is 'priest:Sydney'>>
+  <<deadwood-reblooms-temple-sydney-ordination>>
+<<elseif _duties.canOrdain>>
+  <<deadwood-reblooms-temple-ordination-desk>>
+<<elseif !$Temple.duties.enrolled>>
   <<lanSwitch '“Can you spare an hour now and then, <<sister>>?” Jordan dips a pen in the ink and waits.' '“偶尔能抽出一个钟头吗，<<sister>>？”约旦蘸了蘸墨水，等你答话。'>><br><br>
 <<elseif _lamps>>
   <<if !_shift_feedback>>
@@ -242,9 +272,6 @@
   <<lanSwitch 'Jordan turns the book round for you.' '约旦把职务簿转过来给你看。'>><br><br>
 <</if>>
 <<deadwood-reblooms-temple-duty-book-body>>
-<<deadwood-reblooms-temple-spear-account>>
-<<deadwood-reblooms-temple-ordination-desk>>
-<<deadwood-reblooms-temple-sydney-ordination>>
 <br>
 <<getouticon>><<lanLink ['Back to Jordan', '回到约旦身边'] 'Temple Jordan'>><<endevent>><</lanLink>><br>
 

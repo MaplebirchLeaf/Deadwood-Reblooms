@@ -1,0 +1,101 @@
+:: Deadwood Reblooms Temple Kiln Cell
+<<deadwood-reblooms-cult-place>><<effects>>
+<<if !_cell.origin or _cell.outcome>>
+  <<lakeicon>><<lanLink ['Return to the lake', '回到湖岸'] 'Lake Shore'>><</lanLink>>
+<<elseif isPregnancyEnding()>>
+  <<if _cell.companion is 'Robin'>>
+    <<lanSwitch 'Robin pounds on the door until someone comes running. “Get an ambulance! Hurry!”' '罗宾拼命拍门，直到外头有人跑过来。“快叫救护车！快啊！”'>>
+  <<elseif _cell.companion is 'Sydney'>>
+    <<lanSwitch '“I’ll stay. Just get help.” Sydney lets go of you as the stretcher passes through the doorway.' '“我留下，快去叫人！”担架抬出门时，悉尼才松开你的手。'>>
+  <<else>>
+    <<lanSwitch '“Get the van round the back.” Someone lifts you onto a stretcher.' '“把车开到后门去。”有人把你抬上担架。'>>
+  <</if>>
+  <br><br><<lanSwitch 'They drop you at the hospital entrance.' '他们把你送到了医院门口。'>><br><br>
+  <<run _cult.finish('cultHospital')>><<pregnancyPassout 'hospital'>>
+<<elseif Time.date.timeStamp gte _cell.moon>>
+  <<include 'Deadwood Reblooms Temple Kiln Altar'>>
+<<elseif _cell.suspicion gte 100>>
+  <<include 'Deadwood Reblooms Temple Kiln Search'>>
+<<elseif _cell.night>>
+  <<include 'Deadwood Reblooms Temple Kiln Night'>>
+<<elseif Time.date.timeStamp gte _cell.bell>>
+  <<switch new DateTime(_cell.bell).hour>>
+    <<case 6>><<include 'Deadwood Reblooms Temple Kiln Ration'>>
+    <<case 12>><<include 'Deadwood Reblooms Temple Kiln Labour'>>
+    <<case 18>><<include 'Deadwood Reblooms Temple Kiln Names'>>
+    <<case 22>><<include 'Deadwood Reblooms Temple Kiln Rounds'>>
+  <</switch>>
+<<else>>
+  <<include 'Deadwood Reblooms Temple Kiln Partition'>>
+<</if>>
+
+:: Deadwood Reblooms Temple Kiln Partition
+<<deadwood-reblooms-kiln-exits>>
+<<if _cell.restraint is 'solitary'>>
+  <<lanSwitch 'You can touch both sides of the flue at once. Each breath brings up more ash.' '烟道窄得两肘抵着墙。每喘一口气，底下的灰就往上扑。'>>
+<<elseif _blind>>
+  <<lanSwitch 'The cloth cuts out the light. You count the feet going past your door.' '眼前蒙着布。有人从门口经过，你数着脚步声。'>>
+<<elseif _cell.lucidity lte 25>>
+  <<lanSwitch 'Through a knot in the wood you see yourself tucked up in bed. <span class="purple">Someone is standing over you.</span>' '你从木板的节疤里望出去，看见自己正躺在床上。<span class="purple">床边站着一个人。</span>'>>
+<<elseif _cell.stage gte 2>>
+  <<lanSwitch 'Your number is chalked on the door. The name beneath it has been scraped off.' '门上写着你的编号，底下的名字被刮掉了。'>>
+<<elseif _night>>
+  <<lanSwitch 'The last lamp goes out. Water drips down the bricks behind your head.' '最后一盏灯熄了。水顺着你脑后的砖缝往下淌。'>>
+<<else>>
+  <<lanSwitch 'The walls stop just short of the roof. You can hear every cough in the row.' '木隔板没钉到顶。这一排谁咳嗽，你都听得见。'>>
+<</if>>
+<<if _cell.restraint is 'chain'>> <span class="red"><<lanSwitch 'The chain barely reaches the door.' '铁链刚够你挪到门边。'>></span><</if>>
+<<if _cell.restraint is 'gag'>> <span class="red"><<lanSwitch 'There’s a rag in your mouth.' '你嘴里还塞着布。'>></span><</if>>
+<<if _cell.suspicion gte 70>> <span class="red"><<lanSwitch 'A guard keeps looking in.' '看守不时往里瞧。'>></span><</if>>
+<<if _cell.mask gte 2>> <<lanSwitch 'The rim of your mask has rubbed the skin raw.' '面具边沿磨破了脸上的皮。'>><</if>>
+<<if _cell.obey gte 60 and _cell.lucidity gt 25>> <<lanSwitch 'They trust you with the outer gate now.' '他们肯让你去外门当差了。'>><</if>>
+<br><br>
+<<if new DateTime(_cell.moon).midnight.timeStamp lte Time.date.timeStamp>>
+  <span class="red"><<lanSwitch 'They’re setting the table. The moon will turn red tonight.' '他们开始摆席了。今晚是血月。'>></span><br><br>
+<</if>>
+<<if _cell.restraint isnot 'solitary'>>
+  <<if !_alone and (!_cell.spoke or (!_cell.lookout and _cult.canHelp))>>
+    <<if _cell.companion is 'Sydney'>>
+      <<icon 'temple/tap-partition.png'>><<set _approach to ['Tap on Sydney’s partition', '敲敲悉尼那边的隔板']>>
+    <<elseif _chained or _cell.plea is 'betrayed'>>
+      <<walkicon>><<set _approach to ['Go over to Robin', '靠近罗宾那边的隔板']>>
+    <<else>>
+      <<icon 'temple/hold-hands.png'>><<set _approach to ['Reach for Robin', '去拉罗宾的手']>>
+    <</if>>
+    <<lanLink _approach 'Deadwood Reblooms Temple Kiln Neighbour'>><</lanLink>><br>
+  <</if>>
+  <<if _cell.signal and Time.date.timeStamp gte _cell.rescue_at>>
+    <<prisonicon 'rope'>><<lanLink ['Answer the tapping', '回应井口的敲击声'] 'Deadwood Reblooms Temple Kiln Rope'>><</lanLink>><br>
+  <</if>>
+  <<if !_chained and !_blind>>
+    <<if _cell.lock gte 100>>
+      <<lockicon 'unlock'>><<lanLink ['Slide the bolt back', '拨开门闩'] 'Deadwood Reblooms Temple Kiln Landing'>><</lanLink>><br>
+    <</if>>
+    <<if _night and _cell.wall and _cell.dig gte 100>>
+      <<getouticon 'hole'>><<lanLink ['Crawl through the wall', '钻出窑壁'] 'Deadwood Reblooms Temple Kiln Drain'>><</lanLink>><br>
+    <</if>>
+  <</if>>
+  <<if _night or _kilnBolt or _kilnDelivery or _kilnFaint>>
+    <<dooricon 'locked'>><<lanLink ['Examine the door', '查看牢门'] 'Deadwood Reblooms Temple Kiln Door'>><</lanLink>><br>
+  <</if>>
+  <<if !_cell.wall and !_blind>>
+    <<investigateicon>><<deadwood-reblooms-cult-action `['Examine the wall (0:15)', '查看窑壁 (0:15)']` 15 'Wall'>><</deadwood-reblooms-cult-action>><br>
+  <<elseif _cell.wall and (_kilnDig or _kilnMark)>>
+    <<investigateicon>><<lanLink ['Examine the wall', '查看窑壁'] 'Deadwood Reblooms Temple Kiln Wall'>><</lanLink>><br>
+  <</if>>
+<</if>>
+<<templeicon 'pray'>><<deadwood-reblooms-cult-action `['Pray (0:30)', '祷告 (0:30)']` 30 'Prayer'>>
+  <<run _cult.change(-5, maplebirch.get('Temple').virgo.sealed or maplebirch.get('Breakthroughs')?.trinity.active ? 30 : $temple_rank or _dead ? 18 : 10, -5)>><<stress -4>>
+<</deadwood-reblooms-cult-action>><br>
+<<if !_dead>>
+  <<birdicon 'fabric'>><<deadwood-reblooms-cult-action `['Breathe through a damp rag (0:30)', '隔着湿布呼吸 (0:30)']` 30 'Breath'>>
+    <<run _cult.change(5, _cult.warded ? 25 : 10)>>
+  <</deadwood-reblooms-cult-action>><br>
+<</if>>
+<<bedicon 'zzz'>><<deadwood-reblooms-cult-action `['Sleep until the bell', '睡到钟响']` _cult.remaining 'Dream'>>
+  <<set _slept to Math.floor($_cost / 30)>>
+  <<run _cult.change(-Math.min(15, _slept * 2), Math.min(5, _slept))>><<tiredness `-_slept * 6`>><<stress `-_slept`>><<pain `-Math.floor(_slept / 2)`>>
+<</deadwood-reblooms-cult-action>><br>
+<<loitericon>><<deadwood-reblooms-cult-action `['Wait for the bell', '等下一声钟']` _cult.remaining>>
+  <<run _cult.change(-Math.min(10, Math.floor($_cost / 15)))>>
+<</deadwood-reblooms-cult-action>>

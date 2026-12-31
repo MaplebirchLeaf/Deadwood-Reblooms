@@ -1,0 +1,223 @@
+:: Deadwood Reblooms Temple Kiln Ration
+<<if _cell.restraint is 'fast'>>
+  <<lanSwitch 'A bowl slides under the door. Before you can touch it a boot tips it over. “Tomorrow, if you’re good.”' '一碗粥从门底下推了进来。你还没碰到碗，一只靴子就把它踢翻了。“听话，明天就有得吃。”'>>
+<<else>>
+  <<lanSwitch 'At the first bell they pass in cold porridge and water. The guard waits for you to drink, then opens the vent.' '晨钟响了。看守送来凉粥和水，等你喝完才拉开风门。'>>
+<</if>>
+<br><br>
+<<set _together to _cell.vent and _cult.canHelp and !_chained>>
+<<if _together>>
+  <<lanSwitch 'The latch rattles. Sydney stamps twice. Smoke begins to seep through the grate.' '风门的搭扣一响，悉尼就跺了两下脚。铁栅里开始往外冒烟。'>>
+<<elseif _dead>>
+  <<lanSwitch 'Smoke pours in. The guard watches the hollow of your throat.' '烟涌了进来。看守盯着你的喉咙。'>>
+<<else>>
+  <<lanSwitch 'Sweet smoke curls over the lip of the bowl. You hear someone start to sing.' '甜腻的烟气漫过碗沿。隔壁有人唱了起来。'>>
+<</if>>
+<br><br>
+<<if _together>>
+  <<deadwood-reblooms-cult-action `['Push together', '和悉尼一起顶住风门']` 5 'Draught'>>
+    <<deadwood-reblooms-cult-breakfast>>
+    <<run _cult.change(10, 15)>><<set _cell.clarity to Math.min(100, _cell.clarity + 25)>>
+  <</deadwood-reblooms-cult-action>><br>
+<</if>>
+<<if _dead>>
+  <<deadwood-reblooms-cult-action `['Fake a coughing fit', '装作呛咳']` 5 'Cough'>>
+    <<deadwood-reblooms-cult-breakfast>><<run _cult.change(-10, 0, 5)>>
+  <</deadwood-reblooms-cult-action>><br>
+<<else>>
+  <<deadwood-reblooms-cult-action `['Hold your breath', '屏住呼吸']` 5 'Hold'>>
+    <<deadwood-reblooms-cult-breakfast>>
+    <<willpowerdifficulty 0 850 'silent'>>
+    <<if _cult.warded or $willpowerSuccess>><<run _cult.change(6, 12)>><<else>><<run _cult.smoke(10)>><</if>>
+  <</deadwood-reblooms-cult-action>><<if !_cult.warded>><<willpowerdifficulty 0 850>><</if>><br>
+<</if>>
+<<if !_chained>>
+  <<set $skulduggerydifficulty to 450>>
+  <<deadwood-reblooms-cult-action `['Stop up the vent with straw', '用稻草堵住风门']` 5 'Vent'>>
+    <<deadwood-reblooms-cult-breakfast>>
+    <<set $skulduggerydifficulty to 450>><<skulduggerycheck 'silent'>><<skulduggeryuse>>
+    <<if $skulduggerysuccess is 1>><<run _cult.change(-5, 10)>><<set _cell.clarity to Math.min(100,_cell.clarity+15)>>
+    <<else>><<run _cult.change(40)>><<run _cult.smoke(12)>><</if>>
+  <</deadwood-reblooms-cult-action>><<skulduggerydifficulty>><br>
+<</if>>
+<<deadwood-reblooms-cult-action `['Sit still', '坐着不动']` 5 'Smoke'>>
+  <<deadwood-reblooms-cult-breakfast>><<run _cult.smoke(15)>>
+<</deadwood-reblooms-cult-action>>
+
+:: Deadwood Reblooms Temple Kiln Breakfast Widgets [widget]
+<<widget 'deadwood-reblooms-cult-breakfast'>>
+  <<if _cell.restraint is 'fast'>><<tiredness 12>><<else>><<tiredness -8>><<stress -4>><</if>>
+  <<set _cell.vent to false>><<run _cult.answer()>>
+<</widget>>
+
+:: Deadwood Reblooms Temple Kiln Draught
+<<lanSwitch 'The grille gives under your combined weight. Smoke blows back into the passage. Between coughs the guard calls for someone to put the brazier out.' '你和悉尼一起使劲，铁栅往里一歪，烟全倒灌进了过道。看守咳得上气不接下气，喊人快把香炉灭了。'>>
+<br><br><<deadwood-reblooms-cult-back>>
+
+:: Deadwood Reblooms Temple Kiln Cough
+<<lanSwitch 'You cough into both hands. Satisfied, the guard moves on.' '你捂着嘴咳了一阵。看守总算肯走了。'>>
+<br><br><<deadwood-reblooms-cult-back>>
+
+:: Deadwood Reblooms Temple Kiln Hold
+<<deadwood-reblooms-cult-place>>
+<<if _cult.warded or $willpowerSuccess>>
+  <<lanSwitch 'The vent shuts. You let the air out through your teeth. You still remember the tune they started with.' '风门合上了。你从牙缝里慢慢吐出气，还记得刚才起的调子。'>>
+<<else>>
+  <<lanSwitch 'Your lungs give out. When you come to, the bowl is gone and you know all the words.' '你终于憋不住了。等你回过神，碗已经收走了。那首歌你从头到尾都会唱了。'>>
+<</if>>
+<br><br>
+<<if !_cult.warded and !$willpowerSuccess>>
+  <<deadwood-reblooms-kiln-incense>>
+<<else>>
+  <<deadwood-reblooms-cult-back>>
+<</if>>
+
+:: Deadwood Reblooms Temple Kiln Vent
+<<if $skulduggerysuccess is 1>>
+  <<lanSwitch 'The smoke backs up into the passage. A guard goes out for air, swearing.' '烟全倒灌进了过道。看守骂骂咧咧地出去透气了。'>>
+<<else>>
+  <<lanSwitch 'A finger pokes through the straw. An eye appears in the hole. <span class="red">The vent stays open.</span>' '一根手指捅穿稻草，洞口露出一只眼睛。<span class="red">风门一直没关。</span>'>>
+<</if>>
+<br><br>
+<<deadwood-reblooms-cult-place>>
+<<if $skulduggerysuccess isnot 1 and !_dead>>
+  <<deadwood-reblooms-kiln-incense>>
+<<else>>
+  <<deadwood-reblooms-cult-back>>
+<</if>>
+
+:: Deadwood Reblooms Temple Kiln Smoke
+<<deadwood-reblooms-cult-place>>
+<<if _dead>>
+  <<lanSwitch '“Still standing?” The guard takes another link out of your chain.' '“还站得住？”看守又把铁链收短了一截。'>>
+  <br><br><<deadwood-reblooms-cult-back>>
+<<else>>
+  <<deadwood-reblooms-kiln-incense>>
+<</if>>
+
+:: Deadwood Reblooms Temple Kiln Labour
+<<lanSwitch 'At noon they march you out in pairs. The keeper is one pair short. A guard starts counting again.' '正午，大家两人一排被赶到窑外。少了一排。看守只好从头再数。'>>
+<br><br>
+<<if !_chained and !_cell.wire>>
+  <<icon 'temple/ritual-burner.png'>><<deadwood-reblooms-cult-action `['Strip the braziers (1:00)', '拆洗香炉 (1:00)']` 60 'Wire'>>
+    <<run _cult.answer()>><<set _cell.wire to true>><<run _cult.change(18)>><<tiredness 8>>
+  <</deadwood-reblooms-cult-action>><br>
+<</if>>
+<<if !_chained and _cell.restraint isnot 'blind' and !_cell.records>>
+  <<templeicon 'calligraphy'>><<deadwood-reblooms-cult-action `['Copy out prayers (1:00)', '抄祷文 (1:00)']` 60 'Register'>>
+    <<run _cult.answer()>><<set _cell.records to true>><<run _cult.change(15, 8)>>
+  <</deadwood-reblooms-cult-action>><br>
+<</if>>
+<<icon 'crate.png'>><<deadwood-reblooms-cult-action `['Carry crates (1:00)', '搬木箱 (1:00)']` 60 'Crates'>>
+  <<run _cult.answer()>><<set _cell.watch to Math.min(3, _cell.watch + 1)>><<run _cult.change(_cell.suspicion gte 55 ? 0 : -20, -3, 12)>><<physique 2>><<tiredness 20>>
+<</deadwood-reblooms-cult-action>>
+
+:: Deadwood Reblooms Temple Kiln Wire
+<<lanSwitch 'You twist a strip of metal off the grate. It slips under your thumbnail. <span class="green">Thin enough for the bolt.</span>' '你从炉篦上拧下一片铁皮，尖头扎进了指甲缝。<span class="green">够薄，能塞进门闩。</span>'>>
+<br><br><<deadwood-reblooms-cult-back>>
+
+:: Deadwood Reblooms Temple Kiln Register
+<<language>>
+  <<option 'EN'>>
+    The prayer ends halfway down the page. They’ve filled the space underneath with names and street numbers. One address appears six times.<br><br>
+    You repeat the names to yourself as you write. <span class="blue">You’ll have to remember them for Jordan.</span>
+  <<option 'CN'>>
+    祷文只占了半页。下半页全是人名和门牌号。同一个地址出现了六次。<br><br>
+    你抄一行祷文，默背一遍人名。<span class="blue">得把这些名字记下来，回去告诉约旦。</span>
+<</language>>
+<br><br><<deadwood-reblooms-cult-back>>
+
+:: Deadwood Reblooms Temple Kiln Crates
+<<deadwood-reblooms-cult-place>>
+<<switch _cell.watch>>
+  <<case 1>>
+    <<lanSwitch 'A sack splits as you load the last crate. The driver makes you sew it up again with blue thread. “Otherwise I’ll be taking it straight back.”' '装最后一箱时，有只袋子裂了。司机非让你找蓝线缝好。“换别的颜色，拉过去还得原车退回来。”'>>
+  <<case 2>>
+    <<lanSwitch 'A porter knocks twice on the tailgate. The driver opens up. <span class="blue">Only the sacks with blue stitching go on the lorry.</span>' '搬运工敲了两下，司机就打开了车厢。<span class="blue">只有缝蓝线的袋子能上车。</span>'>>
+  <<default>>
+    <<lanSwitch 'Once the last crate is on, the driver goes round the front for a smoke. <span class="green">Nobody watches the back of the lorry.</span>' '装完最后一箱，司机绕到车头抽烟去了。<span class="green">车尾没人看着。</span>'>>
+<</switch>><<gtiredness>>
+<br><br>
+<<if _cell.suspicion gte 55 or $exposed gte 2>>
+  <<deadwood-reblooms-kiln-inspection>>
+<<else>>
+  <<deadwood-reblooms-cult-back>>
+<</if>>
+
+:: Deadwood Reblooms Temple Kiln Names
+<<if !_alone and (_cell.plea is 'betrayed' or _cell.suspicion gte 40 or _cell.lucidity lte 35 or _cult.days % 3 is 0)>>
+  <<if _cell.plea is 'betrayed'>>
+    <<lanSwitch 'The keeper stops at the next door. “Same one as last time?” A hand closes on your companion’s shoulder.' '领祷人在隔壁停了下来。“还是上回那个？”看守按住了同伴的肩膀。'>>
+  <<elseif _cell.suspicion gte 70 or _cell.lucidity lte 35>>
+    <<include 'Deadwood Reblooms Temple Kiln Threat'>>
+  <<elseif _cell.rescue_at and _cult.days lt 3>>
+    <<lanSwitch 'The keeper reads your number, then points to the person beside you. “Which of you told the temple?”' '领祷人念到你的编号，指了指你身边的人。“你俩谁去神殿告的密？”'>>
+  <<else>>
+    <<lanSwitch 'The keeper rubs a pinch of mortar between two fingers. “Which of you has been up after the bell?”' '领祷人捻了捻指间的灰。“你们两个，谁熄灯以后还在抠墙缝？”'>>
+  <</if>>
+  <<if !_mute>><br><br><<lanSwitch '“Or you can say the last line for us. Then we’ll call it even.”' '“要不，你领着大家念完最后一句，这事就算了。”'>><</if>><br><br>
+  <<deadwood-reblooms-cult-action `_cell.plea is 'betrayed' ? ['Take back the accusation', '改口，认下这件事'] : ['Take the blame', '揽到自己身上']` 10 `_cell.plea is 'betrayed' ? 'Retract' : 'Blame'`>>
+    <<run _cult.answer()>><<set _cell.plea to ['betrayed','recanted'].includes(_cell.plea) ? 'recanted' : 'covered', _cell.penalty to 'pending', _cell.fear to Math.max(0, _cell.fear - 25), _cell.clarity to Math.min(100, _cell.clarity + 15), _cell.suspicion to 100>>
+  <</deadwood-reblooms-cult-action>><br>
+  <<if _cell.plea isnot 'betrayed'>>
+    <<deadwood-reblooms-cult-action `['Point to the other cell', '指向隔壁']` 10 'Betray'>>
+      <<run _cult.answer()>><<run _cult.change(-25, -8, 20)>><<npcincr _cell.companion love -3>><<trauma 10>>
+      <<set _cell.plea to 'betrayed', _cell.penalty to '', _cell.lookout to false, _cell.fear to Math.min(100, _cell.fear + 35), _cell.clarity to Math.max(0, _cell.clarity - 25)>>
+    <</deadwood-reblooms-cult-action>><br>
+  <</if>>
+<<else>>
+  <<lanSwitch 'At dusk the keeper reads out a prayer. A pause. Everyone turns to you for the last line.' '傍晚，领祷人念起祷文。念到最后一句，四下静了。所有人都看着你。'>><br><br>
+<</if>>
+<<if !_mute>>
+  <<deadwood-reblooms-cult-action `['Recite the last line', '念出末句']` 10 'Chorus'>>
+    <<if !_alone and _cell.plea isnot 'betrayed' and (_cell.suspicion gte 70 or _cell.lucidity lte 35)>>
+      <<set _cell.fear to Math.max(0,_cell.fear-10)>>
+    <</if>>
+    <<run _cult.answer()>><<run _cult.change(-25,-12,25)>><<purity -5>>
+  <</deadwood-reblooms-cult-action>><br>
+<</if>>
+<<if !_mute and _vows>>
+  <<deadwood-reblooms-cult-action `['Say your vows with Sydney', '和悉尼一起念誓词']` 10 'Vows'>>
+    <<run _cult.answer()>><<run _cult.change(25,15,-10)>><<set _cell.fear to Math.max(0,_cell.fear-15)>>
+  <</deadwood-reblooms-cult-action>>
+<<else>>
+  <<deadwood-reblooms-cult-action `['Keep quiet', '一声不吭']` 10 'Silence'>>
+    <<run _cult.answer()>><<run _cult.change(32, 8, -10)>>
+  <</deadwood-reblooms-cult-action>>
+<</if>>
+
+:: Deadwood Reblooms Temple Kiln Vows
+<<lanSwitch 'You start together. The keeper calls out your numbers twice. By the time the guard separates you, you’ve both got to the end.' '你和悉尼一起开了口。领祷人连叫了两遍你们的编号。等看守把你们拉开，最后一句也念完了。'>>
+<br><br><<deadwood-reblooms-cult-back>>
+
+:: Deadwood Reblooms Temple Kiln Chorus
+<<lanSwitch '“Let me in.” The keeper waves you to the front. The people nearest the door are carrying crates outside.' '“让我进去。”领祷人示意你往前站。门边那几个人正把箱子往窑外搬。'>>
+<br><br><<deadwood-reblooms-cult-back>>
+
+:: Deadwood Reblooms Temple Kiln Silence
+<<lanSwitch 'The keeper leans right up to your face. Neither of you says a word. At length a mark goes down beside your number.' '领祷人把脸凑到你面前。你们谁都没开口。过了好一会儿，你的编号旁边多了一道记号。'>>
+<br><br><<deadwood-reblooms-cult-back>>
+
+:: Deadwood Reblooms Temple Kiln Rounds
+<<if _cell.suspicion gte 65>>
+  <<lanSwitch 'At the night bell they turn out your bedding. A stick knocks its way along the wall towards the loose bricks.' '夜钟一响，看守掀开你的铺盖。一根木棍沿墙敲过来，离那几块松砖越来越近。'>>
+  <br><br>
+  <<deadwood-reblooms-cult-action `['Distract the guard', '故意弄出响动']` 5 'Search Noise'>>
+    <<run _cult.answer()>><<set _cell.suspicion to 100>>
+  <</deadwood-reblooms-cult-action>><br>
+  <<deadwood-reblooms-cult-action `['Step aside', '让开']` 5 'Search Loss'>>
+    <<run _cult.answer()>><<run _cult.change(-40)>><<set _cell.wire to false, _cell.dig to Math.max(0,_cell.dig-30), _cell.lock to Math.max(0,_cell.lock-30)>>
+  <</deadwood-reblooms-cult-action>>
+<<else>>
+  <<lanSwitch 'A lamp passes over the boards. “Still here.” A second voice repeats your number from the far end of the row.' '灯光从隔板上扫过。“还在。”过道那头又有人报了一遍你的编号。'>>
+  <br><br>
+  <<deadwood-reblooms-cult-action `['Wait for the footsteps to fade', '等脚步声走远']` 5 'Hearing'>><<run _cult.answer()>><</deadwood-reblooms-cult-action>>
+<</if>>
+
+:: Deadwood Reblooms Temple Kiln Search Noise
+<<lanSwitch 'You kick the door. The knocking stops. A key turns in the lock.' '你一脚踢在门上。敲墙声停了。钥匙在锁孔里转了一圈。'>>
+<br><br><<lanLink ['Face the guard', '面对看守'] 'Deadwood Reblooms Temple Kiln Search'>><</lanLink>>
+
+:: Deadwood Reblooms Temple Kiln Search Loss
+<<lanSwitch 'The guard hammers the fittings tight and stamps down the loose mortar. A magnet passes over your bedding.' '看守敲紧门闩，踩实地上的碎灰，又拿磁石往铺盖里来回扫了两遍。'>>
+<br><br><<lanLink ['Lie down', '躺下'] 'Deadwood Reblooms Temple Kiln Hearing'>><</lanLink>>

@@ -1,5 +1,6 @@
 interface Target {
   per?: string;
+  role?: string;
   tentaclehealth?: number;
   type?: string;
   fullDesc?: string;
@@ -19,23 +20,21 @@ export default class Exorcism {
     return V.combat === 1 && !V.possessed && !V.statFreeze && !V.frozenValues && !V.replayScene && this.trained;
   }
 
-  public damage(target: Target, amount: number): number {
-    if (!target || amount <= 0 || !this.active) return amount;
+  public organic(target: Target): boolean {
+    return tentacleTypes.includes(target.type ?? '') && !target.fullDesc?.includes('metal');
+  }
+
+  public damage(target: Target, amount: number, thrust = false): number {
+    if (!target || amount <= 0 || (!this.active && !thrust)) return amount;
     const sealed = maplebirch.get('Temple')!.virgo.sealed;
-    if (typeof target.tentaclehealth === 'number') {
-      return tentacleTypes.includes(target.type ?? '') && !target.fullDesc?.includes('metal') ? amount * (sealed ? 1.6 : 1.2) : amount;
-    }
+    const multiplier = sealed ? (thrust ? 2 : 1.6) : 1.2;
+    if (typeof target.tentaclehealth === 'number') return this.organic(target) ? amount * multiplier : amount;
     if (V.enemytype === 'struggle') return Object.values(V.struggle.enemy).includes(target) ? amount * 1.2 : amount;
     if (!['man', 'beast', 'plant'].includes(V.enemytype)) return amount;
-    if (sealed && (ghosts.has(target.per ?? '') || target.fullDescription === 'Ivory Wraith' || (V.abomination === 1 && target === V.NPCList[0]))) return amount * 1.6;
+    if (sealed && thrust && target.role === 'cultist') return amount * 2;
+    if (ghosts.has(target.per ?? '') || target.fullDescription === 'Ivory Wraith' || (V.abomination === 1 && target === V.NPCList[0])) return amount * multiplier;
     const species = String(target.type ?? '').replace(/(boy|girl)$/, '');
-    return V.BeastList?.includes(species) ||
-      nonhumanSpecies.includes(species) ||
-      ghosts.has(target.per ?? '') ||
-      target.fullDescription === 'Ivory Wraith' ||
-      (V.abomination === 1 && target === V.NPCList[0])
-      ? amount * 1.2
-      : amount;
+    return this.trained && (V.BeastList?.includes(species) || nonhumanSpecies.includes(species)) ? amount * 1.2 : amount;
   }
 
   // 只预扣各自的加成，原版仍用原伤害分摊、击倒并扣除溢出。

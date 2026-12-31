@@ -39,7 +39,10 @@
       or !$Temple.duties.case.clues.includes('party:' + _args[0].npc.nam)
       or !['Robin', 'Sydney'].includes(_args[0].npc.nam)
       or _args[0].npc isnot C.npc[_args[0].npc.nam]>><<exit>><</if>>
-  <<if ['leave', 'defeat'].includes(_args[0].event)>>
+  <<if _args[0].event is 'defeat'>>
+    <<lanSwitch `[_args[0].npc.nam + ' falls to the ground and can’t get up.', maplebirch.auto(_args[0].npc.nam) + '倒在地上，爬不起来了。']`>><br>
+    <<exit>>
+  <<elseif _args[0].event is 'leave'>>
     <<lanSwitch `[_args[0].npc.nam + ' falls back towards the path, breathing hard.', (_args[0].npc.nam is 'Robin' ? '罗宾' : '悉尼') + '喘着气，退向来时的小径。']`>><br>
     <<exit>>
   <</if>>
@@ -50,6 +53,15 @@
     <<exit>>
   <</if>>
   <<switch _args[0].event>>
+    <<case 'update'>>
+      <<if $enemyno gte 2 and $enemyhealth gt 0 and $turnCount % 3 is 0 and !$Temple.duties.case.clues.includes('help')>>
+        <<set $_other to maplebirch.combat.companions.get(_args[0].npc.nam is 'Robin' ? C.npc.Sydney : C.npc.Robin)>>
+        <<if !$_other?.active or _args[0].npc.nam is ($turnCount % 6 ? 'Robin' : 'Sydney')>>
+          <<set _args[0].hit to [25, 1]>>
+        <</if>>
+      <</if>>
+    <<case 'hit'>>
+      <<lanSwitch `['A cultist elbows ' + _args[0].npc.nam + ' in the ribs.', '一名教徒一肘撞在' + maplebirch.auto(_args[0].npc.nam) + '肋下。']`>><br>
     <<case 'effects'>>
       <<if _args[0].npc.nam is 'Robin'>>
         <<set _args[0].bonus to 0.08 * Math.clamp(C.npc.Robin.dom / 100, 0, 1) * (1 - C.npc.Robin.trauma / 100) * _args[0].health / _args[0].healthmax>>

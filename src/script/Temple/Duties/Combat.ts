@@ -18,20 +18,22 @@ export default function Combat(core: typeof maplebirch): void {
 
   macro.wrap('defiance', function (next) {
     // 先看人数。群攻打倒一人后，本次伤害已经由 npcdamage 处理。
-    if (!this.args[0] || V.enemyno >= 2 || !exorcism.active || this.args[2] === 'passive' || this.contextHas(ctx => ctx.name === 'tentacleadv')) return next();
+    const thrust = this.args[2] === 'virgo';
+    if (!this.args[0] || V.enemyno >= 2 || (!exorcism.active && !thrust) || this.args[2] === 'passive' || this.contextHas(ctx => ctx.name === 'tentacleadv')) return next();
     const target = V.NPCList.find(npc => npc.active === 'active' && npc.stance !== 'defeated') ?? V.NPCList[0];
     const result = next();
-    const damage = exorcism.damage(target, T.thedamage);
+    const damage = exorcism.damage(target, T.thedamage, thrust);
     V.enemyhealth -= damage - T.thedamage;
     T.thedamage = damage;
     return result;
   });
 
   macro.wrap('npcdamage', function (next) {
-    if (!exorcism.active || this.args[1] === 'passive' || this.contextHas(ctx => ctx.name === 'tentacleadv' || (ctx.name === 'defiance' && ctx.args[2] === 'passive'))) return next();
+    const thrust = this.contextHas(ctx => ctx.name === 'defiance' && ctx.args[2] === 'virgo');
+    if ((!exorcism.active && !thrust) || this.args[1] === 'passive' || this.contextHas(ctx => ctx.name === 'tentacleadv' || (ctx.name === 'defiance' && ctx.args[2] === 'passive'))) return next();
     const index = this.args[0];
     if (index !== undefined) {
-      T.thedamage = exorcism.damage(V.NPCList[index], T.thedamage);
+      T.thedamage = exorcism.damage(V.NPCList[index], T.thedamage, thrust);
       return next();
     }
     const bonus = exorcism.splash();
@@ -39,6 +41,17 @@ export default function Combat(core: typeof maplebirch): void {
     T.thedamage += bonus;
     return result;
   });
+
+  macro.after(
+    'tentacles',
+    function () {
+      const coil = virgo.coil;
+      if (!coil) return;
+      T.tentacle = coil;
+      $(this.output).wiki("<<tentacleadvdisable _tentacle>><<lanSwitch 'The gold burns through the coil round your wrist.' '缠在腕上的触手被镀金的矛杆烫开了。'>><br>");
+    },
+    ':storyinit'
+  );
 
   macro.before('tentacle_record', function () {
     const [type, amount, target, source] = this.args;

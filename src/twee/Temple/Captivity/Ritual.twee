@@ -1,0 +1,138 @@
+:: Deadwood Reblooms Temple Kiln Hearing
+<<deadwood-reblooms-cult-place>>
+<<if !_cell.night or _cell.outcome>>
+  <<deadwood-reblooms-cult-back>>
+<<elseif _cell.stage is 0>>
+  <<include 'Deadwood Reblooms Temple Kiln Voice'>>
+<<elseif _cell.stage is 1>>
+  <<include 'Deadwood Reblooms Temple Kiln Register Strike'>>
+<<else>>
+  <<include 'Deadwood Reblooms Temple Kiln Night'>>
+<</if>>
+
+:: Deadwood Reblooms Temple Kiln Voice
+<<lanSwitch 'The keeper holds a candle up to the crack in the floor. The flame bends towards it.' '领祷人把蜡烛举到地缝上方。火苗朝缝里倒。'>>
+<br><br>
+<<if _cell.incense gte 20>>
+  <<lanSwitch 'The incense catches in your throat. A cough comes up from the floor a moment before yours.' '熏香呛得你喉咙发痒。你还没咳出声，脚底下先咳了一声。'>><br><br>
+<</if>>
+<<lanSwitch '“We need a voice that carries. Call down there. See who answers.”' '“得挑个嗓门响的。冲底下喊一声，听听谁应你。”'>>
+<br><br>
+<<if !_mute and _cell.lucidity gte 40>>
+  <<lanLink ['Say the prayer backwards', '把祷文倒过来念'] 'Deadwood Reblooms Temple Kiln Mistake'>>
+    <<set _cell.stage to 1>><<run _cult.change(25,12,-10)>>
+  <</lanLink>><br>
+<</if>>
+<<lanLink `_mute ? ['Shake your head', '摇头'] : ['Call out', '朝缝里喊一声']` 'Deadwood Reblooms Temple Kiln Reply'>>
+  <<set _cell.stage to 1, _cell.mask to 2>><<run _cult.change(-15,-15,15)>><<trauma 8>>
+<</lanLink>>
+
+:: Deadwood Reblooms Temple Kiln Mistake
+<<lanSwitch 'You start with “Amen.” By the time the keeper realises what you’re doing, the crack has repeated the whole thing backwards.' '你从“阿门”念起。等领祷人听出哪里不对，地缝里已经把整段祷文又倒着念了一遍。'>>
+<br><br>
+<<lanSwitch '“Try the next one.” The candle moves on.' '“换下一个试。”烛光移开了。'>>
+<br><br><<deadwood-reblooms-cult-back>>
+
+:: Deadwood Reblooms Temple Kiln Reply
+<<lanSwitch '“Let me in.” The words come up through the crack in your voice. You’re sure you never said them.' '“让我进去。”地缝里传来你的声音。你记得很清楚，你没说过这句话。'>>
+<br><br>
+<<lanSwitch '“A perfect match.” The keeper slips a white fox mask over your head. You open your mouth. The fox opens its mouth too.' '“正合适。”领祷人给你换上白瓷狐面。你试着张嘴，狐狸也张开了嘴。'>><<gtrauma>>
+<br><br><<deadwood-reblooms-cult-back>>
+
+:: Deadwood Reblooms Temple Kiln Register Strike
+<<lanSwitch 'The keeper asks you to find your name. A line of ink runs through it before you can point. The guard calls out a number.' '领祷人让你找自己的名字。你还没来得及指，笔尖就从上面划了过去。看守报了个数。'>>
+<br><br>
+<<if $worn.upper.deadwood_reblooms_kiln>>
+  <<lanSwitch 'The guard cuts the number off your cuff and pins it over the wet ink.' '看守把你袖口的号码剪下来，别在没干的墨迹上。'>><br><br>
+<</if>>
+<<if _cell.records or _cell.lucidity gte 50>>
+  <<lanLink ['Memorise the names on either side', '记住前后两个人的名字'] 'Deadwood Reblooms Temple Kiln Missing'>>
+    <<set _cell.records to true, _cell.stage to 2>><<run _cult.change(20,5)>>
+  <</lanLink>><br>
+<</if>>
+<<lanLink ['Answer to the number', '听见编号就点头'] 'Deadwood Reblooms Temple Kiln Number'>>
+  <<set _cell.stage to 2>><<run _cult.change(-20,-15,20)>>
+<</lanLink>>
+
+:: Deadwood Reblooms Temple Kiln Missing
+<<lanSwitch 'You know the second name. You’ve seen the photograph outside the orphanage. There’s a reward for information.' '第二个名字你认得。孤儿院外面贴过那人的照片，下面还写着酬金。'>>
+<br><br><<deadwood-reblooms-cult-back>>
+
+:: Deadwood Reblooms Temple Kiln Number
+<<lanSwitch 'The guard calls again. This time you turn before the last digit.' '看守又念了一遍。最后一位数还没报出来，你就回头了。'>>
+<br><br><<deadwood-reblooms-cult-back>>
+
+:: Deadwood Reblooms Temple Kiln Altar
+<<lanSwitch 'At nine the bell starts ringing. It’s still ringing as the guards take down the partitions. Red moonlight falls across the whole row.' '九点整，钟响了。看守把隔板一块块拆下来，钟还在响。血红的月光照进整排隔间。'>>
+<br><br>
+<<if _cell.origin is 'night_raven'>>
+  <<lanSwitch '“You know where to stand.” Remy pulls your old chair out for the next guest.' '“站哪儿，不用我教你吧。”雷米替下一位客人拉开了你从前坐的那把椅子。'>>
+<<else>>
+  <<lanSwitch 'The keeper reads out the numbers. Whoever answers first is led up to the table. <span class="purple">Your voice answers from beneath it.</span>' '领祷人开始报数。谁先应声，谁就先上桌。<span class="purple">桌子底下传来了你的应答声。</span>'>>
+<</if>>
+<br><br>
+<<if _cell.companion>>
+  <<lanLink ['Push your companion towards the stairs', '把同伴推向台阶'] 'Deadwood Reblooms Temple Kiln Last Chance'>>
+    <<set _cell.parting to 'first'>><<pain 15>>
+  <</lanLink>><br>
+<</if>>
+<<lanLink ['Go up to the table', '走向祭坛'] 'Deadwood Reblooms Temple Kiln Red Mask'>><</lanLink>>
+
+:: Deadwood Reblooms Temple Kiln Last Chance
+<<if $Temple.captivity.companion is 'Robin'>>
+  <<lanSwitch 'Robin tries to pull you along too. You hang on to the rail until your fingers give out. By then Robin is outside.' '罗宾拽着你一起跑。你抓紧栏杆，手指终于被掰开时，罗宾已经到了门外。'>>
+<<else>>
+  <<lanSwitch '“I’ll bring help!” Sydney ducks under the guard’s arm. A boot catches you in the ribs as you block the stairs.' '“我去叫人！”悉尼从看守腋下钻了过去。你堵在台阶上，肋下挨了一脚。'>>
+<</if>><<gpain>>
+<br><br><<lanLink ['Turn round', '转身'] 'Deadwood Reblooms Temple Kiln Red Mask'>><</lanLink>>
+
+:: Deadwood Reblooms Temple Kiln Red Mask
+<<lanSwitch 'The keeper ties a red fox mask behind your head. The guests begin to sing. Your jaw moves with theirs.' '领祷人在你脑后系紧朱纹狐面。席间响起歌声。你的下巴跟着他们一齐开合。'>>
+<br><br>
+<<if $Temple.captivity.incense gte 30 or $Temple.captivity.lucidity lte 35>>
+  <<lanSwitch 'You try to shake your head. The mask nods. The guests applaud.' '你拼命摇头，脸上的面具却点了点头。席间响起掌声。'>><br><br>
+<</if>>
+<<lanSwitch 'An eye opens in the split stone. Beyond it you can see the lights of the town. A bus is pulling away from the orphanage.' '裂开的石头里睁开一只眼睛。隔着那只眼，你看见了镇上的灯。公交车刚驶离孤儿院。'>>
+<br><br>
+<<if $Temple.captivity.lucidity gte 70 and maplebirch.get('Temple').captivity.warded>>
+  <<lanLink ['Finish the original prayer', '念完原来的祷文'] 'Deadwood Reblooms Temple Kiln Answered'>>
+    <<set _cell to $Temple.captivity, _cell.mask to 3, _cell.stage to 3>><<grace -15>><<trauma 60>><<set $auriga_scar += 1>>
+  <</lanLink>><br>
+<</if>>
+<<lanLink ['Look into the eye', '望进那只眼睛'] 'Deadwood Reblooms Temple Kiln New Voice'>>
+  <<set $Temple.captivity.mask to 3, $Temple.captivity.stage to 3>>
+<</lanLink>>
+
+:: Deadwood Reblooms Temple Kiln Answered
+<<lanSwitch 'You manage the last word. The eye closes on the blade. The stone splits down the middle, taking the altar cloth and the knife with it.' '你念完了最后一个字。那只眼睛合上了，夹住刀锋。石台从中间裂开，祭布和刀一起掉了进去。'>>
+<br><br>
+<<lanSwitch 'Someone drags you clear by the ankles. <span class="red">You can still feel the cut.</span>' '有人抓着你的脚踝把你拖到一旁。<span class="red">刀口还在疼。</span>'>><<gtrauma>>
+<br><br>
+<<lanLink ['Open your eyes', '睁开眼'] 'Deadwood Reblooms Temple Kiln Outside'>>
+  <<run maplebirch.get('Temple').captivity.finish('cultResistance')>>
+<</lanLink>>
+
+:: Deadwood Reblooms Temple Kiln New Voice
+<<language>>
+  <<option 'EN'>>
+    The bus goes on without you. Outside the gates somebody is asking the driver if you got on at the last stop.<br><br>
+    You try to shout. Your mouth is full of ash. The keeper writes your number beside the words “Next voice”. Far below, in a room with a wooden door, somebody hears you say, “Let me in.”<br><br>
+    The keeper dips the pen again. “Who’s the next lucky one?”
+  <<option 'CN'>>
+    车开走了。有人追到孤儿院门口，问司机上一站有没有见你上车。<br><br>
+    你想喊，嘴里全是灰。领祷人在“下一位领唱”后面填上了你的编号。底下很远的地方，隔着扇木门，有人听见你说“让我进去”。<br><br>
+    领祷人又蘸了蘸墨水。“看看下一位幸运儿是谁。”
+<</language>>
+<br><br>
+<span class="red"><<lanSwitch 'You can load a save or live with the wound.' '你可以读档，也可以带着伤口活下去。'>></span>
+<br><br>
+<<lanLink ['Wake up in the rubble', '在碎石堆里醒来'] 'Deadwood Reblooms Temple Kiln Wreckage'>>
+  <<set $auriga_scar += 2>><<trauma 300>><<stress 100>><<awareness 50>><<purity -100>><<world_corruption 'hard' 2>>
+  <<run maplebirch.get('Temple').captivity.finish('cultFinalSacrifice')>>
+<</lanLink>>
+
+:: Deadwood Reblooms Temple Kiln Wreckage
+<<lanSwitch 'A rescue worker cuts the ties behind your head. There’s no mask left. You can feel the shape of it when you run your fingers over your face.' '救援人员剪断你脑后的带子。面具早就碎了。你伸手一摸，还能摸到那张脸的轮廓。'>>
+<br><br>
+<<lanSwitch '<span class="red">The wound has deepened.</span>' '<span class="red">伤口更深了。</span>'>><<gtrauma>><<gawareness>>
+<br><br><<lanLink ['Let them carry you out', '让他们抬你出去'] 'Deadwood Reblooms Temple Kiln Outside'>><</lanLink>>

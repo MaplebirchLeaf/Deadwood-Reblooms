@@ -13,3 +13,107 @@
     <</if>>
   <</silently>>
 <</widget>>
+
+<!-- 原版两个意志检定每回合只进行一次。人形战才有敌方性奋结算。 -->
+<<widget 'deadwood-reblooms-temple-cult-check'>>
+  <<willpowerpain>><<willpowerOrgasm>>
+  <<set _cultFallen to $possessed or $stress gte $stressmax or ($pain gte 100 and $willpowerpain is 0) or $orgasmdown gte 1
+    or ($enemytype is 'man' and ($finish is 1 or maplebirch.combat.climax))>>
+<</widget>>
+
+<!-- 只解开本场的绳索。原版 unbind 会毁掉手持物、拘束衣和脚镣。 -->
+<<widget 'deadwood-reblooms-temple-cult-release'>>
+  <<if !$worn.upper.type.includes('binding') and pcAreArmsBound('any')>><<arm_unbind>><</if>>
+  <<if !$worn.feet.type.includes('shackle') and $feetuse is 'bound'>><<leg_unbind>><</if>>
+  <<if $head is 'bound'>><<set $head to 0>><</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-temple-cult-recover'>>
+  <<if $possessed>><<endWraith>><</if>>
+  <<set $pain to Math.min($pain, 80), $stress to Math.min($stress, $stressmax - 200)>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-temple-ritual-interrupt'>>
+  <<lanLink ['Continue', '继续']>>
+    <<deadwood-reblooms-temple-ritual-finish 'withdrawn'>>
+    <<deadwood-reblooms-passage-after-action $passage `typeof $nextPassageCheck is 'string' ? $nextPassageCheck : 'Lake Shore'`>>
+  <</lanLink>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-temple-ritual-finish'>>
+  <<set $_case to $Temple.duties.case>>
+  <<if !$combat or $_case?.id isnot 'ritual' or $_case.stage isnot 'combat' or $statFreeze or $replayScene or $frozenValues>><<exit>><</if>>
+  <<deadwood-reblooms-temple-den-priority>>
+  <<deadwood-reblooms-temple-cult-release>>
+  <<if _args[0] is 'withdrawn' or _denForced>>
+    <<set $_case.stage to 'report', $_case.result to 'withdrawn'>>
+    <<if $_case.clues.includes('rescued')>><<run $_case.clues.pushUnique('evacuated')>><</if>>
+  <<else>>
+    <<run $_case.clues.pushUnique(_args[0])>>
+    <<set $_case.stage to 'field'>>
+  <</if>>
+  <<capture $eventforced>><<clotheson>><<endcombat>><</capture>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-temple-field-defeat'>>
+  <<set $_origin to _args[0], $_case to $Temple.duties.case, $_escort to $_case.clues.includes('help') ? 'monk' : null>>
+  <<set $_companion to null, $_alerted to Boolean($Temple.duties.reports.ritual?.honest)>>
+  <<for $_name range ['Robin', 'Sydney']>>
+    <<deadwood-reblooms-temple-field-guest-check $_name 0>>
+    <<if !_field_guest_departed>><<continue>><</if>>
+    <<set $_ally to maplebirch.combat.companions.get(C.npc[$_name])>>
+    <<if !_field_guest_free or ($enemytype is 'man' and !$_ally?.active and $_ally?.health isnot 0)>>
+      <<set $_alerted to true>>
+    <<elseif _args[1] or $_ally?.stun or $_ally?.health is 0>>
+      <<if $_companion>><<set $_alerted to true>><<else>><<set $_companion to $_name>><</if>>
+    <<elseif !$_escort>>
+      <<set $_escort to $_name>>
+    <</if>>
+  <</for>>
+  <<if $_origin is 'ritual' and $_case.clues.includes('rescued') and !$_case.clues.includes('evacuated')>>
+    <<lanSwitch 'The worker catches the freed captive by the hand and pulls them clear of the coils.' '工人抓住获救者的手，赶在触手缠上来前把人拉了出去。'>><br><br>
+  <</if>>
+  <<if $_escort>>
+    <<switch $_escort>>
+      <<case 'monk'>>
+        <<lanSwitch 'The old monk cracks his whip. “Pull!” The rope cuts into your ribs as the worker hauls you clear.' '老修士一甩鞭子。“拉！”工人拼命收绳，把你拖了出去。绳子勒得你肋骨生疼。'>>
+      <<case 'Robin'>>
+        <<lanSwitch '“Help! Over here!” Robin gets under your arm. Your legs give out. By the time the worker reaches you, Robin is dragging you backwards.' '“快来人啊！在这儿！”罗宾架起你的胳膊。你双腿一软，罗宾只好倒退着把你往外拖，直到工人赶来搭手。'>>
+      <<case 'Sydney'>>
+        <<lanSwitch 'Sydney catches you as you fall. “Grab the other arm!” Between them, Sydney and the worker drag you clear.' '悉尼一把扶住你，冲工人喊道：“抓住另一只胳膊！”两人合力把你拖了出去。'>>
+    <</switch>>
+    <<if $_companion>> <<lanSwitch 'The worker doubles back for your friend.' '工人又折回去救出了你的同伴。'>><</if>><br><br>
+    <<lanSwitch 'It hurts to breathe. You black out on the way to hospital.' '你每喘一口气胸口都疼。去医院的路上，你昏了过去。'>><br><br>
+    <<lanLink ['Wake up (2:00)', '醒来 (2:00)']>>
+      <<deadwood-reblooms-temple-ritual-finish 'withdrawn'>>
+      <<pain 5>><<trauma 40>><<grace -5>>
+      <<deadwood-reblooms-temple-cult-recover>><<pass 120>>
+      <<deadwood-reblooms-passage-after-action $passage 'Hospital Bed'>>
+    <</lanLink>><<gpain>><<gggtrauma>><<llgrace>>
+  <<else>>
+    <<if $_origin is 'kiln'>>
+      <<lanSwitch 'The rope goes slack. A masked figure steps over you, knife in hand.' '绳子一松。一个戴面具的人从你身上跨过去，手里还握着刀。'>>
+    <<elseif $enemytype is 'tentacles'>>
+      <<lanSwitch 'You fall. The chanting starts up again. A masked figure steps out from behind the stone.' '你摔倒在地。祷声又响了起来。一个戴着面具的人从石台后走了出来。'>>
+    <<else>>
+      <<lanSwitch 'Your knees buckle. Black robes close in around you.' '你双膝一软，几个黑袍人围了上来。'>>
+    <</if>>
+    <<if $_companion>>
+      <<if $_alerted and $_case.clues.includesAll('party:Robin', 'party:Sydney')>>
+        <<lanSwitch 'One of your friends slips away through the trees.' '一个同伴趁乱跑进了树林。'>>
+      <</if>>
+      <<if $_companion is 'Robin'>>
+        <<lanSwitch '“Let go!” Robin kicks out. Someone pins <<nnpc_him "Robin">> down beside you.' '“松手！”罗宾一脚踢了过去，随即被人按倒在你身旁。'>>
+      <<else>>
+        <<lanSwitch 'Sydney reaches for you. A boot comes down on <<nnpc_his "Sydney">> wrist. “Tie this one up too.”' '悉尼伸手来拉你，被人一脚踩住手腕。“这个也绑了。”'>>
+      <</if>>
+    <</if>><br><br>
+    <<capture $_origin $_companion $_alerted>>
+      <<lanLink ['Pass out', '昏过去']>>
+        <<deadwood-reblooms-temple-ritual-finish 'withdrawn'>>
+        <<deadwood-reblooms-temple-cult-recover>>
+        <<deadwood-reblooms-cult-capture $_origin $_companion $_alerted>>
+      <</lanLink>>
+    <</capture>>
+  <</if>>
+<</widget>>

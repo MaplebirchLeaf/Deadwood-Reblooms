@@ -38,7 +38,7 @@
     <<run $_case.clues.pushUnique('den-incense')>>
     <<lanSwitch 'A fistful of incense hits the coals. You taste blood.' '一把熏香撒进炭火里。你嘴里泛起一股血腥味。'>>
     <<if maplebirch.get('Temple').virgo.sealed>>
-      <span class='gold'><<lanSwitch 'The seal over your heart grows warm. The taste fades.' '心口的圣印微微发热。血腥味散了。'>></span>
+      <span class='gold'><<lanSwitch 'The seal over your heart grows warm. The taste fades.' '心口的圣印热了起来。血腥味散了。'>></span>
     <<elseif _denWill or $purity gte 800 or $_case.clues.includes('den-altar-disrupted')>>
       <span class='green'><<lanSwitch 'You hold your breath until the smoke clears.' '你屏住呼吸，等浓烟散去。'>></span>
     <<else>>
@@ -113,7 +113,7 @@
   <<set _denAir to Math.min(26, 9 + ($_case.prepared ? 4 : 0) + ($_case.clues.includes('help') ? 10 : 0)
     + (_denRobin ? 8 : 0) + (_denSydney ? 8 : 0) + (_denStrong ? 6 : 0) + (_denWill ? 6 : 0)) - $turnCount>>
   <<if _denAir lte 0>>
-    <span class='red'><<lanSwitch 'You can’t draw breath. Someone tugs hard on the rope.' '你喘不上气了。有人猛地拽了一下绳子。'>></span><br><br>
+    <span class='red'><<lanSwitch 'You can’t draw breath.' '你喘不上气了。'>></span><br><br>
   <<elseif $turnCount is 1 or _denAir lte 3>>
     <span @class="_denAir lte 3 ? 'red' : 'lblue'"><<lanSwitch 'The smoke is getting thicker.' '烟越来越浓。'>> <<print lanSwitch('Turns left: ', '剩余回合：') + _denAir>></span><br><br>
   <</if>>
@@ -122,7 +122,7 @@
 <<widget 'deadwood-reblooms-temple-den-turn'>>
   <<deadwood-reblooms-temple-den-priority>>
   <<if _denTickBlocked>>
-    <<deadwood-reblooms-temple-den-interrupt>><<exit>>
+    <<deadwood-reblooms-temple-ritual-interrupt>><<exit>>
   <</if>>
   <<set _denCase to $Temple.duties.case, _denHuman to $enemytype is 'man'>>
   <<if _denCase?.id isnot 'ritual' or _denCase.stage isnot 'combat' or !$combat or (!_denHuman and $enemytype isnot 'tentacles')>>
@@ -157,7 +157,7 @@
     <<set _denRobin to maplebirch.combat.companions.get(C.npc.Robin), _denSydney to maplebirch.combat.companions.get(C.npc.Sydney)>>
     <<set _denRobin to _denRobin?.active and !_denRobin.stun, _denSydney to _denSydney?.active and !_denSydney.stun>>
     <<set _denWon to $enemyhealth lte 0>>
-    <<if !_denWon and maplebirch.combat.climax>><<set _combatend to 1>><</if>>
+    <<if !_denWon and ($finish is 1 or maplebirch.combat.climax)>><<set _combatend to 1>><</if>>
     <!-- 领祷和反诵占用回合，仍在场的看守照常出手。 -->
     <<set _denChanting to $enemyno is 1 and $NPCList[0].stance isnot 'defeated' and ($turnCount % 3 is 2 or (_denSydney and $turnCount % 3 is 0))>>
     <<if !_denWon and !_combatend and !_denChanting and !($turnCount is 1 and _denCase.clues.includes('den-ambush'))>><<man>><</if>>
@@ -167,56 +167,37 @@
     <<set _denWon to _templeTentacleOutcome is 'resolved'>>
   <</if>>
   <<deadwood-reblooms-temple-den-priority>>
-  <<if !_denForced and !_denWon and !_combatend>><<deadwood-reblooms-temple-den-smoke>><</if>>
+  <<set _denChoked to false>>
+  <<if !_denForced and !_denWon and !_combatend>>
+    <<deadwood-reblooms-temple-den-smoke>>
+    <<set _denChoked to _denAir lte 0>>
+  <</if>>
   <<if _denHuman>><<stateman>><</if>>
   <<if _denTickBlocked>>
-    <<deadwood-reblooms-temple-den-interrupt>>
-  <<elseif $possessed or $stress gte $stressmax or ($pain gte 100 and $willpowerpain is 0) or (!_denWon and (_combatend or _denAir lte 0))>>
-    <<set _denCase.result to 'withdrawn'>>
-    <<getouticon>><<lanLink ['Fall back', '撤退'] 'Deadwood Reblooms Temple Cult Den Extraction'>><</lanLink>>
+    <<deadwood-reblooms-temple-ritual-interrupt>>
+    <<exit>>
+  <</if>>
+  <<deadwood-reblooms-temple-cult-check>>
+  <<if _cultFallen or _denChoked or (!_denWon and _combatend)>>
+    <<deadwood-reblooms-temple-field-defeat 'kiln' _denChoked>>
   <<elseif _denWon>>
     <<if _denAltar>>
       <<icon 'temple/ritual-burner.png'>><<lanLink ['Smother the coals with ash', '用灰盖灭炭火'] 'Deadwood Reblooms Temple Cult Den Release'>>
-        <<deadwood-reblooms-temple-den-finish 'den-tentacles-cleared'>>
+        <<deadwood-reblooms-temple-ritual-finish 'den-tentacles-cleared'>>
       <</lanLink>>
     <<else>>
       <<templeicon 'altar'>><<lanLink ['Approach the altar', '走近祭坛'] 'Deadwood Reblooms Temple Cult Den Inner'>>
-        <<deadwood-reblooms-temple-den-finish 'den-humans-cleared'>>
+        <<deadwood-reblooms-temple-ritual-finish 'den-humans-cleared'>>
       <</lanLink>>
     <</if>>
   <<else>>
     <<deadwood-reblooms-temple-den-retreat-link>>
     <<if _denHuman>><<actionsman>><<else>><<actionstentacles>><</if>>
     <span id='next'><<lanLink ['Next', '继续']>>
-      <<if $nextPassage>><<deadwood-reblooms-temple-den-finish 'withdrawn'>><</if>>
+      <<if $nextPassage>><<deadwood-reblooms-temple-ritual-finish 'withdrawn'>><</if>>
       <<deadwood-reblooms-passage-after-action $passage>>
     <</lanLink>></span><<nexttext>>
   <</if>>
-<</widget>>
-
-<<widget 'deadwood-reblooms-temple-den-interrupt'>>
-  <<lanLink ['Continue', '继续']>>
-    <<deadwood-reblooms-temple-den-finish 'withdrawn'>>
-    <<deadwood-reblooms-passage-after-action $passage `typeof $nextPassageCheck is 'string' ? $nextPassageCheck : 'Lake Shore'`>>
-  <</lanLink>>
-<</widget>>
-
-<<widget 'deadwood-reblooms-temple-den-finish'>>
-  <<set $_case to $Temple.duties.case>>
-  <<if !$combat or $_case?.id isnot 'ritual' or $_case.stage isnot 'combat' or $statFreeze or $replayScene or $frozenValues>><<exit>><</if>>
-  <<deadwood-reblooms-temple-den-priority>>
-  <<if _args[0] is 'withdrawn' or _denForced>>
-    <<set $_case.stage to 'report', $_case.result to 'withdrawn'>>
-    <<companions-leave `C.npc.Robin` `C.npc.Sydney`>>
-    <!-- 只松开临时绳缚。原版 unbind 会毁掉手持物、拘束衣和脚镣。 -->
-    <<if !$worn.upper.type.includes('binding') and pcAreArmsBound('any')>><<arm_unbind>><</if>>
-    <<if !$worn.feet.type.includes('shackle') and $feetuse is 'bound'>><<leg_unbind>><</if>>
-    <<if $head is 'bound'>><<set $head to 0>><</if>>
-  <<else>>
-    <<run $_case.clues.pushUnique(_args[0])>>
-    <<set $_case.stage to 'field'>>
-  <</if>>
-  <<capture $eventforced>><<clotheson>><<endcombat>><</capture>>
 <</widget>>
 
 :: Deadwood Reblooms Temple Cult Den Fight

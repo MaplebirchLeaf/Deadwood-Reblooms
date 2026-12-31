@@ -23,7 +23,7 @@
   <<set $_minutes to currentSkillValue('athletics') gte 500 or _denRobin or $Temple.duties.case.clues.includes('route') ? 1 : 3>>
   <<capture $_minutes>>
     <<getouticon>><<lanLink `['Retreat (0:0' + $_minutes + ')', '撤退 (0:0' + $_minutes + ')']` 'Deadwood Reblooms Temple Cult Den Extraction'>>
-      <<pass $_minutes>><<deadwood-reblooms-temple-den-finish 'withdrawn'>>
+      <<pass $_minutes>><<deadwood-reblooms-temple-ritual-finish 'withdrawn'>>
     <</lanLink>><br>
   <</capture>>
 <</widget>>
@@ -59,10 +59,18 @@
   石灰窑下层的入口钉了木板。透过木板的缝隙，你看见有人攥着栅栏。两个戴面具的人盯着来路，谁都没回头去看后门。
   <br><br>风一吹，后门晃了晃，合页吱呀一响。
 <</language>><br><br>
-<<if currentSkillValue('skulduggery') gte 500 or $Temple.duties.case.prepared>>
+<<set _mist to maplebirch.get('Temple').unrest>>
+<<if _mist>>
+  <<lanSwitch 'Mist seeps out between the boards. Both guards turn at the sound of a child coughing behind them.' '白雾从木板缝里漫出来。背后传来一声小孩的咳嗽，两个看守一齐回了头。'>>
+  <<if _mist is 2>>
+    <span class="wraith"><<lanSwitch '“And who keeps watch behind you?”' '“汝身后，何人守之？”'>></span>
+  <</if>><br><br>
+<</if>>
+<<if _mist or currentSkillValue('skulduggery') gte 500 or $Temple.duties.case.prepared>>
   <<sneakicon>><<deadwood-reblooms-temple-duty-action `['Ambush the guards (0:10)', '伏击看守 (0:10)']` 10 'Deadwood Reblooms Temple Cult Den Fight'>>
+    <<if _mist is 2>><<stress 6>><</if>>
     <<deadwood-reblooms-temple-den-start 'ambush'>>
-  <</deadwood-reblooms-temple-duty-action>><br>
+  <</deadwood-reblooms-temple-duty-action>><<if _mist is 2>><<gstress>><</if>><br>
 <</if>>
 <<icon 'temple/break-door.png'>><<deadwood-reblooms-temple-duty-action `['Shoulder the door open (0:01)', '撞开后门 (0:01)']` 1 'Deadwood Reblooms Temple Cult Den Fight'>>
   <<deadwood-reblooms-temple-den-start>>
@@ -109,9 +117,8 @@
 
 :: Deadwood Reblooms Temple Cult Den Extraction
 <<deadwood-reblooms-temple-den-priority>>
-<<if _denTickBlocked>><<deadwood-reblooms-temple-den-interrupt>><<exit>><</if>>
+<<if _denTickBlocked>><<deadwood-reblooms-temple-ritual-interrupt>><<exit>><</if>>
 <<if $Temple.duties.case?.id is 'ritual' and $Temple.duties.case.result is 'withdrawn'>>
-  <<deadwood-reblooms-temple-den-finish 'withdrawn'>>
   <<language>><<option 'EN'>>
     The worker hauls you out by the rope and drops the bar across the door. “Bloody hell. Take a breath.” Someone starts pounding on the other side.
   <<option 'CN'>>

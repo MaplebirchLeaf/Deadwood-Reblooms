@@ -1,0 +1,89 @@
+:: Deadwood Reblooms Temple Kiln Reunion Widgets [widget]
+
+<<widget 'deadwood-reblooms-cult-reunion'>>
+  <<set $_missing to $Temple.captivity, $_who to _args[0]>>
+  <<if !$_missing.outcome or $_missing.outcome is 'cultInterrupted' or $_missing.seen.includes($_who)
+    or $combat or $replayScene or $frozenValues or $statFreeze>><<exit>><</if>>
+  <<if ['Avery','Remy','Harper'].includes($_who) and $_missing.origin isnot 'night_raven' and $_missing.outcome isnot 'cultFreight'>><<exit>><</if>>
+  <<if $_who is 'notice' and $_missing.stage lt 2 and $_missing.days lt 2>><<exit>><</if>>
+  <<if $_who is 'Jordan'>>
+    <<if $_missing.seal>><<investigateicon>><<elseif $_missing.records>><<icon 'temple/holding-ledger.png'>><<else>><<socialiseicon>><</if>>
+    <<lanLink `$_missing.seal ? ['Show Jordan the clay seal', '把封泥交给约旦'] : $_missing.records ? ['Tell Jordan the names you remember', '把记下的名字告诉约旦'] : ['Tell Jordan about the kiln', '告诉约旦窑里的事']` 'Deadwood Reblooms Temple Kiln Witness'>>
+      <<set _evidence to $Temple.captivity, _file to $Temple.duties.case>>
+      <<run _evidence.seen.pushUnique('Jordan')>>
+      <<if _evidence.outcome is 'cultDeception'>><<npcincr Jordan love -2>><</if>>
+      <<if _file?.id is 'ritual' and (_evidence.records or _evidence.seal)>>
+        <<set _file.prepared to true>>
+        <<run _file.clues.pushUnique('route','marks')>>
+        <<if _file.clues.includes('den-lead')>><<run _file.clues.pushUnique('den-found')>><</if>>
+      <</if>>
+      <<endevent>>
+    <</lanLink>><br>
+    <<exit>>
+  <</if>>
+  <<run $_missing.seen.pushUnique($_who)>>
+  <<switch $_who>>
+    <<case 'notice'>>
+      <<lanSwitch 'Your photograph is still on the railings outside the orphanage. Someone has written “FOUND” across the bottom. The phone number has been torn off.' '孤儿院外的栏杆上还贴着你的照片。下面有人添了“已找到”三个字，电话号码那一截被撕走了。'>>
+    <<case 'Robin'>>
+      <<if C.npc.Robin.trauma gte 60>>
+        <<lanSwitch 'Robin takes your hand and starts crying. It takes a while before <<nnpc_he "Robin">> can speak. “I thought they’d taken you away for good.”' '罗宾拉住你的手就哭了，过了好一阵才说出话来。“我还以为他们再也不会放你回来了。”'>>
+      <<else>>
+        <<lanSwitch '“I tried the hospital. They wouldn’t tell me anything.” Robin throws both arms around you.' '“我去医院问过，他们什么都不肯说。”罗宾张开双臂抱住了你。'>>
+      <</if>>
+    <<case 'Sydney'>>
+      <<run statusCheck('Sydney')>>
+      <<if _sydneyStatus.includes('corrupt')>>
+        <<lanSwitch '“Did they make you say the last line?” Sydney listens. “That’s the part Jordan crossed out in my copy.”' '“他们让你念最后一句了？”悉尼听完说，“我那本上，这句让约旦划掉了。”'>>
+      <<else>>
+        <<lanSwitch '“Does it hurt where the mask was?” Sydney asks. “May I say a prayer for you?”' '“戴面具的地方还疼吗？”悉尼问，“我能替你祷告吗？”'>>
+      <</if>>
+    <<case 'Avery'>>
+      <<lanSwitch '“I heard you found your own way home.” Avery lowers <<nnpc_his "Avery">> voice. “I do hope you didn’t have to give anyone directions.”' '“听说你自己找到了回家的路。”艾弗里压低声音，“没给别人也指条路吧？”'>>
+    <<case 'Remy'>>
+      <<lanSwitch '“Next time,” Remy tells you, “I’ll see to the loading myself.”' '“下回装车，”雷米看着你，“我亲自来。”'>>
+    <<case 'Harper'>>
+      <<lanSwitch '“Do you still hear the bell?” Harper asks, before you’ve said a word about the kiln.' '你还没提起窑里的事，哈珀就问，“现在还能听见钟声吗？”'>>
+  <</switch>>
+  <br><br>
+<</widget>>
+
+:: Deadwood Reblooms Temple Kiln Witness
+<<set $location to 'temple', $outside to 0>><<effects>>
+<<set _cell to $Temple.captivity>>
+<<if _cell.outcome is 'cultFinalSacrifice'>>
+  <<lanSwitch 'Jordan starts to touch the outline of the mask on your face. You flinch. “I’m sorry.” <<nnpc_He "Jordan">> draws back. “Where does it hurt?” You put a hand over your heart.' '约旦伸手想碰你脸上那圈面具的印子。你往后一躲，<<nnpc_he "Jordan">>赶紧收回手。“抱歉。哪儿疼？”你捂住了心口。'>>
+<<elseif _cell.outcome is 'cultResistance'>>
+  <<lanSwitch 'You tell Jordan how the stone split as you finished the prayer. “And the knife?” You touch your chest. “It still hurts.”' '你告诉约旦，念完祷文的那一刻，石台就裂开了。“那把刀呢？”你摸了摸心口。“这儿还疼。”'>>
+<<else>>
+  <<lanSwitch '“Sit down. Let me see.” Jordan checks the marks on your face.' '“坐下，让我看看。”约旦查看你脸上的勒痕。'>>
+<</if>>
+<<if _cell.outcome isnot 'cultFarm' and _cell.outcome isnot 'cultHospital'>> <<lanSwitch '“Did anyone else get out?”' '“还有人逃出来吗？”'>><</if>>
+<br><br>
+<<if _cell.outcome is 'cultFarm'>>
+  <<lanSwitch '“Remy’s farm?” Jordan asks you to describe the lorry. “Did you see anyone else from the kiln there?”' '“雷米的农场？”约旦让你说说那辆货车的样子。“你从农场逃出来之前，还见过窑里的人吗？”'>><br><br>
+<<elseif _cell.outcome is 'cultHospital' and _cell.companion>>
+  <<lanSwitch '“The hospital rang back. They found your friend at the kiln. You can see <<nnpc_him _cell.companion>> when you’re ready.”' '“医院回过电话了。他们在窑里找到了你的同伴。等你好些了，就去看看<<nnpc_he _cell.companion>>吧。”'>><br><br>
+<</if>>
+<<if _cell.incense gte 30>>
+  <<lanSwitch 'The smell of incense turns your stomach. Jordan takes the censer outside. “How often did they burn it?”' '香味一飘过来，你胃里就一阵翻腾。约旦把香炉端到了外面。“他们一天点几回？”'>><br><br>
+<</if>>
+<<if _cell.outcome is 'cultDeception'>>
+  <<lanSwitch '“You heard the porter calling for help and left them there?” Jordan sends two monks to the gate. “Find out who took the cart. Make sure they got home.”' '“搬运工都喊救命了，你就这么把人丢下了？”约旦赶紧叫来两名修士。“去门房问问，谁推车去取的货。看看人回家了没有。”'>><<llove 'Jordan'>><br><br>
+<</if>>
+<<if _cell.records>>
+  <<lanSwitch 'Jordan recognises one of the names and calls a monk over. “We sent someone to that house yesterday. Go back with the old monk. Ask the neighbours this time.”' '约旦认出其中一个名字，叫来一位修士。“这家昨天才去过。跟老修士再跑一趟，这回问问街坊。”'>><br><br>
+<</if>>
+<<if _cell.seal>>
+  <<lanSwitch 'Jordan compares the clay with the seal from the cloister. “See that split along the rim? Ours leaves a whole circle. Check every crate before it comes in.”' '约旦取来回廊的印章，和你带回来的封泥比了比。“瞧见边上那道裂口了吗？咱们盖出来是整整一圈。往后箱子进门前，得一只只查。”'>><br><br>
+<<elseif !_cell.records and _cell.outcome isnot 'cultDeception'>>
+  <<lanSwitch 'Jordan repeats the directions to an old monk. “Take the long way round. I want to know where the carts go.”' '约旦把路线复述给老修士听。“绕远路走。查清楚那些车都开去哪里。”'>><br><br>
+<</if>>
+<<if _cell.spear or maplebirch.get('Temple').virgo.spear.hand>>
+  <<if maplebirch.get('Temple').virgo.spear.missing>>
+    <<lanSwitch '“You left the spear there?” Jordan looks towards the cloister. “Come with me. We’ll see what’s in the vault.”' '“矛还留在那儿？”约旦看向回廊。“跟我来，去库房看看。”'>>
+  <<else>>
+    <<lanSwitch '“And the spear?” You show Jordan. “Good. Keep it close.”' '“矛呢？”你给约旦看了看。“好。往后带在身边。”'>>
+  <</if>><br><br>
+<</if>>
+<<templeicon>><<lanLink ['Return to the temple', '回到神殿'] 'Temple'>><</lanLink>>

@@ -67,8 +67,9 @@
   <<set _field_invited to !_field_outing_expired and _field_case.clues.includes('party:' + _field_name)>>
   <<if !_field_invited and !_field_guest_free>><<exit>><</if>>
   <<capture _field_case _field_name _field_meeting _field_source _field_invited>>
+    <<set _meetingSpot to _field_case.id is 'ritual' ? ['at the lake', '湖岸'] : ['at the docks', '码头']>>
     <<socialiseicon>>
-    <<lanLink `[_field_invited ? 'Cancel invitation: ' + maplebirch.auto(_field_name) : 'Invite ' + maplebirch.auto(_field_name) + ' on the assignment', _field_invited ? '取消对' + maplebirch.auto(_field_name) + '的邀请' : '邀' + maplebirch.auto(_field_name) + '同行']`>>
+    <<lanLink `[_field_invited ? 'Cancel invitation: ' + _field_name : 'Ask ' + _field_name + ' to meet you ' + _meetingSpot[0], _field_invited ? '取消对' + maplebirch.auto(_field_name) + '的邀请' : '约' + maplebirch.auto(_field_name) + '在' + _meetingSpot[1] + '碰面']`>>
       <<deadwood-reblooms-temple-duty-check>><<deadwood-reblooms-temple-field-guest-check _field_name `_field_meeting ? 0 : 30`>>
       <<if _dutySafe and $Temple.duties.case is _field_case and _field_case.stage is 'field'
           and $passage is _field_source and maplebirch.passage.title is _field_source
@@ -84,15 +85,10 @@
       <<deadwood-reblooms-passage-after-action _field_source>>
     <</lanLink>>
   <</capture>>
-  <<if _field_invited>> <span class='teal'><<lanSwitch ' · Invited' ' · 已邀请'>></span><</if>><br>
+  <br>
 <</widget>>
 
 <<widget 'deadwood-reblooms-temple-field-roster'>>
-  <<deadwood-reblooms-temple-duty-check>>
-  <<set _roster_case to $Temple?.duties?.case>>
-  <<if !_dutySafe or !['crate', 'ritual'].includes(_roster_case?.id) or _roster_case.stage isnot 'field'
-      or (_roster_case.clues.includes('departed') and !_field_outing_expired)>><<exit>><</if>>
-  <i class='lblue'><<lanSwitch `_roster_case.id is 'ritual' ? ['If you invite someone, arrange to meet at the shore.', '邀人同行时，约在湖岸见面。'] : ['If you invite someone, arrange to meet at the docks.', '邀人同行时，约在码头见面。']`>></i><br>
   <<deadwood-reblooms-temple-field-invite 'Robin'>>
   <<deadwood-reblooms-temple-field-invite 'Sydney'>>
 <</widget>>
@@ -104,14 +100,14 @@
 <</widget>>
 
 <<widget 'deadwood-reblooms-temple-field-company'>>
-  <<if $Temple.duties.case.id is 'echo'>><<exit>><</if>>
+  <<if $Temple.duties.case.id is 'echo' or $Temple.duties.case.clues.includes('rescued')>><<exit>><</if>>
   <br><br>
   <<if $Temple.duties.case.id is 'roots'>>
     <<language>>
       <<option 'EN'>>
         The monk catches your sleeve before you step onto the wet stone. "Here. Keep your weight on this side." A root unfolds from the wall, feeling towards the light. The monk draws a whip. "I'll keep the ones by the stairs off you. When you strike, leave yourself room to pull back."
       <<option 'CN'>>
-        你正要踏上湿石头，修士拉住了你的袖子。“这里。重心放在这一边。”一截根须从墙上舒展开，探向灯光。修士抽出长鞭。“台阶旁的交给我。出手时，给自己留些收回来的地方。”
+        你正要踏上湿石头，修士拉住了你的袖子。“这里。重心放在这一边。”一截根须从墙上舒展开，探向灯光。修士抽出长鞭。“台阶旁的交给我。动手的时候，记得给自己留条退路。”
     <</language>>
   <<else>>
     <<language>>

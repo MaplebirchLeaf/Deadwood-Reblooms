@@ -1,0 +1,106 @@
+:: Deadwood Reblooms Temple Kiln Flight
+<<deadwood-reblooms-cult-place>>
+<<if !_cell.companion>>
+  <<lanSwitch 'You wait until you can no longer hear the guards. You’re alone.' '你等到听不见看守的脚步声才探出头。四下无人。'>>
+  <br><br>
+  <<lanLink ['Leave the kiln behind', '离开石灰窑'] 'Deadwood Reblooms Temple Kiln Outside'>>
+    <<run _cult.finish(_cell.route)>>
+  <</lanLink>>
+<<else>>
+  <<if _cell.route is 'cultRescue'>>
+    <<lanSwitch 'The search party has someone else on the end of the rope. The guards are coming up the path.' '搜救的人又拉上来一个人。看守正沿着小路追过来。'>>
+  <<elseif _cell.route is 'cultFreight'>>
+    <<lanSwitch 'The second lorry stops. Someone in a sack hood drops from the tailgate. The driver gets out to look.' '第二辆车停了下来。一个套着麻布头罩的人从车尾跳下。司机下了车。'>>
+  <<else>>
+    <<lanSwitch 'Behind you, someone else has made a run for it in the confusion. A guard blows a whistle.' '身后还有个人趁乱逃了出来。看守吹响了哨子。'>>
+  <</if>>
+  <br><br>
+  <<if _cell.plea is 'betrayed'>>
+    <<if _cell.companion is 'Robin'>>
+      <<lanSwitch 'Robin stumbles. You reach out. <span class="red">Robin scrambles away from you.</span>' '罗宾脚下一绊。你伸手去扶，<span class="red">罗宾却往旁边躲开了。</span>'>>
+    <<else>>
+      <<lanSwitch 'Sydney limps past you. <span class="red">“Don’t touch me.”</span>' '悉尼一瘸一拐地从你身边走过。<span class="red">“别碰我。”</span>'>>
+    <</if>>
+  <<elseif _cell.companion is 'Robin'>>
+    <<lanSwitch 'Robin stumbles. “Wait!”' '罗宾脚下一绊。“等等我！”'>>
+  <<else>>
+    <<lanSwitch 'Sydney waves you on, limping badly.' '悉尼一瘸一拐，还在挥手让你快走。'>>
+  <</if>>
+  <<if !_cult.canHelp and _cell.plea isnot 'betrayed'>>
+    <span class="red"><<lanSwitch 'Your companion can barely stand.' '同伴连站都站不稳。'>></span>
+  <</if>>
+  <br><br>
+  <<if _cult.canHelp>>
+    <<lanLink ['Run together', '拉着同伴一起跑'] 'Deadwood Reblooms Temple Kiln Together'>>
+      <<set _cell.parting to 'together'>><<tiredness 12>>
+    <</lanLink>><<gtiredness>><br>
+  <</if>>
+  <<lanLink ['Give your companion a head start', '引开看守，让同伴先走'] 'Deadwood Reblooms Temple Kiln Decoy'>>
+    <<set _cell.parting to 'first'>><<pain 10>><<tiredness 25>><<trauma 10>>
+  <</lanLink>><<gpain>><<gtiredness>><br>
+  <<lanLink ['Leave alone', '独自逃走'] 'Deadwood Reblooms Temple Kiln Alone'>>
+    <<set _cell.parting to 'left'>><<trauma 35>>
+  <</lanLink>><<gtrauma>>
+<</if>>
+
+:: Deadwood Reblooms Temple Kiln Together
+<<if $Temple.captivity.companion is 'Robin'>>
+  <<lanSwitch 'You pull Robin up. Further on, when you stumble, Robin catches you before you hit the ground.' '你把罗宾扶起来。又跑了一段，换你脚下一软。还没摔下去，罗宾已经架住了你。'>>
+<<else>>
+  <<lanSwitch 'Sydney leans on you. “The bell,” <<nnpc_he "Sydney">> pants. “That one’s ours. Go that way.”' '悉尼靠在你肩上，喘着气说，“听见钟声了吗？那是咱们神殿的。往那边走。”'>>
+<</if>>
+<br><br><<include 'Deadwood Reblooms Temple Kiln Last Mile'>>
+
+:: Deadwood Reblooms Temple Kiln Decoy
+<<lanSwitch 'You double back and kick a stone down the slope. The guards give chase. A stick catches you across the shoulders before you lose them.' '你折回去，踢了块石头下坡。看守追了过来。你背上挨了一棍，好在总算甩掉了他们。'>><<gpain>>
+<br><br><<include 'Deadwood Reblooms Temple Kiln Last Mile'>>
+
+:: Deadwood Reblooms Temple Kiln Alone
+<<lanSwitch 'You hear the whistle again. From the first house you reach, you call for help and give directions. It takes two attempts to make yourself understood.' '哨子又响了。你跑到第一户人家，借电话叫人去救。你说了两遍，对方才听清该往哪儿走。'>><<gtrauma>>
+<br><br><<include 'Deadwood Reblooms Temple Kiln Last Mile'>>
+
+:: Deadwood Reblooms Temple Kiln Last Mile
+<<lanLink `$Temple.captivity.parting is 'left' or $Temple.captivity.route is 'cultRescue' ? ['Catch your breath', '喘口气'] : ['Look for help', '找人求助']` 'Deadwood Reblooms Temple Kiln Outside'>>
+  <<run maplebirch.get('Temple').captivity.finish($Temple.captivity.route)>>
+<</lanLink>>
+
+:: Deadwood Reblooms Temple Kiln Outside
+<<set _cell to $Temple.captivity>>
+<<switch _cell.outcome>>
+  <<case 'cultRescue' 'cultFinalSacrifice' 'cultResistance'>>
+    <<lanSwitch 'You hear the doors of an ambulance slam shut. The medic asks you what day it is.' '救护车的后门砰地关上了。急救员问你今天几号。'>>
+  <<case 'cultFreight'>>
+    <<lanSwitch 'You follow the road out onto the moor. The lorry is a speck on the horizon.' '你沿着公路走上荒原。远处的货车只剩一个小点。'>>
+  <<case 'cultDig' 'cultTransfer'>>
+    <<lanSwitch 'You find a trail between the trees. The ground is soft with pine needles.' '林间有条小路。松针铺在脚下，踩上去软绵绵的。'>>
+  <<default>>
+    <<lanSwitch 'The first familiar sight is the jetty. A boat knocks against a post.' '你先认出了湖边的栈桥。一条船正随波撞着桥桩。'>>
+<</switch>>
+<<if _cell.incense gte 30>>
+  <br><br><<lanSwitch 'Somewhere a bell rings. You start to give your number and have to stop for breath.' '远处响了一声钟。你脱口报出半截编号，停下来喘了口气。'>>
+<</if>>
+<<if _cell.days gt 0>>
+  <br><br><<lanSwitch `'You were missing for ' + _cell.days + (_cell.days is 1 ? ' day.' : ' days.')` `'你失踪了' + _cell.days + '天。'`>>
+<</if>>
+<<if _cell.companion and _cell.parting isnot 'together'>>
+  <br><br>
+  <<if _cell.parting is 'first'>>
+    <<lanSwitch 'A familiar voice is already on the phone, telling someone where to find you.' '电话那头传来熟悉的声音，正急着告诉别人该去哪儿找你。'>>
+  <<else>>
+    <<lanSwitch 'Word comes back from the kiln. Your companion has been found alive.' '窑里传来了消息。他们找到了你的同伴，人还活着。'>>
+  <</if>>
+<</if>>
+<<if _cell.spear and maplebirch.get('Temple').virgo.spear.missing>>
+  <br><br><span class="blue"><<lanSwitch 'You can reclaim the spear of Virgo at the temple.' '可以回神殿补领维戈之矛。'>></span>
+<</if>>
+<br><br>
+<<switch _cell.outcome>>
+  <<case 'cultRescue' 'cultFinalSacrifice' 'cultResistance'>>
+    <<lanLink ['Close your eyes', '闭上眼睛'] 'Hospital Bed'>><<endevent>><</lanLink>>
+  <<case 'cultFreight'>>
+    <<mooricon>><<lanLink ['Cross the moor', '走上荒原'] 'Moor'>><<set $moor to 5, $moormove to 'normal'>><<endevent>><</lanLink>>
+  <<case 'cultDig' 'cultTransfer'>>
+    <<foresticon>><<lanLink ['Follow the trail', '沿小路走'] 'Forest'>><<set $forest to _cell.outcome is 'cultDig' ? 40 : 15>><<endevent>><</lanLink>>
+  <<default>>
+    <<lakeicon>><<lanLink ['Go to the shore', '走到湖岸'] 'Lake Shore'>><<endevent>><</lanLink>>
+<</switch>>
