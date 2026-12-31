@@ -10,6 +10,7 @@ export type Invitation = 'joined' | 'rekey' | 'resume' | 'full' | 'bed' | 'confl
 
 const minutes = home.resident_minutes;
 const housemates = ['Kylar', 'Sydney'];
+const students = ['Kylar', 'Robin', 'Sydney', 'Whitney'];
 type Action = keyof typeof minutes;
 
 export default class Residents {
@@ -24,7 +25,6 @@ export default class Residents {
   }
 
   public partner(name: string): boolean {
-    if (Debug.testing('RobinHome') && ['Robin', 'Adrian', 'Whitney'].includes(name)) return true;
     if (housemates.includes(name)) return window.isLoveInterest(name) && window.isPossibleLoveInterest(name);
     if (name === 'Adrian') return Debug.testing('Adrian') || (this.core.npc.memory('Adrian').has('romance') && window.isLoveInterest(name));
     if (name === 'Tsukihan' && (!this.core.get('MoreTransformations') || !V.MoreTransformations.shrine.home_invited)) return false;
@@ -94,7 +94,6 @@ export default class Residents {
     if (this.estate.isFrozen(id)) return [];
     return (occupants ?? this.town(id)).filter(profile => {
       if (!this.available(profile.id)) return false;
-      if (Debug.testing('RobinHome')) return true;
       if (profile.id === 'Robin' || profile.id === 'Kylar') return this.core.npc.Schedule.get(profile.id).location === 'deadwood_reblooms_home';
       if (profile.id === 'Whitney') return this.location('Whitney', 'flats') === 'deadwood_reblooms_home';
       if (profile.id === 'Wren') {
@@ -151,11 +150,11 @@ export default class Residents {
 
   public canDiscuss(name: string, id: string): boolean {
     if (!housemates.includes(name) || !this.available(name) || !V.kylar.stockholm || Invitations.conflict(housemates)) return false;
-    if (V.combat || V.possessed || V.eventforced || V.statFreeze || V.replayScene || V.frozenValues || V.nextPassage || V.nextPassageCheck) return false;
+    if (this.estate.life.interrupted) return false;
     const property = this.estate.config(id);
     if (!property || !this.allows(id, name) || property.resident_capacity < 2 || !property.rooms.guest || !this.estate.furniture.doubleBed(id)) return false;
     const members = this.members(id);
-    return members.length === 1 && housemates.includes(members[0]) && housemates.every(npc => this.partner(npc) && C.npc[npc].init === 1 && ['active', 'rescued'].includes(C.npc[npc].state));
+    return members.length > 0 && members.every(npc => housemates.includes(npc)) && housemates.every(npc => this.partner(npc) && C.npc[npc].state === 'active');
   }
 
   public agree(name: string, id: string): boolean {
@@ -238,9 +237,71 @@ export default class Residents {
     return destination;
   }
 
-  /** 同一晚跨过午夜仍算一次。只记当面看见谁跟玩家离开。 */
-  public get evening(): string {
-    return this.estate.current?.id + ':' + Math.floor((Time.date.timeStamp - 6 * 3600) / 86400);
+  /** 同一晚只对第一次私聊作出反应。图书馆的事只影响悉尼。 */
+  public jealousy(pair: string) {
+    const names = pair.split(':');
+    if (!names.includes('Kylar')) return;
+    const other = names.find(name => name !== 'Kylar')!;
+    const id = `${this.estate.current!.id}:${Time.days}:${pair}`;
+    const saw = (name: string) => this.core.npc.memory(name).recall('deadwood-reblooms:aside')?.id === id;
+    const kylarSaw = saw('Kylar');
+    const otherSaw = saw(other);
+    const tense = !kylarStatus('Calm') || (other === 'Sydney' && !!V.daily.kylar.libraryJealousy);
+    return { id, other, kylarSaw, otherSaw, tense, react: tense && !kylarSaw && !otherSaw };
+  }
+
+  public rememberDispute(home: string, pair: string): void {
+    const names = pair.split(':');
+    if (names.every(name => students.includes(name))) {
+      for (const name of names) this.core.npc.memory(name).record('deadwood-reblooms:dispute', pair, `${home}:${Time.days}`);
+    }
+  }
+
+  /** 同住双方都记得当晚的争执才接续。原版已给出的选项决定谁在场。 */
+  public atSchool() {
+    if (!Time.schoolDay || this.estate.life.interrupted || V.exposed > 0 || V.stress >= V.stressmax) return;
+    const mod = this.core.get('DeadwoodReblooms')!;
+    const maths = V.passage === 'Maths Lesson';
+    const library = V.passage === 'School Library';
+    if (maths) {
+      if (V.schoolstate !== 'second' || V.whitneymaths !== 'seat' || !mod.link('Maths Lesson Socialise')) return;
+    } else if (library) {
+      if (T.sydney_location !== 'library' || !mod.link('Library Rental Counter') || !mod.link('Kylar Library')) return;
+    } else {
+      if (V.passage !== 'Canteen' || V.schoolstate !== 'lunch' || V.daily.school.lunchEaten || !mod.link('Canteen Lunch')) return;
+      if (mod.link('Canteen Lunch Intervene') || mod.link('Canteen Robin Whitney') || mod.link('Canteen Lunch Robin CD 1')) return;
+    }
+
+    const day = Time.days - 1;
+    for (const [home, names] of Object.entries(V.Finance.real_estate.residents)) {
+      if (names.length !== 2 || !names.every(name => students.includes(name))) continue;
+      const pair = [...names].sort().join(':');
+      const id = `${home}:${day}`;
+      const memories = names.map(name => this.core.npc.memory(name));
+      const disputes = memories.map(memory => memory.recall('deadwood-reblooms:dispute'));
+      if (!disputes.every(dispute => dispute?.id === id && dispute.data === pair)) continue;
+      if (!this.allows(home) || this.members(home).length !== 2 || !names.every(name => this.available(name))) continue;
+      if (names.includes('Robin') && this.core.get('Romance')?.robin.schedule.temple()) continue;
+      if (library && pair !== 'Kylar:Sydney') continue;
+      if (!maths && !library && names.some(name => name !== 'Whitney' && !mod.link('Canteen Lunch ' + name))) continue;
+
+      const event = id + ':' + pair;
+      const whitney = names.includes('Whitney') && this.core.npc.memory('Whitney');
+      if (maths) {
+        if (!whitney || !whitney.record('deadwood-reblooms:maths', pair, event)) continue;
+      } else {
+        // 图书馆和食堂只续一次，两人都记得这次碰面。
+        if (memories.some(memory => memory.recall('deadwood-reblooms:lunch')?.id === event)) continue;
+        for (const memory of memories) memory.record('deadwood-reblooms:lunch', pair, event);
+      }
+      const message = !maths && whitney && whitney.recall('deadwood-reblooms:maths')?.id === event;
+      const apart = V.Finance.real_estate.life.days[`apart:${home}:${pair}`] === day;
+      const talked = memories.flatMap(memory => {
+        const aside = memory.recall('deadwood-reblooms:aside');
+        return aside?.id === event ? [aside.data] : [];
+      });
+      return { pair, maths, message, apart, talked };
+    }
   }
 
   public welcome(name: string): LocalizedText {

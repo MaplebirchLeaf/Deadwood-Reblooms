@@ -71,29 +71,25 @@ class Blackjack {
     return this.core.get('Finance')?.realEstate;
   }
 
-  public get homeOpponents() {
+  public get homeTable() {
     const estate = this.estate;
-    const property = estate?.current;
-    return property && V.location === 'deadwood_reblooms_home' && V.combat !== 1 && V.stress < V.stressmax && !V.nextPassage && !V.nextPassageCheck
-      ? estate.household.home.filter(profile => window.isLoveInterest(profile.id) && (profile.id !== 'Robin' || C.npc.Robin.trauma < 50))
-      : [];
+    if (!estate?.current || V.location !== 'deadwood_reblooms_home' || V.combat === 1 || V.stress >= V.stressmax || V.nextPassage || V.nextPassageCheck) return { names: [], pair: '' };
+    const { home, pair } = estate.household;
+    const names = home.map(profile => profile.id).filter(name => window.isLoveInterest(name) && (name !== 'Robin' || C.npc.Robin.trauma < 50));
+    return { names, pair: names.length === 2 && !estate.residents.refusal(names, estate.current.id) ? pair : '' };
   }
 
-  public get homeGroupAvailable(): boolean {
-    const opponents = this.homeOpponents;
-    return opponents.length === 2 && !this.estate!.residents.refusal(opponents.map(profile => profile.id));
+  private canPlayAtHome(companion: string | null, partner: string | null): boolean {
+    if (!companion) return false;
+    const { names, pair } = this.homeTable;
+    return partner ? pair === [companion, partner].sort().join(':') : names.includes(companion);
   }
 
   public get available(): boolean {
     if (V.combat === 1 || V.stress >= V.stressmax) return false;
     if (this.state.venue === 'arcade') return this.core.get('Finance')!.casino.arcadeAvailable;
     if (this.state.venue === 'casino') return this.core.get('Finance')!.casino.available;
-    const present = this.homeOpponents.map(profile => profile.id);
-    return (
-      this.estate?.current?.id === this.state.property &&
-      present.includes(this.state.companion ?? '') &&
-      (!this.state.partner || (present.includes(this.state.partner) && !this.estate!.residents.refusal([this.state.companion!, this.state.partner])))
-    );
+    return this.estate?.current?.id === this.state.property && this.canPlayAtHome(this.state.companion, this.state.partner);
   }
 
   public get playerScore(): number {
@@ -213,12 +209,7 @@ class Blackjack {
   }
 
   public prepare(venue: BlackjackState['venue'], companion: string | null = null, origin = 'Arcade', partner: string | null = null): boolean {
-    if (
-      venue === 'home' &&
-      (!this.homeOpponents.some(profile => profile.id === companion) ||
-        (partner && (partner === companion || !this.homeOpponents.some(profile => profile.id === partner) || this.estate!.residents.refusal([companion!, partner]))))
-    )
-      return false;
+    if (venue === 'home' && !this.canPlayAtHome(companion, partner)) return false;
     if (venue !== 'home') companion = partner = null;
     if (venue === 'arcade' && !this.core.get('Finance')!.casino.arcadeAvailable) return false;
     if (venue === 'casino' && !this.core.get('Finance')!.casino.available) return false;

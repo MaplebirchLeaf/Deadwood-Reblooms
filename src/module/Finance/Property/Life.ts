@@ -66,22 +66,14 @@ export default class PropertyLife {
     this.events = new DailyEvents(core);
   }
 
+  public get interrupted(): boolean {
+    return !!(V.combat || V.possessed || V.eventforced || V.statFreeze || V.replayScene || V.frozenValues || V.nextPassage || V.nextPassageCheck);
+  }
+
   // 居家相处不使用企业柜台的身份证与着装限制。
   public get available(): boolean {
     const property = this.estate.current;
-    return (
-      !!property &&
-      !V.replayScene &&
-      !V.statFreeze &&
-      !V.frozenValues &&
-      !V.combat &&
-      !V.possessed &&
-      !V.eventforced &&
-      !V.nextPassage &&
-      !V.nextPassageCheck &&
-      V.stress < V.stressmax &&
-      this.estate.managementFor(property.id).auction_day === null
-    );
+    return !!property && !this.interrupted && V.stress < V.stressmax && this.estate.managementFor(property.id).auction_day === null;
   }
 
   public get bathing() {

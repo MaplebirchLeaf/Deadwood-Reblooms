@@ -1,0 +1,94 @@
+:: Deadwood Reblooms Property Schoolmates [widget]
+<<widget 'deadwood-reblooms-housemates-preview'>>
+  <<set $_target to maplebirch.get('Finance').debug.schoolPreview>>
+  <<if $_target>>
+    <<capture $_target>>
+      <<if $_target is 'Maths Lesson'>><<mathicon>><<else>><<foodicon "eat">><</if>><<lanLink `$_target is 'Maths Lesson' ? ['Preview maths class', '预览数学课'] : ['Preview lunch', '预览午休']` $_target>>
+        <<run maplebirch.get('Finance').debug.previewSchool($_target)>>
+      <</lanLink>><br>
+    <</capture>>
+    <<if $_target is 'Canteen' and $Finance.real_estate.residents.danube.includes('Kylar') and $Finance.real_estate.residents.danube.includes('Sydney')>>
+      <<schoolicon "library">><<lanLink ['Preview the library', '预览图书馆'] 'School Library'>>
+        <<run maplebirch.get('Finance').debug.previewSchool('School Library')>>
+      <</lanLink>><br>
+    <</if>>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-housemates-school'>>
+  <<set $_last to maplebirch.get('Finance').realEstate.residents.atSchool()>>
+  <<if !$_last>><<exit>><</if>>
+  <<if !$_last.maths>><br><</if>>
+  <<if $_last.pair.includes('Sydney')>><<run statusCheck('Sydney')>><</if>>
+  <<switch $_last.pair>>
+    <<case 'Kylar:Sydney'>>
+      <<if $_last.apart>>
+        <<lanSwitch '“I heard you outside my door last night,” Sydney tells Kylar. “You could’ve knocked.”<br>“I did. I… I suppose you couldn’t hear me.”' '“昨晚我听见你在门外了，凯拉尔。你可以敲门呀。”<br>“我敲了。可、可能敲得太轻了。”'>>
+      <<elseif $_last.talked.length is 2>>
+        <<lanSwitch '“You can talk to us both at once, you know,” Sydney tells you.<br>“But then you answer everything,” Kylar mutters.' '“今天咱们三个一起聊吧。”悉尼提议。<br>“那我又插不上嘴了。”凯拉尔小声说。'>>
+      <<elseif $_last.talked.includes('Sydney') and _sydneyStatus.includes('corrupt')>>
+        <<lanSwitch '“I checked. I haven’t got any books out.” Kylar scowls at Sydney.<br>“Oh? I thought you couldn’t hear us through the door.”' '“我查过了。我借的书早就全还了。”凯拉尔瞪着悉尼。<br>“咦？隔着门你也听得见呀？”'>>
+      <<elseif $_last.talked.includes('Kylar') and !kylarStatus('Rage')>>
+        <<lanSwitch '“Sydney? D-do you mind if I knock tonight?”<br>“Of course you can. Just give me a chance to get to the door this time.”' '“悉尼，今晚我、我能去敲你的门吗？”<br>“当然能。你这回可得等我开门，上次我一开门，你就跑了。”'>>
+      <<elseif kylarStatus('Rage')>>
+        <<lanSwitch 'Kylar steps between you and Sydney. “You had all last night.”<br>“Kylar, you’re standing on my foot.”' '凯拉尔挤到你和悉尼中间。“昨晚还没聊够吗？”<br>“凯拉尔，你踩到我了。”'>>
+      <<else>>
+        <<lanSwitch '“Remember when I’d come round after school?” Sydney asks Kylar. “We used to play for hours.”<br>“There were only two of us then.”' '“还记得我放学去找你玩吗？”悉尼问凯拉尔。“咱俩一玩就能玩到天黑。”<br>“那时候就我们俩。”'>>
+      <</if>>
+    <<case 'Kylar:Robin'>>
+      <<if $_last.apart or C.npc.Robin.trauma gte 20>>
+        <<lanSwitch 'Robin starts to wave. Kylar follows your gaze and Robin’s hand drops.<br>“What?” Kylar asks. “I didn’t say anything.”' '罗宾刚要朝你招手，见凯拉尔也看了过去，又把手放下了。<br>“干吗看我？”凯拉尔问，“我今天什么都没说。”'>>
+      <<elseif $_last.talked.includes('Robin') or ($_last.talked.includes('Kylar') and !kylarStatus('Rage'))>>
+        <<lanSwitch '“Can you give us a hand at the weekend?” Robin asks Kylar.<br>“Us?” Kylar looks straight at you. “You’ll be there too?”' '“周末能来帮我们看摊吗？”罗宾问凯拉尔。<br>“我们？”凯拉尔马上转向你。“你也会去？”'>>
+      <<elseif C.npc.Robin.dom gte 80>>
+        <<lanSwitch '“You see each other every night. Can’t I have lunch?” Kylar asks Robin.<br>“You can ask. So can I.” Robin looks at you. “Fancy eating with me?”' '“你们每天晚上都能见面，午休还要跟我抢？”凯拉尔问罗宾。<br>“你能约，我也能约啊。”罗宾转向你。“一起吃午饭吗？”'>>
+      <<else>>
+        <<lanSwitch '“Just saying hello,” Robin says as Kylar looks up. “I’ll see you after school, all right?”' '凯拉尔一抬头，罗宾就停下了脚步。“我就来打个招呼。放学见，好吗？”'>>
+      <</if>>
+    <<case 'Robin:Sydney'>>
+      <<if $_last.talked.includes('Robin')>>
+        <<lanSwitch '“Did you get a chance to talk?” Sydney asks Robin.<br>“Yeah. Thanks for giving us a bit of time.” Robin looks up at you. “I slept a lot better.”' '“昨晚聊上了吗？”悉尼问罗宾。<br>“嗯，谢谢你让我们单独待了会儿。”罗宾抬头看着你。“昨晚我睡得好多了。”'>>
+      <<elseif $_last.apart>>
+        <<lanSwitch '“I didn’t mean to send you away last night,” Robin tells Sydney.<br>“I know. Do you want some company now?” Robin nods.' '“昨晚我没想赶你走。”罗宾跟悉尼解释。<br>“我知道。现在想找个人陪陪你吗？”罗宾点了点头。'>>
+      <<else>>
+        <<lanSwitch '“Sydney? Could I have a word with…” Robin glances at you.<br>“Go on. I’ll keep an eye on your lunch.”' '“悉尼，能不能让我跟……”罗宾看向你。<br>“去吧，午饭我帮你看着。”'>>
+      <</if>>
+    <<case 'Robin:Whitney'>>
+      <<if $_last.maths>>
+        <<if $_last.apart>>
+          <<lanSwitch '“So, do I have to eat in a separate room too?” Whitney asks. “Fuck that.”' '“怎么，吃个午饭也得跟罗宾分两间屋？”惠特尼骂道。“去他妈的。”'>>
+        <<elseif $_last.talked.includes('Robin')>>
+          <<lanSwitch '“You two done whispering about me?” Whitney asks. “Fucking ask me to my face next time.”' '“昨晚背着我说什么呢？”惠特尼凑了过来。“有屁当面放。”'>>
+        <<elseif C.npc.Robin.dom lt 80 or C.npc.Robin.trauma gte 20>>
+          <<lanSwitch '“Is Robin still standing in the doorway?” Whitney asks, grinning.' '“罗宾还在门口杵着呢？”惠特尼咧嘴一笑。'>>
+        <<else>>
+          <<lanSwitch '“Did you hear Robin laying down the law last night?” Whitney snorts. “Wait till lunch.”' '“昨晚罗宾挺有种啊。”惠特尼哼了一声。“午休走着瞧。”'>>
+        <</if>>
+      <<elseif C.npc.Robin.trauma gte 20>>
+        <<lanSwitch '“Is Whitney out there?” Robin asks you. “I’d like to finish my lunch today.”' '“惠特尼在外面吗？”罗宾问你。“今天我想把午饭吃完。”'>>
+      <<elseif $_last.message and C.npc.Robin.dom gte 80>>
+        <<lanSwitch '“Whitney told me to move.” Robin pulls out a chair for you. “I told <<nnpc_him "Whitney">> to find another seat.”' '“惠特尼刚才让我滚开。”罗宾替你拉开椅子。“我让<<nnpc_he "Whitney">>自己找别的座位去。”'>>
+      <<else>>
+        <<lanSwitch '“I was going to eat outside in case Whitney came over.” Robin makes room for you. “But I like it here.”' '“本来我想躲到外面吃，省得惠特尼又来找我麻烦。”罗宾给你让了点地方。“可我喜欢坐这儿。”'>>
+      <</if>>
+    <<case 'Kylar:Whitney'>>
+      <<if $_last.maths>>
+        <<lanSwitch 'Whitney rests an arm on your shoulders. “Think that freak can see us through the wall?”' '惠特尼又把胳膊搭上你的肩。“你猜那怪胎能不能隔着墙看见咱俩？”'>>
+      <<elseif $_last.message>>
+        <<lanSwitch '“Whitney asked if I could see through walls.” Kylar stares at your shoulder. “Did… did it happen again?”' '“惠特尼刚才问我会不会透视。”凯拉尔盯着你的肩膀。“上课的时候，又、又像昨晚那样了？”'>>
+      <<else>>
+        <<lanSwitch '“Whitney sits next to you in maths, right?” Kylar asks. “Does that happen every day?”' '“数学课上，惠特尼就坐在你旁边，对吧？”凯拉尔问。“每天都像昨晚那样吗？”'>>
+      <</if>>
+    <<case 'Sydney:Whitney'>>
+      <<if $_last.maths>>
+        <<lanSwitch 'Whitney drops a battered book on your desk. “Here. Give that to Sydney. Bloody thing was falling apart when I got it.”' '惠特尼把一本破书扔到你桌上。“喏，帮我还给悉尼。这破玩意儿借来的时候就快散架了。”'>>
+      <<elseif !$_last.message>>
+        <<lanSwitch '“Did Whitney leave that book at home?” Sydney asks. “Someone else wants to borrow it.”' '“惠特尼把那本书落在家里了吗？”悉尼问。“今天又有人来借了。”'>>
+      <<elseif _sydneyStatus.includes('corrupt')>>
+        <<lanSwitch 'Sydney flicks through the book you hand over. “Tell Whitney I’ll take the rest of it, too.”' '悉尼翻了翻你递来的书。“替我谢谢惠特尼。剩下那几页也一起还了吧。”'>>
+      <<else>>
+        <<lanSwitch '“Oh, good. Whitney remembered.” You hand Sydney the book. The cover comes off. “I’m going to need more glue.”' '“太好了，惠特尼还记得。”悉尼刚接过书，封面就掉了下来。“看来还得多拿点胶水。”'>>
+      <</if>>
+  <</switch>><br><br>
+  <<deadwood-reblooms-housemates-preview>>
+<</widget>>

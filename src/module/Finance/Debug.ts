@@ -10,6 +10,19 @@ const scenes = /^Deadwood Reblooms (?:Adrian|Financial Centre|Finance |Casino|Co
 
 const home = /^Deadwood Reblooms (?:Property |Finance Blackjack(?: Rules)?$)/;
 
+const households: Record<string, [string, string]> = {
+  'kylar-first': ['Kylar', 'Sydney'],
+  'sydney-first': ['Sydney', 'Kylar'],
+  'kylar-robin': ['Kylar', 'Robin'],
+  'robin-away': ['Robin', 'Kylar'],
+  'robin-whitney': ['Robin', 'Whitney'],
+  'kylar-whitney': ['Kylar', 'Whitney'],
+  'sydney-whitney': ['Sydney', 'Whitney'],
+  'robin-sydney': ['Robin', 'Sydney'],
+  'robin-adrian': ['Robin', 'Adrian'],
+  'whitney-adrian': ['Whitney', 'Adrian']
+};
+
 export default class FinanceDebug {
   public constructor(private readonly finance: Finance) {}
 
@@ -211,38 +224,103 @@ export default class FinanceDebug {
     return 'Deadwood Reblooms Property Home';
   }
 
+  private household(test: string): string {
+    const { core, realEstate } = this.finance;
+    const names = households[test];
+    Debug.isolate('Household', /^(?:Deadwood Reblooms (?:Property .*|Finance Blackjack(?: Rules)?)|Maths Lesson|Canteen|School Library)$/, undefined, names);
+    const day = Time.date.getNextWeekdayDate(4).midnight;
+    while (!Time.isSchoolDay(day)) day.addDays(7);
+    Debug.date(test === 'robin-away' ? day.addHours(20).addMinutes(50) : day.addMinutes(35));
+    core.SugarCube.Wikifier.wikifyEval(names.map(name => `<<initnpc '${name}'>>`).join('') + '<<endevent>>');
+    Debug.partners(...names);
+    Object.assign(V, { stress: 0, pain: 0, tiredness: 0, englishPlay: 'none' });
+    const romance = core.get('Romance');
+    if (romance) V.Romance = clone(romance.defaults.state);
+    for (const name of names) {
+      Object.assign(C.npc[name], { state: 'active', love: 75, lust: 0, rage: 0 });
+      const memory = core.npc.memory(name);
+      for (const key of ['aside', 'dispute', 'maths', 'lunch']) memory.delete(`deadwood-reblooms:${key}`);
+      if (name === 'Robin' || name === 'Sydney') memory.delete('deadwood-reblooms:kiln');
+    }
+    if (names.includes('Robin')) {
+      V.robin.romance = true;
+      V.robin.punishment.current = 'none';
+      V.robin.hurt.daysLeft = 0;
+      V.robin.reunion.whichToPlay = undefined;
+      V.robin.christmas.invitedPcToUnwrap = false;
+      delete V.robin.locationOverride;
+      if (test === 'robin-away') V.robin.locationOverride = { location: 'orphanage', during: [21] };
+      Object.assign(C.npc.Robin, { dom: 85, trauma: test === 'robin-sydney' ? 35 : 0 });
+    }
+    if (names.includes('Whitney')) {
+      V.whitneyromance = 1;
+      delete V.whitneyReunionScene;
+      if (V.pillory.tenant.special.name === 'Whitney') V.pillory.tenant.special.name = '';
+      if (V.daily.fishing?.fishingPier?.whitney) delete V.daily.fishing.fishingPier.whitney;
+    }
+    if (names.includes('Adrian')) {
+      V.Finance.adrian.last_offence = '';
+      core.npc.memory('Adrian').add('romance');
+    }
+    if (names.includes('Kylar')) {
+      V.kylar.romance = V.kylar.stockholm = true;
+      V.kylar.searchingForPc = V.kylar.stalking.inProgress = false;
+      V.badEndStats = V.badEndStats.filter((entry: { source: string }) => entry.source !== 'Kylar Abduction');
+      V.daily.kylar.libraryJealousy = false;
+      C.npc.Kylar.rage = test === 'kylar-robin' ? 70 : test === 'sydney-first' ? 10 : 36;
+      core.npc.memory('Kylar').delete('deadwood-reblooms:playmates');
+      if (test === 'kylar-first') Memories.Kylar.add('jealousOfSydney');
+      else Memories.Kylar.delete('jealousOfSydney');
+    }
+    if (names.includes('Sydney')) {
+      V.sydneyromance = 1;
+      V.daily.sydney.punish = 0;
+      if (test === 'sydney-first') V.sydneySeen.pushUnique('Kylar manor');
+      Object.assign(C.npc.Sydney, { purity: test === 'kylar-first' ? 0 : 80, corruption: test === 'kylar-first' ? 60 : 0 });
+    }
+    // 冲突组合只还原已经同住的场面，正常邀请仍按双方意愿处理。
+    const estate = (V.Finance.real_estate = structuredClone(defaults.real_estate));
+    estate.owned.danube = true;
+    estate.residents.danube = [...names];
+    if (names.includes('Kylar') && names.includes('Sydney')) realEstate.managementFor('danube').sharing = [...names];
+    estate.outings.offer_day = estate.life.daily_day = Math.floor(Time.days);
+    realEstate.visit('danube');
+    return 'Deadwood Reblooms Property Household';
+  }
+
+  public get schoolPreview(): string | undefined {
+    if (!Debug.testing('Household')) return;
+    if (V.passage === 'Maths Lesson') return 'Canteen';
+    const names = V.Finance.real_estate.residents.danube;
+    if (names.length === 2 && this.finance.core.npc.memory(names[0]).recall('deadwood-reblooms:dispute')?.id === 'danube:' + Time.days) {
+      return names.includes('Whitney') ? 'Maths Lesson' : 'Canteen';
+    }
+  }
+
+  public previewSchool(passage: string): void {
+    const date = Time.date.midnight;
+    if (V.passage !== 'Maths Lesson' && Time.hour >= 7) date.addDays(1);
+    Debug.date(date.addHours(passage === 'Maths Lesson' ? 10 : 12).addMinutes(5));
+    this.finance.core.SugarCube.Wikifier.wikifyEval('<<endevent>><<unbindtemp>><<upperwear "school shirt">><<lowerwear "school trousers">><<exposure>>');
+    Object.assign(V, { stress: 0, arousal: 0, whitneymaths: 'seat', rngOverride: 50 });
+    // 跳过初遇与重逢。图书馆预览从原版吃醋事件已结束的午休接起。
+    C.npc.Robin.init = 1;
+    V.robin.crossdressingStory.step = 0;
+    V.robin.reunion.whichToPlay = undefined;
+    delete V.robin.locationOverride;
+    V.daily.school.lunchEaten = 0;
+    if (passage === 'School Library') {
+      Time.setTime(12, 29);
+      V.daily.school.lunchEaten = 1;
+      V.sydneySeen.pushUnique('library');
+      V.daily.kylar.stalkingPcInLibrary = V.daily.kylar.libraryJealousy = true;
+    }
+  }
+
   public start(test: string): string | undefined {
     Debug.stop();
     if (test.startsWith('sluice-')) return this.sluice(test);
-    if (test === 'kylar-first' || test === 'sydney-first') {
-      Debug.isolate('Finance', home, undefined, ['Kylar', 'Sydney']);
-      const first = test === 'kylar-first';
-      const { core, realEstate } = this.finance;
-      const day = new DateTime(Time.year, 6, 12, 23, 33);
-      Debug.date(day.addDays((4 - day.weekDay + 7) % 7));
-      core.SugarCube.Wikifier.wikifyEval('<<initnpc Kylar>><<initnpc Sydney>><<endevent>>');
-      Object.assign(V, { sydneyromance: 1, stress: 0, englishPlay: 'none' });
-      Debug.partners('Kylar', 'Sydney');
-      V.kylar.romance = V.kylar.stockholm = true;
-      V.daily.kylar.libraryJealousy = false;
-      core.npc.memory('Kylar').delete('deadwood-reblooms:playmates');
-      V.kylar.searchingForPc = V.kylar.stalking.inProgress = false;
-      V.badEndStats = V.badEndStats.filter((entry: { source: string }) => entry.source !== 'Kylar Abduction');
-      V.daily.sydney.punish = 0;
-      Object.assign(C.npc.Kylar, { state: 'active', love: 72, rage: first ? 36 : 10 });
-      Object.assign(C.npc.Sydney, { state: 'active', love: 75, purity: first ? 0 : 80, corruption: first ? 60 : 0, lust: 0 });
-      for (const name of ['Kylar', 'Sydney']) core.npc.memory(name).delete('deadwood-reblooms:aside');
-      if (first) Memories.Kylar.add('jealousOfSydney');
-      else Memories.Kylar.delete('jealousOfSydney');
-      if (core.get('Romance')) V.Romance.sydney.estate.kylar_talk = first ? '' : 'ask';
-      const estate = (V.Finance.real_estate = structuredClone(defaults.real_estate));
-      estate.owned.danube = true;
-      estate.residents.danube = first ? ['Kylar', 'Sydney'] : ['Sydney', 'Kylar'];
-      realEstate.managementFor('danube').sharing = [...estate.residents.danube];
-      estate.outings.offer_day = Math.floor(Time.days);
-      realEstate.visit('danube');
-      return 'Deadwood Reblooms Property Home';
-    }
+    if (Object.hasOwn(households, test)) return this.household(test);
     if (test === 'kylar-home') {
       Debug.isolate('Finance', home);
       Time.setTime(21, 0);

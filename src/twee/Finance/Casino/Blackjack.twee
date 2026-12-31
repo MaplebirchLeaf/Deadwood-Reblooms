@@ -1,22 +1,21 @@
 :: Deadwood Reblooms Finance Blackjack Widgets [widget]
 <<widget 'deadwood-reblooms-blackjack-home-entry'>>
-  <<set _home_opponents to maplebirch.get('Finance').casino.blackjack.homeOpponents>>
-  <<if _home_opponents.length>>
+  <<set _home_table to maplebirch.get('Finance').casino.blackjack.homeTable>>
+  <<if _home_table.names.length>>
     <<set _blackjack_return to _args[0]>>
-    <<for _resident range _home_opponents>>
+    <<for _resident range _home_table.names>>
       <<capture _resident _blackjack_return>>
-        <<icon 'casino/blackjack.png'>><<lanLink `['Play blackjack with ' + _resident.id, '和' + maplebirch.auto(_resident.id) + '玩二十一点']`>>
-          <<if maplebirch.get('Finance').casino.blackjack.prepare('home', _resident.id, _blackjack_return)>>
+        <<icon 'casino/blackjack.png'>><<lanLink `['Play blackjack with ' + _resident, '和' + maplebirch.auto(_resident) + '玩二十一点']`>>
+          <<if maplebirch.get('Finance').casino.blackjack.prepare('home', _resident, _blackjack_return)>>
             <<goto 'Deadwood Reblooms Finance Blackjack'>>
           <</if>>
         <</lanLink>><br>
       <</capture>>
     <</for>>
-    <<if maplebirch.get('Finance').casino.blackjack.homeGroupAvailable>>
-      <<set _blackjack_group to maplebirch.get('Finance').casino.blackjack.homeOpponents>>
-      <<capture _blackjack_group _blackjack_return>>
+    <<if _home_table.pair>>
+      <<capture _home_table _blackjack_return>>
         <<icon 'casino/blackjack.png'>><<lanLink ['Invite both lovers to play blackjack', '邀两位恋人玩二十一点']>>
-          <<if maplebirch.get('Finance').casino.blackjack.prepare('home', _blackjack_group[0].id, _blackjack_return, _blackjack_group[1].id)>>
+          <<if maplebirch.get('Finance').casino.blackjack.prepare('home', _home_table.names[0], _blackjack_return, _home_table.names[1])>>
             <<goto 'Deadwood Reblooms Finance Blackjack'>>
           <</if>>
         <</lanLink>><br>

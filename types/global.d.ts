@@ -113,6 +113,7 @@ declare global {
   function orphanagePlotsWatered(): boolean;
   function isInPark(name: string): boolean;
   function npcCanHunt(name: string): boolean;
+  function kylarStatus(...tags: ('Love' | 'Lust' | 'Calm' | 'Sus' | 'Rage' | 'MaxRage')[]): boolean;
   function isPregnancyEnding(): boolean;
   function numberOfEarSlime(ignoreHypnoticSilence?: boolean): number;
   function currentSkillValue(skill: string): number;

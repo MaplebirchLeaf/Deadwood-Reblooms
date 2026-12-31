@@ -216,15 +216,17 @@ class RealEstate {
     if (stays.length >= 3) this.core.get('DeadwoodReblooms')!.earn('Deadwood Reblooms Home Is Where You Hang Your Hat');
   }
 
-  public get household(): Record<'home' | 'bedroom' | 'guest' | 'common' | 'kitchen', ResidentProfile[]> {
+  public get household() {
     const property = this.current;
-    if (!property) return { home: [], bedroom: [], guest: [], common: [], kitchen: [] };
+    if (!property) return { apart: false, pair: '', home: [], bedroom: [], guest: [], common: [], kitchen: [] };
     const occupants = this.residents.town(property.id);
     const residents = this.residents.home(property.id, occupants);
     const bathing = residents.length ? this.life.atBath(residents)?.partner : undefined;
     const home = bathing ? residents.filter(profile => profile.id !== bathing) : residents;
+    const pair = home.length === 2 ? [home[0].id, home[1].id].sort().join(':') : '';
+    const apart = !!pair && this.apart(property.id, pair);
     // 同床后的对白读取 currentCompanion，清晨的房间分配仍按日程走。
-    const kitchen = Time.hour >= 5 && Time.hour < 7 ? home.filter(profile => ['Robin', 'Whitney', 'Sydney', 'Mason', 'Wren', 'Avery', 'Adrian'].includes(profile.id)) : [];
+    const kitchen = !apart && Time.hour >= 5 && Time.hour < 7 ? home.filter(profile => ['Robin', 'Whitney', 'Sydney', 'Mason', 'Wren', 'Avery', 'Adrian'].includes(profile.id)) : [];
     const remaining = home.filter(profile => !kitchen.includes(profile));
     const meeting = V.Finance.real_estate.meeting_resident;
     // 选中的同住者离开后保持主卧空置，不把客房里的另一人自动换进来。
@@ -232,9 +234,27 @@ class RealEstate {
     if (meeting) resident = remaining.find(profile => profile.id === meeting);
     else if (Time.hour !== 23 && occupants.length < 2) resident = remaining[0];
     const others = remaining.filter(profile => profile !== resident);
-    const useGuestRoom = property.rooms.guest && Time.hour !== 23;
+    const useGuestRoom = property.rooms.guest && (apart || Time.hour !== 23);
     const guest = useGuestRoom ? others.slice(-1) : [];
-    return { home, bedroom: resident ? [resident] : [], guest, common: others.filter(profile => !guest.includes(profile)), kitchen };
+    return { apart, pair: apart ? '' : pair, home, bedroom: resident ? [resident] : [], guest, common: others.filter(profile => !guest.includes(profile)), kitchen };
+  }
+
+  private apart(id: PropertyId, pair: string): boolean {
+    return V.Finance.real_estate.life.days[`apart:${id}:${pair}`] === Time.days;
+  }
+
+  public canGather(id: PropertyId, pair: string, minutes = 0): boolean {
+    if (!pair || !this.life.available || this.current?.id !== id) return false;
+    const group = this.household;
+    return group.pair === pair && (!minutes || group.home.every(profile => this.life.free(profile.id, minutes)));
+  }
+
+  public separate(id: PropertyId, pair: string): void {
+    if (!this.canGather(id, pair)) return;
+    const estate = V.Finance.real_estate;
+    estate.life.days[`apart:${id}:${pair}`] = Time.days;
+    estate.meeting_resident = null;
+    estate.pair_request = null;
   }
 
   public meetResident(name: string, id: PropertyId): boolean {
@@ -275,8 +295,9 @@ class RealEstate {
   public pairEligible(names: readonly string[], place: IntimacyPlace = 'bedroom'): boolean {
     const pair = [...names].sort();
     if (pair.length !== 2 || pair[0] === pair[1]) return false;
-    if (pair.join(':') !== 'Robin:Sydney' || this.residents.refusal(pair, this.current?.id)) return false;
-    return pair.every(name => this.canIntimate(name, this.current?.id, place));
+    const id = this.current?.id;
+    if (!id || pair.join(':') !== 'Robin:Sydney' || this.residents.refusal(pair, id) || C.npc.Robin.trauma >= 20 || this.apart(id, 'Robin:Sydney')) return false;
+    return pair.every(name => this.canIntimate(name, id, place));
   }
 
   /** 泳池、浴室与放映室能否作为本次亲密地点：泳池还要求已扩建且水可用，浴室按房产既有房间判断，放映室要求已扩建。 */

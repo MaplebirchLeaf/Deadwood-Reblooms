@@ -1,23 +1,54 @@
 :: Deadwood Reblooms Property Household
-<<set _estate to maplebirch.get('Finance').realEstate, _property to _estate.current, _housemates to _estate.household.home>>
-<<if _housemates.length isnot 2>>
-  <<language>>
-    <<option 'EN'>>
-      You miss your chance to catch them together.
-    <<option 'CN'>>
-      你没能碰上两人都在的时候。
-  <</language>><br><br>
+<<set _estate to maplebirch.get('Finance').realEstate, _property to _estate.current>>
+<<if _property>><<run _estate.enter()>><<effects>><</if>>
+<<if $nextPassage or $nextPassageCheck>>
+  <span id='next'><<lanLink ['Continue', '继续'] 'Deadwood Reblooms Property Home'>><</lanLink>></span><<nexttext>><<exit>>
+<</if>>
+<<set _group to _estate.household, _pair to _group.pair, _housemates to _group.home>>
+<<if !_pair or !_estate.life.available>>
+  <<lanSwitch 'You miss your chance to catch them together.' '你没能碰上两人都在的时候。'>><br><br>
 <<else>>
-  <<run _estate.enter()>><<effects>>
-  <<if $nextPassage or $nextPassageCheck>>
-    <span id='next'><<lanLink ['Continue', '继续'] 'Deadwood Reblooms Property Home'>><</lanLink>></span><<nexttext>><<exit>>
+  <<set _pair_ids to _pair.split(':'), _conflict to _estate.residents.refusal(_pair_ids, _property.id)>>
+  <<set _jealousy to _estate.residents.jealousy(_pair)>>
+  <<set _uneasy to _pair_ids.includes('Robin') and C.npc.Robin.trauma gte 20>>
+  <<if _conflict or _uneasy or _jealousy?.tense or _pair is 'Sydney:Whitney'>>
+    <<run _estate.residents.rememberDispute(_property.id, _pair)>>
   <</if>>
-  <<set _pair_ids to _housemates.map(profile => profile.id).sort()>>
-  <<set _pair to _pair_ids.join(':'), _conflict to _estate.residents.refusal(_pair_ids, _property.id)>>
   <<if _pair is 'Kylar:Sydney'>>
-    <<deadwood-reblooms-housemates _housemates[0].id _estate.residents.evening>><br><br>
+    <<deadwood-reblooms-housemates _housemates[0].id _jealousy _conflict>><br><br>
   <<elseif _conflict>>
     <<switch _pair>>
+      <<case 'Kylar:Robin'>>
+        <<if _jealousy.kylarSaw and _jealousy.otherSaw>>
+          <<lanSwitch '“We’ve both had a chance to talk,” Robin says. “Can we get some sleep?”<br>Kylar glances at you. “In which room?”' '“咱俩都聊过了，能睡觉了吗？”罗宾问。<br>凯拉尔看着你。“睡哪间？”'>>
+        <<elseif _jealousy.kylarSaw>>
+          <<lanSwitch '“You said twenty minutes.” Kylar looks at Robin. “I counted.”<br>“I know. You knocked four times.”' '“你说就聊二十分钟。”凯拉尔盯着罗宾。“我数着呢。”<br>“我知道。你都敲了四回门了。”'>>
+        <<elseif _jealousy.otherSaw>>
+          <<lanSwitch '“Can I finish what I was saying?” Robin asks.<br>“I thought you’d gone to bed,” Kylar mutters.' '“我能把刚才的话说完吗？”罗宾问。<br>“我还以为你睡了。”凯拉尔嘟囔道。'>>
+        <<else>>
+          <<lanSwitch '“You get to see each other every day. You even grew up together.” Kylar grips your arm. “Can’t I have one night?”' '“你们天天都能见面，从小就住在一起。”凯拉尔抓紧你的胳膊。“就陪我一晚也不行吗？”'>><br>
+          <<if _uneasy>>
+            <<lanSwitch 'Robin takes a step back. “We can talk tomorrow.”' '罗宾往后退了一步。“那咱们明天再聊吧。”'>>
+          <<elseif C.npc.Robin.dom gte 80>>
+            <<lanSwitch '“Let go, Kylar. You haven’t even asked what we were talking about.”' '“凯拉尔，你先松手。你都没问我们刚才在聊什么。”'>>
+          <<else>>
+            <<lanSwitch '“I only came to say goodnight,” Robin says.' '“我就是来道个晚安。”罗宾说。'>>
+          <</if>>
+        <</if>><br>
+      <<case 'Avery:Robin'>>
+        <<if Memories.Robin.has('hitAveryWithBag')>>
+          <<lanSwitch '“No bag today?” Avery asks.<br>“It’s by the door,” Robin replies.' '“今天没带书包？”艾弗里问。<br>“放门边了。”罗宾答道。'>>
+        <<else>>
+          <<lanSwitch 'Avery glances at the door. “I thought we’d have the place to ourselves.”<br>“I live here too,” Robin says.' '艾弗里朝门口看了一眼。“我记得今晚说好了就咱们俩。”<br>“我也住这儿啊。”罗宾说。'>>
+        <</if>><br>
+      <<case 'Avery:Kylar'>>
+        <<lanSwitch '“Do you mind?” Avery asks, nodding at the door.<br>“Yes.” Kylar stays put.' '艾弗里朝门口示意。“能回避一下吗？”<br>“不能。”凯拉尔坐着没动。'>><br>
+      <<case 'Kylar:Wren'>>
+        <<lanSwitch '“I’ll play you for the seat,” Wren offers.<br>Kylar drags the chair right up against yours. “No.”' '“赌一把？谁赢了谁坐这儿。”伦恩提议。<br>“不赌。”凯拉尔把椅子拖到你旁边，紧挨着你坐下。'>><br>
+      <<case 'Mason:Whitney'>>
+        <<lanSwitch '“Shit. Do I need permission to sit down now?” Whitney asks.<br>“I’m off duty,” Mason says. “I’d like to keep it that way.”' '“操，坐下还得先打报告啊，老师？”惠特尼问。<br>“我下班了。”梅森说，“让我歇会儿吧。”'>><br>
+      <<case 'Avery:Whitney'>>
+        <<lanSwitch '“You can put that out,” Avery says.<br>Whitney blows smoke across the table. “You can fuck off.”' '“把烟掐了。”艾弗里说。<br>惠特尼隔着桌子吐出一口烟。“你他妈管得着吗？”'>><br>
       <<case 'Adrian:Robin'>>
         <<lanSwitch 'Robin starts to sit beside you. Adrian looks up. “Oh. Sorry,” Robin says, getting up again. “I thought you were on your own.”' '罗宾挨着你坐下。阿德里安一抬头，罗宾又站了起来。“啊，对不起。我还以为就你一个人。”'>><br>
       <<case 'Adrian:Sydney'>>
@@ -42,23 +73,57 @@
           <<lanSwitch 'Neither wants to talk with the other listening.' '谁也不愿当着另一个人的面开口。'>>
         <</if>><br>
     <</switch>><br>
-  <<elseif _pair_ids.includes('Robin') and C.npc.Robin.trauma gte 40>>
+  <<elseif _uneasy>>
     <<lanSwitch 'Robin starts to tell you about the day, then stops. “Could I tell you when it’s just us?”' '罗宾刚说了句“今天”，又停了下来。“能不能等只剩咱俩了再说？”'>><br><br>
   <<elseif _pair_ids.includes('Adrian')>>
     <<switch _pair>>
+      <<case 'Adrian:Avery'>>
+        <<lanSwitch '“I haven’t got all morning to spend at the bank,” Avery says.<br>“Then come at nine,” Adrian replies. “There’s a queue by ten.”' '“我可没工夫在银行耗一上午。”艾弗里说。<br>“那就九点来吧。”阿德里安说，“十点就得排队了。”'>>
+      <<case 'Adrian:Wren'>>
+        <<lanSwitch '“How much can I put in without anyone asking questions?” Wren asks.<br>“Too late,” Adrian says. “Now I want to know where you got it.”' '“存多少钱才没人问东问西？”伦恩问。<br>“晚了。”阿德里安说，“现在我就想知道你那钱是哪儿来的。”'>>
+      <<case 'Adrian:Mason'>>
+        <<lanSwitch '“How much is a swim before work?” Adrian asks.<br>“At the lake? Free, if you can stand the cold.”' '“上班前去游一趟得花多少钱？”阿德里安问。<br>“去湖里的话，能扛得住冷就免费。”梅森说。'>>
       <<case 'Adrian:Whitney'>>
         <<lanSwitch 'Whitney takes a cigarette out. Adrian taps the window. “Outside.” Whitney grins. “Coming?” Adrian gets up. “Give me a minute to get my coat.”' '惠特尼刚掏出烟，阿德里安就敲了敲窗玻璃。“外头抽。”惠特尼咧嘴一笑。“一起？”阿德里安站起身。“等我拿件外套。”'>>
-      <<default>>
-        <<lanSwitch 'Adrian tucks a yawn behind a hand. “Sorry. What did I miss?”' '阿德里安捂着嘴打了个哈欠。“抱歉，刚才说到哪儿了？”'>>
     <</switch>><br><br>
   <<else>>
     <<switch _pair>>
       <<case 'Kylar:Robin'>>
-        <<if C.npc.Kylar.rage gte 30>>
+        <<if _jealousy.kylarSaw and _jealousy.otherSaw>>
+          <<lanSwitch '“Could you do a sign for the stall?” Robin asks.<br>“I’ve already drawn a few,” Kylar admits. “Do you want to see?”' '“能帮我画个摊位招牌吗？”罗宾问。<br>“我、我画了几张了。”凯拉尔说，“你想看看吗？”'>>
+        <<elseif _jealousy.kylarSaw>>
+          <<lanSwitch '“D-did you say yes?” Kylar asks you.<br>“You can come too,” Robin offers.<br>“I w-was asking about the two of you.”' '“你、你答应了吗？”凯拉尔问你。<br>“你也可以一起来呀。”罗宾说。<br>“我、我问的是你们两个。”'>>
+        <<elseif _jealousy.otherSaw>>
+          <<lanSwitch '“I’ll save you both a drink,” Robin says.<br>“You remembered mine?” Kylar asks.' '“我给你们俩各留一杯吧。”罗宾说。<br>“还有我的？”凯拉尔问。'>>
+        <<elseif _jealousy.tense>>
           <<lanSwitch '“Can you help me out this weekend?” Robin asks you. “All weekend?” Kylar cuts in. “When do I get to see you?”' '“周末能来帮我个忙吗？”罗宾问你。“整个周末？”凯拉尔插了进来。“那我什么时候才能见到你？”'>>
         <<else>>
           <<lanSwitch '“I could use a hand at the stand,” Robin says. “You could both come.” Kylar looks at you. “Both?”' '“摊上正缺人手呢。”罗宾说，“要不你俩一起来？”凯拉尔看着你。“我也能去？”'>>
         <</if>><br><br>
+      <<case 'Kylar:Mason'>>
+        <<lanSwitch '“I could show you how to float,” Mason offers.<br>“With the whole class watching?”<br>“No. We can start at the shallow end before anyone else arrives.”' '“要不我教你怎么浮起来？”梅森问。<br>“当、当着全班的面？”<br>“咱们早点去浅水区，趁其他人还没来。”'>><br><br>
+      <<case 'Sydney:Whitney'>>
+        <<run statusCheck('Sydney')>>
+        <<lanSwitch '“You still charging me for that fucking book?” Whitney asks.' '“那本破书还他妈要我赔？”惠特尼问。'>><br>
+        <<if _sydneyStatus.includes('corrupt')>>
+          <<lanSwitch '“Just the pages you tore out. Or you can tell Sirris what you needed them for.”' '“就赔你撕掉的那几页。要不你跟西里斯说说，撕下来干什么用了？”'>>
+        <<else>>
+          <<lanSwitch '“Bring it back tomorrow. I can mend the spine.”' '“明天带回来吧。书脊裂了我能粘。”'>>
+        <</if>><br><br>
+      <<case 'Mason:Sydney'>>
+        <<lanSwitch '“You can borrow a book on swimming,” Sydney says.<br>“Just leave it in the changing room,” Mason adds. “Please.”' '“游泳的书，图书馆就能借。”悉尼说。<br>“看完了记得放在更衣室。”梅森补了一句，“千万别带下水。”'>><br><br>
+      <<case 'Sydney:Wren'>>
+        <<lanSwitch '“You’re a card short,” Sydney says.<br>Wren checks the pack. “How about a job?”' '“你这副牌少了一张。”悉尼说。<br>伦恩数了一遍。“有兴趣挣点外快吗？”'>><br><br>
+      <<case 'Mason:Wren'>>
+        <<lanSwitch '“How far could you swim in your boots?” Wren asks.<br>“I’d take them off.”<br>“You’ve got about three seconds.” Mason looks up. “Where are we swimming?”' '“穿着靴子能游多远？”伦恩问。<br>“我会先脱掉。”<br>“你大概有三秒钟。”梅森抬起头。“你要去哪儿游？”'>><br><br>
+      <<case 'Whitney:Wren'>>
+        <<lanSwitch '“You’re dealing off the bottom,” Whitney says.<br>“So were you.” Wren passes the pack to you.' '“你他妈从底下发牌。”惠特尼说。<br>“刚才你也这么干的。”伦恩把牌递给了你。'>><br><br>
+      <<case 'Avery:Wren'>>
+        <<lanSwitch '“How much for a game?” Wren asks.<br>Avery looks at the cards. “With a fresh pack? Name your price.”' '“玩多大的？”伦恩问。<br>艾弗里看了看那副牌。“换副新牌，随你开价。”'>><br><br>
+      <<case 'Avery:Sydney'>>
+        <<lanSwitch '“I get up at five,” Sydney says.<br>“Must we all get up with you?” Avery asks.' '“我早上五点就得起床。”悉尼说。<br>“全家都得陪你一起起？”艾弗里问。'>><br><br>
+      <<case 'Avery:Mason'>>
+        <<lanSwitch '“Do you give private lessons?” Avery asks.<br>“At the pool, yes.” Mason pauses. “Why? Did you have somewhere else in mind?”' '“你接私教吗？”艾弗里问。<br>“在游泳馆的话，可以。”梅森顿了顿。“怎么，你想去哪儿学？”'>><br><br>
       <<case 'Robin:Sydney'>>
         <<lanSwitch 'Robin asks if people really write in library books. “All the time,” Sydney says. “I know who’s going out with who before they do.”' '罗宾问真有人在图书馆的书上写字吗。“多得很。”悉尼说，“谁跟谁要好上了，我比他们自己知道得还早。”'>><br><br>
       <<case 'Mason:Robin'>>
@@ -66,11 +131,10 @@
       <<case 'Robin:Wren'>>
         <<lanSwitch 'Wren offers to show Robin a card trick. “Put your money away first,” Robin insists. Wren laughs. “You’ll do.”' '伦恩说要教罗宾变个纸牌戏法。“那你先把钱收起来。”罗宾坚持道。伦恩乐了。“行啊，还挺机灵。”'>><br><br>
     <</switch>>
-    <<capture _property _pair>>
+    <<capture _property _pair _pair_ids>>
       <<loveicon>><<linkreplace `lanSwitch('Invite both lovers to stay close', '邀请两位恋人一起亲近')`>>
         <div id='deadwood-reblooms-household-close'>
-          <<if maplebirch.get("Finance").realEstate.current?.id isnot _property.id
-            or maplebirch.get("Finance").realEstate.residents.home(_property.id).map(profile => profile.id).sort().join(':') isnot _pair>>
+          <<if !_estate.canGather(_property.id, _pair) or _estate.residents.refusal(_pair_ids, _property.id)>>
             <<language>>
               <<option 'EN'>>
                 One of them has already left. You put the invitation aside.
@@ -127,11 +191,7 @@
                   <</language>></i></span><br><br>
                   <<loveicon>><<lanLink ["Stay close for a while (0:20)", "一起依偎一会儿 (0:20)"]>>
                     <<replace '#deadwood-reblooms-household-close'>>
-                      <<if maplebirch.get("Finance").realEstate.current?.id isnot _property.id
-                        or maplebirch.get("Finance").realEstate.residents.home(_property.id).map(profile => profile.id).sort().join(':') isnot _pair
-                        or C.npc.Robin.trauma gte 20
-                        or !['Robin', 'Sydney'].every(name => maplebirch.get('Finance').realEstate.life.free(name, 20))
-                        or $nextPassage or $nextPassageCheck or $eventforced or $combat or $possessed or $replayScene or $statFreeze or $frozenValues>>
+                      <<if !_estate.canGather(_property.id, _pair, 20) or C.npc.Robin.trauma gte 20>>
                         <<language>>
                           <<option 'EN'>>
                             The moment has passed. You let everyone decide what to do next.
@@ -168,9 +228,7 @@
                           <<holdHands 'Robin' 'romantic'>>
                         <</if>>
                         <<pass 20>>
-                        <<if $nextPassage or $nextPassageCheck or $eventforced or $combat or $possessed or $replayScene or $statFreeze or $frozenValues
-                          or maplebirch.get('Finance').realEstate.current?.id isnot _property.id
-                          or maplebirch.get('Finance').realEstate.residents.home(_property.id).map(profile => profile.id).sort().join(':') isnot _pair>>
+                        <<if !_estate.canGather(_property.id, _pair) or C.npc.Robin.trauma gte 20>>
                           <<lanSwitch 'Your time together is interrupted.' '你们的相处被打断了。'>>
                         <<else>>
                           <<language>>
@@ -191,12 +249,15 @@
                     <</replace>>
                   <</lanLink>><br>
                   <!-- 罗宾与悉尼都答应留下来时，才允许把这次亲近推进到卧室场景。 -->
-                  <<if maplebirch.get("Finance").realEstate.pairEligible(_pair.split(':'), 'bedroom')>>
-                    <<capture _pair>>
-                      <<loveicon>><<lanLink ['Take both of them to the bedroom', '带两人一起进卧室'] 'Deadwood Reblooms Property Pair Intimacy'>>
-                        <<run maplebirch.get("Finance").realEstate.requestPair(_pair.split(':'), 'bedroom')>>
-                        <<set $sexstart to 1>>
-                      <</lanLink>><<promiscuityLabel 2>><<kissvirginitywarning>><<for _pair_name range _pair.split(':')>><<NPCVirginityWarning _pair_name 'kiss'>><</for>><br><br>
+                  <<if _estate.pairEligible(_pair_ids, 'bedroom')>>
+                    <<capture _pair_ids _property _pair>>
+                      <<loveicon>><<lanLink ['Take both of them to the bedroom', '带两人一起进卧室']>>
+                        <<if _estate.canGather(_property.id, _pair) and _estate.requestPair(_pair_ids, 'bedroom')>>
+                          <<set $sexstart to 1>><<goto 'Deadwood Reblooms Property Pair Intimacy'>>
+                        <<else>>
+                          <<deadwood-reblooms-passage-after-action 'Deadwood Reblooms Property Household' 'Deadwood Reblooms Property Home'>>
+                        <</if>>
+                      <</lanLink>><<promiscuityLabel 2>><<kissvirginitywarning>><<for _pair_name range _pair_ids>><<NPCVirginityWarning _pair_name 'kiss'>><</for>><br><br>
                     <</capture>>
                   <</if>>
                   <<getouticon>><<lanLink ["Leave it for tonight", "今晚先到这里"]>>
@@ -272,35 +333,32 @@
       <</linkreplace>><br>
     <</capture>>
   <</if>>
-  <<for _resident range _housemates>>
-    <<if !_estate.life.free(_resident.id, 20)>><<continue>><</if>>
+  <<set _can_talk to _estate.canGather(_property.id, _pair, 20)>>
+  <<for _resident range (_can_talk ? _housemates : [])>>
     <<set _suspicion to 0>>
-    <<if _pair is 'Kylar:Sydney' and _home_jealous>>
-      <<if _resident.id is 'Sydney' and C.npc.Kylar.rage lt 100>><<set _suspicion to 1>>
-      <<elseif _resident.id is 'Kylar' and C.npc.Kylar.rage gt 0>><<set _suspicion to -1>><</if>>
+    <<if _jealousy?.react and !(['Robin','Sydney'].includes(_resident.id) and maplebirch.get('Temple')?.captivity.reunion(_resident.id))>>
+      <<if _resident.id is 'Kylar'>><<set _suspicion to C.npc.Kylar.rage gt 0 ? -1 : 0>>
+      <<elseif C.npc.Kylar.rage lt 100>><<set _suspicion to 1>><</if>>
     <</if>>
-    <<capture _resident _property _pair _suspicion>>
-      <<socialiseicon>><<lanLink ['Talk privately with ' + _resident.id + ' (0:20)', '单独和' + (maplebirch.services.translator.get(_resident.id)?.CN ?? _resident.id) + '聊聊 (0:20)'] 'Deadwood Reblooms Property Evening Together'>>
-        <<if !$nextPassageCheck and !$eventforced and !$combat and !$possessed and !$replayScene and !$statFreeze and !$frozenValues
-          and maplebirch.get('Finance').realEstate.current?.id is _property.id
-          and maplebirch.get('Finance').realEstate.life.free(_resident.id, 20)
-          and maplebirch.get('Finance').realEstate.meetResident(_resident.id, _property.id)>>
-          <<if _pair is 'Kylar:Sydney' and _estate.household.home.length is 2>>
-            <<set _witness to _resident.id is 'Kylar' ? 'Sydney' : 'Kylar'>>
-            <<if maplebirch.npc.memory(_witness).record('deadwood-reblooms:aside', _resident.id, _estate.residents.evening) and _suspicion>>
-              <<npcincr Kylar rage _suspicion>>
-            <</if>>
-          <</if>>
+    <<capture _resident _property _pair>>
+      <<socialiseicon>><<lanLink ['Talk privately with ' + _resident.id + ' (0:20)', '单独和' + maplebirch.auto(_resident.id) + '聊聊 (0:20)']>>
+        <<set _destination to 'Deadwood Reblooms Property Home'>>
+        <<if _estate.canGather(_property.id, _pair, 20)>>
           <<pass 20>>
-          <<if $nextPassageCheck or $eventforced or $combat or $possessed or $replayScene or $statFreeze or $frozenValues>>
-            <<set $nextPassage to $nextPassage || 'Deadwood Reblooms Property Home'>>
+          <<if _estate.canGather(_property.id, _pair) and _estate.meetResident(_resident.id, _property.id)>>
+            <<set _destination to 'Deadwood Reblooms Property Evening Together'>>
           <</if>>
-        <<else>>
-          <<set $nextPassage to $nextPassage || 'Deadwood Reblooms Property Home'>>
         <</if>>
+        <<deadwood-reblooms-passage-after-action 'Deadwood Reblooms Property Household' _destination>>
       <</lanLink>><<if _suspicion gt 0>><<gksuspicion>><<elseif _suspicion lt 0>><<lksuspicion>><</if>><br>
     <</capture>>
   <</for>>
+  <<if _conflict or _uneasy or _jealousy?.tense>>
+    <<socialiseicon>><<lanLink ['Give them some space tonight', '今晚让两人分开休息'] 'Deadwood Reblooms Property Home'>>
+      <<run _estate.separate(_property.id, _pair)>>
+    <</lanLink>><br>
+  <</if>>
+  <<deadwood-reblooms-housemates-preview>>
   <br>
 <</if>>
 <<getouticon>><<lanLink ["Return to the sitting room", "返回起居室"] 'Deadwood Reblooms Property Home'>><</lanLink>>

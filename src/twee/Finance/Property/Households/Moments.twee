@@ -8,10 +8,15 @@
     <<capture _sit_home _sit_name _sit_source _sit_used>>
       <<if _sit_name is 'Robin'>><<gameicon 'cards'>><<else>><<socialiseicon>><</if>><<lanLink [_sit_label.EN + ' (0:20)', _sit_label.CN + ' (0:20)']>>
         <<set _sit_estate to maplebirch.get('Finance').realEstate>>
-        <<if !_sit_used and _sit_estate.life.canSit(_sit_name, _sit_home) and _sit_estate.meetResident(_sit_name, _sit_home)>>
-          <<set _sit_used to true>><<pass 20>>
-          <<deadwood-reblooms-passage-after-action _sit_source `$nextPassageCheck ? _sit_source : 'Deadwood Reblooms Property Evening Together'`>>
+        <<if _sit_used>><<exit>><</if>>
+        <<set _sit_used to true, _sit_target to _sit_source>>
+        <<if _sit_estate.life.canSit(_sit_name, _sit_home)>>
+          <<pass 20>>
+          <<if _sit_estate.life.available and _sit_estate.current?.id is _sit_home and _sit_estate.meetResident(_sit_name, _sit_home)>>
+            <<set _sit_target to 'Deadwood Reblooms Property Evening Together'>>
+          <</if>>
         <</if>>
+        <<deadwood-reblooms-passage-after-action _sit_source _sit_target>>
       <</lanLink>><br>
     <</capture>>
   <</if>>

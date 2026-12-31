@@ -548,6 +548,7 @@ export default function preview(scene: string): string | undefined {
     );
     return courtship(scene);
   }
+  if (scene === 'home' || scene === 'unease') return maplebirch.get('Finance')?.debug.start(scene === 'home' ? 'robin-adrian' : 'whitney-adrian');
   const [target, time] = Debug.groups.get('Romance')!.routes[scene];
   if (scene === 'kylarPlay') {
     Debug.isolate('Kylar', /^English Play /, undefined, ['Sydney', 'Kylar']);
@@ -567,7 +568,6 @@ export default function preview(scene: string): string | undefined {
   if (signal) scene = 'secret';
   const kylar = /^(kylar|lamb)/.test(scene);
   const bully = scene.startsWith('whitney');
-  const home = scene === 'home' || scene === 'unease';
   const uprising = target === 'Robin Bailey Reckoning';
   const rent = scene === 'pay' || scene === 'buyout';
   const date = new DateTime(Time.date);
@@ -684,15 +684,14 @@ export default function preview(scene: string): string | undefined {
     'Jordan',
     'Sirris',
     'Bailey',
-    ...(home ? ['Adrian'] : []),
     ...(scene === 'dream' || kylar || scene.startsWith('sidepath') ? ['Kylar'] : []),
-    ...(bully || scene === 'unease' ? ['Whitney'] : []),
+    ...(bully ? ['Whitney'] : []),
     ...(scene === 'lambGwylan' ? ['Gwylan'] : [])
   ];
   const npcData = clone(V.maplebirch.npc);
   const npcs = people.map(name => clone(C.npc[name]));
   Debug.start(
-    scene.startsWith('lamb') ? 'LostLamb' : kylar ? 'Kylar' : bully ? 'Whitney' : home ? 'RobinHome' : scene === 'dream' ? 'RobinDream' : 'Robin',
+    scene.startsWith('lamb') ? 'LostLamb' : kylar ? 'Kylar' : bully ? 'Whitney' : scene === 'dream' ? 'RobinDream' : 'Robin',
     scene === 'rentNote'
       ? /^(?:Deadwood Reblooms Robin Independent Note|Robin Romance|Robin Options)$/
       : rent
@@ -758,18 +757,6 @@ export default function preview(scene: string): string | undefined {
   V.robin.christmas.invitedPcToUnwrap = false;
   V.money = Math.max(V.money, 100000);
   Object.assign(V.Romance.robin, { lemonade: 0, chocolate: 1, helped: ['lemonade', 'chocolate'], loan: 0 });
-  if (home) {
-    V.Finance.adrian.last_offence = '';
-    delete V.robin.locationOverride;
-    V.robin.stayedUp = undefined;
-    Object.assign(C.npc.Adrian, { love: 60, rage: 0 });
-    const estate = maplebirch.get('Finance')!.realEstate;
-    V.Finance.real_estate.owned.high = true;
-    delete V.Finance.real_estate.management.high;
-    V.Finance.real_estate.residents = { high: [scene === 'unease' ? 'Whitney' : 'Robin', 'Adrian'] };
-    estate.visit('high');
-    return 'Deadwood Reblooms Property Household';
-  }
   if (scene === 'rentNote') {
     partners();
     V.Romance.robin.self_rent = true;

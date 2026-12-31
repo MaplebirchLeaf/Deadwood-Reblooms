@@ -49,7 +49,13 @@
 <<widget 'deadwood-reblooms-home-agreed'>>
   <<set $_name to _args[0], $_home to _args[1], $_living to $Finance.real_estate.residents[$_home].includes($_name)>>
   <<set $_both to $Finance.real_estate.management[$_home].sharing.length is 2>>
-  <<if $_name is 'Kylar'>>
+  <<if $Finance.real_estate.residents[$_home].length is 2>>
+    <<if $_name is 'Kylar'>>
+      <<lanSwitch '“All right,” Kylar says. “Will you come and say goodnight?”' '“那就这么说好了。”凯拉尔说，“睡前你能来跟我道个晚安吗？”'>>
+    <<else>>
+      <<lanSwitch '“All right,” Sydney says. “Can we agree to knock first, too?”' '“好。”悉尼说，“还有，咱们进屋前都先敲敲门，行吗？”'>>
+    <</if>>
+  <<elseif $_name is 'Kylar'>>
     <<if $_living>>
       <<lanSwitch '“Would you mind if Sydney took the spare room?” you ask.' '“让悉尼住客房，行吗？”你问。'>>
     <<else>>
@@ -85,12 +91,20 @@
 
 <<widget 'deadwood-reblooms-housemates'>>
   <<run statusCheck('Sydney')>>
-  <<set $_kylar to maplebirch.npc.memory('Kylar').recall('deadwood-reblooms:aside')?.id is _args[1]>>
-  <<set $_sydney to maplebirch.npc.memory('Sydney').recall('deadwood-reblooms:aside')?.id is _args[1]>>
-  <<set _home_jealous to !$_kylar and !$_sydney and ($daily.kylar.libraryJealousy or Memories.Kylar.has('jealousOfSydney') or !kylarStatus('Calm'))>>
-  <<if kylarStatus('Rage')>>
+  <<set $_kylar to _args[1].kylarSaw, $_sydney to _args[1].otherSaw>>
+  <<if !$kylar.stockholm or _args[2] and !kylarStatus('Rage')>>
+    <<if _args[2] is 'Sydney'>>
+      <<lanSwitch '“Who told you I’d take the spare room?” Sydney asks.<br>“I thought you’d agreed,” says Kylar.<br>“Nobody asked me.”' '“谁说我要睡客房了？”悉尼问。<br>“我、我以为你答应了。”<br>“都没人问过我。”'>>
+    <<else>>
+      <<lanSwitch '“I said you could come over,” Kylar tells Sydney. “I didn’t say you could stay.”<br>“Then we’d better sort out the rooms.”' '“我是说你可以来玩。”凯拉尔对悉尼说，“我没说你能住下来。”<br>“那咱们得把谁睡哪间说清楚。”'>>
+    <</if>>
+  <<elseif kylarStatus('Rage')>>
     <<lanSwitch '“Sydney, will you <span class="red">go away</span>?”<br>“Kylar.”<br>“Please,” Kylar adds through clenched teeth.' '“悉尼，你能不能<span class="red">走开</span>？”<br>“凯拉尔。”<br>“请。”凯拉尔从牙缝里挤出一个字。'>><br><br>
-    <<if $_kylar>>
+    <<if $_kylar and $_sydney>>
+      <<lanSwitch '“We’ve both had a turn,” Sydney says. “What else do you want?”<br>“I d-don’t want to take turns.”' '“咱俩都单独聊过了。你还想怎么样？”悉尼问。<br>“我、我不想轮着来。”'>>
+    <<elseif $_sydney>>
+      <<lanSwitch '“I waited for you, Kylar. Can’t you do the same for me?”<br>Kylar looks at you. “You’re coming back, right?”' '“刚才我也等你了，凯拉尔。现在换你等我一会儿，行吗？”<br>凯拉尔看向你。“你还会回来的，对吧？”'>>
+    <<elseif $_kylar>>
       <<lanSwitch '“You had your turn. I waited. How much longer do I have to wait?”<br>“All right, Kylar. Let go of my sleeve.”' '“刚才你们俩走了，我就一直等。还要我等多久？”<br>“好吧，凯拉尔。你先松开我的袖子。”'>>
     <<else>>
       <<lanSwitch 'Sydney puts the book down. “You could ask for a moment alone. I do know what that means.”' '悉尼把书放下。“你想单独待一会儿，直说就行了。我听得懂。”'>>
@@ -101,7 +115,7 @@
     <<lanSwitch '“What were you talking about?” Kylar whispers.<br>“I’m right here, Kylar.”<br>“I know. T-that’s why I was whispering.”' '“刚才你们聊什么了？”凯拉尔小声问。<br>“凯拉尔，我还在这儿呢。”<br>“我知道。所、所以我才说得这么小声。”'>>
   <<elseif $_sydney>>
     <<lanSwitch '“I can give you a little longer,” Sydney offers.<br>“H-how much did you hear?”<br>“I saw you go out together, Kylar. I didn’t follow you.”' '“你们要是还没说完，我可以再等一会儿。”悉尼说。<br>“你、你听见了多少？”<br>“凯拉尔，我只看见你们一起出去了。又没跟过去。”'>>
-  <<elseif _home_jealous>>
+  <<elseif _args[1].tense>>
     <<lanSwitch 'Sydney leans across you to show Kylar a page. Kylar stares at the arm resting against yours.<br>“I c-can see it from here.”<br>“Can you? Then whose handwriting is that in the margin?”' '悉尼隔着你把书递给凯拉尔。凯拉尔盯着贴在你胳膊上的那只手。<br>“我、我坐这儿也看得见。”<br>“看得见？那你说说，书边上这行字是谁写的？”'>><br><br>
     <<if _sydneyStatus.includes('corrupt')>>
       <<lanSwitch '“D-don’t read it out!”<br>“I wasn’t going to.” Sydney grins. “You can do it.”' '“别、别念出来！”<br>“我没打算念呀。”悉尼笑了。“你来。”'>>
@@ -123,4 +137,57 @@
   <<else>>
     <<lanSwitch '“You can put your things on my shelf, Kylar.”<br>“A-all of them?”<br>Sydney glances at the pile by the door. “How about I clear another one?”' '“凯拉尔，你的东西可以搁我那层书架上。”<br>“都、都可以吗？”<br>悉尼看了看门边那一堆。“要不我再腾一层？”'>>
   <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-home-talk'>>
+  <<set $_jealousy to _estate.residents.jealousy(_args[1])>>
+  <<set $_witness to _args[1].split(':').find(name => name !== _args[0])>>
+  <<set $_night to _estate.current.id + ':' + Time.days>>
+  <<if $_witness and ($_jealousy or maplebirch.npc.memory($_witness).recall('deadwood-reblooms:dispute')?.id is $_night)>>
+    <<set $_id to $_night + ':' + _args[1]>>
+    <<if maplebirch.npc.memory($_witness).record('deadwood-reblooms:aside', _args[0], $_id) and $_jealousy?.react>>
+      <<npcincr Kylar rage `_args[0] is 'Kylar' ? -1 : 1`>>
+    <</if>>
+  <</if>>
+  <<switch _args[0]>>
+    <<case 'Kylar'>>
+      <<if kylarStatus('Rage')>>
+        <<lanSwitch '“Can we shut the door?” Kylar asks. You do. “I can still hear footsteps.”' '“能把门关上吗？”你关上了门。凯拉尔贴着门听了一会儿。“外面还有脚步声。”'>>
+      <<elseif _args[1] is 'Kylar:Sydney'>>
+        <<lanSwitch '“D-do you think Sydney would mind if I knocked?” Kylar pulls back from the door. “You go first.”' '“我、我敲门的话，悉尼会不会嫌烦？”凯拉尔把手缩了回来。“还是你先敲吧。”'>>
+      <<elseif _args[1] is 'Kylar:Robin'>>
+        <<lanSwitch '“I want to come along too. If you go to the stand.” Kylar looks down. “I could draw the signs.”' '“你要去帮罗宾看摊的话，我也想去。”凯拉尔低下头。“招牌我来画，好不好？”'>>
+      <<else>>
+        <<lanSwitch '“I had so much to tell you.” Kylar sits down beside you. “I forgot it all when you picked me.”' '“我本来有好多话想跟你说的。”凯拉尔挨着你坐下。“你一叫我，我全忘了。”'>>
+      <</if>>
+    <<case 'Robin'>>
+      <<if C.npc.Robin.trauma gte 20>>
+        <<lanSwitch '“Can we stay here a bit?” Robin asks. You sit together until Robin feels ready to talk.' '“能在这儿多待一会儿吗？”你陪着罗宾坐了好一阵，罗宾才开口。'>>
+      <<elseif _args[1] is 'Robin:Whitney'>>
+        <<lanSwitch '“I can put up with Whitney at school,” Robin says. “I want to be able to come home and shut the door.”' '“在学校碰见惠特尼，我还能忍忍。”罗宾说，“回家关上门，总该清静了吧。”'>>
+      <<elseif _args[1] is 'Kylar:Robin'>>
+        <<lanSwitch '“I could do with some help carrying everything down to the beach,” Robin says. “Would Kylar like to come too?”' '“周末得搬一堆东西去海滩，我一个人拿不下。”罗宾问，“凯拉尔愿意一起来吗？”'>>
+      <<else>>
+        <<lanSwitch 'Robin tells you what the younger orphans got up to today. By the end you’re both laughing.' '罗宾跟你讲起孤儿院那帮小家伙今天闯的祸。讲到最后，你俩都笑了。'>>
+      <</if>>
+    <<case 'Sydney'>>
+      <<run statusCheck('Sydney')>>
+      <<if _args[1] is 'Kylar:Sydney' and _sydneyStatus.includes('corrupt')>>
+        <<lanSwitch '“I bet Kylar’s listening.” Sydney calls out. “That book’s three weeks overdue!”<br>Something knocks against the door.' '“我打赌凯拉尔在偷听。”悉尼提高了嗓门。“那本书已经逾期三个星期了！”<br>门外咚的一声。'>>
+      <<elseif _args[1] is 'Kylar:Sydney'>>
+        <<lanSwitch '“Kylar used to hate it when I went home,” Sydney says. “Do you think I should knock before I go in now?”' '“小时候我一说要回家，凯拉尔就舍不得。”悉尼问你，“以后我进屋前，还是先敲敲门吧？”'>>
+      <<else>>
+        <<lanSwitch 'Sydney tells you about the odd things people leave in library books. Someone’s been using a rasher of bacon as a bookmark.' '悉尼跟你说起大家还书时夹在书里的怪东西。居然有人拿培根当书签。'>>
+      <</if>>
+    <<case 'Whitney'>>
+      <<lanSwitch '“Well? You dragged me all the way in here.” Whitney shuts the door. “Spit it out.”' '“把我拉进来干吗？”惠特尼关上门。“有屁快放。”'>>
+    <<case 'Adrian'>>
+      <<lanSwitch '“I’m up at six,” Adrian says. “If you two are going to be up late, could you keep it down?”' '“我明早六点就得起。”阿德里安说，“你俩要是睡得晚，能小点声吗？”'>>
+    <<case 'Avery'>>
+      <<lanSwitch '“There we are.” Avery shuts the door. “How often can I expect company when I come home?”' '“总算能说上话了。”艾弗里关上门。“以后回家，天天都这么热闹？”'>>
+    <<case 'Mason'>>
+      <<lanSwitch '“Sorry. I’m used to speaking in front of a whole class.” Mason blushes. “I just wanted to ask if you’d save me a seat at breakfast.”' '“抱歉，平时当着全班的面讲课，我也没这么紧张。”梅森红了脸。“我就想问问，明早吃饭能给我留个座吗？”'>>
+    <<case 'Wren'>>
+      <<lanSwitch '“Go on, then. What’s the big secret?” Wren grins when you say you just wanted some company. “That’ll do.”' '“说吧，什么事这么秘密？”你说只想找个人聊聊天。伦恩笑了。“那你可找对人了。”'>>
+  <</switch>>
 <</widget>>

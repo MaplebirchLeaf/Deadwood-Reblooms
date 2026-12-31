@@ -57,7 +57,7 @@ export default class RuralHousehold {
     if ((name === 'Alex' && others.includes('Remy')) || (name === 'Remy' && others.includes('Alex'))) return name;
     if ((name === 'Eden' && others.includes('Gwylan')) || (name === 'Gwylan' && others.includes('Eden'))) {
       // 原版第三次联手救援时，伊甸才肯把玩家托付给格威岚。
-      if ((V.gwylan.rescue.eden ?? 0) < 3 || !this.canVisitEden || V.daily.gwylan?.edenRescueFailed) return name;
+      if ((V.gwylan.rescue?.eden ?? 0) < 3 || !this.canVisitEden || V.daily.gwylan?.edenRescueFailed) return name;
     }
     return null;
   }

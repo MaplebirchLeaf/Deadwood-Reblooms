@@ -36,6 +36,7 @@ export default function RealEstate(maplebirch: typeof window.maplebirch): void {
   // 这些原版 Passage 能与 NPC 当面交谈。课堂入口还需由原版出勤状态与考试阶段筛选。
   maplebirch.tool.addTo(
     'BeforeLinkZone',
+    { widget: 'deadwood-reblooms-housemates-school', passage: ['Maths Lesson', 'Canteen', 'School Library'] },
     { widget: "deadwood-reblooms-rural-invite 'Remy'", passage: 'Riding School' },
     { widget: "deadwood-reblooms-property-invitation-link 'Mason' 'Mason Pond'", passage: ['Mason Beside Pond', 'Mason In Pond', 'Mason Pond Chat', 'Mason Pond Flirt'] },
     { widget: "deadwood-reblooms-property-invitation-link 'Whitney'", passage: 'Maths Lesson' },

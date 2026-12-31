@@ -13,7 +13,7 @@
   <<socialiseicon 'ask'>><<lanLink ['Speak to Bailey', '与贝利交涉'] 'Deadwood Reblooms Mortgage Bailey'>><</lanLink>><br>
 <<else>>
   <<run maplebirch.get("Finance").realEstate.setFloor(1)>><<run maplebirch.get("Finance").realEstate.enter()>><<home_effects>><<effects>>
-  <<if $nextPassage>>
+  <<if $nextPassage or $nextPassageCheck>>
     <span id='next'><<lanLink ['Continue', '继续'] 'Deadwood Reblooms Property Home'>><</lanLink>></span><<nexttext>><<exit>>
   <</if>>
   <<set _home_estate to maplebirch.get('Finance').realEstate>>
@@ -41,10 +41,23 @@
     <<icon 'property/repair.png'>><<lanLink ['Inspect the worn fittings', '检查磨损的门窗'] 'Deadwood Reblooms Property Small Repair'>><</lanLink>><br>
   <</if>>
   <<set _household to _home_estate.household>>
-  <<set _home_pair to _household.home.map(profile => profile.id).sort().join(':')>>
+  <<set _home_pair to _household.pair>>
+  <<if $passagePrev is 'Deadwood Reblooms Property Household'>>
+    <<if _household.apart>>
+      <<lanSwitch 'One of them heads for the spare room. The sitting room falls quiet.' '其中一人回了客房，起居室里安静下来。'>><br><br>
+    <<elseif !_home_pair>>
+      <<if $robin.locationOverride?.location is 'orphanage' and $robin.locationOverride.during.includes(Time.hour) and _home_estate.residents.members(_property.id).includes('Robin')>>
+        <<lanSwitch 'Robin has to get back to the orphanage. You’ll have to finish your talk later.' '罗宾得赶回孤儿院。你们只好晚点再聊。'>>
+      <<else>>
+        <<lanSwitch 'You’re interrupted before you can finish talking.' '话没说完，你们就被打断了。'>>
+      <</if>><br><br>
+    <</if>>
+  <</if>>
   <<set _rivals to _home_pair is 'Kylar:Sydney' and _household.common.length is 2>>
   <<if _rivals>>
-    <<if _household.common[0].id is 'Kylar'>>
+    <<if _home_estate.residents.refusal(['Kylar','Sydney'], _property.id)>>
+      <<lanSwitch 'Sydney makes room for you. Kylar pulls up a chair between you.' '悉尼往旁边挪了挪。凯拉尔搬来一把椅子，坐到了你们中间。'>>
+    <<elseif _household.common[0].id is 'Kylar'>>
       <<lanSwitch 'Kylar has saved you a seat on the sofa. Sydney lifts a pile of books off the cushion on your other side.' '凯拉尔在沙发上给你留了个座。悉尼把另一边坐垫上的书抱到了膝上。'>>
     <<else>>
       <<lanSwitch 'Sydney shifts along the sofa to make room for you. Kylar squeezes past the empty armchair to sit on your other side.' '悉尼往沙发那头挪了挪，给你腾出个位置。凯拉尔绕过空着的扶手椅，挤到你另一边。'>>
@@ -234,8 +247,18 @@
   <<for _resident range _household.common>>
     <<deadwood-reblooms-home-resident-spend _property.id _resident.id>>
   <</for>>
-  <<if _household.home.length is 2 and _household.home.every(profile => _home_estate.life.free(profile.id, 20))>>
-    <<socialiseicon>><<lanLink `_home_pair is 'Robin:Sydney' ? ['Ask Robin and Sydney to stay (0:20)', '请罗宾和悉尼留下 (0:20)'] : ['Invite both lovers to talk (0:20)', '请两位恋人一起聊聊 (0:20)']` 'Deadwood Reblooms Property Household'>><<pass 20>><</lanLink>><br>
+  <<if _home_estate.canGather(_property.id, _home_pair, 20)>>
+    <<capture _property _home_pair>>
+      <<socialiseicon>><<lanLink `_home_pair is 'Robin:Sydney' ? ['Ask Robin and Sydney to stay (0:20)', '请罗宾和悉尼留下 (0:20)'] : ['Invite both lovers to talk (0:20)', '请两位恋人一起聊聊 (0:20)']`>>
+        <<if _home_estate.canGather(_property.id, _home_pair, 20)>>
+          <<pass 20>>
+          <<if _home_estate.canGather(_property.id, _home_pair)>>
+            <<goto 'Deadwood Reblooms Property Household'>><<exit>>
+          <</if>>
+        <</if>>
+        <<deadwood-reblooms-passage-after-action 'Deadwood Reblooms Property Home'>>
+      <</lanLink>><br>
+    <</capture>>
   <</if>>
   <<deadwood-reblooms-company-suite-home>>
   <<if _home_estate.outings.canPlan>>
@@ -247,6 +270,7 @@
   <<if _home_estate.staff.book and !_home_estate.facilities.some(room => room.id === 'staff_room')>>
     <<icon 'property/household-staff.png'>><<lanLink ['Household staff (0:01)', '安排住宅雇员 (0:01)'] 'Deadwood Reblooms Property Staff Quarters'>><<pass 1>><</lanLink>><br>
   <</if>>
+  <<deadwood-reblooms-housemates-preview>>
   <<deadwood-reblooms-banquet-link>>
   <<deadwood-reblooms-blackjack-home-entry 'Deadwood Reblooms Property Home'>>
   <<deadwood-reblooms-property-floor-rooms 1>>
@@ -291,14 +315,18 @@
       <<exit>>
     <</if>>
   <</if>>
-  <<set _evening_moment to _estate.residents.activity(_companion)>>
-  <<= lanSwitch(_evening_moment.EN, _evening_moment.CN)>>
+  <<if $passagePrev is 'Deadwood Reblooms Property Household'>>
+    <<deadwood-reblooms-home-talk _companion.id _estate.household.pair>>
+  <<else>>
+    <<set _evening_moment to _estate.residents.activity(_companion)>>
+    <<= lanSwitch(_evening_moment.EN, _evening_moment.CN)>>
+  <</if>>
   <!-- 这段对白可重看，陪伴带来的压力收益每人每处住所每天只结算一次。 -->
   <<set _evening_key to _property.id + ':' + _companion.id>>
   <<if !$Finance.real_estate.daily_evening.includes(_evening_key)>>
     <<set $Finance.real_estate.daily_evening.push(_evening_key)>>
     <<stress -2>><<lstress>>
-    <<if _estate.residents.stage(_companion.id) gte 2 and _estate.residents.canFlirt(_companion.id) and random(1, 4) is 1>>
+    <<if $passagePrev isnot 'Deadwood Reblooms Property Household' and _estate.residents.stage(_companion.id) gte 2 and _estate.residents.canFlirt(_companion.id) and random(1, 4) is 1>>
       <br><br><<switch _companion.id>>
         <<case 'Robin'>><<lanSwitch 'Robin takes your hand. “I used to wait till everyone else was asleep to do this.”' '罗宾牵起你的手。“以前得等他们都睡了，我才敢这样。”'>>
         <<case 'Sydney'>><<lanSwitch 'Sydney leans against you. “We can stay up a bit longer, can’t we?”' '悉尼靠了过来。“咱们晚一点睡也没关系吧？”'>>
