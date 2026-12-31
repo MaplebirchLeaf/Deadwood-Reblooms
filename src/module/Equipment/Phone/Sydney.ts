@@ -1,5 +1,6 @@
 import source from '@/assets/Equipment/Phone/sydney.yaml';
 import Debug from '../../DeadwoodReblooms/Debug';
+import Invitations from '../../DeadwoodReblooms/Invitations';
 import type { Invitation } from './Agenda';
 import type { Offer } from './Calls';
 
@@ -39,8 +40,7 @@ export const sydney: Invitation = {
   },
 
   variant(key) {
-    window.statusCheck('Sydney');
-    return key.split('-')[0] + (T.sydneyStatus?.startsWith('corrupt') ? '-corrupt' : '-after');
+    return key.split('-')[0] + (Invitations.sydneyStatus.startsWith('corrupt') ? '-corrupt' : '-after');
   },
 
   after(key) {

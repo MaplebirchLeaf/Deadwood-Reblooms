@@ -12,9 +12,7 @@ export default class Sydney {
   private readonly lines = new Reactions(dialogue);
 
   public static get corrupt(): boolean {
-    if (C.npc.Sydney.init !== 1) return false;
-    window.statusCheck('Sydney');
-    return T.sydneyStatus.includes('corrupt');
+    return Invitations.sydneyStatus.startsWith('corrupt');
   }
 
   public apply(core: typeof maplebirch): void {

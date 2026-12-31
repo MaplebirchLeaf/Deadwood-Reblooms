@@ -395,8 +395,7 @@ export default class Residents {
     const profile = this.config.town[id] ?? this.config.rural[id];
     if (!this.estate.life.available || !npc || npc.love < (profile?.activity.affection?.flirt ?? 40) || this.guarded(id) || window.pcAreArmsBound('both') || !this.here(id)) return false;
     if (id !== 'Sydney') return npc.lust >= 35;
-    window.statusCheck('Sydney');
-    return T.sydneyStatus?.endsWith('Lust') ?? false;
+    return Invitations.sydneyStatus.endsWith('Lust');
   }
 
   public here(id: string): boolean {

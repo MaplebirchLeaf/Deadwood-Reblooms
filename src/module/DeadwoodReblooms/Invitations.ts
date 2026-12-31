@@ -158,6 +158,17 @@ export default class Invitations {
     return Time.hour >= 21 || V.englishPlay !== 'ongoing' || V.englishPlayDays !== 0 || !role || role === 'none';
   }
 
+  // 按原版 sydneyStatusCheck 的先后顺序判定，不改写当前场景的临时变量。
+  public static get sydneyStatus(): string {
+    const { init, purity, corruption, lust } = C.npc.Sydney;
+    if (init !== 1) return '';
+    if (purity >= 50 && lust >= 60) return 'pureLust';
+    if (corruption >= 10 && lust >= 20) return 'corruptLust';
+    if (purity >= 50) return 'pure';
+    if (corruption >= 10) return 'corrupt';
+    return lust >= 40 ? 'neutralLust' : 'neutral';
+  }
+
   // 原版 sydneySchedule 同时执行学校事件。这里只查晚班，不在邀约页推进剧情。
   public static get sydneyShift(): boolean {
     if (Time.weekDay === 7) return V.adultshopopeningsydney === true && Time.hour < 21;

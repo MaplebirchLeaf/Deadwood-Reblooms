@@ -6,13 +6,20 @@ import visit from '../MoreTransformations/Vampire/Debug';
 export default class TransformationDebug {
   public constructor(private readonly forms: NPCTransformations) {}
 
-  public prepare(scene: string): string {
+  public prepare(scene: string): string | undefined {
     const daily = /^(home|sun|hunt|linen|pursuit|reunion|starved|cure|second|faded|mist|regret|well)(Robin|Sydney|Kylar)$/.exec(scene);
+    const { kin } = this.forms;
+    const names = kin.lines.names;
+    const mixed = scene === 'both' || scene.startsWith('mixed');
+    const companion = daily || mixed || names.includes(scene) || ['refusal', 'waking'].includes(scene);
+    const vampire = companion ? maplebirch.get('MoreTransformations')?.vampire : undefined;
+    const finance = maplebirch.get('Finance');
+    const romance = maplebirch.get('Romance');
+    if ((companion && !vampire) || (daily?.[1] === 'home' && !finance) || ((daily?.[1] === 'linen' || scene === 'bunk') && !romance)) return;
+
     const reunion = daily?.[1] === 'reunion';
     const last = reunion && Debug.testing('NPCTransformations') ? maplebirch.npc.memory(daily[2]).recall('deadwood-reblooms:kin-pursuit')?.data : undefined;
     Debug.stop();
-    const { kin } = this.forms;
-    const names = kin.lines.names;
     Debug.isolate(
       'NPCTransformations',
       /^(?:Moor|Temple (?:Sydney(?: Pray)?|Garden(?: (?:Join|Encourage) Sydney)?|Quarters)|Library Rental Counter|Robin Options|Robin's Room Entrance|Robin's Lemonade(?: Help)?|Kylar (?:Park|Walk In The Park(?: 2)?)|Manor Kylar|Deadwood Reblooms (?:Property (?:Home|Evening Together|Household)|Blood Companion|Vampire (?:Walk|Hunt|Quarry|Pursuit|Skirmish)|Sydney (?:Garden Work|Quarters Work|Dorm(?: Transformation)?)))$/,
@@ -24,7 +31,7 @@ export default class TransformationDebug {
     const memory = maplebirch.npc.memory(name);
     for (const key of ['divine', 'steadfast', 'kin', 'kin-sun', 'kin-request', 'kin-pursuit', 'blood', 'witness', 'witness-talk', 'kiln', 'kiln-reunion']) memory.delete('deadwood-reblooms:' + key);
     for (const form of ['angel', 'fallen', 'demon']) tf.clear('Sydney', form);
-    if (maplebirch.get('Finance')) {
+    if (finance) {
       const estate = V.Finance.real_estate;
       for (const residents of Object.values(estate.residents)) residents.delete(name);
       delete estate.outings.visits[name];
@@ -32,7 +39,6 @@ export default class TransformationDebug {
     if (name === 'Robin') {
       V.robin.christmas.invitedPcToUnwrap = false;
       V.robin.reunion.whichToPlay = undefined;
-      const romance = maplebirch.get('Romance');
       if (romance) V.Romance.robin = clone(romance.defaults.state.robin);
     } else if (name === 'Kylar') {
       V.kylar.stalking.inProgress = false;
@@ -41,7 +47,7 @@ export default class TransformationDebug {
       if (last?.source === 'Kylar Abduction' && !last.trackedEnd) V.badEndStats.pop();
     } else {
       delete V.sydneyChastityRemoveIntro;
-      if (maplebirch.get('Romance')) {
+      if (romance) {
         V.Romance.robin.temple.punish = null;
         V.Romance.sydney.estate.visit_day = -1;
       }
@@ -65,11 +71,8 @@ export default class TransformationDebug {
     });
     delete V.nextPassage;
     delete V.nextPassageCheck;
-    const mixed = scene === 'both' || scene.startsWith('mixed');
-    const companion = daily || mixed || names.includes(scene) || ['refusal', 'waking'].includes(scene);
-    const vampire = maplebirch.get('MoreTransformations')?.vampire;
-    const target = companion ? visit(vampire!, 'vampire' + name) : 'Temple Sydney';
-    if (!companion) {
+    const target = vampire ? visit(vampire, 'vampire' + name) : 'Temple Sydney';
+    if (!vampire) {
       Debug.partners(name);
       maplebirch.SugarCube.Wikifier.wikifyEval('<<endevent>><<unbindtemp>><<initnpc "Sydney">>');
       V.sydney.rank = 'monk';
@@ -89,7 +92,7 @@ export default class TransformationDebug {
       else if (demon) tf.set(name, 'demon', 6);
       else tf.set(name, 'angel', scene === 'halo' ? 4 : 6);
     }
-    if (companion && vampire) {
+    if (vampire) {
       maplebirch.char.transformation.setTransform('vampire', 6);
       vampire.blood = 950;
       V.transformationParts.vampire.wings = 'hidden';
@@ -123,13 +126,13 @@ export default class TransformationDebug {
         Object.assign(V.MoreTransformations.vampire, { hunt: -1, trail: 0, cutting: null });
         vampire.blood = sun ? 850 : 400;
         if (name === 'Robin' && !sun) V.robin.loveMilestone = 5;
-        if (home) {
+        if (home && finance) {
           if (name === 'Robin') delete V.robin.locationOverride;
           const estate = (V.Finance.real_estate = structuredClone(defaults.real_estate));
           estate.owned.danube = true;
           estate.residents.danube = [name];
           estate.outings.offer_day = estate.life.daily_day = Math.floor(Time.days);
-          maplebirch.get('Finance')!.realEstate.visit('danube');
+          finance.realEstate.visit('danube');
           estate.meeting_resident = name;
           return 'Deadwood Reblooms Property Evening Together';
         }
@@ -137,9 +140,9 @@ export default class TransformationDebug {
           vampire.moor.trace();
           Object.assign(V, { physique: 8500, pain: 0, trauma: 0, tiredness: 0, arousal: 0, moor_hunt: 0 });
         }
-        if (linen) {
+        if (linen && romance) {
           V.temple_quarters = 40;
-          delete maplebirch.get('Romance')!.sydney.today.quarters;
+          delete romance.sydney.today.quarters;
           return 'Temple Quarters';
         }
         if (!sun) return target;
@@ -158,8 +161,8 @@ export default class TransformationDebug {
           return 'Kylar Park';
         }
         V.temple_garden = 40;
-        if (!maplebirch.get('Romance')) return 'Temple Garden Encourage Sydney';
-        delete maplebirch.get('Romance')!.sydney.today.garden;
+        if (!romance) return 'Temple Garden Encourage Sydney';
+        delete romance.sydney.today.garden;
         return 'Temple Garden';
       }
       if (mixed) {
@@ -184,12 +187,12 @@ export default class TransformationDebug {
       V.sydneySeen.pushUnique('library');
       return 'Library Rental Counter';
     }
-    if (scene === 'bunk') {
+    if (scene === 'bunk' && romance) {
       Debug.date(new DateTime(Time.year, 12, 25, 23));
       V.Romance.sydney.christmas_rest_year = Time.year;
       V.Romance.sydney.dorm = 'visited';
       V.daily.sydney.tf = 0;
-      delete maplebirch.get('Romance')!.sydney.today.touch;
+      delete romance.sydney.today.touch;
       V.angel = 6;
       V.angelbuild = 50;
       V.transformationParts.angel.wings = 'default';

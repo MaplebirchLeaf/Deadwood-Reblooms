@@ -244,17 +244,12 @@ class School {
     return accepted ? 'accepted' : 'refused';
   }
 
-  private get corruptSydney(): boolean {
-    window.statusCheck('Sydney');
-    return T.sydneyStatus.includes('corrupt');
-  }
-
   public acceptsInvite(student: SchoolStudent): boolean {
     switch (student) {
       case 'Robin':
         return C.npc.Robin.love >= 40 && C.npc.Robin.trauma < 20;
       case 'Sydney':
-        return C.npc.Sydney.love >= 40 && this.corruptSydney;
+        return C.npc.Sydney.love >= 40 && Invitations.sydneyStatus.startsWith('corrupt');
       case 'Kylar':
         return C.npc.Kylar.love >= 30 && C.npc.Kylar.rage < 60;
       case 'Whitney':
@@ -264,7 +259,7 @@ class School {
 
   public prefersRevealingOutfit(student: SchoolStudent): boolean {
     if (student === 'Whitney') return true;
-    return student === 'Sydney' && this.present(student) && this.corruptSydney;
+    return student === 'Sydney' && this.present(student) && Invitations.sydneyStatus.startsWith('corrupt');
   }
 
   public present(student: SchoolStudent): boolean {
