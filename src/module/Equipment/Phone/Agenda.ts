@@ -1,3 +1,4 @@
+import Invitations from '@/module/DeadwoodReblooms/Invitations';
 import type Phone from '../Phone';
 import type { Offer } from './Calls';
 import type { Message } from './Messages';
@@ -49,7 +50,8 @@ export default class Agenda {
   public constructor(private readonly phone: Phone) {}
 
   public plan(id: string): Plan | undefined {
-    return dates[id]?.schedule(this.accepted(id));
+    const last = this.latest(id);
+    return dates[id]?.schedule(last?.until && Time.date.timeStamp < last.until ? last.reply : undefined);
   }
 
   // 邀请与答复留在原会话里。日程只投影当前的约定和任务，不另存倒计时。
@@ -71,9 +73,17 @@ export default class Agenda {
       .find(m => ['invite', 'accepted', 'declined'].includes(m.topic));
   }
 
+  private due(id: string, message: Message, at: number): boolean {
+    if (!message.until || at < (message.start ?? message.at) || at >= message.until) return false;
+    // 查理等人的邀约可以发生在交往前，四位学生的短信约会要求双方仍是恋人。
+    return dates[id] instanceof Meeting ? Invitations.available(id) : Invitations.partner(id);
+  }
+
   public accepted(id: string): string | undefined {
     const last = this.latest(id);
-    if (last?.met || (last?.until && Time.date.timeStamp < last.until)) return last.reply;
+    // 现场对白在赴约结算后仍会读取本次答复。
+    if (last?.met && dates[id] instanceof Meeting && last.at >= Time.date.midnight.timeStamp) return last.reply;
+    if (last && this.due(id, last, Time.date.timeStamp)) return last.reply;
   }
 
   public call(id: string): Offer | undefined {
@@ -88,7 +98,7 @@ export default class Agenda {
   public attend(id: string, started = Time.date.timeStamp): void {
     if (V.statFreeze || V.frozenValues || V.replayScene) return;
     const last = this.latest(id);
-    if (!last?.until || started >= last.until || started < last.at) return;
+    if (!last || !this.due(id, last, started)) return;
     delete last.until;
     last.met = dates[id].variant?.(last.reply!) ?? 'after';
   }
@@ -133,8 +143,12 @@ export default class Agenda {
     const date = dates[id];
     if (date.answer && !date.answer(key, yes)) return false;
     const at = Time.date.timeStamp;
-    const until = yes && date.schedule(key)?.until;
-    this.phone.sms.append(id, { at, topic: yes ? 'yes' : 'no', reply: key, outgoing: true }, { at, topic: yes ? 'accepted' : 'declined', reply: key, ...(until && { until }) });
+    const plan = yes ? date.schedule(key) : undefined;
+    this.phone.sms.append(
+      id,
+      { at, topic: yes ? 'yes' : 'no', reply: key, outgoing: true },
+      { at, topic: yes ? 'accepted' : 'declined', reply: key, ...(plan?.until && { start: Math.max(at, plan.at), until: plan.until }) }
+    );
     date.sync?.();
     this.phone.remember();
     return true;

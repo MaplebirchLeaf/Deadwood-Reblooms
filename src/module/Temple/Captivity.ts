@@ -1,3 +1,4 @@
+import Invitations from '@/module/DeadwoodReblooms/Invitations';
 import type Temple from '../Temple';
 import type { TempleGuest } from './Duties';
 
@@ -210,7 +211,7 @@ export default class Captivity {
 
   public reunion(name: TempleGuest) {
     const cell = V.Temple.captivity;
-    if ((cell.origin && !cell.outcome) || V.combat || V.replayScene || V.frozenValues || V.statFreeze) return;
+    if (!Invitations.available(name) || (cell.origin && !cell.outcome) || V.combat || V.replayScene || V.frozenValues || V.statFreeze) return;
     const memory = this.temple.core.npc.memory(name);
     const escape = memory.recall('deadwood-reblooms:kiln');
     if (escape && memory.recall('deadwood-reblooms:kiln-reunion')?.id !== escape.id) return escape;

@@ -1,4 +1,28 @@
+import Rent from './Rent';
+
 export default class Invitations {
+  /** 日常会面让原版重逢、搜寻和处罚先发生，不改变恋人或住户身份。 */
+  public static available(name: string): boolean {
+    const npc = C.npc[name];
+    if (npc?.init !== 1 || (npc.state !== 'active' && !(name === 'Whitney' && npc.state === 'rescued'))) return false;
+    switch (name) {
+      case 'Robin':
+        return !Rent.admitted && V.robin.punishment.current === 'none' && !V.robin.hurt.daysLeft && !V.robin.reunion.whichToPlay;
+      case 'Sydney':
+        return V.daily.sydney.punish !== 1 && !(maplebirch.get('Romance') && V.Romance.robin.temple.punish?.joint);
+      case 'Kylar':
+        return !this.kylarBusy;
+      case 'Avery':
+        return !V.avery_injury && V.avery_mansion?.schedule !== 'away' && !['fallen', 'kicked'].includes(V.avery_fate);
+      case 'Gwylan':
+        return !V.gwylan.taken && !V.gwylan.hunting && !V.robin.outings.inForestShop;
+      case 'Whitney':
+        return V.whitneyReunionScene === undefined && V.pillory.tenant.special.name !== 'Whitney' && V.daily.fishing?.fishingPier?.whitney?.phase !== 'bet';
+      default:
+        return true;
+    }
+  }
+
   public static conflict(names: readonly string[]): string | null {
     if (names.length < 2) return null;
     if (names.includes('Whitney')) {
@@ -26,8 +50,7 @@ export default class Invitations {
   /** 邀约罗宾前，检查整段时间能否空出来。 */
   public static robinFree(minutes: number, place: 'school' | 'home' | 'away', wait = 0): boolean {
     const robin = maplebirch.get('Romance')?.robin;
-    if (C.npc.Robin.state !== 'active' || C.npc.Robin.trauma >= 80 || V.replayScene || V.statFreeze || V.frozenValues) return false;
-    if (robin ? !robin.available : C.npc.Robin.init !== 1 || V.robin.punishment.current !== 'none' || V.robin.hurt.daysLeft) return false;
+    if (!this.available('Robin') || C.npc.Robin.trauma >= 80 || V.replayScene || V.statFreeze || V.frozenValues) return false;
     const location = maplebirch.npc.Schedule.get('Robin').location;
     const start = Time.hour * 60 + Time.minute;
     const end = start + minutes;
@@ -51,10 +74,11 @@ export default class Invitations {
       if (robin.tutoring.overlaps(start, end) || robin.schedule.temple(finish) || robin.schedule.shop(finish)) return false;
       if (start < 1050 && end > 1110 && robin.schedule.temple(new DateTime(Time.date).addMinutes(1050 - start))) return false;
     }
-    const estate = maplebirch.get('Finance')?.realEstate;
-    if (!estate) return true;
-    const { outings, life } = estate;
-    return (V.Finance.real_estate.outings.plan?.name !== 'Robin' || !outings.travelling) && life.free('Robin', minutes);
+    return maplebirch.get('Finance')?.realEstate.life.free('Robin', minutes) ?? true;
+  }
+
+  public static get whitneyBusy(): boolean {
+    return isInPark('whitney') || whitneyHasFriendsOver();
   }
 
   public static get kylarBusy(): boolean {
@@ -103,14 +127,13 @@ export default class Invitations {
     );
   }
 
-  public partner(name: string): boolean {
-    const npc = C.npc[name];
-    return npc?.init === 1 && (npc.state === 'active' || (name === 'Whitney' && npc.state === 'rescued')) && window.isLoveInterest(name) && window.isPossibleLoveInterest(name);
+  public static partner(name: string): boolean {
+    return Invitations.available(name) && window.isLoveInterest(name) && window.isPossibleLoveInterest(name);
   }
 
   // 出发前查整段日程，途中以实际同行者为准。
   public free(name: string, minutes: number, wait = 0): boolean {
-    if (!this.partner(name)) return false;
+    if (!Invitations.partner(name)) return false;
     const npc = C.npc[name];
     const start = Time.hour * 60 + Time.minute;
     const end = start + minutes;
@@ -118,32 +141,26 @@ export default class Invitations {
     if (name !== 'Whitney' && V.englishPlay === 'ongoing' && V.englishPlayDays === 0 && Time.hour < 21 && end > 17 * 60 && !(name === 'Kylar' && V.englishPlayRoles.Kylar === 'none')) return false;
 
     const estate = maplebirch.get('Finance')?.realEstate;
-    if (estate) {
-      const { plan } = V.Finance.real_estate.outings;
-      if (plan?.name === name && estate.outings.live) {
-        if (estate.outings.travelling || (plan.stage === 'booked' && plan.at < Time.date.timeStamp + minutes * TimeConstants.secondsPerMinute)) return false;
-      }
-    }
+    if (name !== 'Robin' && estate?.outings.overlaps(name, minutes)) return false;
     switch (name) {
       case 'Robin':
         return npc.trauma < 50 && Invitations.robinFree(minutes, 'away', wait);
       case 'Sydney': {
-        if (start + wait < 17 * 60 || end > 21 * 60 || V.daily.sydney.punish === 1) return false;
+        if (start + wait < 17 * 60 || end > 21 * 60) return false;
         const sydney = maplebirch.get('Romance')?.sydney;
-        if (sydney && (sydney.templeStay || V.Romance.robin.temple.punish?.joint)) return false;
+        if (sydney?.templeStay || sydney?.estateVisitActive) return false;
         if (Time.weekDay === 1) return V.sydney.rank !== 'initiate';
         return !Invitations.sydneyShift;
       }
       case 'Kylar':
-        return !Invitations.kylarBusy && ['park', 'arcade', 'unknown', 'deadwood_reblooms_home'].includes(maplebirch.npc.Schedule.get('Kylar').location);
+        return ['park', 'arcade', 'unknown', 'deadwood_reblooms_home'].includes(maplebirch.npc.Schedule.get('Kylar').location);
       case 'Whitney':
-        if (V.pillory.tenant.special.name === 'Whitney' || V.daily.fishing?.fishingPier?.whitney?.phase === 'bet') return false;
-        return end <= 23 * 60 && !isInPark('whitney') && !whitneyHasFriendsOver();
+        return end <= 23 * 60 && !Invitations.whitneyBusy;
       case 'Avery': {
         const avery = estate && V.Finance.company.avery;
         if (avery?.business_only || (avery?.date_state === 'scheduled' && avery.date_day === Math.floor(Time.days))) return false;
         if (V.averydateattended !== 1 && !(V.dateCount?.Avery > 0)) return false;
-        if (npc.rage >= 60 || V.avery_injury || ['away', 'party', 'party_prepare', 'date'].includes(V.avery_mansion?.schedule) || ['fallen', 'kicked'].includes(V.avery_fate)) return false;
+        if (npc.rage >= 60 || ['party', 'party_prepare', 'date'].includes(V.avery_mansion?.schedule)) return false;
         if (V.avery_valentines?.invite && !V.avery_valentines.done) return false;
         if (Time.weekDay === 1) return Time.hour >= 18 && !['waiting', 'started'].includes(V.avery_mansion?.party_state);
         if (Time.weekDay === 7) {

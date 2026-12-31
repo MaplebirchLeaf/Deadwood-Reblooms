@@ -1,4 +1,5 @@
 import Invitations from '../../DeadwoodReblooms/Invitations';
+import Finance from '../../Finance';
 import type RealEstate from './RealEstate';
 
 export type OutingActivity = 'meal' | 'shopping' | 'walk';
@@ -39,14 +40,16 @@ export default class PropertyOutings {
   ) {}
 
   public valid(name: string, property: string): boolean {
-    // 凯拉尔暂时不在家，已约好的周末行程仍保留。
-    if (V.replayScene || V.statFreeze || !this.estate.residents.available(name, true) || this.estate.residents.address(name)?.id !== property) return false;
-    if (name === 'Robin') return true;
-    if (name === 'Sydney') {
-      const festival = (Time.month === 10 && Time.monthDay === 31) || (Time.month === 12 && Time.monthDay === 25);
-      return !festival;
-    }
-    return ['Whitney', 'Kylar'].includes(name);
+    // 约定随住址和关系保留。赴约当天才检查临时缺席，允许改期。
+    return !V.replayScene && !V.statFreeze && ['Robin', 'Sydney', 'Whitney', 'Kylar'].includes(name) && this.estate.residents.address(name)?.id === property;
+  }
+
+  public overlaps(name: string, minutes: number): boolean {
+    const { plan } = V.Finance.real_estate.outings;
+    if (plan?.name !== name || !this.live) return false;
+    if (plan.stage !== 'booked') return ['out', 'visit', 'return'].includes(plan.stage);
+    const now = Time.date.timeStamp;
+    return now < plan.at + meetingWindow && (now >= plan.at || plan.at < now + minutes * TimeConstants.secondsPerMinute);
   }
 
   public get live(): boolean {
@@ -59,21 +62,20 @@ export default class PropertyOutings {
   }
 
   public get days(): number[] {
-    const today = this.day(Time.date.timeStamp);
-    return Array.from({ length: 7 }, (_, index) => today + index + 1).filter(day => [1, 7].includes(new DateTime(Time.startDate).addDays(day).weekDay));
+    const today = Finance.calendarDay;
+    return Array.from({ length: 7 }, (_, index) => today + index + 1).filter(day => [1, 7].includes(Time.startDate.addDays(day).weekDay));
   }
 
   private hour(name: string, day: number): number | null {
-    const date = new DateTime(this.at(day, 18));
+    const date = Time.startDate.addDays(day);
     const weekDay = date.weekDay;
-    if (V.englishPlay === 'ongoing' && V.englishPlayDays === day - this.day(Time.date.timeStamp)) {
+    if (V.englishPlay === 'ongoing' && V.englishPlayDays === day - Finance.calendarDay) {
       if (['Robin', 'Sydney'].includes(name) || (name === 'Kylar' && V.englishPlayRoles?.Kylar && V.englishPlayRoles.Kylar !== 'none')) return null;
     }
     if (!['Robin', 'Sydney'].includes(name)) return 18;
     if ((date.month === 10 && date.day === 31) || (date.month === 12 && date.day === 25)) return null;
-    if (name === 'Robin') {
-      return 18;
-    }
+    if (name === 'Robin') return 18;
+    if (this.core.get('Romance') && V.Romance.sydney.estate.visit_day === day) return null;
     if ((weekDay === 7 && V.adultshopopeningsydney) || (weekDay === 1 && V.sydney.rank === 'initiate')) return null;
     return weekDay === 7 ? 20 : 19;
   }
@@ -113,14 +115,7 @@ export default class PropertyOutings {
   }
 
   private at(day: number, hour: number): number {
-    const date = new DateTime(Time.startDate).addDays(day);
-    return new DateTime(date.year, date.month, date.day, hour).timeStamp;
-  }
-
-  private day(at: number): number {
-    const start = Time.startDate;
-    const midnight = new DateTime(start.year, start.month, start.day).timeStamp;
-    return Math.floor((at - midnight) / 86400);
+    return Time.startDate.addDays(day).midnight.addHours(hour).timeStamp;
   }
 
   private present(name: string, property: string): boolean {
@@ -142,7 +137,7 @@ export default class PropertyOutings {
   public get choices(): OutingActivity[] {
     const plan = V.Finance.real_estate.outings.plan;
     if (!plan) return [];
-    return this.slots(plan.name, this.day(plan.at))
+    return this.slots(plan.name, plan.day)
       .filter(slot => slot.hour === plan.hour)
       .map(slot => slot.activity);
   }
@@ -174,7 +169,7 @@ export default class PropertyOutings {
       this.note ||
       this.memory ||
       this.estate.banquet.active ||
-      outings.offer_day > Math.floor(Time.days) - 7
+      outings.offer_day > Time.days - 7
     )
       return false;
     const candidates = this.estate.residents.home(property.id).flatMap(resident => {
@@ -202,15 +197,13 @@ export default class PropertyOutings {
       source: 'partner',
       offered_at: Time.date.timeStamp
     };
-    outings.offer_day = Math.floor(Time.days);
+    outings.offer_day = Time.days;
     return true;
   }
 
   public accept(activity: OutingActivity): boolean {
     const plan = this.offer;
     if (V.passage !== 'Deadwood Reblooms Property Outing Invitation' || !plan || !this.choices.includes(activity)) return false;
-    // 邀约跨过 07:00 后重算游戏日标签，约好的实际日期保持不变。
-    plan.day = this.day(plan.at);
     plan.activity = activity;
     plan.stage = 'booked';
     return true;
@@ -239,7 +232,7 @@ export default class PropertyOutings {
   public reschedule(day: number, activity: OutingActivity): boolean {
     const plan = V.Finance.real_estate.outings.plan;
     if (V.passage !== 'Deadwood Reblooms Property Outing Weather' || !this.canReschedule || !plan || !['meal', 'shopping', 'walk'].includes(activity)) return false;
-    const today = day === this.day(Time.date.timeStamp);
+    const today = day === Finance.calendarDay;
     const hour = today ? plan.hour : this.slots(plan.name, day).find(slot => slot.activity === activity)?.hour;
     if (hour === undefined || (!today && (day === plan.day || !this.days.includes(day)))) return false;
     if (today && !this.alternatives.includes(activity)) return false;
@@ -262,7 +255,7 @@ export default class PropertyOutings {
   public get memory() {
     const property = this.estate.current;
     if (!property || this.note || this.waiting || this.travelling || this.estate.banquet.active) return;
-    const midnight = new DateTime(Time.year, Time.month, Time.monthDay).timeStamp;
+    const midnight = Time.date.midnight.timeStamp;
     for (const name of V.Finance.real_estate.residents[property.id] ?? []) {
       if (!['Robin', 'Sydney', 'Kylar', 'Whitney'].includes(name)) continue;
       const entry = this.core.npc.memory(name).recall(memoryKey);
@@ -336,7 +329,7 @@ export default class PropertyOutings {
     const plan = V.Finance.real_estate.outings.plan;
     return (
       !!plan &&
-      this.waiting &&
+      this.due &&
       V.passage === 'Deadwood Reblooms Property Home' &&
       this.present(plan.name, plan.property) &&
       !this.weather &&
@@ -354,7 +347,8 @@ export default class PropertyOutings {
 
   public finishWalk(): boolean {
     const plan = V.Finance.real_estate.outings.plan;
-    if (!plan || plan.stage !== 'out' || this.cafeWalk || V.passage !== 'Deadwood Reblooms Property Outing Evening' || this.returnInterrupted) return false;
+    if (!plan || plan.stage !== 'out' || !this.travelling || !Invitations.available(plan.name) || this.cafeWalk || V.passage !== 'Deadwood Reblooms Property Outing Evening' || this.returnInterrupted)
+      return false;
     this.complete(plan);
     return true;
   }
@@ -427,12 +421,12 @@ export default class PropertyOutings {
     const end = name === 'Sydney' ? 21 : kind === 'temple' && Time.hour >= 20 ? 31 : 24;
     outings.visits[name] = { property, until: Time.date.timeStamp + Math.max(0, end * 60 - Time.hour * 60 - Time.minute) * 60, at: 'deadwood_reblooms_home' };
     const cafe = kind === 'outing' && this.cafeWalk;
-    outings.note = { name, property, day: Math.floor(Time.days), kind, short: cafe && !outings.plan?.cafe_result, done: false, ...(cafe ? { on_foot: true } : {}) };
+    outings.note = { name, property, day: Time.days, kind, short: cafe && !outings.plan?.cafe_result, done: false, ...(cafe ? { on_foot: true } : {}) };
   }
 
   public get note(): PropertyOutingState['note'] {
     const note = V.Finance.real_estate.outings.note;
-    return note && !note.done && note.property === this.estate.current?.id && note.day === Math.floor(Time.days) && this.home(note.name, note.property) === true ? note : null;
+    return note && !note.done && note.property === this.estate.current?.id && note.day === Time.days && this.home(note.name, note.property) === true ? note : null;
   }
 
   private get returnInterrupted(): boolean {
@@ -458,7 +452,7 @@ export default class PropertyOutings {
     const visit = V.Finance.real_estate.outings.visits[name];
     const held = visit?.property === property && visit.until > Time.date.timeStamp;
     if (!held && (plan?.name !== name || plan.property !== property || !this.waiting)) return null;
-    if (!this.valid(name, property)) return null;
+    if (!this.valid(name, property) || !this.estate.residents.available(name)) return null;
     if (held && visit.at !== 'deadwood_reblooms_home') return false;
     if (name === 'Sydney') sydneySchedule();
     if (name === 'Robin' || name === 'Kylar' || name === 'Sydney') return maplebirch.npc.Schedule.get(name).location === 'deadwood_reblooms_home';
@@ -471,6 +465,7 @@ export default class PropertyOutings {
     const visit = V.Finance.real_estate.outings.visits[name];
     if ((plan?.name !== name && !visit) || !this.valid(name, property)) return;
     if (plan?.name === name && this.travelling) return plan.activity !== 'meal' || name !== 'Robin' || original === 'orphanage' || original === 'sleep' ? 'deadwood_reblooms_outing' : original;
+    if (name === 'Sydney' && this.core.get('Romance')?.sydney.estateVisitTonight) return;
     if (visit?.property === property && visit.until > Time.date.timeStamp) {
       // 接回家只覆盖空闲时段，店铺、家教、排练和神殿事务仍按原日程进行。
       // 放学后 15 点这一小时，原版仍把罗宾标记为在学校。
@@ -502,13 +497,12 @@ export default class PropertyOutings {
       return;
     }
     if (!this.valid(plan.name, plan.property) || (plan.activity === 'meal' && !this.cafeWalk)) {
-      this.abandon();
       plan.stage = 'cancelled';
     } else if (plan.stage !== 'offered' && Time.date.timeStamp >= plan.at + (plan.stage === 'postponed' ? rebookingWindow : plan.stage === 'booked' ? meetingWindow : 21600)) {
-      this.abandon();
       plan.stage = 'missed';
     } else if (this.travelling) {
-      if (this.cafeWalk) this.advanceVenue(plan, title);
+      if (!Invitations.available(plan.name)) this.abandon();
+      else if (this.cafeWalk) this.advanceVenue(plan, title);
       else if (title !== 'Deadwood Reblooms Property Outing Evening') this.abandon();
     }
   }
@@ -531,14 +525,15 @@ export default class PropertyOutings {
     }
   }
 
-  public clear(property: string): void {
-    const { outings } = V.Finance.real_estate;
-    if (V.Finance.real_estate.outings.plan?.property === property) {
-      this.abandon();
-      V.Finance.real_estate.outings.plan.stage = 'cancelled';
+  public clear(property: string, resident?: string): void {
+    const { outings, residents } = V.Finance.real_estate;
+    const { plan, note, visits } = outings;
+    if (plan?.property === property && (!resident || plan.name === resident)) plan.stage = 'cancelled';
+    if (note?.property === property && (!resident || note.name === resident)) outings.note = null;
+    for (const name of resident ? [resident] : (residents[property] ?? [])) {
+      if (visits[name]?.property === property) delete visits[name];
+      const memory = this.core.npc.memory(name);
+      if ((memory.recall(memoryKey)?.data as OutingMemory | undefined)?.property === property) memory.delete(memoryKey);
     }
-    if (outings.note?.property === property) outings.note = null;
-    for (const [name, visit] of Object.entries(outings.visits)) if (visit.property === property) delete outings.visits[name];
-    for (const name of V.Finance.real_estate.residents[property] ?? []) this.core.npc.memory(name).delete(memoryKey);
   }
 }

@@ -1,3 +1,4 @@
+import Invitations from '@/module/DeadwoodReblooms/Invitations';
 import Sluice from './Residents/Sluice';
 import type RealEstate from './RealEstate';
 import type { RuralResidentProfile } from './Residents/Profiles';
@@ -44,7 +45,7 @@ export default class RuralHousehold {
       case 'Tsukihan':
         return Time.hour >= 7 && Time.hour < 22 && this.core.npc.Schedule.schedules.get('Tsukihan')?.location === 'raven_shrine_house';
       case 'Gwylan':
-        return C.npc.Gwylan.state === 'active' && this.core.npc.Schedule.get('Gwylan').location === 'shop' && !V.gwylan.annoyed && !V.robin.outings.inForestShop;
+        return Invitations.available('Gwylan') && this.core.npc.Schedule.get('Gwylan').location === 'shop' && !V.gwylan.annoyed;
       case 'Black Wolf':
         return V.wolfstate === 'cave';
       default:
@@ -96,8 +97,7 @@ export default class RuralHousehold {
         if (this.core.get('MoreTransformations') && C.npc.Tsukihan?.state === 'active' && (hour >= 21 || hour < 7) && before(7)) return day - Number(hour < 7);
         break;
       case 'Gwylan':
-        if (C.npc.Gwylan.state === 'active' && !V.gwylan.annoyed && !V.gwylan?.hunting && !V.gwylan?.taken && this.core.npc.Schedule.get('Gwylan').location === 'sleep' && before(5))
-          return day - Number(hour < 6);
+        if (Invitations.available('Gwylan') && !V.gwylan.annoyed && this.core.npc.Schedule.get('Gwylan').location === 'sleep' && before(5)) return day - Number(hour < 6);
         break;
       case 'Black Wolf':
         if (

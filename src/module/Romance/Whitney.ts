@@ -1,3 +1,4 @@
+import Invitations from '@/module/DeadwoodReblooms/Invitations';
 export interface WhitneyState {
   arc_stage: number;
   turf_choice: '' | 'speak' | 'fight' | 'watch';
@@ -7,13 +8,8 @@ export interface WhitneyState {
   park_day: number;
 }
 class Whitney {
-  private get active(): boolean {
-    const whitney = C.npc.Whitney;
-    return whitney?.init === 1 && (whitney.state === 'active' || whitney.state === 'rescued');
-  }
-
   private get ready(): boolean {
-    return this.active && !(V.nextPassage || V.nextPassageCheck || V.combat || V.possessed || V.eventforced || V.replayScene || V.statFreeze || V.frozenValues);
+    return Invitations.available('Whitney') && !(V.nextPassage || V.nextPassageCheck || V.combat || V.possessed || V.eventforced || V.replayScene || V.statFreeze || V.frozenValues);
   }
 
   public get pier(): boolean {
@@ -37,7 +33,7 @@ class Whitney {
   }
 
   public get sheds(): boolean {
-    if (!this.ready || !Time.schoolDay || V.schoolstate !== 'afternoon' || V.location !== 'school' || !V.outside || V.exposed > 0 || V.whitneyReunionScene !== undefined) return false;
+    if (!this.ready || !Time.schoolDay || V.schoolstate !== 'afternoon' || V.location !== 'school' || !V.outside || V.exposed > 0) return false;
     const { arc_stage, arc_day } = V.Romance.whitney;
     if (Time.hour >= 17 || (Time.hour === 16 && Time.minute >= 55) || isInPark('whitney')) return false;
     if (arc_stage === 2) return Time.hour >= 16 || Weather.precipitation === 'rain';

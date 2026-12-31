@@ -38,7 +38,7 @@ export default class Meeting {
     return (
       start + duration < this.end * 60 &&
       !V.robin.locationOverride?.during?.some((hour: number) => hour >= Time.hour) &&
-      !(outing?.live && V.Finance.real_estate.outings.plan?.name === 'Robin' && V.Finance.real_estate.outings.plan.at < Time.date.midnight.addDays(1).timeStamp) &&
+      !outing?.overlaps('Robin', (this.end - Time.hour) * 60 - Time.minute) &&
       !(V.halloween === 1 && Time.monthDay === 31)
     );
   }

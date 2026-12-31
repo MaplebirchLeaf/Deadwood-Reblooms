@@ -1,3 +1,4 @@
+import Invitations from '@/module/DeadwoodReblooms/Invitations';
 import VisitChange from './Sydney/VisitChange';
 
 type Visit = '' | 'invited' | 'visited';
@@ -26,7 +27,7 @@ class Sydney {
 
   /** 可正常互动，不代表当前在神殿，位置仍由原版日程判断。 */
   public get available(): boolean {
-    return C.npc.Sydney.init === 1 && C.npc.Sydney.state === 'active' && V.daily.sydney?.punish !== 1;
+    return Invitations.available('Sydney');
   }
 
   public get classmate(): boolean {
@@ -67,7 +68,7 @@ class Sydney {
   }
 
   public get canVisitHalloween(): boolean {
-    if (!this.halloweenNight || !this.available || V.combat || V.possessed || V.replayScene || V.statFreeze || V.Romance.robin.temple.punish?.joint) return false;
+    if (!this.halloweenNight || !this.available || V.combat || V.possessed || V.replayScene || V.statFreeze) return false;
     if (['sydney', 'rest', 'morning'].includes(this.halloween)) return false;
     const shift = this.core.npc.Schedule.get('Sydney').current;
     return shift.location === 'temple' && shift.activity === 'pray';
@@ -75,7 +76,7 @@ class Sydney {
 
   /** 原版小时劳动共用此条件。共同清扫期间已由该行动结算本人贡献。 */
   public get canMaintain(): boolean {
-    if (!this.available || V.replayScene || V.statFreeze || T.sydney_work_together || V.Romance?.robin?.temple?.punish?.joint) return false;
+    if (!this.available || V.replayScene || V.statFreeze || T.sydney_work_together) return false;
     const { activity } = this.core.npc.Schedule.get('Sydney').current;
     const value = activity === 'garden' ? V.temple_garden : activity === 'quarters' ? V.temple_quarters : undefined;
     return Number.isFinite(value) && value < 100;
@@ -88,7 +89,7 @@ class Sydney {
   public get estateVisitTonight(): boolean {
     // 原版在 7:00 切换游戏日，午夜前后的约定使用同一个 Time.days。
     const day = V.Romance.sydney.estate.visit_day;
-    return day >= 0 && day === Time.days;
+    return day >= 0 && day === Time.days && isLoveInterest('Sydney');
   }
 
   public get estateVisitActive(): boolean {
@@ -110,7 +111,7 @@ class Sydney {
   /** 原版地点和事务先结算，节庆、留宿及接送共用一个入口。 */
   private schedule(location: string, activity?: string) {
     const active = this.available;
-    const free = active && !V.Romance.robin.temple.punish?.joint && activity !== 'anguish' && activity !== 'mass';
+    const free = active && activity !== 'anguish' && activity !== 'mass';
     const stay = free ? this.templeStay : undefined;
     if (free) {
       if (stay && (stay !== 'chores' || ['temple', 'home'].includes(location))) {

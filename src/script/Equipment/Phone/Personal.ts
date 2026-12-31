@@ -1,5 +1,4 @@
 import Invitations from '@/module/DeadwoodReblooms/Invitations';
-import { partner } from '@/module/Equipment/Phone/Outings';
 import type { Contact } from '@/module/Equipment/Phone/Contacts';
 import type Phone from '@/module/Equipment/Phone';
 import { sydneyCall } from '@/module/Equipment/Phone/Sydney';
@@ -8,9 +7,6 @@ import source from '@/assets/Equipment/Phone/personal.yaml';
 export default function Personal(core: typeof maplebirch, phone: Phone): void {
   const romance = core.get('Romance');
   const location = (name: string) => core.npc.Schedule.get(name).location;
-  const available = (name: string) => C.npc[name].init === 1 && (C.npc[name].state === 'active' || (name === 'Whitney' && C.npc[name].state === 'rescued'));
-  const robin = () => available('Robin') && (romance?.robin.available ?? (V.robin.punishment.current === 'none' && !V.robin.hurt.daysLeft));
-  const sydney = () => romance?.sydney.available ?? (available('Sydney') && !V.daily.sydney?.punish);
   const free = () => !Time.schoolTime && Time.hour >= 7 && Time.hour < 22;
   // 只挂到原版实际展开的人物菜单，剧情中断或对方已离场时不会多出选项。
   core.tool.addTo('BeforeLinkZone', { passage: 'Robin Options', widget: "deadwood-reblooms-phone-exchange 'Robin'" });
@@ -98,10 +94,10 @@ export default function Personal(core: typeof maplebirch, phone: Phone): void {
       name: '罗宾',
       exchange: 'gift',
       questions: ['where', 'chat', 'flirt'],
-      known: { flirt: () => partner('Robin') && C.npc.Robin.love >= 25 },
-      present: () => V.passage === 'Robin Options' && core.get('DeadwoodReblooms')!.link('Robin Walk') && robin() && C.npc.Robin.love >= 10 && location('Robin') === 'orphanage',
+      known: { flirt: () => Invitations.partner('Robin') && C.npc.Robin.love >= 25 },
+      present: () => V.passage === 'Robin Options' && core.get('DeadwoodReblooms')!.link('Robin Walk') && Invitations.available('Robin') && C.npc.Robin.love >= 10 && location('Robin') === 'orphanage',
       reply: topic => {
-        if (!robin() || !free()) return;
+        if (!Invitations.available('Robin') || !free()) return;
         const place = romance ? romance.robin.schedule.reply : location('Robin');
         if (!place || !phone.contacts.line('Robin', 'where', place)) return;
         if (place === 'temple' && (romance?.robin.schedule.vigil() || (Time.weekDay === 1 && Time.hour >= 11 && Time.hour < 13))) return;
@@ -123,7 +119,7 @@ export default function Personal(core: typeof maplebirch, phone: Phone): void {
         return C.npc.Robin.love >= 40 ? 'company' : 'reading';
       },
       incoming: () => {
-        if (!robin() || Time.hour !== 12 || V.withRobin) return;
+        if (!Invitations.available('Robin') || Time.hour !== 12 || V.withRobin) return;
         const stall = location('Robin');
         if ((stall === 'beach' && Memories.Robin.has('firstLemonadeStandVisit')) || (stall === 'park' && Memories.Robin.has('firstHotChocolateStandVisit'))) {
           if (V.location !== stall) return { key: 'stall-' + Time.days, line: stall };
@@ -135,10 +131,10 @@ export default function Personal(core: typeof maplebirch, phone: Phone): void {
       incoming: romance ? sydneyCall : undefined,
       exchange: 'gift',
       questions: ['library', 'chat', 'flirt'],
-      known: { flirt: () => partner('Sydney') && C.npc.Sydney.love >= 40 },
-      present: () => ['Library Rental Counter', 'Book Rental', 'Sydney Chat'].includes(V.passage) && sydney() && V.sydneyromance === 1 && location('Sydney') === 'library',
+      known: { flirt: () => Invitations.partner('Sydney') && C.npc.Sydney.love >= 40 },
+      present: () => ['Library Rental Counter', 'Book Rental', 'Sydney Chat'].includes(V.passage) && Invitations.available('Sydney') && V.sydneyromance === 1 && location('Sydney') === 'library',
       reply: topic => {
-        if (!sydney() || !free()) return;
+        if (!Invitations.available('Sydney') || !free()) return;
         const { location: place, activity } = core.npc.Schedule.get('Sydney').current;
         if (['late', 'rehearsal', 'englishPlay'].includes(place) || (place === 'temple' && ['sleep', 'mass', 'anguish'].includes(activity ?? ''))) return;
         if (!topic) return 'greeting';
@@ -163,10 +159,10 @@ export default function Personal(core: typeof maplebirch, phone: Phone): void {
     Whitney: {
       name: '惠特尼',
       questions: ['music', 'chat', 'flirt'],
-      known: { flirt: () => partner('Whitney') && C.npc.Whitney.love >= 25, music: () => !!romance && V.Romance.whitney.music_day >= 0 },
-      present: () => ['park', 'flats'].includes(V.location) && available('Whitney') && window.isLoveInterest('Whitney'),
+      known: { flirt: () => Invitations.partner('Whitney') && C.npc.Whitney.love >= 25, music: () => !!romance && V.Romance.whitney.music_day >= 0 },
+      present: () => ['park', 'flats'].includes(V.location) && Invitations.available('Whitney') && window.isLoveInterest('Whitney'),
       reply: topic => {
-        if (!available('Whitney') || !free() || Time.hour < 9) return;
+        if (!Invitations.available('Whitney') || !free() || Time.hour < 9) return;
         if (!topic) return 'greeting';
         if (topic === 'music') {
           if (!romance || V.Romance.whitney.music_day < 0 || C.npc.Whitney.love < 25) return 'refuse';
@@ -180,10 +176,10 @@ export default function Personal(core: typeof maplebirch, phone: Phone): void {
     Kylar: {
       name: '凯拉尔',
       questions: ['manor', 'save', 'chat', 'flirt'],
-      known: { flirt: () => partner('Kylar') && C.npc.Kylar.love >= 40, manor: () => Memories.Kylar.has('pcSleptAtManor'), save: () => !!romance && V.Romance.kylar.game_day >= 0 },
-      present: () => V.bus === 'kylarmanor' && !Invitations.kylarBusy && available('Kylar') && window.isLoveInterest('Kylar'),
+      known: { flirt: () => Invitations.partner('Kylar') && C.npc.Kylar.love >= 40, manor: () => Memories.Kylar.has('pcSleptAtManor'), save: () => !!romance && V.Romance.kylar.game_day >= 0 },
+      present: () => V.bus === 'kylarmanor' && Invitations.available('Kylar') && (romance?.kylar.atManor ?? Invitations.kylarHome(location('Kylar'))) && window.isLoveInterest('Kylar'),
       reply: topic => {
-        if (!available('Kylar') || !free()) return;
+        if (C.npc.Kylar.init !== 1 || C.npc.Kylar.state !== 'active' || !free()) return;
         const { location: place, activity } = core.npc.Schedule.get('Kylar').current;
         if (activity === 'rehearsal' || activity === 'dual_rehearsal') return;
         if (Invitations.kylarBusy) return V.kylar.stalking.inProgress && !V.kylar.searchingForPc ? 'hush' : undefined;

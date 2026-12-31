@@ -43,7 +43,7 @@ export default class RobinRent {
   }
 
   private get present(): boolean {
-    if (!this.robin.available || C.npc.Robin.state !== 'active' || Rent.pcFree || V.combat || V.possessed || V.replayScene || V.statFreeze || V.frozenValues || isPregnancyEnding()) return false;
+    if (!this.robin.available || Rent.pcFree || V.combat || V.possessed || V.replayScene || V.statFreeze || V.frozenValues || isPregnancyEnding()) return false;
     const { location } = maplebirch.npc.Schedule.get('Robin');
     return location === 'orphanage' || (location === 'sleep' && !this.robin.core.get('Finance')?.realEstate.residents.address('Robin'));
   }

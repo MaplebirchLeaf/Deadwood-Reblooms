@@ -1,3 +1,4 @@
+import Invitations from '@/module/DeadwoodReblooms/Invitations';
 import { donations as rules } from '../Rules';
 import Debug from '../../DeadwoodReblooms/Debug';
 import type Finance from '../../Finance';
@@ -57,7 +58,7 @@ export default class Donations {
           !!V.Finance.donations.school.classroom &&
           !V.Finance.donations.school.classroom_note &&
           T.sydney_location === 'library' &&
-          C.npc.Sydney.state === 'active' &&
+          Invitations.available('Sydney') &&
           V.sydneySeen?.includes('library')
         );
       case 'Hospital Foyer':

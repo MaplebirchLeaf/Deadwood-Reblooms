@@ -121,28 +121,22 @@ class RealEstate {
   }
 
   public preInit(): void {
-    this.core.npc.Schedule.get('Kylar')
-      .bind()
-      .when(
-        ({ original }) => !!original,
-        ({ original }) => {
-          const location = this.residents.location('Kylar', original!.location);
-          if (location === original!.location) return original;
-          return { location, activity: location === 'deadwood_reblooms_home' && original!.activity === 'sleeping' ? 'sleeping' : 'visiting' };
-        }
-      );
-    if (!this.core.get('Romance')) {
-      // 日程按首条命中规则返回。只在同住改变地点时接管，其余交给后续规则。
+    // 恋人模块已把同住接在罗宾、悉尼各自的特殊日程之后。
+    const names = this.core.get('Romance') ? ['Kylar'] : ['Kylar', 'Robin', 'Sydney'];
+    for (const name of names) {
       let location: string;
-      this.core.npc.Schedule.get('Sydney')
+      this.core.npc.Schedule.get(name)
         .bind()
         .when(
           ({ original }) => {
             if (!original || original.activity === 'mass' || original.activity === 'anguish') return false;
-            location = this.residents.location('Sydney', original.location);
+            location = this.residents.location(name, original.location);
             return location !== original.location;
           },
-          () => location
+          ({ original }) => {
+            if (name !== 'Kylar') return location;
+            return { location, activity: location === 'deadwood_reblooms_home' && original!.activity === 'sleeping' ? 'sleeping' : 'visiting' };
+          }
         );
     }
     this.core.on(':passagestart', ({ title }) => {

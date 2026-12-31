@@ -1,3 +1,4 @@
+import Invitations from '@/module/DeadwoodReblooms/Invitations';
 type Part = 'breast' | 'penis' | 'bottom';
 type Direction = 'growth' | 'reduction';
 export interface PartnerMedicineState {
@@ -16,9 +17,9 @@ export default class PartnerMedicine {
       Array.isArray(V.npc) &&
       V.npc.includes(name) &&
       setup.NPCNameList.includes(name) &&
-      C.npc[name]?.init === 1 &&
-      (C.npc[name].state === 'active' || (name === 'Whitney' && C.npc.Whitney.state === 'rescued')) &&
-      (name !== 'Avery' || (!['bath', 'party_prepare'].includes(V.avery_mansion.schedule) && (V.avery_mansion.schedule !== 'pool' || V.avery_pool !== 'swim'))) &&
+      Invitations.available(name) &&
+      V.ivoryWraith.mimic.npc !== name &&
+      (name !== 'Avery' || (!['bath', 'party_prepare'].includes(V.avery_mansion?.schedule) && (V.avery_mansion?.schedule !== 'pool' || V.avery_pool !== 'swim'))) &&
       window.isLoveInterest(name) &&
       !V.combat &&
       !V.replayScene &&

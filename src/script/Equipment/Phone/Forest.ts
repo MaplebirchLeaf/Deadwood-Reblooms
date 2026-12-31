@@ -1,4 +1,4 @@
-import { partner } from '@/module/Equipment/Phone/Outings';
+import Invitations from '@/module/DeadwoodReblooms/Invitations';
 import type Phone from '@/module/Equipment/Phone';
 import source from '@/assets/Equipment/Phone/forest.yaml';
 
@@ -7,13 +7,13 @@ export default function Forest(core: typeof maplebirch, phone: Phone): void {
   core.tool.addTo('BeforeLinkZone', { passage: 'Gwylan Talk Shop', widget: "deadwood-reblooms-phone-exchange 'Gwylan'" });
 
   const eden = () => C.npc.Eden.state === 'active' && !V.edenCaged && !V.edenCagedEscape && Time.hour >= 7;
-  const gwylan = () => C.npc.Gwylan.state === 'active' && !V.gwylan.taken && !V.gwylan.hunting && !V.robin.outings.inForestShop && !Time.isBloodMoon();
+  const gwylan = () => Invitations.available('Gwylan') && !Time.isBloodMoon();
   phone.contacts.add(source, {
     Eden: {
       name: '伊甸',
       exchange: 'gift',
       questions: ['cabin', 'flirt', 'chat'],
-      known: { flirt: () => partner('Eden') && window.edenFreedomStatus() === 0 },
+      known: { flirt: () => Invitations.partner('Eden') && window.edenFreedomStatus() === 0 },
       present: () =>
         V.passage === 'Cabin Eden Actions' &&
         eden() &&
@@ -34,7 +34,7 @@ export default function Forest(core: typeof maplebirch, phone: Phone): void {
         const outside = Time.hour >= 9 && Time.hour < 17;
         if (topic === 'cabin') return outside ? 'yard' : 'in';
         if (topic === 'flirt') {
-          if (!partner('Eden')) return outside ? 'yard' : 'in';
+          if (!Invitations.partner('Eden')) return outside ? 'yard' : 'in';
           if (Time.hour >= 18 && V.edenradiointro === 2) return 'dance';
           return outside ? 'steps' : 'warm';
         }
@@ -47,7 +47,7 @@ export default function Forest(core: typeof maplebirch, phone: Phone): void {
       name: '格威岚',
       exchange: 'gift',
       questions: ['shop', 'flirt', 'chat'],
-      known: { flirt: () => partner('Gwylan') && !V.gwylan.annoyed },
+      known: { flirt: () => Invitations.partner('Gwylan') && !V.gwylan.annoyed },
       present: () =>
         V.passage === 'Gwylan Talk Shop' &&
         gwylan() &&
@@ -65,7 +65,7 @@ export default function Forest(core: typeof maplebirch, phone: Phone): void {
         if (!topic) return 'greeting';
         if (topic === 'shop') return place;
         if (topic === 'flirt') {
-          if (!partner('Gwylan')) return 'short';
+          if (!Invitations.partner('Gwylan')) return 'short';
           return Memories.Gwylan.has('roseKiss') ? 'rose' : 'dear';
         }
         if (place === 'cliff') return 'cliff';

@@ -1,3 +1,4 @@
+import Invitations from '@/module/DeadwoodReblooms/Invitations';
 import Exorcism from './Duties/Exorcism';
 
 export const investigations = ['echo', 'roots', 'crate', 'ritual'] as const;
@@ -77,8 +78,7 @@ export default class Duties {
   }
 
   public get sydneyAvailable(): boolean {
-    const sydney = C.npc.Sydney;
-    return sydney.init === 1 && sydney.state === 'active' && V.daily.sydney.punish !== 1 && !(maplebirch.get('Romance') && V.Romance.robin.temple.punish?.joint);
+    return Invitations.available('Sydney');
   }
 
   public get sydneyOnDuty(): boolean {

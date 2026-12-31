@@ -1,3 +1,4 @@
+import Invitations from '@/module/DeadwoodReblooms/Invitations';
 export default function Captivity(core: typeof maplebirch): void {
   // 原版强制事件可在耗时行动中途接管流程，不能把未结束的记录带回安全屋。
   core.dynamic.State.add('gate', 'deadwood-reblooms-kiln-interrupted', {
@@ -17,7 +18,7 @@ export default function Captivity(core: typeof maplebirch): void {
         $(this.output).wiki(`<div id="deadwood-reblooms-kiln-meeting"><<deadwood-reblooms-kiln-meeting "${name}" "${macro}">></div>`);
         return;
       }
-      if (V.Temple.captivity.companion !== name) $(this.output).wiki(`<<deadwood-reblooms-cult-reunion "${name}">>`);
+      if (V.Temple.captivity.companion !== name && Invitations.available(name)) $(this.output).wiki(`<<deadwood-reblooms-cult-reunion "${name}">>`);
       return next();
     });
   }

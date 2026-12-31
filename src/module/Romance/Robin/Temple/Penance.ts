@@ -39,7 +39,7 @@ export default class Penance {
 
   public get due(): boolean {
     if (!this.pending || (V.Romance.robin.temple.dual_promise && V.daily?.sydney?.punish === 1)) return false;
-    return V.Romance.robin.temple.punish?.result === 'active' ? this.temple.robin.available && C.npc.Robin.state === 'active' : this.temple.available;
+    return V.Romance.robin.temple.punish?.result === 'active' ? this.temple.robin.available : this.temple.available;
   }
 
   public reset(): void {

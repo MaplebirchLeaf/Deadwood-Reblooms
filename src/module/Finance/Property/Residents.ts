@@ -1,4 +1,3 @@
-import Rent from '../../DeadwoodReblooms/Rent';
 import Invitations from '../../DeadwoodReblooms/Invitations';
 import { home } from '../Rules';
 import Debug from '../../DeadwoodReblooms/Debug';
@@ -58,19 +57,17 @@ export default class Residents {
     return this.members(id).flatMap(name => this.config.town[name] ?? []);
   }
 
-  public available(name: string, planned = false): boolean {
-    const npc = C.npc[name];
-    if (npc?.init !== 1 || !['active', 'rescued'].includes(npc.state)) return false;
-    if (name === 'Wren') return npc.state === 'active';
-    if (name === 'Kylar') return planned || !Invitations.kylarBusy;
-    if (name === 'Robin') return !Rent.admitted && V.robin.punishment.current === 'none' && V.robin.hurt.daysLeft === 0;
-    return name !== 'Sydney' || (npc.state === 'active' && V.daily.sydney?.punish !== 1);
+  public available(name: string): boolean {
+    if (!Invitations.available(name)) return false;
+    if (name === 'Whitney') return !Invitations.whitneyBusy;
+    if (name === 'Avery') return !['party', 'party_prepare', 'date'].includes(V.avery_mansion?.schedule);
+    if (name !== 'Sydney') return true;
+    const sydney = this.core.get('Romance')?.sydney;
+    return !sydney?.estateVisitActive && !sydney?.templeStay;
   }
 
   private get sydneyNight(): boolean {
     if (V.replayScene || (Time.hour >= 6 && Time.hour < 23)) return false;
-    const sydney = this.core.get('Romance')?.sydney;
-    if (sydney?.estateVisitActive || sydney?.templeStay) return false;
     // 原版周六凌晨可能在店里，周六晚和周日住神殿。查住宅时不触发 sydneySchedule 里的学校结算。
     return Time.weekDay !== 1 && (Time.weekDay !== 7 || (Time.hour < 6 && V.adultshopopeningsydney !== true));
   }
@@ -98,8 +95,7 @@ export default class Residents {
     return (occupants ?? this.town(id)).filter(profile => {
       if (!this.available(profile.id)) return false;
       if (Debug.testing('RobinHome')) return true;
-      if (profile.id === 'Robin') return maplebirch.npc.Schedule.get('Robin').location === 'deadwood_reblooms_home';
-      if (profile.id === 'Kylar') return maplebirch.npc.Schedule.get('Kylar').location === 'deadwood_reblooms_home';
+      if (profile.id === 'Robin' || profile.id === 'Kylar') return this.core.npc.Schedule.get(profile.id).location === 'deadwood_reblooms_home';
       if (profile.id === 'Whitney') return this.location('Whitney', 'flats') === 'deadwood_reblooms_home';
       if (profile.id === 'Wren') {
         if (Time.hour >= 7 && Time.hour < 22) return false;
@@ -113,15 +109,9 @@ export default class Residents {
         case 'Adrian':
           return Debug.testing('Adrian') || this.core.npc.Schedule.get('Adrian').location === 'deadwood_reblooms_home';
         case 'Mason':
-          return C.npc.Mason.state === 'active' && (Time.hour >= 21 || Time.hour < 7);
+          return Time.hour >= 21 || Time.hour < 7;
         case 'Avery':
-          return (
-            C.npc.Avery.state === 'active' &&
-            !V.avery_injury &&
-            !['away', 'party', 'party_prepare', 'date'].includes(V.avery_mansion?.schedule) &&
-            !['fallen', 'kicked'].includes(V.avery_fate) &&
-            (Time.hour >= 22 || Time.hour < 6)
-          );
+          return Time.hour >= 22 || Time.hour < 6;
         default:
           return false;
       }
@@ -135,10 +125,10 @@ export default class Residents {
   public prune(): void {
     for (const [id, names] of Object.entries(V.Finance.real_estate.residents)) {
       const members = this.members(id);
+      for (const name of names) if (!members.includes(name)) this.remove(name, id);
       const sharing = V.Finance.real_estate.management[id]?.sharing;
-      if (members.length !== names.length) V.Finance.real_estate.residents[id] = members;
       // 另一人可能已经答应，却还没拿钥匙。分手后不能沿用那次答复。
-      if (sharing?.length && (members.length !== names.length || !V.kylar.stockholm || !housemates.every(name => this.partner(name)))) sharing.length = 0;
+      if (sharing?.length && (!V.kylar.stockholm || !housemates.every(name => this.partner(name)))) sharing.length = 0;
     }
   }
 
@@ -180,10 +170,9 @@ export default class Residents {
   public offer(name: string, id: string): { result: Invitation; refused_by: string | null } | undefined {
     const home = this.estate.config(id);
     if (!home || !V.Finance?.real_estate || !this.allows(id, name) || !this.partner(name)) return;
-    if ((name === 'Wren' || housemates.includes(name)) && !this.available(name)) return;
     const guest = this.config.rural[name];
     const names = this.members(id);
-    if (guest && !this.estate.rural.canAsk(guest)) return;
+    if (guest ? !this.estate.rural.canAsk(guest) : !this.available(name)) return;
     const lock = name === 'Remy' && this.estate.rural.sluice.lock;
     if (lock === 'changed' || lock === 'today') return;
     if (names.includes(name)) {
@@ -214,11 +203,13 @@ export default class Residents {
   }
 
   private remove(name: string, id: string): boolean {
-    const names = V.Finance.real_estate.residents[id];
+    const estate = V.Finance.real_estate;
+    const names = estate.residents[id];
     if (!names?.includes(name)) return false;
-    V.Finance.real_estate.residents[id] = names.filter(resident => resident !== name);
-    this.core.npc.memory(name).delete('deadwood-reblooms:outing');
-    this.estate.managementFor(id).sharing = [];
+    estate.residents[id] = names.filter(resident => resident !== name);
+    if (estate.visiting === id && estate.meeting_resident === name) estate.meeting_resident = null;
+    this.estate.outings.clear(id, name);
+    if (estate.management[id]) estate.management[id].sharing = [];
     return true;
   }
 
@@ -255,7 +246,9 @@ export default class Residents {
   public welcome(name: string): LocalizedText {
     const { welcome } = this.config.town[name];
     if (name !== 'Kylar') return welcome;
-    const past = Invitations.kylarAbduction?.reply ?? this.core.npc.memory(name).recall('deadwood-reblooms:confession')?.data;
+    const stay = Invitations.kylarAbduction;
+    const confession = this.core.npc.memory(name).recall('deadwood-reblooms:confession');
+    const past = stay && (!confession || stay.at > confession.at) ? stay.reply : confession?.data;
     return typeof past === 'string' ? (welcome.after?.[past] ?? welcome) : welcome;
   }
 

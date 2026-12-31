@@ -1,3 +1,4 @@
+import Invitations from '../../DeadwoodReblooms/Invitations';
 import type Company from './Company';
 import PrivateCards, { privateCardsPassage, type PrivateCardsState } from './PrivateCards';
 
@@ -123,7 +124,7 @@ export default class CompanyAvery {
     const state = V.Finance.company.avery;
     const day = Math.floor(Time.days);
     if (V.replayScene || V.statFreeze || state.date_state !== 'scheduled' || day < state.date_day) return;
-    if (C.npc.Avery?.state !== 'active' || V.avery_injury || ['fallen', 'kicked'].includes(V.avery_fate) || !this.dateFree) {
+    if (!Invitations.available('Avery') || !this.dateFree) {
       state.date_state = 'cancelled';
     } else if (day === state.date_day && Time.weekDay === 7) {
       V.averydate = 1;
@@ -140,19 +141,7 @@ export default class CompanyAvery {
     const avery = C.npc.Avery;
     const { minutes, last_dom_day } = V.Finance.company.shareholders;
     const contactDay = Math.max(minutes?.passed ? minutes.day : -1, V.Finance.company.avery.talk_day);
-    if (
-      contactDay < 0 ||
-      day <= contactDay ||
-      day > contactDay + 7 ||
-      state.rent_arrears !== 0 ||
-      V.Finance.collection.amount !== 0 ||
-      avery?.init !== 1 ||
-      avery.state !== 'active' ||
-      V.avery_injury ||
-      V.avery_mansion?.schedule === 'away' ||
-      ['fallen', 'kicked'].includes(V.avery_fate)
-    )
-      return;
+    if (contactDay < 0 || day <= contactDay || day > contactDay + 7 || state.rent_arrears !== 0 || V.Finance.collection.amount !== 0 || !Invitations.available('Avery')) return;
 
     // 补结旧账时只计该日已交割的股票，避免提前享受新身份。
     const held = finance.market.settled('AVY', day);

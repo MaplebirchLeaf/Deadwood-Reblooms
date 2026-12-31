@@ -7,6 +7,7 @@ export type Message = (Notice | { topic: string; data?: never }) & {
   outgoing?: true;
   pending?: true;
   retry?: true;
+  start?: number;
   until?: number;
   met?: string;
   unread?: true;

@@ -206,7 +206,7 @@ export default class RobinTemple {
 
   /** 是否能参与日常活动，不包含神殿成员资格和当前地点。 */
   public get available(): boolean {
-    return this.robin.available && C.npc.Robin.state === 'active' && C.npc.Robin.trauma < 80;
+    return this.robin.available && C.npc.Robin.trauma < 80;
   }
 
   public get playerReady(): boolean {

@@ -1,3 +1,4 @@
+import Invitations from '@/module/DeadwoodReblooms/Invitations';
 import Rent from '../../DeadwoodReblooms/Rent';
 import { orphanage as terms } from '@/module/Finance/Rules';
 import type Finance from '../../Finance';
@@ -80,16 +81,7 @@ export default class Orphanage {
   }
 
   public get canTalkRobin(): boolean {
-    return (
-      !Rent.evicted &&
-      !Rent.admitted &&
-      C.npc.Robin.init === 1 &&
-      V.robin.punishment.current === 'none' &&
-      V.robin.hurt.daysLeft === 0 &&
-      maplebirch.npc.Schedule.get('Robin').location === 'orphanage' &&
-      !V.replayScene &&
-      !V.statFreeze
-    );
+    return !Rent.evicted && Invitations.available('Robin') && maplebirch.npc.Schedule.get('Robin').location === 'orphanage' && !V.replayScene && !V.statFreeze;
   }
 
   public buyout(choice: Buyout, total: number): boolean {

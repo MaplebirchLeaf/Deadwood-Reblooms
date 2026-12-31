@@ -25,21 +25,17 @@ export default class PoolParty {
   }
 
   private available(name: PoolPartyCompanion): boolean {
-    const npc = C.npc[name];
-    if (npc.init !== 1 || !window.isLoveInterest(name) || ['prison', 'dungeon', 'pillory'].includes(npc.state)) return false;
+    if (!window.isLoveInterest(name) || !Invitations.available(name)) return false;
+    const romance = this.core.get('Romance');
     switch (name) {
-      case 'Robin': {
-        const robin = this.core.get('Romance')?.robin;
-        return robin ? robin.available && !robin.schedule.temple() : V.robin.punishment.current === 'none' && V.robin.hurt.daysLeft === 0;
-      }
+      case 'Robin':
+        return !romance?.robin.schedule.temple();
       case 'Kylar':
-        return npc.state === 'active' && !Invitations.kylarBusy;
-      case 'Sydney': {
-        const sydney = this.core.get('Romance')?.sydney;
-        return V.daily.sydney.punish !== 1 && !sydney?.templeStay && !sydney?.estateVisitActive;
-      }
-      case 'Whitney':
         return true;
+      case 'Sydney':
+        return !romance?.sydney.templeStay && !romance?.sydney.estateVisitActive && !Invitations.sydneyShift;
+      case 'Whitney':
+        return !Invitations.whitneyBusy;
     }
   }
 

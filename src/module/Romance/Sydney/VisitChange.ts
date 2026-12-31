@@ -9,12 +9,11 @@ export default class VisitChange {
 
   public get free(): boolean {
     const { access, visit_day } = V.Romance.sydney.estate;
-    if (!access || !this.sydney.available || !isLoveInterest('Sydney') || visit_day >= Time.days || this.held || V.Romance.robin.temple.punish?.joint) return false;
+    if (!access || !this.sydney.available || !isLoveInterest('Sydney') || visit_day >= Time.days || this.held) return false;
     const { core } = this.sydney;
     const { location, activity } = core.npc.Schedule.get('Sydney').current;
     if (location !== 'temple' || activity !== 'quarters') return false;
-    const plan = core.get('Finance')?.realEstate.outings.live && V.Finance.real_estate.outings.plan;
-    if (plan && plan.name === 'Sydney' && plan.at < Time.date.midnight.addDays(1).timeStamp) return false;
+    if (core.get('Finance')?.realEstate.outings.overlaps('Sydney', (24 - Time.hour) * 60 - Time.minute)) return false;
     const ride = core.get('Transport')?.state;
     return !(ride?.trip?.kind === 'drive' && ride.trip.guests.includes('Sydney')) && !ride?.boats.liner?.cruise?.guests?.includes('Sydney');
   }
@@ -30,7 +29,7 @@ export default class VisitChange {
   public get reminder(): 'visit' | 'visit_pending' | undefined {
     const { access, visit_day, visit_change } = V.Romance.sydney.estate;
     const tonight = this.sydney.estateVisitTonight && Time.hour !== 6;
-    if (!access || !this.sydney.available || (tonight && this.sydney.today.met) || !(tonight || visit_day > Time.days)) return;
+    if (!access || !this.sydney.available || (tonight && this.sydney.today.met) || !(tonight || (visit_day > Time.days && isLoveInterest('Sydney')))) return;
     // 待回复期间保留原约日期，用于改约和超时判断。
     if (tonight && this.held) return visit_change?.status ? undefined : 'visit_pending';
     return 'visit';
@@ -83,7 +82,7 @@ export default class VisitChange {
   /** 只在真正见到悉尼的场景消费后续对白。沉默要等原约过期。 */
   public meet(): 'declined' | 'silent' | 'sirris' | 'missed' | undefined {
     const change = V.Romance.sydney.estate.visit_change;
-    if (!change || change.status === 'closed' || V.replayScene || V.statFreeze || V.frozenValues || !this.sydney.available) return;
+    if (!change || change.status === 'closed' || !isLoveInterest('Sydney') || V.replayScene || V.statFreeze || V.frozenValues || !this.sydney.available) return;
     const due = change.status === 'accepted' ? change.to : change.from;
     if (change.status !== 'declined' && (Time.days < due || (Time.days === due && Time.hour !== 6))) return;
     const reply = change.status === 'accepted' ? 'missed' : (change.status ?? (change.sirris_told ? 'sirris' : 'silent'));

@@ -1,5 +1,4 @@
 import Invitations from '@/module/DeadwoodReblooms/Invitations';
-import Rent from '../DeadwoodReblooms/Rent';
 import type Transport from '../Transport';
 import type { Vehicle } from './Garage';
 import type { Leg } from './Travel';
@@ -31,11 +30,10 @@ export default class Rides {
     }
     if (Time.hour < 15 || Time.hour >= 18 || (V.detention >= 1 && !V.daily.school.detentionAttended && !Memories.Leighton.has('pcDemandedNoDetention') && V.pillory.tenant.special.name !== 'Leighton'))
       return;
-    if (V.passage === 'Oxford Street' && !V.robin.reunion.whichToPlay && mod.link('Robin Walk Home')) return { name: 'Robin', kind: 'home', from: 'oxford', to: 'domus', walk: 1 };
+    if (V.passage === 'Oxford Street' && mod.link('Robin Walk Home')) return { name: 'Robin', kind: 'home', from: 'oxford', to: 'domus', walk: 1 };
     if (V.location !== 'school') return;
     if (['schoollibrary', 'rehearsal'].includes(V.bus) && mod.link('Temple Sydney Walk')) return { name: 'Sydney', kind: 'temple', from: 'oxford', to: 'wolf', walk: V.bus === 'rehearsal' ? 2 : 6 };
-    if (Time.hour >= 17 && V.kylar.stockholm && !Invitations.kylarBusy && mod.link('Kylar Walk Manor'))
-      return { name: 'Kylar', kind: 'home', from: 'oxford', to: 'danube', walk: V.bus === 'schoollibrary' ? 6 : 3 };
+    if (Time.hour >= 17 && V.kylar.stockholm && mod.link('Kylar Walk Manor')) return { name: 'Kylar', kind: 'home', from: 'oxford', to: 'danube', walk: V.bus === 'schoollibrary' ? 6 : 3 };
     if (V.passage === 'School Leave Whitney' && !V.halloween && this.transport.core.SugarCube.State.current!.variables.whitneyReunionScene === undefined && mod.link('Oxford Street'))
       return { name: 'Whitney', kind: 'home', from: 'oxford', to: 'barb', walk: 2 };
   }
@@ -57,12 +55,8 @@ export default class Rides {
       }
     }
     const available = rides.filter(({ name, kind }) => {
-      if (!this.transport.passengers.partner(name) || (kind === 'drive' && C.npc[name].love < 20)) return false;
-      if (name === 'Robin') {
-        if (Rent.admitted || V.robin.hurt.daysLeft || V.robin.punishment.current !== 'none') return false;
-        if (kind === 'drive') return !V.daily.robin.wentOnOuting;
-      }
-      if (name === 'Sydney' && V.daily.sydney.punish === 1) return false;
+      if (!Invitations.partner(name) || (kind === 'drive' && C.npc[name].love < 20)) return false;
+      if (name === 'Robin' && kind === 'drive' && V.daily.robin.wentOnOuting) return false;
       return !core.npc
         .memory(name)
         .history(memory)

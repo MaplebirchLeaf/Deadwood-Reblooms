@@ -1,3 +1,4 @@
+import Invitations from '@/module/DeadwoodReblooms/Invitations';
 import source from '@/assets/Equipment/Phone/outings.yaml';
 import Debug from '../../DeadwoodReblooms/Debug';
 import type { Invitation } from './Agenda';
@@ -10,11 +11,6 @@ function nearby(name: string, location: string): boolean {
   return V.location === location || V.NPCList.some((npc: { fullDescription?: string }) => npc?.fullDescription === name);
 }
 
-export function partner(name: string): boolean {
-  const npc = C.npc[name];
-  return npc.init === 1 && (npc.state === 'active' || (name === 'Whitney' && npc.state === 'rescued')) && isLoveInterest(name) && window.isPossibleLoveInterest(name);
-}
-
 function prepare(name: 'Robin' | 'Whitney' | 'Kylar', hour: number, minute = 0): void {
   const spring = new DateTime(Time.year + 1, 5, 10, hour, minute);
   Debug.date(spring.addDays((name === 'Kylar' ? 6 : 7) - spring.weekDay));
@@ -24,7 +20,7 @@ function prepare(name: 'Robin' | 'Whitney' | 'Kylar', hour: number, minute = 0):
 }
 
 function swim(): boolean {
-  return Time.hour >= 13 && Time.hour * 60 + Time.minute < 930 && partner('Robin') && Memories.Robin.has('firstLemonadeStandVisit') && !!maplebirch.get('Romance')?.robin.canSwim;
+  return Time.hour >= 13 && Time.hour * 60 + Time.minute < 930 && Invitations.partner('Robin') && Memories.Robin.has('firstLemonadeStandVisit') && !!maplebirch.get('Romance')?.robin.canSwim;
 }
 
 export const robin: Invitation = {
@@ -71,15 +67,7 @@ export const robin: Invitation = {
 
 function breakfast(): boolean {
   // 清晨首次敲门有原版“不请自来”的独立对白。
-  return (
-    partner('Whitney') &&
-    C.npc.Whitney.love >= 20 &&
-    V.whitney_home_stage >= 3 &&
-    V.whitney_home_invite >= 1 &&
-    !V.whitneyReunionScene &&
-    V.pillory.tenant.special.name !== 'Whitney' &&
-    V.daily.fishing?.fishingPier?.whitney?.phase !== 'bet'
-  );
+  return Invitations.partner('Whitney') && C.npc.Whitney.love >= 20 && V.whitney_home_stage >= 3 && V.whitney_home_invite >= 1;
 }
 
 function tension(): boolean {

@@ -1,3 +1,4 @@
+import Invitations from '../DeadwoodReblooms/Invitations';
 import schoolData from '../../assets/LifeSimulation/school.json';
 import DressCode, { type SchoolDressPolicy } from './School/DressCode';
 import Locker from './School/Locker';
@@ -268,23 +269,22 @@ class School {
 
   public present(student: SchoolStudent): boolean {
     if (maplebirch.get('LifeSimulation')!.testing) return true;
-    const npc = C.npc?.[student];
-    if (npc?.init !== 1 || ['prison', 'pillory', 'dungeon'].includes(npc.state)) return false;
-    // 人物出勤由原版日程决定，与侧栏立绘开关无关。
-    if (student === 'Robin') return V.robin.punishment.current === 'none' && V.robin.hurt.daysLeft === 0 && maplebirch.npc.Schedule.get('Robin').location === 'school';
-    if (student === 'Sydney' && (V.daily.sydney?.punish === 1 || (V.sydney_location_override && V.replayScene))) return false;
+    if (!Invitations.available(student)) return false;
     switch (student) {
+      case 'Robin':
+        return maplebirch.npc.Schedule.get('Robin').location === 'school';
       case 'Kylar':
         if (Time.schoolDay && Time.hour >= 7 && Time.hour < 9) return true;
         return SCHOOL_CAMPUS_LOCATIONS.Kylar.includes(maplebirch.npc.Schedule.get('Kylar').location);
       case 'Sydney': {
+        if (V.sydney_location_override && V.replayScene) return false;
         sydneySchedule();
         const { location } = maplebirch.npc.Schedule.get('Sydney').current;
         // late 只表示晨间尚未到校，原版当天午后仍会正常到校。
         return location !== 'late' && SCHOOL_CAMPUS_LOCATIONS.Sydney.includes(location);
       }
       case 'Whitney':
-        return this.councilOpen;
+        return this.councilOpen && !Invitations.whitneyBusy;
     }
   }
 

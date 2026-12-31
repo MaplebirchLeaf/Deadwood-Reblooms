@@ -11,18 +11,15 @@ export default class Partners {
 
   private free(name: GymPartner, end: DateTime): boolean {
     const npc = C.npc[name];
-    if (npc?.init !== 1 || (npc.state !== 'active' && !(name === 'Whitney' && npc.state === 'rescued')) || npc.love < 15) return false;
+    if (!Invitations.available(name) || npc.love < 15) return false;
     if (Time.schoolDay && Time.hour < 16) return false;
     if (name === 'Robin') return npc.trauma < 60 && end.hour < 18 && Invitations.robinFree(this.minutes, 'away');
-    const outings = this.gym.core.get('Finance')?.realEstate.outings;
-    const plan = V.Finance?.real_estate.outings.plan;
-    if (outings?.live && plan?.name === name && (outings.travelling || (plan.stage === 'booked' && plan.at <= end.timeStamp))) return false;
+    if (this.gym.core.get('Finance')?.realEstate.outings.overlaps(name, this.minutes)) return false;
     switch (name) {
       case 'Whitney':
-        if (isInPark('whitney') || whitneyHasFriendsOver() || V.pillory.tenant.special.name === 'Whitney' || V.daily.fishing?.fishingPier?.whitney?.phase === 'bet') return false;
-        return Time.hour >= (Time.schoolDay ? 16 : 12) && end.hour < 18;
+        return !Invitations.whitneyBusy && Time.hour >= (Time.schoolDay ? 16 : 12) && end.hour < 18;
       case 'Mason':
-        if (!Time.schoolDay && (Weather.precipitation === 'rain' || (Weather.isSnow && Weather.isFrozen('lake')))) return false;
+        if (V.daily.mason.metPcAtLake || (!Time.schoolDay && (Weather.precipitation === 'rain' || (Weather.isSnow && Weather.isFrozen('lake'))))) return false;
         return Time.hour >= (Time.schoolDay ? 16 : 13) && end.hour < 18 && Time.dayState === 'day' && end.dayState === 'day';
     }
   }

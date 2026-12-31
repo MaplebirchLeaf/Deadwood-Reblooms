@@ -59,7 +59,7 @@ export default class Exhibition {
 
   public get kylar(): boolean {
     if (maplebirch.get('LifeSimulation')!.testing) return true;
-    if (C.npc.Kylar.init !== 1 || C.npc.Kylar.state !== 'active' || Invitations.kylarBusy || Time.schoolTime) return false;
+    if (!Invitations.available('Kylar') || Time.schoolTime) return false;
     return ['unknown', 'park', 'arcade'].includes(maplebirch.npc.Schedule.get('Kylar').location);
   }
 
@@ -98,11 +98,7 @@ export default class Exhibition {
   }
 
   public withRobin(): boolean {
-    const { Robin } = C.npc;
-    return (
-      V.LifeSimulation.history_project.companion &&
-      (maplebirch.get('LifeSimulation')!.testing || (Robin.init === 1 && Robin.state === 'active' && V.robin.punishment.current === 'none' && !V.robin.hurt.daysLeft))
-    );
+    return V.LifeSimulation.history_project.companion && (maplebirch.get('LifeSimulation')!.testing || Invitations.available('Robin'));
   }
 
   public descend() {

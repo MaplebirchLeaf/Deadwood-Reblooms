@@ -153,7 +153,7 @@ class Robin {
 
   /** 罗宾是否可正常互动。门面与子系统共用。 */
   public get available(): boolean {
-    return C.npc.Robin?.init === 1 && V.robin.punishment.current === 'none' && V.robin.hurt.daysLeft === 0 && V.Romance.robin.asylum.status !== 'admitted';
+    return Invitations.available('Robin');
   }
 
   public get canSwim(): boolean {
@@ -192,7 +192,7 @@ class Robin {
   }
 
   public get together(): boolean {
-    if (!this.available || V.robin.hurt.daysLeft || C.npc.Robin.trauma >= 80) return false;
+    if (!this.available || C.npc.Robin.trauma >= 80) return false;
     const location = this.core.npc.Schedule.get('Robin').location;
     if (location === 'orphanage') return V.location === 'home';
     return location === 'deadwood_reblooms_home' && maplebirch.get('Finance')?.realEstate.currentCompanion?.id === 'Robin';

@@ -27,7 +27,7 @@ export default class Witness extends Invitations {
   }
 
   public see(name: string, scene: Scene): void {
-    if (this.lines.names.includes(name) && V.ivoryWraith.mimic.npc !== name && this.partner(name)) {
+    if (this.lines.names.includes(name) && V.ivoryWraith.mimic.npc !== name && Invitations.partner(name)) {
       maplebirch.npc.memory(name).record(seen, undefined, scene);
     }
   }

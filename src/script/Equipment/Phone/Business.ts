@@ -1,4 +1,4 @@
-import { partner } from '@/module/Equipment/Phone/Outings';
+import Invitations from '@/module/DeadwoodReblooms/Invitations';
 import Street, { jobs } from './Street';
 import source from '@/assets/Equipment/Phone/business.yaml';
 import type Phone from '@/module/Equipment/Phone';
@@ -104,12 +104,11 @@ export default function Business(core: typeof maplebirch, phone: Phone): void {
   const shareholders = finance?.company.shareholders;
   const business = () => !!finance && V.Finance.company.avery.business_only;
   const date = () => (business() ? undefined : dinner(core));
-  const reachable = () =>
-    C.npc.Avery.state === 'active' && !V.avery_injury && !['away', 'sleep'].includes(V.avery_mansion?.schedule) && !['fallen', 'kicked'].includes(V.avery_fate) && Time.betweenHours(8, 21);
+  const reachable = () => Invitations.available('Avery') && V.avery_mansion?.schedule !== 'sleep' && Time.betweenHours(8, 21);
   meet('Avery', ['Avery Date 2', 'Deadwood Reblooms Company Avery'], {
     name: '艾弗里',
     questions: ['date', 'papers', 'chat', 'flirt'],
-    known: { flirt: () => partner('Avery') && !business(), date: () => !!date(), papers: () => !!shareholders && (shareholders.director || shareholders.controller) },
+    known: { flirt: () => Invitations.partner('Avery') && !business(), date: () => !!date(), papers: () => !!shareholders && (shareholders.director || shareholders.controller) },
     present: () => V.NPCList[0]?.fullDescription === 'Avery' && (V.passage === 'Avery Date 2' ? V.averydateattended === 1 : !!finance?.company.avery.available),
     incoming: key => {
       if (!reachable() || V.NPCList[0]?.fullDescription === 'Avery') return;
@@ -176,7 +175,7 @@ export default function Business(core: typeof maplebirch, phone: Phone): void {
   meet('Alex', ['Farm Love Kiss', 'Farm Phone Cuddle', 'Deadwood Reblooms Orchard Alex'], {
     name: '艾利克斯',
     questions: ['cart', 'company', 'chat', 'flirt'],
-    known: { flirt: () => partner('Alex'), cart: () => !!orchard?.state.farm_contract, company: () => window.isLoveInterest('Alex') },
+    known: { flirt: () => Invitations.partner('Alex'), cart: () => !!orchard?.state.farm_contract, company: () => window.isLoveInterest('Alex') },
     present: () => C.npc.Alex.state === 'active' && (V.passage === 'Deadwood Reblooms Orchard Alex' ? !!orchard?.canTalkAlex : window.isLoveInterest('Alex')),
     incoming: key => {
       if (!orchard) return;

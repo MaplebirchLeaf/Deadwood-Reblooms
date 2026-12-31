@@ -1,3 +1,4 @@
+import Invitations from '@/module/DeadwoodReblooms/Invitations';
 import yaml from '@/assets/MoreTransformations/donors.yaml';
 import type { Partner } from '../../Romance/Courtship';
 import type Vampire from '../Vampire';
@@ -87,9 +88,7 @@ export default class Donors {
     )
       return;
     const npc = C.npc[name];
-    if (npc.init !== 1 || (npc.state !== 'active' && !(name === 'Whitney' && npc.state === 'rescued')) || V.ivoryWraith.mimic.npc === name || !this.present(name)) return;
-    if (name === 'Robin' && (V.robin.hurt.daysLeft || V.robin.punishment.current !== 'none')) return;
-    if (name === 'Sydney' && V.daily.sydney?.punish) return;
+    if (!Invitations.available(name) || V.ivoryWraith.mimic.npc === name || !this.present(name)) return;
     const last = maplebirch.npc.memory(name).recall(blood);
     if (last?.data === 'bitten' || last?.data === 'defensive') return 'bite';
     if (this.vampire.witness.pending(name)) return 'talk';

@@ -164,8 +164,7 @@ export default class PropertyLife {
     const outings = this.estate.outings;
     const visit = V.Finance.real_estate.outings.visits[name];
     if (visit && visit.property === this.estate.current?.id && visit.at === 'deadwood_reblooms_home' && visit.until > Time.date.timeStamp && visit.until <= until) return false;
-    const plan = V.Finance.real_estate.outings.plan;
-    if (outings.live && plan?.name === name && plan.stage === 'booked' && (plan.at > Time.date.timeStamp ? plan.at : plan.at + 1800) <= until) return false;
+    if (outings.overlaps(name, duration)) return false;
     const end = name === 'Adrian' ? (Time.isWeekEnd() ? 24 : 9) : ['Sydney', 'Avery'].includes(name) ? 6 : 7;
     const now = Time.hour * 60 + Time.minute;
     if (Time.hour < end && now + duration >= end * 60) return false;

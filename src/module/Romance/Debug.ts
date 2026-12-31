@@ -509,9 +509,10 @@ export default function preview(scene: string): string | undefined {
     const memories = { 'deadwood-reblooms:rescued': [{ at, first: at, count: 1 }] };
     Debug.journal('Romance', {
       Romance: sample,
+      loveInterest: { ...V.loveInterest, primary: 'Sydney' },
       NPCName: V.NPCName.map(npc => (['Robin', 'Sydney', 'Whitney', 'Gwylan'].includes(npc.nam) ? { ...npc, init: 1, state: 'active', trauma: 0 } : npc)),
       maplebirch: { ...V.maplebirch, npc: { ...V.maplebirch.npc, whitney: { memories } } },
-      robin: { romance: true, punishment: { current: 'none' }, hurt: { daysLeft: 0 }, locationOverride: { location: 'shop', during: [Time.hour] } },
+      robin: { romance: true, punishment: { current: 'none' }, hurt: { daysLeft: 0 }, reunion: {}, locationOverride: { location: 'shop', during: [Time.hour] } },
       temple_spear_mission: 2,
       temple_chastity_timer: 0,
       asylumkeycard: 0,

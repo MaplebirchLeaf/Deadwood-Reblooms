@@ -72,22 +72,15 @@ export default class Guests {
   }
 
   public present(name: Guest): boolean {
-    const npc = C.npc[name];
-    if (!npc || npc.init !== 1 || !['active', 'rescued'].includes(npc.state)) return false;
-    if (name === 'Avery') return !V.avery_injury && !['away', 'party', 'party_prepare', 'date'].includes(V.avery_mansion?.schedule) && !['fallen', 'kicked'].includes(V.avery_fate);
+    if (!this.estate.residents.available(name)) return false;
     if (name === V.avery_mansion?.guest && ['party_prepare', 'party'].includes(V.avery_mansion.schedule)) return false;
     if (name === 'Remy') return this.finance.core.get('Romance')?.courtship.remy.privateVisit !== false;
-    if (name === 'Kylar') return !Invitations.kylarBusy;
-    if (name === 'Robin' || name === 'Sydney') return this.estate.residents.available(name);
     if (name === 'Leighton') return V.pillory?.tenant?.special?.name !== 'Leighton';
     return true;
   }
 
   public willing(name: Guest, remaining = 0): boolean {
-    const { plan } = V.Finance.real_estate.outings;
-    if (!this.known(name) || !this.present(name)) return false;
-    const outings = this.estate.outings;
-    if (outings.live && plan?.name === name && (outings.travelling || (plan.at < Time.date.timeStamp + remaining * 60 && plan.at + 1800 > Time.date.timeStamp))) return false;
+    if (!this.known(name) || !this.present(name) || this.estate.outings.overlaps(name, remaining)) return false;
     if (V.englishPlay === 'ongoing' && V.englishPlayDays === 0 && Time.hour >= 17 && Time.hour < 21 && ['Robin', 'Sydney', 'Kylar', 'Avery', 'Leighton'].includes(name)) return false;
     const npc = C.npc[name];
     switch (name) {
