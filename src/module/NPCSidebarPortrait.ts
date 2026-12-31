@@ -111,11 +111,6 @@ export default class NPCSidebarPortrait implements Module {
       portrait.init?.();
     });
     this.core.once(':storyready', () => {
-      const costume = window.getHalloweenCostume;
-      window.getHalloweenCostume = () => {
-        const outfit = costume();
-        return outfit === 'none' && V.worn.face.name === 'demon mask' ? 'mixed' : outfit;
-      };
       this.core.char.use('pre', ({ maplebirch: { nnpc, previous } }) => {
         // 原版宽帽檐越过常规裁切线，Fem Goose 同一帧的右半边另有头像。
         for (const actor of [nnpc, previous]) {

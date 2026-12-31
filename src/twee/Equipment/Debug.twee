@@ -6,3 +6,29 @@
   <<set _destination to maplebirch.get('Equipment').debug.prepare(_args[0])>>
   <<goto _destination>>
 <</widget>>
+
+<<widget 'deadwood-reblooms-debug-dress'>>
+  <<unbindtemp>><<endevent>><<initnpc 'Robin'>>
+  <<upperwear "priest's robe">><<toggleHood>><<handheldwear 'spear of Virgo'>>
+  <<for _dress range ["captain's jacket", "doctor's coat", 'christmas tree costume', 'forest ritual coat', 'forest ritual gown']>>
+    <<uppersend _dress 'wardrobe'>>
+  <</for>>
+  <<headsend 'pirate tricorn' 'wardrobe'>><<feetsend 'pirate cuff boots' 'wardrobe'>>
+  <<facesend 'hound mask' 'wardrobe'>><<facesend 'demon mask' 'wardrobe'>>
+  <<dry_full>><<exposure>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-debug-outfits'>>
+  <<if $exposed lt 1 and Time.month is 10 and Time.monthDay is 31>>
+    <<lanLink ['Show Robin your costume', '给罗宾看戏装'] 'Robin Trick Hall'>><<cleanupOnWardrobeExit>><</lanLink>><br>
+  <</if>>
+  <span class='gold'><<lanSwitch 'Purity' '纯洁度'>> $purity</span> | <<lanSwitch 'Base change' '基础变化'>>
+  <<link '+10' 'Wardrobe'>><<purity 10>><</link>> | <<link '-10' 'Wardrobe'>><<purity -10>><</link>>
+  <<if maplebirch.get('MoreTransformations')>>
+    <br><<lanSwitch 'Horse' '马'>> $maplebirch.transformation.horse.build
+    | <<lanSwitch 'Whale' '鲸'>> $maplebirch.transformation.whale.build
+    | <<lanSwitch 'Raven' '渡鸦'>> $maplebirch.transformation.raven.build
+    | <<lanLink ['Wait until midnight', '等到午夜'] 'Wardrobe'>><<pass `1440 - Time.hour * 60 - Time.minute`>><</lanLink>>
+    | <<lanLink ['Cat +1', '猫 +1'] 'Wardrobe'>><<transform 'cat' 1>><</lanLink>>
+  <</if>>
+<</widget>>

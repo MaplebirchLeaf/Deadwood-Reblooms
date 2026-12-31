@@ -43,6 +43,19 @@ export default function Clothes(core: typeof maplebirch): void {
     ':storyinit'
   );
   core.tool.onInit(() => {
+    // 只细分原版未认出的戏装。
+    const costume = window.getHalloweenCostume;
+    window.getHalloweenCostume = () => {
+      const result = costume();
+      const { upper, lower, face } = V.worn;
+      if (result === 'mixed' && upper.outfitPrimary?.lower === lower.name) {
+        if (upper.name === "priest's robe") return 'monk';
+        if (upper.name === "captain's jacket") return 'sailor';
+      }
+      if (result === 'none' && ['hound mask', 'demon mask'].includes(face.name)) return 'mixed';
+      return result;
+    };
+
     setup.shopDetails.weapon ??= {
       get name() {
         return lanSwitch('Weapon', '武器');

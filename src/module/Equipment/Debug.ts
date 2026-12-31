@@ -1,11 +1,19 @@
 import { contents } from './Carry';
 import Debug from '../DeadwoodReblooms/Debug';
+import Animal from '../MoreTransformations/Animal';
 import type Equipment from '../Equipment';
 
 export default class EquipmentDebug {
   public constructor(private readonly equipment: Equipment) {}
 
   public init(): void {
+    maplebirch.tool.macro.after(
+      'wardrobeExits',
+      function () {
+        if (Debug.testing('Equipment.outfits')) new maplebirch.SugarCube.Wikifier(this.output, '<<deadwood-reblooms-debug-outfits>>');
+      },
+      ':storyinit'
+    );
     // 只在测试中省去等裁缝的时间。回到衣柜仍由原版领取。
     maplebirch.dynamic.State.add('append', 'deadwood-reblooms-debug-repair', {
       extra: { passage: ['Wardrobe Repair Crate Result'] },
@@ -18,16 +26,40 @@ export default class EquipmentDebug {
 
   public prepare(scene: string): string {
     Debug.stop();
-    Debug.isolate(
-      'Equipment',
-      /^(Wardrobe(?: Repair Crate(?: Result)?)?|School Lockers|Bailey's Office|Bailey Rent Reclaim|Domus Street|Forest Apple Pick|Science Classroom(?: Study)?|Mer Pier|Fishing Pier.*|Fishing Whitney Decline Game Fight Finish|Gwylan Talk Clothes Halloween [2-5])$/
-    );
+    const outfits = scene === 'outfits';
+    if (outfits) Debug.isolate('Equipment.outfits', /^(Wardrobe|Robin Trick Hall)$/);
+    else
+      Debug.isolate(
+        'Equipment',
+        /^(Wardrobe(?: Repair Crate(?: Result)?)?|School Lockers|Bailey's Office|Bailey Rent Reclaim|Domus Street|Forest Apple Pick|Science Classroom(?: Study)?|Mer Pier|Fishing Pier.*|Fishing Whitney Decline Game Fight Finish|Gwylan Talk Clothes Halloween [2-5])$/
+      );
     maplebirch.SugarCube.Wikifier.wikifyEval('<<tryOnInit>>');
     Object.assign(V, { combat: 0, leftarm: 0, rightarm: 0, possessed: 0, eventforced: 0, eventskip: 1, outside: 0, location: 'home', lastWardrobeSlot: 'handheld', wardrobe_location: 'wardrobe' });
     delete V.nextPassage;
     delete V.nextPassageCheck;
     for (const slot of ['handheld', 'handheld_left']) V.carried[slot] = clone(setup.clothes[slot][0]);
     const { hands } = this.equipment;
+    if (outfits) {
+      Debug.date(new DateTime(Time.year, 10, 31, 18));
+      V.robin.halloween.costumeWorn = 'ghost';
+      V.purity = 500;
+      for (const slot of Object.keys(V.worn)) {
+        if (['upper', 'lower', 'head', 'face', 'neck', 'handheld', 'handheld_left'].includes(slot) || V.worn[slot].type.includes('holy')) V.worn[slot] = clone(setup.clothes[slot][0]);
+      }
+      V.lastWardrobeSlot = 'upper';
+      V.wardrobeDefaults.showExtraInfo = true;
+      if (maplebirch.get('MoreTransformations')) {
+        V.settings.transformAnimalEnabled = true;
+        if (V.Breakthroughs) V.Breakthroughs.traits.deviancy = false;
+        for (const [id, charms] of Object.entries(Animal.charms)) {
+          maplebirch.char.transformation.setTransform(id, 0);
+          V.maplebirch.transformation[id].build = 4;
+          for (const [slot, name] of Object.entries(charms)) maplebirch.SugarCube.Wikifier.wikifyEval(`<<${slot}send "${name}" "wardrobe">>`);
+        }
+      }
+      maplebirch.SugarCube.Wikifier.wikifyEval('<<deadwood-reblooms-debug-dress>>');
+      return 'Wardrobe';
+    }
     const make = (name: string, colour?: string, wear = 0) => {
       const item = clone(setup.clothes.handheld.find((entry: { name: string }) => entry.name === name));
       if (colour) item.colour = colour;

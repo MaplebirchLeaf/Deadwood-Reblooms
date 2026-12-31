@@ -6,6 +6,16 @@ export default function Wardrobe(core: typeof maplebirch): void {
   const render = (output: DocumentFragment | HTMLElement, text: string) => new core.SugarCube.Wikifier(output, text);
   const conflict = (output: DocumentFragment | HTMLElement) => render(output, '<span class="red"><<lanSwitch "You can’t hold both at once." "你没法同时拿着这两件东西。">></span><br>');
 
+  macro.after(
+    'cheats-characterStats',
+    function () {
+      for (const option of this.output.querySelectorAll('#listbox--slot option')) {
+        if (option.textContent === 'handheld_left') option.textContent = lanSwitch('Off-hand item', '副手物品');
+      }
+    },
+    ':storyinit'
+  );
+
   // 副手是持物位置。放回衣柜后，两只手的物品都归入原版手持栏。
   macro.before(
     'onWardrobeOpen',
