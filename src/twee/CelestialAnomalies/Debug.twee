@@ -9,21 +9,31 @@
   <</if>>
   <<deadwood-reblooms-debug-end-scene>>
   <<if _args[0] is 'rainbow'>>
-    <<set _sky_date to Time.date.midnight.addHours(16).addMinutes(30)>>
+    <<set _sun to (Weather.banner ?? Weather.sidebar).orbitals.sun.settings>>
+    <<set _sky_date to Time.date.midnight.addMinutes(Math.round(_sun.setTime * 60) - 150)>>
     <<if _sky_date.timeStamp lt Time.date.timeStamp>><<run _sky_date.addDays(1)>><</if>>
-    <<if _sky_calendar.some(event => event.kind === 'eclipse' && event.start <= _sky_date.timeStamp && event.end >= _sky_date.timeStamp)>><<run _sky_date.addDays(1)>><</if>>
+    <<for Weather.getBloodMoon(_sky_date) or _sky_calendar.some(event => event.kind === 'eclipse' && event.start <= _sky_date.timeStamp && event.end >= _sky_date.timeStamp)>>
+      <<run _sky_date.addDays(1)>>
+    <</for>>
   <<elseif _args[0] is 'aurora'>>
     <<set _sky_date to new DateTime(Math.max(Time.date.timeStamp, _sky_event.start + 2 * 3600))>>
   <<else>>
     <<set _sky_date to new DateTime(Math.max(Time.date.timeStamp, Math.floor((_sky_event.start + _sky_event.end) / 2)))>>
   <</if>>
   <<run Time.timeTravel(_sky_date)>>
-  <<if _args[0] is 'rainbow'>><<set $CelestialAnomalies.rain to Time.date.timeStamp>><</if>>
   <<if _args[0] is 'rainbow' or _args[0] is 'aurora'>>
     <<if Weather.fog gte 0.6>><<run Weather.FogGeneration.setFog(0.1)>><</if>>
     <<run Weather.set('clear', true, 60)>>
   <<else>>
     <<run Weather.set('clear', true, 3600)>>
+  <</if>>
+  <<if _args[0] is 'rainbow'>>
+    <<set _temperature to Weather.Temperature.updateTemperature(_sky_date).current>>
+    <<if _temperature lt 0>>
+      <!-- 原版按当天剩余时间的比例计入当天气温。 -->
+      <<run Weather.Temperature.add((3 - _temperature) / (1 - _sky_date.fractionOfDay))>>
+    <</if>>
+    <<set $CelestialAnomalies.rain to Time.date.timeStamp>>
   <</if>>
   <<goto 'Lake Shore'>>
 <</widget>>
