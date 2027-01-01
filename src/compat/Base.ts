@@ -1,0 +1,75 @@
+// 原版和 DoLX 共用的读档流程。回退、前进只恢复该页的快照，不会再次触发 onLoad。
+export default function Base(core: typeof maplebirch): void {
+  // 历史页可能来自某个模块尚未启用的时候。只检查实际注册存档数据的模块。
+  const modules = ['BirdTower', 'Breakthroughs', 'CelestialAnomalies', 'Countryside', 'Equipment', 'Finance', 'LifeSimulation', 'MoreLoveInterestsAndNPCAvatars', 'Resolve', 'Romance'] as const;
+  const enabled = modules.filter(name => core.get(name));
+  const missingFood = () => V.foodstuff && Object.keys(setup.foodstuff).some(key => V.foodstuff[key] === undefined);
+  core.on(':historyupdate', () => {
+    if (!core.SugarCube.Engine.isIdle() || window.onLoadUpdateCheck || !V.saveVersions) return;
+    // 首次加装时，读档钩子只恢复了当前页的人物表。DoLX 同版本回退不会执行 npcNamed。
+    const missingNPC = V.NPCName && Array.from(core.npc.data.keys()).some(name => !core.npc.vanilla.has(name) && !C.npc[name]);
+    if (missingNPC) core.npc.loadInit();
+    if (!V.maplebirch?.transformation && V.transformationParts) core.char.loadInit();
+    // 只让缺项的旧快照走原有版本检查。框架分别在 backComp 和 xchange-loadinit 后初始化启用的模块。
+    if (
+      missingNPC ||
+      !V.DeadwoodReblooms ||
+      enabled.some(name => !V[name]) ||
+      (core.get('MoreTransformations') && !V.MoreTransformations?.vampire) ||
+      (core.get('Temple') && !V.Temple?.captivity) ||
+      (core.get('Transport') && !V.Transport?.taxi) ||
+      (core.get('StreetLife') && !V.StreetLife?.races) ||
+      missingFood()
+    ) {
+      Object.assign(window, { versionUpdateCheck: true });
+    }
+  });
+  // 原版食材版本号相同时会跳过更新，日志却会遍历整个目录。
+  core.on(':variable', source => {
+    if (source === 'backComp' && missingFood()) core.SugarCube.Wikifier.wikifyEval('<<capture _i>><<updateFoodstuff>><</capture>>');
+  });
+
+  // 0.5.14.8 的判定多了一项，保留原判定及其对应的结束标签。
+  const rules = core.tool.zone.locationPassage['Pussy Inspection Flaunt'];
+  const desk = rules?.find(rule => rule.applybefore?.includes('inspection-posture "desk"'));
+  if (desk) desk.srcmatch = /<<if \$worn\.under_lower\.(?:name is "naked"|type\.includes\("naked"\))(?: or playerHasStrapon\(\))?>>/;
+
+  core.once(':addon:patched', () => {
+    const loader = core.host.modLoader;
+    const path = 'game/03-JavaScript/weather/03-canvas/';
+    // 切换地点时上一批图片可能还没读完。不能把下一次刷新和已完成的任务一起清掉。
+    loader.defineTwineAsset(
+      'script',
+      path + '01-src/01-observables.js',
+      source =>
+        loader.replace(
+          source,
+          [[/this\.updates\.clear\(\);(?=\s*this\.scheduled = false;)/, 'this.updates.delete("all"); if (this.updates.size) return this.executeUpdates();']],
+          'Deadwood Reblooms Weather updates'
+        ),
+      'patch'
+    );
+    // 每批图片只属于发起请求的地点。过期的回调不能往新图层追加动画，也不能去新目录重试旧图。
+    loader.defineTwineAsset(
+      'script',
+      path + '02-lib/00-effects/effects-location.js',
+      source => {
+        const changes: [RegExp, string][] = [
+          [/this\.reflectionCanvas\.reset\(\);/, 'if (!this.reflectionCanvas) return; $&'],
+          [
+            /const loadImage = async \(key, obj\) => \{/,
+            'const location = this.location; const animations = this.animations = new Map();\nconst stale = () => location !== this.location || this.animations !== animations;\n$&\nif (stale()) return;'
+          ],
+          [/this\.animations = new Map\(\);\s*if \(this\.location\?\.\[this\.key\] === undefined\) return;/, 'if (location?.[this.key] === undefined) return;'],
+          [/const handleLoadedImage = image => \{/, '$&\nif (stale()) return resolve();'],
+          [/if \(this\.fullPath !== basePath\) \{[\s\S]*?return;\s*\}(?=\s*Errors\.report\("Warning: Missing location image: )/, 'if (stale()) return resolve();']
+        ];
+        // 这些替换共用同一个请求标识，新版源码变化时不能只应用其中一半。
+        const valid = changes.every(([pattern]) => pattern.test(source));
+        const patched = loader.replace(source, changes, 'Deadwood Reblooms Location images');
+        return valid ? patched : source;
+      },
+      'patch'
+    );
+  });
+}

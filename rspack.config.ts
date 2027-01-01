@@ -8,10 +8,10 @@ const rootDir = __dirname;
 
 export default (_env: unknown, argv: { mode?: string }): Configuration => {
   const isProduction = argv.mode === 'production';
-  const entry: Record<string, string> = {};
+  const entry: Record<string, string | string[]> = {};
   for (const name of entryNames) {
     const file = path.join(rootDir, 'src', name, 'main.ts');
-    if (existsSync(file)) entry[name] = file;
+    if (existsSync(file)) entry[name] = name === 'script' ? [file, path.join(rootDir, 'src/compat/script.ts')] : file;
   }
   if (!entry.module) throw new Error('Required module entry is missing: src/module/main.ts');
 
