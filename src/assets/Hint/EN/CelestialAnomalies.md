@@ -1,6 +1,6 @@
 ## When to look up
 
-Planning to watch a meteor shower with Robin? Check <span class="blue">Statistics → Observation Calendar</span> first. If the sky is empty at the right time, check the clouds and fog, then make sure the event is on under <span class="blue">Settings → Celestial Anomalies</span>.
+Planning to watch a meteor shower with Robin? Check <span class="blue">Statistics → Sky calendar</span> first. If the sky is empty at the right time, check the clouds and fog, then make sure the event is on under <span class="blue">Settings → Celestial Anomalies</span>.
 
 | Event         | When to look                                                                                                                                      |
 | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
