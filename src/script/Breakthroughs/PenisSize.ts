@@ -73,26 +73,6 @@ export default function (maplebirch: typeof window.maplebirch) {
     ['combatClosePenis', 'combatCloseVagina']
   );
 
-  maplebirch.char.use(
-    'pre',
-    options => {
-      const penis = options.penis;
-      if (!options.showPcPenis || options.npcDouble || penis?.doublePen || penis?.base !== 'sex') return;
-      if (!['machine', 'tentacle'].includes(penis.penetratedType) && window.playerPenisSize() >= 6) penis.size = 6;
-    },
-    'combatXrayPenis'
-  );
-  maplebirch.char.use(
-    'pre',
-    (options, model) => {
-      const penetrator = options[model?.name === 'combatXrayVagina' ? 'vagina' : 'anus'];
-      if (!options.showNpcPenis || !penetrator?.show || penetrator.doublePen || penetrator.base !== 'sex') return;
-      if (V.NPCList?.[penetrator.npc]?.penissize !== 5) return;
-      if (['human', 'plant'].includes(penetrator.npcType) && ['penis', 'strapon', 'tentacle'].includes(penetrator.penetratorSprite)) penetrator.size = 6;
-    },
-    ['combatXrayVagina', 'combatXrayArse']
-  );
-
   // 只补原版没有命中的分支。已写明 case 的尺寸始终由原版处理。
   for (const [widget, expression, reaction] of [
     ['audiencecamera', '$player.penissize', 'audience'],
