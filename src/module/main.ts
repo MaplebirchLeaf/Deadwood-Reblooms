@@ -1,3 +1,4 @@
+import DynamicMusic from './DynamicMusic';
 import Resolve from './Resolve';
 import LifeSimulation from './LifeSimulation';
 import Romance from './Romance';
@@ -39,3 +40,4 @@ maplebirch.define('BirdTower', new BirdTower(maplebirch), ['DeadwoodReblooms', '
 maplebirch.define('Transport', new Transport(maplebirch), ['DeadwoodReblooms', 'var', 'npc', 'tool', 'dynamic']);
 maplebirch.define('StreetLife', new StreetLife(maplebirch), ['DeadwoodReblooms', 'var', 'npc', 'tool']);
 maplebirch.define('Resolve', new Resolve(maplebirch), ['DeadwoodReblooms', 'var', 'tool', 'dynamic']);
+maplebirch.define('DynamicMusic', new DynamicMusic(maplebirch), ['DeadwoodReblooms', 'audio', 'var', 'combat', 'tool']);

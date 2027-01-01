@@ -42,3 +42,4 @@ if (maplebirch.get('BirdTower')) BirdTower(maplebirch);
 if (maplebirch.get('Transport')) Transport(maplebirch);
 if (maplebirch.get('StreetLife')) StreetLife(maplebirch);
 if (maplebirch.get('Resolve')) Resolve(maplebirch);
+if (maplebirch.get('DynamicMusic')) maplebirch.tool.addTo('Options', 'deadwood-reblooms-dynamic-music-options');

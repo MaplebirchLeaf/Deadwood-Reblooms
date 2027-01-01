@@ -1,0 +1,173 @@
+:: Deadwood Reblooms Music Player [widget]
+
+<!-- 内建曲库和本地导入库共用播放器，异步加载完成后才绘制列表。 -->
+<<widget 'deadwood-reblooms-dynamic-music-player'>>
+  <<set _music_library to maplebirch.get('DynamicMusic').installed ? 'deadwood-reblooms-audio' : 'deadwood-reblooms'>>
+  <details class='deadwood-reblooms-playback'>
+    <summary class='deadwood-reblooms-playback-summary'><span class='red'><<lanSwitch 'Music Player' '音乐播放器'>></span></summary>
+    <div id='deadwood-reblooms-playback' class='deadwood-reblooms-playback-content'>
+      <<lanSwitch 'Loading audio library…' '正在加载音频库……'>>
+    </div>
+  </details>
+  <<capture _music_library>>
+    <<done>><<deadwood-reblooms-dynamic-music-library _music_library>><</done>>
+  <</capture>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-dynamic-music-library'>>
+  <<run ((library) => {
+    const target = document.getElementById('deadwood-reblooms-playback');
+    if (!target || !['deadwood-reblooms-audio', 'deadwood-reblooms'].includes(library)) return;
+    target.dataset.library = library;
+    maplebirch.audio.getPlaylist(library).then(() => {
+      if (document.getElementById('deadwood-reblooms-playback') !== target || target.dataset.library !== library) return;
+      maplebirch.SugarCube.Wikifier.wikifyEval(`<<replace '#deadwood-reblooms-playback'>><<deadwood-reblooms-audio-playback ${JSON.stringify(library)}>><</replace>>`);
+    }).catch(error => maplebirch.audio.log('Audio library could not be loaded', 'WARN', error));
+  })(_args[0])>>
+<</widget>>
+
+<!-- 内建包只展示音乐，导入库保留文件管理，环境音交给动态调度器。 -->
+<<widget 'deadwood-reblooms-audio-playback'>>
+  <<set _playback_library to _args[0] is 'deadwood-reblooms-audio' ? 'deadwood-reblooms-audio' : 'deadwood-reblooms'>>
+  <<set _playback_tracks to maplebirch.audio.playlist(_playback_library).tracks.filter(track => _playback_library !== 'deadwood-reblooms-audio' || track.audioName.startsWith('music/'))>>
+  <div class='deadwood-reblooms-playback-left'>
+    <div class='deadwood-reblooms-playback-track'>
+      <<if maplebirch.get('DynamicMusic').installed>>
+        <<lanLink ['Audio Pack', '音频包'] 'title'>><<deadwood-reblooms-dynamic-music-library 'deadwood-reblooms-audio'>><</lanLink>>
+      <</if>>
+      <<lanLink ['Imported Audio', '导入音频'] 'title'>><<deadwood-reblooms-dynamic-music-library 'deadwood-reblooms'>><</lanLink>>
+    </div>
+    <<for _track range _playback_tracks>>
+      <<capture _track _playback_library>>
+        <div class='deadwood-reblooms-playback-track'>
+          <<lanLink _track.title>>
+            <<run maplebirch.get('DynamicMusic').play(_playback_library, _track.audioName).then(library => {
+              if (typeof library !== 'string') return;
+              maplebirch.SugarCube.Wikifier.wikifyEval(`<<deadwood-reblooms-dynamic-music-library ${JSON.stringify(library)}>>`);
+            })>>
+          <</lanLink>>
+          <span class='deadwood-reblooms-playback-format'><<= _track.format>></span>
+        </div>
+      <</capture>>
+    <</for>>
+    <<if _playback_tracks.length is 0>>
+      <<lanSwitch 'No tracks in this library.' '此音频库中没有曲目。'>>
+    <</if>>
+    <<if _playback_library is 'deadwood-reblooms'>>
+      <div class='deadwood-reblooms-playback-import-head'>
+        <span class='deadwood-reblooms-playback-import-label'><<lanSwitch 'Import Audio' '导入音频'>></span>
+        <span class='deadwood-reblooms-playback-clear'>
+          <<lanLink ['Clear Imported Audio', '清空导入音频'] 'title'>>
+            <<run maplebirch.audio.clearAudio('deadwood-reblooms').then(library => {
+              if (typeof library === 'string') maplebirch.SugarCube.Wikifier.wikifyEval(`<<deadwood-reblooms-dynamic-music-library ${JSON.stringify(library)}>>`);
+            })>>
+          <</lanLink>>
+        </span>
+      </div>
+      <div class='deadwood-reblooms-playback-import-file'>
+        <input
+          type='file'
+          accept='audio/*'
+          onchange='
+            if (this.files.length) maplebirch.audio.addFile(this.files[0], "deadwood-reblooms").then(library => {
+              if (typeof library === "string") maplebirch.SugarCube.Wikifier.wikifyEval(`<<deadwood-reblooms-dynamic-music-library ${JSON.stringify(library)}>>`);
+            });
+          '
+        >
+      </div>
+    <</if>>
+  </div>
+  <div id='deadwood-reblooms-playback-controls' class='deadwood-reblooms-playback-right'><<deadwood-reblooms-audio-controls _playback_library>></div>
+<</widget>>
+
+<!-- 音频包的切歌只在音乐之间移动，防止环境音进入主播放器。 -->
+<<widget 'deadwood-reblooms-dynamic-music-skip'>>
+  <<run ((library, direction) => {
+    const current = maplebirch.audio.CurrentTrack;
+    if (!current) return;
+    let result;
+    if (current.modName === 'deadwood-reblooms-audio') {
+      const tracks = maplebirch.audio.playlist(current.modName).tracks.filter(track => track.audioName.startsWith('music/'));
+      if (!tracks.length) return;
+      const index = tracks.findIndex(track => track.audioName === current.audioName);
+      const target = tracks[(Math.max(0, index) + direction + tracks.length) % tracks.length];
+      result = maplebirch.get('DynamicMusic').play(current.modName, target.audioName);
+    } else result = direction < 0 ? maplebirch.audio.previous() : maplebirch.audio.next();
+    result.then(success => {
+      if (success !== false) maplebirch.SugarCube.Wikifier.wikifyEval(`<<deadwood-reblooms-dynamic-music-library ${JSON.stringify(library)}>>`);
+    });
+  })(_args[0], _args[1])>>
+<</widget>>
+
+<!-- 控制的是当前主曲目，音乐和环境音的分层开关、音量在模组设置中。 -->
+<<widget 'deadwood-reblooms-audio-controls'>>
+  <<set _audio_master_volume to maplebirch.audio.Volume>>
+  <<if maplebirch.audio.CurrentTrack>>
+    <<set _snap to maplebirch.audio.snapshot, _builtin_music to _snap.track.modName is 'deadwood-reblooms-audio'>>
+    <<set _control_tracks to maplebirch.audio.playlist(_snap.track.modName).tracks.filter(track => !_builtin_music || track.audioName.startsWith('music/'))>>
+    <div class='deadwood-reblooms-playback-now'>
+      <span><<lanSwitch 'Now Playing: ' '当前播放：'>></span>
+      <strong><span class='gold'><<= _snap.track?.title ?? ''>></span></strong>
+      <span><<= _control_tracks.findIndex(track => track.audioName === _snap.track.audioName) + 1>> / <<= _control_tracks.length>></span>
+      <span class='deadwood-reblooms-playback-mode'>
+        <<switch _snap.mode>>
+          <<case 'sequential'>>
+            <<lanSwitch 'Sequential' '顺序播放'>>
+          <<case 'loop_all'>>
+            <<lanSwitch 'Loop All' '列表循环'>>
+          <<case 'loop_one'>>
+            <<lanSwitch 'Loop One' '单曲循环'>>
+          <<default>>
+            <<lanSwitch 'Shuffle' '随机播放'>>
+        <</switch>>
+      </span>
+    </div>
+    <div class='deadwood-reblooms-playback-progress-row'>
+      <input id='deadwood-reblooms-playback-progress' type='range' min='0' max='100' step='0.1' @value='_snap.progress.percent' @aria-label='lanSwitch("Playback position", "播放进度")'>
+      <span id='deadwood-reblooms-playback-time'>
+        <<= maplebirch.audio.formatTime(_snap.progress.currentTime)>> /
+        <<= maplebirch.audio.formatTime(_snap.progress.duration)>>
+      </span>
+    </div>
+    <div class='deadwood-reblooms-playback-button-row'>
+      <<lanLink ['Previous Track', '上一首'] 'title'>><<deadwood-reblooms-dynamic-music-skip _args[0] -1>><</lanLink>>
+      <<if _snap.state is 'playing'>>
+        <<lanLink ['Pause', '暂停'] 'title'>>
+          <<run maplebirch.audio.pause()>>
+          <<replace '#deadwood-reblooms-playback-controls'>><<deadwood-reblooms-audio-controls _args[0]>><</replace>>
+        <</lanLink>>
+      <<else>>
+        <<lanLink ['Resume', '恢复'] 'title'>>
+          <<run maplebirch.audio.resume()>>
+          <<replace '#deadwood-reblooms-playback-controls'>><<deadwood-reblooms-audio-controls _args[0]>><</replace>>
+        <</lanLink>>
+      <</if>>
+      <<lanLink ['Stop', '停止'] 'title'>>
+        <<run maplebirch.audio.stop()>>
+        <<replace '#deadwood-reblooms-playback-controls'>><<deadwood-reblooms-audio-controls _args[0]>><</replace>>
+      <</lanLink>>
+      <<lanLink ['Next Track', '下一首'] 'title'>><<deadwood-reblooms-dynamic-music-skip _args[0] 1>><</lanLink>>
+      <<if !_builtin_music>>
+        <<lanLink ['Repeat Mode', '循环模式'] 'title'>>
+          <<run maplebirch.audio.cyclePlayMode()>>
+          <<replace '#deadwood-reblooms-playback-controls'>><<deadwood-reblooms-audio-controls _args[0]>><</replace>>
+        <</lanLink>>
+      <</if>>
+    </div>
+    <<run maplebirch.audio.bindProgress('deadwood-reblooms-playback-progress', 'deadwood-reblooms-playback-time')>>
+  <<else>>
+    <div class='deadwood-reblooms-playback-empty'>
+      <div class='deadwood-reblooms-playback-empty-title'><<lanSwitch 'No audio selected' '未选择音频'>></div>
+      <div class='deadwood-reblooms-playback-empty-text'>
+        <<if _args[0] is 'deadwood-reblooms-audio'>>
+          <<lanSwitch 'Choose a music track from the left list.' '请从左侧列表选择音乐。'>>
+        <<else>>
+          <<lanSwitch 'Choose a track from the left list, or import an audio file first.' '请从左侧列表选择音频，或先导入音频文件。'>>
+        <</if>>
+      </div>
+    </div>
+  <</if>>
+  <div class='deadwood-reblooms-playback-volume'>
+    <<numberslider '_audio_master_volume' _audio_master_volume 0 1 0.01 { value: v => lanSwitch('Master Volume: ', '总音量：') + Math.round(v * 100) + '%', onInputChange: value => { maplebirch.audio.Volume = value; } }>>
+  </div>
+<</widget>>
