@@ -1,3 +1,4 @@
+import { baseImages, imagePacks } from '../src/compat/ImagePacks';
 import { parse as parseMusic } from '../src/module/DynamicMusic/Config';
 import path from 'node:path';
 import { existsSync } from 'node:fs';
@@ -75,7 +76,6 @@ interface BeautySelectorParams {
   }>;
 }
 
-const FEM_GOOSE = 'Fem Goose Compilation';
 const SIDEBAR_CLOTHES_DIR = 'named-npc-clothes';
 
 const scriptFileLists = {
@@ -441,7 +441,7 @@ export async function createZip(rootDir: string): Promise<Buffer> {
     return existsSync(file) ? readFile(file, 'utf8') : '[]';
   };
   const [publicFiles, sourceTweeFiles, sourceStyleFiles, distFiles, tweePatcherRulesRaw, replacePatcherRaw] = await Promise.all([
-    scan(path.join(rootDir, 'public'), { excludes: [FEM_GOOSE] }),
+    scan(path.join(rootDir, 'public'), { excludes: imagePacks.map(pack => pack.dir) }),
     scan(path.join(rootDir, 'src', 'twee'), { extensions: ['.twee'] }),
     scan(path.join(rootDir, 'src', 'styles'), { extensions: ['.css'] }),
     scan(distDir, { prefix: 'dist', excludes: ['types'] }),
@@ -471,7 +471,7 @@ export async function createZip(rootDir: string): Promise<Buffer> {
   const audioFolders = AudioFolders(allFiles);
   const sidebarClothesFiles = SidebarClothesFiles(allFiles);
   const beautySelectorImageFiles = BeautySelectorImageFiles(allFiles);
-  const type = 'Deadwood-Reblooms-Images';
+  const type = baseImages;
   const imgFileListFile = `${type}.json`;
   const beautySelector = beautySelectorImageFiles.length ? { types: [{ type, imgFileListFile }] } : null;
   if (beautySelector) zip.addFile(imgFileListFile, Buffer.from(JSON.stringify(beautySelectorImageFiles)));
@@ -529,15 +529,15 @@ export async function createZipPackage(rootDir: string): Promise<PackageAsset> {
   };
 }
 
-export async function createFemGoosePackage(rootDir: string): Promise<PackageAsset> {
+export async function createImagePack(rootDir: string, pack: (typeof imagePacks)[number]): Promise<PackageAsset> {
   const { name, version, gameVersion } = await modPackageInfo(rootDir);
-  const files = await scan(path.join(rootDir, 'public', FEM_GOOSE, 'img'), { prefix: `${FEM_GOOSE}/img`, extensions: ['.png'] });
-  if (!files.size) throw new Error('Fem Goose image pack is empty');
+  const files = await scan(path.join(rootDir, 'public', pack.dir, 'img'), { prefix: `${pack.dir}/img`, extensions: ['.png'] });
+  if (!files.size) throw new Error(`${pack.name} image pack is empty`);
   const zip = new AdmZip();
   for (const [file, data] of files) zip.addFile(file, data);
   const boot = {
-    name: `${name}-fem-goose`,
-    nickName: { en: 'Deadwood Reblooms · Fem Goose', cn: '枯木逢春 · Fem Goose 兼容图片' },
+    name: `${name}-${pack.suffix}`,
+    nickName: { en: `Deadwood Reblooms · ${pack.name}`, cn: `枯木逢春 · ${pack.name} 兼容图片` },
     version,
     ...BootFileLists([]),
     imgFileList: [],
@@ -545,14 +545,14 @@ export async function createFemGoosePackage(rootDir: string): Promise<PackageAss
     scriptFileList_preload: [],
     scriptFileList_earlyload: [],
     scriptFileList_inject_early: [],
-    additionDir: [FEM_GOOSE],
+    additionDir: [pack.dir],
     additionBinaryFile: [],
     addonPlugin: [
       {
         modName: 'BeautySelectorAddon',
         addonName: 'BeautySelectorAddon',
         modVersion: '^2.0.0',
-        params: { types: [{ type: 'Deadwood-Reblooms-Fem-Goose-Compilation', imgDir: FEM_GOOSE }] }
+        params: { types: [{ type: pack.type, imgDir: pack.dir }] }
       }
     ],
     dependenceInfo: [
@@ -561,7 +561,7 @@ export async function createFemGoosePackage(rootDir: string): Promise<PackageAss
     ]
   };
   zip.addFile('boot.json', Buffer.from(JSON.stringify(boot, null, 2)));
-  return { fileName: `${name}-fem-goose-${gameVersion}-v${version}.mod.zip`, buffer: zip.toBuffer() };
+  return { fileName: `${name}-${pack.suffix}-${gameVersion}-v${version}.mod.zip`, buffer: zip.toBuffer() };
 }
 
 export async function createAudioPackPackage(rootDir: string): Promise<PackageAsset> {

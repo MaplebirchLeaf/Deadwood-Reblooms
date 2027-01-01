@@ -1,5 +1,8 @@
 export const baseImages = 'Deadwood-Reblooms-Images';
-export const imagePacks = [{ suffix: 'fem-goose', name: 'Fem Goose', dir: 'Fem Goose Compilation', type: 'Deadwood-Reblooms-Fem-Goose-Compilation' }];
+export const imagePacks = [
+  { suffix: 'mysterious', name: 'Mysterious', dir: 'Mysterious', type: 'Deadwood-Reblooms-Mysterious' },
+  { suffix: 'fem-goose', name: 'Fem Goose', dir: 'Fem Goose Compilation', type: 'Deadwood-Reblooms-Fem-Goose-Compilation' }
+];
 
 /** BSA 先匹配的图片优先。只移动已启用的兼容包，保留其他图包的相对顺序。 */
 export default function ImagePacks(core: typeof maplebirch): void {
