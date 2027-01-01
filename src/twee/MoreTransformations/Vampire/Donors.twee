@@ -6,12 +6,12 @@
   <<set $_name to _args[0] ?? $_donors.person($passage)>>
   <<set $_ask to $_name and $_donors.action($_name)>>
   <<if !$_ask>><<exit>><</if>>
-  <<set $_witness to $_vampire.witness>>
+  <<set $_witness to $_vampire.witness, $_plain to $passage is 'Farm Rest'>>
   <<if $_ask is 'talk'>>
     <<set $_scene to $_witness.pending($_name)>>
     <<set $_topic to {hunt: ['Talk about the hare', '谈起那只野兔'], escort: ['Ask about the peat cutter', '问起挖泥炭的工人'], bite: ['Talk about the fight', '谈起那场打斗']}[$_scene]>>
     <<capture $_name $_scene $_witness>>
-      <<socialiseicon 'ask'>><<linkreplace `lanSwitch($_topic[0], $_topic[1])`>>
+      <<if !$_plain>><<socialiseicon 'ask'>><</if>><<linkreplace `lanSwitch($_topic[0], $_topic[1])`>>
         <<if $_witness.talk($_name, $_scene)>>
           <<if $_name is 'Sydney'>><<run statusCheck('Sydney')>><</if>>
           <<= $_witness.lines.line([$_name], $_scene, $_name is 'Sydney' and _sydneyStatus.includes('corrupt') ? 'corrupt' : 'default')>>
@@ -26,7 +26,7 @@
   <</if>>
   <<if $_ask is 'ask' or $_ask is 'bite'>>
     <<capture $_name $_donors>>
-      <<socialiseicon 'ask'>><<lanLink `$_ask === 'bite' ? ['Ask about the bite', '问起咬伤的事'] : ['Ask for a little blood', '问能不能喝点血']` 'Deadwood Reblooms Vampire Request'>>
+      <<if !$_plain>><<socialiseicon 'ask'>><</if>><<lanLink `$_ask === 'bite' ? ['Ask about the bite', '问起咬伤的事'] : ['Ask for a little blood', '问能不能喝点血']` 'Deadwood Reblooms Vampire Request'>>
         <<run $_donors.ask($_name)>>
         <<if $NPCList[0]?.fullDescription isnot $_name>><<npc $_name>><<person1>><</if>>
       <</lanLink>><br>
@@ -34,7 +34,7 @@
   <</if>>
   <<if $_ask is 'walk' or (['ask','kin'].includes($_ask) and $_witness.walk($_name))>>
     <<capture $_name>>
-      <<mooricon>><<lanLink `$_ask === 'kin' ? ['Go hunting together on the moor (1:00)', '一起去荒原狩猎 (1:00)'] : ['Go for a walk together on the moor (1:00)', '一起去荒原散步 (1:00)']` 'Deadwood Reblooms Vampire Walk'>>
+      <<if !$_plain>><<mooricon>><</if>><<lanLink `$_ask === 'kin' ? ['Go hunting together on the moor (1:00)', '一起去荒原狩猎 (1:00)'] : ['Go for a walk together on the moor (1:00)', '一起去荒原散步 (1:00)']` 'Deadwood Reblooms Vampire Walk'>>
         <<endevent>><<set $moor to 30, $moormove to 'normal', $outside to 1, $location to 'moor'>>
         <<pass 60>><<npc $_name>><<person1>>
       <</lanLink>><br>
@@ -96,7 +96,7 @@
   <</if>>
 <</if>>
 <<if $location is 'deadwood_reblooms_home'>>
-  <<getouticon>><<lanLink `_offer ? ['Change your mind', '算了'] : ['Return to the sitting room', '返回起居室']` 'Deadwood Reblooms Property Home'>><</lanLink>>
+  <<if !_offer>><<getouticon>><</if>><<lanLink `_offer ? ['Change your mind', '算了'] : ['Return to the sitting room', '返回起居室']` 'Deadwood Reblooms Property Home'>><</lanLink>>
 <<elseif _donor is 'Whitney'>>
   <<if _offer>>
     <<lanLink ['Change your mind', '算了'] $passage>><<run maplebirch.npc.memory(_donor).record('deadwood-reblooms:blood', 'decline')>><</lanLink>>
@@ -106,7 +106,7 @@
 <<elseif _donor is 'Mason'>>
   <<mason_actions>>
 <<elseif _donor is 'Alex'>>
-  <<getouticon>><<lanLink `_offer ? ['Change your mind', '算了'] : ['Leave', '离开']` 'Farm Work'>><<endevent>><<unset $alex.restDrinkAnswer>><</lanLink>>
+  <<if !_offer>><<getouticon>><</if>><<lanLink `_offer ? ['Change your mind', '算了'] : ['Leave', '离开']` 'Farm Work'>><<endevent>><<unset $alex.restDrinkAnswer>><</lanLink>>
 <<else>>
   <<set _back to { Robin: 'Robin Options', Sydney: 'Temple Sydney', Kylar: 'Manor Kylar', Eden: 'Cabin Eden Actions', Wren: 'Smuggler Pub Wren', Charlie: 'Dance Studio', Remy: 'Riding School' }[_donor]>>
   <<lanLink `_offer ? ['Change your mind', '算了'] : ['Next', '继续']` _back>>
