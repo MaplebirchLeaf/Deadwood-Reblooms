@@ -94,12 +94,23 @@ export default class Scripts {
         [/if \(!\["demon", "fallen", "angel"\]\.includes\(name\)\)/, 'if (' + active + ' || !["demon", "fallen", "angel"].includes(name))'],
         [/if \(name === "angel" && \(this\.effectiveLevel\("demon"\)/, 'if (!' + active + ' && name === "angel" && (this.effectiveLevel("demon")']
       ]);
+      // 预设导入、导出和预览共用这两个范围。随机建档沿用 DoLX 原有档位。
+      patch('03-JavaScript/save.js', [
+        [
+          /else if \(type === "general"\) \{/,
+          `$&
+          for (const limit of [result.penissizemin, result.penissizemax]) {
+            limit.randomNumbers = [0, 1, 2, 3, 4, 5, 6];
+            limit.max = 7;
+            limit.textMap[7] = window.settingValueNameFromValue("penissizemax", 7);
+          }`
+        ]
+      ]);
+      // DoLX 在初始变量创建前也会刷新疼痛值。
+      patch('base-system/DoLXAddition/xchange/xchange.js', [[/V\.physiquesize,(?=\s*Number\(V\.AMCTraits\?\.physique\))/, 'V.physiquesize * (V.Breakthroughs?.lock.physique ? 1.25 : 1),']]);
     }
     if (time.length) patch('03-JavaScript/time.js', time);
 
-    // DoLX 在初始变量创建前也会刷新疼痛值。
-    if (core.get('Breakthroughs'))
-      patch('base-system/DoLXAddition/xchange/xchange.js', [[/V\.physiquesize,(?=\s*Number\(V\.AMCTraits\?\.physique\))/, 'V.physiquesize * (V.Breakthroughs?.lock.physique ? 1.25 : 1),']]);
     const stats: Change[] = [[/maplebirch\.get\("Breakthroughs"\)\?\.willpower\.absorbPain\(V\.pain\) \?\? V\.pain/, '(V.Breakthroughs ? ($&) : V.pain)']];
     if (finance) {
       // 枯木逢春刷卡后原宏只记账。现金够付时也不能让 HBSC 抢先扣款。

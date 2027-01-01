@@ -4,13 +4,16 @@ export default class Breakthroughs {
   public static register(core: typeof maplebirch): void {
     const { widgetPassage } = core.tool.zone;
     Trinity.register(core);
+    // DoLX 没有原版的设置名称函数。建档和外观作弊共用尺寸表，独立标签省去中文词尾的“的”。
+    window.settingValueNameFromValue ??= (name, value) => (name === 'penissizemax' && typeof value === 'number' ? setup.penisSizes[value].toUpperFirst().replace(/的$/, '') : value);
     const mod = core.get('Breakthroughs')!;
     const ceiling = mod.normalCeiling.bind(mod);
     mod.normalCeiling = attribute => {
       const amount = ceiling(attribute);
       return attribute === 'willpower' || attribute === 'physique' || attribute === 'beauty' ? amount * (V.AMCTraits?.[attribute] ?? 1) : amount;
     };
-    // DoLX 已有第五档。
+    // DoLX 已有 NPC 第五档及对应的设置名称。
+    widgetPassage['Widgets Settings'] = widgetPassage['Widgets Settings'].filter(rule => !rule.applyafter?.includes('_penisNames[5]'));
     for (const title of ['Widgets Combat Man-Combat', 'Widgets Ejaculation'])
       widgetPassage[title] = widgetPassage[title].filter(rule => !rule.applyafter?.includes('deadwood-reblooms-npc-size-five-'));
     const beauty = widgetPassage['Widgets Difficulty'].find(rule => rule.applyafter?.includes('traits.beauty'));
