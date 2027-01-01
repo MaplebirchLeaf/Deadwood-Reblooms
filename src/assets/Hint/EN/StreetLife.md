@@ -31,6 +31,8 @@ See Grant at the police station during the day. You can’t work together with a
 
 Come unarmed to pick from up to four bounties a day. More cases open up as Grant warms to you. You have three days to find your suspect. A tip alone earns a fifth of the bounty. Bring the suspect back to the station or call an ambulance if they’re hurt.
 
+If you’re wanted or the police are investigating a heist, look for Mickey’s photographs at the smugglers’ pub once you know him. You can call in an arrest anonymously. Collect your envelope at the pub even if the heat has died down. Mickey takes 20% before the split. Grant won’t know who did the work. If Mickey’s lying low, wait for him to resurface.
+
 At a <span class="red">wanted level of 5,000</span>, watch out for bounty hunters when walking alone. A mask helps you slip into the crowd. A car parked nearby makes for a quick getaway.
 
 ## Night races

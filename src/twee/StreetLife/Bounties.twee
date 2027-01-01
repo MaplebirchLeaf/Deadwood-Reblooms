@@ -1,7 +1,22 @@
 :: Deadwood Reblooms Street Bounty Widgets [widget]
 
+<<widget 'deadwood-reblooms-street-broker'>>
+  <<set $_work to maplebirch.get('StreetLife').bounties>>
+  <<if !$_work.anonymous or $mickeyPub lt 2>><<exit>><</if>>
+  <<if !maplebirch.get('StreetLife').mickey>>
+    <<lanSwitch '“Nothing from Mickey. Try again in a few days.”' '“米奇这几天不露面。过几天再来吧。”'>><br>
+  <<elseif $StreetLife.bounty?.stage is 'settlement'>>
+    <<if $_work.desk>><<icon 'street/cash-bundle.png'>><<lanLink ['Collect Mickey’s envelope','领取米奇留下的信封'] 'Smuggler Pub'>><<run maplebirch.get('StreetLife').bounties.pay(false)>><</lanLink>> | <<printmoney $_work.fee>><br><</if>>
+  <<elseif $StreetLife.bounty>>
+    <<icon 'street/bounty-record.png'>><<lanLink ['Return the photograph','交还照片'] 'Smuggler Pub'>><<run maplebirch.get('StreetLife').bounties.abandon()>><</lanLink>><br>
+  <<elseif $_work.offers.length>>
+    <<icon 'street/case-board.png'>><<lanLink ['Check Mickey’s photographs','查看米奇留下的照片'] 'Deadwood Reblooms Street Bounties'>><</lanLink>><br>
+  <</if>>
+<</widget>>
+
 <<widget 'deadwood-reblooms-street-bounties'>>
   <<set $_street to maplebirch.get('StreetLife'), $_work to $_street.bounties, $_case to $StreetLife.bounty>>
+  <<if $_work.anonymous>><<exit>><</if>>
   <<if !$_case>>
     <<if $_work.offers.length>>
       <<icon 'street/case-board.png'>><<lanLink ['See the notices', '查看悬赏'] 'Deadwood Reblooms Street Bounties'>><</lanLink>><br>
@@ -21,6 +36,7 @@
 
 <<widget 'deadwood-reblooms-street-bounty-desk'>>
   <<set $_work to maplebirch.get('StreetLife').bounties>>
+  <<if $_work.anonymous>><<exit>><</if>>
   <<if $StreetLife.bounty?.stage is 'settlement'>>
     <<if $passagePrev is 'Deadwood Reblooms Street Bounty'>>
       <<lanSwitch 'The officer opens a side door. "Through here, please." Another officer takes your details.' '警员推开一扇侧门。“请往这边走。”另一名警员过来登记你的姓名。'>><br>
@@ -55,19 +71,19 @@
       <<set $_work to _street.bounties, $_case to $StreetLife.bounty, $_notice to $_work.contract>>
       <<icon `$_notice.icon`>>
       <<if $_case.stage is 'settlement'>>
-        <<printmoney $_work.fee>> | <span class='green'><<lanSwitch 'Collect at the police station, 8:00–18:00.' '8:00 至 18:00 去警察局领取。'>></span>
+        <<printmoney $_work.fee>> | <span class='green'><<if $_work.anonymous>><<lanSwitch 'Collect via Mickey at the smugglers’ pub.' '去走私者酒吧找米奇代领。'>><<else>><<lanSwitch 'Collect at the police station, 8:00–18:00.' '8:00 至 18:00 去警察局领取。'>><</if>></span>
       <<elseif $_work.expired or $_case.stage is 'failed' or ($_case.stage is 'fight' and !$combat)>>
-        <<lanSwitch 'Return the photo to the police station.' '把照片交回警察局。'>>
+        <<if $_work.anonymous>><<lanSwitch 'Return the photograph at the smugglers’ pub.' '把照片交回走私者酒吧。'>><<else>><<lanSwitch 'Return the photo to the police station.' '把照片交回警察局。'>><</if>>
       <<elseif $_case.stage is 'wounded'>>
         <<lanSwitch 'The suspect needs an ambulance.' '嫌疑人受了伤，得叫救护车。'>>
       <<elseif ['escort','willing'].includes($_case.stage)>>
-        <<lanSwitch 'Take the suspect to the police station.' '带嫌疑人去警察局。'>>
+        <<if $_work.anonymous>><<lanSwitch 'Call in the arrest anonymously.' '匿名通知警方来接人。'>><<else>><<lanSwitch 'Take the suspect to the police station.' '带嫌疑人去警察局。'>><</if>>
       <<else>>
         <span class='lblue'><<= lanSwitch($_notice.place)>></span><<if $_notice.hours>> · <<= lanSwitch($_notice.hours)>><</if>><br>
         <<set $_due to new DateTime($_case.due)>>
-        <<lanSwitch 'Due ' '截止：'>><<deadwood-reblooms-date $_due>> <<ampm $_due.hour $_due.minute>> | <<printmoney $_notice.fee>>
+        <<lanSwitch 'Due ' '截止：'>><<deadwood-reblooms-date $_due>> <<ampm $_due.hour $_due.minute>> | <<printmoney `$_work.net($_notice.fee)`>>
         <<if $_case.crew>> | <<lanSwitch 'Your share' '你的分成'>> <<= 100 - _street.crew.cut>>%<</if>>
-        <<if $_case.stage is 'identified'>><br><<lanSwitch 'Tell Grant where you saw them.' '向格兰特提供线索。'>> | <<printmoney $_work.fee>><</if>>
+        <<if $_case.stage is 'identified' and !$_work.anonymous>><br><<lanSwitch 'Tell Grant where you saw them.' '向格兰特提供线索。'>> | <<printmoney $_work.fee>><</if>>
       <</if>>
     <</deadwood-reblooms-card>>
   </li>
@@ -77,24 +93,29 @@
 <<effects>>
 <<set _street to maplebirch.get('StreetLife'), _offers to _street.bounties.offers>>
 <<if _offers.length>>
-  <<= _street.reactions.line(['Grant'], 'notices')>><br><br>
+  <<if _street.bounties.anonymous>>
+    <<lanSwitch 'There’s a number on the back of each photograph, in Mickey’s hand. “Ring when you’ve got them. I’ve taken my cut off the figures.”' '米奇在每张照片背后都写了个号码。“逮到人就打这个电话。写的是你能拿到的钱，我那份已经扣了。”'>>
+  <<else>>
+    <<= _street.reactions.line(['Grant'], 'notices')>>
+  <</if>><br><br>
+  <<set _exit to _street.bounties.anonymous ? 'Smuggler Pub' : 'Police Station'>>
   <<set _mates to _street.crew.ready>>
   <<if _mates>><<lanSwitch 'Your share with the crew' '叫上同伙时你的分成'>> <span class='gold'><<= 100 - _street.crew.cut>>%</span><br><</if>>
   <<for _notice range _offers>>
-    <<icon `_notice.icon`>><span class='gold'><<= lanSwitch(_notice.title)>></span> | <<= lanSwitch(_notice.place)>><<if _notice.hours>> · <<= lanSwitch(_notice.hours)>><</if>> | <<printmoney _notice.fee>><br>
+    <<icon `_notice.icon`>><span class='gold'><<= lanSwitch(_notice.title)>></span> | <<= lanSwitch(_notice.place)>><<if _notice.hours>> · <<= lanSwitch(_notice.hours)>><</if>> | <<printmoney `_street.bounties.net(_notice.fee)`>><br>
     <<capture _notice>>
-      <<lanLink `_mates ? ['Go alone','独自去'] : ['Take the photograph','接过照片']` 'Police Station'>>
+      <<lanLink `_mates ? ['Go alone','独自去'] : ['Take the photograph','接过照片']` _exit>>
         <<run maplebirch.get('StreetLife').bounties.accept(_notice.id, false)>><<endevent>>
       <</lanLink>>
       <<if _mates>>
-        | <<lanLink ['Take your crew', '叫上同伙'] 'Police Station'>>
+        | <<lanLink ['Take your crew', '叫上同伙'] _exit>>
           <<run maplebirch.get('StreetLife').bounties.accept(_notice.id, true)>><<endevent>>
         <</lanLink>>
       <</if>>
     <</capture>><br>
   <</for>><br>
 <</if>>
-<<lanLink ['Back to Grant', '回到格兰特身边'] 'Deadwood Reblooms Street Grant'>><<endevent>><</lanLink>>
+<<if _street.bounties.anonymous>><<lanLink ['Back to the bar','回到吧台'] 'Smuggler Pub'>><</lanLink>><<else>><<lanLink ['Back to Grant', '回到格兰特身边'] 'Deadwood Reblooms Street Grant'>><<endevent>><</lanLink>><</if>>
 
 :: Deadwood Reblooms Street Bounty
 <<effects>>
@@ -130,6 +151,9 @@
     <<lanSwitch 'A dark patch spreads across the suspect’s clothes. Someone calls out for an ambulance.' '嫌疑人衣服上的血迹越来越大。有人喊着要叫救护车。'>>
   <</if>><br><br>
   <<hospitalicon>><<lanLink ['Call an ambulance (0:30)', '叫救护车 (0:30)'] $passage>><<run _work.escort()>><<endevent>><</lanLink>>
+<<elseif _case.stage is 'settlement' and _work.anonymous>>
+  <<lanSwitch 'A patrol car pulls up. You slip out of sight before the doors open. Mickey will leave your share at the bar.' '巡逻车停下了。车门还没开，你已经躲到了拐角后面。米奇会把你的那份钱留在吧台。'>><br><br>
+  <<lanLink ['Leave','离开'] _return_to>><</lanLink>>
 <<elseif _case.stage is 'settlement'>>
   <<lanSwitch 'The paramedics lift the stretcher into the ambulance. An officer takes down your name. "Pick up your money at the station."' '医护人员把担架抬上救护车。警员记下你的名字。“赏金去警察局领。”'>><br><br>
   <<lanLink ['Next', '继续'] _return_to>><</lanLink>>
@@ -139,6 +163,10 @@
   <<else>>
     <<lanSwitch 'They bend over, gasping for breath. "All right. I’ll come."' '那人弯下腰大口喘着气。“行了，我跟你去。”'>>
   <</if>><br><br>
+  <<if _work.anonymous>>
+    <<policeicon>><<lanLink ['Call the police anonymously (0:10)', '匿名报警 (0:10)'] $passage>><<run _work.escort()>><<endevent>><</lanLink>>
+    <<exit>>
+  <</if>>
   <<policeicon>><<lanLink `lanSwitch('Walk to the police station', '步行去警察局') + ' ' + printTime(_notice.walk, true)` 'Police Station'>><<run _work.escort()>><<endevent>><</lanLink>><br>
   <<for _ride range _work.cars>>
     <<capture _ride>>

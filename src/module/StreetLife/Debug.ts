@@ -64,7 +64,7 @@ export default class StreetDebug {
     if (id === 'landry') return 'Pub Landry';
     V.StreetLife.stage = 'wren';
     if (id === 'crew') return 'Pub Landry';
-    if (bell || ['mickey', 'hiding', 'letter'].includes(id)) {
+    if (bell || ['broker', 'mickey', 'hiding', 'letter'].includes(id)) {
       V.mickeyPub = 2;
       V.pubfame = { seen: [], tasksDone: [], status: 'ready' };
       V.fameDecay = {};
@@ -135,6 +135,11 @@ export default class StreetDebug {
     }
     const grant = core.npc.memory('Grant');
     for (const key of ['statement', 'finding', 'handover', 'follow-up', 'bounty-paid']) grant.delete('deadwood-reblooms:' + key);
+    if (id === 'broker') {
+      this.crime('bank', 5000);
+      this.street.bounties.prepare('board');
+      return 'Smuggler Pub';
+    }
     if (bell) return this.heist(id, raid, variant);
     return this.grant(armed ? 'armed' : id);
   }

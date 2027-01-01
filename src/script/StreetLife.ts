@@ -31,6 +31,7 @@ export default function StreetLife(core: typeof maplebirch): void {
   Combat(core);
   tool.addTo(
     'BeforeLinkZone',
+    { widget: 'deadwood-reblooms-street-broker', passage: 'Smuggler Pub' },
     { widget: 'deadwood-reblooms-street-seller', passage: 'Smuggler Pub' },
     { widget: 'deadwood-reblooms-raid-trail-site', passage: 'Town Hall Wait' },
     { widget: 'deadwood-reblooms-street-site', passage: ['Docks', 'Hospital Foyer'] },
