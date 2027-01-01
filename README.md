@@ -87,14 +87,14 @@
 
 ### 血族
 
-血族可以在荒原的城堡地窖举行仪式，血月之夜还能进入宴厅挑战德古拉。
+荒原的废堡里刻着失踪者的名字。血月之夜，学会嗅血的血族可以从地窖进入石厅，挑战德古拉。
 
-![城堡地窖的血月选项](docs/previews/castle.png)
+![城堡地窖的血月选项](docs/previews/castle-cn.png)
 
 <details>
 <summary>伯爵挑战</summary>
 
-![城堡宴厅里的德古拉和守门人](docs/previews/count.png)
+![废堡石厅里的德古拉](docs/previews/count-cn.png)
 
 </details>
 

@@ -87,14 +87,14 @@ Screenshots from the English game.
 
 ### Vampires
 
-Vampires can perform rites in the castle cellar on the moor and challenge Dracula in the dining hall under a blood moon.
+The names of the missing are carved into the ruins on the moor. On a blood moon, vampires with Scent of Blood can enter the hall from the cellar and challenge Dracula.
 
 ![Blood moon options in the castle cellar](docs/previews/castle.png)
 
 <details>
 <summary>Challenge Dracula</summary>
 
-![Dracula and the doorman in the castle dining hall](docs/previews/count.png)
+![Dracula in the ruined hall](docs/previews/count.png)
 
 </details>
 
