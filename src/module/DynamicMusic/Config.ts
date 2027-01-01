@@ -1,6 +1,7 @@
 export interface State {
   combat: number;
   consensual: boolean;
+  contact: boolean;
   scene: string;
   action: string;
   location: string;
@@ -55,6 +56,7 @@ export interface Settings {
 const stateTypes: Record<keyof State, string> = {
   combat: 'number',
   consensual: 'boolean',
+  contact: 'boolean',
   scene: 'string',
   action: 'string',
   location: 'string',

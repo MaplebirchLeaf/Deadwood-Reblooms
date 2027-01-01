@@ -1,3 +1,4 @@
+import { parse as parseMusic } from '../src/module/DynamicMusic/Config';
 import path from 'node:path';
 import { existsSync } from 'node:fs';
 import { readdir, readFile } from 'node:fs/promises';
@@ -561,4 +562,37 @@ export async function createFemGoosePackage(rootDir: string): Promise<PackageAss
   };
   zip.addFile('boot.json', Buffer.from(JSON.stringify(boot, null, 2)));
   return { fileName: `${name}-fem-goose-${gameVersion}-v${version}.mod.zip`, buffer: zip.toBuffer() };
+}
+
+export async function createAudioPackPackage(rootDir: string): Promise<PackageAsset> {
+  const { name, version, gameVersion } = await modPackageInfo(rootDir);
+  const { scml } = (await readPackageJSON(rootDir)) as RootPackage;
+  const framework = scml.dependenceInfo.find(dep => dep.modName === 'maplebirch');
+  if (!framework) throw new Error('package.json missing maplebirch dependency');
+  const files = await scan(path.join(rootDir, 'audio-pack'));
+  const config = files.get('dynamic-music.json');
+  if (!config) throw new Error('audio-pack is missing dynamic-music.json');
+  const { music, ambience, effects } = parseMusic(JSON.parse(config.toString('utf8')), file => files.has(file));
+  const referenced = new Set([...music.map(track => track.file), ...ambience.map(track => track.file), ...effects.flatMap(rule => rule.files)]);
+  const unused = [...files.keys()].filter(file => file.endsWith('.ogg') && !referenced.has(file));
+  if (unused.length) throw new Error('Unconfigured audio: ' + unused.join(', '));
+  const boot = {
+    name: name + '-audio',
+    nickName: { en: 'Deadwood Reblooms Audio Pack', cn: '枯木逢春音频包' },
+    version,
+    ...BootFileLists(['dynamic-music.json', ...new Set(music.map(track => track.file))]),
+    imgFileList: [],
+    scriptFileList: [],
+    scriptFileList_preload: [],
+    scriptFileList_earlyload: [],
+    scriptFileList_inject_early: [],
+    additionDir: [],
+    additionBinaryFile: [],
+    addonPlugin: [{ modName: 'maplebirch', addonName: 'maplebirchAddon', modVersion: framework.version, params: { audio: ['audio'] } }],
+    dependenceInfo: [{ modName: name, version: '>=' + version }, framework]
+  };
+  const zip = new AdmZip();
+  for (const [file, data] of files) zip.addFile(file, data);
+  zip.addFile('boot.json', Buffer.from(JSON.stringify(boot, null, 2)));
+  return { fileName: name + '-audio-' + gameVersion + '-v' + version + '.mod.zip', buffer: zip.toBuffer() };
 }

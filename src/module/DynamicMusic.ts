@@ -1,6 +1,6 @@
 import type { Module } from '@scml-dol-maplebirch/types';
 import yaml from '@/assets/State/DynamicMusic.yaml';
-import Effects from './DynamicMusic/Effects';
+import Effects, { intimateContact } from './DynamicMusic/Effects';
 import * as Config from './DynamicMusic/Config';
 
 type AudioLayer = 'music' | 'place' | 'weather' | 'voice';
@@ -16,7 +16,7 @@ function voice(): string {
   const speed = ratio >= 0.75 ? 'vfast' : ratio >= 0.5 ? 'fast' : ratio >= 0.25 ? 'mid' : 'slow';
   return `moans-${speed}`;
 }
-const FADE_MS = 1500;
+const fade = (layer: AudioLayer) => (layer === 'voice' ? 250 : 1500);
 
 class DynamicMusic implements Module {
   private readonly defaults: {
@@ -46,8 +46,8 @@ class DynamicMusic implements Module {
     this.defaults = core.yaml.load(yaml) as typeof this.defaults;
     this.effects = new Effects(
       core,
-      () => this.options?.enabled === true && this.options.effectsEnabled !== false && this.installed && this.config !== null,
-      event => this.effect(event)
+      () => this.options?.enabled === true && (this.options.effectsEnabled !== false || this.options.voiceEnabled !== false) && this.config !== null,
+      events => this.effect(events)
     );
   }
 
@@ -61,6 +61,7 @@ class DynamicMusic implements Module {
 
   public active(layer: AudioLayer | 'effects'): boolean {
     if (layer === 'music' && this.manual) return true;
+    if (layer === 'voice' && V.combat === 1 && V.orgasmdown >= 1) return !!this.config && this.options?.enabled === true && this.options.voiceEnabled !== false;
     if (layer === 'effects') return !!this.config && this.options?.enabled === true && this.options.effectsEnabled !== false && V.combat === 1;
     return this.desired[layer] !== null;
   }
@@ -103,6 +104,7 @@ class DynamicMusic implements Module {
     const state: Config.State = {
       combat: Number(V.combat) || 0,
       consensual: V.consensual === 1,
+      contact: V.combat === 1 && intimateContact(),
       scene: 'unknown',
       action,
       location: String(V.location ?? '').toLowerCase(),
@@ -170,12 +172,12 @@ class DynamicMusic implements Module {
               await audio.playFromMod(AUDIO_PACK, name);
             }
           } else if (desired === null) {
-            audio.ambience.stop(FADE_MS, `${AUDIO_PACK}:${layer}`);
+            audio.ambience.stop(fade(layer), `${AUDIO_PACK}:${layer}`);
             this.ambient.delete(layer);
           } else {
             const mix = layer === 'voice' ? (this.options?.voiceVolume ?? this.defaults.voiceVolume) : (this.options?.ambienceVolume ?? this.defaults.ambienceVolume);
             const volume = mix * desired.volume;
-            if ((await audio.ambience.play(AUDIO_PACK, desired.file, volume, FADE_MS, `${AUDIO_PACK}:${layer}`)) && this.syncing === syncing) {
+            if ((await audio.ambience.play(AUDIO_PACK, desired.file, volume, fade(layer), `${AUDIO_PACK}:${layer}`)) && this.syncing === syncing) {
               this.ambient.set(layer, desired);
               const currentVolume = (layer === 'voice' ? (this.options?.voiceVolume ?? this.defaults.voiceVolume) : (this.options?.ambienceVolume ?? this.defaults.ambienceVolume)) * desired.volume;
               if (currentVolume !== volume) audio.ambience.setVolume(currentVolume, 100, `${AUDIO_PACK}:${layer}`);
@@ -190,17 +192,22 @@ class DynamicMusic implements Module {
     }
   }
 
-  private effect(event: string): void {
+  private effect(events: ReadonlySet<string>): void {
     const options = this.options;
-    if (!options?.enabled || options.effectsEnabled === false || !this.config || !this.installed) return;
+    if (!options?.enabled || !this.config) return;
     const state = this.state;
-    const rule = this.config.effects.find(rule => rule.event === event && rule.when(state));
+    const rule = this.config.effects.find(({ event, when }) => events.has(event) && (event === 'voice-climax' ? options.voiceEnabled : options.effectsEnabled) !== false && when(state));
     if (!rule) return;
+    const { event } = rule;
+    const vocal = event === 'voice-climax';
+    const mix = vocal ? (options.voiceVolume ?? this.defaults.voiceVolume) : (options.effectsVolume ?? this.defaults.effectsVolume);
     const index = this.variants.get(event) ?? 0;
-    this.variants.set(event, (index + 1) % rule.files.length);
     const file = rule.files[index % rule.files.length];
     void this.core.audio.effects
-      .play(AUDIO_PACK, file, { volume: (options.effectsVolume ?? this.defaults.effectsVolume) * rule.volume, channel: 'action', cooldownMs: rule.cooldown })
+      .play(AUDIO_PACK, file, { volume: mix * rule.volume, channel: vocal ? 'voice' : 'action', cooldownMs: rule.cooldown })
+      .then(played => {
+        if (played && rule.files.length > 1) this.variants.set(event, (index + 1) % rule.files.length);
+      })
       .catch(error => this.core.audio.log(`Dynamic effect could not be played (${event}, ${file})`, 'WARN', error));
   }
 
@@ -223,12 +230,13 @@ class DynamicMusic implements Module {
     for (const layer of ['place', 'weather', 'voice'] as const) {
       const audible = layer === 'voice' ? options?.voiceEnabled !== false : options?.ambienceEnabled !== false;
       this.desired[layer] = state && audible ? (this.config?.ambience.find(track => track.layer === layer && track.when(state)) ?? null) : null;
-      if (!this.desired[layer] && this.syncing.has(layer)) audio.ambience.stop(FADE_MS, `${AUDIO_PACK}:${layer}`);
+      if (!this.desired[layer] && this.syncing.has(layer)) audio.ambience.stop(fade(layer), `${AUDIO_PACK}:${layer}`);
       void this.sync(layer);
     }
     if (options) audio.setModVolume(AUDIO_PACK, options.volume);
     if (!this.manual && this.desired.music === null && this.syncing.has('music') && audio.ActivePlaylist?.name === AUDIO_PACK) audio.stop();
-    if (!enabled || options?.effectsEnabled === false) audio.effects.stop(AUDIO_PACK);
+    if (!enabled || options?.effectsEnabled === false) audio.effects.stop(AUDIO_PACK, 'action');
+    if (!enabled || options?.voiceEnabled === false || state?.voice !== 'climax') audio.effects.stop(AUDIO_PACK, 'voice');
     this.onMixChange?.();
     void this.sync('music');
   }
@@ -254,6 +262,7 @@ class DynamicMusic implements Module {
     const options = this.options;
     if (!options) return;
     options.voiceVolume = Math.clamp(Number(value) || 0, 0, 1);
+    if (!options.voiceVolume) this.core.audio.effects.stop(AUDIO_PACK, 'voice');
     const track = this.ambient.get('voice');
     if (track) this.core.audio.ambience.setVolume(options.voiceVolume * track.volume, 100, `${AUDIO_PACK}:voice`);
   }
@@ -262,7 +271,7 @@ class DynamicMusic implements Module {
     const options = this.options;
     if (!options) return;
     options.effectsVolume = Math.clamp(Number(value) || 0, 0, 1);
-    if (!options.effectsVolume) this.core.audio.effects.stop(AUDIO_PACK);
+    if (!options.effectsVolume) this.core.audio.effects.stop(AUDIO_PACK, 'action');
   }
 
   public preInit(): void {
