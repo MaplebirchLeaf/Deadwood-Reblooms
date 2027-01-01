@@ -24,9 +24,10 @@
 <</widget>>
 
 <<widget 'deadwood-reblooms-temple-choir-round'>>
-  <<set _choir_style to _args[0], _choir_shift to $Temple.choir.shift, _choir_round to $Temple.choir.shift?.round, _choir_day to Time.days>>
-  <<capture _choir_style _choir_shift _choir_round _choir_day>>
-    <<lanLink _args[1]>>
+  <<set _choir_shift to $Temple.choir.shift, _choir_round to _choir_shift.round, _choir_day to Time.days>>
+  <<capture _choir_shift _choir_round _choir_day>>
+    <<lanLink ['Continue', '继续']>>
+      <<set _choir_style to _songStyle>>
       <<if maplebirch.get('Temple')?.choir?.active and $passage is 'Deadwood Reblooms Temple Choir Mass'
           and $Temple.choir.shift is _choir_shift and _choir_shift.round is _choir_round and Time.days is _choir_day
           and _choir_round lt 3 and ['follow', 'harmony', 'lead'].includes(_choir_style)
@@ -326,15 +327,8 @@
           <<lanSwitch 'A child in the front pew turns the page too soon. A hand reaches over and turns it back.' '前排一个孩子抢先翻了页。旁边伸过来一只手，又替孩子翻了回去。'>>
       <</switch>>
   <</switch>><br><br>
-  <<if $Temple.choir.services is 0 and $Temple.choir.shift.round is 0>>
-    <i class='teal'><<lanSwitch 'It’s easier to follow the melody. Try harmonising if you feel ready.' '跟唱容易些。有把握的话，可以试试和声。'>></i><br><br>
-  <</if>>
-  <<language>>
-    <<option 'EN'>>
-      Performance so far: <span class='gold'><<= $Temple.choir.shift.score>></span> points.
-    <<option 'CN'>>
-      当前表现：<span class='gold'><<= $Temple.choir.shift.score>></span> 分。
-  <</language>><br>
+  <<lanSwitch 'Verse ' '唱诗：'>><span class='gold'><<= $Temple.choir.shift.round + 1>> / 3</span> |
+  <<lanSwitch 'Score: ' '表现：'>><span class='gold'><<= $Temple.choir.shift.score>></span><br>
   <<if maplebirch.get('Temple').choir.prepared>>
     <<if $Temple.choir.exercise is 'breath' and $Temple.choir.shift.round is 0>>
       <i class='teal'><<lanSwitch 'You remember where to breathe. The long hymn should be less tiring.' '你记得在哪儿换气。这段唱起来会省力些。'>></i><br>
@@ -345,13 +339,14 @@
       <i class='teal'><<lanSwitch 'You remember the other parts. Following or harmonising should be easier.' '你记得别的声部怎么唱，跟唱或和声都更容易合上。'>></i><br>
     <</if>>
   <</if>><br>
-  <<icon 'temple/steady-melody.png'>><<deadwood-reblooms-temple-choir-round 'follow' `['Follow the melody (0:20)', '跟着大家的旋律唱 (0:20)']`>><<gtiredness>><<deadwood-reblooms-singing-gain>><br>
-  <<icon 'temple/melody-flourish.png'>><<deadwood-reblooms-temple-choir-round 'harmony' `['Try a harmony part (0:20)', '尝试和声 (0:20)']`>><<gtiredness>><<deadwood-reblooms-singing-gain>><br>
+  <<set _songStyle to 'follow'>>
+  <<deadwood-reblooms-temple-choir-style 'follow' 'temple/steady-melody.png' 20 `['Follow the melody', '跟唱']` `['Listen to the others and follow their lead. The easiest part.', '跟着身边的人唱，最容易唱准。']`>>
+  <<deadwood-reblooms-temple-choir-style 'harmony' 'temple/melody-flourish.png' 20 `['Harmonise', '唱和声']` `['A trickier part. Good practice for hitting the high notes.', '高音较难唱准，歌唱提升也更多。']`>>
   <<if $Temple.choir.lead>>
-    <<icon 'temple/choir.png'>><<deadwood-reblooms-temple-choir-round 'lead' `['Lead the verse (0:20)', '领唱这一节 (0:20)']`>><<gtiredness>><<deadwood-reblooms-singing-gain>><br>
+    <<deadwood-reblooms-temple-choir-style 'lead' 'temple/choir.png' 20 `['Lead the verse', '领唱']` `['The choir takes its cue from you. The hardest part pays best if you sing it well.', '由你给唱诗班起调。最难唱好，唱好了津贴也最高。']`>>
   <</if>>
-
   <br>
+  <<deadwood-reblooms-temple-choir-round>><<gtiredness>><<deadwood-reblooms-singing-gain>><br><br>
   <<set _choir_shift_exit to $Temple.choir.shift>>
   <<capture _choir_shift_exit>>
     <<getouticon>><<lanLink ['Leave the choir', '退出本次唱诗']>>

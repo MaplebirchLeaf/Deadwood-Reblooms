@@ -38,7 +38,7 @@
 :: Deadwood Reblooms Transport Ballroom
 <<deadwood-reblooms-liner>>
 <<lanSwitch 'The floor slopes gently beneath your feet. Someone’s left a waltz on the turntable.' '脚下的舞池微微倾斜。唱机上搁着一张圆舞曲唱片。'>><br><br>
-<<if $tiredness lt C.tiredness.max>>
+<<if $tiredness lt C.tiredness.max and (!_cruise or (!_cruise.returning and _remaining gt 20))>>
   <<for _guest range _cruise?.guests ?? []>>
     <<if !_sea.liner.partner(_guest)>><<continue>><</if>>
     <<capture _guest>>
@@ -46,10 +46,10 @@
         <<if _sea.liner.dance(_guest)>>
           <<holdHands _guest 'romantic'>><<npcincr _guest love 1>><<danceskill 1>><<tiredness 6>><<pass 20>>
         <</if>>
-      <</lanLink>><<glove _guest>><<gdanceskill>><<gtiredness>><br>
+      <</lanLink>><<glove _guest>><<if $danceskill lt 1000>><<gdanceskill>><</if>><<gtiredness>><br>
     <</capture>>
   <</for>>
-  <<icon 'transport/waltz-record.png'>><<lanLink ['Practise the waltz (0:20)', '练习华尔兹 (0:20)'] $passage>><<danceskill 1>><<tiredness 6>><<pass 20>><</lanLink>><<gdanceskill>><<gtiredness>><br>
+  <<icon 'transport/waltz-record.png'>><<lanLink ['Practise the waltz (0:20)', '练习华尔兹 (0:20)'] $passage>><<danceskill 1>><<tiredness 6>><<pass 20>><</lanLink>><<if $danceskill lt 1000>><<gdanceskill>><</if>><<gtiredness>><br>
 <</if>>
 <<if _liner.champagne isnot _sea.liner.day and !$worn.face.type.includes('gag')>>
   <<icon 'transport/champagne-flute.png'>><<lanLink ['Have a glass of champagne (0:10)', '喝杯香槟 (0:10)'] $passage>>

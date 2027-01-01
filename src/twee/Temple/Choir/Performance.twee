@@ -22,10 +22,10 @@
     <<set _performanceSafe to _performanceBaseSafe>>
     <<switch _performanceVenue>>
       <<case 'pub'>>
-        <<set _performanceSafe to _performanceSafe and $passage is 'Pub Music' and $location is 'pub'
+        <<set _performanceSafe to _performanceSafe and ['Pub Music', 'Deadwood Reblooms Temple Singing'].includes($passage) and $location is 'pub'
           and Boolean($per_npc.pubMusic) and !$weekly.pubMusic and !$weekly.theft.pub>>
       <<case 'park'>>
-        <<set _performanceSafe to _performanceSafe and $passage is 'Park' and $location is 'park'
+        <<set _performanceSafe to _performanceSafe and ['Park', 'Deadwood Reblooms Temple Singing'].includes($passage) and $location is 'park'
           and Time.dayState is 'day' and Weather.precipitation isnot 'rain'>>
       <<case 'banquet'>>
         <<set _choirHost to maplebirch.get('Finance')?.realEstate.banquet>>
@@ -50,31 +50,21 @@
 
 <<widget 'deadwood-reblooms-temple-choir-performance-entry'>>
   <<deadwood-reblooms-temple-choir-performance-check _args[0]>>
-  <<if !_performanceSafe and !(_performanceBaseSafe and _performanceCurrent and _performance.done and _performance.last is 'dusk')>><<exit>><</if>>
-  <<run Dynamic.bindTo('deadwood-reblooms-temple-choir-performance', '<<deadwood-reblooms-temple-choir-performance-view>>')>>
-  <div id='deadwood-reblooms-temple-choir-performance'>
-    <<if _performanceCurrent and (_performanceActive or _performance.done)>>
-      <<deadwood-reblooms-temple-choir-performance-view>>
-    <<elseif _performanceReady>>
-      <<deadwood-reblooms-temple-choir-performance-start>>
-    <<elseif _performanceVenue isnot 'banquet'>>
-      <span class='lblue'><<lanSwitch 'You have already performed for tips today.' '今天已经为小费演唱过了。'>></span><br>
-    <</if>>
-  </div>
+  <<if _performanceReady>><<deadwood-reblooms-temple-choir-performance-start>><</if>>
 <</widget>>
 
 <<widget 'deadwood-reblooms-temple-choir-performance-start'>>
   <<capture _performanceVenue>>
     <<birdicon 'sing'>>
-    <<lanLink `_performanceVenue is 'pub' ? ['Offer to sing a set with the musician', '提议和乐师合唱几首'] : _performanceVenue is 'park' ? ['Sing for the passers-by', '为路人唱几首歌'] : ['Sing for your guests', '为宾客唱几首歌']`>>
+    <<lanLink `_performanceVenue is 'pub' ? ['Sing with the musician', '和乐师合唱'] : _performanceVenue is 'park' ? ['Sing for tips', '卖唱'] : ['Sing for your guests', '为宾客献唱']`>>
       <<deadwood-reblooms-temple-choir-performance-check _performanceVenue>>
       <<if _performanceReady>>
-        <<set $Temple.choir.performance to {venue: _performanceVenue, source: $passage, day: Time.days,
+        <<set $Temple.choir.performance to {venue: _performanceVenue, day: Time.days,
+          source: _performanceVenue is 'banquet' ? $passage : 'Deadwood Reblooms Temple Singing',
           banquet_day: _performanceVenue is 'banquet' ? $Finance.real_estate.banquet.last_day : -1,
           round: 0, score: 0, attention: _performanceVenue is 'pub' ? 35 : _performanceVenue is 'park' ? 20 : 40,
           last: '', tips: 0, done: false}>>
-        <<run Dynamic.render('deadwood-reblooms-temple-choir-performance')>>
-        <<run updateMoment()>>
+        <<goto $Temple.choir.performance.source>>
       <</if>>
     <</lanLink>><br>
   <</capture>>
@@ -87,20 +77,19 @@
     <<if _performance.venue isnot 'banquet'>>
       <<if _performance.last is 'dusk'>>
         <<lanSwitch 'Dusk settles over the park. You let the last note fade before gathering the coins.' '天色暗了下来。你让最后一个音慢慢散去，再弯腰拾起硬币。'>><br><br>
-      <<elseif _performance.round gt 0 and _performance.tips gt 0>>
+      <<elseif _performance.round is 3 and _performance.tips gt 0>>
         <<deadwood-reblooms-temple-choir-performance-feedback>><br><br>
       <</if>>
       <<language>>
         <<option 'EN'>>
           <<if _performance.round is 0 and _performance.last isnot 'interrupted'>>You leave the space clear without beginning the set.
-          <<elseif _performance.tips gt 0>>You thank the listeners and collect your share: <span class='gold'><<printmoney _performance.tips>></span>.
+          <<elseif _performance.tips gt 0>>You thank your audience and pocket your tips: <span class='gold'><<printmoney _performance.tips>></span>.
           <<else>>The set was interrupted before you could collect the tips.<</if>>
         <<option 'CN'>>
           <<if _performance.round is 0 and _performance.last isnot 'interrupted'>>你没有开唱，先把位置让了出来。
-          <<elseif _performance.tips gt 0>>你谢过听众，收起分给你的小费：<span class='gold'><<printmoney _performance.tips>></span>。
+          <<elseif _performance.tips gt 0>>你向听众道了谢，收起小费：<span class='gold'><<printmoney _performance.tips>></span>。
           <<else>>演唱被打断了，你没能收取小费。<</if>>
       <</language>><br>
-      <<if _performanceReady>><<deadwood-reblooms-temple-choir-performance-start>><</if>>
     <</if>>
     <<exit>>
   <</if>>
@@ -112,22 +101,22 @@
     <<language>>
       <<option 'EN'>>
         <<switch _performance.venue>>
-          <<case 'pub'>>The musician leaves a gap between verses. "Half an hour? Keep up with me and we'll split what comes in." A few patrons turn their chairs towards you.
-          <<case 'park'>>You choose a stretch of path clear of the playground and spread a cloth for coins. Walkers slow down to hear the opening line; others keep going.
-          <<case 'banquet'>>You wait until the dishes have been passed around, then offer a song. The glasses settle on the table as the room grows quieter.
+          <<case 'pub'>>“Half an hour?” The musician nudges the tip jar towards you. “We’ll split it. Come in on the count of three.”
+          <<case 'park'>>You spread a cloth on the grass beside the path. A couple slow down as you clear your throat.
+          <<case 'banquet'>>You stand up to sing. Someone taps a spoon against a glass to get everyone’s attention.
         <</switch>>
       <<option 'CN'>>
         <<switch _performance.venue>>
-          <<case 'pub'>>乐师在两段之间留了个空隙。“唱半小时？跟上我的节奏，收来的小费分你一份。”几位客人把椅子转向你。
-          <<case 'park'>>你在远离游乐区、不挡路的地方站好，铺开一块接零钱的布。有人放慢脚步，听你唱起第一句，也有人继续往前走。
-          <<case 'banquet'>>你等餐盘传过一圈，提议唱首歌。杯子被放回桌上，屋里渐渐安静下来。
+          <<case 'pub'>>“唱半小时怎么样？”乐师把小费罐往你这边推了推。“咱俩平分。我数到三你就唱。”
+          <<case 'park'>>你在路边的草地上铺了块布。刚清了清嗓子，就有人放慢了脚步。
+          <<case 'banquet'>>你站起来，打算唱首歌。有人拿小勺敲了敲杯子，桌边渐渐安静下来。
         <</switch>>
     <</language>><br><br>
   <<else>>
     <<deadwood-reblooms-temple-choir-performance-feedback>>
     <br><br>
   <</if>>
-  <<lanSwitch 'Set progress: ' '演唱进度：'>><<print _performance.round>> / 3<br>
+  <<lanSwitch 'Song ' '曲目：'>><span class='gold'><<= _performance.round + 1>> / 3</span> |
   <<lanSwitch 'Audience: ' '听众：'>>
   <<if _performance.attention gte 70>>
     <span class='teal'><<lanSwitch 'engrossed' '听得入神'>></span>
@@ -138,33 +127,39 @@
   <<else>>
     <span class='purple'><<lanSwitch 'distracted' '有些分心'>></span>
   <</if>><br><br>
-  <<icon 'temple/steady-melody.png'>><<deadwood-reblooms-temple-choir-performance-action 'steady' `['Keep the melody steady (0:10)', '稳住旋律与节拍 (0:10)']`>>
-  | <span class='lblue'><<lanSwitch 'Easier to sustain' '容易坚持'>></span><br>
-  <<icon 'temple/melody-flourish.png'>><<deadwood-reblooms-temple-choir-performance-action 'flourish' `['Add flourishes to the melody (0:10)', '给旋律添些转音 (0:10)']`>>
-  | <span class='orange'><<lanSwitch 'Demanding; more tiring' '要求较高，更累'>></span><br>
-  <<icon 'temple/choir.png'>><<deadwood-reblooms-temple-choir-performance-action 'chorus' `['Invite the listeners into the chorus (0:10)', '邀请听众跟着应和 (0:10)']`>>
-  | <span class='lblue'><<lanSwitch 'English helps' '语文有帮助'>></span><br><br>
-  <<set $_songFinishSession to _performance>>
-  <<capture $_songFinishSession>>
-    <<getouticon>><<lanLink `_performance.venue is 'banquet' ? ['Bring the evening to a close', '结束今晚的招待'] : ['Finish the set and collect your tips', '收尾并收取小费']`>>
-      <<deadwood-reblooms-temple-choir-performance-check>>
-      <<if _performanceActive and _performance is $_songFinishSession>>
-        <<deadwood-reblooms-temple-choir-performance-finish>>
-        <<if _performance.venue is 'banquet'>>
-          <<goto 'Deadwood Reblooms Property Banquet End'>>
-        <<else>>
-          <<run Dynamic.render('deadwood-reblooms-temple-choir-performance')>>
-          <<run updateMoment()>>
+  <<if !['steady', 'flourish', 'chorus'].includes(_songStyle)>><<set _songStyle to 'steady'>><</if>>
+  <<deadwood-reblooms-temple-choir-style 'steady' 'temple/steady-melody.png' 10 `['Stick to the tune', '照原调唱']` `['The easiest part to sing.', '最容易唱准。']`>>
+  <<deadwood-reblooms-temple-choir-style 'flourish' 'temple/melody-flourish.png' 10 `['Add a flourish', '加点转音']` `['Harder and more tiring, but a good trill can steal the show.', '难度较高，更费力。唱好了最出彩。']`>>
+  <<deadwood-reblooms-temple-choir-style 'chorus' 'temple/choir.png' 10 `['Get them singing', '带大家合唱']` `['A knack for English helps you teach the chorus and draw people in.', '语文好，更容易带着听众唱副歌。']`>>
+  <br>
+  <<deadwood-reblooms-temple-choir-performance-action>><br>
+  <<if _performance.venue isnot 'banquet'>>
+    <<set $_songFinishSession to _performance>>
+    <<capture $_songFinishSession>>
+      <br>
+      <<getouticon>><<lanLink `_performance.round ? ['Collect your tips', '收起小费'] : ['Change your mind', '算了']`>>
+        <<deadwood-reblooms-temple-choir-performance-check>>
+        <<if _performanceActive and _performance is $_songFinishSession>>
+          <<deadwood-reblooms-temple-choir-performance-finish>>
+          <<if _performance.round>><<goto $passage>><<else>><<deadwood-reblooms-song-return>><</if>>
         <</if>>
-      <</if>>
-    <</lanLink>><br>
-  <</capture>>
+      <</lanLink>><br><br>
+    <</capture>>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-temple-choir-style'>>
+  <label>
+    <<icon _args[1]>><span class='tooltip-anchor' @tooltip='lanSwitch(_args[4])'><<lanSwitch _args[3]>></span>
+    (0:<<= _args[2]>>) <<radiobutton '_songStyle' _args[0] autocheck>>
+  </label><br>
 <</widget>>
 
 <<widget 'deadwood-reblooms-temple-choir-performance-action'>>
-  <<set $_songStyle to _args[0], $_songRound to _performance.round, $_songSource to _performance.source, $_songSession to _performance>>
-  <<capture $_songStyle $_songRound $_songSource $_songSession>>
-    <<lanLink _args[1]>>
+  <<set $_songRound to _performance.round, $_songSource to _performance.source, $_songSession to _performance>>
+  <<capture $_songRound $_songSource $_songSession>>
+    <<lanLink ['Continue', '继续']>>
+      <<set $_songStyle to _songStyle>>
       <<deadwood-reblooms-temple-choir-performance-check>>
       <<if _performanceActive and _performance is $_songSession and _performance.round is $_songRound and _performance.round lt 3
         and ['steady', 'flourish', 'chorus'].includes($_songStyle)>>
@@ -207,15 +202,12 @@
             <<deadwood-reblooms-passage-after-action $_songSource>>
           <<elseif _performance.done and _performance.venue is 'banquet' and $Finance.real_estate.banquet.stage is 'farewell'>>
             <<goto 'Deadwood Reblooms Property Banquet Farewell'>>
-          <<elseif _performance.venue is 'banquet' and !_choirHost.guests.seated.length>>
-            <<goto $_songSource>>
           <<else>>
-            <<run Dynamic.render('deadwood-reblooms-temple-choir-performance')>>
-            <<run updateMoment()>>
+            <<goto $_songSource>>
           <</if>>
         <</if>>
       <</if>>
-    <</lanLink>><<gtiredness>>
+    <</lanLink>><<gtiredness>><<deadwood-reblooms-singing-gain>>
   <</capture>>
 <</widget>>
 
@@ -223,11 +215,7 @@
   <<if !_performance or _performance.done>><<exit>><</if>>
   <<set _performance.done to true>>
   <<if _performance.venue is 'banquet'>>
-    <<if _performance.round is 3>>
-      <<run _choirHost.host('singing', Math.min(1000, _performance.score * 100))>>
-    <<else>>
-      <<run _choirHost.close(true)>>
-    <</if>>
+    <<run _choirHost.host('singing', _performance.score * 100)>>
   <<elseif _performance.round gt 0>>
     <<set _performance.tips to _performance.venue is 'pub'
       ? _performance.round * 500 + _performance.score * 500
@@ -243,7 +231,7 @@
       <<if _performance.last is 'clear'>>
         <<switch _performance.venue>>
           <<case 'pub'>>
-            <<if _performance.round is 1>>The musician picks up your ending and repeats it on the strings. A patron turns their chair to hear the next verse.
+            <<if _performance.round is 1>>The musician echoes the rhythm of your last line. A patron turns their chair to hear the next verse.
             <<elseif _performance.round is 2>>You leave a pause for the instrument. The musician fills it, then nods you back in. Two patrons begin tapping their glasses in time.
             <<else>>The musician slows with you for the last line. Someone calls for another as you bow, but the allotted half hour is over.<</if>>
           <<case 'park'>>
@@ -255,10 +243,9 @@
             <<elseif _performance.round is 2>>A guest joins the familiar line, then laughs when another answers from across the table. You keep the beat beneath them.
             <<else>>You bring the last line to a close. Applause travels around the table, and the guests raise their glasses to you.<</if>>
         <</switch>>
-        <span class='green'>You keep the song together.</span>
       <<elseif _performance.last is 'unsteady'>>
         <<switch _performance.venue>>
-          <<case 'pub'>>Your breath runs short. The musician repeats a bar while you find the note, covering the gap with the strings.
+          <<case 'pub'>>Your breath runs short. The musician repeats a bar while you find the note.
           <<case 'park'>>You shorten a phrase when your breath runs out. One of the walkers moves on, though the people nearest the cloth keep listening.
           <<case 'banquet'>>You waver on the higher phrase. A guest's quiet attempt to join in helps you find the melody again.
         <</switch>>
@@ -276,7 +263,7 @@
       <<if _performance.last is 'clear'>>
         <<switch _performance.venue>>
           <<case 'pub'>>
-            <<if _performance.round is 1>>乐师接住你的尾音，在弦上重复了一遍。一位客人转过椅子，等你唱下一节。
+            <<if _performance.round is 1>>乐师照着你最后一句的节奏又来了一遍。一位客人转过椅子，等你唱下一节。
             <<elseif _performance.round is 2>>你停了一拍，给乐器留出空隙。乐师奏完，点头示意你接上。两位客人跟着拍子轻敲酒杯。
             <<else>>乐师陪你放慢最后一句。你鞠躬时，有人喊着再来一首，不过说好的半小时已经到了。<</if>>
           <<case 'park'>>
@@ -285,13 +272,12 @@
             <<else>>一位妇人俯身在布上放了枚硬币。“我妈以前也唱这首。”她听完最后一句才走。<</if>>
           <<case 'banquet'>>
             <<if _performance.round is 1>>一位宾客放低杯子听你唱。到了副歌，桌子另一端的谈话声也轻了下去。
-            <<elseif _performance.round is 2>>一位宾客跟着唱起熟悉的那句，桌子对面有人应和，惹得对方笑了。你稳住下面的节拍。
+            <<elseif _performance.round is 2>>一位宾客跟着唱起熟悉的那句，桌子对面有人应和，惹得对方笑了。你顺着他们的拍子接着唱。
             <<else>>你收住最后一句。掌声沿着桌边响起，宾客们向你举杯。<</if>>
         <</switch>>
-        <span class='green'>这首歌唱得顺畅。</span>
       <<elseif _performance.last is 'unsteady'>>
         <<switch _performance.venue>>
-          <<case 'pub'>>你的气息短了。乐师重复了一小节，用琴声填住空白，等你重新找准音。
+          <<case 'pub'>>你一口气没接上。乐师把刚才那一小节又奏了一遍，等你跟上。
           <<case 'park'>>气息用尽，你把一句唱得短了些。一名路人继续往前走，布旁的几个人还在听。
           <<case 'banquet'>>唱到较高的那句，你的声音晃了晃。一位宾客小声跟着唱，帮你重新接上旋律。
         <</switch>>
@@ -302,9 +288,25 @@
           <<case 'park'>>唱到一半，你忘了下一句。一名听众看了看布，没停步便走了。
           <<case 'banquet'>>你没找准音，停了下来。一位宾客拿起杯子，桌子另一端又响起谈话声。
         <</switch>>
-        <<if _performance.round is 3>><span class='purple'>你有些尴尬地结束了演唱。</span><<else>><span class='purple'>你咽了咽喉咙，再吸一口气，继续唱下去。</span><</if>>
+        <<if _performance.round is 3>><span class='purple'>你有些尴尬地结束了演唱。</span><<else>><span class='purple'>你清清嗓子，换了口气接着唱。</span><</if>>
       <</if>>
       <<if _performance.round is 2 and _performance.attention gte 70>>你再次开口时，听众们还在等着。<</if>>
   <</language>>
   <<if _performance.last is 'clear'>><<lstress>><<elseif _performance.last is 'lost'>><<gstress>><</if>>
 <</widget>>
+
+<<widget 'deadwood-reblooms-song-return'>>
+  <<set $Temple.choir.performance to null>>
+  <<if $location is 'park'>><<set $eventskip to 1>><<goto 'Park'>><<else>><<goto 'Pub Music'>><</if>>
+<</widget>>
+
+:: Deadwood Reblooms Temple Singing
+<<effects>>
+<<if !maplebirch.get('Temple') or !$Temple?.choir.performance>>
+  <<lanLink ['Next', '继续'] `$location is 'park' ? 'Park' : 'Pub Music'`>><</lanLink>>
+  <<exit>>
+<</if>>
+<<deadwood-reblooms-temple-choir-performance-view>>
+<<if !_performanceActive>>
+  <br><<lanLink ['Next', '继续']>><<deadwood-reblooms-song-return>><</lanLink>>
+<</if>>
