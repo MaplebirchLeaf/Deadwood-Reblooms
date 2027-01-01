@@ -37,7 +37,7 @@ export default class TransformationDebug {
     Debug.isolate(
       'MoreTransformations',
       blood
-        ? /^(?:Deadwood Reblooms Vampire |Robin Options$|Temple Sydney$|Manor Kylar$|Moor$|Bedroom$|Kitchen$|Mirror$|Temple Mass|Hospital Foyer$|Farm Work$|Temple Pray$|Temple Jordan$|Temple$)/
+        ? /^(?:Deadwood Reblooms Vampire |Robin Options$|Temple Sydney$|Manor Kylar$|Moor$|Castle$|Bedroom$|Kitchen$|Mirror$|Temple Mass|Hospital Foyer$|Farm Work$|Temple Pray$|Temple Jordan$|Temple$)/
         : (trials[scene] ?? scenes),
       blood || night || guard ? undefined : preview.variables,
       blood ? [...preview.npcs, 'Robin', 'Sydney', 'Kylar'] : preview.npcs

@@ -44,7 +44,7 @@ You can still get treatment after turning. Choose “Knock on the farmhouse door
 
 ## Becoming a vampire lord
 
-Visit the derelict farmhouse after turning. You can choose “Enter the old icehouse” even in daylight. If the hunter is guarding the door, face him or lie low for a few days.
+After turning, follow the scent of blood from the derelict farmhouse on the moor. You can choose “Go down to the castle cellar” even in daylight. If the hunter is guarding the farmhouse, face him or lie low for a few days. Once you know the way, you can also enter from the castle courtyard at <span class="blue">moor depth 100</span>.
 
 Wait until you're thirsty to hunt or drink fresh blood. Only the blood you actually replenish helps you grow. Bottles and hearts just quench your thirst. A <span class="red">blood moon</span> is a good time to hunt. Fresh blood goes a quarter further and you use half as much overnight.
 
@@ -55,21 +55,21 @@ Wait until you're thirsty to hunt or drink fresh blood. Only the blood you actua
 | 3     | Outside combat, you spend a little blood to relieve pain while the bar is over three quarters full. The undead feel no pain, so they spend nothing on this. |
 | 4     | You grow bat wings. Stage 6 demon also gives you Crimson Feast, letting you replenish blood from the bodily fluids of living targets.                       |
 | 5     | Scent of Blood helps you feed on hunts and follow the scent to the peat cutting.                                                                            |
-| 6     | Choose “Enslave” in the icehouse to take one thrall. Send him to escort someone, draw out an enemy or hunt.                                                 |
+| 6     | Choose “Enslave” in the castle cellar to take one thrall. Send him to escort someone, draw out an enemy or hunt.                                            |
 
-Stuck just short of the next stage at 3 or 4? Return to the icehouse at night with at least three quarters of your blood bar full. Each rite costs a quarter of a bar.
+Stuck just short of the next stage at 3 or 4? Return to the castle cellar at night with at least three quarters of your blood bar full. Each rite costs a quarter of a bar.
 
 1. For wings, choose “Let your blood flow into the trough”.
 2. Once you have wings, choose “Look for other vampires” at night. Save <span class="gold">three vampire hearts</span> to offer with your blood. Don't eat them first.
-3. Once you can scent blood, return on a blood moon and choose “Join the count”. You must defeat Dracula to become a lord. <span class="red">Losing leads to a bad end.</span>
+3. Once you can scent blood, return to the cellar under a blood moon. Choose “Join the count” to enter the dining hall. You can still back out before the duel. Defeat Dracula to become a lord. <span class="red">Losing leads to a bad end as the count’s doorman.</span>
 
 In daylight, wear something that gives shade and put your hood up to prevent most of the burn. Sunlight is harmless during a solar eclipse.
 
 ## Where to find blood
 
-Hunt on the moor from the icehouse once a day, by day or night. You can also carry up to three bottles.
+You can hunt on the moor once a day from the castle cellar, by day or night. You can carry up to three bottles of blood.
 
-- Dress properly and take cash to the <span class="blue">hospital blood bank</span> on a weekday. It opens at 9 am. Allow a few minutes before it closes at 5 pm. The crate in the icehouse sells blood too. Between the two, you can buy one bottle a day.
+- Dress properly and take cash to the <span class="blue">hospital blood bank</span> on a weekday. It opens at 9 am. Allow a few minutes before it closes at 5 pm. The crate by the cellar steps holds dark bottles of blood packed in straw. Between the two, you can buy one bottle a day.
 - At stage 7 of Alex's farm, feed the pigs six times and take an apple to the sty once the pigs are back inside. Wait until they're calm and there are no monster pigs. You can get an extra bottle here.
 - Both hunter's hearts and vampire hearts are edible. Set aside three vampire hearts for the rite first.
 

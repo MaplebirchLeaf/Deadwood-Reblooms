@@ -143,7 +143,7 @@ export default function preview(vampire: Vampire, scene: string): string {
     Object.assign(V, { physique: 11000, arousal: 0, skulduggery: 350, willpower: 700 });
     return 'Deadwood Reblooms Vampire ' + encounters[scene];
   }
-  const levels: Record<string, number> = { vampireSun: 2, vampireUndead: 3, vampireRitual: 3, vampireScent: 4, vampireHearts: 4, vampireLord: 6, vampireGuard: 6, vampirePursuit: 6 };
+  const levels: Record<string, number> = { vampireCastle: 1, vampireSun: 2, vampireUndead: 3, vampireRitual: 3, vampireScent: 4, vampireHearts: 4, vampireLord: 6, vampireGuard: 6, vampirePursuit: 6 };
   tf.setTransform('vampire', levels[scene] ?? 5);
   if (scene === 'vampireRitual' || scene === 'vampireScent') {
     vampire.blood = 0;
@@ -173,7 +173,10 @@ export default function preview(vampire: Vampire, scene: string): string {
     tf.setTransform('undead', 1);
     return 'Deadwood Reblooms Vampire Cure';
   }
+  V.moor = 100;
+  if (scene === 'vampireCastle') return 'Castle';
   if (scene === 'vampireCaptive') {
+    V.skulduggery = 500;
     maplebirch.SugarCube.Wikifier.wikifyEval("<<badEndTracking 'Dracula'>>");
     return 'Deadwood Reblooms Vampire Thrall';
   }

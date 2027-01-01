@@ -79,7 +79,7 @@
 <</widget>>
 
 :: Deadwood Reblooms Vampire Challenge
-<<deadwood-reblooms-vampire-scene 0>><<if !_vampire>><<exit>><</if>>
+<<deadwood-reblooms-vampire-scene 0 'castle'>><<if !_vampire>><<exit>><</if>>
 <<if $nextPassage or $nextPassageCheck>>
   <span id='next'><<lanLink ['Next', '继续'] $passage>><</lanLink>></span><<nexttext>>
 <<elseif $badEndStats.last()?.source is 'Dracula' and !$badEndStats.last().trackedEnd>>
@@ -87,28 +87,28 @@
 <<elseif _vampire.level is 5 and Time.isBloodMoon() and !$combat and !$replayScene and !$statFreeze and !$frozenValues and !$possessed>>
   <<language>>
     <<option 'EN'>>
-      A man in a dinner jacket holds the cellar door open for you. At the far end of the table, Dracula folds his napkin and lays it beside his plate.<br>
+      The heavy oak door at the top of the stairs swings open. A man in a dinner jacket ushers you into the castle dining hall. At the far end of the long table, Dracula folds his napkin and sets it beside his plate.<br>
       “You know what happens if you lose?” He nods at the man by the door. <span class="red">“You'll take his place.”</span>
     <<option 'CN'>>
-      一个身穿晚礼服的男人替你扶着地窖的门。长桌那头，德古拉叠好餐巾，放在盘子旁。<br>
+      石阶尽头那扇厚重的橡木门开了。一个穿晚礼服的男人请你进了宴厅。长桌那头，德古拉叠好餐巾，放在盘子旁。<br>
       “知道输了会怎么样吗？”他朝门边的男人抬了抬下巴。<span class="red">“往后就由你替我看门。”</span>
   <</language>><br><br>
   <<lanLink ['Challenge Dracula', '挑战德古拉'] 'Deadwood Reblooms Vampire Duel'>>
     <<deadwood-reblooms-vampire-opponent 'deadwood_reblooms_thrall' 175>>
-  <</lanLink>><br>
-  <<lanLink ['Back out', '退回门外'] 'Deadwood Reblooms Vampire Cellar'>><</lanLink>>
+  <</lanLink>><br><br>
+  <<lanLink ['Back to the cellar', '退回地窖'] 'Deadwood Reblooms Vampire Cellar'>><</lanLink>>
 <<else>>
-  <<getouticon>><<lanLink ['Leave', '离开'] 'Moor'>><<set $eventskip to 1>><</lanLink>>
+  <<getouticon>><<lanLink ['Back to the cellar', '退回地窖'] 'Deadwood Reblooms Vampire Cellar'>><</lanLink>>
 <</if>>
 
 :: Deadwood Reblooms Vampire Duel [DefaultCombat]
-<<deadwood-reblooms-vampire-scene 0>><<if !_vampire>><<exit>><</if>>
+<<deadwood-reblooms-vampire-scene 0 'castle'>><<if !_vampire>><<exit>><</if>>
 <<set _foe to $NPCList[0]>>
 <<if $nextPassage or $nextPassageCheck>>
   <span id='next'><<lanLink ['Next', '继续'] $passage>><</lanLink>></span><<nexttext>><<exit>>
 <</if>>
 <<if !$combat or !['deadwood_reblooms_thrall', 'deadwood_reblooms_count', 'deadwood_reblooms_impaler'].includes(_foe?.per)>>
-  <<getouticon>><<lanLink ['Leave', '离开'] 'Deadwood Reblooms Vampire Cellar'>><</lanLink>><<exit>>
+  <<getouticon>><<lanLink ['Back to the cellar', '退回地窖'] 'Deadwood Reblooms Vampire Cellar'>><</lanLink>><<exit>>
 <</if>>
 <<deadwood-reblooms-vampire-round>>
 <<if $nextPassage or $nextPassageCheck>>
@@ -127,7 +127,7 @@
         <<clotheson>><<endcombat>><<deadwood-reblooms-vampire-opponent 'deadwood_reblooms_count' 300>>
       <</lanLink>>
     <<case 'deadwood_reblooms_count'>>
-      <<lanSwitch 'Dracula kicks over the lamp. You lose sight of him, but <span class="purple">you can smell his blood.</span> Metal scrapes against stone.' '德古拉踢翻了油灯。你看不见他，<span class="purple">却闻得到他身上的血腥味。</span>黑暗里传来金属刮擦石头的声音。'>><br><br>
+      <<lanSwitch 'Dracula kicks over the oil lamp. You lose sight of him, but <span class="purple">you can smell his blood.</span> Iron scrapes against the stone hearth.' '德古拉踢翻了油灯。你看不见他，<span class="purple">却闻得到他身上的血腥味。</span>壁炉边传来铁器刮过石头的声音。'>><br><br>
       <<lanLink ['Follow the scent', '循着血腥味追上去'] $passage>>
         <<set $NPCList[0].per to 'deadwood_reblooms_impaler', $turnCount to 0, $enemyhealthmax to 325, $enemyhealth to 325, $NPCList[0].healthmax to 325, $NPCList[0].health to 325>>
       <</lanLink>>
@@ -145,7 +145,7 @@
 <</if>>
 
 :: Deadwood Reblooms Vampire Thrall
-<<set $location to 'moor', $outside to 0>><<effects>>
+<<set $location to 'castle', $outside to 0>><<effects>>
 <<set _captivity to $badEndStats.last()>>
 <<if $nextPassage or $nextPassageCheck>>
   <span id='next'><<lanLink ['Next', '继续'] $passage>><</lanLink>></span><<nexttext>><<exit>>
@@ -157,17 +157,17 @@
 <<if _hours lt 9>>
   <<language>>
     <<option 'EN'>>
-      You come to with a key in your hand. Dracula is holding out his coat.<br>
+      You come to by the cellar’s side door, a key in your hand. Dracula holds out his coat.<br>
       “Hang this up for me.”<br>
       You reach for it. Even as you try to let go, <span class="purple">your fingers close round the collar.</span> You hang it by the door and stand beside it.
     <<option 'CN'>>
-      醒来时，你手里攥着一把钥匙。德古拉把大衣递给你。<br>
+      你在地窖的侧门旁醒来，手里攥着一把钥匙。德古拉把大衣递给你。<br>
       “替我挂起来。”<br>
       你伸手接过大衣。你想松手，<span class="purple">手指却牢牢抓住了衣领。</span>你把大衣挂在门边，站到了一旁。
   <</language>><br><br>
   <<lanLink ['Stand guard (9:00)', '守门 (9:00)'] $passage>><<pass 540>><</lanLink>>
 <<elseif _hours lt 15>>
-  <<lanSwitch 'You turn the key. Your hand turns it back. Beyond the wall, a cart rattles over the stones.' '你拧动钥匙，手却又把它拧了回去。墙外传来车轮碾过石子的声音。'>><br><br>
+  <<lanSwitch 'You turn the key. Your hand turns it back. A cart rattles past the courtyard wall. Coal dust sifts through the chute beside you.' '你刚拧动钥匙，手又把它拧了回去。一辆马车从院墙外驶过。身旁的运煤口落下些煤灰。'>><br><br>
   <<if currentSkillValue('willpower') gte 600>>
     <<lanLink ['Force yourself to open the door (0:10)', '强行推开门 (0:10)'] 'Moor'>><<deadwood-reblooms-vampire-escape 10>><</lanLink>><br>
   <</if>>
@@ -176,7 +176,7 @@
   <</if>>
   <<lanLink ['Keep watch (6:00)', '继续守门 (6:00)'] $passage>><<pass 360>><</lanLink>>
 <<else>>
-  <<lanSwitch 'The delivery hatch swings open. “Empties out,” someone calls. You lift a crate to the hatch. <span class="purple">Your feet move.</span> The iron spikes along the sill point inwards.' '卸货口开了。外头有人喊：“把空箱子搬出来！”你抱起一只箱子，<span class="purple">双腿竟然能动了。</span>洞口钉着一排朝里的铁刺。'>><br><br>
+  <<lanSwitch 'The cellar’s delivery hatch swings open. “Empties out!” You lift a crate to the hatch. <span class="purple">Your feet move.</span> The iron spikes along the sill point inwards.' '地窖的卸货口开了。外头有人喊：“把空箱子搬出来！”你抱起一只箱子，<span class="purple">双腿竟然能动了。</span>洞口钉着一排朝里的铁刺。'>><br><br>
   <<lanLink ['Force your way through the spikes (0:05)', '从铁刺间挤出去 (0:05)'] 'Moor'>>
     <<set maplebirch.get('MoreTransformations').vampire.blood -= 250>><<pain 12>><<deadwood-reblooms-vampire-escape 5>>
   <</lanLink>><<gpain>> | <span class="red"><<lanSwitch '− Blood' '− 血液'>></span>

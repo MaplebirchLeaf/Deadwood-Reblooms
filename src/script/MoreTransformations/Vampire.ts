@@ -15,6 +15,7 @@ export default function Vampire(core: typeof maplebirch): void {
   Donors(core);
   Hunter(core);
   Wardrobe(core);
+  tool.addTo('BeforeLinkZone', { passage: 'Castle', widget: 'deadwood-reblooms-vampire-cellar-link' });
   const { moor } = core.get('MoreTransformations')!.vampire;
 
   // 原版只有正常赶路才显示移动速度。巨鹰追猎、昏迷和其他随机遭遇保留原来的优先级。

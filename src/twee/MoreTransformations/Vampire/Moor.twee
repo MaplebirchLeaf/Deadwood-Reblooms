@@ -1,7 +1,7 @@
 :: Deadwood Reblooms Vampire Moor Widgets [widget]
 
 <<widget 'deadwood-reblooms-vampire-scene'>>
-  <<set _vampire to maplebirch.get('MoreTransformations')?.vampire, $location to 'moor', $outside to _args[0]>>
+  <<set _vampire to maplebirch.get('MoreTransformations')?.vampire, $location to (_args[1] ?? 'moor'), $outside to _args[0]>>
   <<if _vampire>>
     <<effects>>
   <<else>>
@@ -10,6 +10,13 @@
       <<set $eventskip to 1, $outside to 1>>
     <</lanLink>>
   <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-vampire-cellar-link'>>
+  <<if $passage is 'Castle' and (!$MoreTransformations.vampire.cellar or !maplebirch.get('MoreTransformations').vampire.active)>><<exit>><</if>>
+  <<stairsicon 'down'>><<lanLink ['Go down to the castle cellar', '走下城堡地窖'] 'Deadwood Reblooms Vampire Cellar'>>
+    <<if $passage is 'Castle'>><<set $moor to 100>><</if>>
+  <</lanLink>><br>
 <</widget>>
 
 <<widget 'deadwood-reblooms-vampire-path'>>
@@ -93,11 +100,11 @@
     <<deadwood-reblooms-note 'The bite hasn’t closed. A hunter shelters in the derelict farmhouse on the moor by day.' '咬伤的地方迟迟不见好。白天有个猎人在荒原的废弃农舍里歇脚。'>>
   <<elseif $_v?.active and $MoreTransformations.vampire.cellar>>
     <<if $_v.level is 5>>
-      <<deadwood-reblooms-note 'The count visits the old icehouse across the field from the farmhouse every blood moon.' '每逢血月，伯爵会去农舍对面那片田尽头的旧冰窖。'>>
+      <<deadwood-reblooms-note 'The count holds a feast in the ruined castle on the moor every blood moon.' '每逢血月，伯爵都会在荒原那座废堡里设宴。'>>
     <<elseif $_v.level is 4>>
-      <<deadwood-reblooms-note `'The trough in the icehouse takes ' + $_v.config.hearts + ' vampire hearts. Other vampires hunt near the farmhouse at night.'` `'旧冰窖的石槽里要放' + $_v.config.hearts + '颗血族之心。夜里，别的血族也会来农舍附近觅食。'`>>
+      <<deadwood-reblooms-note `'The stone trough in the castle cellar takes ' + $_v.config.hearts + ' vampire hearts. Other vampires hunt near the farmhouse at night.'` `'城堡地窖的石槽里要放' + $_v.config.hearts + '颗血族之心。夜里，别的血族也会来农舍附近觅食。'`>>
     <<elseif $_v.ready>>
-      <<deadwood-reblooms-note 'Drink your fill before returning to the old icehouse across the field at night.' '喝足了血，等天黑再去田那头的旧冰窖。'>>
+      <<deadwood-reblooms-note 'Drink your fill and return to the castle cellar at night.' '喝足了血，等天黑再去城堡地窖。'>>
     <<elseif $_v.level lt 5>>
       <<deadwood-reblooms-note 'You can hunt in the fields behind the farmhouse. Bottled blood won’t make you stronger.' '农舍后面有猎物。瓶装的血只能解渴。'>>
     <<elseif $MoreTransformations.vampire.thrall>>
@@ -153,9 +160,9 @@
     <<lanSwitch '“Put that bloody thing down,” the peat cutter tells the hunter. “Who d’you think got me out?”' '“快把那破玩意儿放下！”工人冲猎人喊道。“你以为是谁救我出来的？”'>><br>
     <<lanSwitch 'The hunter looks at the bite, then at you. “Two days,” he says at last. <span class="teal">“I’ll give you two days.”</span>' '猎人看了看牙印，又看了看你。“两天。”他终于开了口。<span class="teal">“这两天我不找你麻烦。”</span>'>>
   <<else>>
-    <<lanSwitch 'Across the field from the farmhouse, the scent of blood leads you to an old icehouse hidden in the bank.' '农舍对面的田埂下传来一股血腥味。你循着气味找到了一座藏在土坡里的旧冰窖。'>>
+    <<lanSwitch 'Beyond the fields, a ruined castle lies half sunk in the peat. The scent of blood leads you to a flight of steps beneath the wall.' '田野尽头，一座废堡半截陷在泥炭里。你循着血腥味，在城墙根下找到了一段通往地下的石阶。'>>
   <</if>><br><br>
-  <<getinicon>><<lanLink ['Enter the old icehouse', '进入旧冰窖'] 'Deadwood Reblooms Vampire Cellar'>><</lanLink>><br>
+  <<deadwood-reblooms-vampire-cellar-link>>
   <<if Weather.dayState isnot 'night'>>
     <<farmicon 'cottage'>><<lanLink ['Knock on the farmhouse door', '去敲农舍的门'] 'Deadwood Reblooms Vampire Cure'>><</lanLink>><br>
   <</if>><br>
