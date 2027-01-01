@@ -27,7 +27,7 @@ If you took blood by force, wait for two more willing donations from that partne
 
 Two days after sharing blood, your partner's eyes turn red. Over the next week, offer 160 of your own blood or a bottle to bring out their fangs. Miss that week and you'll need a bottle.
 
-Thirst usually sets in after two days without feeding, hunger after four. Bring some shade on daytime outings. A sunburn brings the next bout of thirst forward by half a day. When your partner is starving, a bottle is safer than offering your wrist. After five days of thirst the fangs recede, but the red eyes remain.
+Thirst usually sets in after two days without feeding, hunger after four. Bring some shade on daytime outings. A sunburn brings the next bout of thirst forward by half a day. When your partner is starving, a bottle is safer than offering your wrist. Five days after the last feed the fangs recede, but the red eyes remain.
 
 Below 750 blood, you can ask a well-fed partner with fangs for a sip. You gain 100 blood and they get thirsty straight away. If Robin or uncorrupted Sydney sees you kill a hunter while fighting alongside you, they may ask for a cure afterwards.
 

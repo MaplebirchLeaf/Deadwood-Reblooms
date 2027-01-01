@@ -98,28 +98,30 @@ export default class Donors {
 
   public willing(name: string): boolean {
     const npc = C.npc[name];
-    const lover = isLoveInterest(name);
+    const lover = Invitations.partner(name);
     const court = maplebirch.get('Romance')?.courtship;
     switch (name) {
       case 'Robin':
-        return npc.trauma < 20 && npc.love >= (lover && V.robin.romance ? 55 : 75);
+        return lover && !V.robin.hurt.daysLeft && npc.trauma < 20 && npc.love >= 80;
       case 'Sydney':
-        return npc.love >= (lover && V.sydneyromance === 1 ? 70 : 100);
+        return lover && npc.love >= 80 && (Invitations.sydneyStatus.startsWith('corrupt') || V.templePromised === 'Sydney');
       case 'Whitney':
-        return lover && npc.love >= 45;
+        return lover && npc.love >= 80 && this.thirsty;
       case 'Kylar':
-        return npc.love >= (V.kylar.romance ? 50 : 75);
+        return lover && npc.rage < 60 && npc.love >= 60;
       case 'Wren':
-        return npc.trust >= 40 && !!court?.together(name);
+        return npc.trust >= 70 && !!court?.together(name) && this.thirsty;
       case 'Mason':
-        return !!court?.together(name) && !court.mason.reserved && V.passage === home;
+        return !!court?.together(name) && !court.mason.reserved && V.passage === home && this.thirsty;
       case 'Charlie':
-        return npc.rapport >= 50 && !!court?.together(name);
+        return npc.rapport >= 75 && !!court?.together(name) && this.thirsty;
       case 'Remy':
       case 'Avery':
         return false;
+      case 'Eden':
+        return lover && npc.love >= 65;
       default:
-        return npc.love >= (lover ? 55 : 75);
+        return lover && npc.love >= 85 && this.thirsty;
     }
   }
 

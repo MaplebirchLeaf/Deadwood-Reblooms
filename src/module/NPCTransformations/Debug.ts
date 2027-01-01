@@ -112,7 +112,7 @@ export default class TransformationDebug {
         if (home) date.addDays(4 - date.weekDay).addMinutes(50);
         else if (sun || linen) date.addDays(7 - date.weekDay);
         else if (date.weekDay === 7) date.addDays(2);
-        const days = { starved: 4, mist: 4, faded: 7, cure: 1, second: 1, well: 1, sun: 1 }[scenario] ?? 2;
+        const days = { starved: 4, mist: 4, faded: 5, cure: 1, second: 1, well: 1, sun: 1 }[scenario] ?? 2;
         Debug.date(new DateTime(date).addDays(-days));
         const event = { cure: 'hurt', second: 'receded', well: 'cured' }[scenario] ?? 'drank';
         memory.record('deadwood-reblooms:kin', event);

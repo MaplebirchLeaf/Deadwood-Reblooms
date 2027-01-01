@@ -42,7 +42,7 @@ export default class Kin {
             tf.set(name, 'vampire', 1);
             // 一次跳过数天也从实际转化时间算起。
             memory.record(bond, 'awoke', last.at + incubation * TimeConstants.secondsPerHour);
-          } else if (hours >= 120 && tf.level(name, 'vampire') === 2 && this.daily.thirst(name, last, hours) >= 120) {
+          } else if (hours >= 120 && tf.level(name, 'vampire') === 2) {
             // 獠牙自然消退不抹掉上次饮血的经过。红瞳要服药才会褪去。
             tf.set(name, 'vampire', 1);
           }
