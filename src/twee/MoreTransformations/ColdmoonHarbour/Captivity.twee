@@ -47,8 +47,7 @@
       <<else>>
         <<set _ghost_ship.scene to 'interrupted', _ghost_night to Weather.dayState is 'night'>>
         <<if _ghost_action is 'watch' or (_ghost_action is 'unbind' and _exits.unbind) or (_ghost_action isnot 'unbind' and !_exits.bound and $tiredness lt 1500 and ($pain lt 80 or $willpowerpain isnot 0))>>
-          <<if _ghost_action is 'swim'>><<deadwood-reblooms-swim>><</if>>
-          <<pass `_ghost_action is 'swim' ? 15 : 30`>>
+          <<pass `_ghost_action is 'pry' ? 10 : 30`>>
           <<deadwood-reblooms-ghostship-context>>
           <<if _ghost_free and $location is 'deadwood_reblooms_ghost_ship' and $passage is 'Deadwood Reblooms Ghost Ship Hold' and _ghost_ship.started is _ghost_started>>
             <<set _ghost_ship.scene to _ghost_action>>
@@ -69,9 +68,7 @@
                 <<if $head is 'bound'>><<set $head to 0>><</if>>
               <<case 'rigging'>>
                 <<set _ghost_ship.scene to _ghost_night ? 'rigging_night' : 'rigging_day', _ghost_ship.supplies += 1>><<physique 1>><<athletics 2>><<tiredness 5>>
-              <<case 'row'>><<physique 2>><<athletics 4>><<tiredness 5>>
-              <<case 'lock'>><<skulduggery 1>><<tiredness 2>>
-              <<case 'swim'>><<swimmingskilluse>><<tiredness 5>>
+              <<case 'pry'>><<set _ghost_ship.supplies to 3>><<tiredness 15>><<pain 5>>
             <</switch>>
           <</if>>
         <</if>>
@@ -159,12 +156,12 @@
 <<if !_exits.bound and $tiredness lt 1500 and ($pain lt 80 or $willpowerpain isnot 0)>>
   <<if _ghost_ship.supplies lt 3>>
     <<icon 'coldmoon-harbour/salvage-timber.png'>><<deadwood-reblooms-ghostship-action-link 'rigging' `['Collect rope and timber (0:30)', '收集绳子和木板 (0:30)']`>>
+    <<if _ghost_ship.supplies is 2>>
+      <<icon 'coldmoon-harbour/broken-oar.png'>><<deadwood-reblooms-ghostship-action-link 'pry' `['Lever up a plank (0:10)', '用断桨撬起木板 (0:10)']`>>
+    <</if>>
   <</if>>
-  <<icon 'coldmoon-harbour/broken-oar.png'>><<deadwood-reblooms-ghostship-action-link 'row' `['Practise rowing (0:30)', '练习划船 (0:30)']`>>
-  <<lockicon 'pick'>><<deadwood-reblooms-ghostship-action-link 'lock' `['Work at the old lock (0:30)', '摸索旧锁的机关 (0:30)']`>>
-  <<swimicon>><<deadwood-reblooms-ghostship-action-link 'swim' `['Practise swimming (0:15)', '练习游泳 (0:15)']`>>
 <<elseif !_exits.bound>>
-  <span class='purple'><<lanSwitch 'You need to rest before working or exercising.' '你得先歇一歇，才有力气干活或练习。'>></span><br>
+  <span class='purple'><<lanSwitch 'You’re too exhausted to prise the boards loose.' '你已经累得撬不动木板了。'>></span><br>
 <</if>>
 <<relaxicon>><<lanLink ['Lie down on the sacks', '躺到货袋上休息'] 'Deadwood Reblooms Ghost Ship Bed'>><</lanLink>><br>
 <br>
@@ -205,9 +202,7 @@
         <<case 'rigging_night' 'rigging_day'>>
           <<if _ghost_ship.scene is 'rigging_day'>>You work beneath the closed hatch, untying an empty crate and easing its planks apart. You stop whenever something knocks against the other side of the door.<<else>>You coil wet rope beside the hatch. A dead sailor shakes out a tangle you have already sorted and pushes it back at you. You do it again, slipping the sound lengths out of sight when it turns away.<</if>>
           <<if _ghost_ship.supplies is 1>>You hide the rope beneath a loose board.<<elseif _ghost_ship.supplies is 2>>You set aside enough timber to carry your weight.<<else>>You bind the planks together and tighten the knots. The bundle holds.<</if>>
-        <<case 'row'>>You brace your feet against a crate and pull the broken oar through the bilge. Your shoulders begin to ache. <<if currentSkillValue('athletics') lt 200>>The blade keeps catching on the boards. You try again with your back straighter, learning to pull without tipping yourself sideways.<<else>>You settle into a steady rhythm. When the ship tilts, you shift your weight and keep the blade level.<</if>>
-        <<case 'lock'>>You turn a bent nail inside the old padlock, feeling for the pieces that move. <<if currentSkillValue('skulduggery') lt 400>>The metal slips and scrapes your knuckle. You slow down, listening for the small click beneath the chain's rattle.<<else>>The shackle springs open. You close it and try again, this time without looking at your hands.<</if>>
-        <<case 'swim'>>A grating keeps you inside the flooded compartment. <<if currentSkillValue('swimmingskill') lt 200>>You hold its edge, then let go a little at a time, working out how to keep your face above water.<<else>>You push away from the edge and swim across the narrow space, turning before the grating. Your hands no longer reach for it at every splash.<</if>> When your legs tire, you pull yourself back onto the boards.
+        <<case 'pry'>>You wedge the broken oar under the last plank and lean on it. A nail rips your palm as the board comes free. You clamp your hand over your mouth. The footsteps overhead stop.<<gpain>><<gtiredness>>
         <<default>>A shout or a change in the ship's movement interrupts you. You stop before finishing.
       <</switch>>
     <<option 'CN'>>
@@ -218,9 +213,7 @@
         <<case 'rigging_night' 'rigging_day'>>
           <<if _ghost_ship.scene is 'rigging_day'>>你蹲在合拢的舱盖下面，解开空箱上的绳索，慢慢撬松木板。门外每响起一点动静，你便停下手。<<else>>你在舱口盘起湿绳。一个亡灵水手抖散你刚理好的绳圈，又推到面前。你重新整理，趁它转身，将结实的绳头藏起来。<</if>>
           <<if _ghost_ship.supplies is 1>>你将绳索塞进一块松木板下面。<<elseif _ghost_ship.supplies is 2>>留下的木料，已经足够承住你的重量。<<else>>你将木板绑到一起，逐个收紧绳结。它没有散开。<</if>>
-        <<case 'row'>>你用脚抵住木箱，把断桨拉过舱底积水。肩膀渐渐酸了。<<if currentSkillValue('athletics') lt 200>>桨叶总是碰上木板。你挺直后背再试，慢慢摸清怎样用力，才不会把自己带得东倒西歪。<<else>>你渐渐掌握了节奏。船身倾斜时，你挪动身体，没让桨叶跟着翻过去。<</if>>
-        <<case 'lock'>>你将弯钉探进旧挂锁，摸索里面会动的零件。<<if currentSkillValue('skulduggery') lt 400>>金属滑了一下，擦过指节。你放慢动作，仔细分辨铁链响声底下那一点轻轻的咔哒声。<<else>>锁环弹开了。你将它扣回去再试一次，这回没有低头看手。<</if>>
-        <<case 'swim'>>铁栅挡着积水舱室的出口。<<if currentSkillValue('swimmingskill') lt 200>>你扶住边缘，一点点松开手，试着让脸留在水面上。<<else>>你蹬开木板，游过狭窄的积水，在铁栅前转过身。水花溅到脸上时，你没有急着去抓扶手。<</if>>双腿累了，便抓住木板，重新爬回干处。
+        <<case 'pry'>>你把断桨塞进最后一块木板底下，用力一压。木板翘了起来，一根钉子划破了你的手掌。你赶紧捂住嘴。头顶的脚步声停了。<<gpain>><<gtiredness>>
         <<default>>一声叫喊，或船身突然改变的动静打断了你。事情还没做完，你便停了下来。
       <</switch>>
   <</language>><<if _ghost_ship.scene is 'watch_submerged'>><<lstress>><</if>><br><br>
