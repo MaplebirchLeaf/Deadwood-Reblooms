@@ -109,7 +109,7 @@
     <<case 'hire'>>
       <<lanSwitch 'Your hireling chains the front doors shut. As the crowd surges towards the service entrance, you take your guest in with the kitchen staff.' '你雇的人用铁链锁住了正门。人群朝后门涌去，你带着客人混在厨房工人中间进了楼。'>>
     <<case 'mayor'>>
-      <<lanSwitch 'A call from the mayor’s office. A fire officer ushers the protesters away from the exits.' '市长办公室来了通电话。消防员随即把守在出口的人请走了。'>>
+      <<lanSwitch 'A police car pulls up. An officer takes down the names of the faithful. “The mayor’s office has had complaints. Across the road, please.” A second officer stands in front of the camera until the doors close.' '一辆警车停在路边。警员挨个登记教众的姓名。“市长办公室接到了投诉。请各位去马路对面。”另一名警员一直挡在镜头前，直到大门合上。'>>
     <<case 'priest'>>
       <<lanSwitch '“Thank you, <<sister>>.” One of them even holds the door for you on the way out.' '“多谢，<<sister>>。”他们走的时候，还有人替你扶着门。'>>
     <<case 'ignore'>>
@@ -189,19 +189,25 @@
 <<else>>
   <<lanSwitch 'The cut in the air snaps shut.' '半空中的裂口合上了。'>>
 <</if>><br><br>
-<<endevent>><<generate1>><<person1>><<set $phase to 0>>
-<<language>>
-  <<option 'EN'>>
-    “Catch the fox downstairs. I want the name of whoever opened that door.” Remy holds out a hand. “The knife. You can take the van.”<br><br>
-    The lift goes straight past the lobby. The doors open onto the loading bay. A <<person>> pulls a sack over your head. By the time you get it off, <span class="red">the van doors have slammed shut.</span>
-  <<option 'CN'>>
-    “去楼下追。查清楚谁开的门。”雷米朝你伸出手。“刀给我。你坐货车。”<br><br>
-    电梯过了一楼还在往下走。门一开，外面是卸货场。一个<<person>>用麻袋蒙住你的头。等你把麻袋扯下来，<span class="red">货车后门已经锁上了。</span>
-<</language>><<stress 6>><<gstress>><br><br>
-<<set $skulduggerydifficulty to 1100>>
-<<lanLink ['Search carefully for a way out', '仔细寻找出路'] 'Street Van Search'>><</lanLink>><<skulduggerydifficulty>><br>
-<<lanLink ['Bash the door open', '撞开车门'] 'Street Van Bash'>><</lanLink>><<physiquedifficulty 1 22000>><br>
-<<lanLink ['Just wait (1:00)', '等着 (1:00)'] 'Street Van Journey'>><<pass 60>><</lanLink>><br>
+<<lanSwitch '“Let that one run.” Remy gets between you and the lift. “I know where to find them. You, on the other hand…”' '“让那个人跑。”雷米横在你和电梯之间。“我知道上哪儿去找。至于你……”'>><br>
+<<lanSwitch 'The stairwell door clicks as someone releases the lock downstairs. Remy catches your knife hand against the wall.' '楼下有人按了开关。楼梯间的门锁响了一声。雷米把你握刀的手摁在墙上。'>><br><br>
+<<set $skulduggerydifficulty to 900>>
+<<lanLink ['Slip free (0:10)', '抽身溜走 (0:10)'] 'Deadwood Reblooms Company Reign Stairwell'>><<skulduggerycheck 'silent'>><<skulduggeryuse>><<set $phase to $skulduggerysuccess is 1 ? 'slip' : 'caught'>><<pass 10>><<if $phase is 'caught'>><<pain 16>><<stress 6>><</if>><</lanLink>><<skulduggerydifficulty>><br>
+<<lanLink ['Force your way past (0:05)', '撞开雷米 (0:05)'] 'Deadwood Reblooms Company Reign Stairwell'>><<set $phase to 'push'>><<pass 5>><<pain 8>><</lanLink>><<gpain>><br>
+
+:: Deadwood Reblooms Company Reign Stairwell
+<<deadwood-reblooms-reign-header>>
+<<if $phase is 'slip'>>
+  <<lanSwitch 'You let the knife slip. Remy grabs for it. By the time it hits the carpet you’re through the door. Downstairs, you join the kitchen staff clocking off.' '你松开手。雷米伸手去接。刀落在地毯上时，你已经闪进了楼梯间。到了楼下，你混进下班的厨工里。'>>
+<<else>>
+  <<if $phase is 'push'>>
+    <<lanSwitch 'You drive a shoulder into Remy’s ribs. The blade catches your arm as you pull free.' '你一肩撞上雷米的肋骨。挣开时，刀刃划过了你的胳膊。'>><<gpain>>
+  <<else>>
+    <<lanSwitch 'Remy twists until you drop the knife. Your wrist gives with a sickening pop. You bite down on the nearest hand and bolt for the stairs.' '雷米拧着你的手，逼你松开刀柄。腕子里咯的一声，你一口咬住眼前的手，冲进楼梯间。'>><<gpain>><<gstress>>
+  <</if>><br>
+  <<lanSwitch 'You hear Remy on the landing above, giving someone your description. You take the basement exit.' '头顶的楼梯平台上传来雷米的声音，正跟人说你穿了什么。你从地下室绕了出去。'>>
+<</if>><br><br>
+<<getouticon>><<lanLink ['Leave', '离开'] 'Elk Street'>><<unset $phase>><<endevent>><</lanLink>>
 
 :: Deadwood Reblooms Company Reign Inquiry
 <<set $location to 'police_station', $outside to 0>><<effects>>
