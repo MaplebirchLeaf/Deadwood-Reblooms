@@ -1,3 +1,23 @@
+##### (v.4.0.1更新日志):
+
+**属性突破**
+
+- 修复 DoLX 0.22.7 建档时选择「阴茎」或打开作弊菜单「外观」时的报错。
+- 修复 DoLX 导出设置时漏掉「骇人」档的问题。导入和预览也能识别该档位。NPC 尺寸使用 DoLX 原有的名称。
+- 修复读档后「骇人」上限和格威岚仪式前记录的尺寸降回「宏伟」的问题。
+- 关闭属性突破后，旧档里的「骇人」会回到原版最高档，尺寸设置和外观作弊都能正常打开。
+
+已安装 4.0.0 的玩家只需更新主包，原有音频包和美化兼容包可以继续使用。
+
+**Breakthroughs**
+
+- Fixed an error in DoLX 0.22.7 when selecting Penis during character creation or opening the Visuals cheat tab.
+- DoLX now preserves Gargantuan size limits when exporting, importing and previewing settings. NPC sizes keep their DoLX labels.
+- Loading a save no longer reduces the Gargantuan limit or the size recorded before Gwylan’s ritual to Enormous.
+- With Breakthroughs disabled, saved Gargantuan sizes and limits now revert to the base game maximum so both menus open correctly.
+
+If you have 4.0.0 installed, only the main mod needs updating. You can keep your existing audio and image packs.
+
 ##### (v.4.0.0更新日志):
 
 <details>

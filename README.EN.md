@@ -14,7 +14,7 @@
 **Deadwood Reblooms** is a Chinese and English mod for _Degrees of Lewdity_ built on the [Maplebirch Framework](https://github.com/MaplebirchLeaf/SCML-DOL-maplebirchFramework). It expands character interactions, daily life, business and exploration.
 
 > [!TIP]
-> **Vampire Legends (4.0.0)** supports **DoL 0.5.14.x**. Adults only. See [Installation](#installation) to get started or [Releases](https://github.com/MaplebirchLeaf/Deadwood-Reblooms/releases) for published builds.
+> **Vampire Legends (4.0.1)** supports **DoL 0.5.14.x**. Adults only. See [Installation](#installation) to get started or [Releases](https://github.com/MaplebirchLeaf/Deadwood-Reblooms/releases) for published builds.
 
 ---
 
@@ -33,7 +33,7 @@
 ## Overview
 
 <p align="center">
-  <a href="CHANGELOG.md"><img src="docs/releases/4.0.0.png" alt="Vampire Legends · 4.0.0 changelog" /></a>
+  <a href="CHANGELOG.md"><img src="docs/releases/4.0.0.png" alt="Vampire Legends · 4.0.1 changelog" /></a>
 </p>
 
 Modules can be enabled individually in the game. Some activities use more than one module. Supplying Robin’s drinks shop requires both Countryside and Romance.
