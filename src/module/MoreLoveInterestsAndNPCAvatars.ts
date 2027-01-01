@@ -23,7 +23,7 @@ class MoreLoveInterests {
         }
         this.selected = this.selected.slice(0, this.limit);
       },
-      cond: () => !V.alternateCharacter && (this.limit < 4 || !V.MoreLoveInterestsAndNPCAvatars.accepted) && this.selected.length > this.limit
+      cond: () => !!V.loveInterest && !V.alternateCharacter && (this.limit < 4 || !V.MoreLoveInterestsAndNPCAvatars.accepted) && this.selected.length > this.limit
     });
     const defaults = this.core.yaml.load(yaml) as typeof V.MoreLoveInterestsAndNPCAvatars;
     this.core.on(':variable', source => {
