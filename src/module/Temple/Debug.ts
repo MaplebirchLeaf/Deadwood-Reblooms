@@ -432,8 +432,8 @@ export default class TempleDebug {
         return 'Temple Jordan';
       case 'return':
         Time.setTime(14, 0);
-        Object.assign(cell, { stage: 2, records: true, seal: true, route: 'cultFreight', parting: 'first', companion: 'Robin' });
-        this.temple.captivity.finish('cultFreight');
+        Object.assign(cell, { stage: 2, records: true, seal: true, route: 'cultLock', parting: 'first', companion: 'Robin' });
+        this.temple.captivity.finish('cultLock');
         return 'Temple Jordan';
       case 'trial':
       case 'name':
@@ -454,7 +454,8 @@ export default class TempleDebug {
         cell.lock = 100;
         break;
       case 'freight':
-        Object.assign(cell, { watch: 3, night: 'Truck' });
+        Time.setTime(22, 0);
+        cell.watch = 3;
         break;
       case 'wraith':
       case 'wraith-seal':
@@ -475,12 +476,6 @@ export default class TempleDebug {
         cell.signal = true;
         cell.bell = Time.date.midnight.addHours(12).timeStamp;
         break;
-      case 'errand':
-        cell.obey = 80;
-        cell.seal = true;
-        break;
-      case 'transfer':
-        return prefix + 'Stretcher';
       default:
         return prefix + 'Intake';
     }

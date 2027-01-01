@@ -200,7 +200,8 @@ export default class Captivity {
     const lookout = cell.lookout && this.canHelp;
     const gain = 20 + (skilled ? 15 : 0) + (cell.wire ? 10 : 0) + (lookout ? 10 : 0);
     cell[kind] = Math.min(100, cell[kind] + gain);
-    this.change(lookout ? 5 : lock ? 20 : 25, -2);
+    const cover = lock && cell.watch >= 3 && (Time.hour >= 21 || Time.hour < 6);
+    this.change(lookout || cover ? 5 : lock ? 20 : 25, -2);
     cell.lookout = false;
   }
 

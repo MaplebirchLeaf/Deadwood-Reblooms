@@ -48,15 +48,12 @@ You can get caught sneaking into the kiln, interrupting the ritual, sealing the 
 
 Watch the guards and deliveries by day. At night, listen for a lorry, echoes or the laundry cart. Too much incense can leave you craving it and facing withdrawal. Exorcism training or the seal helps. If you’re blindfolded or on a short chain, wait for the guards to loosen your restraints.
 
-| Route         | When to make a move                                                                                                                                                                 |
-| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Dig through   | Look for loose bricks after 9 pm. Once you’re through the wall, follow the root or the pipe.                                                                                        |
-| Pick the lock | Examine the bolt, pick the lock and slip past the guard. If your spear is on the altar, bring wire for the bells.                                                                   |
-| Lorry         | Learn to recognise the sacks and the lorry before climbing aboard. Pick the wrong one and you’ll have to escape from Remy’s farm too.                                               |
-| Stretcher     | When you’re groggy, in pain or exhausted, feign a collapse. Make your move as they carry you out.                                                                                   |
-| Temple rescue | If someone knows where you went, mark the shaft and answer the signal. If nobody knows, send word with the laundry first.                                                           |
-| Delivery      | Play along with the guards and keep a clear head. Ask to take a delivery once you can move freely. Pocket a piece of the seal or use your training as a priest to point out a flaw. |
-| Ivory Wraith  | If you returned the necklace, watch for a visit at night. Hear the price before agreeing.                                                                                           |
+| Route         | When to make a move                                                                                                                                 |
+| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Dig through   | Look for loose bricks after 9 pm. Once you’re through the wall, follow the root or the pipe.                                                        |
+| Pick the lock | Watch the lorry at night. The engine covers the sound of the bolt. Get past the guard and use a strip of metal to cut the straps holding the spear. |
+| Temple rescue | Mark the shaft and listen for a reply. If no one knows where you are, send word with the laundry first. Answer when you hear the signal.            |
+| Ivory Wraith  | If you returned the necklace, watch for a visit at night. Hear the price before agreeing.                                                           |
 
 If Robin or Sydney is next door, talk through the wall. Help them calm down before asking them to keep watch. If you chose “Point to the other cell”, look for “Take back the accusation” first. Decide whether to take them with you. Once you’re out, tell Jordan what happened and check on your companion.
 
