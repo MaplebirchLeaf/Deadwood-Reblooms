@@ -1,0 +1,75 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: Deadwood-Reblooms
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: Deadwood-Reblooms
+          persist-credentials: false
+
+      - name: Verify version and prepare release notes
+        run: |
+          version=$(node -p "require('./package.json').version")
+          [[ "$GITHUB_REF_NAME" == "v$version" ]]
+          grep -Fq "v.${version}更新日志" <(head -n 1 CHANGELOG.md)
+          sed -e '1d' -e '/^##### /,$d' \
+            -e "s|src=\"docs/|src=\"https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$GITHUB_REF_NAME/docs/|g" \
+            CHANGELOG.md > "$RUNNER_TEMP/notes.md"
+          grep -q '[^[:space:]]' "$RUNNER_TEMP/notes.md"
+
+      - uses: actions/checkout@v4
+        with:
+          repository: MaplebirchLeaf/SCML-DOL-maplebirchFramework
+          ref: maplebirch-release-v5.7.8
+          path: SCML-DOL-maplebirchFramework
+          persist-credentials: false
+
+      - uses: actions/checkout@v4
+        with:
+          repository: MaplebirchLeaf/Dol-Mod-Protection-Tools
+          ref: 48a379f0a92254dcf4972cc2e58c7947934f907a
+          path: Dol-Mod-Protection-Tools
+          persist-credentials: false
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: '1.4.5'
+
+      - name: Build framework types
+        working-directory: SCML-DOL-maplebirchFramework
+        run: |
+          bun install --frozen-lockfile
+          bun run types
+
+      - name: Install packaging tools
+        working-directory: Dol-Mod-Protection-Tools
+        run: bun install --frozen-lockfile
+
+      - name: Check and package the mod, audio and image packs
+        run: |
+          bun install --frozen-lockfile
+          bun run check
+          bun run package:encrypted
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          packages=(package/*-"$GITHUB_REF_NAME".modpack)
+          [[ ${#packages[@]} == 4 ]]
+          for package in "${packages[@]}"; do test -s "$package"; done
+          gh release create "$GITHUB_REF_NAME" "${packages[@]}" --repo "$GITHUB_REPOSITORY" --verify-tag \
+            --title "Deadwood Reblooms-$GITHUB_REF_NAME" --notes-file "$RUNNER_TEMP/notes.md"
