@@ -1,8 +1,10 @@
+import Debug from '@/module/DeadwoodReblooms/Debug';
 import Invitations from '@/module/DeadwoodReblooms/Invitations';
 import yaml from '@/assets/MoreTransformations/donors.yaml';
 import type { Partner } from '../../Romance/Courtship';
 import type Vampire from '../Vampire';
 
+const request = 'Deadwood Reblooms Vampire Request';
 const blood = 'deadwood-reblooms:blood';
 const day = 86400;
 const home = 'Deadwood Reblooms Property Evening Together';
@@ -75,7 +77,7 @@ export default class Donors {
 
   public action(name: string): string | undefined {
     if (T.kinReunion || (V.passage === home && V.passagePrev === 'Deadwood Reblooms Property Household')) return;
-    if (V.passage === 'Deadwood Reblooms Vampire Request' || !this.lines[name] || !Invitations.routine(name) || !this.menu(name)) return;
+    if (V.passage === request || !Debug.allows(request) || !this.lines[name] || !Invitations.routine(name) || !this.menu(name)) return;
     const npc = C.npc[name];
     const memory = maplebirch.npc.memory(name);
     const last = memory.recall(blood);

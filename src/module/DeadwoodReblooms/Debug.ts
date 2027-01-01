@@ -10,6 +10,7 @@ type DebugGroup = {
 };
 
 const tab = 'deadwood-reblooms-debug';
+const companionScenes = /^Deadwood Reblooms (?:Blood Companion|Vampire (?:Request|Walk|Hunt|Quarry|Pursuit|Skirmish|Grounds|Farmhouse))$/;
 
 export default class Debug {
   public static readonly groups = new Map<string, DebugGroup>();
@@ -44,6 +45,8 @@ export default class Debug {
     const people = names.map(name => [name, clone(C.npc[name])] as const);
     // 从开局菜单直接测试会跳过卧室的 deskText，警局搜身需要这两项。
     if (!keys) V.studyBooks ??= { rented: 'none', stolen: 'none' };
+    // 农场、同住和恋人预览共用供血与狩猎场景，完整快照应在离场后再还原。
+    if (!keys) passages = new RegExp(`${passages.source}|${companionScenes.source}`, passages.flags);
     this.start(module, passages, () => {
       cleanup?.();
       for (const key of scope()) if (!Object.hasOwn(before, key)) delete V[key];
@@ -73,6 +76,10 @@ export default class Debug {
   public static stop(): void {
     this.scene?.restore?.();
     this.scene = undefined;
+  }
+
+  public static allows(passage: string): boolean {
+    return !this.scene || this.scene.passages.test(passage);
   }
 
   public static testing(module: string): boolean {
@@ -115,7 +122,7 @@ export default class Debug {
   public static init(maplebirch: MaplebirchCore, modules: string[]): void {
     // 测试范围只跟随当前场景，不写进存档。
     maplebirch.on(':passagestart', passage => {
-      if (this.scene && (!V.debug || !this.scene.passages.test(passage.title))) this.stop();
+      if (this.scene && (!V.debug || !this.allows(passage.title))) this.stop();
     });
     // 同一预览中存读档仍能还原现场。载入其他存档时丢弃快照。
     maplebirch.on(':onSave', ({ saveObj }) => {

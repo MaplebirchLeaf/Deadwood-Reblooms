@@ -22,7 +22,7 @@ export default class TransformationDebug {
     Debug.stop();
     Debug.isolate(
       'NPCTransformations',
-      /^(?:Moor|Temple (?:Sydney(?: Pray)?|Garden(?: (?:Join|Encourage) Sydney)?|Quarters)|Library Rental Counter|Robin Options|Robin's Room Entrance|Robin's Lemonade(?: Help)?|Kylar (?:Park|Walk In The Park(?: 2)?)|Manor Kylar|Deadwood Reblooms (?:Property (?:Home|Evening Together|Household)|Blood Companion|Vampire (?:Walk|Hunt|Quarry|Pursuit|Skirmish)|Sydney (?:Garden Work|Quarters Work|Dorm(?: Transformation)?)))$/,
+      /^(?:Moor|Temple (?:Sydney(?: Pray)?|Garden(?: (?:Join|Encourage) Sydney)?|Quarters)|Library Rental Counter|Robin Options|Robin's Room Entrance|Robin's Lemonade(?: Help)?|Kylar (?:Park|Walk In The Park(?: 2)?)|Manor Kylar|Deadwood Reblooms (?:Property (?:Home|Evening Together|Household)|Sydney (?:Garden Work|Quarters Work|Dorm(?: Transformation)?)))$/,
       undefined,
       names
     );
