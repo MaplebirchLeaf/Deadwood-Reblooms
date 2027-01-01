@@ -14,23 +14,25 @@ import Audio from './Audio';
 
 // :addon:prepare 早于框架的 :storyinit，此时还没有 StartConfig 和存档变量。
 // 只探测需要提前改写的资源，运行期的形态、日程和战斗判定由框架接管。
-export default function DoLX(): void {
-  const { modLoader } = maplebirch.host;
-  const files = modLoader.modSC2DataManager.getSC2DataInfoAfterPatch().scriptFileItems;
-  if (!files.getByNameWithOrWithoutPath('xchange.js') || !maplebirch.modUtils.getPassageData('HBSC Bank Branch')) return;
-  Replace(maplebirch, files);
-  Prices(maplebirch);
-  if (maplebirch.get('Breakthroughs')) Breakthroughs(maplebirch);
-  if (maplebirch.get('Finance')) {
-    Finance(maplebirch);
-    Avery(maplebirch);
+export default class DoLX {
+  public static register(core: typeof maplebirch): void {
+    const { modLoader } = core.host;
+    const files = modLoader.modSC2DataManager.getSC2DataInfoAfterPatch().scriptFileItems;
+    if (!files.getByNameWithOrWithoutPath('xchange.js') || !core.modUtils.getPassageData('HBSC Bank Branch')) return;
+    Replace.register(core, files);
+    Prices.register(core);
+    if (core.get('Breakthroughs')) Breakthroughs.register(core);
+    if (core.get('Finance')) {
+      Finance.register(core);
+      Avery.register(core);
+    }
+    if (core.get('DynamicMusic')) Audio.register(core);
+    Rent.register(core);
+    if (core.get('Romance')) Robin.register(core);
+    if (core.get('Equipment')) Equipment.register(core);
+    Meetings.register(core);
+    Combat.register(core);
+    Passages.register(core);
+    core.once(':addon:patched', () => Scripts.register(core));
   }
-  if (maplebirch.get('DynamicMusic')) Audio(maplebirch);
-  Rent(maplebirch);
-  if (maplebirch.get('Romance')) Robin(maplebirch);
-  if (maplebirch.get('Equipment')) Equipment(maplebirch);
-  Meetings(maplebirch);
-  Combat(maplebirch);
-  Passages(maplebirch);
-  maplebirch.once(':addon:patched', () => Scripts(maplebirch));
 }

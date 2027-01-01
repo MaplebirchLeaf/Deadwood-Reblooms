@@ -1,1 +1,1 @@
-export { spendPrice, cardBalance } from './DoLX/Prices';
+export { default as Prices } from './DoLX/Prices';

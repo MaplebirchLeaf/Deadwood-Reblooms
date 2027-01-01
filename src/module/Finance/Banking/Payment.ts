@@ -1,20 +1,20 @@
-import { spendPrice, cardBalance } from '@/compat';
+import { Prices } from '@/compat';
 import Finance, { type FinanceResult, type PaymentMethod } from '../../Finance';
 import bankingTerms from './Terms';
 
 export default class Payment {
-  public static readonly price = spendPrice;
+  public static readonly price = Prices.spend;
 
   public static canAfford(amount: number, source: string): boolean {
     const price = Payment.price(Math.floor(amount), source);
-    return Number.isSafeInteger(price) && price >= 0 && (maplebirch.get('Finance')?.payment.available(source) ?? Math.max(Finance.cashOnHand, cardBalance(source))) >= price;
+    return Number.isSafeInteger(price) && price >= 0 && (maplebirch.get('Finance')?.payment.available(source) ?? Math.max(Finance.cashOnHand, Prices.cardBalance(source))) >= price;
   }
 
   public constructor(private readonly finance: Finance) {}
 
   // 每笔交易只能选一个支付渠道，不把卡内余额和现金相加。
   public available(source: string): number {
-    const wallet = Math.max(Finance.cashOnHand, cardBalance(source));
+    const wallet = Math.max(Finance.cashOnHand, Prices.cardBalance(source));
     if (!this.merchant(source)) return wallet;
     const { debit, credit } = this.limits;
     return Math.max(wallet, debit, credit);

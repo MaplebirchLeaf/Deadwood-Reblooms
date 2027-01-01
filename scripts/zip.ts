@@ -1,4 +1,4 @@
-import { baseImages, imagePacks } from '../src/compat/ImagePacks';
+import ImagePacks from '../src/compat/ImagePacks';
 import { parse as parseMusic } from '../src/module/DynamicMusic/Config';
 import path from 'node:path';
 import { existsSync } from 'node:fs';
@@ -423,6 +423,15 @@ export async function modPackageInfo(rootDir: string): Promise<PackageInfo> {
   };
 }
 
+async function finishPackage(rootDir: string, zip: AdmZip, boot: BootFileLists): Promise<Buffer> {
+  for (const file of ['LICENSE', 'LICENSE-CC-BY-NC-SA-4.0', 'THIRD_PARTY_NOTICES']) {
+    zip.addFile(file, await readFile(path.join(rootDir, file)));
+    boot.additionFile.push(file);
+  }
+  zip.addFile('boot.json', Buffer.from(JSON.stringify(boot, null, 2)));
+  return zip.toBuffer();
+}
+
 export async function createZip(rootDir: string): Promise<Buffer> {
   const pkg = (await readPackageJSON(rootDir)) as RootPackage;
   if (!pkg?.name || !pkg?.version) throw new Error('package.json missing name/version');
@@ -441,7 +450,7 @@ export async function createZip(rootDir: string): Promise<Buffer> {
     return existsSync(file) ? readFile(file, 'utf8') : '[]';
   };
   const [publicFiles, sourceTweeFiles, sourceStyleFiles, distFiles, tweePatcherRulesRaw, replacePatcherRaw] = await Promise.all([
-    scan(path.join(rootDir, 'public'), { excludes: imagePacks.map(pack => pack.dir) }),
+    scan(path.join(rootDir, 'public'), { excludes: ImagePacks.packs.map(pack => pack.dir) }),
     scan(path.join(rootDir, 'src', 'twee'), { extensions: ['.twee'] }),
     scan(path.join(rootDir, 'src', 'styles'), { extensions: ['.css'] }),
     scan(distDir, { prefix: 'dist', excludes: ['types'] }),
@@ -471,7 +480,7 @@ export async function createZip(rootDir: string): Promise<Buffer> {
   const audioFolders = AudioFolders(allFiles);
   const sidebarClothesFiles = SidebarClothesFiles(allFiles);
   const beautySelectorImageFiles = BeautySelectorImageFiles(allFiles);
-  const type = baseImages;
+  const type = ImagePacks.base;
   const imgFileListFile = `${type}.json`;
   const beautySelector = beautySelectorImageFiles.length ? { types: [{ type, imgFileListFile }] } : null;
   if (beautySelector) zip.addFile(imgFileListFile, Buffer.from(JSON.stringify(beautySelectorImageFiles)));
@@ -517,8 +526,7 @@ export async function createZip(rootDir: string): Promise<Buffer> {
     dependenceInfo: pkg.scml.dependenceInfo
   };
 
-  zip.addFile('boot.json', Buffer.from(JSON.stringify(boot, null, 2)));
-  return zip.toBuffer();
+  return finishPackage(rootDir, zip, boot);
 }
 
 export async function createZipPackage(rootDir: string): Promise<PackageAsset> {
@@ -529,7 +537,7 @@ export async function createZipPackage(rootDir: string): Promise<PackageAsset> {
   };
 }
 
-export async function createImagePack(rootDir: string, pack: (typeof imagePacks)[number]): Promise<PackageAsset> {
+export async function createImagePack(rootDir: string, pack: (typeof ImagePacks.packs)[number]): Promise<PackageAsset> {
   const { name, version, gameVersion } = await modPackageInfo(rootDir);
   const files = await scan(path.join(rootDir, 'public', pack.dir, 'img'), { prefix: `${pack.dir}/img`, extensions: ['.png'] });
   if (!files.size) throw new Error(`${pack.name} image pack is empty`);
@@ -560,8 +568,7 @@ export async function createImagePack(rootDir: string, pack: (typeof imagePacks)
       { modName: 'BeautySelectorAddon', version: '>=2.0.0' }
     ]
   };
-  zip.addFile('boot.json', Buffer.from(JSON.stringify(boot, null, 2)));
-  return { fileName: `${name}-${pack.suffix}-${gameVersion}-v${version}.mod.zip`, buffer: zip.toBuffer() };
+  return { fileName: `${name}-${pack.suffix}-${gameVersion}-v${version}.mod.zip`, buffer: await finishPackage(rootDir, zip, boot) };
 }
 
 export async function createAudioPackPackage(rootDir: string): Promise<PackageAsset> {
@@ -593,6 +600,5 @@ export async function createAudioPackPackage(rootDir: string): Promise<PackageAs
   };
   const zip = new AdmZip();
   for (const [file, data] of files) zip.addFile(file, data);
-  zip.addFile('boot.json', Buffer.from(JSON.stringify(boot, null, 2)));
-  return { fileName: name + '-audio-' + gameVersion + '-v' + version + '.mod.zip', buffer: zip.toBuffer() };
+  return { fileName: name + '-audio-' + gameVersion + '-v' + version + '.mod.zip', buffer: await finishPackage(rootDir, zip, boot) };
 }

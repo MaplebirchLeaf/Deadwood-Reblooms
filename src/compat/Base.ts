@@ -1,40 +1,52 @@
 // 原版和 DoLX 共用的读档流程。回退、前进只恢复该页的快照，不会再次触发 onLoad。
-export default function Base(core: typeof maplebirch): void {
-  // 历史页可能来自某个模块尚未启用的时候。只检查实际注册存档数据的模块。
-  const modules = ['BirdTower', 'Breakthroughs', 'CelestialAnomalies', 'Countryside', 'Equipment', 'Finance', 'LifeSimulation', 'MoreLoveInterestsAndNPCAvatars', 'Resolve', 'Romance'] as const;
-  const enabled = modules.filter(name => core.get(name));
-  const missingFood = () => V.foodstuff && Object.keys(setup.foodstuff).some(key => V.foodstuff[key] === undefined);
-  core.on(':historyupdate', () => {
-    if (!core.SugarCube.Engine.isIdle() || window.onLoadUpdateCheck || !V.saveVersions) return;
-    // 首次加装时，读档钩子只恢复了当前页的人物表。DoLX 同版本回退不会执行 npcNamed。
-    const missingNPC = V.NPCName && Array.from(core.npc.data.keys()).some(name => !core.npc.vanilla.has(name) && !C.npc[name]);
-    if (missingNPC) core.npc.loadInit();
-    if (!V.maplebirch?.transformation && V.transformationParts) core.char.loadInit();
-    // 只让缺项的旧快照走原有版本检查。框架分别在 backComp 和 xchange-loadinit 后初始化启用的模块。
-    if (
-      missingNPC ||
-      !V.DeadwoodReblooms ||
-      enabled.some(name => !V[name]) ||
-      (core.get('MoreTransformations') && !V.MoreTransformations?.vampire) ||
-      (core.get('Temple') && !V.Temple?.captivity) ||
-      (core.get('Transport') && !V.Transport?.taxi) ||
-      (core.get('StreetLife') && !V.StreetLife?.races) ||
-      missingFood()
-    ) {
-      Object.assign(window, { versionUpdateCheck: true });
-    }
-  });
-  // 原版食材版本号相同时会跳过更新，日志却会遍历整个目录。
-  core.on(':variable', source => {
-    if (source === 'backComp' && missingFood()) core.SugarCube.Wikifier.wikifyEval('<<capture _i>><<updateFoodstuff>><</capture>>');
-  });
+export default class Base {
+  public static register(core: typeof maplebirch): void {
+    // 历史页可能来自某个模块尚未启用的时候。只检查实际注册存档数据的模块。
+    const modules = ['BirdTower', 'Breakthroughs', 'CelestialAnomalies', 'Countryside', 'Equipment', 'Finance', 'LifeSimulation', 'MoreLoveInterestsAndNPCAvatars', 'Resolve', 'Romance'] as const;
+    const enabled = modules.filter(name => core.get(name));
+    core.on(':historyupdate', () => {
+      if (!core.SugarCube.Engine.isIdle() || window.onLoadUpdateCheck || !V.saveVersions) return;
+      // 首次加装时，读档钩子只恢复了当前页的人物表。DoLX 同版本回退不会执行 npcNamed。
+      const missingNPC = V.NPCName && Array.from(core.npc.data.keys()).some(name => !core.npc.vanilla.has(name) && !C.npc[name]);
+      if (missingNPC) core.npc.loadInit();
+      if (!V.maplebirch?.transformation && V.transformationParts) core.char.loadInit();
+      // 只让缺项的旧快照走原有版本检查。框架分别在 backComp 和 xchange-loadinit 后初始化启用的模块。
+      if (
+        missingNPC ||
+        !V.DeadwoodReblooms ||
+        enabled.some(name => !V[name]) ||
+        (core.get('MoreTransformations') && !V.MoreTransformations?.vampire) ||
+        (core.get('Temple') && !V.Temple?.captivity) ||
+        (core.get('Transport') && !V.Transport?.taxi) ||
+        (core.get('StreetLife') && !V.StreetLife?.races) ||
+        Base.missingFood()
+      ) {
+        Object.assign(window, { versionUpdateCheck: true });
+      }
+    });
+    // 部分汉化包在悉尼首次弥撒时仍调用旧称谓宏。
+    core.tool.macro.before('sydneyMass', () => {
+      const { Macro } = core.SugarCube;
+      if (core.Language === 'CN' && !Macro.has('temple_rank') && Macro.has('temple_title')) Macro.add('temple_rank', 'temple_title');
+    });
+    // 原版食材版本号相同时会跳过更新，日志却会遍历整个目录。
+    core.on(':variable', source => {
+      if (source === 'backComp' && Base.missingFood()) core.SugarCube.Wikifier.wikifyEval('<<capture _i>><<updateFoodstuff>><</capture>>');
+    });
 
-  // 0.5.14.8 的判定多了一项，保留原判定及其对应的结束标签。
-  const rules = core.tool.zone.locationPassage['Pussy Inspection Flaunt'];
-  const desk = rules?.find(rule => rule.applybefore?.includes('inspection-posture "desk"'));
-  if (desk) desk.srcmatch = /<<if \$worn\.under_lower\.(?:name is "naked"|type\.includes\("naked"\))(?: or playerHasStrapon\(\))?>>/;
+    // 0.5.14.8 的判定多了一项，保留原判定及其对应的结束标签。
+    const rules = core.tool.zone.locationPassage['Pussy Inspection Flaunt'];
+    const desk = rules?.find(rule => rule.applybefore?.includes('inspection-posture "desk"'));
+    if (desk) desk.srcmatch = /<<if \$worn\.under_lower\.(?:name is "naked"|type\.includes\("naked"\))(?: or playerHasStrapon\(\))?>>/;
 
-  core.once(':addon:patched', () => {
+    core.once(':addon:patched', () => Base.weather(core));
+  }
+
+  private static missingFood(): boolean {
+    return V.foodstuff && Object.keys(setup.foodstuff).some(key => V.foodstuff[key] === undefined);
+  }
+
+  private static weather(core: typeof maplebirch): void {
     const loader = core.host.modLoader;
     const path = 'game/03-JavaScript/weather/03-canvas/';
     // 切换地点时上一批图片可能还没读完。不能把下一次刷新和已完成的任务一起清掉。
@@ -71,5 +83,5 @@ export default function Base(core: typeof maplebirch): void {
       },
       'patch'
     );
-  });
+  }
 }

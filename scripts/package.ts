@@ -1,4 +1,4 @@
-import { imagePacks } from '../src/compat/ImagePacks';
+import ImagePacks from '../src/compat/ImagePacks';
 import path from 'node:path';
 import { mkdir, readFile } from 'node:fs/promises';
 import { createAudioPackPackage, createImagePack, createZipPackage, type PackageAsset } from './zip';
@@ -27,5 +27,5 @@ const packageDir = path.join(rootDir, 'package');
 await mkdir(packageDir, { recursive: true });
 const force = Bun.argv.includes('--force');
 await writeChanged(packageDir, await createZipPackage(rootDir), force);
-for (const pack of imagePacks) await writeChanged(packageDir, await createImagePack(rootDir, pack), force);
+for (const pack of ImagePacks.packs) await writeChanged(packageDir, await createImagePack(rootDir, pack), force);
 await writeChanged(packageDir, await createAudioPackPackage(rootDir), force);
