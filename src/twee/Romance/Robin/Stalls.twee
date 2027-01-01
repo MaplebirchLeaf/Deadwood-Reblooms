@@ -13,7 +13,7 @@
     <<highicon>><<linkreplace `lanSwitch('Let Robin pay you back', '收下罗宾还的钱')`>>
       <<set _paid to maplebirch.get('Romance').robin.repay()>>
       <<if _paid>>
-        <<money `_paid * 100` 'robin'>>
+        <<set $money += _paid * 100>>
         <<lanSwitch '“Count it. You always tell me to.” Robin hands you' '“你也数数。每次轮到我，你都要我数一遍。”罗宾还给你'>> <<printmoney `_paid * 100`>> <<updatesidebarmoney>><<run updateMoment()>>
       <</if>>
     <</linkreplace>><br>
@@ -54,7 +54,7 @@
         <<linkreplace `_loan ? lanSwitch('Lend Robin the money', '先借钱给罗宾') : lanSwitch('Use Robin’s savings', '用罗宾的积蓄买下')`>>
           <<if maplebirch.get('Romance').robin.upgrade(_drink_stand, _loan)>>
             <<if _loan>>
-              <<money `-_stall_cost * 100` 'robin'>><<updatesidebarmoney>><<lanSwitch '“I’ll pay you back out of the takings. Here, write down how much I owe you.”' '“等卖了钱我就还你。来，欠你多少，咱们记一下。”'>> <<printmoney `$Romance.robin.loan * 100`>>
+              <<set $money -= _stall_cost * 100>><<updatesidebarmoney>><<lanSwitch '“I’ll pay you back out of the takings. Here, write down how much I owe you.”' '“等卖了钱我就还你。来，欠你多少，咱们记一下。”'>> <<printmoney `$Romance.robin.loan * 100`>>
             <<elseif C.npc.Robin.dom gte 50>>
               <<lanSwitch '“I’ll go and get it. You can try the first batch.”' '“我去买。头一份留给你尝。”'>>
             <<else>>
@@ -84,7 +84,7 @@
         <<capture _stall_gift>>
           | <<link `'£' + _stall_gift`>>
             <<if maplebirch.get('Romance').robin.canLeaveMoney and $money gte _stall_gift * 100 and $robin.money.savings + _stall_gift lte 4000>>
-              <<money `-_stall_gift * 100` 'robin'>><<set $robin.money.savings += _stall_gift>>
+              <<set $money -= _stall_gift * 100, $robin.money.savings += _stall_gift>>
               <<set $Romance.robin.anonymous_gift to ($Romance.robin.anonymous_gift or 0) + _stall_gift, $Romance.robin.anonymous_gift_day to Time.days>>
               <<replace '#deadwood-reblooms-robin-gift'>>
                 <<lanSwitch 'You push' '你把'>> <<printmoney `_stall_gift * 100`>> <<lanSwitch 'under the door and leave before anyone sees you.' '塞进门缝，趁没人看见走开了。'>>

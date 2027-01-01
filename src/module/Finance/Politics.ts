@@ -176,7 +176,7 @@ export default class Politics {
     const bond = record.bond;
     record.bond = 0;
     if (V.Finance.bank.opened) this.finance.creditBankPennies(bond);
-    else this.finance.core.SugarCube.Wikifier.wikifyEval(`<<money ${bond} 'ruralBond'>>`);
+    else V.money += bond;
   }
 
   private changeLove(npc: 'Quinn' | 'Alex' | 'Remy', amount: number): void {
