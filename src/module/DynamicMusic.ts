@@ -101,6 +101,11 @@ class DynamicMusic implements Module {
     ) {
       action = 'raid';
     }
+    const target = V.NPCList?.[0];
+    if (V.combat === 1 && V.ivoryWraith?.fight?.combatType) action = 'wraith';
+    else if (V.combat === 1 && !V.stalk_end && (target?.state === 'pursuit' || target?.state === 'chased' || (target?.state === 'stalk' && V.feetuse === 'run'))) action = 'pursuit';
+    else if (!V.combat && V.avery_mansion?.chase?.active && passage.startsWith('Mansion Chase ')) action = 'pursuit';
+    else if (action === 'none' && V.combat === 1 && V.consensual === 1 && V.enemyno === 1 && target?.fullDescription && window.isLoveInterest(target.fullDescription)) action = 'romance';
     const state: Config.State = {
       combat: Number(V.combat) || 0,
       consensual: V.consensual === 1,

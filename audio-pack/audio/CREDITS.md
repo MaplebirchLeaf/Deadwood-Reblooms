@@ -1,6 +1,6 @@
 # Deadwood Reblooms Audio Pack
 
-The pack contains 41 music tracks, 19 independent ambience loops, 24 voice loops and 3 one-shot voice clips. Music, ambience and voice are selected and played separately. The four synthesized loops below are original to this pack. Third-party music and ambience recordings use [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) except kurt's `ambience/stream.ogg`, licensed under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Voice and intimate effects are credited separately in [SFX-CREDITS.md](SFX-CREDITS.md).
+The pack contains 45 music tracks, 19 independent ambience loops, 24 voice loops and 3 one-shot voice clips. Music, ambience and voice are selected and played separately. The four synthesized loops below are original to this pack. Third-party music and ambience recordings use [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) except kurt's `ambience/stream.ogg`, licensed under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Voice and intimate effects are credited separately in [SFX-CREDITS.md](SFX-CREDITS.md).
 
 Sources were checked on their original release pages. The 17 Free Music Archive tracks use loop regions with short crossfades. The casino, factory and hospital tracks have revised loop points. Urgent starts on the beat and loops with a 100 ms crossfade. It and four other tracks use 2 ms edge fades to soften clicks. See assets.json for the timing and gain of each edit. Static gain adjustment keeps music near -20 LUFS and ambience near -29 LUFS where source peaks permit; it does not dynamically pump the volume. Music uses 44.1 kHz stereo OGG Vorbis, ambience 24 kHz mono.
 
@@ -12,7 +12,18 @@ Short effect credits and processing details are listed separately in [SFX-CREDIT
 
 `ambience/card-table.ogg`, `ambience/scriptorium.ogg`, `ambience/manor-clock.ogg`, `ambience/cabin-water.ogg` — Deadwood Reblooms, [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). Each is a 48-second mono loop synthesized without external samples.
 
-## Music
+## Original music
+
+Four instrumental cues were generated for Deadwood Reblooms with OpenAI Sound, edited for looping and level matched. They are separate from the third-party CC0 catalogue below.
+
+| File               | Track             | Loop        |
+| ------------------ | ----------------- | ----------- |
+| `music/combat.ogg` | Back to the Wall  | 00:01:00.00 |
+| `music/waltz.ogg`  | A Turn at Sea     | 00:00:48.00 |
+| `music/roost.ogg`  | Above the Cliffs  | 00:01:00.00 |
+| `music/hymn.ogg`   | The Sunday Office | 00:00:51.65 |
+
+## Third-party music
 
 | File                         | Original piece              | Creator           | Source                                                                                                                                           | Length      |
 | ---------------------------- | --------------------------- | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | ----------- |
