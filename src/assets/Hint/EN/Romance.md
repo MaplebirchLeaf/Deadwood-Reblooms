@@ -15,7 +15,7 @@ Lessons take place on <span class="blue">Danube Street</span> at 5:30 pm on Tues
 With both stands at level 2 and Robin at 60 Love, talk about opening a shop. Allow <span class="gold">£7,400</span> for the premises, paperwork and equipment. Agree where to meet before each outing.
 
 1. Apply at the town hall on Cliff Street, then choose a shop on the same street. The earliest inspection is the day after you apply.
-2. Wait another day after the inspection to collect the licence, then head to the shop to set up. The town hall closes at 5 pm and Robin only gets out of school at 4 pm. Once Robin joins the temple, Sundays are free from 2 pm.
+2. With 300 science or 500 housekeeping, Robin gets the licence at the inspection. Otherwise collect it at the town hall the next day before 17:00. Go back to the shop to open up.
 3. At 60 Confidence Robin can apply and collect the licence alone, and at 70 can choose the premises too. Make another appointment if Robin has 50 Trauma or more, or there's too little time left.
 
 The shop opens from 9 am to 9 pm. Check who's on shift before you go. When Robin's behind the counter, you can serve customers together, try out recipes, restock or interview staff. Good maths brings the cost of supplies down. With Countryside enabled you can also supply the shop from the farm.

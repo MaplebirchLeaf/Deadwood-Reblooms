@@ -75,7 +75,7 @@
     <<else>>
       <<lanSwitch 'Robin looks at you. You wait. "I will," <<he>> says at last. "I run both stalls. Um. Could you turn to the back?"' '罗宾看了你一眼。你等着<<him>>开口。“我。”<<he>>终于说，“两个摊子都是我在管。那个……能翻到最后一页吗？”'>>
     <</if>><br><br>
-    <<lanSwitch '“Only three cups on Saturday?”<br><br>“It hailed.”<br><br>Quinn looks up. “And you stayed?” Robin nods. Quinn stamps the form.' '“星期六才卖了三杯？”<br><br>“那天下冰雹。”<br><br>奎恩抬起头。“你还在那儿卖？”罗宾点点头。奎恩给表格盖了章。'>>
+    <<lanSwitch '“Three cups on Saturday. Was it the hail?” Robin nods. Quinn turns the page. “You’ll still owe a full day’s rent.”' '“星期六就卖了三杯。因为下冰雹？”罗宾点点头。奎恩翻过一页。“租金可得照付。”'>>
     <<npcincr Robin dom 3>><<npcincr Robin love 2>><<gdom>><<glove>>
   <<elseif _speaker is 'skills'>>
     <<if currentSkillValue('maths') gte 300>>
@@ -109,7 +109,13 @@
 :: Deadwood Reblooms Robin Shop Site Result
 <<set $outside to 1>><<set $location to 'deadwood_reblooms_robin_shop'>><<effects>><<npc Robin>><<person1>>
 <<if maplebirch.get('Romance').robin.shop.meeting.here and maplebirch.get('Romance').robin.shop.secureSite()>>
-  <<lanSwitch 'You hold the notice against the window while Robin sticks it up. Outside, a passer-by stops to read it. “When do you open?”<br><br>“Soon,” Robin calls through the glass.' '你把告示按在玻璃上，罗宾来贴胶带。外头有个路人停下来看了看。“什么时候开张？”<br><br>“快了！”罗宾隔着玻璃喊道。'>>
+  <<if maplebirch.get('DeadwoodReblooms').rent.evicted>>
+    <<lanSwitch 'Robin turns the key in the lock twice. “I keep thinking Bailey’s going to turn up. I know. I was there too.” <<He>> holds out a spare key. “Here. Before I lose it.”' '罗宾把锁拧了两遍。“我老觉得贝利会找来。我知道，那天我也在。”<<He>>递来一把备用钥匙。“快拿着，免得我弄丢了。”'>>
+  <<elseif !maplebirch.get('DeadwoodReblooms').rent.robinFree>>
+    <<lanSwitch '“Did you tell Bailey?” Robin asks. You shake your head. “Then how come the landlord wants to know how much I pay for my room?” <<He>> peels the notice off the glass and folds the bottom over to hide the address.' '“你跟贝利说了？”罗宾问。你摇摇头。“那房东怎么会问我平时交多少房租？”<<He>>揭下玻璃上的告示，把底下印着住址的那一行折了起来。'>>
+  <<else>>
+    <<lanSwitch '“He wanted six months up front.” Robin puts the key in your hand. “I told him we’d go back to the beach. You should have seen how fast he came down.”' '“房东开口就要预付半年。”罗宾把钥匙放进你手里。“我一说大不了回海滩摆摊，他马上就改口了。”'>>
+  <</if>>
 <<else>>
   <<lanSwitch 'You cannot reserve the shop yet.' '现在还不能留住这间铺子。'>>
 <</if>>
@@ -137,7 +143,12 @@
   <<else>>
     <<lanSwitch 'You hold the fridge steady while Robin tightens the last bolt.' '你扶稳冷藏柜，罗宾拧紧最后一颗螺栓。'>>
   <</if>><br><br>
-  <<lanSwitch '“How do you keep the milk cold?” the inspector asks.<br>“In there.” Robin opens the fridge. “Do you want to see the thermometer? I can take the shelf out if...”<br>“That’ll do. You’ve passed.”<br>“We have?” Robin turns to you. “We have!”' '“牛奶怎么冷藏？”检查员问。<br>“放这儿。”罗宾打开柜门。“要看温度计吗？要是看不清，我可以把架子……”<br>“不用了。合格了。”<br>“真的？”罗宾转过头来。“咱们过了！”'>>
+  <<lanSwitch 'The inspector leaves the fridge open while Robin runs the tap. “Your milk’s just come in. Can you serve it?”' '检查员敞着冷藏柜的门，让罗宾打开水龙头。“牛奶刚送到。能直接拿给客人喝吗？”'>><br>
+  <<if $Romance.robin.shop_stage is 'permitted'>>
+    <<lanSwitch '“Only if it came in cold.” Robin shows the inspector where you wrote down the temperature on delivery. The inspector signs the permit against the fridge door. Robin waits until the door shuts before grabbing your hand.' '“送来的时候就得是凉的。”罗宾指给检查员看你收货时记下的温度。检查员垫着柜门在许可证上签了字。等人走了，罗宾一把抓住你的手。'>><<npcincr Robin love 1>><<glove>>
+  <<else>>
+    <<lanSwitch '“I’d have to check.” Robin reaches for the thermometer. “And write it down,” the inspector adds. “Bring the readings to the town hall tomorrow. Keep the milk off the counter until then.”' '“我得先量量。”罗宾伸手去拿温度计。“还得记下来。”检查员说。“明天把记录带去市政厅。在那之前，别卖牛奶。”'>>
+  <</if>>
   <<npcincr Robin dom 3>><<gdom>>
 <<else>>
   <<lanSwitch 'The shop is not ready for inspection.' '店铺还没准备好接受检查。'>>
@@ -147,7 +158,7 @@
 :: Deadwood Reblooms Robin Shop Permit
 <<set $outside to 0>><<set $location to 'townhall'>><<effects>><<npc Robin>><<person1>>
 <<if maplebirch.get('Romance').robin.shop.meeting.here and maplebirch.get('Romance').robin.shop.collectPermit()>>
-  <<lanSwitch 'Robin slides the signed inspection form across the counter.' '罗宾把签过字的检查表递进窗口。'>><br>
+  <<lanSwitch 'Robin slides yesterday’s temperature readings under the glass. The clerk checks the last figure and stamps the permit.' '罗宾把昨天的温度记录从玻璃底下递进去。柜员看了看最后一行，在许可证上盖了章。'>><br>
   <<lanSwitch 'Robin runs a finger down the permit. "There’s my name." <<He>> turns it round for you. "And yours. Look."' '罗宾的手指顺着经营许可上的字往下滑。“这是我的名字。”<<He>>把纸转过来给你看。“瞧，底下是你的。”'>>
   <<npcincr Robin dom 2>><<npcincr Robin love 1>><<gdom>><<glove>>
 <<else>>

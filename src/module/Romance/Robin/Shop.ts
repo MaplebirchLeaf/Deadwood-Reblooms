@@ -253,11 +253,11 @@ export default class RobinShop {
     return true;
   }
 
-  /** 付费接受验店（1400 英镑），须在申请次日之后。 */
+  /** 装修费含冷藏设备。验收时能出示温度记录，现场发证。 */
   public payInspection(): boolean {
     if (!this.robin.available || V.Romance.robin.shop_stage !== 'site' || Time.days <= V.Romance.robin.shop_application_day || !this.paySetup(1400)) return false;
     this.meeting.finish();
-    V.Romance.robin.shop_stage = 'inspected';
+    V.Romance.robin.shop_stage = currentSkillValue('science') >= 300 || currentSkillValue('housekeeping') >= 500 ? 'permitted' : 'inspected';
     V.Romance.robin.shop_inspection_day = Time.days;
     return true;
   }
