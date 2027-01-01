@@ -102,6 +102,8 @@ export default function (maplebirch: typeof window.maplebirch) {
     // 触及高度沿用原版最大档，保留实际尺寸供独立名称描述读取。
     'Widgets Masturbation': [{ srcmatchgroup: /(\[(?:\d+,)*\d+\])\[\$player\.penissize\]/g, to: '$1[Math.min($player.penissize, 6)]', expected: 2 }],
     'Widgets Clamp': [clamp],
+    // 旧档检查也在普通读档时执行，保留第七档上限和格威岚仪式前的尺寸。
+    'Widgets variablesVersionUpdate': [{ srcmatchgroup: /(\$(?:penissizemax|sexRitual\?\.penissize)) gte 7>>/g, to: '$1 gt 7>>', expected: 2 }],
     // 6→7 需要更长的积累区间，末尾钳制和统计百分比使用相同边界。
     'Widgets physicalAdjustments': [
       clamp,

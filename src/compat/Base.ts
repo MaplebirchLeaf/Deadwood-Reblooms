@@ -6,6 +6,7 @@ export default class Base {
     const enabled = modules.filter(name => core.get(name));
     core.on(':historyupdate', () => {
       if (!core.SugarCube.Engine.isIdle() || window.onLoadUpdateCheck || !V.saveVersions) return;
+      Base.restoreSizeLimits(core);
       // 首次加装时，读档钩子只恢复了当前页的人物表。DoLX 同版本回退不会执行 npcNamed。
       const missingNPC = V.NPCName && Array.from(core.npc.data.keys()).some(name => !core.npc.vanilla.has(name) && !C.npc[name]);
       if (missingNPC) core.npc.loadInit();
@@ -29,9 +30,11 @@ export default class Base {
       const { Macro } = core.SugarCube;
       if (core.Language === 'CN' && !Macro.has('temple_rank') && Macro.has('temple_title')) Macro.add('temple_rank', 'temple_title');
     });
-    // 原版食材版本号相同时会跳过更新，日志却会遍历整个目录。
     core.on(':variable', source => {
-      if (source === 'backComp' && Base.missingFood()) core.SugarCube.Wikifier.wikifyEval('<<capture _i>><<updateFoodstuff>><</capture>>');
+      if (source !== 'backComp') return;
+      Base.restoreSizeLimits(core);
+      // 原版食材版本号相同时会跳过更新，日志却会遍历整个目录。
+      if (Base.missingFood()) core.SugarCube.Wikifier.wikifyEval('<<capture _i>><<updateFoodstuff>><</capture>>');
     });
 
     // 0.5.14.8 的判定多了一项，保留原判定及其对应的结束标签。
@@ -40,6 +43,15 @@ export default class Base {
     if (desk) desk.srcmatch = /<<if \$worn\.under_lower\.(?:name is "naked"|type\.includes\("naked"\))(?: or playerHasStrapon\(\))?>>/;
 
     core.once(':addon:patched', () => Base.weather(core));
+  }
+
+  // 关闭属性突破后，原版滑块无法载入旧档和历史页中的第七档。
+  private static restoreSizeLimits(core: typeof maplebirch): void {
+    if (!V.Breakthroughs || core.get('Breakthroughs')) return;
+    if (V.penissizemin === 7) V.penissizemin = 6;
+    if (V.penissizemax === 7) V.penissizemax = 6;
+    if (V.player.penissize === 7) V.player.penissize = 6;
+    if (V.sexRitual?.penissize === 7) V.sexRitual.penissize = 6;
   }
 
   private static missingFood(): boolean {
