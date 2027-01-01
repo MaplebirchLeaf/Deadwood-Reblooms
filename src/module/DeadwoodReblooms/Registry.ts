@@ -55,10 +55,11 @@ interface Menu {
   actions?: Test[];
 }
 
-export default function Registry(core: typeof maplebirch): void {
+export default function Registry(core: typeof maplebirch, titles: Map<string, Label>): void {
   const launch = (widget: string, id: string) => `<<deadwood-reblooms-debug-${widget} '${id}'>>`;
   for (const [name, yaml] of Object.entries(modules)) {
     const menu = core.yaml.load(yaml) as Menu;
+    titles.set(name, menu.title);
     if (!core.get(name)) continue;
     for (const { id, requires, altDesc, altDescCond, ...feat } of menu.achievements ?? []) {
       if (requires && !core.get(requires)) continue;

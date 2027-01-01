@@ -64,7 +64,8 @@ class DeadwoodReblooms implements Module {
     const defaults = this.core.yaml.load(yaml) as { state: typeof V.DeadwoodReblooms; options: Record<string, string | boolean> };
     this.core.on(':variable', () => this.core.utils.fill(V, { DeadwoodReblooms: defaults.state }));
     this.core.var.options.define(defaults.options);
-    Registry(this.core);
+    Registry(this.core, this.guide.titles);
+    this.core.tool.text.add('deadwood-reblooms-guide', output => output.raw(this.guide.render()));
     this.core.tool.macro.before('backComp', preserveCrime, ':storyinit');
     // 共餐与饮品也出现在独立运行的田园、住宅和船舱中。
     this.core.tool.defineS('nourish', (key: string, portions?: number) => this.core.get('Resolve')?.eat(key, portions));
@@ -73,6 +74,7 @@ class DeadwoodReblooms implements Module {
       // 原版审判会按案名读取已经存入 $crime.events 的记录。
       Inquiry.charges();
       setup.maplebirch.hint ??= new this.core.tool.text.Store();
+      setup.maplebirch.hint.push("<<maplebirchTextOutput 'deadwood-reblooms-guide'>>");
       setup.maplebirch.content ??= new this.core.tool.text.Store();
     });
     this.core.tool.wrap(
