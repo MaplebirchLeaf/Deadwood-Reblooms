@@ -1,6 +1,7 @@
 import type { Module } from '@scml-dol-maplebirch/types';
 import yaml from '@/assets/State/DeadwoodReblooms.yaml';
 import { preserveCrime } from '@/migrations/StreetLife';
+import Payment from './Finance/Banking/Payment';
 import Food from './Resolve/Food';
 import Inquiry from './StreetLife/Inquiry';
 import Registry from './DeadwoodReblooms/Registry';
@@ -15,6 +16,7 @@ class DeadwoodReblooms implements Module {
   public readonly guide: Guide;
   public readonly debug = Debug;
   public readonly rent = Rent;
+  public readonly canPay = Payment.canAfford;
   private generator?: Random;
 
   public constructor(private readonly core: typeof maplebirch) {

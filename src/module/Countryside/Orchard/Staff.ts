@@ -1,3 +1,4 @@
+import Payment from '@/module/Finance/Banking/Payment';
 import terms from '@/assets/Countryside/orchard/staff.json';
 import type Orchard from '../Orchard';
 
@@ -82,8 +83,7 @@ export default class Staff {
   }
 
   private charge(amount: number): boolean {
-    const finance = this.orchard.core.get('Finance');
-    if (!(finance?.payment.canPay(amount, 'orchard') ?? V.money >= amount)) return false;
+    if (!Payment.canAfford(amount, 'orchard')) return false;
     this.orchard.core.SugarCube.Wikifier.wikifyEval(`<<money -${amount} 'orchard'>>`);
     this.state.spent += amount;
     return true;

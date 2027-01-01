@@ -1,3 +1,5 @@
+import Payment from '../../Finance/Banking/Payment';
+
 export interface RobinAsylumState {
   status: 'home' | 'admitted' | 'recovering';
   checked_day: number;
@@ -71,11 +73,11 @@ export default class RobinAsylum {
   public get transfer() {
     const finance = maplebirch.get('Finance');
     const fee = maplebirch.get('Romance')!.defaults.transfer_fee;
-    const price = setup.inflation?.spendPrice(fee, 'hospital') ?? fee;
+    const price = Payment.price(fee, 'hospital');
     return {
       fee,
       price,
-      affordable: finance ? finance.payment.canPay(fee, 'hospital') : V.money >= price,
+      affordable: Payment.canAfford(fee, 'hospital'),
       donor: finance?.donations.projects.some(project => project.id === 'hospital' && project.funded),
       challenge: finance && V.Finance.orphanage.pc_bought_out && V.Romance.robin.bailey_defeated
     };

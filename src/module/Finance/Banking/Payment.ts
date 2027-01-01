@@ -1,16 +1,26 @@
+import { spendPrice, cardBalance } from '@/compat';
 import Finance, { type FinanceResult, type PaymentMethod } from '../../Finance';
 import bankingTerms from './Terms';
+
 export default class Payment {
-  public static price(amount: number, source?: unknown): number {
-    return setup.inflation?.spendPrice(amount, source) ?? amount;
+  public static readonly price = spendPrice;
+
+  public static canAfford(amount: number, source: string): boolean {
+    const price = Payment.price(Math.floor(amount), source);
+    return Number.isSafeInteger(price) && price >= 0 && (maplebirch.get('Finance')?.payment.available(source) ?? Math.max(Finance.cashOnHand, cardBalance(source))) >= price;
   }
 
   public constructor(private readonly finance: Finance) {}
 
-  public canPay(amount: number, source: string): boolean {
-    const value = Payment.price(Math.floor(amount), source);
-    return Number.isSafeInteger(value) && value >= 0 && !!this.method(value, source);
+  // 每笔交易只能选一个支付渠道，不把卡内余额和现金相加。
+  public available(source: string): number {
+    const wallet = Math.max(Finance.cashOnHand, cardBalance(source));
+    if (!this.merchant(source)) return wallet;
+    const { debit, credit } = this.limits;
+    return Math.max(wallet, debit, credit);
   }
+
+  public readonly canPay = Payment.canAfford;
 
   /** 逐笔试算，和实际付款一样允许下一笔改用另一种支付方式。 */
   public budget(source: string): (cost: number) => boolean {
@@ -27,7 +37,7 @@ export default class Payment {
   }
 
   private method(value: number, source: unknown, funds?: Record<PaymentMethod, number>, preferred = V.Finance.bank.payment_method): PaymentMethod | undefined {
-    if (!Payment.merchant(source)) return (funds?.cash ?? Finance.cashOnHand) >= value ? 'cash' : undefined;
+    if (!this.merchant(source)) return (funds?.cash ?? Finance.cashOnHand) >= value ? 'cash' : undefined;
     const limits = funds ?? this.limits;
     const methods: PaymentMethod[] = [preferred, 'cash', 'debit', 'credit'];
     return methods.find(method => limits[method] >= value);
@@ -90,7 +100,8 @@ export default class Payment {
     });
   }
 
-  private static merchant(source: unknown): boolean {
+  public merchant(source: unknown): boolean {
+    if (source === 'baileyRent') return false;
     // 地下武器商沿用原版试穿和结账宏，消费统计仍归入 clothes。
     if (source === 'clothes' && V.passage === 'Deadwood Reblooms Street Weapon Shop') return false;
     if (bankingTerms.merchants.locations.includes(String(V.location))) return true;

@@ -78,7 +78,7 @@ export default function Duties(core: typeof maplebirch): void {
       'Temple Prayer Entrance': [{ src: '<<if $historytrait gte 3>>', applybefore: '<<deadwood-reblooms-temple-priest-prayer>>', expected: 1 }],
       "Robin's Room Entrance": [
         {
-          // DoLX 也在对话后的局部替换中调用 robinroom，外勤入口只接普通房间菜单。
+          // 对话后的局部替换也会调用 robinroom，外勤入口只接普通房间菜单。
           srcmatch: /<<else>>\s*<<set _uniqueoptions to false>>\s*<<robinroom>>/,
           applyafter: '\n<<deadwood-reblooms-temple-field-invite "Robin" "orphanage">>',
           expected: 1

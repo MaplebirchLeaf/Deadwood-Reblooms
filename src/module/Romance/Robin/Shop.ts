@@ -1,3 +1,4 @@
+import Payment from '@/module/Finance/Banking/Payment';
 import Invitations from '../../DeadwoodReblooms/Invitations';
 import Meeting from './Shop/Meeting';
 import type Robin from '../Robin';
@@ -84,10 +85,10 @@ export default class RobinShop {
     return this.robin.available && ((V.location === 'home' && location === 'orphanage') || (V.location === 'deadwood_reblooms_robin_shop' && location === 'shop'));
   }
 
-  /** 正式店铺可刷卡，金融模块未启用时保留原本的现金购买。 */
+  /** 正式店铺按购物中心的支付方式结算。 */
   public canCustomerPay(pennies: number): boolean {
     if (!Number.isSafeInteger(pennies) || pennies < 0) return false;
-    return this.robin.core.get('Finance')?.payment.canPay(pennies, 'shopping') ?? V.money >= pennies;
+    return Payment.canAfford(pennies, 'shopping');
   }
 
   /** 店员带来的额外周销售，单位英镑。 */

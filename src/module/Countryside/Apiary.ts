@@ -1,3 +1,4 @@
+import Payment from '@/module/Finance/Banking/Payment';
 import type Countryside from '../Countryside';
 
 export interface ApiaryHive {
@@ -58,7 +59,7 @@ export default class Apiary {
   }
 
   private get canPay(): boolean {
-    return this.countryside.core.get('Finance')?.payment.canPay(this.price, 'farm') ?? V.money >= this.price;
+    return Payment.canAfford(this.price, 'farm');
   }
 
   public get canBuild(): boolean {

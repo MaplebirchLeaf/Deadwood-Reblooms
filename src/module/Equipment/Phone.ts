@@ -80,7 +80,7 @@ export default class Phone {
 
   public get stock(): 'owned' | 'spare' | 'money' | undefined {
     if (!this.open || V.exposed > 0 || V.Equipment.phone.spare || (this.owned && !this.contacts.needsPhone)) return;
-    if (!(maplebirch.get('Finance')?.payment.canPay(this.cost, 'shopping') ?? V.money >= this.price)) return 'money';
+    if (!Payment.canAfford(this.cost, 'shopping')) return 'money';
     return this.owned ? 'spare' : 'owned';
   }
 }

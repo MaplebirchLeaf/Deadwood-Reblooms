@@ -25,12 +25,12 @@ export default function Fishing(core: typeof maplebirch): void {
     const { inventory } = core.get('Countryside')!;
     const change = window.fishingChangeBaitFromDropdown;
     window.fishingChangeBaitFromDropdown = bait => {
-      if (bait === 'none' || inventory.available(bait) > 0) change(bait);
+      if (bait === 'none' || inventory.canBait(bait)) change(bait);
     };
     const loss = window.onBaitLoss;
     window.onBaitLoss = () => {
       const bait = V.fishing.currentBait;
-      if (bait && V.fishing.autoRebait && !inventory.available(bait)) delete V.fishing.currentBait;
+      if (bait && V.fishing.autoRebait && !inventory.canBait(bait)) delete V.fishing.currentBait;
       loss();
     };
   });

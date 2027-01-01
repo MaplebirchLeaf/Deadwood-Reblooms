@@ -72,7 +72,7 @@ export default class Transport implements Module {
   }
 
   public canPay(amount: number): boolean {
-    return this.core.get('Finance')?.payment.canPay(amount, 'transport') ?? V.money >= this.price(amount);
+    return Payment.canAfford(amount, 'transport');
   }
 
   public pay(amount: number): boolean {

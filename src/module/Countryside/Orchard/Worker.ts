@@ -1,3 +1,4 @@
+import Payment from '@/module/Finance/Banking/Payment';
 import type Orchard from '../Orchard';
 import type { Berry } from '../Berries';
 import { moisture_days, species, type Grape, type OrchardFruit } from './Species';
@@ -53,7 +54,7 @@ export default class Worker {
   }
 
   public get affordable(): boolean {
-    return this.orchard.core.get('Finance')?.payment.canPay(this.wage, 'orchard') ?? V.money >= this.wage;
+    return Payment.canAfford(this.wage, 'orchard');
   }
 
   public get renewable(): boolean {

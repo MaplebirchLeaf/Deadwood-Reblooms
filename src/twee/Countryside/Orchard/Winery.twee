@@ -41,11 +41,11 @@
         <<option 'EN'>>Before installing the equipment, fill <<= _wine_line_module.terms.skilled_produced>> bottles and sell <<= _wine_line_module.terms.skilled_sold>> wholesale<<if maplebirch.get('Romance')>> or supply <<= _wine_line_module.terms.skilled_supplied>> to Robin’s shop<</if>>.
         <<option 'CN'>>安装条件：累计装满 <<= _wine_line_module.terms.skilled_produced>> 瓶，并批发售出 <<= _wine_line_module.terms.skilled_sold>> 瓶<<if maplebirch.get('Romance')>>或给罗宾的店送去 <<= _wine_line_module.terms.skilled_supplied>> 瓶<</if>>。
       <</language>></span><br>
-    <<elseif _wine_line_module.canOperate and (maplebirch.get('Finance')?.payment.canPay(_wine_line_module.terms.automation_cost, 'orchard') ?? $money gte _wine_line_module.terms.automation_cost)>>
+    <<elseif _wine_line_module.canOperate and (maplebirch.get('DeadwoodReblooms').canPay(_wine_line_module.terms.automation_cost, 'orchard'))>>
       <<icon 'orchard/bottling-line.png'>><<lanLink ['Fit the press and bottling bench (1:00)', '安装压榨与封瓶设备 (1:00)']>>
         <<set _wine_line_module to maplebirch.get('Countryside').orchard.winery>><<set _wine_line to _wine_line_module.state.automation>>
         <<if _wine_line_module.canOperate and _wine_line_module.skilled and !_wine_line.ready_at
-          and (maplebirch.get('Finance')?.payment.canPay(_wine_line_module.terms.automation_cost, 'orchard') ?? $money gte _wine_line_module.terms.automation_cost)>>
+          and (maplebirch.get('DeadwoodReblooms').canPay(_wine_line_module.terms.automation_cost, 'orchard'))>>
           <<money `-_wine_line_module.terms.automation_cost` 'orchard'>>
           <<set _wine_line.ready_at to Time.date.timeStamp + _wine_line_module.terms.automation_minutes * 60>>
           <<set _wine_line.expenses += _wine_line_module.terms.automation_cost, _wine_line_module.state.expenses += _wine_line_module.terms.automation_cost>>
@@ -118,12 +118,12 @@
         <</language>><br><br>
         <<lanSwitch 'Equipment: ' '设备费用：'>><span class='gold'><<printmoney _winery.terms.equipment_cost>></span><br>
         <<if maplebirch.get('Countryside').orchard.canWork and !$nextPassage and !$nextPassageCheck>>
-          <<if maplebirch.get('Finance')?.payment.canPay(_winery.terms.equipment_cost, 'orchard') ?? $money gte _winery.terms.equipment_cost>>
+          <<if maplebirch.get('DeadwoodReblooms').canPay(_winery.terms.equipment_cost, 'orchard')>>
             <<icon 'orchard/fruit-press.png'>><<lanLink ['Set up the winery (0:30)', '布置果园酿酒间 (0:30)']>>
               <<set _winery to maplebirch.get('Countryside').orchard.winery>>
               <<if maplebirch.passage.title is 'Deadwood Reblooms Orchard Winery' and $location is 'alex_farm' and _winery.available and !_winery.state.installed
                 and maplebirch.get('Countryside').orchard.canWork and !maplebirch.get('Countryside').orchard.farmInterrupted and !$nextPassage and !$nextPassageCheck
-                and (maplebirch.get('Finance')?.payment.canPay(_winery.terms.equipment_cost, 'orchard') ?? $money gte _winery.terms.equipment_cost)>>
+                and (maplebirch.get('DeadwoodReblooms').canPay(_winery.terms.equipment_cost, 'orchard'))>>
                 <<money `-_winery.terms.equipment_cost` 'orchard'>>
                 <<set _winery.state.installed to true>><<set _winery.state.expenses += _winery.terms.equipment_cost>>
                 <<pass 30>><<updatesidebarmoney>>
@@ -160,7 +160,7 @@
             <<icon _recipe.icon>><<= lanSwitch(_recipe.name[0], _recipe.name[1])>> × <<= _batch.bottles>>
             <<if _batch.ready_at lte Time.date.timeStamp>>
               — <span class='green'><<lanSwitch 'Ready to bottle' '可以装瓶'>></span><br>
-              <<set _wine_bottle_funds to maplebirch.get('Finance')?.payment.canPay(_batch.bottles * _winery.terms.bottle_cost, 'orchard') ?? $money gte _batch.bottles * _winery.terms.bottle_cost>>
+              <<set _wine_bottle_funds to maplebirch.get('DeadwoodReblooms').canPay(_batch.bottles * _winery.terms.bottle_cost, 'orchard')>>
               <<lanSwitch 'Bottles and corks: ' '酒瓶与瓶塞：'>><<printmoney `_batch.bottles * _winery.terms.bottle_cost` `_wine_bottle_funds ? 'gold' : 'red'`>><<if !_wine_bottle_funds>> · <<lanSwitch 'You can’t afford the bottles.' '钱不够买酒瓶。'>><</if>><br>
               <<if _winery.canOperate and _wine_bottle_funds>>
                 <<icon 'orchard/wine-bottling.png'>><<lanLink ['Bottle this batch (0:' + _winery.bottleMinutes + ')', '将这一批装瓶 (0:' + _winery.bottleMinutes + ')']>>
@@ -179,7 +179,7 @@
           <</capture>>
         <</for>>
         <br><span class='gold'><<lanSwitch 'Start a batch' '开始酿制'>></span><br>
-        <<set _wine_batch_funds to maplebirch.get('Finance')?.payment.canPay(_winery.terms.batch_cost, 'orchard') ?? $money gte _winery.terms.batch_cost>>
+        <<set _wine_batch_funds to maplebirch.get('DeadwoodReblooms').canPay(_winery.terms.batch_cost, 'orchard')>>
         <<lanSwitch 'Fermentation supplies: ' '发酵辅料：'>><<printmoney _winery.terms.batch_cost `_wine_batch_funds ? 'gold' : 'red'`>><<if _wine_batch_funds>><<lanSwitch '. Pay for bottles when you fill them.' '。装瓶时再付酒瓶钱。'>><<else>> · <<lanSwitch 'You can’t afford the supplies.' '钱不够买辅料。'>><</if>><br>
         <<lanSwitch 'Available amounts exclude reserves and orders.' '可用量已扣除自留和订单所需的原料。'>><br>
         <<for _recipe range _winery.terms.recipes>>
@@ -271,12 +271,12 @@
     <<if !_winery.state.shop_enabled>>
       <<lanSwitch '“Wine? I’m not running a pub!” Robin laughs. “Oh, to take home. Well, if we had a glass cabinet there, I could keep the bottles out of reach of little hands.”' '“卖酒？我可没打算开酒吧！”罗宾笑了。“哦，买回家喝啊。那儿放个玻璃柜怎么样？店里有些小孩，什么都想伸手去拿。”'>><br><br>
       <<icon 'orchard/bottle-cabinet.png'>><<lanSwitch 'A cabinet for sealed bottles: ' '封瓶酒柜费用：'>><span class='gold'><<printmoney _winery.terms.shop_setup_cost>></span><br>
-      <<if maplebirch.get('Finance')?.payment.canPay(_winery.terms.shop_setup_cost, 'orchard') ?? $money gte _winery.terms.shop_setup_cost>>
+      <<if maplebirch.get('DeadwoodReblooms').canPay(_winery.terms.shop_setup_cost, 'orchard')>>
         <<icon 'orchard/bottle-cabinet.png'>><<lanLink ['Pay for the bottle cabinet (0:15)', '出钱添置瓶装酒柜 (0:15)']>>
           <<set _winery to maplebirch.get('Countryside').orchard.winery>>
           <<if maplebirch.passage.title is 'Deadwood Reblooms Orchard Robin Wine' and _winery.available and _winery.state.installed and !_winery.state.shop_enabled
             and maplebirch.get('Countryside').orchard.shop.open and C.npc.Robin.trauma lt 80 and !$nextPassage and !$nextPassageCheck
-            and (maplebirch.get('Finance')?.payment.canPay(_winery.terms.shop_setup_cost, 'orchard') ?? $money gte _winery.terms.shop_setup_cost)>>
+            and (maplebirch.get('DeadwoodReblooms').canPay(_winery.terms.shop_setup_cost, 'orchard'))>>
             <<money `-_winery.terms.shop_setup_cost` 'orchard'>>
             <<set _winery.state.shop_enabled to true>><<set _winery.state.expenses += _winery.terms.shop_setup_cost>>
             <<pass 15>><<updatesidebarmoney>>

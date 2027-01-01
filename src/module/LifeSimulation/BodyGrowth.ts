@@ -1,3 +1,4 @@
+import Payment from '@/module/Finance/Banking/Payment';
 import type Gym from './Gym';
 
 export interface BodyGrowthState {
@@ -48,8 +49,7 @@ export default class BodyGrowth {
   }
 
   public get canAffordClinic(): boolean {
-    const finance = this.core.get('Finance');
-    return finance ? finance.payment.canPay(this.clinicPrice, 'hospitalBodyGrowth') : V.money >= this.clinicPrice;
+    return Payment.canAfford(this.clinicPrice, 'hospitalBodyGrowth');
   }
 
   public start(mode: 'gym' | 'clinic'): boolean {

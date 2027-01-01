@@ -55,13 +55,13 @@ export default class RobinRent {
   public pay(): boolean {
     if (!this.canPay) return false;
     const amount = this.pcRent;
-    this.robin.spend(amount / 100);
-    window.statChange.money(amount, 'robin');
+    if (!this.robin.spend(amount / 100)) return false;
+    V.money += amount;
     return true;
   }
 
   public get aid(): 'full' | 'pay' | 'short' | 'hesitates' | undefined {
-    if ((V.bus !== 'home' && V.phase2 !== 'thug') || this.firstFightDue || V.nextPassage || V.nextPassageCheck || 'inflation' in setup || this.shortfall <= 0) return;
+    if ((V.bus !== 'home' && V.phase2 !== 'thug') || this.firstFightDue || V.nextPassage || V.nextPassageCheck || this.shortfall <= 0) return;
     if (V.phase2 !== 'thug') {
       if (this.canPay) return 'full';
       if (this.canFight) return;

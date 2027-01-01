@@ -11,7 +11,7 @@ export default function Growth(core: MaplebirchCore): void {
   });
 
   const clamp = (expected: number) => ({
-    srcmatchgroup: /Math\.clamp\(\$(willpower|physique|beauty|exhibitionism|promiscuity|deviancy), 0, (?:100|\$(?:willpowermax|physiquesize|beautymax)(?: \* \$AMCTraits\.\1)?)\)/g,
+    srcmatchgroup: /Math\.clamp\(\$(willpower|physique|beauty|exhibitionism|promiscuity|deviancy), 0, (?:100|\$(?:willpowermax|physiquesize|beautymax))\)/g,
     to: `${mod}.clamp("$1")`,
     expected
   });

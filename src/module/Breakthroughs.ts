@@ -104,14 +104,13 @@ export default class Breakthroughs implements Module {
   }
 
   public normalCeiling(attribute: Attribute): number {
-    const multiplier = V.AMCTraits?.[attribute] ?? 1;
     switch (attribute) {
       case 'willpower':
-        return V.willpowermax * multiplier;
+        return V.willpowermax;
       case 'physique':
-        return V.physiquesize * multiplier;
+        return V.physiquesize;
       case 'beauty':
-        return V.beautymax * multiplier;
+        return V.beautymax;
       default:
         return 100;
     }

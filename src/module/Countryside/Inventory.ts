@@ -34,6 +34,10 @@ export default class Inventory {
     return Math.max(0, amount - promised);
   }
 
+  public canBait(type: string): boolean {
+    return this.available(type) > 0;
+  }
+
   public forOrder(order: SupplyOrder): number {
     const orders = this.orders(order.type).sort((a, b) => a.deadline - b.deadline);
     const index = orders.indexOf(order);

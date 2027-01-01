@@ -1,3 +1,4 @@
+import Payment from '@/module/Finance/Banking/Payment';
 import type Robin from '../Robin';
 
 /** 花摊每周最多售出的支数。估算与周结算共用，改动必须保持一致。 */
@@ -77,7 +78,7 @@ export default class RobinFlowers {
   public buyFromShop(type: string): boolean {
     const price = this.price(type);
     if (!V.Romance.robin.shop || !V.Romance.robin.shop_flowers || Time.hour < 9 || Time.hour >= 21 || !price || !(V.Romance.robin.flower_stock[type] > 0) || !V.foodstuff?.[type]) return false;
-    if (!(this.robin.core.get('Finance')?.payment.canPay(price * 100, 'shopping') ?? V.money >= price * 100)) return false;
+    if (!Payment.canAfford(price * 100, 'shopping')) return false;
     V.foodstuff[type].amount++;
     V.Romance.robin.flower_stock[type]--;
     this.robin.shop.partnership.receive(Math.round(price * 100));

@@ -1,3 +1,4 @@
+import Payment from '@/module/Finance/Banking/Payment';
 import { fruit_types, type OrchardFruit } from './Species';
 import type Orchard from '../Orchard';
 import type { Shipment } from './Freight';
@@ -42,7 +43,7 @@ export default class Contracts {
   /** 长单锁定单价，押金由玩家实际支付，不预支可反复领走的货款。 */
   public accept(type: OrchardFruit, amount: number): boolean {
     const quote = this.quote(type, amount);
-    if (!this.available || !this.fruit.includes(type) || !quote || !(this.orchard.core.get('Finance')?.payment.canPay(quote.bond, 'orchard') ?? V.money >= quote.bond)) return false;
+    if (!this.available || !this.fruit.includes(type) || !quote || !Payment.canAfford(quote.bond, 'orchard')) return false;
     this.orchard.core.SugarCube.Wikifier.wikifyEval(`<<money ${-quote.bond} 'orchard'>>`);
     this.orchard.state.farm_contract = { type, amount, ...quote, deadline: Time.days + trade.contract_days, status: 'pending' };
     this.orchard.state.contract_day = Time.days;
@@ -89,7 +90,7 @@ export default class Contracts {
   private settle(contract: OrchardContract, accepted: number, payment: number, refund: number): void {
     contract.status = 'fulfilled';
     if (accepted) this.orchard.market.record(contract.type, accepted, payment, 'farm');
-    if (refund) this.orchard.core.SugarCube.Wikifier.wikifyEval(`<<money ${refund} 'orchard'>>`);
+    V.money += refund;
     if (accepted !== contract.amount) return;
     this.orchard.state.contracts_completed++;
     this.orchard.core.SugarCube.Wikifier.wikifyEval('<<npcincr Alex love 2>>');

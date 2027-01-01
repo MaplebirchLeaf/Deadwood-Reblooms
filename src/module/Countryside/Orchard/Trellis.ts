@@ -1,3 +1,4 @@
+import Payment from '@/module/Finance/Banking/Payment';
 import type Orchard from '../Orchard';
 import { trellis, moisture_days, fruiting_days, type Grape } from './Species';
 
@@ -14,7 +15,7 @@ export default class Trellis {
   public constructor(private readonly orchard: Orchard) {}
 
   public get affordable(): boolean {
-    return this.orchard.core.get('Finance')?.payment.canPay(trellis.price, 'orchard') ?? V.money >= trellis.price;
+    return Payment.canAfford(trellis.price, 'orchard');
   }
 
   public get canWork(): boolean {
