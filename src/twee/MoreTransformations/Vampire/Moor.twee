@@ -94,15 +94,18 @@
   <<if $_v?.moor.pursued>>
     <<deadwood-reblooms-note 'A hunter is watching the farmhouse. I can lie low for a few days or face him on the moor.' '猎人守在农舍附近。我可以躲上几天，也可以去荒原上跟他交手。'>>
   <<elseif $_v?.active and $_v.moor.safe>>
-    <<deadwood-reblooms-note 'The peat cutter put in a word for me. The hunter’s agreed to leave me alone for a couple of days.' '挖泥炭的工人替我说了情。猎人答应这两天放我一马。'>>
+    <<deadwood-reblooms-note 'The hunter gave me until six in the morning to get clear of the moor.' '猎人限我在早上六点前离开荒原。'>>
   <</if>>
   <<if $_v?.infected>>
     <<deadwood-reblooms-note 'The bite hasn’t closed. A hunter shelters in the derelict farmhouse on the moor by day.' '咬伤的地方迟迟不见好。白天有个猎人在荒原的废弃农舍里歇脚。'>>
-  <<elseif $_v?.active and $MoreTransformations.vampire.cellar>>
-    <<if $_v.level is 5>>
-      <<deadwood-reblooms-note 'The count holds a feast in the ruined castle on the moor every blood moon.' '每逢血月，伯爵都会在荒原那座废堡里设宴。'>>
-    <<elseif $_v.level is 4>>
-      <<deadwood-reblooms-note `'The stone trough in the castle cellar takes ' + $_v.config.hearts + ' vampire hearts. Other vampires hunt near the farmhouse at night.'` `'城堡地窖的石槽里要放' + $_v.config.hearts + '颗血族之心。夜里，别的血族也会来农舍附近觅食。'`>>
+  <<elseif $_v?.active>>
+    <<deadwood-reblooms-note 'I could ask Jordan about the thirst during the day.' '白天可以找约旦谈谈渴血的事。'>>
+    <<if !$MoreTransformations.vampire.cellar>>
+      <<deadwood-reblooms-note 'I could look for the hunter’s farmhouse on the moor.' '可以去荒原找找猎人落脚的农舍。'>>
+    <<elseif $_v.level is 5>>
+      <<deadwood-reblooms-note 'The door above the cellar opens on the blood moon.' '血月之夜，地窖上方的石门会打开。'>>
+    <<elseif $_v.level is 4 and !$_v.moor.territory>>
+      <<deadwood-reblooms-note 'Take the hunting ground at the peat cutting, then offer blood in the cellar before another vampire moves in.' '去泥炭坑夺下猎场。趁别的血族还没来占地，回地窖献血。'>>
     <<elseif $_v.ready>>
       <<deadwood-reblooms-note 'Drink your fill and return to the castle cellar at night.' '喝足了血，等天黑再去城堡地窖。'>>
     <<elseif $_v.level lt 5>>
@@ -146,7 +149,7 @@
 <<elseif _vampire.infected and (Weather.dayState isnot 'night' or ['Deadwood Reblooms Vampire Bite', 'Deadwood Reblooms Vampire Patrol', 'Deadwood Reblooms Vampire Crossfire'].includes($passagePrev))>>
   <<lanSwitch 'The hunter tilts your chin towards the lamp. “Still bleeding? Good. I can do something about that.” He uncorks a small bottle. “Drink up.”' '猎人抬起你的下巴，借着灯光看了看。“还在流血？那就来得及。”他拔掉小瓶的塞子。“喝了吧。”'>>
   <br><br>
-  <<lanSwitch '“Some swear by bread and red wine. Body and blood, you know. My brother tried it. I had to stake him myself.”' '“也有人信面包配红酒那一套。神的肉，神的血。我弟弟就试过。”他瞥了眼墙边的木桩。“最后还是我亲自动的手。”'>><br><br>
+  <<lanSwitch '“Bread and red wine. The body and the blood. Sometimes it takes, if you’re quick.” He holds out the cup. “I wouldn’t wait to find out. Not with the count back at the ford.”' '“面包和红酒。圣体，圣血。吃得早，有时管用。”他把杯子递给你。“伯爵又在渡口露脸了。换我可不敢等。”'>><br><br>
   <<lanLink ['Drink the draught (0:05)', '喝下药水 (0:05)'] $passage>>
     <<if _vampire.infected>><<run _vampire.cure()>><<set $phase to 'draught'>><<pass 5>><</if>>
   <</lanLink>><br><br>
@@ -157,15 +160,13 @@
     <<else>>
       <<lanSwitch 'You toss the broken handle aside. The man leans on you all the way up the hill. At the gate a hunter raises his crossbow.' '你丢下断木，搀着工人上了坡。到了院门口，一个猎人端起了弩。'>>
     <</if>><br><br>
-    <<lanSwitch '“Put that bloody thing down,” the peat cutter tells the hunter. “Who d’you think got me out?”' '“快把那破玩意儿放下！”工人冲猎人喊道。“你以为是谁救我出来的？”'>><br>
-    <<lanSwitch 'The hunter looks at the bite, then at you. “Two days,” he says at last. <span class="teal">“I’ll give you two days.”</span>' '猎人看了看牙印，又看了看你。“两天。”他终于开了口。<span class="teal">“这两天我不找你麻烦。”</span>'>>
+    <<lanSwitch 'The hunter aims past the man at your chest. “Get inside.” The man hesitates. <span class="red">“I said inside.”</span>' '猎人绕过工人的肩头，瞄准了你的胸口。“进屋。”工人犹豫了一下。<span class="red">“叫你进屋。”</span>'>><br>
+    <<lanSwitch 'The door shuts. “He’d be dead if it weren’t for you. Six in the morning. After that, if I see you out here…” He leaves the bolt in place.' '门关上了。“要没你，他早没命了。早上六点。过了六点再让我在这儿碰上你……”他没把弩箭卸下来。'>>
   <<else>>
     <<lanSwitch 'Beyond the fields, a ruined castle lies half sunk in the peat. The scent of blood leads you to a flight of steps beneath the wall.' '田野尽头，一座废堡半截陷在泥炭里。你循着血腥味，在城墙根下找到了一段通往地下的石阶。'>>
   <</if>><br><br>
   <<deadwood-reblooms-vampire-cellar-link>>
-  <<if Weather.dayState isnot 'night'>>
-    <<farmicon 'cottage'>><<lanLink ['Knock on the farmhouse door', '去敲农舍的门'] 'Deadwood Reblooms Vampire Cure'>><</lanLink>><br>
-  <</if>><br>
+  <br>
 <<elseif _vampire.moor.safe and $passagePrev is 'Deadwood Reblooms Vampire Skirmish'>>
   <<lanSwitch 'The peat cutter has your arm in a grip like a vice. Only when the hunter locks the door does he let go. “Sorry. Can I borrow your lamp? My wife’ll be out looking for me.”' '工人一路上死死攥着你的胳膊，直到猎人锁上门才松手。“对不住。能借我盏灯吗？我老婆准是出来找我了。”'>><br><br>
   <<lanSwitch 'The hunter fetches a second lamp. “I’ll walk you home.”' '猎人又拿了一盏灯。“我送你回去。”'>>
@@ -194,7 +195,7 @@
     <<investigateicon>><<lanLink ['Investigate the noise outside', '出去看看动静'] 'Deadwood Reblooms Vampire Approach'>><</lanLink>><br>
   <</if>>
 <<else>>
-  <<lanSwitch 'A hunter is asleep by the stove, his coat drawn up to his ears. Garlic hangs from the rafters.' '猎人睡在炉边，大衣一直盖到耳朵。房梁上挂着几串大蒜。'>>
+  <<lanSwitch 'A bolt thuds into the doorpost beside you. “Round the front. Hands where I can see them.” The hunter watches you through a slit in the boards.' '一支弩箭钉在你身旁的门柱上。“绕到前门。手抬起来。”猎人正隔着木板缝盯着你。'>>
   <br><br>
 <</if>>
 <<deadwood-reblooms-vampire-leave>>
@@ -213,21 +214,23 @@
 <</if>>
 
 :: Deadwood Reblooms Vampire Cure
-<<deadwood-reblooms-vampire-scene 0>><<if !_vampire>><<exit>><</if>>
-<<if _vampire.active and Weather.dayState isnot 'night'>>
-  <<if _vampire.moor.safe>>
-    <<lanSwitch 'The hunter puts his crossbow down. “I gave you my word. You can come in. Got any garlic on you?”' '猎人放下了弩。“我说话算话，进来吧。带蒜了吗？”'>>
-  <<elseif $MoreTransformations.vampire.watch is 'partner'>>
-    <<lanSwitch 'The hunter opens the door a crack. “I’ll mind the ford tonight. Have you brought any garlic?”' '猎人把门拉开一条缝。“今晚我去守渡口。你带蒜了吗？”'>>
+<<set $location to 'temple', $outside to 0>><<effects>>
+<<set _vampire to maplebirch.get('MoreTransformations')?.vampire>>
+<<if _vampire?.active and !$nextPassage and !$nextPassageCheck>>
+  <<lanSwitch '“Whose blood was it?” Jordan asks. You start to explain. “No. Tell me their names.”' '“那是谁的血？”约旦问。你正想解释。“把名字告诉我。”'>><br>
+  <<lanSwitch 'Jordan draws a basin of water and rolls up both sleeves. “If you can’t remember, tell me what they looked like.”' '约旦打来一盆水，卷起袖子。“记不清了，就说说他们的长相。”'>><br><br>
+  <<if $grace gte 20>>
+    <<icon 'more-transformations/holy-water.png'>><<lanLink ['Confess (1:00)', '告解 (1:00)'] 'Deadwood Reblooms Vampire Penance'>>
+      <<if _vampire.active and $grace gte 20>><<grace -20>><<pain 8>><<run _vampire.recede()>><<pass 60>><</if>>
+    <</lanLink>> | <span class='red'><<lanSwitch '−20 Grace' '−20 恩典'>></span><<gpain>><br>
   <<else>>
-    <<lanSwitch 'The hunter keeps his crossbow trained on you. “Put the garlic on the sill and step back. One bulb, one dose. You’ll feel it wear off a little at a time.”' '猎人的弩一直对着你。“蒜放窗台上，人往后退。一头蒜换一剂药。得一点点把诅咒除干净。”'>>
-  <</if>><br><br>
-  <<if (maplebirch.get('Countryside')?.inventory.available('garlic_bulb') ?? $foodstuff.garlic_bulb.amount) gt 0>>
-    <<foodstufficon 'garlic_bulb'>><<lanLink ['Take a dose (0:15)', '服药 (0:15)'] 'Deadwood Reblooms Vampire Farmhouse'>>
-      <<tending_give 'garlic_bulb' -1>><<run _vampire.recede()>><<pass 15>>
-    <</lanLink>>
-  <<else>>
-    <span class="blue"><<lanSwitch 'Garlic grows deeper in the moor.' '荒原深处长着大蒜。'>></span>
-  <</if>><br><br>
+    <span class='blue'><<lanSwitch 'You need 20 grace.' '需要 20 恩典。'>></span><br>
+  <</if>><br>
 <</if>>
-<<getouticon>><<lanLink ['Back', '返回'] 'Deadwood Reblooms Vampire Farmhouse'>><</lanLink>>
+<<getouticon>><<lanLink ['Leave', '离开'] 'Temple'>><</lanLink>>
+
+:: Deadwood Reblooms Vampire Penance
+<<set $location to 'temple', $outside to 0>><<effects>>
+<<lanSwitch 'By the time you finish, the water is pink. You take your hands out. Deep in your gums the ache is beginning to ease.' '等你说完，盆里的水已经泛红。你把手抽出来。牙根深处的酸痛渐渐缓了下去。'>><br>
+<<lanSwitch '“And if you see them again?” Jordan asks. You know the answer. It takes you a while to say it.' '“再见到他们呢？”约旦问。你知道该怎么答，过了好一会儿才说出口。'>><br><br>
+<<getouticon>><<lanLink ['Leave', '离开'] 'Temple'>><</lanLink>>

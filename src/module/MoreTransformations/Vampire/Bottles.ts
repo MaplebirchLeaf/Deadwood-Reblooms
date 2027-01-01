@@ -1,4 +1,3 @@
-import Payment from '../../Finance/Banking/Payment';
 import type MoreTransformations from '../../MoreTransformations';
 
 export default class Bottles {
@@ -35,13 +34,15 @@ export default class Bottles {
   }
 
   public get open(): boolean {
-    return this.free && !Time.isWeekEnd() && Time.hour >= 9 && Time.hour * 60 + Time.minute <= 1015 && V.exposed === 0;
+    return this.free && (Time.hour >= 22 || Time.hour < 5) && V.exposed === 0;
   }
 
-  public readonly cost = 2400;
+  private get shift(): number {
+    return this.forms.day + Number(Time.hour >= 22);
+  }
 
-  public get price(): number {
-    return Payment.price(this.cost, 'bribe');
+  public get locked(): boolean {
+    return this.inventory.hospital === this.shift;
   }
 
   public get sty(): boolean {
@@ -49,16 +50,17 @@ export default class Bottles {
     return this.free && stage >= 7 && workday.pigsOut === 2 && workday.pigsFed >= 6 && !workday.pigsPanicking && !workday.pig.monster;
   }
 
-  public available(source: 'hospital' | 'farm' | 'cellar'): boolean {
-    if (V.foodstuff.bottled_blood.amount >= 3 || this.inventory[source === 'farm' ? 'farm' : 'hospital'] === this.forms.day) return false;
-    if (source === 'farm') return this.sty && (maplebirch.get('Countryside')?.inventory.available('apple') ?? V.foodstuff.apple.amount) > 0;
-    return (source === 'cellar' ? this.free && V.passage === 'Deadwood Reblooms Vampire Cellar' : this.open) && V.money >= this.price;
+  public available(source: 'hospital' | 'farm'): boolean {
+    if (V.foodstuff.bottled_blood.amount >= 3) return false;
+    const last = this.inventory[source];
+    if (source === 'farm') return this.sty && (last < 0 || this.forms.day - last >= 7);
+    return this.open && !this.locked;
   }
 
-  public collect(source: 'hospital' | 'farm' | 'cellar'): boolean {
+  public collect(source: 'hospital' | 'farm', success = true): boolean {
     if (!this.available(source)) return false;
-    this.inventory[source === 'farm' ? 'farm' : 'hospital'] = this.forms.day;
-    V.foodstuff.bottled_blood.amount++;
+    this.inventory[source] = source === 'farm' ? this.forms.day : this.shift;
+    if (success) V.foodstuff.bottled_blood.amount++;
     return true;
   }
 }

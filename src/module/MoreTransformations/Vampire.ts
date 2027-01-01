@@ -22,7 +22,6 @@ export interface VampireState {
 
 interface Rules {
   incubation: number;
-  hearts: number;
   supplies: Record<string, number>;
   communion: number[];
   drain: number[];
@@ -118,11 +117,12 @@ export default class Vampire {
   }
 
   public get ritual(): boolean {
-    return this.ready && this.blood >= 750 && Weather.dayState === 'night' && (this.level === 3 || V.foodstuff.vampire_heart.amount >= this.config.hearts);
+    return this.ready && this.blood >= 750 && Weather.dayState === 'night' && (this.level === 3 || this.moor.territory);
   }
 
   public rise(): boolean {
-    if (!this.ritual || (this.level === 4 && !maplebirch.tool.patch.foodstuff.consume('vampire_heart', this.config.hearts))) return false;
+    if (!this.ritual) return false;
+    if (this.level === 4) this.moor.trace();
     this.blood -= 250;
     this.change(this.level + 1);
     return true;

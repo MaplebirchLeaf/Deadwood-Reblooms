@@ -83,7 +83,7 @@ export default class Moor {
   }
 
   public get quarry(): boolean {
-    return this.forms.vampire.level >= 5 && Weather.dayState === 'night' && !this.outcome;
+    return this.forms.vampire.level >= 4 && Weather.dayState === 'night' && !this.outcome;
   }
 
   public invite(): void {
@@ -102,6 +102,7 @@ export default class Moor {
     this.state.cutting = { outcome, until: Time.date.timeStamp + days[outcome] * TimeConstants.secondsPerDay };
     if (outcome === 'bind') this.state.thrall = true;
     if (outcome === 'escort') {
+      if (!this.human) this.state.cutting.until = Time.date.midnight.timeStamp + (Time.hour >= 12 ? 30 : 6) * TimeConstants.secondsPerHour;
       this.lose();
       this.state.cellar = true;
     }

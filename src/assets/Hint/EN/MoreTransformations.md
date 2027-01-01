@@ -40,7 +40,7 @@ To stop the infection, choose “Go to the hunter” straight after the bite. Yo
 
 You have <span class="gold">48 hours</span> before you turn. A fever sets in on the second day. If you can't get back in time, try bread and red wine. Have both. Extra wine alone won't help. Each pair improves your chances, though even ten pairs can't guarantee a cure. With Resolve switched off, take your bread and wine to the orphanage kitchen.
 
-You can still get treatment after turning. Choose “Knock on the farmhouse door” by day. Each dose costs a bulb of garlic and takes you down one stage. <span class="red">The first dose releases your thrall.</span> Keep going until you're human again.
+After you turn, speak to Jordan by day, outside Sunday mass. Each confession takes an hour and 20 grace. It hurts, and you lose one stage. <span class="red">The first confession frees your thrall.</span>
 
 ## Becoming a vampire lord
 
@@ -60,8 +60,8 @@ Wait until you're thirsty to hunt or drink fresh blood. Only the blood you actua
 Stuck just short of the next stage at 3 or 4? Return to the castle cellar at night with at least three quarters of your blood bar full. Each rite costs a quarter of a bar.
 
 1. For wings, choose “Let your blood flow into the trough”.
-2. Once you have wings, choose “Look for other vampires” at night. Save <span class="gold">three vampire hearts</span> to offer with your blood. Don't eat them first.
-3. Once you can scent blood, return to the cellar under a blood moon. Choose “Join the count” to enter the dining hall. You can still back out before the duel. Defeat Dracula to become a lord. <span class="red">Losing leads to a bad end as the count’s doorman.</span>
+2. Once you have wings, choose “Investigate the peat cutting” at night. Defeat the vampire and stake him. You have <span class="gold">three days</span> to perform the rite in the cellar. Watch for hunters on your way out.
+3. Once you can scent blood, return on a blood moon and enter the hall. Defeat Dracula to become a lord. <span class="red">If you lose, he makes you lure people back to the castle.</span> With enough willpower you can lead them away instead. Each night it gets easier to resist.
 
 In daylight, wear something that gives shade and put your hood up to prevent most of the burn. Sunlight is harmless during a solar eclipse.
 
@@ -69,13 +69,13 @@ In daylight, wear something that gives shade and put your hood up to prevent mos
 
 You can hunt on the moor once a day from the castle cellar, by day or night. You can carry up to three bottles of blood.
 
-- Dress properly and take cash to the <span class="blue">hospital blood bank</span> on a weekday. It opens at 9 am. Allow a few minutes before it closes at 5 pm. The crate by the cellar steps holds dark bottles of blood packed in straw. Between the two, you can buy one bottle a day.
-- At stage 7 of Alex's farm, feed the pigs six times and take an apple to the sty once the pigs are back inside. Wait until they're calm and there are no monster pigs. You can get an extra bottle here.
-- Both hunter's hearts and vampire hearts are edible. Set aside three vampire hearts for the rite first.
+- At the <span class="blue">hospital blood bank</span>, try the fridge between 22:00 and 05:00. You get one attempt per night. Theft counts even if you get away unseen.
+- From stage 7 of Alex’s farm, feed the pigs six times and bring them in. You can take one sample every seven days unless the pigs are panicking or there’s a monster in the sty.
+- You can eat a hunter’s heart or a vampire heart to replenish blood. You won’t need them for a rite.
 
-With your fangs out, your mouth uncovered and your blood below three quarters, you can ask someone with 35 love or more for a drink. Give Robin time to recover from a scare. Whitney will only agree if you're lovers. Sydney, Kylar, Eden and Alex need to know you well before they'll agree.
+With fangs, an uncovered mouth, less than three quarters of your blood and at least 35 love, you can ask for blood. Robin needs to feel safe with you. Sydney must be corrupt or promised to you. Even as lovers, Whitney and Alex will wait until you’re desperate.
 
-Mason, Wren and Charlie need to be in a relationship with you first. Wren cares about trust, Charlie about rapport. Mason only agrees at home. Remy and Avery will refuse.
+Kylar is more likely to agree when calm. You’ll need a close relationship with Eden. Mason, Wren and Charlie only agree if you’re dating and short of blood. Wren needs trust, Charlie needs rapport and Mason insists on privacy at home. Remy and Avery refuse.
 
 Wait three days before asking the same person again, or a week after a deeper drink or a forced bite. <span class="red">Biting by force costs love and can come up the next time you meet.</span>
 
@@ -83,7 +83,7 @@ At stage 5, if you haven't hunted yet, invite someone who's free to walk on the 
 
 ## Hunters and the peat cutting
 
-At the cutting you can rescue a peat cutter. You may avoid a fight with a hunter if the person you saved puts in a good word. Once a hunter picks up your trail, watch your back for the next three days.
+Escort the peat cutter to safety to shake off pursuit. As a vampire you have until 06:00. A hunter who once patrolled with you may let you go once. If hunters pick up your trail, watch your back for three days.
 
 To join the hunters, stay human and help with the search. Once you've met the hunters, <span class="blue">pray at the temple</span> by day and ask the attendant for a vial of holy water. Wear a holy neck accessory to save grace. Keep the vial for a fight or bring a cane or melee weapon to Jordan for a blessing outside Sunday Mass. Return to the farmhouse at night to join the hunter at the ford.
 
@@ -96,7 +96,7 @@ Once you've heard about Elin, visit Mer Pier between 7 am and 9 pm to find her b
 Stay on deck at night and the ghost ship may attack. You'll have three days before it can return. If you're taken prisoner, listening during the day only relieves stress. Wait for the ship to surface at night and spend half an hour watching the coast through the porthole. <span class="red">Get away before the ship goes under.</span>
 
 - Once you're free of restraints, 400 skulduggery lets you pick the lock and steal a boat. Allow twenty minutes.
-- Gather three supplies for a raft. Swim it ashore with 200 swimming or paddle with 200 athletics. If neither skill is high enough, signal Zephyr or a passing ship with the raft ready. Each route takes half an hour.
+- Gather three supplies for a raft. With two, you can save time by levering up a plank with the broken oar, but you’ll hurt yourself. Swim the raft ashore with 200 swimming or paddle with 200 athletics. Otherwise signal Zephyr or a passing ship. Each escape takes half an hour.
 - If you can't undo your restraints, spend half an hour banging on the hull for help.
 
 ## The island cavern and the undead

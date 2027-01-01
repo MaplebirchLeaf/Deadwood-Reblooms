@@ -4,14 +4,18 @@
   <span id="next"><<lanLink ['Next', '继续'] $passage>><</lanLink>></span><<nexttext>>
 <<elseif _vampire.moor.quarry or _vampire.moor.patrol>>
   <<set _guest to $passagePrev is 'Deadwood Reblooms Vampire Walk' ? $NPCList[0].fullDescription : null>>
-  <<lanSwitch 'A spade with a broken handle sticks out of the peat. You hear a man pleading down in the cutting.' '泥炭地里插着一把铁锹，木柄断了。底下的沟里有人在求饶。'>><br>
-  <<lanSwitch '“Help! For Christ’s sake, get him off me!” The peat cutter claws at the bank. A man in a mud-spattered frock coat has him by the ankle.' '“救命！快把他拉开！”挖泥炭的工人扒着沟沿往上爬。一个穿长礼服的男人死死攥着他的脚踝，衣摆上全是泥。'>><br><br>
+  <<if _vampire.level is 4>>
+    <<lanSwitch 'There’s a clipping pinned to the fence. <span class="gold">Missing, last seen at the ford.</span> You recognise the face. The man from the photograph is down in the cutting, still in his work clothes.' '篱笆上钉着一张剪报。<span class="gold">寻人。最后一次有人见到他是在渡口。</span>你认出了照片上那张脸。人就在沟底，还穿着干活时那身衣服。'>><br>
+    <<lanSwitch 'He points behind you. “That’s him.” A vampire steps over the fence. There’s peat on his boots and a strip of the man’s scarf round his wrist.' '他朝你身后一指。“就是他。”一个血族跨过篱笆。靴子上全是泥炭，腕子上还缠着工人围巾的一截。'>>
+  <<else>>
+    <<lanSwitch 'A spade scrapes against stone. Down in the cutting a man is trying to prise a set of long fingers off his ankle.' '铁锹刮过石头。沟底有个男人正拿锹把撬脚踝上那几根细长的手指。'>>
+  <</if>><br><br>
   <<if !_vampire.active>>
     <<lanSwitch 'The hunter rests his crossbow on the bank. “I can’t get a clean shot. Get him away from the poor bastard.”' '猎人把弩架在沟沿上。“会射中那可怜虫的。想办法把他们分开。”'>>
   <<elseif _vampire.level is 6>>
     <<lanSwitch 'The vampire takes one look at you and backs up against the bank. He drags the man with him by the collar.' '血族一见你就往沟壁上缩，手里还攥着工人的衣领，把人也拖了过去。'>>
   <<else>>
-    <<lanSwitch 'The vampire plants a boot on the man’s shirt. A low growl rises in his throat.' '血族一脚踩住工人的衬衫，喉咙里发出一阵低吼。'>>
+    <<lanSwitch 'The vampire steps between you and the man. “The count gave me this ground.”' '血族横在你和工人之间。“伯爵把这块地给了我。”'>>
   <</if>><br><br>
   <<lanLink ['Pull him off the peat cutter', '把血族拉开'] 'Deadwood Reblooms Vampire Skirmish'>>
     <<deadwood-reblooms-vampire-opponent 'deadwood_reblooms_moor_vampire' 255 _guest>>
@@ -29,13 +33,13 @@
 
 :: Deadwood Reblooms Vampire Quarry Widgets [widget]
 <<widget 'deadwood-reblooms-vampire-mercy'>>
-  <<lanSwitch 'The vampire lies on his back, the broken handle of the spade at his chest. The peat cutter lets go of it. “You do it. I can’t.”' '血族仰面躺在泥里。挖泥炭的工人把断掉的木柄抵在他胸前，手一松。“你来吧。我下不了手。”'>><br><br>
+  <<lanSwitch 'The vampire rolls onto his back. The peat cutter thrusts the broken haft of his spade into your hand. “Quick. Before he gets up.”' '血族翻过身，仰面躺着。工人把半截锹把塞进你手里。“快点。趁他还没爬起来。”'>><br><br>
   <<lanLink ['Escort the man to the farmhouse (0:15)', '护送工人去农舍 (0:15)'] 'Deadwood Reblooms Vampire Farmhouse'>>
     <<run _vampire.witness.combat('escort')>><<clotheson>><<endcombat>><<run _vampire.moor.resolve('escort')>><<bird_pass 15>>
   <</lanLink>><br>
   <<lanLink ['Stake the vampire', '刺穿血族的心脏'] 'Deadwood Reblooms Vampire Grounds'>>
     <<if $combat and $enemyhealth lte 0>>
-      <<if _vampire.active>><<tending_give 'vampire_heart' 1>><</if>><<clotheson>><<endcombat>><<run _vampire.moor.resolve('stake')>>
+      <<clotheson>><<endcombat>><<run _vampire.moor.resolve('stake')>>
     <</if>>
   <</lanLink>><br>
   <<if _vampire.level is 6 and !$MoreTransformations.vampire.thrall>>
@@ -51,15 +55,14 @@
   <<lanSwitch '“Kneel.” He bares his teeth. You press the point into his waistcoat. This time he stays on his knees. The peat cutter takes to his heels.' '“跪下。”他冲你龇了龇牙。你把断木的尖端往他背心里一顶。这回他老老实实地跪着。工人拔腿就跑。'>><br><br>
   <<lanSwitch 'He tries to rise. <span class="green">You haven’t given him leave.</span> His knees sink deeper into the peat.' '他想站起来，膝盖却在泥里越陷越深。<span class="green">你还没准他起来。</span>'>>
 <<else>>
-  <<lanSwitch 'You drive the splintered end through his heart. The coat collapses in a puff of dust. By the time you look up, the man’s halfway up the hill.' '你把断木扎进他的心脏。灰尘扬起，长礼服瘪了下去。等你抬起头来，工人已经跑到了半山腰。'>><br><br>
-  <<if _vampire.active>><<foodstufficon 'vampire_heart'>><span class="gold"><<lanSwitch 'You find a vampire heart in the ashes.' '你从灰里捡起一颗血族之心。'>></span><br><br><</if>>
+  <<lanSwitch 'You drive the stake home. His hand closes round yours, then goes slack. A pair of muddy footprints leads up the bank towards the road.' '你把木桩扎了下去。他扣住你的手，没过多久便松开了。一行泥脚印翻过沟沿，直奔大路。'>><br><br>
   <<if !_vampire.active>>
     <<lanSwitch 'The hunter fishes a bolt out of the mud. “That’s the last of them round here. For a few nights, at least.”' '猎人从泥里拔出一支弩箭。“这一带就剩这一个了。起码能清静几晚。”'>>
     <<if $MoreTransformations.vampire.watch is 'invited'>>
       <br><<lanSwitch '“I could use you at the ford. Come by the farm in three nights.”' '“渡口还缺个人。过三晚，到农舍来找我。”'>>
     <</if>>
   <<else>>
-    <<lanSwitch 'You can hear rabbits in the bracken. <span class="green">You’ll have the hunting here to yourself for a few nights.</span>' '蕨丛里有野兔在窜。<span class="green">这几晚，没人跟你抢猎物了。</span>'>>
+    <<lanSwitch 'A lamp moves along the road. The man has found someone. <span class="green">For a few nights, the hunting ground is yours.</span>' '公路上亮起一盏提灯。工人找到人了。<span class="green">接下来几晚，猎场归你了。</span>'>>
   <</if>>
 <</if>><br><br>
 <<lanLink ['Continue', '继续'] 'Moor'>><<set $eventskip to 1>><</lanLink>>

@@ -9,11 +9,9 @@
 <<widget 'deadwood-reblooms-vampire-sty'>>
   <<set $_bottles to maplebirch.get('MoreTransformations').vampire.bottles>>
   <<if $_bottles.available('farm')>>
-    <<animalicon 'pig'>><<lanLink ['Bottle some pig’s blood (0:10)', '取一瓶猪血 (0:10)'] 'Farm Work'>>
-      <<if maplebirch.get('MoreTransformations').vampire.bottles.collect('farm')>>
-        <<tending_give 'apple' -1>><<pass 10>>
-      <</if>>
-    <</lanLink>> | <<foodstufficon 'apple'>> <span class="red">−1</span><br>
+    <<animalicon 'pig'>><<lanLink ['Take a blood sample (0:20)', '给猪采血 (0:20)'] 'Farm Work'>>
+      <<if maplebirch.get('MoreTransformations').vampire.bottles.collect('farm')>><<tiredness 10>><<pass 20>><</if>>
+    <</lanLink>><<gtiredness>> | <<foodstufficon 'bottled_blood'>> × 1<br>
   <</if>>
 <</widget>>
 
@@ -21,8 +19,8 @@
   <<set $_v to maplebirch.get('MoreTransformations').vampire>>
   <<set $_stock to Object.keys($_v.config.supplies).filter(key => $foodstuff[key].amount gt 0)>>
   <<if !$_stock.length>>
-    <<lanSwitch 'The hospital blood bank opens on weekdays at 09:00. The last purchase is at 16:55.' '医院献血站工作日 09:00 开门，最晚可在 16:55 购买。'>>
-    <<if $alexFarm.stage gte 7>><br><<lanSwitch 'Take an apple to the sty once the pigs have been fed and brought in.' '等猪群吃饱回窝，带个苹果去取血。'>><</if>>
+    <<lanSwitch 'The night shift at the blood bank starts at 22:00.' '献血站晚上十点换班。'>>
+    <<if $alexFarm.stage gte 7>><br><<lanSwitch 'Once a week you can collect a sample when the pigs have been fed and brought in.' '喂完猪，等猪群回圈后可以采血。每周一次。'>><</if>>
   <</if>>
   <<for $_item range $_stock>>
     <div>
@@ -42,30 +40,30 @@
 
 :: Deadwood Reblooms Vampire Bank
 <<set $location to 'hospital', $outside to 0>><<effects>>
-<<set _forms to maplebirch.get('MoreTransformations')>>
-<<set _bottles to _forms?.vampire.bottles, _stock to $MoreTransformations?.vampire.bottles>>
+<<set _bottles to maplebirch.get('MoreTransformations')?.vampire.bottles>>
 <<if $nextPassage or $nextPassageCheck>>
   <span id="next"><<lanLink ['Next', '继续'] $passage>><</lanLink>></span><<nexttext>>
-<<elseif _forms and _stock.hospital is _forms.day>>
-  <<if $passagePrev is $passage>>
-    <<lanSwitch 'The attendant pockets your money and slips you a cold bottle under the counter. “You never got this from me.”' '值班员把钱揣进兜里，从柜台底下递来一只冰凉的瓶子。“要有人问，别提我。”'>>
-  <<else>>
-    <<lanSwitch 'The attendant shakes the empty tray at you. “Try tomorrow.”' '值班员朝你晃了晃空托盘。“明天再来吧。”'>>
-  <</if>><br><br>
-<<elseif !_bottles?.open>>
-  <<lanSwitch 'The hatch is shut.' '窗口关了。'>><br><br>
-<<elseif $foodstuff.bottled_blood.amount gte 3>>
-  <<lanSwitch 'The three bottles clink together in your bag. There’s no room for another.' '三只瓶子在包里碰得叮当响。再拿一瓶就装不下了。'>><br><br>
+<<elseif _bottles?.locked>>
+  <<lanSwitch 'The fridge is locked now. A porter is sitting outside.' '冷藏柜已经上锁了。一个护工坐在外头。'>><br><br>
+<<elseif _bottles?.available('hospital')>>
+  <<lanSwitch 'The night porter props the door open with a bucket and wheels the dirty linen away. Through the glass you can see the labels on the bags of blood.' '值夜的护工用桶抵住门，推着一车脏床单走了。隔着玻璃，你能看清血袋上的标签。'>><br><br>
+  <<set $skulduggerydifficulty to 650>>
+  <<foodstufficon 'bottled_blood'>><<lanLink ['Steal blood (0:05)', '偷取血液 (0:05)'] 'Deadwood Reblooms Vampire Theft'>>
+    <<skulduggerycheck 'silent'>><<skulduggeryuse>>
+    <<if _bottles.collect('hospital', $skulduggerysuccess is 1)>>
+      <<if $skulduggerysuccess isnot 1>><<crimeUp 200 'thievery'>><<stress 6>><<else>><<crimeUp 25 'thievery'>><</if>><<pass 5>>
+    <</if>>
+  <</lanLink>><<skulduggerydifficulty>><<gcrime 'thievery'>><br><br>
 <<else>>
-  <<lanSwitch '“Staff ID?” You shake your head. The attendant follows your gaze to a tray marked <span class="gold">“For disposal.”</span>' '“工作证呢？”你摇摇头。值班员顺着你的目光看向一盘贴着<span class="gold">“待销毁”</span>标签的血袋。'>><br>
-  <<lanSwitch 'As soon as the nurse is out of earshot, the attendant leans through the hatch. “I could set a little aside. Cash only.”' '护士一走远，值班员就从窗口探出头来。“我能偷偷给你留一瓶。只收现金。”'>><br><br>
-  <<foodstufficon 'bottled_blood'>>
-  <<if _bottles.available('hospital')>>
-    <<lanLink ['Slip the attendant some cash (0:05)', '塞点现金给值班员 (0:05)'] $passage>>
-      <<if _bottles.collect('hospital')>><<money `-_bottles.cost` 'bribe' `{cashOnly:true}`>><<pass 5>><</if>>
-    <</lanLink>>
-  <<else>>
-    <<lanSwitch 'You don’t have enough cash.' '你身上的现金不够。'>>
-  <</if>> - <<printmoney _bottles.price>><br><br>
+  <<lanSwitch 'You can’t take any more.' '你带不了更多了。'>><br><br>
 <</if>>
+<<getouticon>><<lanLink ['Back to the foyer', '返回大厅'] 'Hospital Foyer'>><</lanLink>>
+
+:: Deadwood Reblooms Vampire Theft
+<<set $location to 'hospital', $outside to 0>><<effects>>
+<<if $skulduggerysuccess is 1>>
+  <<lanSwitch 'You fill a bottle and leave the empty bag in the bin. The porter is still down the corridor.' '你灌满一瓶，把空血袋扔进垃圾桶。护工还在走廊那头。'>>
+<<else>>
+  <<lanSwitch '“Oi!” You jump. The bag slips from your hand. As you run, you hear the porter describing your clothes over the radio.' '“喂！”你吓了一跳，血袋脱手落地。你拔腿就跑，听见护工正对着对讲机描述你的穿着。'>>
+<</if>><br><br>
 <<getouticon>><<lanLink ['Back to the foyer', '返回大厅'] 'Hospital Foyer'>><</lanLink>>

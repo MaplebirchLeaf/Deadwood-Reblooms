@@ -5,13 +5,12 @@ export default function preview(vampire: Vampire, scene: string): string {
   const day = Time.days;
   const visitors: Record<string, string> = { vampireWitness: 'Robin', vampireRobin: 'Robin', vampireRefusal: 'Robin', vampireBitten: 'Robin', vampireSydney: 'Sydney', vampireKylar: 'Kylar' };
   const name = visitors[scene];
-  const noon = ['vampireBank', 'vampireChapel', 'vampireBlessing', 'vampireSun', 'vampireHunter', 'vampireTreatment', 'vampireUndead'].includes(scene);
+  const noon = ['vampireChapel', 'vampireBlessing', 'vampireSun', 'vampireHunter', 'vampireTreatment', 'vampireUndead'].includes(scene);
   const moon = ['vampireTurning', 'vampireChallenge', 'vampireCaptive', 'vampireLord'].includes(scene);
   const evening = scene === 'vampireStock' || scene === 'vampireWitness';
   const hour = evening ? 19 : name === 'Sydney' ? 21 : name ? 18 : noon ? 12 : 23;
   const month = scene === 'vampireWitness' ? 12 : Time.month;
   Debug.date(new DateTime(Time.year, month, moon ? Time.date.lastDayOfMonth : 12, hour, scene === 'vampireTurning' ? 58 : 0));
-  if (scene === 'vampireBank' && Time.isWeekEnd()) Debug.date(Time.date.addDays(2));
   V.saveDetails.exported.days += Time.days - day;
   Object.assign(V, { moor: 30, moormove: 'normal', possessed: 0, combat: 0, pain: 0, outside: 1, location: 'moor', money: 10000, control: V.controlmax, willpower: V.willpowermax });
   delete V.moor_hunt;
@@ -32,14 +31,15 @@ export default function preview(vampire: Vampire, scene: string): string {
     tf.setTransform('vampire', 2);
     vampire.blood = 250;
     Object.assign(V, { phase: 1, exposed: 0, outside: 0 });
+    Object.assign(V.MoreTransformations.vampire.bottles, { farm: -1, hospital: -1 });
+    V.foodstuff.bottled_blood.amount = 0;
     if (scene === 'vampireBank') return 'Hospital Foyer';
     V.location = 'alex_farm';
-    V.alexFarm.stage = 12;
+    V.alexFarm.stage = 8;
     Object.assign(V.alexFarm.assault, { fight: false, happenedWhilePcAway: false, daysUntilNext: 2 });
     maplebirch.SugarCube.Wikifier.wikifyEval('<<farm_work_update>>');
     Object.assign(V.alexFarm.workday, { pigsFed: 6, pigsOut: 2, pigsPanicking: false, alexTask: 'admin' });
     Object.assign(V.alexFarm.workday.pig, { monster: false, monsterRoll: false });
-    V.foodstuff.apple.amount = 6;
     return 'Farm Work';
   }
   if (scene === 'vampireChapel') {
@@ -95,6 +95,7 @@ export default function preview(vampire: Vampire, scene: string): string {
     V.phase = 1;
     if (name === 'Sydney') {
       V.sydneyromance = 1;
+      Object.assign(C.npc.Sydney, { purity: 0, corruption: 30 });
       V.sydney.rank = 'monk';
       V.sydneySeen.pushUnique('initiate');
       V.daily.sydney.punish = false;
@@ -149,7 +150,7 @@ export default function preview(vampire: Vampire, scene: string): string {
     vampire.blood = 0;
     vampire.feed(1000);
     if (scene === 'vampireScent') {
-      V.foodstuff.vampire_heart.amount = vampire.config.hearts;
+      vampire.moor.resolve('stake');
       V.foodstuff.hunter_heart.amount = V.foodstuff.bottled_blood.amount = 1;
     }
   }
@@ -160,18 +161,21 @@ export default function preview(vampire: Vampire, scene: string): string {
     return scene === 'vampirePursuit' ? 'Moor' : 'Deadwood Reblooms Vampire Quarry';
   }
   if (scene === 'vampireHearts') {
-    V.foodstuff.vampire_heart.amount = vampire.config.hearts - 1;
+    V.MoreTransformations.vampire.cutting = null;
     V.physique = 11000;
     vampire.blood = 850;
     vampire.feed(150);
-    return 'Deadwood Reblooms Vampire Approach';
+    return 'Deadwood Reblooms Vampire Quarry';
   }
   if (scene === 'vampireQuarry') return 'Deadwood Reblooms Vampire Quarry';
   if (scene === 'vampireSun') return 'Moor';
   if (scene === 'vampireUndead') {
     Object.assign(V.MoreTransformations.treasure, { found: true, bound: true, coins: 1 });
     tf.setTransform('undead', 1);
-    return 'Deadwood Reblooms Vampire Cure';
+    Object.assign(V, { outside: 0, phase: 1, grace: 40, temple_rank: 'monk', exposed: 0 });
+    if (Time.weekDay === 1) Time.setTime(14, 0);
+    maplebirch.SugarCube.Wikifier.wikifyEval('<<initnpc "Jordan">>');
+    return 'Temple Jordan';
   }
   V.moor = 100;
   if (scene === 'vampireCastle') return 'Castle';
