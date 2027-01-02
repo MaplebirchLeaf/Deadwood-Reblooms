@@ -1,3 +1,4 @@
+import defaults from '../Defaults';
 import type Finance from '../../Finance';
 import type { FinanceState } from '../../Finance';
 
@@ -10,7 +11,8 @@ export default class Receipt {
       document.getElementById('deadwood-reblooms-finance-result')?.parentElement?.querySelector<HTMLElement>('[id^="deadwood-reblooms-finance-"][id$="-panel"]');
     const { SugarCube } = this.finance.core;
     if (source !== 'load' && (panel || source === 'phone')) {
-      const entry = SugarCube.State.current!.variables.Finance as FinanceState;
+      // 在旧快照上首次转账时，金融模块可能尚未启用。
+      const entry = (SugarCube.State.current!.variables.Finance ??= clone(defaults)) as FinanceState;
       const { bank, brokerage, market } = V.Finance;
       // 手机转账只覆盖转入转出的余额，保留所在段落重演的其他结算。
       entry.account_receipt = panel

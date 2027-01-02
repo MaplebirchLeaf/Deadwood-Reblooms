@@ -1,23 +1,41 @@
+export const stateModules = [
+  'DeadwoodReblooms',
+  'MoreLoveInterestsAndNPCAvatars',
+  'CelestialAnomalies',
+  'Breakthroughs',
+  'Finance',
+  'LifeSimulation',
+  'Romance',
+  'Temple',
+  'MoreTransformations',
+  'Countryside',
+  'Equipment',
+  'BirdTower',
+  'Transport',
+  'StreetLife',
+  'Resolve'
+] as const;
+
 // 原版和 DoLX 共用的读档流程。回退、前进只恢复该页的快照，不会再次触发 onLoad。
 export default class Base {
   public static register(core: typeof maplebirch): void {
     // 历史页可能来自某个模块尚未启用的时候。只检查实际注册存档数据的模块。
-    const modules = ['BirdTower', 'Breakthroughs', 'CelestialAnomalies', 'Countryside', 'Equipment', 'Finance', 'LifeSimulation', 'MoreLoveInterestsAndNPCAvatars', 'Resolve', 'Romance'] as const;
-    const enabled = modules.filter(name => core.get(name));
+    const enabled = stateModules.filter(name => core.get(name));
     core.on(':historyupdate', () => {
       if (!core.SugarCube.Engine.isIdle() || window.onLoadUpdateCheck || !V.saveVersions) return;
-      Base.restoreSizeLimits(core);
-      // 首次加装时，读档钩子只恢复了当前页的人物表。DoLX 同版本回退不会执行 npcNamed。
-      const missingNPC = V.NPCName && Array.from(core.npc.data.keys()).some(name => !core.npc.vanilla.has(name) && !C.npc[name]);
-      if (missingNPC) core.npc.loadInit();
-      if (!V.maplebirch?.transformation && V.transformationParts) core.char.loadInit();
+      if (!core.get('Breakthroughs')) Base.restoreSizeLimits(V);
+      // 回退到开关不同的历史页时，按本次加载的名单恢复人物和转化部位。
+      const rosterChanged = V.NPCName && (V.NPCName.length !== setup.NPCNameList.length || V.NPCName.some((npc, index) => npc.nam !== setup.NPCNameList[index]));
+      if (rosterChanged) core.npc.loadInit();
+      if (V.transformationParts) core.char.loadInit();
       // 只让缺项的旧快照走原有版本检查。框架分别在 backComp 和 xchange-loadinit 后初始化启用的模块。
       if (
-        missingNPC ||
-        !V.DeadwoodReblooms ||
+        rosterChanged ||
         enabled.some(name => !V[name]) ||
         (core.get('MoreTransformations') && !V.MoreTransformations?.vampire) ||
-        (core.get('Temple') && !V.Temple?.captivity) ||
+        (core.get('Temple') && (!V.Temple?.captivity || !Array.isArray(V.Temple.duties?.archive))) ||
+        (core.get('BirdTower') && V.childRecords?.some(child => child.species === 'hawk' && 'deadwood_reblooms' in child)) ||
+        (core.get('LifeSimulation') && V.daily?.school?.deadwood_reblooms) ||
         (core.get('Transport') && !V.Transport?.taxi) ||
         (core.get('StreetLife') && !V.StreetLife?.races) ||
         Base.missingFood()
@@ -37,7 +55,7 @@ export default class Base {
     });
     core.on(':variable', source => {
       if (source !== 'backComp') return;
-      Base.restoreSizeLimits(core);
+      if (!core.get('Breakthroughs')) Base.restoreSizeLimits(V);
       // 原版食材版本号相同时会跳过更新，日志却会遍历整个目录。
       if (Base.missingFood()) core.SugarCube.Wikifier.wikifyEval('<<capture _i>><<updateFoodstuff>><</capture>>');
     });
@@ -51,12 +69,12 @@ export default class Base {
   }
 
   // 关闭属性突破后，原版滑块无法载入旧档和历史页中的第七档。
-  private static restoreSizeLimits(core: typeof maplebirch): void {
-    if (!V.Breakthroughs || core.get('Breakthroughs')) return;
-    if (V.penissizemin === 7) V.penissizemin = 6;
-    if (V.penissizemax === 7) V.penissizemax = 6;
-    if (V.player.penissize === 7) V.player.penissize = 6;
-    if (V.sexRitual?.penissize === 7) V.sexRitual.penissize = 6;
+  public static restoreSizeLimits(vars: typeof V): void {
+    if (!vars.Breakthroughs) return;
+    if (vars.penissizemin === 7) vars.penissizemin = 6;
+    if (vars.penissizemax === 7) vars.penissizemax = 6;
+    if (vars.player.penissize === 7) vars.player.penissize = 6;
+    if (vars.sexRitual?.penissize === 7) vars.sexRitual.penissize = 6;
   }
 
   private static missingFood(): boolean {

@@ -383,8 +383,9 @@ export default class Finance implements Module {
   }
 
   public refresh(source: 'counter' | 'phone' | 'load' = 'counter'): void {
+    if (source === 'counter' && !this.core.SugarCube.Engine.isIdle()) return;
     this.receipt.sync(source);
-    this.core.SugarCube.Wikifier.wikifyEval('<<updatesidebarmoney>>');
+    if (document.getElementById(V.options.images ? 'stats' : 'money-noimg')) this.core.SugarCube.Wikifier.wikifyEval('<<updatesidebarmoney>>');
     if (document.getElementById('deadwood-reblooms-finance-caption'))
       this.core.SugarCube.Wikifier.wikifyEval('<<replace "#deadwood-reblooms-finance-caption">><<deadwood-reblooms-finance-caption-content>><</replace>>');
   }

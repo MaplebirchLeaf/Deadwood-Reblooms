@@ -90,7 +90,7 @@ export default class PrivateCards extends Holdem {
       return false;
     }
     V.Finance.company.avery.cards.bank_payment = bankPayment;
-    this.finance.core.SugarCube.Wikifier.wikifyEval(`<<money -${amount} 'privateCards' {recordOnly: ${bankPayment}}>>`);
+    window.statChange.money(-amount, 'privateCards', { recordOnly: bankPayment });
     return true;
   }
 
@@ -105,13 +105,12 @@ export default class PrivateCards extends Holdem {
     const amount = this.watching ? 0 : super.cashOut();
     if (amount > 0) {
       if (cards.bank_payment) this.finance.creditBankPennies(amount);
-      this.finance.core.SugarCube.Wikifier.wikifyEval(`<<money ${amount} 'privateCards' {recordOnly: ${cards.bank_payment}}>>`);
+      window.statChange.money(amount, 'privateCards', { recordOnly: cards.bank_payment });
     }
     cards.mode = null;
     cards.bank_payment = false;
     delete cards.table;
     cards.day = Math.floor(Time.days);
-    this.finance.refresh();
     return true;
   }
 }
