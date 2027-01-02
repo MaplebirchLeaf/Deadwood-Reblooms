@@ -2,11 +2,19 @@
 
 - 请同时更新秋枫白桦框架至 5.7.10 或更高版本，修复 DoLX 侧栏立绘消失和 NPC 提示为空的问题。
 - 修复旧存档打开日志或查看凯拉尔线索时报错的问题。卡在码头仓库战斗的存档可以重新载入继续。
+- DoLX 已内置贝利扩展。另装独立版 RBE 时，保留 DoLX 的收租、约会和服装，避免启动报错、重复登记项圈或覆盖银行扣款逻辑。
+- 修复从标题页读档时侧栏金额刷新报错，以及回退到模块设置不同的历史记录后人物和转化状态异常的问题。
+- 旧档中的雏鸟成长和校园遭遇记录会自动迁移。指南按玩法归类，可在「模块设置」旁清除当前存档的模组数据。清除前请先备份。
+- 整理果园、浆果畦、菌床和恋人选择界面。关闭图片后，地块上不再挤满编号和说明文字。
 
 **English**
 
 - Update Maplebirch Framework to 5.7.10 or later to fix disappearing sidebar portraits and empty NPC tooltips in DoLX.
 - Fixed an error opening the journal or reviewing clues about Kylar in older saves. Reloading a save stuck in the dock warehouse fight now restores the encounter.
+- DoLX includes its own Bailey Expansion. If standalone RBE is also installed, DoLX keeps its rent, date and clothing systems. This prevents startup errors, duplicate collars and conflicts with HBSC payments.
+- Fixed a sidebar error when loading a save from the title screen. Going back to a turn with different modules enabled now restores the NPC roster and transformation data.
+- Older saves keep hatchling growth and school encounter records. The guide groups modules by activity. You can clear the current save’s mod data next to Module settings. Back up your save first.
+- Tidied up the orchard, berry beds, mushroom beds and partner selector. With images off, plot numbers and labels no longer crowd the grid.
 
 ##### (v.4.0.2更新日志):
 

@@ -14,7 +14,7 @@
 **枯木逢春**是基于[秋枫白桦框架](https://github.com/MaplebirchLeaf/SCML-DOL-maplebirchFramework)开发的 _Degrees of Lewdity_ 中英文模组，扩展了原版的角色互动、日常生活、经营和探索。
 
 > [!TIP]
-> **4.0.3「血族传说」** 适用于 **DoL 0.5.14.x**，仅限成年人。初次使用请看[安装与依赖](#安装与依赖)。已发布版本见[发行页](https://github.com/MaplebirchLeaf/Deadwood-Reblooms/releases)。
+> **4.0.3「血族传说」** 适用于 **DoL 0.5.14.x**。初次使用请看[安装与依赖](#安装与依赖)。已发布版本见[发行页](https://github.com/MaplebirchLeaf/Deadwood-Reblooms/releases)。
 
 ---
 
