@@ -45,8 +45,8 @@ export default function BirdTower(core: typeof maplebirch): void {
     'hawkChildActivity',
     function (next) {
       const id = this.args[0];
-      const { development, deadwood_reblooms } = V.childRecords![id] as HawkChild;
-      if (deadwood_reblooms?.size_hint) new core.SugarCube.Wikifier(this.output, `<<deadwood-reblooms-birdtower-child-growth ${id}>>`);
+      const { development, hawk_growth } = V.childRecords![id] as HawkChild;
+      if (hawk_growth?.size_hint) new core.SugarCube.Wikifier(this.output, `<<deadwood-reblooms-birdtower-child-growth ${id}>>`);
       if (!activities.has(development.activity ?? '')) return next();
       new core.SugarCube.Wikifier(this.output, `<span class="no-numberify"><<deadwood-reblooms-birdtower-child-activity ${id}>></span>`);
     },

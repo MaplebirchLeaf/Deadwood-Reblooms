@@ -88,7 +88,7 @@ class BirdTower extends Flock implements Module {
         const minute = TimeConstants.secondsPerMinute;
         for (const child of V.childRecords as HawkChild[]) {
           if (child.species !== 'hawk' || child.development.activity !== 'hunting') continue;
-          const growth = child.deadwood_reblooms;
+          const growth = child.hawk_growth;
           if (growth?.timer) growth.timer = Math.max(0, Math.round(growth.timer * minute) - diffSeconds) / minute;
         }
       }
@@ -105,7 +105,7 @@ class BirdTower extends Flock implements Module {
 
   public get leaderTrait(): BirdTowerTrait | 'none' {
     const leader = this.hunt.leader;
-    return leader === null ? 'none' : (this.party.find(child => child.childId === leader)?.deadwood_reblooms.trait ?? 'none');
+    return leader === null ? 'none' : (this.party.find(child => child.childId === leader)?.hawk_growth.trait ?? 'none');
   }
 
   public resetHunt(): void {
@@ -135,7 +135,7 @@ class BirdTower extends Flock implements Module {
   }
 
   public selectTrait(trait: BirdTowerTrait): number {
-    T.bird_candidate_ids = this.party.filter(child => child.deadwood_reblooms.trait === trait).map(child => child.childId);
+    T.bird_candidate_ids = this.party.filter(child => child.hawk_growth.trait === trait).map(child => child.childId);
     T.length = T.bird_candidate_ids.length;
     return T.length;
   }
@@ -159,7 +159,7 @@ class BirdTower extends Flock implements Module {
       if (mode === 'moor') {
         const child = V.childRecords![id] as HawkChild;
         child.development.activity = 'hunting';
-        child.deadwood_reblooms.timer = 30;
+        child.hawk_growth.timer = 30;
       }
     }
     return this.hunt.ids;
@@ -177,12 +177,12 @@ class BirdTower extends Flock implements Module {
     this.state.daily.at_tower = true;
     const children = flock.filter(child => {
       const { activity, location } = child.development;
-      return ['tower', 'otherNest'].includes(location ?? '') && activity === 'hunting' && child.deadwood_reblooms.timer === 0;
+      return ['tower', 'otherNest'].includes(location ?? '') && activity === 'hunting' && child.hawk_growth.timer === 0;
     });
     return children.map(child => {
       let loot: string;
-      if (child.deadwood_reblooms.hunt_loot !== undefined) {
-        loot = child.deadwood_reblooms.hunt_loot;
+      if (child.hawk_growth.hunt_loot !== undefined) {
+        loot = child.hawk_growth.hunt_loot;
       } else if (this.needsFood(child)) {
         loot = 'lurkers';
       } else {
@@ -246,7 +246,7 @@ class BirdTower extends Flock implements Module {
   public pickLeader(): void {
     const hunt = this.hunt;
     const party = this.party;
-    const leader = party.find(child => ['dominant', 'clever'].includes(child.deadwood_reblooms.trait ?? '')) ?? (party.length ? party[this.random.int(0, party.length - 1)] : undefined);
+    const leader = party.find(child => ['dominant', 'clever'].includes(child.hawk_growth.trait ?? '')) ?? (party.length ? party[this.random.int(0, party.length - 1)] : undefined);
     hunt.leader = leader?.childId ?? null;
   }
 }

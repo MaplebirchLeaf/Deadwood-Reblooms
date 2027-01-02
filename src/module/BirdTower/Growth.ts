@@ -36,7 +36,7 @@ interface HawkGrowth {
   timer?: number;
 }
 
-export type HawkChild = NonNullable<typeof V.childRecords>[number] & { development: HawkDevelopment; deadwood_reblooms: HawkGrowth };
+export type HawkChild = NonNullable<typeof V.childRecords>[number] & { development: HawkDevelopment; hawk_growth: HawkGrowth };
 
 declare global {
   function getChildDays(id: number): number;
@@ -52,7 +52,7 @@ export default class Growth {
   public constructor(private readonly tower: Flock) {}
 
   public next(child: HawkChild): Milestone | undefined {
-    if (child.development.activity !== 'hunting') return child.deadwood_reblooms?.pending?.[0];
+    if (child.development.activity !== 'hunting') return child.hawk_growth?.pending?.[0];
   }
 
   public take(event: Milestone): number[] {
@@ -61,7 +61,7 @@ export default class Growth {
     // 原版同窝按 pregnancyId 分组，收养顺序与出生顺序可能不同。
     const oldest = ready.reduce((a, b) => (a.bornDate! <= b.bornDate! ? a : b));
     const brood = ready.filter(child => child.pregnancyId === oldest.pregnancyId);
-    for (const { deadwood_reblooms: growth } of brood) {
+    for (const { hawk_growth: growth } of brood) {
       growth.pending!.shift();
       if (!growth.pending!.length) delete growth.pending;
     }
@@ -69,7 +69,7 @@ export default class Growth {
   }
 
   public init(child: HawkChild, since = child.development.adoptedDate ?? child.bornDate!): void {
-    const growth = (child.deadwood_reblooms ??= {});
+    const growth = (child.hawk_growth ??= {});
     const days = getChildDays(child.childId);
     growth.fed_total ??= Math.max(0, childAgeOf(child));
     growth.fed_daily ??= 0;
@@ -86,7 +86,7 @@ export default class Growth {
   }
 
   private trait(child: HawkChild): void {
-    const fed = child.deadwood_reblooms.fed_total ?? 0;
+    const fed = child.hawk_growth.fed_total ?? 0;
     let roll = this.tower.random.unit();
     if (child.features.size === 'large') roll += 0.2;
     else if (child.features.size === 'small') roll -= 0.1;
@@ -96,7 +96,7 @@ export default class Growth {
     if (surplus > 10) roll += 0.1;
     if (surplus < -5) roll -= 0.1;
     if (surplus < -10) roll -= 0.1;
-    child.deadwood_reblooms.trait = roll < 0.25 ? 'clumsy' : roll < 0.5 ? 'sympathy' : roll < 0.75 ? 'clever' : 'dominant';
+    child.hawk_growth.trait = roll < 0.25 ? 'clumsy' : roll < 0.5 ? 'sympathy' : roll < 0.75 ? 'clever' : 'dominant';
   }
 
   public activity(child: HawkChild): void {
@@ -123,7 +123,7 @@ export default class Growth {
       (activity !== 'beg' || (location === 'tower' && this.tower.needsFood(child)));
     if (!night && current && elapsed < (Time.hour === 7 ? 2 : 4)) return;
 
-    const stage = location === 'tower' && child.deadwood_reblooms.pending?.includes('flight') ? 'Fledgling' : child.deadwood_reblooms.stage!;
+    const stage = location === 'tower' && child.hawk_growth.pending?.includes('flight') ? 'Fledgling' : child.hawk_growth.stage!;
     const pool: string[] = [];
     if (night) {
       pool.push('sleeping');
@@ -150,7 +150,7 @@ export default class Growth {
     }
 
     child.development.activity = this.tower.random.pick(pool);
-    if (child.development.activity === 'hunting') child.deadwood_reblooms.timer = 30;
+    if (child.development.activity === 'hunting') child.hawk_growth.timer = 30;
     child.development.event = true;
     child.development.activityDay = Time.days;
     child.development.activityHour = Time.hour;
@@ -163,7 +163,7 @@ export default class Growth {
       if (location !== 'tower' && location !== 'otherNest') continue;
       const age = Math.max(0, childAgeOf(child));
       // 原版显示年龄止于 200 天，食量仍按实际年龄计算。
-      const growth = (child.deadwood_reblooms ??= {});
+      const growth = (child.hawk_growth ??= {});
       growth.fed_total ??= Math.max(0, age - days);
       this.settleFeeding(child, days, midnight);
       for (let day = 0; day < Math.min(days, 3); day++) this.growSize(child, age);
@@ -173,7 +173,7 @@ export default class Growth {
   }
 
   private settleFeeding(child: HawkChild, days: number, midnight: number): void {
-    const growth = child.deadwood_reblooms;
+    const growth = child.hawk_growth;
     let fed = growth.fed_daily ?? 0;
 
     // 离巢后的小鹰一天要吃两顿，乞食计数按两顿折算成一顿的累计量。
@@ -186,13 +186,13 @@ export default class Growth {
   }
 
   private growSize(child: HawkChild, days: number): void {
-    const surplus = (child.deadwood_reblooms.fed_total ?? 0) - days;
+    const surplus = (child.hawk_growth.fed_total ?? 0) - days;
     const size = child.features.size;
     if (size === 'large') return;
     if (size === 'normal' && surplus >= 9) child.features.size = 'large';
     else if (size === 'small' && surplus >= 7) child.features.size = 'normal';
     else if (size === 'tiny' && surplus >= 5) child.features.size = 'small';
     else return;
-    child.deadwood_reblooms.size_hint = 1;
+    child.hawk_growth.size_hint = 1;
   }
 }

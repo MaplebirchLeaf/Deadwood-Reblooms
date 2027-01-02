@@ -10,6 +10,11 @@ type OldProject = Omit<HistoryProjectState, 'available_day' | 'kylar_visit' | 'd
 };
 
 export function beforeFill(): void {
+  const schoolDay = V.daily?.school;
+  if (schoolDay?.deadwood_reblooms) {
+    schoolDay.campus_encounters = { ...schoolDay.deadwood_reblooms, ...schoolDay.campus_encounters };
+    delete schoolDay.deadwood_reblooms;
+  }
   const life = V.LifeSimulation;
   if (!life || !('historyProject' in life)) return;
 

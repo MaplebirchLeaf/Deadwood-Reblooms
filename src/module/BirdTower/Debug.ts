@@ -11,7 +11,7 @@ export default class BirdTowerDebug {
     const sample = clone(this.tower.defaults);
     sample.nest.windbreak = 'planned';
     sample.ring.hint = 1;
-    const childRecords = ['flight', 'hunt'].map(hint => ({ species: 'hawk', bornDate: Time.date.timeStamp, development: { location: 'tower' }, deadwood_reblooms: { pending: [hint] } }));
+    const childRecords = ['flight', 'hunt'].map(hint => ({ species: 'hawk', bornDate: Time.date.timeStamp, development: { location: 'tower' }, hawk_growth: { pending: [hint] } }));
     Debug.journal('BirdTower', { BirdTower: sample, bird: { upgrades: { otherNest: 0 } }, childRecords });
   }
 
@@ -35,7 +35,7 @@ export default class BirdTowerDebug {
     const id = pushChildRecord({ pregnancyId, species: 'hawk', name, gender, features, bornDate });
     const child = V.childRecords![id] as HawkChild;
     beginRearing(child, location, 'unknown');
-    if (days >= BIRD_TOWER_FLIGHT_AGE) child.deadwood_reblooms = { trait };
+    if (days >= BIRD_TOWER_FLIGHT_AGE) child.hawk_growth = { trait };
     this.tower.growth.init(child, Time.date.timeStamp);
     return id;
   }
@@ -96,9 +96,9 @@ export default class BirdTowerDebug {
       const younger = this.child(lanSwitch('Pip', '小栗'), 'f', { ...features }, 'dominant', 35, 'tower');
       const chicks = V.childRecords as HawkChild[];
       chicks[older].development.activity = 'hunting';
-      Object.assign(chicks[older].deadwood_reblooms, { timer: 30, hunt_loot: 'wood' });
-      chicks[hunter].deadwood_reblooms.pending = ['hunt'];
-      chicks[younger].deadwood_reblooms.pending = ['moult'];
+      Object.assign(chicks[older].hawk_growth, { timer: 30, hunt_loot: 'wood' });
+      chicks[hunter].hawk_growth.pending = ['hunt'];
+      chicks[younger].hawk_growth.pending = ['moult'];
       seen.subadult = seen.fledgling = true;
       return 'Bird Tower';
     }
@@ -106,7 +106,7 @@ export default class BirdTowerDebug {
     if (scene === 'moult') days = BIRD_TOWER_FLEDGLING_AGE;
     if (scene === 'flight') days = BIRD_TOWER_FLIGHT_AGE;
     const id = this.child(lanSwitch('Pip', '小栗'), 'f', features, 'clever', days, other ? 'otherNest' : 'tower');
-    const { development: chick, deadwood_reblooms: growth } = V.childRecords![id] as HawkChild;
+    const { development: chick, hawk_growth: growth } = V.childRecords![id] as HawkChild;
     if (scene === 'milk') {
       Object.assign(V, { lactating: 1, milk_amount: 100, milk_volume: 100, arousal: 0 });
       V.settings.breastFeedingEnabled = true;
