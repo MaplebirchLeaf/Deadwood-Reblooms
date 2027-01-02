@@ -61,6 +61,6 @@ If Robin or Sydney is next door, talk through the wall. Help them calm down befo
 
 Returned the spear after your vigil? Once you’re a priest with permission to conduct rituals, collect it in the cloister after dusk. Equip it before setting out.
 
-If the tower banquet is still open to you, go on a <span class="red">blood moon</span> and wedge the shaft under the table. Keep your spear hand free as you fight the cultists and tentacles so you can raise the spear to seal the breach. Missed the banquet? Once the tower events are over, head to the <span class="blue">lake shore</span> with the spear in hand and choose “Take the spear to the old lime kiln”.
+If you can still attend the opening of Avery’s skyscraper, meet Avery at the mansion on a <span class="red">blood moon</span>. At the ritual, jam the spear under the table. Keep your spear hand free as you fight the cultists and tentacles so you can raise the spear to seal the breach. Missed the banquet? Once the events at the skyscraper are over, head to the <span class="blue">lake shore</span> with the spear in hand and choose “Take the spear to the old lime kiln”.
 
 The <span class="gold">Seal of Virgo</span> leaves the scar over your heart in place but stops the daily Trauma. It also dulls the effects of incense, strengthens your exorcisms and spear attacks against supernatural foes, and stops tentacles from regenerating.

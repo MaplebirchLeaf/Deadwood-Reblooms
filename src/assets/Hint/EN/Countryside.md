@@ -9,6 +9,10 @@ Catch Alex during a quiet moment on the farm and ask about the subject you want.
 | Berries    | Open the woodland or orchard and identify a wild berry        |
 | Winemaking | Open the farm orchard                                         |
 
+## Leeks
+
+Find cabbage seeds on the <span class="blue">coast path</span> north of the farmlands. Return to the same spot with a hand free and choose “Search for leek seeds (0:30)”. Sow in autumn or winter. Leeks take ten days to grow.
+
 ## Fruit trees and grapevines
 
 | Place              | How to start                                                                                                                     |
