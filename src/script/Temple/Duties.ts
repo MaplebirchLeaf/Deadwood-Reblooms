@@ -60,6 +60,8 @@ export default function Duties(core: typeof maplebirch): void {
           ]
         ])
       ),
+      // 衣着异常和正常进入宿舍时走不同分支，床铺入口与外层分组都要认司祭。
+      'Temple Quarters': [{ srcmatchgroup: /\$temple_rank is "monk"/g, to: '($temple_rank is "monk" or $temple_rank is "priest")', expected: 3 }],
       'Temple Cloister': [
         {
           src: '<<templeicon "scriptorium">>',
