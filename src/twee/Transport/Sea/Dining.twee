@@ -32,11 +32,12 @@
 <<set _galley_stock to maplebirch.get('Countryside')?.inventory>>
 <<if _galley_stock and !$worn.face.type.includes('gag')>>
   <<for _fish, _dish range {sardine: 'sardine_toast', gurnard: 'tomato_gurnard'}>>
-    <<if $foodstuff[_dish].knows_recipe or !_galley_stock.available(_fish)>><<continue>><</if>>
+    <<set _ingredient to ingredientUsed(_fish, _dish)>>
+    <<if $foodstuff[_dish].knows_recipe or !_galley_stock.available(_ingredient)>><<continue>><</if>>
     <<set _has_lesson to true, _recipe_name to setup.foodstuff[_dish].recipe.recipe_name>>
     <<capture _fish _dish>>
-      <<foodstufficon _fish>><<linkreplace `lanSwitch('Ask the cook about ' + _recipe_name, '向厨师请教' + _recipe_name + '的做法') + ' (0:05)'`>>
-        <<if !$foodstuff[_dish].knows_recipe and _galley_stock.available(_fish) and !$worn.face.type.includes('gag')>>
+      <<foodstufficon _ingredient>><<linkreplace `lanSwitch('Ask the cook about ' + _recipe_name, '向厨师请教' + _recipe_name + '的做法') + ' (0:05)'`>>
+        <<if !$foodstuff[_dish].knows_recipe and _galley_stock.available(ingredientUsed(_fish, _dish)) and !$worn.face.type.includes('gag')>>
           <<set _cook_key to 'deadwood-reblooms:liner-cook', _first_lesson to !$per_npc[_cook_key]>>
           <<if _first_lesson>>
             <<endevent>><<generateNPC 1 a>><<set $NPCList[0].name_known to 1>><<saveNPC 0 _cook_key>><<endevent>>

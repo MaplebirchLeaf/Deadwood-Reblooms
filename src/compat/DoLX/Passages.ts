@@ -57,6 +57,14 @@ export default class Passages {
     if (journal) journal.src = '<<set _fishRecordKeys to journalFishKeys()>>';
     if (core.get('Countryside')) {
       const { inventory } = core.get('Countryside')!;
+      // DoLX 把原版饵鱼改成了沙丁鱼。沿用厨房替代食材，不合并鱼获、库存和订单。
+      core.tool.onInit(() => {
+        if (setup.foodstuff.baitfish.is_fishing_bait !== false) return;
+        const recipe = setup.foodstuff.sardine_toast.recipe!;
+        const alternatives = (recipe.ingredient_alternatives ??= {});
+        const normal = (alternatives.normal ??= {});
+        (normal.sardine ??= []).pushUnique('baitfish');
+      });
       const game = window as typeof window & { baitUsable: (type: string) => boolean };
       // 罐装蚯蚓不在食材栏。能否上钩还要看鱼饵是否装在口袋里。
       inventory.canBait = type => game.baitUsable(type);
