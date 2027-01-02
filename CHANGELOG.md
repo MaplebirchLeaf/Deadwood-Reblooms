@@ -1,3 +1,13 @@
+##### (v.4.0.3更新日志):
+
+- 请同时更新秋枫白桦框架至 5.7.10 或更高版本，修复 DoLX 侧栏立绘消失和 NPC 提示为空的问题。
+- 修复旧存档打开日志或查看凯拉尔线索时报错的问题。卡在码头仓库战斗的存档可以重新载入继续。
+
+**English**
+
+- Update Maplebirch Framework to 5.7.10 or later to fix disappearing sidebar portraits and empty NPC tooltips in DoLX.
+- Fixed an error opening the journal or reviewing clues about Kylar in older saves. Reloading a save stuck in the dock warehouse fight now restores the encounter.
+
 ##### (v.4.0.2更新日志):
 
 **修复与兼容**

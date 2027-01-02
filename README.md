@@ -14,7 +14,7 @@
 **枯木逢春**是基于[秋枫白桦框架](https://github.com/MaplebirchLeaf/SCML-DOL-maplebirchFramework)开发的 _Degrees of Lewdity_ 中英文模组，扩展了原版的角色互动、日常生活、经营和探索。
 
 > [!TIP]
-> **4.0.2「血族传说」** 适用于 **DoL 0.5.14.x**，仅限成年人。初次使用请看[安装与依赖](#安装与依赖)。已发布版本见[发行页](https://github.com/MaplebirchLeaf/Deadwood-Reblooms/releases)。
+> **4.0.3「血族传说」** 适用于 **DoL 0.5.14.x**，仅限成年人。初次使用请看[安装与依赖](#安装与依赖)。已发布版本见[发行页](https://github.com/MaplebirchLeaf/Deadwood-Reblooms/releases)。
 
 ---
 
@@ -33,7 +33,7 @@
 ## 基本介绍
 
 <p align="center">
-  <a href="CHANGELOG.md"><img src="docs/releases/4.0.0.png" alt="血族传说 · 查看 4.0.2 更新日志" /></a>
+  <a href="CHANGELOG.md"><img src="docs/releases/4.0.0.png" alt="血族传说 · 查看 4.0.3 更新日志" /></a>
 </p>
 
 各模块可以在游戏内单独开关。部分玩法需要同时开启相关模块，例如给罗宾的饮品店供货需要「田园纪事」和「恋人」。
@@ -54,7 +54,7 @@
 | 模组依赖                                                                                | 版本要求     |
 | --------------------------------------------------------------------------------------- | ------------ |
 | Degrees of Lewdity                                                                      | `>=0.5.14.0` |
-| [秋枫白桦框架](https://github.com/MaplebirchLeaf/SCML-DOL-maplebirchFramework/releases) | `>=5.7.9`    |
+| [秋枫白桦框架](https://github.com/MaplebirchLeaf/SCML-DOL-maplebirchFramework/releases) | `>=5.7.10`   |
 | [BeautySelectorAddon](https://github.com/Lyoko-Jeremie/DoL_BeautySelectorAddonMod)      | `>=2.0.0`    |
 | [ModdedClothesAddon](https://github.com/Lyoko-Jeremie/DoL_ModdedClothesAddon)           | `^1.1.0`     |
 | [ReplacePatcher](https://github.com/Lyoko-Jeremie/Degrees-of-Lewdity_Mod_ReplacePatch)  | `>=1.0.0`    |
