@@ -20,6 +20,10 @@ type Inventory = {
 
 export default class Foodstuff {
   public static register(core: typeof maplebirch): void {
+    // 日志按存档列出库存。停用其他模组后只隐藏没有定义的食材，保留原库存。
+    core.tool.macro.before('journalInventory', () => {
+      T.foodstuffKeys = T.foodstuffKeys.filter((key: string) => setup.foodstuff[key]);
+    });
     const keys = (source: string) => Object.keys(core.yaml.load(source) as object);
     const modules = {
       Countryside: core.get('Countryside') ? [] : [...keys(crops), ...keys(fish), ...wine.recipes.filter(recipe => !recipe.vanilla).map(recipe => recipe.product)],

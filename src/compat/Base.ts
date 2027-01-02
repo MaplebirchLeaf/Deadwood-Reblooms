@@ -25,6 +25,11 @@ export default class Base {
         Object.assign(window, { versionUpdateCheck: true });
       }
     });
+    // 森林商店会用存档里的解锁记录查本次加载的目录。缺少套装时保留记录，不生成空提示。
+    core.tool.macro.wrap('specialClothesHint', function (next) {
+      const entry = setup.specialClothes.find((item: { name: string }) => item.name === this.args[0]);
+      if (entry?.sets?.every((set: string) => setup.specialClothesSets[set])) return next();
+    });
     // 部分汉化包在悉尼首次弥撒时仍调用旧称谓宏。
     core.tool.macro.before('sydneyMass', () => {
       const { Macro } = core.SugarCube;
