@@ -1,3 +1,4 @@
+import Bailey from '../Bailey';
 import Rent from './Rent';
 
 export default class Robin {
@@ -118,8 +119,11 @@ export default class Robin {
     // 离院后不再触发门厅的赴约、节日和偶遇。保留大厅原有的家庭事件。
     const present = '!$Romance.robin.bailey_defeated';
     core.tool.inject({
+      widgetPassage: { 'Widgets Journal': Bailey.journal },
       locationPassage: {
+        Flats: [{ src: '<<if $bailey.syndrome.active>>', to: `<<if ${Bailey.flat}>>`, expected: 1 }],
         Orphanage: [
+          { src: '$bailey.mod.halloween.asked isnot Time.year', applybefore: Bailey.evening + ' and ', expected: 1 },
           { srcmatch: /<<if \$bailey\.mod\.dates\.pcStoodUp[\s\S]*?(?=<<effects>>)/, to: `<<if ${present}>>$&<</if>>`, expected: 1 },
           { src: '<<baileyDateWaiting>><<baileyHalloweenWaiting>><<baileyTF>><<baileyOrphanGossip>>', to: `<<if ${present}>>$&<</if>>`, expected: 1 },
           { src: 'and $bailey.mod.christmas.wrapped', to: `and ${present} $&`, expected: 1 },

@@ -1,3 +1,4 @@
+import Bailey from '../Bailey';
 import Breakthroughs from './Breakthroughs';
 import Finance from './Finance';
 import Prices from './Prices';
@@ -28,6 +29,7 @@ export default class DoLX {
     }
     if (core.get('DynamicMusic')) Audio.register(core);
     Rent.register(core);
+    Bailey.register(core);
     if (core.get('Romance')) Robin.register(core);
     if (core.get('Equipment')) Equipment.register(core);
     Meetings.register(core);

@@ -1,4 +1,6 @@
-interface Rule {
+import Bailey from './Bailey';
+
+export interface Rule {
   passage: string;
   findString?: string;
   findRegex?: string;
@@ -30,6 +32,7 @@ export default class RBE {
     }
     const rules = core.modUtils.getAddonParamsFromModInfo(mod, 'TweeReplacer', 'TweeReplacerAddon') as Rule[] | undefined;
     if (!rules?.length) return;
+    Bailey.register(core, rules);
     const { locationPassage, widgetPassage } = core.tool.zone;
     const lease = core.get('DeadwoodReblooms')!.rent;
     const finance = core.get('Finance');
@@ -65,8 +68,13 @@ export default class RBE {
         const scene = title === 'Molestation Alarm' ? rescue.srcmatch! : /<<npc Bailey>>[\s\S]*?<<stress 6>>\s*<<\/if>>/;
         rule.replace = rule.replace.replace(scene, rescue.to!);
       }
+      if (title === 'Widgets Journal' && romance) {
+        for (const { src, to } of Bailey.journal) rule.replace = rule.replace.replace(src, to);
+      }
+      if (title === 'Flats' && romance) rule.replace = rule.replace.replace('<<if $bailey.syndrome.active>>', `<<if ${Bailey.flat}>>`);
       if (title === 'Orphanage' && romance) {
         rule.replace = rule.replace
+          .replace('$bailey.mod.halloween.asked isnot Time.year', `${Bailey.evening} and $&`)
           .replace(/<<home_effects>>([\s\S]*?)<<effects>>/, `<<home_effects>><<if !${rent}.evicted>>$1<</if>><<effects>>`)
           .replace(/<<baileyDateWaiting>>.*<<baileyOrphanGossip>>/, `<<if !${rent}.evicted>>$&<</if>>`)
           .replace('and $bailey.mod.christmas.wrapped', `and !${rent}.evicted and $bailey.mod.christmas.wrapped`);
