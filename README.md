@@ -54,7 +54,7 @@
 | 模组依赖                                                                                | 版本要求     |
 | --------------------------------------------------------------------------------------- | ------------ |
 | Degrees of Lewdity                                                                      | `>=0.5.14.0` |
-| [秋枫白桦框架](https://github.com/MaplebirchLeaf/SCML-DOL-maplebirchFramework/releases) | `>=5.7.5`    |
+| [秋枫白桦框架](https://github.com/MaplebirchLeaf/SCML-DOL-maplebirchFramework/releases) | `>=5.7.9`    |
 | [BeautySelectorAddon](https://github.com/Lyoko-Jeremie/DoL_BeautySelectorAddonMod)      | `>=2.0.0`    |
 | [ModdedClothesAddon](https://github.com/Lyoko-Jeremie/DoL_ModdedClothesAddon)           | `^1.1.0`     |
 | [ReplacePatcher](https://github.com/Lyoko-Jeremie/Degrees-of-Lewdity_Mod_ReplacePatch)  | `>=1.0.0`    |

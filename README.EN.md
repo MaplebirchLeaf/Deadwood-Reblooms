@@ -54,7 +54,7 @@ Modules can be enabled individually in the game. Some activities use more than o
 | Dependency                                                                                      | Version      |
 | ----------------------------------------------------------------------------------------------- | ------------ |
 | Degrees of Lewdity                                                                              | `>=0.5.14.0` |
-| [Maplebirch Framework](https://github.com/MaplebirchLeaf/SCML-DOL-maplebirchFramework/releases) | `>=5.7.5`    |
+| [Maplebirch Framework](https://github.com/MaplebirchLeaf/SCML-DOL-maplebirchFramework/releases) | `>=5.7.9`    |
 | [BeautySelectorAddon](https://github.com/Lyoko-Jeremie/DoL_BeautySelectorAddonMod)              | `>=2.0.0`    |
 | [ModdedClothesAddon](https://github.com/Lyoko-Jeremie/DoL_ModdedClothesAddon)                   | `^1.1.0`     |
 | [ReplacePatcher](https://github.com/Lyoko-Jeremie/Degrees-of-Lewdity_Mod_ReplacePatch)          | `>=1.0.0`    |

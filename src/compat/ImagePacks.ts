@@ -1,8 +1,3 @@
-type PortraitStep = {
-  name: string;
-  render(image: HTMLCanvasElement, layer: { image: HTMLCanvasElement; npcRoot?: string }, context: unknown): HTMLCanvasElement;
-};
-
 /** BSA 先匹配的图片优先。只移动已启用的兼容包，保留其他图包的相对顺序。 */
 export default class ImagePacks {
   public static readonly base = 'Deadwood-Reblooms-Images';
@@ -12,7 +7,6 @@ export default class ImagePacks {
   ];
 
   public static register(core: typeof maplebirch): void {
-    core.once(':storyready', () => ImagePacks.portraits());
     const selector = window.addonBeautySelectorAddon;
     if (!selector) return;
     const registered = selector.getTypeOrder();
@@ -31,26 +25,6 @@ export default class ImagePacks {
       if (!active || !ImagePacks.prioritize(active)) return save(types);
       selector.typeOrderUsed = active;
       return save(active.map(pack => pack.type));
-    };
-  }
-
-  private static portraits(): void {
-    const step: PortraitStep | undefined = Renderer.RenderingPipeline.find((entry: PortraitStep) => entry.name === 'npc-portrait');
-    if (!step) return;
-    // 框架已套用侧栏遮罩。跨域图层不能再读像素细裁特写，保留原遮罩和镜像。
-    const render = step.render.bind(step);
-    const blocked = new WeakSet<HTMLCanvasElement>();
-    step.render = (image, layer, context) => {
-      if (!blocked.has(layer.image)) {
-        try {
-          return render(image, layer, context);
-        } catch (error) {
-          if (!(error instanceof DOMException && error.name === 'SecurityError')) throw error;
-          image.getContext('2d')!.restore();
-          blocked.add(layer.image);
-        }
-      }
-      return render(image, { ...layer, npcRoot: undefined }, context);
     };
   }
 
