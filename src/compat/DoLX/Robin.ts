@@ -115,6 +115,19 @@ export default class Robin {
     locationPassage['Bath Molestation Finish'] = locationPassage['Bath Molestation Finish'].map(rule =>
       rule.to?.includes('bailey_defeated') ? { ...rule, srcmatch: /<<npc Bailey>><<person1>>\s*<<if \$bailey\.syndrome\.active>>[\s\S]*?<<trauma 6>>\s*<<\/if>>/ } : rule
     );
+    // 离院后不再触发门厅的赴约、节日和偶遇。保留大厅原有的家庭事件。
+    const present = '!$Romance.robin.bailey_defeated';
+    core.tool.inject({
+      locationPassage: {
+        Orphanage: [
+          { srcmatch: /<<if \$bailey\.mod\.dates\.pcStoodUp[\s\S]*?(?=<<effects>>)/, to: `<<if ${present}>>$&<</if>>`, expected: 1 },
+          { src: '<<baileyDateWaiting>><<baileyHalloweenWaiting>><<baileyTF>><<baileyOrphanGossip>>', to: `<<if ${present}>>$&<</if>>`, expected: 1 },
+          { src: 'and $bailey.mod.christmas.wrapped', to: `and ${present} $&`, expected: 1 },
+          { src: '<<elseif $babyIntros and $babyIntros.Bailey', to: `<<elseif ${present} and $babyIntros and $babyIntros.Bailey`, expected: 1 }
+        ],
+        Garden: [{ src: '!$weekly.bailey.mod.lotusGarden', applybefore: present + ' and ', expected: 1 }]
+      }
+    });
     for (const rule of locationPassage.Orphanage ?? []) {
       if (rule.srcmatchgroup?.source.includes('bailey\\.reunionToPlay') && rule.applyafter?.includes('bailey_defeated')) rule.expected = 3;
     }

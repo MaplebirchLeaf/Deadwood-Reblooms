@@ -44,6 +44,15 @@ export default class Rent {
         },
         widgetPassage: {
           'Poppy Widgets': [{ src: '!!(_rentOverdue and _notYetToday and _rentDue gt 0)', to: '!!(_rentOverdue and _notYetToday and _rentDue gt 0 and isRentDue())', expected: 1 }],
+          'Bailey Office Options Widget': [{ src: '$bailey.rent.daysUntilDue lte 0 and $bailey.mod.office.seducedThisCycle', to: 'isRentDue() and $bailey.mod.office.seducedThisCycle', expected: 1 }],
+          'Widgets Dance Audience': [{ srcmatchgroup: /\$bailey\.rent\.daysUntilDue lte 0/g, to: 'isRentDue()', expected: 2 }],
+          'Widgets Fishing': [
+            {
+              src: '$bailey.rent.daysUntilDue lte 0 and $money lt $bailey.rent.amount + ($bailey.rent.extraForChildren ?? 0) + $bailey.mod.brat.tax',
+              to: 'isRentDue() and setup.inflation.rentPayable() lt maplebirch.get("DeadwoodReblooms").rent.bill.balance',
+              expected: 1
+            }
+          ],
           'Widgets Events Street': [{ src: '$bailey.rent.daysUntilDue lte 0 and !$weekly.bailey.mod.street', to: 'isRentDue() and !$weekly.bailey.mod.street', expected: 1 }],
           'Robin Independent Widgets': [
             { srcmatchgroup: /<<if \$bailey\.rent\.daysUntilDue lte 0>>/g, to: '<<if isRentDue()>>', expected: 2 },
@@ -83,10 +92,14 @@ export default class Rent {
         }
       });
     }
-    core.tool.macro.after('baileyOfferSettleRent', () => {
-      if (!T.offerRentPaid) return;
-      V.bailey.rent.daysUntilDue = 7;
-      if (core.get('LifeSimulation')) V.LifeSimulation.bailey_rent_debt = 0;
+    core.tool.macro.wrap('baileyOfferSettleRent', next => {
+      if (lease.pcFree || V.bailey.rent.daysUntilDue > 0 || setup.inflation.rentPayable() < Rent.bill().balance) return;
+      const result = next();
+      if (T.offerRentPaid) {
+        V.bailey.rent.daysUntilDue = 7;
+        if (core.get('LifeSimulation')) V.LifeSimulation.bailey_rent_debt = 0;
+      }
+      return result;
     });
     core.tool.defineS('deadwood-reblooms-rent-quote', () => {
       const bill = Rent.bill();
