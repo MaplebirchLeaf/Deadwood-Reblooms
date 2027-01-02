@@ -24,17 +24,14 @@ export default class Courtship {
 
   public constructor(private readonly core: typeof maplebirch) {}
 
-  public register(): void {
-    this.charlie.register(this.core);
-    this.mason.register(this.core);
-    this.remy.register(this.core);
-    this.wren.register(this.core);
+  public preInit(): void {
+    for (const partner of [this.charlie, this.mason, this.remy, this.wren]) partner.preInit(this.core);
     for (const name of Object.keys(venues) as Partner[]) {
       this.core.npc.add(
         { nam: name },
         { loveInterest: true, romance: [() => C.npc[name].state === 'active' && (name !== 'Remy' || (V.remy.lastMetAt !== 'undergroundFarm' && !this.remy.returning)) && this.together(name)] }
       );
-      this.core.tool.addTo('BeforeLinkZone', { passage: venues[name], widget: "deadwood-reblooms-company '" + name + "'" });
+      this.core.tool.addTo('BeforeLinkZone', { passage: venues[name], widget: "deadwood-reblooms-courtship-options '" + name + "'" });
     }
   }
 

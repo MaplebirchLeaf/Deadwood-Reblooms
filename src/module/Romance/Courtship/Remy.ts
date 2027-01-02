@@ -7,7 +7,7 @@ type Terms = 'lessons' | 'public' | 'open';
 const suspicion = { name: 10, rate: 35, horse: 0, gate: 0, ride: 0, groom: 0, snoop: 30, help: -15, lead: -15, tack: -15 };
 
 export default class Remy {
-  public register(core: typeof maplebirch): void {
+  public preInit(core: typeof maplebirch): void {
     core.npc.add({ nam: 'Remy' }, { important: () => C.npc.Remy.suspicion > 0 || !!core.get('Romance')?.courtship.familiar('Remy') });
     core.npc.addStats({
       suspicion: {

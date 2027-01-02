@@ -2,7 +2,7 @@ const distance = 'deadwood-reblooms:distance';
 const duet = 'deadwood-reblooms:duet';
 
 export default class Charlie {
-  public register(core: typeof maplebirch): void {
+  public preInit(core: typeof maplebirch): void {
     core.npc.add({ nam: 'Charlie' }, { important: () => C.npc.Charlie.rapport >= 20 || !!core.get('Romance')?.courtship.together('Charlie') });
     core.npc.addStats({
       rapport: {

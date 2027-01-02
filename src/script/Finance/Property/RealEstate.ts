@@ -19,7 +19,7 @@ export default function RealEstate(maplebirch: typeof window.maplebirch): void {
   const mirrors = maplebirch.get('Breakthroughs')?.mirrors;
   for (const property of realEstate.properties) {
     const { id, name, mirror_label } = property;
-    mirrors?.register('property_' + id, {
+    mirrors?.add('property_' + id, {
       name: [name.EN, name.CN],
       link: [mirror_label.EN, mirror_label.CN],
       exit: 'Deadwood Reblooms Property Mirror ' + id,

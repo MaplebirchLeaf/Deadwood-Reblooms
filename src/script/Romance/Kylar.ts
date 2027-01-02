@@ -1,5 +1,5 @@
 export default function Kylar(maplebirch: typeof window.maplebirch): void {
-  maplebirch.get('Breakthroughs')?.mirrors.register('kylar', {
+  maplebirch.get('Breakthroughs')?.mirrors.add('kylar', {
     name: ["Kylar's mirror", '凯拉尔的镜子'],
     link: ["Climb through Kylar's mirror", '从凯拉尔的镜子爬出去'],
     exit: 'Deadwood Reblooms Deviancy Mirror Kylar',

@@ -14,7 +14,7 @@ export default class Mirrors {
 
   public constructor(private readonly breakthroughs: Breakthroughs) {}
 
-  public register(id: string, mirror: Mirror): void {
+  public add(id: string, mirror: Mirror): void {
     this.entries.set(id, mirror);
     const { source } = mirror;
     if (!source) return;

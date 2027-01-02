@@ -28,7 +28,7 @@ class Romance implements Module {
   }
   public preInit(): void {
     bindState(this.core, 'Romance', this.defaults.state);
-    this.courtship.register();
+    this.courtship.preInit();
     this.sydney.preInit();
     this.robin.preInit();
     const settle = () => this.robin.settle();

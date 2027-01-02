@@ -1,11 +1,11 @@
 const pool = 'deadwood-reblooms:pool';
 
 export default class Mason {
-  public register(core: typeof maplebirch): void {
+  public preInit(core: typeof maplebirch): void {
     core.npc.add({ nam: 'Mason' }, { important: () => !!this.reserved || !!core.get('Romance')?.courtship.together('Mason') });
     core.tool.addTo(
       'BeforeLinkZone',
-      { passage: 'Lake Depths Ice', widget: "deadwood-reblooms-company 'Mason'" },
+      { passage: 'Lake Depths Ice', widget: "deadwood-reblooms-courtship-options 'Mason'" },
       { passage: 'Swimming Lesson Socialise', widget: 'deadwood-reblooms-mason-pool' },
       { passage: 'Mason Walk', widget: 'deadwood-reblooms-mason-spring' }
     );

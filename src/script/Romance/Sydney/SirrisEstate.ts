@@ -1,7 +1,7 @@
 import { base, outdoors } from '@/script/DeadwoodReblooms/Locations';
 
 export default function (maplebirch: typeof window.maplebirch): void {
-  maplebirch.get('Breakthroughs')?.mirrors.register('sirris', {
+  maplebirch.get('Breakthroughs')?.mirrors.add('sirris', {
     name: ["Sydney's mirror", '悉尼的镜子'],
     link: ["Climb through Sydney's mirror", '从悉尼的镜子爬出去'],
     exit: 'Deadwood Reblooms Deviancy Mirror Sirris',

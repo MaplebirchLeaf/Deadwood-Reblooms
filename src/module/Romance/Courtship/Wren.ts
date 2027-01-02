@@ -3,8 +3,8 @@ const fare = 'deadwood-reblooms:carriage';
 const stakes = { cover: 15, show: -10, wait: 5, quiet: 20, sell: -25, signal: 5, deal: 5, confide: 0, leave: 0 };
 
 export default class Wren {
-  public register(core: typeof maplebirch): void {
-    core.tool.addTo('BeforeLinkZone', { passage: 'Smuggler Pub Wren', widget: "deadwood-reblooms-company 'Wren'" });
+  public preInit(core: typeof maplebirch): void {
+    core.tool.addTo('BeforeLinkZone', { passage: 'Smuggler Pub Wren', widget: "deadwood-reblooms-courtship-options 'Wren'" });
     core.tool.macro.before('smuggler_pub_wren', () => {
       if (V.replayScene || V.statFreeze || V.frozenValues) return;
       if (/^Smuggler Pub Wren Chat (Stand|Understand|Silent)$/.test(V.passage)) core.npc.memory('Wren').add(cargo);
