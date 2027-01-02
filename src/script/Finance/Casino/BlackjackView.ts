@@ -6,19 +6,17 @@ type Seat = 'player' | 'dealer' | 'partner';
 
 /** Twee 负责提示与选项，这里只处理牌面、动画和防止重复操作。 */
 export default class BlackjackView {
-  public readonly root = document.createElement('div');
-  private readonly controls = document.createElement('div');
+  public readonly root: HTMLElement;
   private readonly loads: Promise<unknown>[] = [];
   private readonly animated: { image: HTMLImageElement; delay: number; reveal: boolean }[] = [];
 
   public constructor(
     private readonly core: typeof maplebirch,
-    private readonly game: Blackjack,
-    private readonly cashTable?: { context: string; action: (action: string, value: string) => boolean }
+    private readonly game: Blackjack
   ) {
-    this.root.id = 'deadwood-reblooms-blackjack';
-    const table = document.createElement('div');
-    table.className = 'deadwood-reblooms-blackjack-table';
+    this.root = core.SugarCube.Wikifier.wikifyEval('<<deadwood-reblooms-blackjack-layout>>').getElementById('deadwood-reblooms-blackjack')!;
+    const table = this.root.querySelector('.deadwood-reblooms-blackjack-table')!;
+    const controls = this.root.querySelector<HTMLElement>('.deadwood-reblooms-blackjack-controls')!;
     const state = game.state;
     const animation = game.animation;
     game.animation = null;
@@ -26,21 +24,12 @@ export default class BlackjackView {
     table.append(this.hand('dealer', opponent, state.dealer, state.phase === 'player' && !(state.venue === 'casino' && state.trick.peeked === 1), animation));
     if (state.partner) table.append(this.hand('partner', core.auto(state.partner), state.partner_cards, state.phase === 'player', animation));
     table.append(this.hand('player', lanSwitch('Your hand', '你的牌'), state.player, false, animation));
-    const context = cashTable ? ` '${cashTable.context}'` : '';
-    this.root.append(table, this.core.SugarCube.Wikifier.wikifyEval(`<<deadwood-reblooms-blackjack-status${context}>>`));
-    this.controls.className = 'deadwood-reblooms-blackjack-controls';
-    this.controls.append(this.core.SugarCube.Wikifier.wikifyEval(`<<deadwood-reblooms-blackjack-controls${context}>>`));
-    this.root.append(this.controls);
-    for (const button of this.controls.querySelectorAll<HTMLButtonElement>('button[data-action]')) {
+    for (const button of controls.querySelectorAll<HTMLButtonElement>('button[data-action]')) {
       button.disabled = button.dataset.disabled === 'true';
       button.addEventListener('click', () => {
-        if (button.disabled || this.controls.inert) return;
-        this.controls.inert = true;
+        if (button.disabled || controls.inert) return;
+        controls.inert = true;
         const action = button.dataset.action!;
-        if (this.cashTable) {
-          if (!this.cashTable.action(action, button.dataset.value ?? '')) this.controls.inert = false;
-          return;
-        }
         const macro = ['start', 'hit', 'stand'].includes(action) ? 'deadwood-reblooms-blackjack-action' : 'deadwood-reblooms-blackjack-choice';
         this.core.SugarCube.Wikifier.wikifyEval(`<<${macro} '${action}' ${JSON.stringify(button.dataset.value ?? '')}>>`);
         if (this.core.passage.title === blackjackPassage) {
@@ -54,7 +43,7 @@ export default class BlackjackView {
       });
     }
     void cardReady(
-      this.controls,
+      controls,
       this.loads,
       animation
         ? () =>
