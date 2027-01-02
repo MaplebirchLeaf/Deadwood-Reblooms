@@ -3,6 +3,8 @@
 **修复与兼容**
 
 - 修复与独立版 RBE 同用时贝利办公室报错、浴室呼救剧情缺失的问题。办公室和浴室沿用 RBE 的关系条件。
+- 修复独立版 RBE 在 Thalia 中的跨日结算。和贝利的晚餐、通宵约会不再与万圣节晚宴撞期。赶走贝利后，孤儿院的预约取消，不计爽约。
+- 赶走贝利后，独占约定和周末拜访照旧。要解除约定，晚上去贝利的公寓。修复凌晨拜访算错周次，以及扩展恋人栏绕过独占的问题。
 - 修复 RBE 合租和吊坠盒照片的冲突。自己交租或由罗宾代付时都会计入贝利的加收款。
 - 在 DoLX 中，赶走贝利后可以从空办公室返回大厅，贝利也不会再等在门口。交租时若押金和可用余额合计不足，不会提前扣款。
 - 晋升司祭后仍能在神殿宿舍使用自己的床铺。
@@ -10,11 +12,13 @@
 - DoLX 钓到的沙丁鱼也能用来向邮轮厨师学做沙丁鱼吐司，或在厨房替代枯木逢春的沙丁鱼。
 - 游戏内指南补充了韭葱种子的获取方式，写明了艾弗里大厦落成晚宴的赴约地点。
 
-请一并更新主包和秋枫白桦框架（5.7.9 或更高版本）。桌宠和 NPC 立绘的修复已移至框架。
+已安装先前的 4.0.2 也请重新下载主包。框架需要 5.7.9 或更高版本。桌宠和 NPC 立绘的修复已移至框架。
 
 **Fixes and compatibility**
 
 - Fixed errors in Bailey’s office and a missing bathroom rescue scene with standalone RBE. Both scenes still use RBE’s relationship requirements.
+- Fixed the daily reset for standalone RBE in Thalia. Dinner and overnight dates with Bailey no longer clash with the Halloween gala. Evicting Bailey cancels pending orphanage appointments without counting them as missed dates.
+- If you agreed to be exclusive with Bailey, the deal and weekend visits still stand after eviction. Visit Bailey’s flat at night to end the deal. Early morning visits now count towards the correct weekend, and the extra love interest slots respect the agreement.
 - Fixed RBE conflicts with joint rent and the love locket. Bailey’s surcharges are included whether you or Robin pay the rent.
 - In DoLX, you can return to the main hall from the empty office after evicting Bailey. Bailey no longer waits for you at the door. No money is taken if your deposit and available funds fall short of the rent.
 - You can use your bunk in the temple quarters after being ordained.
@@ -22,7 +26,7 @@
 - You can now show a DoLX sardine to the cook on your liner to learn how to make sardines on toast. The kitchen accepts either kind of sardine.
 - The in-game guide now explains where to find leek seeds and where to meet Avery for the opening of the skyscraper.
 
-Update the main pack and Maplebirch Framework (5.7.9 or later) together. The framework now handles the fixes for pets and NPC portraits.
+If you already installed 4.0.2, download the main pack again. Maplebirch Framework 5.7.9 or later is required. The framework now handles the fixes for pets and NPC portraits.
 
 ##### (v.4.0.1更新日志):
 
