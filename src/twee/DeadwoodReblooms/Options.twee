@@ -4,6 +4,26 @@
   <span class="tooltip-anchor linkBlue" tooltip-style="teal" @tooltip="_args.length === 1 ? maplebirch.t(_args[0]) : lanSwitch(_args[0], _args[1])">(?)</span>
 <</widget>>
 
+<<widget 'deadwood-reblooms-desktop-menu'>>
+  <<if $options.maplebirch.modhint is 'desktop'>>
+    <<lanButton 'Deadwood Reblooms' 'upper'>><<run maplebirch.get("DeadwoodReblooms").open()>><</lanButton>>
+  <</if>>
+<</widget>>
+
+<<widget 'deadwood-reblooms-mobile-menu'>>
+  <<if $options.maplebirch.modhint is 'mobile' and $options.sidebarStats isnot 'disabled'>>
+    <button type='button' class='saveMenuButton deadwood-reblooms-mobile' @aria-label='maplebirch.t("Deadwood Reblooms")' onclick='maplebirch.get("DeadwoodReblooms").open()'></button>
+  <</if>>
+  <<if $options.maplebirch.mobile_history and Config.history.controls>>
+    <<set $_back to document.getElementById('history-backward')>>
+    <<if $_back?.disabled>>
+      <button type='button' id='deadwood-reblooms-mobile-history' class='stat' disabled aria-disabled='true'><span class='fa' aria-hidden='true'>&#xe825;</span></button>
+    <<elseif $_back>>
+      <button type='button' id='deadwood-reblooms-mobile-history' class='stat' onclick="document.getElementById('history-backward')?.click()"><span class='fa' aria-hidden='true'>&#xe825;</span></button>
+    <</if>>
+  <</if>>
+<</widget>>
+
 <!-- 模组设置 -->
 <<widget 'deadwood-reblooms-options'>>
   <details open>
@@ -38,12 +58,25 @@
   <<if $DeadwoodReblooms.active_tab is 'Content'>>
     <<= setup.maplebirch.content.play>>
   <<else>>
-    <span id='deadwood-reblooms-search' class='d-flex'>
+    <div class='deadwood-reblooms-guide-header'>
+      <strong class='gold'><<lanSwitch 'Module settings' '模块设置'>></strong>
+      <span id='deadwood-reblooms-clean'>
+        <<lanLink ['Clear mod data', '清除模组数据'] 'class:orange'>>
+          <<replace '#deadwood-reblooms-clean'>>
+            <<lanLink ['Confirm removal', '确认清除'] 'class:red'>>
+              <<run maplebirch.get('DeadwoodReblooms').clean()>>
+              <<overlayReplace 'saves'>>
+            <</lanLink>>
+          <</replace>>
+        <</lanLink>>
+      </span>
+    </div>
+    <div id='deadwood-reblooms-search'>
       <<textbox '_hint_textbox' ''>>
       <<lanButton 'search' 'title'>><<run maplebirch.get("DeadwoodReblooms").guide.search(_hint_textbox)>><</lanButton>>
       <<lanButton 'clear' 'title'>><<run maplebirch.get("DeadwoodReblooms").guide.clear()>><</lanButton>>
-    </span>
-    <div id='deadwood-reblooms-content'><<= setup.maplebirch.hint.play>></div>
+    </div>
+    <div id='deadwood-reblooms-content' class='no-numberify'><<= setup.maplebirch.hint.play>></div>
   <</if>>
 <</widget>>
 

@@ -14,23 +14,8 @@ export default function (maplebirch: MaplebirchCore): void {
   maplebirch.tool.addTo('Options', 'deadwood-reblooms-options');
   maplebirch.tool.addTo('Cheats', 'deadwood-reblooms-cheat');
   maplebirch.tool.addTo('Statistics', 'deadwood-reblooms-statistics');
-  maplebirch.tool.addTo('MenuBig', () =>
-    V.options.maplebirch.modhint === 'desktop' ? "<<lanButton 'Deadwood Reblooms' 'upper'>><<run maplebirch.get(\"DeadwoodReblooms\").open()>><</lanButton>>" : ''
-  );
-  maplebirch.tool.addTo(
-    'HintMobile',
-    () =>
-      V.options.maplebirch.modhint === 'mobile' && V.options.sidebarStats !== 'disabled'
-        ? `<button type="button" class="saveMenuButton w-100 p-0 deadwood-reblooms-mobile" @aria-label='maplebirch.t("Deadwood Reblooms")' onclick='maplebirch.get("DeadwoodReblooms").open()'></button>`
-        : '',
-    () => {
-      if (!V.options.maplebirch.mobile_history || !maplebirch.SugarCube.Config.history.controls) return '';
-      const backward = document.getElementById('history-backward') as HTMLButtonElement | null;
-      if (!backward) return '';
-      return `<button id="deadwood-reblooms-mobile-history" type="button" class="stat w-100 deadwood-reblooms-mobile-history"
-        ${backward.disabled ? 'disabled aria-disabled="true"' : ''} onclick="document.getElementById('history-backward')?.click()"><span class="fa" aria-hidden="true">&#xe825;</span></button>`;
-    }
-  );
+  maplebirch.tool.addTo('MenuBig', 'deadwood-reblooms-desktop-menu');
+  maplebirch.tool.addTo('HintMobile', 'deadwood-reblooms-mobile-menu');
   if (maplebirch.get('Finance') || maplebirch.get('Transport')) {
     // 原版用 $passage 作菜谱标题和烹饪后的返回地址。这里只改标题。
     maplebirch.tool.macro.after(
@@ -82,7 +67,7 @@ export default function (maplebirch: MaplebirchCore): void {
         if (!source) continue;
         label.dataset.deadwoodRebloomsStat = statKey;
         const meter = source.cloneNode(true) as HTMLElement;
-        meter.className = 'meter position-absolute deadwood-reblooms-mobile-status-bar';
+        meter.className = 'meter deadwood-reblooms-mobile-status-bar';
         meter.removeAttribute('id');
         for (const child of meter.querySelectorAll('[id]')) child.removeAttribute('id');
         meter.setAttribute('role', 'meter');

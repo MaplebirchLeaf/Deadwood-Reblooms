@@ -1,0 +1,27 @@
+<!-- 枯木逢春指南目录，由框架载入。 -->
+<<set $_groups to maplebirch.get('DeadwoodReblooms').guide.groups>>
+<div id='deadwood-reblooms-guide-empty' class='gold' role='alert' hidden><<lanSwitch 'deadwood-reblooms:search.noResults'>></div>
+<div data-guide-text='Index'></div>
+<p id='deadwood-reblooms-guide-status' role='status' hidden></p>
+<nav id='deadwood-reblooms-guide-nav' @aria-label="lanSwitch('Guide contents', '指南目录')">
+  <<for $_group range $_groups>>
+    <section>
+      <h2 class='gold'><<- $_group.title>></h2>
+      <ul class='d-grid grid-auto-3'>
+        <<for $_entry range $_group.entries>>
+          <li>
+            <a @href="'#' + $_entry.id"><<- $_entry.label>></a>
+            <input type='checkbox' @data-guide-module='$_entry.name' @aria-label='$_entry.label' disabled>
+          </li>
+        <</for>>
+      </ul>
+    </section>
+  <</for>>
+</nav>
+<<for $_entry range $_groups.flatMap(group => group.entries)>>
+  <article @id='$_entry.id' tabindex='-1'>
+    <h2 class='gold'><<- $_entry.label>></h2>
+    <div @data-guide-text='$_entry.name'></div>
+  </article>
+<</for>>
+<<done>><<run maplebirch.get('DeadwoodReblooms').guide.mount()>><</done>>

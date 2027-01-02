@@ -2,13 +2,14 @@
 
 const hints = import.meta.glob<string>('../../assets/Hint/*/*.md', { eager: true, import: 'default' });
 
-const groups = [
-  ['School and relationships', '校园与相处', ['Romance', 'MoreLoveInterestsAndNPCAvatars', 'LifeSimulation']],
-  ['Work and property', '生计与家业', ['Finance', 'StreetLife', 'Countryside']],
-  ['Travel and exploration', '出行与探索', ['Equipment', 'Transport', 'BirdTower', 'Temple']],
-  ['Transformations and the sky', '转化与天象', ['MoreTransformations', 'NPCTransformations', 'CelestialAnomalies']],
-  ['Health and combat', '身体与战斗', ['Resolve', 'Breakthroughs', 'LongerCombat']],
-  ['Portraits and cheats', '立绘与作弊', ['NPCSidebarPortrait', 'UnLockCheatAndCombatStatusDisplay', 'IncantationCheatCollection']]
+const chapters = [
+  ['Relationships and social life', '恋人与社交', ['Romance', 'MoreLoveInterestsAndNPCAvatars', 'NPCSidebarPortrait']],
+  ['Daily life and business', '日常与经营', ['LifeSimulation', 'Countryside', 'Finance']],
+  ['Streets and travel', '街头与出行', ['StreetLife', 'Transport', 'Equipment']],
+  ['Places and skies', '地点与天象', ['Temple', 'BirdTower', 'CelestialAnomalies']],
+  ['Transformations and growth', '转化与成长', ['MoreTransformations', 'NPCTransformations', 'Breakthroughs']],
+  ['Survival and combat', '生存与战斗', ['Resolve', 'LongerCombat']],
+  ['Cheats', '作弊工具', ['UnLockCheatAndCombatStatusDisplay', 'IncantationCheatCollection']]
 ] as const;
 
 export default class Guide {
@@ -25,94 +26,72 @@ export default class Guide {
     return document.getElementById('deadwood-reblooms-content')!;
   }
 
-  public render(): HTMLElement {
-    const root = document.createElement('div');
-    root.className = 'deadwood-reblooms-guide no-numberify';
-    const folder = '../../assets/Hint/' + lanSwitch('EN', 'CN') + '/';
-    const gui = this.core.services.gui;
-    const modules = [...gui.enabledModules, ...gui.disabledModules];
-    const switches = new Map<string, HTMLInputElement>();
-    const status = document.createElement('p');
-    status.setAttribute('role', 'status');
-    root.innerHTML = this.core.marked.parse(hints[folder + 'Index.md'], { async: false });
-    const nav = document.createElement('nav');
-    nav.className = 'deadwood-reblooms-guide-contents';
-    nav.setAttribute('aria-label', lanSwitch('Guide contents', '指南目录'));
-    root.append(status, nav);
+  private get folder(): string {
+    return '../../assets/Hint/' + lanSwitch('EN', 'CN') + '/';
+  }
 
-    const refresh = () => {
+  public get groups() {
+    const { enabledModules, disabledModules } = this.core.services.gui;
+    const modules = new Map([...enabledModules, ...disabledModules].map(module => [module.name, module]));
+    return chapters
+      .map(([en, cn, names]) => ({
+        title: lanSwitch(en, cn),
+        entries: names.flatMap(name => {
+          const module = modules.get(name);
+          if (!module || module.protected || (module.type === 'exposed' && !module.lifecycle) || !hints[this.folder + name + '.md']) return [];
+          return [{ name, id: 'deadwood-reblooms-guide-' + name, label: lanSwitch(...this.titles.get(name)!) }];
+        })
+      }))
+      .filter(group => group.entries.length);
+  }
+
+  public mount(): void {
+    const root = this.content;
+    const nav = root?.querySelector<HTMLElement>('#deadwood-reblooms-guide-nav');
+    if (!nav) return;
+    const folder = this.folder;
+    for (const section of root.querySelectorAll<HTMLElement>('[data-guide-text]')) {
+      section.innerHTML = this.core.marked.parse(hints[folder + section.dataset.guideText + '.md'], { async: false });
+      for (const heading of section.querySelectorAll('h2[id]')) heading.removeAttribute('id');
+    }
+
+    const gui = this.core.services.gui;
+    const status = root.querySelector<HTMLElement>('#deadwood-reblooms-guide-status')!;
+    const switches = nav.querySelectorAll<HTMLInputElement>('[data-guide-module]');
+    const syncSwitches = (error?: string) => {
       const enabled = new Set(gui.enabledModules.map(module => module.name));
       const pending: string[] = [];
-      for (const [name, input] of switches) {
-        const label = lanSwitch(...this.titles.get(name)!);
+      for (const input of switches) {
+        const name = input.dataset.guideModule!;
+        const label = input.getAttribute('aria-label')!;
         input.checked = enabled.has(name);
         input.disabled = false;
         input.title = (input.checked ? lanSwitch('Disable ', '停用') : lanSwitch('Enable ', '启用')) + label;
         if (input.checked !== !!this.core.get(name)) pending.push(label);
       }
-      status.hidden = !pending.length;
-      status.textContent = pending.length ? lanSwitch('Reload required for ', '待重载：') + pending.join(lanSwitch(', ', '、')) : '';
+      status.hidden = !pending.length && !error;
+      status.textContent = error || lanSwitch('Reload required for ', '待重载：') + pending.join(lanSwitch(', ', '、'));
     };
-    for (const [en, cn, names] of groups) {
-      const group = document.createElement('section');
-      group.className = 'deadwood-reblooms-guide-group';
-      const heading = document.createElement('h2');
-      heading.className = 'deadwood-reblooms-guide-group-title gold';
-      heading.textContent = lanSwitch(en, cn);
-      const list = document.createElement('ul');
-      list.className = 'd-grid grid-auto-3';
-      group.append(heading, list);
-      for (const name of names) {
-        const source = hints[folder + name + '.md'];
-        const module = modules.find(item => item.name === name);
-        if (!source || !module || module.protected || (module.type === 'exposed' && !module.lifecycle)) continue;
-        const label = lanSwitch(...this.titles.get(name)!);
-        const item = document.createElement('li');
-        item.className = 'd-flex';
-        const chapter = document.createElement('section');
-        chapter.id = 'deadwood-reblooms-guide-' + name;
-        chapter.className = 'deadwood-reblooms-guide-chapter';
-        chapter.tabIndex = -1;
-        chapter.innerHTML = this.core.marked.parse(source, { async: false });
-        // 框架为 Markdown 标题生成的短 ID 可能与原版界面重复。
-        for (const subheading of chapter.querySelectorAll('h2')) subheading.removeAttribute('id');
-        const title = document.createElement('h2');
-        title.className = 'deadwood-reblooms-guide-chapter-title gold';
-        title.textContent = label;
-        chapter.prepend(title);
-        root.append(chapter);
-        const link = document.createElement('a');
-        link.textContent = label;
-        link.href = '#' + chapter.id;
-        link.onclick = event => {
-          event.preventDefault();
-          chapter.focus({ preventScroll: true });
-          chapter.scrollIntoView({ block: 'start' });
-        };
-        const input = document.createElement('input');
-        input.type = 'checkbox';
-        input.id = 'deadwood-reblooms-module-' + name;
-        input.dataset.guideModule = name;
-        input.setAttribute('aria-label', label);
-        switches.set(name, input);
-        input.onchange = async () => {
-          for (const checkbox of switches.values()) checkbox.disabled = true;
-          try {
-            await gui.setModuleStates({ [name]: input.checked });
-            refresh();
-          } catch {
-            refresh();
-            status.hidden = false;
-            status.textContent = lanSwitch('Could not save the setting for ', '未能保存以下模块的设置：') + label;
-          }
-        };
-        item.append(link, input);
-        list.append(item);
+    nav.onchange = async event => {
+      const input = event.target;
+      if (!(input instanceof HTMLInputElement) || !input.dataset.guideModule) return;
+      for (const checkbox of switches) checkbox.disabled = true;
+      try {
+        await gui.setModuleStates({ [input.dataset.guideModule]: input.checked });
+        syncSwitches();
+      } catch {
+        syncSwitches(lanSwitch('Could not save the setting for ', '未能保存以下模块的设置：') + input.getAttribute('aria-label'));
       }
-      if (list.childElementCount) nav.append(group);
-    }
-    refresh();
-    return root;
+    };
+    nav.onclick = event => {
+      const link = event.target;
+      if (!(link instanceof HTMLAnchorElement)) return;
+      event.preventDefault();
+      const chapter = root.querySelector<HTMLElement>(link.hash)!;
+      chapter.focus({ preventScroll: true });
+      chapter.scrollIntoView({ block: 'start' });
+    };
+    syncSwitches();
   }
 
   public search(input: string): void {
@@ -120,7 +99,7 @@ export default class Guide {
     const keyword = input.trim();
     if (!keyword) return;
     const regex = new RegExp(keyword.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi');
-    for (const block of this.content.querySelectorAll('.deadwood-reblooms-guide-chapter :is(h2, p, li, th, td):not(li *)')) {
+    for (const block of this.content.querySelectorAll('article :is(h2, p, li, th, td):not(li *)')) {
       const matches = [...block.textContent.matchAll(regex)];
       if (!matches.length) continue;
       const walker = document.createTreeWalker(block, NodeFilter.SHOW_TEXT);
@@ -148,14 +127,8 @@ export default class Guide {
       }
     }
     const result = this.content.querySelector('.deadwood-reblooms-search-result');
-    if (result) {
-      result.scrollIntoView({ block: 'center' });
-      return;
-    }
-    const noResult = document.createElement('div');
-    noResult.className = 'gold deadwood-reblooms-no-search-result';
-    noResult.textContent = this.core.t('deadwood-reblooms:search.noResults');
-    this.content.before(noResult);
+    if (result) result.scrollIntoView({ block: 'center' });
+    else this.content.querySelector<HTMLElement>('#deadwood-reblooms-guide-empty')!.hidden = false;
   }
 
   public clear(): void {
@@ -166,7 +139,7 @@ export default class Guide {
   }
 
   private clearResults(): void {
-    this.content.parentElement?.querySelector('.deadwood-reblooms-no-search-result')?.remove();
+    this.content.querySelector<HTMLElement>('#deadwood-reblooms-guide-empty')!.hidden = true;
     const results = this.content.querySelectorAll('.deadwood-reblooms-search-result');
     if (!results.length) return;
     results.forEach(element => element.replaceWith(...element.childNodes));
