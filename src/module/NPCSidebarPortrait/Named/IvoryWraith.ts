@@ -3,7 +3,7 @@ import type { Wardrobe } from '../Wardrobe';
 export default class IvoryWraith {
   public static readonly outfits = { moonRobe: 'deadwood-reblooms:ivory-robe' };
 
-  public static register(wardrobe: Wardrobe): void {
+  public static setOutfitRules(wardrobe: Wardrobe): void {
     let firstEncounter = false;
     maplebirch.on(':passageinit', () => {
       firstEncounter = maplebirch.passage.title === 'Lake Ruin Prison Intro 2' && !Memories.IvoryWraith.has('firstEncounter');

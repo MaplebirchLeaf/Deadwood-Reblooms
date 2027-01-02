@@ -28,7 +28,7 @@ export default class Alex {
     if (key === sleep) wardrobe.strip(clothes, 'under_upper');
   }
 
-  public static register(wardrobe: Wardrobe): void {
+  public static setOutfitRules(wardrobe: Wardrobe): void {
     wardrobe.wear('Alex', '*', sleep, {
       temporary: true,
       when: () => /^(Nightmare Alex|Farm (Bedroom Revenge|Alex (Bed|Birth|Hungover|Somno|Tease)))\b/.test(maplebirch.passage.title)

@@ -11,7 +11,7 @@ export default class Remy {
     npc.hair_fringe_length = male ? 0 : 200;
   }
 
-  public static register(wardrobe: Wardrobe): void {
+  public static setOutfitRules(wardrobe: Wardrobe): void {
     wardrobe.layer('Remy', 'deadwood-reblooms:remy-mask', () => ['saved', 'fallen', 'kicked'].includes(V.avery_fate));
     wardrobe.modify('Remy', clothes => {
       if (/^Farm (Work|Stage 5)\b/.test(maplebirch.passage.title)) wardrobe.strip(clothes, 'hands');

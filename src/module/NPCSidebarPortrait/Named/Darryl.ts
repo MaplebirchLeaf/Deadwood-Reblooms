@@ -11,7 +11,7 @@ export default class Darryl {
     npc.hair_fringe_length = male ? 0 : 200;
   }
 
-  public static register(wardrobe: Wardrobe): void {
+  public static setOutfitRules(wardrobe: Wardrobe): void {
     wardrobe.layer('Darryl', () => {
       const misplaced = maplebirch.passage.title === 'Strip Club Management' && (V.phase2 === 1 || V.phase2 === 2 || V.phase === 3);
       return misplaced ? 'deadwood-reblooms:darryl-glasses-up' : 'deadwood-reblooms:darryl-glasses';

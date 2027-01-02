@@ -27,7 +27,7 @@ export default class Eden {
     return /^(Eden (Bath|Spring|Sleep|Nightmare)|Nightmare Eden|Clearing Spring|Eden Valentines (Bath [23]|Relax|Wash))\b/.test(title);
   }
 
-  public static register(wardrobe: Wardrobe): void {
+  public static setOutfitRules(wardrobe: Wardrobe): void {
     wardrobe.modify('Eden', (clothes, { key }) => {
       if (key === 'naked') return;
       const title = maplebirch.passage.title;

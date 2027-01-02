@@ -29,7 +29,7 @@ import Winter from './NPCSidebarPortrait/Named/Winter';
 import Wren from './NPCSidebarPortrait/Named/Wren';
 import Zephyr from './NPCSidebarPortrait/Named/Zephyr';
 import Preview from './NPCSidebarPortrait/Preview';
-import { register, type Portrait } from './NPCSidebarPortrait/Wardrobe';
+import { setupWardrobe, type Portrait } from './NPCSidebarPortrait/Wardrobe';
 
 const named: Record<string, Portrait> = {
   Alex,
@@ -137,7 +137,7 @@ export default class NPCSidebarPortrait implements Module {
           }
         }
       });
-      for (const [name, portrait] of Object.entries(named)) register(this.core, name, portrait);
+      for (const [name, portrait] of Object.entries(named)) setupWardrobe(this.core, name, portrait);
       for (const name of ['Great Hawk', 'Black Wolf', 'Night Monster']) this.core.npc.Clothes.wardrobe.bySet(name, { naked: 'naked' });
     });
   }

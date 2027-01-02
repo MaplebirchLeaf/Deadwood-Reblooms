@@ -4,7 +4,7 @@ export default class Zephyr {
   public static readonly tucked = [false, true] as const;
   public static readonly outfits = { Zephyr: 'deadwood-reblooms:captain' };
 
-  public static register(wardrobe: Wardrobe): void {
+  public static setOutfitRules(wardrobe: Wardrobe): void {
     wardrobe.modify('Zephyr', clothes => {
       if (maplebirch.passage.title === 'Pirate Scum Deck Rape Finish' && V.enemyarousal >= V.enemyarousalmax) return;
       wardrobe.put(clothes, 'deadwood-reblooms:tricorn');

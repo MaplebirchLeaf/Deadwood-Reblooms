@@ -56,7 +56,7 @@ export default class Sydney {
     npc.hair_fringe_length = npc.gender === 'm' ? 200 : 400;
   }
 
-  public static register(wardrobe: Wardrobe): void {
+  public static setOutfitRules(wardrobe: Wardrobe): void {
     maplebirch.on(':passagerender', passage => {
       if (passage.title === 'Sydney Hairdressers Sit 2' && V.sydneyStyle) Sydney.style(C.npc.Sydney);
     });

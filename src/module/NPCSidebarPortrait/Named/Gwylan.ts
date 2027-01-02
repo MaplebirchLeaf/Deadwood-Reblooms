@@ -43,7 +43,7 @@ export default class Gwylan {
     if (key !== robe && key !== gown) wardrobe.put(clothes, 'deadwood-reblooms:gwylan-pendant');
   }
 
-  public static register(wardrobe: Wardrobe): void {
+  public static setOutfitRules(wardrobe: Wardrobe): void {
     const title = () => maplebirch.passage.title;
     const { vintageMale, vintageFemale } = Gwylan.outfits;
     temporary(wardrobe, 'Gwylan', () => /^(Chef Opening Gwylan|Gwylan Yearning)/.test(title()), vintageMale, vintageFemale);

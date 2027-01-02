@@ -7,10 +7,7 @@ import Social from './MoreLoveInterestsAndNPCAvatars/Social';
 class MoreLoveInterests {
   private partners: string[] = [];
 
-  public constructor(
-    readonly core: typeof maplebirch,
-    readonly avatars: NPCAvatars
-  ) {}
+  public constructor(readonly core: typeof maplebirch) {}
 
   public preInit(): void {
     this.core.tool.defineS('deadwood-reblooms-love-interest-message', () => this.message);
@@ -72,112 +69,50 @@ class MoreLoveInterests {
     return this.panel;
   }
 
-  private get panel(): HTMLElement {
-    const panel = document.createElement('section');
-    panel.className = 'd-grid deadwood-reblooms-love-interests';
-
-    const title = document.createElement('div');
-    title.className = 'gold bold deadwood-reblooms-love-interests-title';
-    title.textContent = this.core.t('deadwood-reblooms:loveInterests:title');
-    panel.append(title);
-
+  public get groups(): string[][] {
     const selected = this.selected;
     const candidates = setup.loveInterestNpc.filter((name: string) => window.isPossibleLoveInterest(name) && !selected.includes(name));
-    panel.append(this.group('deadwood-reblooms:loveInterests:selected', selected, true));
-    panel.append(this.group('deadwood-reblooms:loveInterests:available', candidates, false));
-
-    V.LIChanged = V.transformationParts.traits.mateForLife !== 'disabled' && this.partners.some(name => !window.isLoveInterest(name));
-    if (V.LIChanged) {
-      const warning = document.createElement('div');
-      warning.className = 'red';
-      warning.textContent = this.core.t('deadwood-reblooms:loveInterests:mateForLife');
-      panel.append(warning);
-    }
-    return panel;
+    return [selected, candidates];
   }
 
-  private group(labelKey: string, names: string[], selected: boolean): HTMLElement {
-    const group = document.createElement('div');
-    group.className = 'deadwood-reblooms-love-interests-group';
-
-    const label = document.createElement('div');
-    label.className = selected ? 'lewd' : 'green';
-    label.textContent = `${this.core.t(labelKey)} (${names.length})`;
-    group.append(label);
-
-    if (!selected && names.length === 0 && this.selected.length > 0) {
-      const complete = document.createElement('div');
-      complete.className = `gold deadwood-reblooms-love-interests-complete${V.options.textAnimsAll ? ' deadwood-reblooms-love-interests-complete-animated' : ''}`;
-      complete.textContent = this.core.t('deadwood-reblooms:loveInterests:allSelected');
-      group.append(complete);
-      return group;
-    }
-
-    const list = document.createElement('div');
-    list.className = 'd-grid deadwood-reblooms-love-interests-list';
-    list.dataset.selected = String(selected);
-
+  private get panel(): HTMLElement {
+    V.LIChanged = V.transformationParts.traits.mateForLife !== 'disabled' && this.partners.some(name => !window.isLoveInterest(name));
+    const panel = this.core.SugarCube.Wikifier.wikifyEval('<<deadwood-reblooms-love-interests>>').getElementById('deadwood-reblooms-partners')!;
+    const names = this.selected;
     const swap = (from: number, to: number) => {
       [names[from], names[to]] = [names[to], names[from]];
       this.selected = names;
-      group.closest('.deadwood-reblooms-love-interests')?.replaceWith(this.panel);
+      panel.replaceWith(this.panel);
     };
+    for (const item of panel.querySelectorAll<HTMLElement>('.deadwood-reblooms-love-interest')) {
+      const name = item.dataset.name!;
+      const index = names.indexOf(name);
+      item.querySelector<HTMLButtonElement>('.deadwood-reblooms-love-interest-main')!.onclick = () => {
+        if (index < 0) this.selected = [...this.selected, name];
+        else this.remove(name);
+        panel.replaceWith(this.panel);
+      };
+      if (index < 0) continue;
 
-    names.forEach((name, index) => {
-      const item = document.createElement('div');
-      item.className = `d-grid deadwood-reblooms-love-interest ${selected ? 'lewd' : 'green'}`;
-      item.dataset.name = name;
-
-      const main = document.createElement('button');
-      main.type = 'button';
-      main.className = 'd-grid w-100 deadwood-reblooms-love-interest-main';
-      const icon = this.avatars.avatar(name);
-      if (icon) main.append(icon);
-      const text = document.createElement('span');
-      text.textContent = this.core.auto(name);
-      main.append(text);
-      main.addEventListener('click', () => {
-        if (selected) this.remove(name);
-        else this.selected = [...this.selected, name];
-        group.closest('.deadwood-reblooms-love-interests')?.replaceWith(this.panel);
-      });
-      item.append(main);
-
-      list.append(item);
-      if (!selected) return;
-
-      item.draggable = true;
-      const controls = document.createElement('div');
-      controls.className = 'd-grid w-100 deadwood-reblooms-love-interest-controls';
-      for (const [offset, symbol] of [
-        [-1, '←'],
-        [1, '→']
-      ] as const) {
-        const move = document.createElement('button');
-        move.type = 'button';
-        move.className = 'p-0';
-        move.textContent = symbol;
-        move.disabled = index + offset < 0 || index + offset >= names.length;
-        move.addEventListener('click', () => swap(index, index + offset));
-        controls.append(move);
+      for (const button of item.querySelectorAll<HTMLButtonElement>('[data-move]')) {
+        const to = index + Number(button.dataset.move);
+        button.disabled = to < 0 || to >= names.length;
+        button.onclick = () => swap(index, to);
       }
-      item.append(controls);
-
-      item.addEventListener('dragstart', e => {
+      item.draggable = true;
+      item.ondragstart = e => {
         e.dataTransfer?.setData('text/plain', name);
         item.classList.add('deadwood-reblooms-dragging');
-      });
-      item.addEventListener('dragend', () => item.classList.remove('deadwood-reblooms-dragging'));
-      item.addEventListener('dragover', e => e.preventDefault());
-      item.addEventListener('drop', e => {
+      };
+      item.ondragend = () => item.classList.remove('deadwood-reblooms-dragging');
+      item.ondragover = e => e.preventDefault();
+      item.ondrop = e => {
         e.preventDefault();
         const from = names.indexOf(e.dataTransfer?.getData('text/plain') ?? '');
         if (from >= 0 && from !== index) swap(from, index);
-      });
-    });
-
-    group.append(list);
-    return group;
+      };
+    }
+    return panel;
   }
 }
 
@@ -186,10 +121,11 @@ class MoreLoveInterestsAndNPCAvatars implements Module {
   public readonly loveInterests: MoreLoveInterests;
 
   public constructor(readonly core: typeof maplebirch) {
-    this.loveInterests = new MoreLoveInterests(core, this.avatars);
+    this.loveInterests = new MoreLoveInterests(core);
   }
 
   public preInit(): void {
+    this.core.tool.defineS('deadwood-reblooms-avatar', (name: string) => this.avatars.avatar(name));
     this.loveInterests.preInit();
     Social.preInit(this);
   }

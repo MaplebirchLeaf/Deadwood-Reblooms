@@ -31,7 +31,7 @@ export default class Avery {
     if (title.startsWith('Avery Spa') || (['Spa Work Start', 'Spa Work'].includes(title) && V.spa.personality === 'Avery')) return 'naked';
   }
 
-  public static register(wardrobe: Wardrobe): void {
+  public static setOutfitRules(wardrobe: Wardrobe): void {
     wardrobe.wear('Avery', '*', 'deadwood-reblooms:towel', { when: () => Avery.bath === 'towel', temporary: true });
     wardrobe.wear('Avery', '*', 'naked', { when: () => Avery.bath === 'naked', temporary: true });
     wardrobe.wear('Avery', '*', 'deadwood-reblooms:avery-bathrobe', { when: () => /^Mansion Dungeon Candle (Return|Natural|Exaggerate|Resist|Sex)/.test(maplebirch.passage.title), temporary: true });

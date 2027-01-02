@@ -9,7 +9,7 @@ export default class Harper {
     }
   };
 
-  public static register(wardrobe: Wardrobe): void {
+  public static setOutfitRules(wardrobe: Wardrobe): void {
     wardrobe.modify('Harper', clothes => {
       if (maplebirch.passage.title === 'Asylum Pill Sit') wardrobe.put(clothes, 'deadwood-reblooms:harper-gas-mask');
     });

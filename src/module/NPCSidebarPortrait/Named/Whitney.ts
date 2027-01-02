@@ -38,7 +38,7 @@ export default class Whitney {
     npc.hair_fringe_length = 400;
   }
 
-  public static register(wardrobe: Wardrobe): void {
+  public static setOutfitRules(wardrobe: Wardrobe): void {
     maplebirch.tool.macro.before('halloweenwhitney', () => {
       T.whitney_halloween = true;
     });

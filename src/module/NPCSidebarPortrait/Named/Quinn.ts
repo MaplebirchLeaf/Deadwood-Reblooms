@@ -9,7 +9,7 @@ export default class Quinn {
     quinnFurCoat: 'deadwood-reblooms:quinn-fur-coat'
   };
 
-  public static register(wardrobe: Wardrobe): void {
+  public static setOutfitRules(wardrobe: Wardrobe): void {
     const party = () => maplebirch.passage.title.startsWith('Mansion Party Quinn');
     temporary(wardrobe, 'Quinn', party, 'deadwood-reblooms:swim-speedo', 'deadwood-reblooms:swim-bikini');
     wardrobe.layer('Quinn', 'deadwood-reblooms:quinn-shades', party);

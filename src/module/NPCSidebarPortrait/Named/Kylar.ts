@@ -60,7 +60,7 @@ export default class Kylar {
     npc.hair_fringe_length = 200;
   }
 
-  public static register(wardrobe: Wardrobe): void {
+  public static setOutfitRules(wardrobe: Wardrobe): void {
     englishPlay(wardrobe, 'Kylar');
     maplebirch.tool.macro.before('halloweenkylar', () => {
       T.kylar_halloween = true;

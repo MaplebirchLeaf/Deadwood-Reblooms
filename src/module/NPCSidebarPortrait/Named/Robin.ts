@@ -53,7 +53,7 @@ export default class Robin {
     npc.hair_fringe_length = male ? 0 : 600;
   }
 
-  public static register(wardrobe: Wardrobe): void {
+  public static setOutfitRules(wardrobe: Wardrobe): void {
     void Robin.puffer(wardrobe);
     const habit = () => maplebirch.get('Romance')?.robin.temple.habit;
     temporary(wardrobe, 'Robin', () => habit() === 'initiate', 'deadwood-reblooms:initiate-robe', 'deadwood-reblooms:novice-habit');

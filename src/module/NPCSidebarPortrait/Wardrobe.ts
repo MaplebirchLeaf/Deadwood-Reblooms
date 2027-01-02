@@ -13,7 +13,7 @@ export interface Portrait {
   style(npc: (typeof C.npc)[string], outfit?: string): void;
   init?(): void;
   dress?(wardrobe: Wardrobe, clothes: Clothes, key: string, gender: string, day: number): void;
-  register?(wardrobe: Wardrobe): void;
+  setOutfitRules?(wardrobe: Wardrobe): void;
 }
 
 const outdoors = new Set(['park', 'beach', 'forest', 'garden', 'hunting', 'firewood', 'woodland', 'pillory', 'moor', 'street', 'docks']);
@@ -50,11 +50,11 @@ export function temporary(wardrobe: Wardrobe, name: string, when: () => boolean,
   wardrobe.wear(name, '*', female, { when: () => C.npc[name].pronoun === 'f' && when(), temporary: true });
 }
 
-export function register(core: MaplebirchCore, name: string, portrait: Portrait): void {
+export function setupWardrobe(core: MaplebirchCore, name: string, portrait: Portrait): void {
   const { wardrobe } = core.npc.Clothes;
   const { outfits } = portrait;
   wardrobe.bySet(name, basics, outfits);
-  portrait.register?.(wardrobe);
+  portrait.setOutfitRules?.(wardrobe);
   wardrobe.base(name, (clothes, { key }) => base(wardrobe, clothes, outfits, key, C.npc[name].pronoun));
   wardrobe.wet(name, ({ location }) => (Weather.precipitation === 'rain' && !V.replayScene && C.npc[name].state === 'active' && outdoors.has(location) ? 'damp' : 'dry'));
   wardrobe.modify(name, (clothes, { key }) => dress(core, name, portrait, clothes, key, Time.days, C.npc[name].pronoun));

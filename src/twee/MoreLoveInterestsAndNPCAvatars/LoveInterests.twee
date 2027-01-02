@@ -1,0 +1,32 @@
+:: Deadwood Reblooms Love Interests Widgets [widget]
+
+<<widget 'deadwood-reblooms-love-interests'>>
+  <<set $_groups to maplebirch.get('MoreLoveInterestsAndNPCAvatars').loveInterests.groups>>
+  <section id='deadwood-reblooms-partners' class='deadwood-reblooms-love-interests'>
+    <div class='gold deadwood-reblooms-love-interests-title'><<- maplebirch.t('deadwood-reblooms:loveInterests:title')>></div>
+    <<for $_index, $_names range $_groups>>
+      <<set $_selected to $_index is 0, $_colour to $_selected ? 'lewd' : 'green'>>
+      <div class='deadwood-reblooms-love-interests-group'>
+        <div @class='$_colour'><<- maplebirch.t($_selected ? 'deadwood-reblooms:loveInterests:selected' : 'deadwood-reblooms:loveInterests:available')>> (<<= $_names.length>>)</div>
+        <<if !$_selected and !$_names.length and $_groups[0].length>>
+          <div class='gold deadwood-reblooms-love-interests-complete' @data-animated='String(!!$options.textAnimsAll)'><<- maplebirch.t('deadwood-reblooms:loveInterests:allSelected')>></div>
+        <<else>>
+          <div class='deadwood-reblooms-love-interests-list' @data-selected='String($_selected)'>
+            <<for $_name range $_names>>
+              <div @class="'deadwood-reblooms-love-interest ' + $_colour" @data-name='$_name'>
+                <button type='button' class='deadwood-reblooms-love-interest-main'><<deadwood-reblooms-avatar $_name>><span><<- maplebirch.auto($_name)>></span></button>
+                <<if $_selected>>
+                  <div class='deadwood-reblooms-love-interest-controls'>
+                    <button type='button' data-move='-1'>←</button>
+                    <button type='button' data-move='1'>→</button>
+                  </div>
+                <</if>>
+              </div>
+            <</for>>
+          </div>
+        <</if>>
+      </div>
+    <</for>>
+    <<if $LIChanged>><div class='red'><<- maplebirch.t('deadwood-reblooms:loveInterests:mateForLife')>></div><</if>>
+  </section>
+<</widget>>

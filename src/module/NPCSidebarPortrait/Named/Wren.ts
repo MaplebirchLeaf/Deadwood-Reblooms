@@ -9,7 +9,7 @@ export default class Wren {
     prisonJumpsuit: 'deadwood-reblooms:prison-jumpsuit'
   };
 
-  public static register(wardrobe: Wardrobe): void {
+  public static setOutfitRules(wardrobe: Wardrobe): void {
     wardrobe.wear('Wren', '*', Wren.outfits.prisonJumpsuit, { when: () => V.location === 'prison', temporary: true });
     const heist = () =>
       /^Wren Heist (Dance|Break|Exit|End)\b/.test(maplebirch.passage.title) || (maplebirch.passage.title === 'Deadwood Reblooms Street Service Door' && V.StreetLife?.raid?.extra === true);
