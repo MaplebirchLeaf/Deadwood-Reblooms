@@ -11,7 +11,9 @@ export default (_env: unknown, argv: { mode?: string }): Configuration => {
   const entry: Record<string, string | string[]> = {};
   for (const name of entryNames) {
     const file = path.join(rootDir, 'src', name, 'main.ts');
-    if (existsSync(file)) entry[name] = name === 'script' ? [file, path.join(rootDir, 'src/compat/script.ts')] : file;
+    if (!existsSync(file)) continue;
+    const compat = path.join(rootDir, 'src/compat', name + '.ts');
+    entry[name] = existsSync(compat) ? [file, compat] : file;
   }
   if (!entry.module) throw new Error('Required module entry is missing: src/module/main.ts');
 
