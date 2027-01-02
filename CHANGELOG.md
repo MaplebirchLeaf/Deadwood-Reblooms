@@ -2,25 +2,27 @@
 
 **修复与兼容**
 
+- 修复与独立版 RBE 同用时贝利办公室报错、浴室呼救剧情缺失的问题。办公室和浴室沿用 RBE 的关系条件。
+- 修复 RBE 合租和吊坠盒照片的冲突。自己交租或由罗宾代付时都会计入贝利的加收款。
+- 在 DoLX 中，赶走贝利后可以从空办公室返回大厅，贝利也不会再等在门口。交租时若押金和可用余额合计不足，不会提前扣款。
 - 晋升司祭后仍能在神殿宿舍使用自己的床铺。
 - 旧档含有当前未加载的食材时，日志会跳过这些条目，保留库存。森林商店也会跳过缺少对应服装资料的解锁提示。
-- 修复 DoLX 0.22.7 绘制宠物时反复弹出的 `show` 报错。
 - DoLX 钓到的沙丁鱼也能用来向邮轮厨师学做沙丁鱼吐司，或在厨房替代枯木逢春的沙丁鱼。
-- 浏览器限制跨域图片读取时，侧栏 NPC 立绘沿用基础遮罩，跳过需要读取像素的裁剪。
 - 游戏内指南补充了韭葱种子的获取方式，写明了艾弗里大厦落成晚宴的赴约地点。
 
-已安装 4.0.0 或 4.0.1 的玩家只需更新主包。
+请一并更新主包和秋枫白桦框架（5.7.9 或更高版本）。桌宠和 NPC 立绘的修复已移至框架。
 
 **Fixes and compatibility**
 
+- Fixed errors in Bailey’s office and a missing bathroom rescue scene with standalone RBE. Both scenes still use RBE’s relationship requirements.
+- Fixed RBE conflicts with joint rent and the love locket. Bailey’s surcharges are included whether you or Robin pay the rent.
+- In DoLX, you can return to the main hall from the empty office after evicting Bailey. Bailey no longer waits for you at the door. No money is taken if your deposit and available funds fall short of the rent.
 - You can use your bunk in the temple quarters after being ordained.
 - The journal skips items missing from the current food catalogue without deleting your stock. The forest shop skips unlock hints for missing clothing entries.
-- Fixed a recurring `show` error when rendering pets in DoLX 0.22.7.
 - You can now show a DoLX sardine to the cook on your liner to learn how to make sardines on toast. The kitchen accepts either kind of sardine.
-- NPC portraits keep their basic mask when the browser blocks pixel access to a cross-origin image.
 - The in-game guide now explains where to find leek seeds and where to meet Avery for the opening of the skyscraper.
 
-If you have 4.0.0 or 4.0.1 installed, you only need to update the main pack.
+Update the main pack and Maplebirch Framework (5.7.9 or later) together. The framework now handles the fixes for pets and NPC portraits.
 
 ##### (v.4.0.1更新日志):
 
