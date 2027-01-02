@@ -45,8 +45,8 @@ class CheatPanel {
     this.name = root.querySelector('#deadwood-reblooms-cheat-name')!;
     this.code = root.querySelector('#deadwood-reblooms-cheat-code')!;
     this.query = root.querySelector('[data-query]')!;
-    this.list = root.querySelector('.settingsGrid')!;
-    this.status = root.querySelector('[role=status]')!;
+    this.list = root.querySelector('#deadwood-reblooms-cheat-list')!;
+    this.status = root.querySelector('#deadwood-reblooms-cheat-status')!;
     this.save = root.querySelector('[data-save]')!;
     this.save.onclick = () => this.submit();
     root.querySelector<HTMLButtonElement>('[data-clear]')!.onclick = () => this.clear();
@@ -172,7 +172,6 @@ class CheatPanel {
     favorite.append(star);
     const name = this.link(item.name, 'strawberry', () => this.edit(this.editing === item.name ? undefined : item));
     const preview = document.createElement('code');
-    preview.className = 'p-2 my-2';
     preview.dataset.type = item.type === 'twine' ? 'Twine' : 'JS';
     preview.textContent = item.code.length > 50 ? item.code.slice(0, 50) + '...' : item.code;
     const execute = this.link(this.core.t('execute').toUpperFirst(), 'teal', () => {
