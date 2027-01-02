@@ -1,5 +1,5 @@
-import convertLifeSimulation from '@/migrations/LifeSimulation';
 import preview from './LifeSimulation/Debug';
+import bindState from './DeadwoodReblooms/State';
 import Debug from './DeadwoodReblooms/Debug';
 import type { Module } from '@scml-dol-maplebirch/types';
 import yaml from '@/assets/State/LifeSimulation.yaml';
@@ -51,10 +51,7 @@ class LifeSimulation implements Module {
   public preInit(): void {
     const { state, options } = this.defaults;
     this.core.var.options.define('LifeSimulation', options);
-    this.core.on(':variable', source => {
-      if (source === 'backComp') convertLifeSimulation();
-      this.core.utils.fill(V, { LifeSimulation: state });
-    });
+    bindState(this.core, 'LifeSimulation', state);
     this.rent.preInit(this.core);
     this.pool_party.preInit();
     this.bodyGrowth.preInit();

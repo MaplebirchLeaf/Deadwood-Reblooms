@@ -1,6 +1,6 @@
 import type { HawkChild } from '@/module/BirdTower/Growth';
 
-export default function convertBirdTower(): void {
+export function beforeFill(): void {
   for (const child of (V.childRecords ?? []) as HawkChild[]) {
     if (child.species !== 'hawk' || child.deadwood_reblooms) continue;
     const dev = child.development;

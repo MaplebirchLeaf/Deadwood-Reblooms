@@ -1,6 +1,6 @@
 import type { Module } from '@scml-dol-maplebirch/types';
+import bindState from './DeadwoodReblooms/State';
 import yaml from '@/assets/State/DeadwoodReblooms.yaml';
-import { preserveCrime } from '@/migrations/StreetLife';
 import Payment from './Finance/Banking/Payment';
 import Food from './Resolve/Food';
 import Inquiry from './StreetLife/Inquiry';
@@ -64,11 +64,10 @@ class DeadwoodReblooms implements Module {
 
   public preInit(): void {
     const defaults = this.core.yaml.load(yaml) as { state: typeof V.DeadwoodReblooms; options: Record<string, string | boolean> };
-    this.core.on(':variable', () => this.core.utils.fill(V, { DeadwoodReblooms: defaults.state }));
+    bindState(this.core, 'DeadwoodReblooms', defaults.state);
     this.core.var.options.define(defaults.options);
     Registry(this.core, this.guide.titles);
     this.core.tool.text.add('deadwood-reblooms-guide', output => output.raw(this.guide.render()));
-    this.core.tool.macro.before('backComp', preserveCrime, ':storyinit');
     // 共餐与饮品也出现在独立运行的田园、住宅和船舱中。
     this.core.tool.defineS('nourish', (key: string, portions?: number) => this.core.get('Resolve')?.eat(key, portions));
     this.core.tool.addTo('Footer', Food.restore);

@@ -1,6 +1,5 @@
-import type { MoreTransformationsState } from '@/module/MoreTransformations';
-
-export default function convertTransformations(state: MoreTransformationsState): void {
+export function afterFill(): void {
+  const state = V.MoreTransformations;
   const { treasure, harbour, shrine } = state;
   if (!('zephyrCoins' in treasure)) return;
   for (const owner of ['zephyr', 'crew', 'museum'] as const) {

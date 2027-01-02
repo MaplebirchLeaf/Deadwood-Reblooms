@@ -1,4 +1,5 @@
 import type { Module } from '@scml-dol-maplebirch/types';
+import bindState from './DeadwoodReblooms/State';
 import yaml from '@/assets/State/Equipment.yaml';
 import Carry, { type CarryState } from './Equipment/Carry';
 import Hands from './Equipment/Hands';
@@ -23,10 +24,7 @@ export default class Equipment implements Module {
   public preInit(): void {
     const defaults = this.core.yaml.load(yaml) as EquipmentState;
     this.debug.init();
-    this.core.on(':variable', () => {
-      this.core.utils.fill(V, { Equipment: defaults });
-      this.hands.refresh();
-    });
+    bindState(this.core, 'Equipment', defaults, () => this.hands.refresh());
   }
 }
 

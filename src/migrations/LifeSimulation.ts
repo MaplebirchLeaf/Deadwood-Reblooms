@@ -9,7 +9,7 @@ type OldProject = Omit<HistoryProjectState, 'available_day' | 'kylar_visit' | 'd
   draft: number;
 };
 
-export default function convertLifeSimulation(): void {
+export function beforeFill(): void {
   const life = V.LifeSimulation;
   if (!life || !('historyProject' in life)) return;
 

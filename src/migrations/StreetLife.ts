@@ -17,12 +17,7 @@ type OldStreet = {
   };
 };
 
-// 0.5.14.7 新档的罪行已分类，缺标时 backComp 会按旧数值重建，清空尚未处理的案底。
-export function preserveCrime(): void {
-  if ((V.StreetLife || V.Transport) && V.objectVersion && V.crime?.events) V.objectVersion.crime ??= 1;
-}
-
-export default function convertStreetLife(): void {
+export function beforeFill(): void {
   if (!V.StreetLife || !('stories' in V.StreetLife)) return;
   const { stories, jobs, bounties, heist, smuggler_pub, races } = V.StreetLife as unknown as OldStreet;
 

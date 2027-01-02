@@ -1,6 +1,5 @@
 import type { Module } from '@scml-dol-maplebirch/types';
 import yaml from '@/assets/State/LongerCombat.yaml';
-import convertEncounter from '@/migrations/LongerCombat';
 import Dialogue from './LongerCombat/Dialogue';
 import Fluids from './LongerCombat/Fluids';
 
@@ -90,8 +89,7 @@ export default class LongerCombat implements Module {
   public preInit(): void {
     const { tool, dynamic } = this.core;
     this.core.var.options.define('LongerCombat', this.core.yaml.load(yaml));
-    this.core.on(':variable', source => {
-      if (source === 'backComp') convertEncounter();
+    this.core.on(':variable', () => {
       this.dialogue.lastLines.clear();
       this.continuation = undefined;
     });

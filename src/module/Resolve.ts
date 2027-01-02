@@ -1,4 +1,5 @@
 import type { Module } from '@scml-dol-maplebirch/types';
+import bindState from './DeadwoodReblooms/State';
 import yaml from '@/assets/State/Resolve.yaml';
 import menu from '@/assets/Resolve/food.yaml';
 import modifiers from '@/assets/Resolve/modifiers.yaml';
@@ -41,7 +42,7 @@ export default class Resolve implements Module {
   }
 
   public preInit(): void {
-    this.core.on(':variable', () => this.core.utils.fill(V, { Resolve: this.defaults }));
+    bindState(this.core, 'Resolve', this.defaults);
   }
 
   public get frozen(): boolean {

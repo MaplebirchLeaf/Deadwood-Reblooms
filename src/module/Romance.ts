@@ -1,6 +1,6 @@
 import type { Module } from '@scml-dol-maplebirch/types';
+import bindState from './DeadwoodReblooms/State';
 import yaml from '@/assets/State/Romance.yaml';
-import convertRomance from '@/migrations/Romance';
 import Courtship from './Romance/Courtship';
 import Robin from './Romance/Robin';
 import Kylar from './Romance/Kylar';
@@ -27,10 +27,7 @@ class Romance implements Module {
     if (V.Romance && this.kylar.lostLamb.active) this.kylar.lostLamb.sync();
   }
   public preInit(): void {
-    this.core.on(':variable', source => {
-      this.core.utils.fill(V, { Romance: this.defaults.state });
-      if (source === 'backComp') convertRomance(V.Romance);
-    });
+    bindState(this.core, 'Romance', this.defaults.state);
     this.courtship.register();
     this.sydney.preInit();
     this.robin.preInit();

@@ -1,4 +1,5 @@
 import type { Module } from '@scml-dol-maplebirch/types';
+import bindState from './DeadwoodReblooms/State';
 import yaml from '@/assets/State/CelestialAnomalies.yaml';
 import SolarEclipse from './CelestialAnomalies/SolarEclipse';
 import MeteorShower from './CelestialAnomalies/MeteorShower';
@@ -55,8 +56,7 @@ export default class CelestialAnomalies implements Module {
   public preInit(): void {
     const defaults = this.core.yaml.load(yaml) as { state: typeof V.CelestialAnomalies; options: Record<string, boolean> };
     this.core.var.options.define('CelestialAnomalies', defaults.options);
-    this.core.on(':variable', source => {
-      this.core.utils.fill(V, { CelestialAnomalies: defaults.state });
+    bindState(this.core, 'CelestialAnomalies', defaults.state, source => {
       // 原版在 variablesStart2 才设置开局日期并生成天气。
       if (source !== 'gameStartOnly') this.refresh(true);
     });

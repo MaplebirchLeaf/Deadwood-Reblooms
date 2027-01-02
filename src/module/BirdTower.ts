@@ -1,5 +1,5 @@
 import type { Module } from '@scml-dol-maplebirch/types';
-import convertBirdTower from '@/migrations/BirdTower';
+import bindState from './DeadwoodReblooms/State';
 import Debug from './BirdTower/Debug';
 import Windbreak from './BirdTower/Windbreak';
 import Flock from './BirdTower/Flock';
@@ -58,10 +58,7 @@ class BirdTower extends Flock implements Module {
 
   public preInit(): void {
     const { core, defaults } = this;
-    core.on(':variable', source => {
-      if (source === 'backComp') convertBirdTower();
-      core.utils.fill(V, { BirdTower: defaults });
-    });
+    bindState(core, 'BirdTower', defaults);
     core.dynamic.State.add('gate', 'deadwood-reblooms-birdtower-return', {
       extra: { passage: ['Bird Tower'] },
       cond: () => !this.frozen,

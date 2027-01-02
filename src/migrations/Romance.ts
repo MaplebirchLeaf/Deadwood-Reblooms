@@ -1,4 +1,4 @@
-import { renameNPC, renameWardrobe } from '@/migrations/Names';
+import { renameNPC, renameWardrobe } from './Names';
 
 // 2.5.8 的四个恋人模块各自保存进度。只带入现有日常仍使用的字段。
 function restore(target: object, source: object): void {
@@ -7,7 +7,8 @@ function restore(target: object, source: object): void {
   }
 }
 
-export default function convertRomance(romance: typeof V.Romance): void {
+export function afterFill(): void {
+  const romance = V.Romance;
   const { robin, kylar, whitney, sydney } = romance;
   if (V.KylarExpansion) {
     restore(kylar, V.KylarExpansion);

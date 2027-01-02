@@ -2,7 +2,7 @@ import { renameNPC, renameWardrobe } from './Names';
 import type { FinanceState } from '@/module/Finance';
 
 // 2.5.8 的筹码和未结束的牌局属于模拟人生。在金融补全默认值之前整桌转交。
-export function moveCasino(): void {
+export function beforeFill(): void {
   const life = V.LifeSimulation;
   if (!life || !('casino' in life) || V.Finance?.casino) return;
   const casino = life.casino as FinanceState['casino'] & {
@@ -19,7 +19,8 @@ export function moveCasino(): void {
   delete life.casino;
 }
 
-export default function convertFinance(state: FinanceState): void {
+export function afterFill(): void {
+  const state = V.Finance;
   const {
     company: { shareholders, ascension, avery },
     orphanage,

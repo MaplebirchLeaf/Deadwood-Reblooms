@@ -1,5 +1,5 @@
 import type { Module } from '@scml-dol-maplebirch/types';
-import convertPartners from '@/migrations/Partners';
+import bindState from './DeadwoodReblooms/State';
 import yaml from '@/assets/State/MoreLoveInterestsAndNPCAvatars.yaml';
 import NPCAvatars from './MoreLoveInterestsAndNPCAvatars/Avatars';
 import Social from './MoreLoveInterestsAndNPCAvatars/Social';
@@ -26,10 +26,7 @@ class MoreLoveInterests {
       cond: () => !!V.loveInterest && !V.alternateCharacter && (this.limit < 4 || !V.MoreLoveInterestsAndNPCAvatars.accepted) && this.selected.length > this.limit
     });
     const defaults = this.core.yaml.load(yaml) as typeof V.MoreLoveInterestsAndNPCAvatars;
-    this.core.on(':variable', source => {
-      this.core.utils.fill(V, { MoreLoveInterestsAndNPCAvatars: defaults });
-      if (source === 'backComp') convertPartners();
-    });
+    bindState(this.core, 'MoreLoveInterestsAndNPCAvatars', defaults);
   }
 
   private get selected(): string[] {

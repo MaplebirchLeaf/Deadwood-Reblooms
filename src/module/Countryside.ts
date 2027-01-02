@@ -1,6 +1,6 @@
 import type { Module } from '@scml-dol-maplebirch/types';
+import bindState from './DeadwoodReblooms/State';
 import yaml from '@/assets/State/Countryside.yaml';
-import convertCountryside from '@/migrations/Countryside';
 import Gardens from './Finance/Property/Gardens';
 import Apiary, { type ApiaryGarden, type ApiaryState } from './Countryside/Apiary';
 import Berries, { type BerryState } from './Countryside/Berries';
@@ -57,11 +57,7 @@ export default class Countryside implements Module {
 
   public preInit(): void {
     const { core, defaults } = this;
-    core.on(':variable', source => {
-      if (source === 'backComp') convertCountryside();
-      core.utils.fill(V, { Countryside: defaults });
-      this.orchard.growth.expand();
-    });
+    bindState(core, 'Countryside', defaults, () => this.orchard.growth.expand());
     this.orchard.preInit();
     // 农场浆果随果园逐日采收，住宅浆果和各处菌床才在这里推进。
     const { mushrooms } = this;

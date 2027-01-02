@@ -1,4 +1,5 @@
 import type { Module } from '@scml-dol-maplebirch/types';
+import bindState from './DeadwoodReblooms/State';
 import yaml from '@/assets/State/Breakthroughs.yaml';
 import progress from '@/assets/Breakthroughs/progress.json';
 import Achievements from './Breakthroughs/Achievements';
@@ -31,7 +32,7 @@ export default class Breakthroughs implements Module {
 
   public preInit(): void {
     const defaults = this.core.yaml.load(yaml) as typeof V.Breakthroughs;
-    this.core.on(':variable', () => this.core.utils.fill(V, { Breakthroughs: defaults }));
+    bindState(this.core, 'Breakthroughs', defaults);
     Achievements(this);
     this.mirrors.preInit();
     this.core.dynamic.State.add('gate', 'deadwood-reblooms-trinity', {

@@ -1,4 +1,5 @@
 import type { Module } from '@scml-dol-maplebirch/types';
+import bindState from './DeadwoodReblooms/State';
 import yaml from '@/assets/State/Transport.yaml';
 import Payment from './Finance/Banking/Payment';
 import Garage, { type Vehicle } from './Transport/Garage';
@@ -46,9 +47,7 @@ export default class Transport implements Module {
   }
 
   public preInit(): void {
-    this.core.on(':variable', () => {
-      this.core.utils.fill(V, { Transport: this.defaults });
-    });
+    bindState(this.core, 'Transport', this.defaults);
   }
 
   public get state(): TransportState {

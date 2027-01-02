@@ -1,5 +1,5 @@
 import type { Module } from '@scml-dol-maplebirch/types';
-import convertStreetLife from '@/migrations/StreetLife';
+import bindState from './DeadwoodReblooms/State';
 import yaml from '@/assets/State/StreetLife.yaml';
 import reactions from '@/assets/StreetLife/reactions.yaml';
 import Reactions from './DeadwoodReblooms/Reactions';
@@ -55,10 +55,7 @@ export default class StreetLife implements Module {
   }
 
   public preInit(): void {
-    this.core.on(':variable', source => {
-      if (source === 'backComp') convertStreetLife();
-      this.core.utils.fill(V, { StreetLife: this.defaults });
-    });
+    bindState(this.core, 'StreetLife', this.defaults);
   }
 
   public get available(): boolean {
