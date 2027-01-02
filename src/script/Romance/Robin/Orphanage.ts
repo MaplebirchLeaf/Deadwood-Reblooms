@@ -74,10 +74,7 @@ export default function Orphanage(maplebirch: typeof window.maplebirch): void {
         },
         { src: '<<specialClothesUnlock "item" "dark pendant">>', applybefore: '<</if>>', expected: 1 }
       ],
-      "Bailey's Office": [
-        { src: '<<npc Bailey>><<person1>>', applybefore: `<<if ${gone}>><<deadwood-reblooms-orphanage-office>><<else>>`, expected: 1 },
-        { src: '<<if _options isnot 2>>', applybefore: '<</if>>', expected: 1 }
-      ],
+      "Bailey's Office": [{ src: '<<npc Bailey>><<person1>>', applybefore: `<<if ${gone}>><<endevent>><<deadwood-reblooms-orphanage-office>><<exit>><</if>>`, expected: 1 }],
       Garden: [
         { src: '!$monthly.bailey.stoodAtLotusPond', applybefore: `!${gone} and `, expected: 1 },
         {

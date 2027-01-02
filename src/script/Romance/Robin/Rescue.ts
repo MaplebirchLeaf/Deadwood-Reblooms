@@ -29,7 +29,7 @@ export default function Rescue(maplebirch: typeof window.maplebirch): void {
           expected: 1
         },
         { src: '<<clotheson>>', applybefore: '<</if>>', expected: 1 },
-        { srcmatch: /<<npc Bailey>>[\s\S]*?(?=<<endevent>>)/, to: `<<if !${gone}>>$&<</if>>`, expected: 1 }
+        { srcmatch: /<<npc Bailey>><<person1>>[^\n]*/, to: `<<if !${gone}>>$&<</if>>`, expected: 1 }
       ]
     }
   });
