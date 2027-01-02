@@ -16,6 +16,18 @@ export default class RBE {
   public static register(core: typeof maplebirch): void {
     if (!core.modUtils.getModListNameNoAlias().includes('BaileyExpansion') || core.modUtils.getPassageData('HBSC Bank Branch')) return;
     const mod = core.modUtils.getMod('BaileyExpansion')!;
+    // RBE 的 Windows 路径在 Thalia 下匹配不到日结和圣诞清理。仍由加载器执行原有规则。
+    const clock = core.host.modLoader.modSC2DataManager.getSC2DataInfoAfterPatch().scriptFileItems.getByNameWithOrWithoutPath('time.js');
+    for (const patch of mod.replacePatcher) {
+      const scripts = patch.patchInfoMap.js;
+      if (!clock || scripts.has(clock.name)) continue;
+      for (const [path, entries] of scripts) {
+        if (path.replace(/\\+/g, '/') !== clock.name) continue;
+        scripts.delete(path);
+        scripts.set(clock.name, entries);
+        break;
+      }
+    }
     const rules = core.modUtils.getAddonParamsFromModInfo(mod, 'TweeReplacer', 'TweeReplacerAddon') as Rule[] | undefined;
     if (!rules?.length) return;
     const { locationPassage, widgetPassage } = core.tool.zone;
