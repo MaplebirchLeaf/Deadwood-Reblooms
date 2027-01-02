@@ -7,8 +7,8 @@ import image, { weeds } from './Image';
 type PlantingMap = { kind: 'berries'; beds: BerryBed } | { kind: 'mushrooms'; beds: MushroomBed; site?: WoodlandSite };
 
 export default class BedView {
-  public readonly root = document.createElement('div');
-  private readonly detail = document.createElement('div');
+  public readonly root: HTMLElement;
+  private readonly detail: HTMLElement;
   private readonly plots: HTMLButtonElement[];
 
   public constructor(
@@ -17,24 +17,17 @@ export default class BedView {
   ) {
     const { kind, beds } = map;
     const mushrooms = kind === 'mushrooms';
-    const grid = document.createElement('div');
-    grid.className = 'deadwood-reblooms-orchard-grid';
-    grid.setAttribute('role', 'group');
-    grid.setAttribute('aria-label', mushrooms ? lanSwitch('Mushroom bed', '菌床') : lanSwitch('Berry beds', '浆果畦'));
-    this.root.id = kind === 'berries' && beds.garden ? `deadwood-reblooms-berry-garden-${beds.garden}` : 'deadwood-reblooms-bed-map';
-    this.root.className = 'deadwood-reblooms-bed-map';
-    this.root.classList.toggle('deadwood-reblooms-mushroom-bed', mushrooms);
-    this.detail.className = 'deadwood-reblooms-orchard-detail';
-    this.detail.setAttribute('aria-live', 'polite');
+    this.root = countryside.core.SugarCube.Wikifier.wikifyEval(`<<deadwood-reblooms-bed-layout '${kind}'>>`).getElementById('deadwood-reblooms-bed-map')!;
+    if (kind === 'berries' && beds.garden) this.root.id = `deadwood-reblooms-berry-garden-${beds.garden}`;
+    this.detail = this.root.querySelector('.deadwood-reblooms-orchard-detail')!;
     beds.advance();
-    this.plots = beds.state.plots.map((plant, index) => this.plot(plant, index));
-    grid.append(...this.plots);
-    this.root.append(grid, this.detail);
+    this.plots = beds.state.plots.map((plant, index) => this.createPlot(plant, index));
+    this.root.querySelector('.deadwood-reblooms-orchard-grid')!.append(...this.plots);
     const selected = mushrooms ? 0 : beds.state.selected;
-    this.select(this.plots[selected] ? selected : 0);
+    this.selectPlot(this.plots[selected] ? selected : 0);
   }
 
-  private plot(plant: BedPlant<string> | null, index: number): HTMLButtonElement {
+  private createPlot(plant: BedPlant<string> | null, index: number): HTMLButtonElement {
     const { kind, beds } = this.map;
     const mushrooms = kind === 'mushrooms';
     const cleared = mushrooms || beds.cleared(index);
@@ -52,35 +45,23 @@ export default class BedView {
     button.setAttribute('aria-label', [name, description, status].filter(Boolean).join(' · '));
     button.addEventListener('click', () => {
       if (button.getAttribute('aria-pressed') === 'true') return;
-      this.select(index);
+      this.selectPlot(index);
       // 图上的选中项换了一组行动链接，按原版规则重排数字快捷键。
       if (this.root.isConnected) this.countryside.core.SugarCube.Wikifier.wikifyEval('<<numberify ".passage">>');
     });
 
-    if (V.options.images === 1) {
-      if (mushrooms) button.append(image(plant?.ripe ? 'img/misc/countryside/fallen-log-ripe.png' : 'img/misc/countryside/fallen-log.png', 'deadwood-reblooms-plot-art'));
-      else if (plant?.type === 'gooseberry' || plant?.type === 'blackcurrant') {
-        const stage = plant.ripe ? 'ripe' : plant.growth_left > beds.config.crops[plant.type].regrowth_days ? 'sprout' : 'bush';
-        button.append(image(`img/misc/icon/countryside/${plant.type}-${stage}.png`));
-      } else if (plant) button.append(image(plant.type === 'strawberry' ? 'img/misc/icon/countryside/strawberry-bed.png' : 'img/misc/icon/countryside/berry-canes.png'));
-      else if (!cleared) button.append(image(weeds, 'deadwood-reblooms-plot-art'));
-      if (!mushrooms && plant?.ripe) {
-        const crop = image(`img/misc/icon/tending/${setup.foodstuff[plant.type].icon}`);
-        crop.className = 'deadwood-reblooms-orchard-fruit';
-        button.append(crop);
-      }
-    } else button.textContent = [name, description].join(' · ');
-    if (amount) {
-      const count = document.createElement('span');
-      count.className = 'deadwood-reblooms-orchard-count';
-      count.textContent = String(amount);
-      count.setAttribute('aria-hidden', 'true');
-      button.append(count);
-    }
+    if (V.options.images !== 1) return button;
+    if (mushrooms) button.append(image(plant?.ripe ? 'img/misc/countryside/fallen-log-ripe.png' : 'img/misc/countryside/fallen-log.png', 'deadwood-reblooms-plot-art', amount));
+    else if (plant?.type === 'gooseberry' || plant?.type === 'blackcurrant') {
+      const stage = plant.ripe ? 'ripe' : plant.growth_left > beds.config.crops[plant.type].regrowth_days ? 'sprout' : 'bush';
+      button.append(image(`img/misc/icon/countryside/${plant.type}-${stage}.png`));
+    } else if (plant) button.append(image(plant.type === 'strawberry' ? 'img/misc/icon/countryside/strawberry-bed.png' : 'img/misc/icon/countryside/berry-canes.png'));
+    else if (!cleared) button.append(image(weeds, 'deadwood-reblooms-plot-art'));
+    if (!mushrooms && plant?.ripe) button.append(image(`img/misc/icon/tending/${setup.foodstuff[plant.type].icon}`, 'deadwood-reblooms-orchard-fruit', amount));
     return button;
   }
 
-  private select(index: number): void {
+  private selectPlot(index: number): void {
     this.plots.forEach((plot, i) => plot.setAttribute('aria-pressed', String(i === index)));
     const { kind, beds } = this.map;
     let detail: string;

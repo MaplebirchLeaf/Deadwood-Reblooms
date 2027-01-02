@@ -2,7 +2,7 @@ import type Resolve from '@/module/Resolve';
 
 const chores = /^Farm (?:Border|Perimeter(?: Alex)?|Yard|(?:Cattle|Chickens|Dogs|Horses|Pigs) (?:Calm|In|Out|Feed(?: Alex)?|Brush|Milk (?:Hand|Machine)))$/;
 const swimming = /^(?:Sea(?: Beach| Cliffs| Docks| Rocks)?|Lake (?:Shallows|Depths|Dock|Underwater|Fishing Rock|Mason(?: Intro)?)|Rocks Dive|Beach Cave Up)$/;
-const plots = new Set(['display_plot', 'tendingTillOptions', 'deadwood-reblooms-bed-work', 'deadwood-reblooms-farm-apiary-work']);
+const plots = new Set(['display_plot', 'tendingTillOptions', 'deadwood-reblooms-garden-work', 'deadwood-reblooms-farm-apiary-work']);
 const strike = /^(?:left|right|feet)(?:hit|struggle|push)/;
 
 export default function Activity(core: typeof maplebirch, resolve: Resolve): void {

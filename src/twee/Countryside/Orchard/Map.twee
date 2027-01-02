@@ -1,0 +1,151 @@
+:: Deadwood Reblooms Orchard Map [widget]
+<<widget 'deadwood-reblooms-orchard-layout'>>
+  <div id='deadwood-reblooms-orchard'>
+    <div class='deadwood-reblooms-orchard-scene'>
+      <div class='deadwood-reblooms-orchard-grid'></div>
+      <div class='deadwood-reblooms-orchard-tools'>
+        <button type='button' data-tool='plant'><span><<= lanSwitch('Plant', '栽种')>></span></button>
+        <button type='button' data-tool='water'><<icon 'watering-can.gif' 'nowhitespace'>><span><<= lanSwitch('Water', '浇水')>></span></button>
+        <button type='button' data-tool='fertiliser'><<icon 'fertiliser.png' 'nowhitespace'>><span><<= lanSwitch('Fertilise', '施肥')>></span></button>
+        <button type='button' data-tool='harvest'><<icon 'orchard/harvest.png' 'nowhitespace'>><span><<= lanSwitch('Pick', '采收')>></span></button>
+        <button type='button' data-tool='shovel'><<icon 'dig.png' 'nowhitespace'>><span><<= lanSwitch('Shovel', '铲子')>></span></button>
+      </div>
+    </div>
+    <div class='deadwood-reblooms-orchard-summary'>
+      <<lanSwitch 'Plots cleared: ' '已开垦：'>><<= _args[0]>> / <<= _args[1]>>
+      <<if _args[2]>> · <span class='purple'><<= _args[2]>><<lanSwitch `_args[2] === 1 ? ' tree needs water.' : ' trees need water.'` ' 棵果树需要浇水。'>></span><</if>>
+      <<if _args[3]>> · <span class='green'><<= _args[3]>><<lanSwitch `_args[3] === 1 ? ' tree is ready for picking.' : ' trees are ready for picking.'` ' 棵果树已经可以采收。'>></span><</if>>
+    </div>
+    <div id='deadwood-reblooms-orchard-panel' aria-live='polite'></div>
+  </div>
+<</widget>>
+
+<<widget 'deadwood-reblooms-orchard-details'>>
+  <<set $_view to _args[0], $_index to _args[1], $_site to $_view.site, $_orchard to $_view.orchard>>
+  <<set $_garden to $_orchard.state, $_tree to $_garden[$_site][$_index], $_soil to $_garden.soil[$_site][$_index]>>
+  <<set $_cleared to $_orchard.cleared($_site, $_index), $_seeds to $_orchard.varieties, $_notice to $_view.notice>>
+  <div class='deadwood-reblooms-orchard-detail'>
+    <<if !$_cleared>>
+      <div><<= lanSwitch('Plot ' + ($_index + 1) + ' · Overgrown', '第 ' + ($_index + 1) + ' 处树位 · 未开垦')>></div>
+    <<else>>
+      <<set $_quality to $_soil.quality - 1>>
+      <span class='gold'><<= lanSwitch('Plot ' + ($_index + 1) + ' (', '第 ' + ($_index + 1) + ' 块土地（')>><span @class="['blue', 'lblue', 'teal', 'green'][$_quality]"><<= lanSwitch(['Poor soil', 'Decent soil', 'Good soil', 'Excellent soil'][$_quality], ['贫瘠的土壤', '普通的土壤', '肥沃的土壤', '十分肥沃的土壤'][$_quality])>></span><<lanSwitch '):' '）：'>></span><br>
+      <<if !$_tree>>
+        <<lanSwitch 'The soil has been cleared.' '地已经整好了。'>>
+      <<else>>
+        <<set $_species to $_orchard.fruit[$_tree.species], $_stage to $_orchard.stage($_tree)>>
+        <span @class="['blue', 'lblue', 'teal'][$_stage]"><<lanSwitch $_species.name>> · <<= $_view.stages[$_stage]>>
+          <<if $_stage is 2 and $_tree.harvests>> · <<= lanSwitch('Harvests: ' + $_tree.harvests, '已采收 ' + $_tree.harvests + ' 次')>><</if>>
+        </span>
+        <<if $_tree.moisture>>
+          <div class='green'><<= lanSwitch('The soil has water for ' + $_tree.moisture + ($_tree.moisture === 1 ? ' more day.' : ' more days.'), '土壤水分还能维持 ' + $_tree.moisture + ' 天。')>></div>
+        <<else>>
+          <div class='purple'><<lanSwitch 'The soil is dry. Growth and fruiting have paused.' '土壤干燥，生长与结果已经暂停。'>></div>
+        <</if>>
+        <<if $_stage lt 2>>
+          <progress @max='$_species.mature_days' @value='$_tree.growth' @aria-label="lanSwitch('Growth towards maturity', '幼树生长进度')"></progress>
+        <<else>>
+          <<if !$_species.fruit_seasons.includes(Time.season) and (!$_seeds.length or $_tree.species isnot $_garden.seed)>>
+            <div><<lanSwitch 'The tree still bears fruit, but the harvest is smaller this season.' '这个季节也会结果，只是收成少些。'>></div>
+          <</if>>
+          <<if $_tree.fruit.length>>
+            <div class='deadwood-reblooms-orchard-fruit-list'><<for $_type, $_amount range $_orchard.fruitCounts($_tree)>>
+              <span @class="$_type === 'blood_lemon' ? 'red' : 'green'"><<foodstufficon $_type>><<lanSwitch $_orchard.fruit[$_type].name>> × <<= $_amount>></span>
+            <</for>></div>
+          <</if>>
+          <<if $_tree.fruit.length is $_view.batches>>
+            <div class='green'><<lanSwitch 'The branches are laden with ripe fruit.' '枝头挂满了成熟的水果。'>></div>
+          <<else>>
+            <<set $_days to $_view.fruitingDays - ($_tree.fruiting ?? 0)>>
+            <div><<= lanSwitch('The next crop needs ' + $_days + ($_days === 1 ? ' more day' : ' more days') + ' with enough water.', '水分充足时，再过 ' + $_days + ' 天就能结出下一批果实。')>></div>
+          <</if>>
+        <</if>>
+        <<if $_tree.fertiliser>>
+          <div class='green'><<= lanSwitch('Fertiliser remains effective for ' + $_tree.fertiliser + ($_tree.fertiliser === 1 ? ' day.' : ' days.'), '肥效还能维持 ' + $_tree.fertiliser + ' 天。')>></div>
+        <<elseif $_soil.quality gt $_soil.base_quality>>
+          <div class='green'><<lanSwitch 'Green Thumb has permanently improved the soil.' '园艺大师已永久改良土壤。'>></div>
+        <</if>>
+      <</if>>
+    <</if>>
+
+    <<if $_notice>>
+      <div>
+        <<switch $_notice.tool>>
+          <<case 'plant'>><<lanSwitch 'You cover the seeds with soil.' '你播下种子，覆上土。'>>
+          <<case 'water'>><<lanSwitch 'Water slowly soaks into the soil around the roots.' '水慢慢渗入树根周围的土壤。'>>
+          <<case 'fertiliser'>><<lanSwitch 'You work the fertiliser into the soil.' '你把肥料拌入土里。'>>
+          <<case 'harvest'>>
+            <<if $_notice.donated>><<lanSwitch 'You leave a share of the fruit for the kitchen and put yours away.' '你给厨房留下一份水果，把自己的收成收好。'>>
+            <<else>><<lanSwitch 'You pick the ripe fruit and put it away.' '你采下成熟的水果，把它们收好。'>><</if>>
+          <<case 'shovel'>>
+            <<if $_notice.clearing is undefined>><<lanSwitch 'You remove the tree and fill the hole.' '你移除果树，把坑填平。'>>
+            <<elseif $_notice.clearing is 0>><<lanSwitch 'You pull out the last roots and level the ground.' '你拔出最后几根草根，把土地整平。'>>
+            <<else>><<lanSwitch 'You loosen the earth and pull out another tangle of roots.' '你松开泥土，又清出一片纠缠的草根。'>><</if>>
+        <</switch>>
+        <<if $_notice.helped>><<lanSwitch ' Alex lends a hand before heading back to the farmhouse.' ' 艾利克斯搭了把手，随后回了农舍。'>><</if>>
+        <<if $_notice.clearing is 0>>
+          <span class='green'><<if $_notice.uncovered is 'apple'>><<lanSwitch ' The old apple tree is still alive.' ' 那棵老苹果树还活着。'>>
+          <<else>><<lanSwitch ' The plot is clear.' ' 这处树位已经开好了。'>><</if>></span>
+        <</if>>
+        <<if $_notice.clearing is undefined>><<gtiredness>><<gtending>><<elseif $_notice.helped>><<gtiredness>><<else>><<ggtiredness>><</if>>
+        <<if $_notice.donated>><<ggrace monk>><</if>>
+        <<if $_notice.kept>>
+          <div class='deadwood-reblooms-orchard-fruit-list'><<for $_type, $_amount range $_notice.kept>>
+            <span @class="$_type === 'blood_lemon' ? 'red' : 'green'"><<lanSwitch $_orchard.fruit[$_type].name>> × <<= $_amount>></span>
+          <</for>></div>
+        <</if>>
+      </div>
+    <</if>>
+    <<if _args[2] is 'confirm'>>
+      <div data-confirm><span class='red'><<lanSwitch 'Remove this tree? It cannot be recovered.' '铲除这棵树？移除后无法恢复。'>></span><br>
+        <<capture $_view $_index>>
+          <<icon 'dig.png' 'nowhitespace'>><<lanLink ['Confirm removal', '确认铲除']>><<run $_view.tend($_index, 'shovel')>><</lanLink>><br>
+          <<icon 'refuse.png' 'nowhitespace'>><<lanLink ['Cancel', '取消']>><<run $_view.showPlot()>><</lanLink>>
+        <</capture>>
+      </div>
+    <<elseif _args[2] is 'failed'>>
+      <span class='purple' data-failed><<lanSwitch ' You cannot do that here now.' ' 现在无法这样操作。'>></span>
+    <</if>>
+  </div>
+
+  <div class='deadwood-reblooms-orchard-supplies'>
+    <label><<lanSwitch 'Variety: ' '品种：'>><<if $_seeds.length>>
+        <<listbox '$Countryside.orchard.seed' autoselect>><<optionsfrom Object.fromEntries($_seeds.map(key => [lanSwitch($_orchard.fruit[key].name), key]))>><</listbox>>
+      <<else>>
+        <select disabled><option><<= lanSwitch('No varieties yet', '暂无可种的品种')>></option></select>
+      <</if>>
+    </label>
+    <div><<= lanSwitch('You have ' + $fertiliser.current + ($fertiliser.current === 1 ? ' bag' : ' bags') + ' of fertiliser.', '你有 ' + $fertiliser.current + ' 袋肥料。')>></div>
+    <<if $_seeds.length>>
+      <<set $_variety to $_orchard.fruit[$_garden.seed]>>
+      <div @class="$_orchard.canPlant($_garden.seed) ? '' : 'lblue'"><<lanSwitch 'Plant: ' '栽种：'>><<= $_view.seasonNames($_variety.plant_seasons)>></div>
+      <div><<lanSwitch 'Peak season: ' '丰产季节：'>><<= $_view.seasonNames($_variety.fruit_seasons)>><<= lanSwitch('. Other seasons yield ' + $_view.offSeason + '% of the normal harvest.', '。其他季节产量为正常收成的 ' + $_view.offSeason + '%。')>></div>
+    <<elseif $_cleared>>
+      <i class='lblue'><<lanSwitch 'Save seeds from fruit you pick or buy.' '摘到或买到水果时，可以留下种子。'>></i>
+    <</if>>
+    <<set $_next to $_orchard.nextPlot($_site), $_help to $_site is 'farm' and $_orchard.canAskAlex>>
+    <<if $_next isnot -1 and $_orchard.canWork>>
+      <<set $_minutes to $_orchard.clearingMinutes($_site, $_next), $_remaining to $_garden.clearing[$_site][$_next]>>
+      <<capture $_view $_next>>
+        <div class='deadwood-reblooms-orchard-clearing'>
+          <<icon 'dig.png' 'nowhitespace'>><<lanLink `lanSwitch('Clear plot ' + ($_next + 1), '开垦第 ' + ($_next + 1) + ' 处树位') + ' ' + printTime($_minutes, true)`>><<run $_view.tend($_next, 'shovel')>><</lanLink>><<ggtiredness>>
+          <<if $_remaining lt $_view.clearingTime>>
+            <progress @max='$_view.clearingTime' @value='$_view.clearingTime - $_remaining' @aria-label="lanSwitch('Land clearing progress', '开垦进度')"></progress>
+          <</if>>
+        </div>
+        <<if $_help>>
+          <div><<icon 'dig.png' 'nowhitespace'>><<lanLink `lanSwitch('Ask Alex to help clear', '请艾利克斯一起开垦') + ' ' + printTime($_minutes / 2, true)`>><<run $_view.tend($_next, 'shovel', true)>><</lanLink>><<gtiredness>></div>
+        <</if>>
+      <</capture>>
+    <</if>>
+    <<if $_help and $_tree>>
+      <<capture $_view $_index>>
+        <<if $_orchard.ripe($_tree)>>
+          <div><<icon 'orchard/harvest.png' 'nowhitespace'>><<lanLink ['Ask Alex to help pick (0:05)', '请艾利克斯一起采果 (0:05)']>><<run $_view.tend($_index, 'harvest', true)>><</lanLink>></div>
+        <<elseif !$_tree.moisture>>
+          <div><<icon 'watering-can.gif' 'nowhitespace'>><<lanLink ['Ask Alex to help water (0:02:30)', '请艾利克斯一起浇水 (0:02:30)']>><<run $_view.tend($_index, 'water', true)>><</lanLink>></div>
+        <</if>>
+      <</capture>>
+    <</if>>
+  </div>
+<</widget>>

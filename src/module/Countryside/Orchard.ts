@@ -246,6 +246,10 @@ export default class Orchard {
     return this.state.clearing[site].findIndex((remaining, index) => index < limit && remaining > 0);
   }
 
+  public clearingMinutes(site: OrchardSite, index: number): number {
+    return Math.min(clearing_step_minutes, this.state.clearing[site][index]);
+  }
+
   public get canWork(): boolean {
     return this.workIn(Weather.dayState);
   }
@@ -368,7 +372,7 @@ export default class Orchard {
     if (!this.cleared(site, index)) {
       // 从已整理土地向外扩展，只能开垦紧邻的下一树位。每次工作保留进度。
       if (tool !== 'shovel' || index !== this.nextPlot(site)) return 0;
-      const work = Math.min(clearing_step_minutes, clearing[index]);
+      const work = this.clearingMinutes(site, index);
       clearing[index] -= work;
       if (!clearing[index]) this.uncover(site, index);
       if (helped) this.state.help_day = Math.floor(Time.date.timeStamp / 86400);
@@ -415,16 +419,20 @@ export default class Orchard {
     }
   }
 
+  public fruitCounts(tree: OrchardTree) {
+    const totals: Partial<Record<OrchardFruit, number>> = {};
+    for (const crop of tree.fruit) totals[crop.type] = (totals[crop.type] ?? 0) + crop.amount;
+    return totals;
+  }
+
   /** 玩家和雇员共用采收规则。调用者负责时间、经验和回执。 */
   public collect(site: OrchardSite, index: number): OrchardReceipt | undefined {
     const tree = this.state[site][index];
     if (!tree || !this.ripe(tree) || tree.fruit.some(crop => !setup.foodstuff[crop.type])) return;
-    const totals: Partial<Record<OrchardFruit, number>> = {};
-    for (const crop of tree.fruit) totals[crop.type] = (totals[crop.type] ?? 0) + crop.amount;
     const kept: Partial<Record<OrchardFruit, number>> = {};
     let donated = 0;
     // 分别分配各类水果，普通柠檬与血柠可以同时留在同一棵树上。
-    for (const [type, amount] of Object.entries(totals)) {
+    for (const [type, amount] of Object.entries(this.fruitCounts(tree))) {
       const share = site === 'temple' ? Math.max(1, Math.floor(amount / 2)) : amount;
       kept[type as OrchardFruit] = share;
       donated += amount - share;

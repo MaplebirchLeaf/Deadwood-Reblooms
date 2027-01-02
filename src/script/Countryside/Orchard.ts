@@ -108,8 +108,6 @@ export default function Orchard(maplebirch: typeof window.maplebirch): void {
     if (!Object.hasOwn(orchard_sites, site)) return;
     if (!orchard.available(site) && !(orchard_sites[site].home_passage && orchard.unlock(site))) return;
     orchard.advance();
-    const root = document.createElement('div');
-    new OrchardView(orchard, site, root);
-    return root;
+    return new OrchardView(orchard, site).root;
   });
 }
