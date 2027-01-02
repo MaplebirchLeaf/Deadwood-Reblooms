@@ -1,5 +1,6 @@
 import type { Module } from '@scml-dol-maplebirch/types';
 import yaml from '@/assets/State/Temple.yaml';
+import convertTemple from '@/migrations/Temple';
 import Virgo from './Temple/Virgo';
 import Allowance from './Temple/Allowance';
 import Choir, { type TempleChoirState } from './Temple/Choir';
@@ -63,7 +64,10 @@ class Temple implements Module {
   }
 
   public preInit(): void {
-    this.core.on(':variable', () => this.core.utils.fill(V, { Temple: this.defaults.state }));
+    this.core.on(':variable', source => {
+      if (source === 'backComp') convertTemple();
+      this.core.utils.fill(V, { Temple: this.defaults.state });
+    });
   }
 }
 

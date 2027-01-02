@@ -264,15 +264,7 @@
         <<set $enemytype to 'tentacles', $enemyhealth to 0>>
         <<molested>>
         <<controlloss>>
-        <<set _fieldCount to ($Temple.duties.case.prepared and $Temple.duties.case.clues.includes('route') ? 4 : 8)
-          - ($Temple.duties.archive.includes('ward-notes') ? 1 : 0)
-          - ($Temple.duties.case.id is 'roots' and !$Temple.duties.rewards.includes('roots') ? 1 : 0)>>
-        <!-- 生命仍交由原生 tentaclestart 初始化，保留分支版本的难度倍率。 -->
-        <<if $Temple.duties.case.id is 'roots'>>
-          <<tentaclestart _fieldCount 18 'root' 'vine' true>>
-        <<else>>
-          <<tentaclestart `Math.max(2, _fieldCount - _fieldCover)` 18>>
-        <</if>>
+        <<deadwood-reblooms-temple-docks-enemies _fieldCover>>
       <</if>>
     <</deadwood-reblooms-temple-duty-action>>
     <<if !_fieldReady>> | <span class='red'><<lanSwitch 'Risky' '有危险'>></span><</if>><br>
@@ -327,6 +319,9 @@
   <<exit>>
 <</if>>
 <<if $Temple.duties.case?.stage is 'combat' and $combat is 1 and $enemytype is 'tentacles'>>
+  <<if !$tentacles?.[0] and ['roots', 'crate'].includes($Temple.duties.case.id)>>
+    <<deadwood-reblooms-temple-docks-enemies `$Temple.duties.case.clues.filter(clue => clue.endsWith(':cover')).length`>>
+  <</if>>
   <<deadwood-reblooms-temple-tentacle-turn 'Deadwood Reblooms Temple Combat' 'Deadwood Reblooms Temple Combat End'>>
 <<else>>
   <<getouticon>>
@@ -336,6 +331,16 @@
 <</if>>
 
 :: Deadwood Reblooms Temple Tentacle Turn Widgets [widget]
+<<widget 'deadwood-reblooms-temple-docks-enemies'>>
+  <<set _fieldCount to ($Temple.duties.case.prepared and $Temple.duties.case.clues.includes('route') ? 4 : 8)
+    - ($Temple.duties.archive.includes('ward-notes') ? 1 : 0)>>
+  <<if $Temple.duties.case.id is 'roots'>>
+    <<tentaclestart `_fieldCount - Number(!$Temple.duties.rewards.includes('roots'))` 18 'root' 'vine' true>>
+  <<else>>
+    <<tentaclestart `Math.max(2, _fieldCount - _args[0])` 18>>
+  <</if>>
+<</widget>>
+
 <<widget 'deadwood-reblooms-temple-tentacle-turn'>>
   <<set $_ritual to $Temple.duties.case.id is 'ritual'>>
   <<deadwood-reblooms-temple-den-priority>>
