@@ -12,6 +12,11 @@ export default class Scripts {
         patch(file, [[/window\.modUtils\?\.getAnyModByNameNoAlias\("Ray Art Mod\(for DoLP\)"\)/g, 'false']]);
       }
     }
+    // 宠物模型也会运行玩家的围巾遮挡逻辑，但没有围巾层。部分立绘没有独立的手部细节层。
+    patch('04-Variables/canvasmodel-main.js', [
+      [/if \(this\.layers\.scarf\.show && !options\.hide_all\)/, 'if (this.layers.scarf?.show && !options.hide_all)'],
+      [/!layer\.show \|\| layer\.z >= this\.layers\.scarf\.z/, '!layer?.show || layer.z >= this.layers.scarf.z']
+    ]);
     const romance = core.get('Romance');
     const finance = core.get('Finance');
     const rent = 'maplebirch.get("DeadwoodReblooms").rent';
